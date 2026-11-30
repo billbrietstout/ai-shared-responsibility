@@ -25,6 +25,7 @@ FORMAT_FILES = {
     "image": "diagram.png",
     "mermaid": "diagram.mmd",
     "svg": "diagram.svg",
+    "json": "representation.json",
 }
 
 
