@@ -761,7 +761,7 @@ def main():
         <span class="page-hero__eyebrow"><a href="/tools/">Tools</a> / <a href="/tools/prompts/">System Instructions</a> / Threat modeling / Pack v{esc(pack['version'])}</span>
         <h1 class="page-hero__title">AI-enabled system threat modeling</h1>
         <p class="page-hero__lede">
-          Attach a system representation (image, Mermaid, or SVG) and run one chat.
+          Attach a system representation (image, Mermaid, SVG, or JSON) and run one chat.
           The pack writes a threat matrix and four export replies:
           <code>.md</code>, <code>.json</code>, <code>.csv</code>, and
           <code>.mmd</code>. Start with Track A. Open Track B to assign one SRF
