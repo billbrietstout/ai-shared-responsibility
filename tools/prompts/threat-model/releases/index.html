@@ -87,6 +87,16 @@
         source, importance, and QA fields. Keep the pack version with each export.
       </div>
 
+      <article class="release" id="v3-1" data-llm="release-v3-1">
+        <h2>3.1</h2>
+        <p class="release-meta">29 November 2026 · additive JSON representation input</p>
+        <ul>
+          <li>Adds <code>json</code> to <code>representation_kind</code> alongside <code>image</code>, <code>mermaid</code>, and <code>svg</code>.</li>
+          <li>Adds <a href="/tools/prompts/threat-model/representation.schema.json">representation.schema.json</a> and <a href="/tools/prompts/threat-model/json-input/">JSON input guide</a> (Threat Dragon v2, Structurizr, Excalidraw, graph JSON).</li>
+          <li>Adds <code>json_extraction_rules</code> to <code>P-norm</code> and JSON disambiguation guards to <code>shared_rules</code>.</li>
+        </ul>
+      </article>
+
       <article class="release" id="v3-0" data-llm="release-v3">
         <h2>3.0</h2>
         <p class="release-meta">24 August 2026 · breaking schema and workflow release</p>

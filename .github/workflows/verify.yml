@@ -62,6 +62,9 @@ jobs:
       - name: Threat-model prompts page Sources text
         run: python3 scripts/test_threat_model_page_sources.py
 
+      - name: Threat-model prompt pack JSON schema and normalizer tests
+        run: node --test tools/prompts/threat-model/tests/*.mjs
+
       - name: Regeneration drift gate
         run: |
           python3 build/generate_knowledge_layer.py

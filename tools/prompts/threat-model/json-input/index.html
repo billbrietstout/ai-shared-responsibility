@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>JSON Input &amp; Vendor Exports · Threat Modeling · AI Shared Responsibility</title>
+  <meta name="description" content="How to author canonical system representation JSON from scratch or import JSON exports from OWASP Threat Dragon, Structurizr, Excalidraw, and graph tools into the Threat Modeling Prompt Pack." />
+  <link rel="stylesheet" href="/assets/styles.css" />
+  <style>
+    .tm-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin: 1.5rem 0; }
+    .tm-card { border: 1px solid var(--border, #d0d7de); border-radius: 8px; padding: 1.1rem 1.25rem; background: var(--surface, #fff); }
+    .tm-card h3 { margin-top: 0; }
+    .tm-code-wrap { position: relative; margin: 1rem 0; }
+    .tm-code-wrap pre { overflow-x: auto; max-width: 100%; padding: 1rem; border-radius: 8px; border: 1px solid var(--border, #d0d7de); background: var(--code-bg, #f6f8fa); font-size: 0.875rem; line-height: 1.45; }
+    .tm-btn-row { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0.75rem 0; }
+    .tm-btn { cursor: pointer; padding: 0.5rem 0.9rem; border-radius: 6px; border: 1px solid var(--border, #d0d7de); background: var(--surface, #fff); font: inherit; font-weight: 600; font-size: 0.9rem; }
+    .tm-btn-primary { background: var(--accent, #0f172a); color: #fff; border-color: var(--accent, #0f172a); }
+    .tm-textarea { width: 100%; box-sizing: border-box; min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; padding: 0.75rem; border-radius: 8px; border: 1px solid var(--border, #d0d7de); }
+    .tm-status { padding: 0.75rem 1rem; border-radius: 8px; margin-top: 0.75rem; font-size: 0.9rem; }
+    .tm-status.ok { background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46; }
+    .tm-status.err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+    .tm-warn-list { margin: 0.5rem 0 0; padding-left: 1.25rem; color: #92400e; }
+    .tm-table-wrap { overflow-x: auto; max-width: 100%; margin: 1rem 0; }
+    .tm-table-wrap table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .tm-table-wrap th, .tm-table-wrap td { text-align: left; padding: 0.6rem 0.75rem; border-bottom: 1px solid var(--border, #d0d7de); vertical-align: top; }
+  </style>
+    <!-- llm:meta -->
+    <meta name="llm:type" content="tool" />
+    <meta name="llm:canonical-id" content="srf.page.tools-prompts-threat-model-json-input" />
+    <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.concept.accountability, srf.concept.responsibility-cascade, srf.layer.L1, srf.layer.L2, srf.layer.L3, srf.layer.L4, srf.layer.L5, srf.data.threats, srf.data.threat-sources" />
+    <!-- /llm:meta -->
+  </head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <nav aria-label="Breadcrumb">
+      <a href="/tools/">Tools</a> /
+      <a href="/tools/prompts/">System Instructions</a> /
+      <a href="/tools/prompts/threat-model/">Threat modeling</a> /
+      <span>JSON input guide</span>
+    </nav>
+  </header>
+
+  <main id="main-content" class="container">
+    <section class="page-hero" data-llm="json-system-representation-guide">
+      <p class="eyebrow">Threat Modeling Prompt Pack · v3.1</p>
+      <h1>JSON system representation guide</h1>
+      <p class="lead">
+        Pass structured JSON instead of an image, Mermaid diagram, or SVG to lock deterministic component IDs,
+        explicitly flag AI components, and import exports directly from OWASP Threat Dragon, Structurizr, or Excalidraw.
+      </p>
+      <p>
+        Artifacts:
+        <a href="/tools/prompts/threat-model/">Threat model prompt pack</a> ·
+        <a href="/tools/prompts/threat-model/representation.schema.json">representation.schema.json</a> ·
+        <a href="/tools/prompts/threat-model/examples/canonical-triage.json">canonical-triage.json</a>
+      </p>
+    </section>
+
+    <section aria-labelledby="quick-start" data-llm="how-json-input-works-in-one-chat">
+      <h2 id="quick-start">How JSON input works in one chat</h2>
+      <ol>
+        <li>Prepare a canonical JSON file from scratch or export JSON from a supported diagramming/threat-modeling tool.</li>
+        <li>Attach or paste the JSON in your first message alongside the Track A, B, or C shortcut from <a href="/tools/prompts/threat-model/">Threat modeling</a>.</li>
+        <li>Confirm the shortcut specifies <code>Set representation_kind to image, mermaid, svg, or json.</code></li>
+      </ol>
+      <p>
+        <strong>Prompt injection warning:</strong> Imported diagram JSON can carry untrusted text inside node labels or descriptions.
+        Pack v3.1 instructs the model to treat all JSON label and note fields strictly as passive system data.
+      </p>
+    </section>
+
+    <section aria-labelledby="scratch-build" data-llm="1-build-a-canonical-system-json-from-scratch">
+      <h2 id="scratch-build">1. Build a canonical system JSON from scratch</h2>
+      <p>
+        The canonical schema (<a href="/tools/prompts/threat-model/representation.schema.json"><code>representation.schema.json</code></a>)
+        maps 1:1 to <code>P-inventory</code> so every scenario's <code>diagram_referent</code> traces back to your exact IDs.
+      </p>
+
+      <div class="tm-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Top-Level Key</th>
+              <th>Required</th>
+              <th>Fields &amp; Rules</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>representation_meta</code></td>
+              <td>Optional</td>
+              <td><code>title</code>, <code>version</code>, <code>description</code>, <code>source_dialect</code>.</td>
+            </tr>
+            <tr>
+              <td><code>nodes[]</code></td>
+              <td><strong>Required</strong></td>
+              <td>
+                <code>id</code> (slug), <code>label</code>, <code>kind</code> (<code>actor</code> | <code>process</code> | <code>data_store</code> | <code>ai_component</code> | <code>external_entity</code>),
+                boolean <code>is_ai</code> (gates PHANTOM-B), optional <code>ai_role</code>, <code>technology</code>, and <code>drawn_controls[]</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>flows[]</code></td>
+              <td><strong>Required</strong></td>
+              <td>
+                <code>id</code> (slug), <code>source</code> (node ID), <code>target</code> (node ID), <code>label</code>,
+                optional <code>protocol</code>, <code>data_classification</code>, <code>crosses_boundary</code> (<code>"tb-a -&gt; tb-b"</code>), and <code>drawn_controls[]</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>trust_boundaries[]</code></td>
+              <td>Optional</td>
+              <td>
+                <code>id</code>, <code>label</code>, and <code>contains[]</code> (array of node or nested boundary IDs).
+                If omitted or empty, <code>P-inventory</code> records <code>missing_trust_boundaries: true</code>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Blank starter template</h3>
+      <div class="tm-code-wrap">
+        <div class="tm-btn-row">
+          <button type="button" class="tm-btn" data-copy-target="starter-json">Copy starter JSON</button>
+        </div>
+        <pre id="starter-json"><code>{
+  "representation_meta": {
+    "title": "System Name",
+    "version": "1.0",
+    "source_dialect": "canonical"
+  },
+  "trust_boundaries": [
+    {
+      "id": "tb-untrusted",
+      "label": "Untrusted Client Zone",
+      "contains": ["actor-user"]
+    },
+    {
+      "id": "tb-app-vpc",
+      "label": "Application VPC",
+      "contains": ["comp-api", "comp-llm", "store-db"]
+    }
+  ],
+  "nodes": [
+    { "id": "actor-user", "label": "End User", "kind": "actor", "is_ai": false },
+    { "id": "comp-api", "label": "Application API", "kind": "process", "is_ai": false, "drawn_controls": ["TLS 1.3", "OIDC Auth"] },
+    { "id": "comp-llm", "label": "LLM Inference Service", "kind": "ai_component", "is_ai": true, "ai_role": "llm" },
+    { "id": "store-db", "label": "Primary Database", "kind": "data_store", "is_ai": false, "drawn_controls": ["Encryption at rest"] }
+  ],
+  "flows": [
+    { "id": "flow-01", "source": "actor-user", "target": "comp-api", "label": "Submit request", "protocol": "HTTPS", "crosses_boundary": "tb-untrusted -> tb-app-vpc" },
+    { "id": "flow-02", "source": "comp-api", "target": "comp-llm", "label": "Send prompt", "protocol": "HTTPS" },
+    { "id": "flow-03", "source": "comp-api", "target": "store-db", "label": "Read/write records" }
+  ]
+}</code></pre>
+      </div>
+
+      <h3>Combining system JSON with Track A/B/C operator JSON</h3>
+      <p>
+        If you paste both your system representation and <code>review_context_input</code> or <code>srf_inputs</code> in a single message
+        instead of attaching a <code>.json</code> file, wrap the diagram under a top-level <code>"representation"</code> key:
+      </p>
+      <div class="tm-code-wrap">
+        <pre><code>{
+  "representation_kind": "json",
+  "representation": {
+    "nodes": [ "..." ],
+    "flows": [ "..." ]
+  },
+  "review_context_input": {
+    "profile": "full-system",
+    "operating_model": "AI-PaaS"
+  }
+}</code></pre>
+      </div>
+    </section>
+
+    <section aria-labelledby="vendor-imports" data-llm="2-import-json-from-vendor-diagramming-tools">
+      <h2 id="vendor-imports">2. Import JSON from vendor &amp; diagramming tools</h2>
+      <p>
+        <code>P-inventory</code> recognizes raw JSON exports from four common tools without manual conversion,
+        or you can normalize them locally using the validator tool below.
+      </p>
+
+      <div class="tm-grid">
+        <article class="tm-card">
+          <h3>OWASP Threat Dragon (v2.x)</h3>
+          <p><strong>Export:</strong> Save model locally (<code>Model &rarr; Save</code> produces <code>&lt;model&gt;.json</code>).</p>
+          <p><strong>Mapping:</strong> Extracts <code>tm.Actor</code>, <code>tm.Process</code>, <code>tm.Store</code>, <code>tm.Flow</code>, and <code>tm.Boundary</code> from <code>detail.diagrams[].cells[]</code>.</p>
+          <p><strong>Note:</strong> Existing <code>data.threats[]</code> saved inside Threat Dragon cells are ignored so Track A runs an unbiased elicitation.</p>
+        </article>
+
+        <article class="tm-card">
+          <h3>Structurizr (DSL / Lite / Server)</h3>
+          <p><strong>Export:</strong> Run <code>structurizr export -workspace workspace.dsl -format json</code>.</p>
+          <p><strong>Mapping:</strong> Maps <code>model.people</code>, <code>softwareSystems</code>, <code>containers</code>, and <code>relationships</code> while stripping visual <code>views</code>.</p>
+          <p><strong>Tip:</strong> Include <code>AI</code> or <code>LLM</code> in container <code>tags</code> or <code>technology</code> so <code>is_ai: true</code> is detected automatically.</p>
+        </article>
+
+        <article class="tm-card">
+          <h3>Excalidraw (<code>.excalidraw</code>)</h3>
+          <p><strong>Export:</strong> Menu &rarr; <code>Save to... &rarr; Save to disk</code> (plain JSON).</p>
+          <p><strong>Mapping:</strong> Pairs <code>containerId</code> text labels with shapes (ellipse = actor, diamond = store, rectangle = process/AI) and bound arrows (<code>startBinding</code>/<code>endBinding</code>).</p>
+          <p><strong>Tip:</strong> Snap connector arrows directly onto shapes; unbound lines are skipped.</p>
+        </article>
+
+        <article class="tm-card">
+          <h3>React Flow / Graph JSON</h3>
+          <p><strong>Export:</strong> Serialize <code>{ "nodes": [...], "edges": [...] }</code>.</p>
+          <p><strong>Mapping:</strong> Maps <code>nodes</code> and <code>edges</code> (<code>source</code>/<code>target</code>) directly, preserving node IDs and labels.</p>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="validator-tool" data-llm="3-validate-normalize-json-locally">
+      <h2 id="validator-tool">3. Validate &amp; normalize JSON locally</h2>
+      <p>
+        Runs entirely in your browser using <code>json-normalizer.js</code>—no data leaves your machine.
+        Paste canonical JSON or a vendor export (Threat Dragon v2, Structurizr, Excalidraw) to check referential integrity or convert to canonical format.
+      </p>
+
+      <div class="tm-btn-row">
+        <label class="tm-btn" for="json-file-input">Upload .json / .excalidraw</label>
+        <input id="json-file-input" type="file" accept=".json,.excalidraw,application/json" hidden />
+        <button type="button" class="tm-btn" id="load-example-btn">Load clinical triage example</button>
+        <button type="button" class="tm-btn tm-btn-primary" id="validate-convert-btn">Validate &amp; Normalize</button>
+        <button type="button" class="tm-btn" id="copy-canonical-btn" disabled>Copy canonical JSON</button>
+      </div>
+
+      <label for="json-raw-input" class="visually-hidden">System representation JSON input</label>
+      <textarea id="json-raw-input" class="tm-textarea" placeholder="Paste canonical JSON, OWASP Threat Dragon v2 JSON, Structurizr workspace.json, or .excalidraw JSON here..."></textarea>
+
+      <div id="validation-output" aria-live="polite"></div>
+
+      <div class="tm-code-wrap" id="canonical-output-wrap" hidden>
+        <h3>Normalized Canonical JSON</h3>
+        <pre id="canonical-output"><code></code></pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { normalizeAndValidate } from "/tools/prompts/threat-model/json-normalizer.js";
+
+    const rawInput = document.getElementById("json-raw-input");
+    const fileInput = document.getElementById("json-file-input");
+    const loadExampleBtn = document.getElementById("load-example-btn");
+    const validateBtn = document.getElementById("validate-convert-btn");
+    const copyCanonicalBtn = document.getElementById("copy-canonical-btn");
+    const statusEl = document.getElementById("validation-output");
+    const outputWrap = document.getElementById("canonical-output-wrap");
+    const outputCode = document.querySelector("#canonical-output code");
+
+    let lastCanonicalString = "";
+
+    function runCheck() {
+      const text = rawInput.value.trim();
+      if (!text) return;
+      const { dialect, canonical, validation } = normalizeAndValidate(text);
+
+      statusEl.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = `tm-status ${validation.valid ? "ok" : "err"}`;
+
+      if (validation.valid) {
+        const aiCount = canonical.nodes.filter((n) => n.is_ai).length;
+        box.textContent = `Valid (${dialect}): ${canonical.nodes.length} nodes (${aiCount} AI), ${canonical.flows.length} flows, ${(canonical.trust_boundaries || []).length} trust boundaries.`;
+        lastCanonicalString = JSON.stringify(canonical, null, 2);
+        outputCode.textContent = lastCanonicalString;
+        outputWrap.hidden = false;
+        copyCanonicalBtn.disabled = false;
+      } else {
+        box.textContent = `Validation failed (detected dialect: ${dialect}):`;
+        const ul = document.createElement("ul");
+        validation.errors.forEach((err) => {
+          const li = document.createElement("li");
+          li.textContent = err;
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+        outputWrap.hidden = true;
+        copyCanonicalBtn.disabled = true;
+      }
+
+      if (validation.warnings && validation.warnings.length > 0) {
+        const warnList = document.createElement("ul");
+        warnList.className = "tm-warn-list";
+        validation.warnings.forEach((w) => {
+          const li = document.createElement("li");
+          li.textContent = `Note: ${w}`;
+          warnList.appendChild(li);
+        });
+        box.appendChild(warnList);
+      }
+
+      statusEl.appendChild(box);
+    }
+
+    fileInput.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      rawInput.value = await file.text();
+      runCheck();
+    });
+
+    loadExampleBtn.addEventListener("click", async () => {
+      const res = await fetch("/tools/prompts/threat-model/examples/canonical-triage.json");
+      rawInput.value = await res.text();
+      runCheck();
+    });
+
+    validateBtn.addEventListener("click", runCheck);
+
+    copyCanonicalBtn.addEventListener("click", async () => {
+      if (!lastCanonicalString) return;
+      await navigator.clipboard.writeText(lastCanonicalString);
+      copyCanonicalBtn.textContent = "Copied";
+      setTimeout(() => { copyCanonicalBtn.textContent = "Copy canonical JSON"; }, 1500);
+    });
+
+    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const target = document.getElementById(btn.getAttribute("data-copy-target"));
+        if (!target) return;
+        await navigator.clipboard.writeText(target.textContent);
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+    });
+  </script>
+</body>
+</html>
