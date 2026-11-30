@@ -1,0 +1,160 @@
+{
+  "representation_meta": {
+    "title": "Customer application on a provider model endpoint",
+    "version": "1.0",
+    "source_dialect": "canonical"
+  },
+  "nodes": [
+    {
+      "id": "customer-app",
+      "label": "Customer application",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "prompt-gateway",
+      "label": "Prompt gateway",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "customer-user",
+      "label": "Customer user",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "customer-developer",
+      "label": "Customer developer",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "provider-model",
+      "label": "Provider model endpoint",
+      "kind": "external_entity",
+      "is_ai": false
+    },
+    {
+      "id": "provider-guardrails",
+      "label": "Provider guardrails",
+      "kind": "external_entity",
+      "is_ai": false
+    },
+    {
+      "id": "customer-db",
+      "label": "Customer database",
+      "kind": "data_store",
+      "is_ai": false
+    },
+    {
+      "id": "prompt-log",
+      "label": "Prompt log",
+      "kind": "data_store",
+      "is_ai": false
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "id": "customer-internet",
+      "label": "Customer internet",
+      "contains": [
+        "customer-user",
+        "customer-developer"
+      ]
+    },
+    {
+      "id": "customer-app-zone",
+      "label": "Customer application",
+      "contains": [
+        "customer-app",
+        "prompt-gateway"
+      ]
+    },
+    {
+      "id": "customer-data",
+      "label": "Customer data",
+      "contains": [
+        "customer-db",
+        "prompt-log"
+      ]
+    },
+    {
+      "id": "provider-platform",
+      "label": "Provider platform",
+      "contains": [
+        "provider-guardrails",
+        "provider-model"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f-use",
+      "source": "customer-user",
+      "target": "customer-app",
+      "label": "business request",
+      "crosses_boundary": "customer-internet"
+    },
+    {
+      "id": "f-deploy",
+      "source": "customer-developer",
+      "target": "customer-app",
+      "label": "app deploy plus system prompt",
+      "crosses_boundary": "customer-internet"
+    },
+    {
+      "id": "f-record",
+      "source": "customer-app",
+      "target": "customer-db",
+      "label": "read or write records",
+      "crosses_boundary": "app-to-data"
+    },
+    {
+      "id": "f-compose",
+      "source": "customer-app",
+      "target": "prompt-gateway",
+      "label": "prompt plus metadata"
+    },
+    {
+      "id": "f-log",
+      "source": "prompt-gateway",
+      "target": "prompt-log",
+      "label": "store prompt",
+      "crosses_boundary": "app-to-data"
+    },
+    {
+      "id": "f-filter",
+      "source": "prompt-gateway",
+      "target": "provider-guardrails",
+      "label": "prompt for screening",
+      "crosses_boundary": "customer-to-provider"
+    },
+    {
+      "id": "f-infer",
+      "source": "provider-guardrails",
+      "target": "provider-model",
+      "label": "allowed prompt"
+    },
+    {
+      "id": "f-out",
+      "source": "provider-model",
+      "target": "provider-guardrails",
+      "label": "raw completion"
+    },
+    {
+      "id": "f-back",
+      "source": "provider-guardrails",
+      "target": "prompt-gateway",
+      "label": "filtered completion",
+      "crosses_boundary": "customer-to-provider"
+    },
+    {
+      "id": "f-reply",
+      "source": "customer-app",
+      "target": "customer-user",
+      "label": "response",
+      "crosses_boundary": "customer-internet"
+    }
+  ]
+}

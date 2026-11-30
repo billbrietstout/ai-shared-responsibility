@@ -1,0 +1,168 @@
+{
+  "representation_meta": {
+    "title": "Agent acting on infrastructure change control",
+    "version": "1.0",
+    "source_dialect": "canonical"
+  },
+  "nodes": [
+    {
+      "id": "agent-gateway",
+      "label": "Agent gateway",
+      "kind": "process",
+      "is_ai": false
+    },
+    {
+      "id": "agent-runtime",
+      "label": "Agent runtime",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "approval-service",
+      "label": "Approval service",
+      "kind": "process",
+      "is_ai": false
+    },
+    {
+      "id": "deployment-adapter",
+      "label": "Deployment adapter",
+      "kind": "process",
+      "is_ai": false
+    },
+    {
+      "id": "operator",
+      "label": "Platform operator",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "model-endpoint",
+      "label": "Model endpoint",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "deployment-api",
+      "label": "Deployment API",
+      "kind": "external_entity",
+      "is_ai": false
+    },
+    {
+      "id": "change-store",
+      "label": "Change request store",
+      "kind": "data_store",
+      "is_ai": false
+    },
+    {
+      "id": "credential-vault",
+      "label": "Credential vault",
+      "kind": "data_store",
+      "is_ai": false
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "id": "operator-boundary",
+      "label": "Operator boundary",
+      "contains": [
+        "operator"
+      ]
+    },
+    {
+      "id": "agent",
+      "label": "Agent zone",
+      "contains": [
+        "agent-gateway",
+        "agent-runtime"
+      ]
+    },
+    {
+      "id": "provider",
+      "label": "Model provider",
+      "contains": [
+        "model-endpoint"
+      ]
+    },
+    {
+      "id": "control",
+      "label": "Change control zone",
+      "contains": [
+        "approval-service",
+        "deployment-adapter",
+        "change-store",
+        "credential-vault"
+      ]
+    },
+    {
+      "id": "production",
+      "label": "Production boundary",
+      "contains": [
+        "deployment-api"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f-goal",
+      "source": "operator",
+      "target": "agent-gateway",
+      "label": "change goal",
+      "crosses_boundary": "operator-boundary"
+    },
+    {
+      "id": "f-agent-input",
+      "source": "agent-gateway",
+      "target": "agent-runtime",
+      "label": "bounded goal"
+    },
+    {
+      "id": "f-model-prompt",
+      "source": "agent-runtime",
+      "target": "model-endpoint",
+      "label": "plan prompt",
+      "crosses_boundary": "agent-to-provider"
+    },
+    {
+      "id": "f-tool-call",
+      "source": "model-endpoint",
+      "target": "agent-runtime",
+      "label": "proposed tool call",
+      "crosses_boundary": "agent-to-provider"
+    },
+    {
+      "id": "f-change",
+      "source": "agent-runtime",
+      "target": "change-store",
+      "label": "change proposal",
+      "crosses_boundary": "agent-to-control"
+    },
+    {
+      "id": "f-approval",
+      "source": "operator",
+      "target": "approval-service",
+      "label": "approval decision",
+      "crosses_boundary": "operator-boundary"
+    },
+    {
+      "id": "f-approved-call",
+      "source": "approval-service",
+      "target": "deployment-adapter",
+      "label": "approved action",
+      "crosses_boundary": "agent-to-control"
+    },
+    {
+      "id": "f-credential",
+      "source": "credential-vault",
+      "target": "deployment-adapter",
+      "label": "scoped credential",
+      "crosses_boundary": "control-to-data"
+    },
+    {
+      "id": "f-deploy",
+      "source": "deployment-adapter",
+      "target": "deployment-api",
+      "label": "deployment command",
+      "crosses_boundary": "control-to-production"
+    }
+  ]
+}

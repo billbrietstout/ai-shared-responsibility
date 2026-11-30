@@ -1,0 +1,179 @@
+{
+  "representation_meta": {
+    "title": "Agent-PaaS orchestration runtime",
+    "version": "1.0",
+    "source_dialect": "canonical"
+  },
+  "nodes": [
+    {
+      "id": "orchestration-runtime",
+      "label": "Orchestration runtime",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "tool-broker",
+      "label": "Tool broker",
+      "kind": "process",
+      "is_ai": false
+    },
+    {
+      "id": "policy-engine",
+      "label": "Policy engine",
+      "kind": "process",
+      "is_ai": false
+    },
+    {
+      "id": "tenant-user",
+      "label": "Tenant user",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "tenant-developer",
+      "label": "Tenant developer",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "tenant-llm",
+      "label": "Tenant-chosen LLM",
+      "kind": "external_entity",
+      "is_ai": false
+    },
+    {
+      "id": "external-tools",
+      "label": "External tools",
+      "kind": "external_entity",
+      "is_ai": false
+    },
+    {
+      "id": "agent-definition-store",
+      "label": "Agent definition store",
+      "kind": "data_store",
+      "is_ai": false
+    },
+    {
+      "id": "trace-store",
+      "label": "Trace store",
+      "kind": "data_store",
+      "is_ai": false
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "id": "tenant",
+      "label": "Tenant",
+      "contains": [
+        "tenant-user",
+        "tenant-developer"
+      ]
+    },
+    {
+      "id": "provider-runtime",
+      "label": "Provider runtime",
+      "contains": [
+        "orchestration-runtime",
+        "tool-broker",
+        "policy-engine",
+        "agent-definition-store",
+        "trace-store"
+      ]
+    },
+    {
+      "id": "model",
+      "label": "Tenant model",
+      "contains": [
+        "tenant-llm"
+      ]
+    },
+    {
+      "id": "tools",
+      "label": "External tools",
+      "contains": [
+        "external-tools"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f-publish",
+      "source": "tenant-developer",
+      "target": "agent-definition-store",
+      "label": "publish agent definition",
+      "crosses_boundary": "tenant-to-runtime"
+    },
+    {
+      "id": "f-task",
+      "source": "tenant-user",
+      "target": "orchestration-runtime",
+      "label": "task",
+      "crosses_boundary": "tenant-to-runtime"
+    },
+    {
+      "id": "f-load",
+      "source": "agent-definition-store",
+      "target": "orchestration-runtime",
+      "label": "load definition"
+    },
+    {
+      "id": "f-policy",
+      "source": "orchestration-runtime",
+      "target": "policy-engine",
+      "label": "proposed action"
+    },
+    {
+      "id": "f-allow",
+      "source": "policy-engine",
+      "target": "orchestration-runtime",
+      "label": "allow or deny"
+    },
+    {
+      "id": "f-llm",
+      "source": "orchestration-runtime",
+      "target": "tenant-llm",
+      "label": "prompt plus tools",
+      "crosses_boundary": "runtime-to-model"
+    },
+    {
+      "id": "f-llmout",
+      "source": "tenant-llm",
+      "target": "orchestration-runtime",
+      "label": "completion or tool call",
+      "crosses_boundary": "runtime-to-model"
+    },
+    {
+      "id": "f-broker",
+      "source": "orchestration-runtime",
+      "target": "tool-broker",
+      "label": "authorized tool call"
+    },
+    {
+      "id": "f-ext",
+      "source": "tool-broker",
+      "target": "external-tools",
+      "label": "invoke tool",
+      "crosses_boundary": "runtime-to-tools"
+    },
+    {
+      "id": "f-extback",
+      "source": "external-tools",
+      "target": "tool-broker",
+      "label": "tool result",
+      "crosses_boundary": "runtime-to-tools"
+    },
+    {
+      "id": "f-trace",
+      "source": "orchestration-runtime",
+      "target": "trace-store",
+      "label": "write trace"
+    },
+    {
+      "id": "f-result",
+      "source": "orchestration-runtime",
+      "target": "tenant-user",
+      "label": "task result",
+      "crosses_boundary": "tenant-to-runtime"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "representation_meta": {
+    "title": "AI-assisted case management application",
+    "version": "1.0",
+    "source_dialect": "canonical"
+  },
+  "nodes": [
+    {
+      "id": "case-portal",
+      "label": "Case portal",
+      "kind": "process",
+      "is_ai": false
+    },
+    {
+      "id": "retrieval-service",
+      "label": "Retrieval service",
+      "kind": "process",
+      "is_ai": false
+    },
+    {
+      "id": "prompt-builder",
+      "label": "Prompt builder",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "case-workflow",
+      "label": "Case workflow",
+      "kind": "process",
+      "is_ai": false
+    },
+    {
+      "id": "case-worker",
+      "label": "Case worker",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "model-api",
+      "label": "Model API",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "case-store",
+      "label": "Case store",
+      "kind": "data_store",
+      "is_ai": false
+    },
+    {
+      "id": "document-index",
+      "label": "Document index",
+      "kind": "data_store",
+      "is_ai": false
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "id": "workforce",
+      "label": "Workforce boundary",
+      "contains": [
+        "case-worker"
+      ]
+    },
+    {
+      "id": "application",
+      "label": "Application zone",
+      "contains": [
+        "case-portal",
+        "retrieval-service",
+        "prompt-builder",
+        "case-workflow"
+      ]
+    },
+    {
+      "id": "data",
+      "label": "Data zone",
+      "contains": [
+        "case-store",
+        "document-index"
+      ]
+    },
+    {
+      "id": "provider",
+      "label": "Model provider",
+      "contains": [
+        "model-api"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f-worker-request",
+      "source": "case-worker",
+      "target": "case-portal",
+      "label": "case question",
+      "crosses_boundary": "workforce"
+    },
+    {
+      "id": "f-retrieve",
+      "source": "case-portal",
+      "target": "retrieval-service",
+      "label": "retrieval request"
+    },
+    {
+      "id": "f-index",
+      "source": "retrieval-service",
+      "target": "document-index",
+      "label": "document search",
+      "crosses_boundary": "app-to-data"
+    },
+    {
+      "id": "f-case-data",
+      "source": "case-store",
+      "target": "retrieval-service",
+      "label": "case facts",
+      "crosses_boundary": "app-to-data"
+    },
+    {
+      "id": "f-context",
+      "source": "retrieval-service",
+      "target": "prompt-builder",
+      "label": "retrieved context"
+    },
+    {
+      "id": "f-prompt",
+      "source": "prompt-builder",
+      "target": "model-api",
+      "label": "case prompt",
+      "crosses_boundary": "app-to-provider"
+    },
+    {
+      "id": "f-draft",
+      "source": "model-api",
+      "target": "case-portal",
+      "label": "draft recommendation",
+      "crosses_boundary": "app-to-provider"
+    },
+    {
+      "id": "f-approval",
+      "source": "case-worker",
+      "target": "case-workflow",
+      "label": "approved disposition",
+      "crosses_boundary": "workforce"
+    },
+    {
+      "id": "f-disposition",
+      "source": "case-workflow",
+      "target": "case-store",
+      "label": "case disposition",
+      "crosses_boundary": "app-to-data"
+    }
+  ]
+}

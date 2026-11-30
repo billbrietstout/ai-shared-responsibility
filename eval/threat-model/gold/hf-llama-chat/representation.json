@@ -1,0 +1,113 @@
+{
+  "representation_meta": {
+    "title": "Local Llama chatbot with Hugging Face weights",
+    "version": "1.0",
+    "source_dialect": "canonical"
+  },
+  "nodes": [
+    {
+      "id": "chatbot-frontend",
+      "label": "Chatbot front end",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "llama-runtime",
+      "label": "Llama runtime",
+      "kind": "ai_component",
+      "is_ai": true
+    },
+    {
+      "id": "end-user",
+      "label": "End user",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "huggingface-hub",
+      "label": "Hugging Face Hub",
+      "kind": "external_entity",
+      "is_ai": false
+    },
+    {
+      "id": "model-weights",
+      "label": "Model weights",
+      "kind": "data_store",
+      "is_ai": false
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "id": "internet",
+      "label": "Internet",
+      "contains": [
+        "end-user"
+      ]
+    },
+    {
+      "id": "application",
+      "label": "Application zone",
+      "contains": [
+        "chatbot-frontend"
+      ]
+    },
+    {
+      "id": "model-host",
+      "label": "Model host",
+      "contains": [
+        "llama-runtime",
+        "model-weights"
+      ]
+    },
+    {
+      "id": "third-party",
+      "label": "Third-party hub",
+      "contains": [
+        "huggingface-hub"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f-prompt",
+      "source": "end-user",
+      "target": "chatbot-frontend",
+      "label": "prompts",
+      "crosses_boundary": "internet"
+    },
+    {
+      "id": "f-infer",
+      "source": "chatbot-frontend",
+      "target": "llama-runtime",
+      "label": "inference request",
+      "crosses_boundary": "app-to-model"
+    },
+    {
+      "id": "f-tokens",
+      "source": "llama-runtime",
+      "target": "chatbot-frontend",
+      "label": "tokens",
+      "crosses_boundary": "app-to-model"
+    },
+    {
+      "id": "f-reply",
+      "source": "chatbot-frontend",
+      "target": "end-user",
+      "label": "replies",
+      "crosses_boundary": "internet"
+    },
+    {
+      "id": "f-load",
+      "source": "model-weights",
+      "target": "llama-runtime",
+      "label": "load weights"
+    },
+    {
+      "id": "f-download",
+      "source": "huggingface-hub",
+      "target": "model-weights",
+      "label": "download weights",
+      "crosses_boundary": "third-party"
+    }
+  ]
+}

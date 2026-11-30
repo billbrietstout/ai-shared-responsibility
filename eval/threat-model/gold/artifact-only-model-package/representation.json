@@ -1,0 +1,60 @@
+{
+  "representation_meta": {
+    "title": "Model package artifact review",
+    "version": "1.0",
+    "source_dialect": "canonical"
+  },
+  "nodes": [
+    {
+      "id": "assurance-reviewer",
+      "label": "Assurance reviewer",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "model-package",
+      "label": "Model package",
+      "kind": "data_store",
+      "is_ai": false
+    },
+    {
+      "id": "model-card",
+      "label": "Model card",
+      "kind": "data_store",
+      "is_ai": false
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "id": "reviewer-boundary",
+      "label": "Reviewer boundary",
+      "contains": [
+        "assurance-reviewer"
+      ]
+    },
+    {
+      "id": "artifact-boundary",
+      "label": "Artifact repository",
+      "contains": [
+        "model-package",
+        "model-card"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f-package-read",
+      "source": "model-package",
+      "target": "assurance-reviewer",
+      "label": "package inspection",
+      "crosses_boundary": "artifact-boundary"
+    },
+    {
+      "id": "f-card-read",
+      "source": "model-card",
+      "target": "assurance-reviewer",
+      "label": "model card inspection",
+      "crosses_boundary": "artifact-boundary"
+    }
+  ]
+}
