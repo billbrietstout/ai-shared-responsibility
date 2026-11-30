@@ -1,0 +1,106 @@
+{
+  "representation_meta": {
+    "title": "Clinical Intake & Triage Assistant",
+    "version": "1.0",
+    "source_dialect": "canonical"
+  },
+  "nodes": [
+    {
+      "id": "actor-patient",
+      "label": "Patient",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "actor-clinician",
+      "label": "Triage Clinician",
+      "kind": "actor",
+      "is_ai": false
+    },
+    {
+      "id": "comp-intake-api",
+      "label": "Intake Web & API Gateway",
+      "kind": "process",
+      "is_ai": false,
+      "drawn_controls": [
+        "TLS 1.3",
+        "OIDC Auth"
+      ]
+    },
+    {
+      "id": "comp-llm-endpoint",
+      "label": "Managed LLM Inference API",
+      "kind": "ai_component",
+      "is_ai": true,
+      "ai_role": "llm"
+    },
+    {
+      "id": "store-triage-queue",
+      "label": "Triage Queue",
+      "kind": "data_store",
+      "is_ai": false
+    }
+  ],
+  "trust_boundaries": [
+    {
+      "id": "tb-public",
+      "label": "Public Internet",
+      "contains": [
+        "actor-patient"
+      ]
+    },
+    {
+      "id": "tb-vpc",
+      "label": "Clinical VPC",
+      "contains": [
+        "actor-clinician",
+        "comp-intake-api",
+        "store-triage-queue"
+      ]
+    },
+    {
+      "id": "tb-llm",
+      "label": "External Model Boundary",
+      "contains": [
+        "comp-llm-endpoint"
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "flow-01",
+      "source": "actor-patient",
+      "target": "comp-intake-api",
+      "label": "Submit intake",
+      "protocol": "HTTPS",
+      "crosses_boundary": "tb-public -> tb-vpc"
+    },
+    {
+      "id": "flow-02",
+      "source": "comp-intake-api",
+      "target": "comp-llm-endpoint",
+      "label": "Send prompt",
+      "protocol": "HTTPS",
+      "crosses_boundary": "tb-vpc -> tb-llm",
+      "drawn_controls": [
+        "API Key Auth"
+      ]
+    },
+    {
+      "id": "flow-03",
+      "source": "comp-llm-endpoint",
+      "target": "store-triage-queue",
+      "label": "Enqueue case",
+      "crosses_boundary": "tb-llm -> tb-vpc"
+    },
+    {
+      "id": "flow-04",
+      "source": "actor-clinician",
+      "target": "store-triage-queue",
+      "label": "Review case",
+      "drawn_controls": [
+        "RBAC"
+      ]
+    }
+  ]
+}
