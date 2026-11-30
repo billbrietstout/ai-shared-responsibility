@@ -272,6 +272,7 @@
       <summary>Options</summary>
       <div class="options-body">
         <p id="model-source" class="small muted"></p>
+        <label id="scoped-process-wrap" hidden>Business process <select id="scoped-process-pick"></select></label>
         <p id="mode-why" class="small">Each layer can be assessed on its own, alongside L3 and L4 assessments. A scoped assessment's results feed into the holistic view.</p>
         <div class="start-choices" role="radiogroup" aria-label="Assessment mode">
           <label><input type="radio" name="assessment-mode" value="holistic" checked> Holistic</label>
@@ -23824,10 +23825,99 @@ var TM = (function () {
     return m;
   }
 
-  function scopedModel(layer, om) {
+  function scopedModel(layer, om, source) {
     if (OPERATING_MODELS.indexOf(om) < 0) om = "Agent-PaaS";
-    if (layer === "L5") return modelL5(om);
-    return modelL2(om);
+    if (layer !== "L2" && layer !== "L5") layer = "L2";
+    if (!source || !Array.isArray(source.components)) return layer === "L5" ? modelL5(om) : modelL2(om);
+
+    /* Build the scoped inventory from the selected holistic business-process example.
+       L2/L5 assets stay in their SRF layer; directly connected components outside
+       that layer are shown as edge actors so the dependency and impact path remains visible. */
+    var inLayer = source.components.filter(function (c) { return c.layer === layer; });
+    if (!inLayer.length) return layer === "L5" ? modelL5(om) : modelL2(om);
+    var ids = {};
+    inLayer.forEach(function (c) { ids[c.id] = true; });
+    var sourceById = {};
+    source.components.forEach(function (c) { sourceById[c.id] = c; });
+    var edgeIds = {};
+    var links = [];
+    (source.relationships || []).forEach(function (r) {
+      var fromIn = !!ids[r.from], toIn = !!ids[r.to];
+      if (!fromIn && !toIn) return;
+      links.push(r);
+      if (fromIn && !toIn && sourceById[r.to]) edgeIds[r.to] = true;
+      if (toIn && !fromIn && sourceById[r.from]) edgeIds[r.from] = true;
+    });
+    var processName = (source.system && source.system.name) || "Selected business process";
+    var m = shellScoped(
+      "sys.scoped-" + layer.toLowerCase() + "-" + String(source.system && source.system.id || "process").replace(/[^a-z0-9.-]/gi, "-"),
+      processName + " — " + layer + " assessment",
+      om,
+      (source.system && source.system.as_of) || "2026-11-29",
+      "Scoped assessment of " + layer + " for " + processName + ". The inventory is taken from the selected business-process example. Connected components outside " + layer + " are shown as edge actors to make dependencies and business impacts visible. Owners and obligations retain the source example's status.",
+      layer
+    );
+    m.system.business_process_id = source.system && source.system.id || null;
+    m.system.business_process_name = processName;
+    m.system.source_example = source.system && source.system.name || processName;
+    m.components = inLayer.map(function (c) { return clone(c); });
+    Object.keys(edgeIds).forEach(function (id) {
+      var c = clone(sourceById[id]);
+      c.edge_actor = true;
+      c.edge_verb = "connects to";
+      c.asset_kind = c.type || "connected component";
+      c.notes = (c.notes ? c.notes + " " : "") + "Outside " + layer + "; included to show its direct dependency or business-process impact.";
+      m.components.push(c);
+    });
+    m.edge_links = links.map(function (r) {
+      return edgeLink("edge." + r.id, r.from, r.to, r.type || "relates to");
+    });
+    var layerThreats = (source.threats || []).filter(function (t) { return !!ids[t.target_component_id]; });
+    var threatIds = {};
+    layerThreats.forEach(function (t) { threatIds[t.id] = true; });
+    var referencedControlIds = {};
+    layerThreats.forEach(function (t) { (t.control_ids || []).forEach(function (id) { referencedControlIds[id] = true; }); });
+    var layerControls = (source.controls || []).filter(function (c) { return !!ids[c.component_id] || !!referencedControlIds[c.id]; });
+    var controlIds = {};
+    layerControls.forEach(function (c) { controlIds[c.id] = true; });
+    m.threats = layerThreats.map(function (t) { return clone(t); });
+    m.controls = layerControls.map(function (c) { return clone(c); });
+    var obligationIds = {};
+    layerThreats.forEach(function (t) { (t.obligation_ids || []).forEach(function (id) { obligationIds[id] = true; }); });
+    layerControls.forEach(function (c) { (c.obligation_links || []).forEach(function (x) { obligationIds[typeof x === "string" ? x : x.obligation_id || x.id] = true; }); });
+    m.obligations = (source.obligations || []).filter(function (o) { return !!obligationIds[o.id]; }).map(function (o) { return clone(o); });
+    m.stakeholders = (source.stakeholders || []).filter(function (st) {
+      return (st.affected_by_component_ids || []).some(function (id) { return !!ids[id]; }) ||
+        (st.id && layerThreats.some(function (t) { return (t.stakeholder_ids || []).indexOf(st.id) >= 0; }));
+    }).map(function (st) { return clone(st); });
+
+    var stages = layer === "L5" ? L5_STAGES : L2_STAGES;
+    var byStage = {};
+    stages.forEach(function (stage) {
+      var component = inLayer[0];
+      byStage[stage] = blankRow(component.id, stage, om, layer,
+        "No threat-to-control result is asserted for this lifecycle stage in the selected example.");
+    });
+    layerThreats.forEach(function (t, index) {
+      var stage = layer === "L2" ? "retrieve" : "source or select";
+      var c = (t.control_ids || []).map(function (id) { return m.controls.filter(function (x) { return x.id === id; })[0]; }).filter(Boolean)[0];
+      var row = c ? rowFromControl(t.target_component_id, stage, c, c.status || "placeholder", {
+        threat_id: t.id,
+        catalog_threat_id: t.catalog_threat_id || null,
+        note: "Control and threat are taken from the selected holistic business-process example."
+      }) : blankRow(t.target_component_id, stage, om, layer,
+        "Threat is taken from the selected holistic example. No directly linked control was found in that example.");
+      row.threat_id = t.id;
+      row.catalog_threat_id = t.catalog_threat_id || null;
+      byStage[stage] = row;
+    });
+    m.layer_results = stageRows(layer, om, byStage, inLayer[0].id);
+    m.scope_notes.push({
+      id: "source-business-process",
+      status: "source",
+      reason: "Inventory, threat records, controls, obligations, stakeholders, and direct relationships are drawn from " + processName + ". Edge actors are adjacent components outside " + layer + ". Blank lifecycle stages are not findings; they indicate that the selected example does not define a result for that stage."
+    });
+    return m;
   }
 
   return {
@@ -23849,7 +23939,7 @@ if (typeof module !== "undefined") module.exports = TM;
 (function () {
   "use strict";
   var doc = document;
-  var STATE = { model: null, selected: null, selectedThreat: null, mode: "worst", tab: "details", hidden: {}, ownerOverlay: false, exampleId: "o2c", view: "graph" };
+  var STATE = { model: null, selected: null, selectedThreat: null, mode: "worst", tab: "details", hidden: {}, ownerOverlay: false, exampleId: "o2c", scopedExampleId: "o2c", view: "graph" };
   window.TM_STATE = STATE;
   var REL_STYLE = {
     composition: { color: "#334155", dash: "" },
@@ -24104,6 +24194,10 @@ if (typeof module !== "undefined") module.exports = TM;
     renderOverlayToggles();
     $("mode").value = STATE.mode;
     syncExamplePick();
+    var scopedPick = $("scoped-process-pick");
+    if (scopedPick) scopedPick.value = STATE.scopedExampleId || catalogExampleId || "o2c";
+    var scopedWrap = $("scoped-process-wrap");
+    if (scopedWrap) scopedWrap.hidden = !isScoped(STATE.model);
   }
   function syncExamplePick() {
     var pick = $("example-pick");
@@ -24776,6 +24870,7 @@ if (typeof module !== "undefined") module.exports = TM;
     var results = $("results-wrap");
     if (results) results.hidden = !scoped;
     ["example-wrap", "cascade-wrap"].forEach(function (id) { var el = $(id); if (el) el.hidden = scoped; });
+    if ($("scoped-process-wrap")) $("scoped-process-wrap").hidden = !scoped;
     if ($("rel-filters")) $("rel-filters").hidden = STATE.view === "list" || scoped;
     if (scoped || STATE.view === "list") hideRelTip();
     var cascadeTab = doc.querySelector('.tab[data-tab="cascade"]');
@@ -24868,6 +24963,7 @@ if (typeof module !== "undefined") module.exports = TM;
     return rec;
   }
   function EXAMPLE() { return JSON.parse($(exampleRecord(STATE.exampleId || "o2c").el).textContent); }
+  function EXAMPLE_FOR(id) { return JSON.parse($(exampleRecord(id || "o2c").el).textContent); }
   function renderOverlayToggles() {
     var box = $("overlay-controls"); if (!box) return;
     var s = STATE.model.system, enabled = s.overlays_enabled || [];
@@ -24910,12 +25006,11 @@ if (typeof module !== "undefined") module.exports = TM;
     }
     if (STATE.exampleId) catalogExampleId = STATE.exampleId;
     STATE.exampleId = null;
-    var model = TM.scopedModel(mode, "Agent-PaaS");
+    STATE.scopedExampleId = catalogExampleId || STATE.scopedExampleId || "o2c";
+    var model = TM.scopedModel(mode, $("om").value || "Agent-PaaS", EXAMPLE_FOR(STATE.scopedExampleId));
     syncModeRadios(mode);
     load(model);
-    setSource(mode === "L5"
-      ? "Scoped: L5 AI Model Provider. Weights stay on IaaS. The vendor model follows the operating model."
-      : "Scoped: L2 AI Information. Refund policy knowledge base.");
+    setSource("Scoped: " + mode + " for " + exampleRecord(STATE.scopedExampleId).name + ". Inventory and connected dependencies are taken from the selected business-process example.");
   }
   function rememberPanel() {
     var box = $("assessment-mode");
@@ -25071,11 +25166,9 @@ if (typeof module !== "undefined") module.exports = TM;
     $("om").addEventListener("change", function () {
       if (scopedOn()) {
         var layer = STATE.model.system.assessment_layer;
-        var model = TM.scopedModel(layer, $("om").value);
+        var model = TM.scopedModel(layer, $("om").value, EXAMPLE_FOR(STATE.scopedExampleId || catalogExampleId));
         load(model);
-        setSource(layer === "L5"
-          ? "Scoped: L5 AI Model Provider. Operating model " + $("om").value + ". Weights stay on IaaS."
-          : "Scoped: L2 AI Information. Operating model " + $("om").value + ".");
+        setSource("Scoped: " + layer + " for " + exampleRecord(STATE.scopedExampleId || catalogExampleId).name + ". Operating model " + $("om").value + ".");
         return;
       }
       STATE.model.system.operating_model = $("om").value; render();
@@ -25092,6 +25185,16 @@ if (typeof module !== "undefined") module.exports = TM;
       syncModeRadios("holistic");
       load(EXAMPLE());
       setSource("Showing the example in the picker.");
+    });
+    $("scoped-process-pick").innerHTML = EXAMPLE_CATALOG.map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + "</option>"; }).join("");
+    $("scoped-process-pick").addEventListener("change", function () {
+      var id = $("scoped-process-pick").value;
+      if (!id || !scopedOn()) return;
+      STATE.scopedExampleId = id;
+      catalogExampleId = id;
+      var layer = STATE.model.system.assessment_layer;
+      load(TM.scopedModel(layer, $("om").value, EXAMPLE_FOR(id)));
+      setSource("Scoped: " + layer + " for " + exampleRecord(id).name + ". Inventory and connected dependencies are taken from the selected business-process example.");
     });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="assessment-mode"]'), function (r) {
       r.addEventListener("change", function () { if (r.checked) setAssessment(r.value); });
