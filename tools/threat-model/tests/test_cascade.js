@@ -30,19 +30,25 @@ function findGraphNode(id) {
   const escId = id.replace(/"/g, '\\"');
   const direct =
     doc.querySelector(`#graph .node[data-id="${escId}"]`) ||
-    doc.querySelector(`#graph [data-id="${escId}"]`) ||
-    doc.querySelector(`#graph [data-node-id="${escId}"]`) ||
-    doc.querySelector(`#graph [data-cmp-id="${escId}"]`) ||
-    doc.querySelector(`#graph [data-component="${escId}"]`) ||
-    doc.querySelector(`#graph [data-target="${escId}"]`);
+    doc.querySelector(`#graph [data-id="${escId}"]`);
   if (direct) return direct;
 
-  const slug = id.replace(/^cmp\./, "").replace(/[-_]+/g, " ").toLowerCase();
-  const candidates = Array.from(
-    doc.querySelectorAll("#graph .scoped-canvas [data-id], #graph .scoped-canvas > *, #graph .scoped-card, #graph .card, #graph [role='button']")
-  );
+  const activeModel = (w.TM && w.TM.active && w.TM_STATE && w.TM_STATE.model)
+    ? w.TM.active(w.TM_STATE.model)
+    : (w.TM_STATE && w.TM_STATE.model);
+  const comp = (activeModel && activeModel.components || []).find((c) => c.id === id);
+
+  const needles = [
+    id,
+    comp && comp.name,
+    id.replace(/^cmp\./, "").replace(/[-_]+/g, " ")
+  ]
+    .filter(Boolean)
+    .map((s) => s.toLowerCase());
+
+  const cards = Array.from(doc.querySelectorAll("#graph .scoped-canvas .grp .node, #graph .grp .node"));
   return (
-    candidates.find((el) => {
+    cards.find((el) => {
       const hay = [
         el.textContent || "",
         el.getAttribute("title") || "",
@@ -50,7 +56,7 @@ function findGraphNode(id) {
       ]
         .join(" ")
         .toLowerCase();
-      return hay.includes(id.toLowerCase()) || (slug && hay.includes(slug));
+      return needles.some((n) => hay.includes(n));
     }) || null
   );
 }
