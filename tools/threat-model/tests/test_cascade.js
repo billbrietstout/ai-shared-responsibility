@@ -28,15 +28,30 @@ const st = (r, id) => (r.nodes[id] ? r.nodes[id].state : "not reached");
 function findGraphNode(id) {
   const doc = w.document;
   const escId = id.replace(/"/g, '\\"');
-  return (
+  const direct =
     doc.querySelector(`#graph .node[data-id="${escId}"]`) ||
     doc.querySelector(`#graph [data-id="${escId}"]`) ||
     doc.querySelector(`#graph [data-node-id="${escId}"]`) ||
     doc.querySelector(`#graph [data-cmp-id="${escId}"]`) ||
-    Array.from(doc.querySelectorAll("#graph .scoped-canvas > *, #graph .scoped-card, #graph .card")).find(
-      (el) => el.textContent && el.textContent.includes(id)
-    ) ||
-    null
+    doc.querySelector(`#graph [data-component="${escId}"]`) ||
+    doc.querySelector(`#graph [data-target="${escId}"]`);
+  if (direct) return direct;
+
+  const slug = id.replace(/^cmp\./, "").replace(/[-_]+/g, " ").toLowerCase();
+  const candidates = Array.from(
+    doc.querySelectorAll("#graph .scoped-canvas [data-id], #graph .scoped-canvas > *, #graph .scoped-card, #graph .card, #graph [role='button']")
+  );
+  return (
+    candidates.find((el) => {
+      const hay = [
+        el.textContent || "",
+        el.getAttribute("title") || "",
+        el.getAttribute("aria-label") || ""
+      ]
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(id.toLowerCase()) || (slug && hay.includes(slug));
+    }) || null
   );
 }
 
