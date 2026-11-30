@@ -155,6 +155,8 @@ def write_tradecraft(pack: dict, gold: dict, gold_dir: Path, dest: Path, role: s
     chain = [c["id"] for c in pack["chain"] if c["track"] == "A"]
     prompts = by_id(pack)
     for kind in FORMAT_FILES:
+        if not (gold_dir / FORMAT_FILES[kind]).exists():
+            continue
         out_dir = dest / gold["system_id"] / kind
         out_dir.mkdir(parents=True, exist_ok=True)
         mapping = dict(mapping_base)
@@ -204,6 +206,8 @@ def write_baseline(pack: dict, gold: dict, gold_dir: Path, dest: Path, prompt_id
     prompts = by_id(pack)
     tmpl = prompts[prompt_id]["template"]
     for kind in FORMAT_FILES:
+        if not (gold_dir / FORMAT_FILES[kind]).exists():
+            continue
         out_dir = dest / gold["system_id"] / kind
         out_dir.mkdir(parents=True, exist_ok=True)
         text = saturate(tmpl, {
