@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/tools/prompts/threat-model/representation.schema.json",
+  "title": "AI-Enabled System Threat Model Representation",
+  "description": "Canonical JSON schema for system topology inputs (actors, processes, data stores, AI components, trust boundaries, and directed data flows) consumed by the AI Shared Responsibility threat modeling prompt pack.",
+  "type": "object",
+  "required": ["nodes", "flows"],
+  "additionalProperties": false,
+  "properties": {
+    "representation_meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "version": { "type": "string" },
+        "description": { "type": "string" },
+        "source_dialect": {
+          "type": "string",
+          "enum": ["canonical", "threat-dragon-v2", "structurizr", "excalidraw", "graph-json"]
+        }
+      }
+    },
+    "trust_boundaries": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "contains"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:-]+$"
+          },
+          "label": { "type": "string", "minLength": 1 },
+          "contains": {
+            "type": "array",
+            "description": "IDs of nodes or nested child trust_boundaries contained within this boundary.",
+            "items": { "type": "string" },
+            "uniqueItems": true
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "kind", "is_ai"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:-]+$"
+          },
+          "label": { "type": "string", "minLength": 1 },
+          "kind": {
+            "type": "string",
+            "enum": ["actor", "process", "data_store", "ai_component", "external_entity"]
+          },
+          "is_ai": { "type": "boolean" },
+          "ai_role": {
+            "type": ["string", "null"],
+            "examples": ["llm", "agent", "embedding", "retriever", "reranker", "guardrail", "mcp-server", "classifier"]
+          },
+          "technology": { "type": ["string", "null"] },
+          "drawn_controls": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "source", "target", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:-]+$"
+          },
+          "source": { "type": "string", "minLength": 1 },
+          "target": { "type": "string", "minLength": 1 },
+          "label": { "type": "string", "minLength": 1 },
+          "protocol": { "type": ["string", "null"] },
+          "data_classification": { "type": ["string", "null"] },
+          "crosses_boundary": {
+            "type": ["string", "null"],
+            "description": "Optional boundary transition formatted as '<source_boundary_id> -> <target_boundary_id>' or single boundary id."
+          },
+          "drawn_controls": {
+            "type": "array",
+            "items": { "type": "string", "minLength": 1 },
+            "uniqueItems": true
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

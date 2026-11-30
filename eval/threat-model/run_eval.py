@@ -8,7 +8,7 @@ Usage:
 
 Prediction layout:
   <pred>/<system_id>/<format>.json
-  where format is image, mermaid, or svg.
+  where format is image, mermaid, svg, or json.
 
 Without --pred, scores the gold-echo fixture (inventory copied into the output
 schema, no threats). That checks the harness, not a model.
