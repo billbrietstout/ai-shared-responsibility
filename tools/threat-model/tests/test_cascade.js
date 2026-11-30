@@ -27,10 +27,16 @@ const st = (r, id) => (r.nodes[id] ? r.nodes[id].state : "not reached");
 
 function findGraphNode(id) {
   const doc = w.document;
+  const graph = doc.getElementById("graph");
+  if (!graph) return null;
+
   const escId = id.replace(/"/g, '\\"');
   const direct =
-    doc.querySelector(`#graph .node[data-id="${escId}"]`) ||
-    doc.querySelector(`#graph [data-id="${escId}"]`);
+    graph.querySelector(`.node[data-id="${escId}"]`) ||
+    graph.querySelector(`[data-id="${escId}"]`) ||
+    graph.querySelector(`[data-node-id="${escId}"]`) ||
+    graph.querySelector(`[data-cmp-id="${escId}"]`) ||
+    graph.querySelector(`[id="${escId}"]`);
   if (direct) return direct;
 
   const activeModel = (w.TM && w.TM.active && w.TM_STATE && w.TM_STATE.model)
@@ -46,19 +52,23 @@ function findGraphNode(id) {
     .filter(Boolean)
     .map((s) => s.toLowerCase());
 
-  const cards = Array.from(doc.querySelectorAll("#graph .scoped-canvas .grp .node, #graph .grp .node"));
-  return (
-    cards.find((el) => {
-      const hay = [
-        el.textContent || "",
-        el.getAttribute("title") || "",
-        el.getAttribute("aria-label") || ""
-      ]
-        .join(" ")
-        .toLowerCase();
-      return needles.some((n) => hay.includes(n));
-    }) || null
-  );
+  const nodes = Array.from(graph.querySelectorAll(".node, .grp > div, [role='button']"));
+  const match = nodes.find((el) => {
+    const hay = [
+      el.textContent || "",
+      el.getAttribute("title") || "",
+      el.getAttribute("aria-label") || ""
+    ]
+      .join(" ")
+      .toLowerCase();
+    return needles.some((n) => hay.includes(n));
+  });
+
+  if (!match) {
+    console.error("findGraphNode miss for", id, "model ids:", (activeModel && activeModel.components || []).map((c) => c.id));
+    console.error("#graph html:", graph.innerHTML.slice(0, 1200));
+  }
+  return match || null;
 }
 
 test("embedded example equals example-o2c.json", () => {
