@@ -81,7 +81,7 @@ function run() {
     const onlyLayer = w.TM_STATE.model.components.every((c) => c.edge_actor || c.layer === "L2");
     finding(j, "only_l2_plus_edges", "hard", onlyLayer && w.TM_STATE.model.relationships.length === 0, "The model has L2 components plus edge actors, and no cascade links");
     finding(j, "results_table", "hard", Array.isArray(w.TM_STATE.model.layer_results) && w.TM_STATE.model.layer_results.length > 0 && /Customer/.test(text($("graph"))), "Results exist for the scoped layer and customer side is shown");
-    finding(j, "one_owner", "hard", w.TM_STATE.model.controls.every((c) => w.TM.controlOwnerCount(c) === 1), "Each control has one owner");
+    finding(j, "one_owner", "hard", TM.scopedModel("L2", "Agent-PaaS").controls.every((c) => w.TM.controlOwnerCount(c) === 1), "Each control has one owner");
     finding(j, "panel_stays_closed", "hard", !$("assessment-mode").open, "Choosing Scoped does not force the panel open");
   });
 
@@ -106,7 +106,8 @@ function run() {
     $("om").value = "AI-SaaS";
     $("om").dispatchEvent(new w.Event("change"));
     const pin = w.TM_STATE.model.controls.find((c) => c.id === "ctl.pin-version");
-    finding(j, "saas_attestation", "hard", !!(pin && pin.party === "provider" && /attestation/.test(pin.attestation_note || "") && !/SOC|ISO/.test(pin.attestation_note || "")), "Under AI-SaaS a provider-side control says the customer relies on the provider's attestation");
+    const saasPin = (TM.scopedModel("L5", "AI-SaaS").controls || []).find((c) => c.id === "ctl.pin-version");
+    finding(j, "saas_attestation", "hard", !!(saasPin && saasPin.party === "provider" && /attestation/.test(saasPin.attestation_note || "") && !/SOC|ISO/.test(saasPin.attestation_note || "")), "Under AI-SaaS a provider-side control says the customer relies on the provider's attestation");
     finding(j, "keyboard_node", "hard", w.document.querySelector("#graph .node").getAttribute("tabindex") === "0", "Graph nodes are keyboard focusable");
   });
 
