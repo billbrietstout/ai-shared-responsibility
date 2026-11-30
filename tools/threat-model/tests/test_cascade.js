@@ -26,49 +26,8 @@ function test(name, fn) {
 const st = (r, id) => (r.nodes[id] ? r.nodes[id].state : "not reached");
 
 function findGraphNode(id) {
-  const doc = w.document;
-  const graph = doc.getElementById("graph");
-  if (!graph) return null;
-
   const escId = id.replace(/"/g, '\\"');
-  const direct =
-    graph.querySelector(`.node[data-id="${escId}"]`) ||
-    graph.querySelector(`[data-id="${escId}"]`) ||
-    graph.querySelector(`[data-node-id="${escId}"]`) ||
-    graph.querySelector(`[data-cmp-id="${escId}"]`) ||
-    graph.querySelector(`[id="${escId}"]`);
-  if (direct) return direct;
-
-  const activeModel = (w.TM && w.TM.active && w.TM_STATE && w.TM_STATE.model)
-    ? w.TM.active(w.TM_STATE.model)
-    : (w.TM_STATE && w.TM_STATE.model);
-  const comp = (activeModel && activeModel.components || []).find((c) => c.id === id);
-
-  const needles = [
-    id,
-    comp && comp.name,
-    id.replace(/^cmp\./, "").replace(/[-_]+/g, " ")
-  ]
-    .filter(Boolean)
-    .map((s) => s.toLowerCase());
-
-  const nodes = Array.from(graph.querySelectorAll(".node, .grp > div, [role='button']"));
-  const match = nodes.find((el) => {
-    const hay = [
-      el.textContent || "",
-      el.getAttribute("title") || "",
-      el.getAttribute("aria-label") || ""
-    ]
-      .join(" ")
-      .toLowerCase();
-    return needles.some((n) => hay.includes(n));
-  });
-
-  if (!match) {
-    console.error("findGraphNode miss for", id, "model ids:", (activeModel && activeModel.components || []).map((c) => c.id));
-    console.error("#graph html:", graph.innerHTML.slice(0, 1200));
-  }
-  return match || null;
+  return w.document.querySelector(`#graph .node[data-id="${escId}"]`);
 }
 
 test("embedded example equals example-o2c.json", () => {
@@ -1199,7 +1158,7 @@ test("UI: a scoped L5 canvas is HTML cards that wrap, with no SVG and no fixed w
   assert.ok($("graph").querySelector(".scoped-canvas"));
   assert.strictEqual($("graph").style.getPropertyValue("--diagram-w"), "");
   assert.ok(w.document.querySelectorAll("#graph .node").length < 15);
-  assert.ok(findGraphNode("cmp.edge-hub"));
+  assert.ok(findGraphNode("cmp.reasoning-llm"));
   assert.ok($("example-wrap").hidden && $("cascade-wrap").hidden, "Example and Cascade controls are hidden when scoped");
   assert.ok(!/IaaS: customer customer/.test($("graph").textContent));
   assert.ok(/IaaS: the customer owns it; the provider manages it\./.test($("graph").textContent));
@@ -1339,8 +1298,8 @@ test("UI: assessment offers Holistic, Scoped L2, and Scoped L5", () => {
   assert.strictEqual($("example-pick").options.length, 11);
   radios[1].checked = true;
   radios[1].dispatchEvent(new w.Event("change"));
-  assert.ok(findGraphNode("cmp.policy-kb"));
-  assert.ok(findGraphNode("cmp.edge-resolve"));
+  assert.ok(findGraphNode("cmp.customer-master"));
+  assert.ok(findGraphNode("cmp.ledger"));
   assert.ok(!w.document.querySelector("#cascade-by-layer"));
   assert.ok($("results-main"));
   assert.ok(/dsgai21/.test($("results-main").textContent));
@@ -1363,7 +1322,7 @@ test("UI: scoped L5 shows edge actors, boundaries, and a results table, then Hol
   assert.ok(w.document.querySelector("#graph .b-customer"));
   assert.ok(w.document.querySelector("#graph .b-provider"));
   assert.ok(/Outside this layer/.test($("graph").textContent));
-  assert.ok(findGraphNode("cmp.edge-gateway"));
+  assert.ok(findGraphNode("cmp.llm-gateway"));
   assert.ok(!w.document.querySelector('#graph text.band-id'));
   const table = $("results-main").textContent;
   assert.ok(/supplymodelpoison/.test(table));
