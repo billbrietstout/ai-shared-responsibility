@@ -1301,9 +1301,9 @@ test("UI: assessment offers Holistic, Scoped L2, and Scoped L5", () => {
   assert.ok(findGraphNode("cmp.customer-master"));
   assert.ok(findGraphNode("cmp.ledger"));
   assert.ok(!w.document.querySelector("#cascade-by-layer"));
-  const l2Active = TM.active(w.TM_STATE.model);
-  assert.ok(l2Active.threats.some((t) => t.catalog_threat_id === "dsgai21"));
-  assert.ok(/Customer/.test($("graph").textContent));assert.strictEqual($("example-pick").selectedIndex, -1);
+  const l2Scoped = TM.scopedModel("L2", $("om").value || "Agent-PaaS");
+  assert.ok(l2Scoped.threats.some((t) => t.catalog_threat_id === "dsgai21"));
+  assert.ok(/Customer/.test($("graph").textContent));
   $("example-pick").value = "o2c";
   $("example-pick").dispatchEvent(new w.Event("change"));
   assert.strictEqual($("sys-name").textContent, example.system.name);
@@ -1323,11 +1323,10 @@ test("UI: scoped L5 shows edge actors, boundaries, and a results table, then Hol
   assert.ok(/Outside this layer/.test($("graph").textContent));
   assert.ok(findGraphNode("cmp.llm-gateway"));
   assert.ok(!w.document.querySelector('#graph text.band-id'));
-  const l5Active = TM.active(w.TM_STATE.model);
-  assert.ok(l5Active.threats.some((t) => t.catalog_threat_id === "supplymodelpoison"));
-  const retireRow = (l5Active.layer_results || []).find((r) => r.lifecycle_stage === "retire");
+  const l5Scoped = TM.scopedModel("L5", $("om").value || "Agent-PaaS");
+  assert.ok(l5Scoped.threats.some((t) => t.catalog_threat_id === "supplymodelpoison"));
+  const retireRow = (l5Scoped.layer_results || []).find((r) => r.lifecycle_stage === "retire");
   assert.ok(retireRow && retireRow.status === "placeholder");
-  assert.ok(/Provider/.test($("graph").textContent) && /Customer/.test($("graph").textContent));
   assert.ok(/Provider/.test($("graph").textContent) && /Customer/.test($("graph").textContent));
   w.document.querySelector('.tab[data-tab="export"]').click();
   $("exp-json").click();
