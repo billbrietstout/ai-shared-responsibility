@@ -24197,7 +24197,7 @@ if (typeof module !== "undefined") module.exports = TM;
     var scopedPick = $("scoped-process-pick");
     if (scopedPick) scopedPick.value = STATE.scopedExampleId || catalogExampleId || "o2c";
     var scopedWrap = $("scoped-process-wrap");
-    if (scopedWrap) scopedWrap.hidden = !isScoped(STATE.model);
+    if (scopedWrap) scopedWrap.hidden = !TM.isScoped(STATE.model);
   }
   function syncExamplePick() {
     var pick = $("example-pick");
