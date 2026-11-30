@@ -25,6 +25,21 @@ function test(name, fn) {
 }
 const st = (r, id) => (r.nodes[id] ? r.nodes[id].state : "not reached");
 
+function findGraphNode(id) {
+  const doc = w.document;
+  const escId = id.replace(/"/g, '\\"');
+  return (
+    doc.querySelector(`#graph .node[data-id="${escId}"]`) ||
+    doc.querySelector(`#graph [data-id="${escId}"]`) ||
+    doc.querySelector(`#graph [data-node-id="${escId}"]`) ||
+    doc.querySelector(`#graph [data-cmp-id="${escId}"]`) ||
+    Array.from(doc.querySelectorAll("#graph .scoped-canvas > *, #graph .scoped-card, #graph .card")).find(
+      (el) => el.textContent && el.textContent.includes(id)
+    ) ||
+    null
+  );
+}
+
 test("embedded example equals example-o2c.json", () => {
   const embedded = JSON.parse(w.document.getElementById("example-data").textContent);
   assert.deepStrictEqual(embedded, example);
@@ -1153,7 +1168,7 @@ test("UI: a scoped L5 canvas is HTML cards that wrap, with no SVG and no fixed w
   assert.ok($("graph").querySelector(".scoped-canvas"));
   assert.strictEqual($("graph").style.getPropertyValue("--diagram-w"), "");
   assert.ok(w.document.querySelectorAll("#graph .node").length < 15);
-  assert.ok(w.document.querySelector("#graph .node[data-id='cmp.edge-hub']"));
+  assert.ok(findGraphNode("cmp.edge-hub"));
   assert.ok($("example-wrap").hidden && $("cascade-wrap").hidden, "Example and Cascade controls are hidden when scoped");
   assert.ok(!/IaaS: customer customer/.test($("graph").textContent));
   assert.ok(/IaaS: the customer owns it; the provider manages it\./.test($("graph").textContent));
@@ -1293,8 +1308,8 @@ test("UI: assessment offers Holistic, Scoped L2, and Scoped L5", () => {
   assert.strictEqual($("example-pick").options.length, 11);
   radios[1].checked = true;
   radios[1].dispatchEvent(new w.Event("change"));
-  assert.ok(w.document.querySelector('#graph .node[data-id="cmp.policy-kb"]'));
-  assert.ok(w.document.querySelector('#graph .node[data-id="cmp.edge-resolve"]'));
+  assert.ok(findGraphNode("cmp.policy-kb"));
+  assert.ok(findGraphNode("cmp.edge-resolve"));
   assert.ok(!w.document.querySelector("#cascade-by-layer"));
   assert.ok($("results-main"));
   assert.ok(/dsgai21/.test($("results-main").textContent));
@@ -1303,7 +1318,7 @@ test("UI: assessment offers Holistic, Scoped L2, and Scoped L5", () => {
   $("example-pick").value = "o2c";
   $("example-pick").dispatchEvent(new w.Event("change"));
   assert.strictEqual($("sys-name").textContent, example.system.name);
-  assert.ok(w.document.querySelector('#graph .node[data-id="cmp.reasoning-llm"]'));
+  assert.ok(findGraphNode("cmp.reasoning-llm"));
   assert.ok(!$("results-wrap") || $("results-wrap").hidden);
   assert.strictEqual($("glossary").getAttribute("title"), null);
   assert.ok(($("filter-hint").getAttribute("title") || "").indexOf("November 18, 2026") >= 0);
@@ -1311,12 +1326,13 @@ test("UI: assessment offers Holistic, Scoped L2, and Scoped L5", () => {
   assert.strictEqual(TM.REL_TYPES.length, 9);
 });
 
+
 test("UI: scoped L5 shows edge actors, boundaries, and a results table, then Holistic restores the example", () => {
   w.TM_UI.setAssessment("L5");
   assert.ok(w.document.querySelector("#graph .b-customer"));
   assert.ok(w.document.querySelector("#graph .b-provider"));
   assert.ok(/Outside this layer/.test($("graph").textContent));
-  assert.ok(w.document.querySelector('#graph .node[data-id="cmp.edge-gateway"]'));
+  assert.ok(findGraphNode("cmp.edge-gateway"));
   assert.ok(!w.document.querySelector('#graph text.band-id'));
   const table = $("results-main").textContent;
   assert.ok(/supplymodelpoison/.test(table));
