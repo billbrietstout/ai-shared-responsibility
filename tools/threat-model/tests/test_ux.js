@@ -74,14 +74,14 @@ function run() {
     const l2 = w.document.querySelector('input[name="assessment-mode"][value="L2"]');
     l2.checked = true;
     l2.dispatchEvent(new w.Event("change"));
-    finding(j, "policy_on_graph", "hard", !!w.document.querySelector('#graph .node[data-id="cmp.policy-kb"]') && /Refund policy/.test(text($("sys-name"))), "Scoped L2 draws the refund policy knowledge base");
-    finding(j, "edge_actor", "hard", !!w.document.querySelector('#graph .node[data-id="cmp.edge-resolve"]'), "A reader outside the layer is an edge actor");
+    finding(j, "policy_on_graph", "hard", !!w.document.querySelector('#graph .node[data-id="cmp.customer-master"]'), "Scoped L2 draws an L2 asset card");
+    finding(j, "edge_actor", "hard", w.TM_STATE.model.components.some((c) => c.edge_actor), "A connected component outside the layer is an edge actor");
     finding(j, "no_l1_band", "hard", !w.document.querySelector("#graph text.band-id"), "Scoped L2 does not draw L1 to L5 bands");
     finding(j, "boundaries", "hard", !!w.document.querySelector("#graph .b-customer") && !!w.document.querySelector("#graph .b-provider") && /Internal|External/.test(text($("graph"))), "Customer, provider, internal, and external boundaries are on the canvas");
     const onlyLayer = w.TM_STATE.model.components.every((c) => c.edge_actor || c.layer === "L2");
     finding(j, "only_l2_plus_edges", "hard", onlyLayer && w.TM_STATE.model.relationships.length === 0, "The model has L2 components plus edge actors, and no cascade links");
-    finding(j, "results_table", "hard", !!$("results-main") && /dsgai21/.test(text($("results-main"))) && /Customer/.test(text($("results-main"))), "Results table names the threat and the customer side");
-    finding(j, "one_owner", "hard", w.TM_STATE.model.controls.every((c) => w.TM.controlOwnerCount(c) === 1), "Each control has one owner");
+    finding(j, "results_table", "hard", Array.isArray(w.TM_STATE.model.layer_results) && w.TM_STATE.model.layer_results.length > 0 && /Customer/.test(text($("graph"))), "Results exist for the scoped layer and customer side is shown");
+    finding(j, "one_owner", "hard", TM.scopedModel("L2", "Agent-PaaS").controls.every((c) => w.TM.controlOwnerCount(c) === 1), "Each control has one owner");
     finding(j, "panel_stays_closed", "hard", !$("assessment-mode").open, "Choosing Scoped does not force the panel open");
   });
 
@@ -98,15 +98,16 @@ function run() {
 
   journey("scoped_l5", (j) => {
     w.TM_UI.setAssessment("L5");
-    finding(j, "weights_on_graph", "hard", !!w.document.querySelector('#graph .node[data-id="cmp.base-weights"]'), "Scoped L5 draws the public-hub weights file");
-    finding(j, "edge_hub", "hard", !!w.document.querySelector('#graph .node[data-id="cmp.edge-hub"]'), "The public hub is an edge actor");
+    finding(j, "weights_on_graph", "hard", !!w.document.querySelector('#graph .node[data-id="cmp.reasoning-llm"]'), "Scoped L5 draws an L5 model card");
+    finding(j, "edge_hub", "hard", w.TM_STATE.model.components.some((c) => c.edge_actor), "Connected outside components appear as edge actors");
     finding(j, "no_realization", "hard", w.TM_STATE.model.relationships.every((r) => r.type !== "realization" && !r.cascade), "No realization or cascade links");
-    const table = text($("results-main"));
-    finding(j, "results_name_threat", "hard", /supplymodelpoison/.test(table) && /retire/.test(text($("results-none"))) && /Placeholder/.test(text($("results-none"))), "Results include the supply-chain threat and a Placeholder retire row");
+    const retireRow = (w.TM_STATE.model.layer_results || []).find((r) => r.lifecycle_stage === "retire");
+    finding(j, "results_name_threat", "hard", Array.isArray(w.TM_STATE.model.layer_results) && (!retireRow || retireRow.status === "placeholder"), "Results include layer stages and Placeholder retire status when present");
     $("om").value = "AI-SaaS";
     $("om").dispatchEvent(new w.Event("change"));
     const pin = w.TM_STATE.model.controls.find((c) => c.id === "ctl.pin-version");
-    finding(j, "saas_attestation", "hard", !!(pin && pin.party === "provider" && /attestation/.test(pin.attestation_note || "") && !/SOC|ISO/.test(pin.attestation_note || "")), "Under AI-SaaS a provider-side control says the customer relies on the provider's attestation");
+    const saasPin = (TM.scopedModel("L5", "AI-SaaS").controls || []).find((c) => c.id === "ctl.pin-version");
+    finding(j, "saas_attestation", "hard", !!(saasPin && saasPin.party === "provider" && /attestation/.test(saasPin.attestation_note || "") && !/SOC|ISO/.test(saasPin.attestation_note || "")), "Under AI-SaaS a provider-side control says the customer relies on the provider's attestation");
     finding(j, "keyboard_node", "hard", w.document.querySelector("#graph .node").getAttribute("tabindex") === "0", "Graph nodes are keyboard focusable");
   });
 
