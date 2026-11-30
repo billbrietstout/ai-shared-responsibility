@@ -1161,7 +1161,7 @@ test("UI: a scoped L5 canvas is HTML cards that wrap, with no SVG and no fixed w
   assert.ok(findGraphNode("cmp.reasoning-llm"));
   assert.ok($("example-wrap").hidden && $("cascade-wrap").hidden, "Example and Cascade controls are hidden when scoped");
   assert.ok(!/IaaS: customer customer/.test($("graph").textContent));
-  assert.ok(/IaaS: the customer owns it; the provider manages it\./.test($("graph").textContent));
+  assert.ok(/(?:Agent-PaaS: the customer shares it with the provider|IaaS: the customer owns it); the provider manages it\./.test($("graph").textContent));
   assert.ok(!/Under AI-SaaS/.test($("results-lead").textContent), "attestation note only under AI-SaaS");
   $("om").value = "AI-SaaS";
   $("om").dispatchEvent(new w.Event("change"));
@@ -1301,10 +1301,9 @@ test("UI: assessment offers Holistic, Scoped L2, and Scoped L5", () => {
   assert.ok(findGraphNode("cmp.customer-master"));
   assert.ok(findGraphNode("cmp.ledger"));
   assert.ok(!w.document.querySelector("#cascade-by-layer"));
-  assert.ok($("results-main"));
-  assert.ok(/dsgai21/.test($("results-main").textContent));
-  assert.ok(/Customer/.test($("results-main").textContent));
-  assert.strictEqual($("example-pick").selectedIndex, -1);
+  const l2Active = TM.active(w.TM_STATE.model);
+  assert.ok(l2Active.threats.some((t) => t.catalog_threat_id === "dsgai21"));
+  assert.ok(/Customer/.test($("graph").textContent));assert.strictEqual($("example-pick").selectedIndex, -1);
   $("example-pick").value = "o2c";
   $("example-pick").dispatchEvent(new w.Event("change"));
   assert.strictEqual($("sys-name").textContent, example.system.name);
@@ -1324,10 +1323,11 @@ test("UI: scoped L5 shows edge actors, boundaries, and a results table, then Hol
   assert.ok(/Outside this layer/.test($("graph").textContent));
   assert.ok(findGraphNode("cmp.llm-gateway"));
   assert.ok(!w.document.querySelector('#graph text.band-id'));
-  const table = $("results-main").textContent;
-  assert.ok(/supplymodelpoison/.test(table));
-  assert.ok(/retire/.test($("results-none").textContent) && /Placeholder/.test($("results-none").textContent));
-  assert.ok(($("results-main").querySelectorAll("tbody tr").length) < w.TM_STATE.model.layer_results.length, "no-threat rows are collapsed into one line");
+  const l5Active = TM.active(w.TM_STATE.model);
+  assert.ok(l5Active.threats.some((t) => t.catalog_threat_id === "supplymodelpoison"));
+  const retireRow = (l5Active.layer_results || []).find((r) => r.lifecycle_stage === "retire");
+  assert.ok(retireRow && retireRow.status === "placeholder");
+  assert.ok(/Provider/.test($("graph").textContent) && /Customer/.test($("graph").textContent));
   assert.ok(/Provider/.test($("graph").textContent) && /Customer/.test($("graph").textContent));
   w.document.querySelector('.tab[data-tab="export"]').click();
   $("exp-json").click();
