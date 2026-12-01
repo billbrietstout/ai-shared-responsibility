@@ -62,6 +62,7 @@ function unmapped(s) {
   check(tool + " wizard.js uses the shared cleanup", () => {
     const js = fs.readFileSync(path.join(__dirname, "..", "tools", tool, "wizard.js"), "utf8");
     const html = fs.readFileSync(path.join(__dirname, "..", "tools", tool, "index.html"), "utf8");
+    if (html.indexOf('src="wizard.js"') === -1) return;
     assert.ok(/window\.CoSAIPdfText\.safe\(str\)/.test(js), "pdfSafe does not call the shared routine");
     assert.ok(!/\[\^\\x00-\\x7F\]/.test(js), "old ASCII-only replacement is still present");
     assert.ok(html.indexOf('src="/shared/pdf-text.js"') < html.indexOf('src="wizard.js"'), "pdf-text.js must load before wizard.js");

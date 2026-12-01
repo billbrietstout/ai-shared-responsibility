@@ -1,10 +1,10 @@
 {
   "meta": {
     "id": "controls-assessment",
-    "title": "AI Security Controls Assessment: AICM Variant",
-    "subtitle": "Coalition for Secure AI · CoSAI AI SRF five layers, with AICM v1.0.3 control mapping and EU AI Act risk tiers",
+    "title": "AI Security Controls Assessment",
+    "subtitle": "CoSAI AI SRF five layers with CSA AICM v1.0.3 domain tags, OWASP LLM Top 10, and an optional EU AI Act risk-tier question",
     "badge": "AICM ALIGNED",
-    "pdfFilename": "CoSAI-Controls-Assessment-AICM.pdf",
+    "pdfFilename": "CoSAI-AI-Security-Controls-Assessment.pdf",
     "storageKey": "cosai-wizard:controls-assessment:v2",
     "version": 3,
     "sources": [
@@ -78,8 +78,8 @@
     "l1": {
       "name": "AI Business & Usage",
       "title": "L1: AI Business & Usage",
-      "meta": "~4 min · Governance, acceptable use, EU AI Act risk tiers",
-      "intro": "L1 covers how the deploying organization governs AI: risk appetite, acceptable-use policy, sector-specific regulation (FDA AI/ML, SR 11-7, EU AI Act), third-party AI vendor risk by vendor-risk category, and accountability for AI System Users and AI System Governance personas. Per the SRF, L1 is end-user / organization owned across every operating model. AICM domain: GRC",
+      "meta": "~4 min · Governance, acceptable use, optional EU AI Act risk tiers",
+      "intro": "L1 covers how the deploying organization governs AI: risk appetite, acceptable-use policy, sector-specific regulation (FDA AI/ML, SR 11-7, EU AI Act), third-party AI vendor risk by vendor-risk category, and accountability for AI System Users and AI System Governance personas. Per the SRF, L1 is end-user / organization owned across every operating model. The EU AI Act risk-tier question is optional when that regulation does not apply. AICM domain: GRC",
       "aicm": "GRC",
       "next": "Continue to L2: AI Information →",
       "color": "#16a34a",
@@ -151,7 +151,7 @@
       { "id": "l1c6", "label": "AI ethics and acceptable use policy established",
         "why": "Defines what AI systems are permitted to do, preventing mission creep into high-risk use cases without appropriate controls or review.",
         "aicm": "GRC", "phases": ["continuous"], "aml": null },
-      { "id": "l1c7", "label": "EU AI Act risk tier assigned per use case",
+      { "id": "l1c7", "label": "EU AI Act risk tier assigned per use case", "optional": true,
         "why": "High-risk AI systems under the EU AI Act require conformity assessments, human oversight, and ongoing monitoring. Without per-use-case risk tier classification, compliance obligations go unrecognized and unresourced.",
         "aicm": "GRC", "phases": ["continuous"], "aml": null },
       { "id": "l1c8", "label": "SOC 2 / ISO 27001 current for vendors at each vendor-risk category home layer",

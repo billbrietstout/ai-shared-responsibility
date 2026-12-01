@@ -222,6 +222,9 @@ def classify(rel):
             ]
         if "prompts" in rel:             return "tool", ["srf.framework.cosai-srf"] + ACCT
         if "schema" in rel:              return "tool", ["srf.framework.cosai-srf", "srf.concept.control"]
+        if rel == "tools/security-controls":
+            # Canonical wizard is /tools/controls-assessment/; this path is a redirect stub.
+            return "redirect", []
         if "security" in rel or "controls-assessment" in rel or "assessment" in rel:
             return "tool", ["srf.concept.control"] + LAYERS
         if top == "controls" and len(seg) == 1: return "controls-reference", ["srf.concept.control"] + LAYERS
