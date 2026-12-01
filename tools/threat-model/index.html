@@ -48,7 +48,10 @@
   /* One scrolling filter row — wrapping ate most of the graph height. */
   #rel-filters { flex:0 0 auto; padding:3px 10px; font-size:11px; display:flex; flex-wrap:nowrap; gap:8px; align-items:center; border-bottom:1px solid var(--line); background:var(--bg); overflow-x:auto; overflow-y:hidden; scrollbar-width:thin; }
   #rel-filters > .muted, #rel-filters > .rf { flex:0 0 auto; white-space:nowrap; }
-  .rf { display:flex; gap:3px; align-items:center; flex:0 0 auto; white-space:nowrap; }
+  .rf { display:flex; gap:3px; align-items:center; flex:0 0 auto; white-space:nowrap; min-height:24px; }
+  .rf input[type="checkbox"] { width:24px; height:24px; flex-shrink:0; margin:0; }
+  .threat-list-scroll { overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
+  #list-view .threat-list-scroll table.grid { width:max-content; min-width:100%; }
   #glossary { flex:0 0 auto; padding:2px 10px 3px; font-size:11px; color:var(--glossary); border-bottom:1px solid var(--line); margin:0; background:var(--bg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   /* Native title tips do not paint inside this page's overflow clip. This tip is fixed so it can sit outside the filter row. */
   #rel-tip { position:fixed; z-index:10001; max-width:min(42ch, calc(100vw - 16px)); margin:0; padding:4px 8px; border:1px solid var(--line); border-radius:4px; background:var(--panel); color:var(--ink); font:12px/1.35 var(--font-sans), system-ui, sans-serif; box-shadow:0 4px 14px rgba(15,23,42,.18); pointer-events:none; }
@@ -24457,7 +24460,7 @@ if (typeof module !== "undefined") module.exports = TM;
     function block(title, list) {
       h.push("<h2>" + esc(title) + "</h2>");
       if (!list.length) { h.push('<p class="muted small lv-wrap">None.</p>'); return; }
-      h.push('<div class="lv-wrap"><table class="grid"><tr><th scope="col">Component</th><th scope="col">Kind</th><th scope="col">Owner</th><th scope="col">Side</th><th scope="col">Boundary</th><th scope="col">Verb</th></tr>');
+      h.push('<div class="lv-wrap threat-list-scroll" tabindex="0" role="region" aria-label="Threat list: ' + esc(title) + '"><table class="grid"><tr><th scope="col">Component</th><th scope="col">Kind</th><th scope="col">Owner</th><th scope="col">Side</th><th scope="col">Boundary</th><th scope="col">Verb</th></tr>');
       list.forEach(function (c) {
         h.push('<tr data-lv-row="' + esc(c.id) + '"><td><button type="button" class="linkbtn" data-lv="' + esc(c.id) + '">' + esc(c.name) + "</button></td><td>" + esc(c.asset_kind || c.type) + "</td><td>" + esc(TM.ownerLabel(c.owner)) + "</td><td>" + esc(c.owner && c.owner.party === "provider" ? "Provider" : "Customer") + "</td><td>" + esc(c.locus === "external" ? "External" : "Internal") + "</td><td>" + esc(c.edge_verb || "") + "</td></tr>");
       });
@@ -24561,7 +24564,7 @@ if (typeof module !== "undefined") module.exports = TM;
       var cs = m.components.filter(function (c) { return c.layer === L.id; });
       h.push("<h2>" + L.id + " " + esc(L.name) + "</h2>");
       if (!cs.length) { h.push('<p class="muted small lv-wrap">No components at this layer.</p>'); return; }
-      h.push('<div class="lv-wrap"><table class="grid"><caption class="muted small" style="text-align:left">' + L.id + " components (" + cs.length + ')</caption><tr><th scope="col">Component</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Control ownership</th><th scope="col">State</th></tr>');
+      h.push('<div class="lv-wrap threat-list-scroll" tabindex="0" role="region" aria-label="Threat list: ' + L.id + " " + esc(L.name) + '"><table class="grid"><caption class="muted small" style="text-align:left">' + L.id + " components (" + cs.length + ')</caption><tr><th scope="col">Component</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Control ownership</th><th scope="col">State</th></tr>');
       cs.forEach(function (c) {
         var st = cas && cas.nodes[c.id] ? cas.nodes[c.id].state : "";
         var controlGap = TM.componentControlGap(m, c.id);
