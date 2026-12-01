@@ -12,10 +12,10 @@
 // section 13.4). Labels changed; every href is an existing URL.
 const NAV_LINKS = [
   { id: "framework",      label: "AI Security Framework",   href: "/framework/" },
-  { id: "threats",        label: "Threats",                 href: "/framework/security-lifecycle/" },
-  { id: "controls",       label: "Security Controls",       href: "/controls/" },
-  { id: "accountability", label: "Security Accountability", href: "/tools/relationship-map/" },
-  { id: "architecture",   label: "Architecture",            href: "/tools/layer-matrix/" },
+  { id: "threats",        label: "Security Lifecycle",      href: "/framework/security-lifecycle/" },
+  { id: "controls",       label: "Assess Controls",         href: "/controls/" },
+  { id: "accountability", label: "Accountability Explorer", href: "/tools/relationship-map/" },
+  { id: "architecture",   label: "Layer Matrix",            href: "/tools/layer-matrix/" },
   { id: "industries",     label: "Industries",              href: "/industries/" },
   { id: "regulations",    label: "Regulations",             href: "/regulations/" },
   { id: "about",          label: "About",                   href: "/about/" },
@@ -37,7 +37,7 @@ const FOOTER_LINKS = [
 ];
 
 // Pick the one header link for this page: the longest href that prefixes the
-// current path (so /framework/security-lifecycle/ marks Threats, not the
+// current path (so /framework/security-lifecycle/ marks Security Lifecycle, not the
 // framework overview), else the link whose id matches current="...".
 function activeNavId(current) {
   const path = (typeof location !== "undefined" && location.pathname) || "";
