@@ -24449,7 +24449,7 @@ if (typeof module !== "undefined") module.exports = TM;
     function block(title, list) {
       h.push("<h2>" + esc(title) + "</h2>");
       if (!list.length) { h.push('<p class="muted small lv-wrap">None.</p>'); return; }
-      h.push('<div class="lv-wrap threat-list-scroll" tabindex="0" role="region" aria-label="Threat list"><table class="grid"><tr><th scope="col">Component</th><th scope="col">Kind</th><th scope="col">Owner</th><th scope="col">Side</th><th scope="col">Boundary</th><th scope="col">Verb</th></tr>');
+      h.push('<div class="lv-wrap threat-list-scroll" tabindex="0" role="region" aria-label="Threat list: ' + esc(title) + '"><table class="grid"><tr><th scope="col">Component</th><th scope="col">Kind</th><th scope="col">Owner</th><th scope="col">Side</th><th scope="col">Boundary</th><th scope="col">Verb</th></tr>');
       list.forEach(function (c) {
         h.push('<tr data-lv-row="' + esc(c.id) + '"><td><button type="button" class="linkbtn" data-lv="' + esc(c.id) + '">' + esc(c.name) + "</button></td><td>" + esc(c.asset_kind || c.type) + "</td><td>" + esc(TM.ownerLabel(c.owner)) + "</td><td>" + esc(c.owner && c.owner.party === "provider" ? "Provider" : "Customer") + "</td><td>" + esc(c.locus === "external" ? "External" : "Internal") + "</td><td>" + esc(c.edge_verb || "") + "</td></tr>");
       });
@@ -24553,7 +24553,7 @@ if (typeof module !== "undefined") module.exports = TM;
       var cs = m.components.filter(function (c) { return c.layer === L.id; });
       h.push("<h2>" + L.id + " " + esc(L.name) + "</h2>");
       if (!cs.length) { h.push('<p class="muted small lv-wrap">No components at this layer.</p>'); return; }
-      h.push('<div class="lv-wrap threat-list-scroll" tabindex="0" role="region" aria-label="Threat list"><table class="grid"><caption class="muted small" style="text-align:left">' + L.id + " components (" + cs.length + ')</caption><tr><th scope="col">Component</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Control ownership</th><th scope="col">State</th></tr>');
+      h.push('<div class="lv-wrap threat-list-scroll" tabindex="0" role="region" aria-label="Threat list: ' + L.id + " " + esc(L.name) + '"><table class="grid"><caption class="muted small" style="text-align:left">' + L.id + " components (" + cs.length + ')</caption><tr><th scope="col">Component</th><th scope="col">Type</th><th scope="col">Owner</th><th scope="col">Status</th><th scope="col">Control ownership</th><th scope="col">State</th></tr>');
       cs.forEach(function (c) {
         var st = cas && cas.nodes[c.id] ? cas.nodes[c.id].state : "";
         var controlGap = TM.componentControlGap(m, c.id);
