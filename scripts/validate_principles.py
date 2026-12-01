@@ -721,6 +721,42 @@ def load_papers(path: Path) -> dict[str, dict]:
     return out
 
 
+def validate_agentic_cite_numbers(report: Report) -> None:
+    """Each in-text [N] on the agentic page must be that href's table row."""
+    import importlib.util
+
+    page = ROOT / "agentic-ai-security" / "index.html"
+    sync_path = ROOT / "build" / "sync_agentic_synthesis.py"
+    if not page.exists() or not sync_path.exists():
+        report.err(f"agentic citation check missing {page} or {sync_path}")
+        return
+    spec = importlib.util.spec_from_file_location(
+        "sync_agentic_cites", sync_path
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    result = mod.agentic_cite_number_report(page.read_text(encoding="utf-8"))
+    report.info(
+        "Agentic citation numbers: "
+        f"{result['total']} in-text cites, "
+        f"{len(result['mismatches'])} mismatches"
+    )
+    if result["unparsed"]:
+        report.err(
+            f"agentic page has {result['unparsed']} pa-cite links "
+            "whose label is not a plain [N]"
+        )
+    for item in result["mismatches"][:8]:
+        report.err(
+            "agentic in-text cite "
+            f"{item['href']} shows [{item['shown']}] "
+            f"but source table row is {item['row']}"
+        )
+    extra = len(result["mismatches"]) - 8
+    if extra > 0:
+        report.err(f"agentic in-text cite mismatches not listed: {extra}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--agentic", type=Path, default=DEFAULT_AGENTIC)
@@ -792,6 +828,8 @@ def main() -> int:
             today=today,
             grandfather_ids=grandfather_ids,
         )
+
+    validate_agentic_cite_numbers(report)
 
     print(
         f"As of {today.isoformat()}. "

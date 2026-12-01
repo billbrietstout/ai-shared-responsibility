@@ -9,7 +9,7 @@ assessment workflow, plus slim projections the assessment prompt fetches:
                                          from security_principles_reference.oscal.json
   /data/security-principles.slim.json    id, statement, category, related
   /data/ai-agentic-principles.json       contemporary AI and agentic consensus,
-                                         normalized from the 68-source synthesis at
+                                         normalized from the 70-source synthesis at
                                          agentic-ai-security/agentic-security.md
   /data/ai-agentic-principles.slim.json  id, section, category, statement, gap_index
 
@@ -48,7 +48,7 @@ SITE = "https://aisharedresponsibility.com"
 # carry their own dates so an agentic-only update does not touch the classic
 # catalog's metadata.
 UPDATED = "2026-10-30"
-AGENTIC_UPDATED = "2026-11-04"
+AGENTIC_UPDATED = "2026-12-01"
 
 OSCAL_SRC = "security_principles_reference.oscal.json"
 SYNTH_SRC = "agentic-ai-security/agentic-security.md"
@@ -318,6 +318,7 @@ CURATION = {
         ("per-instance-agent-identity", "identity"),
         ("signed-task-mandate", "identity"),
         ("time-to-stop-is-a-measured-control", "monitoring"),
+        ("agent-inventory-with-active-discovery", "identity"),
     ],
     "zero-standing-privilege": [
         ("continuous-reverification", "access-control"),
@@ -327,6 +328,7 @@ CURATION = {
         ("fine-grained-attribute-policy-access-control", "access-control"),
         ("agent-permissions-subset-of-user", "access-control"),
         ("every-downstream-call-is-separate-authorization", "access-control"),
+        ("policy-decision-point-outside-the-agent", "access-control"),
         ("missing-decision-denies", "access-control"),
         ("zero-trust-does-not-cover-misaligned-permitted-actions", "risk-management"),
         ("explain-restrictions-to-agents", "access-control"),
@@ -361,6 +363,9 @@ CURATION = {
         ("human-examiner-owns-forensic-conclusions", "governance"),
         ("continuous-validation-against-purpose", "resilience"),
         ("human-in-loop-is-not-automatically-safe", "agent-autonomy"),
+        ("named-human-authorizer-for-consequential-actions", "agent-autonomy"),
+        ("human-gate-boundary-documented-before-scale", "governance"),
+        ("fleet-operator-controls", "access-control"),
     ],
     "observability": [
         ("immutable-tamper-evident-logging", "monitoring"),
@@ -416,6 +421,7 @@ CURATION = {
         ("accountability-depends-on-operating-model", "governance"),
         ("shared-responsibility-complements-process-frameworks", "governance"),
         ("layer-dependencies-invariant-of-org-structure", "governance"),
+        ("agents-never-the-accountable-party", "governance"),
     ],
     "emerging-risk-models": [
         ("shadow-ai-already-present", "risk-management"),
@@ -516,6 +522,7 @@ CURATION = {
         ("guidance-is-explicitly-point-in-time", "governance"),
         ("three-track-governance-model", "governance"),
         ("programs-remain-reactive-despite-known-better", "risk-management"),
+        ("restructure-before-resizing", "governance"),
     ],
     "decommissioning-availability": [
         ("decommissioning-is-a-designed-capability", "resilience"),
@@ -525,12 +532,13 @@ CURATION = {
     "human-factors": [
         ("x", "Classic security engineering treats control usability as inseparable from effectiveness. The AI-specific corpus does not engage with that warning."),
         ("simpler-architecture-easier-to-operate-correctly", "human-factors"),
-        ("x", "No source examines whether friction from its own recommended controls leads operators to disable or route around them."),
+        ("automation-bias-degrades-human-gates", "human-factors"),
+        ("x", "Apart from rubber-stamped human review, no source examines whether friction from its own recommended controls leads operators to disable or route around them."),
     ],
 }
 
 # Extra per-principle fields that cannot be derived from the synthesis text.
-# origin marks items that came from outside the 68-source whitepaper corpus so
+# origin marks items that came from outside the 70-source whitepaper corpus so
 # they can be told apart from it. The catalog schema defines no type field for
 # agentic principles, so when an extraction record types an item as an axiom
 # rather than a principle, that type is carried in a note instead.
@@ -543,7 +551,8 @@ PRINCIPLE_EXTRA = {
         "note": (
             "Typed as an axiom in the unprompted-ii-2026 extraction records; "
             "the catalog schema has no type field, so the type is carried "
-            "here. The other eight unprompted-ii-2026 items are principles."
+            "here. The other eight unprompted-ii-2026 items are principles. "
+            "Also supported by CSA-HITL (WP-0588), a corpus paper."
         ),
     },
     "launch-gate-verifies-controls": {"origin": "unprompted-ii-2026"},
@@ -595,7 +604,7 @@ PRINCIPLE_EXTRA = {
 # Each section's Gap note resolved to the classic-catalog id(s) it points at.
 # kind: gap                  the classic catalog asks something the corpus does not answer
 #       editorial            the document takes an explicit position rather than reporting a dispute
-#       unaddressed-in-corpus the document flags an absence spanning all 68 sources
+#       unaddressed-in-corpus the document flags an absence spanning all 70 sources
 GAP_INDEX = {
     "agent-identity": (["ms-immutable-5"], "gap"),
     "zero-standing-privilege": (["sch-2"], "gap"),
@@ -618,7 +627,7 @@ GAP_INDEX = {
     "llm-appsec": (["cis18-9"], "gap"),
     "enterprise-readiness": (["ms-risk-1"], "gap"),
     "decommissioning-availability": (["cis18-11", "nist-p23"], "unaddressed-in-corpus"),
-    "human-factors": (["psychological-acceptability"], "unaddressed-in-corpus"),
+    "human-factors": (["psychological-acceptability"], "gap"),
 }
 
 SECTION_RE = re.compile(r"^## (\d+)\. (.+?) \{#([a-z0-9-]+)\}\s*$")
@@ -1153,7 +1162,7 @@ def main():
         "$schema_version": "1.0",
         "description": (
             "Contemporary AI and agentic security principles, normalized from "
-            "a 68-source synthesis (BIML, CIS, CSA, CoSAI, NIST, OWASP, SANS, "
+            "a 70-source synthesis (BIML, CIS, CSA, CoSAI, NIST, OWASP, SANS, "
             "ETSI, ENISA, FMF, OpenSSF, AI Verify, 2019 to 2026) organized into 22 topic sections. These are current "
             "industry positions, not settled axioms; weigh disagreement with "
             "an entry here less heavily than disagreement with the classic "

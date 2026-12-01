@@ -3,8 +3,8 @@
   "projection": "slim",
   "full_catalog": "https://aisharedresponsibility.com/data/ai-agentic-principles.json",
   "description": "Slim projection of ai-agentic-principles.json for assessment mapping: id, section, category, statement, and gap_index. Fetch the full catalog for src citations and the sources table.",
-  "updated": "2026-11-04",
-  "count": 170,
+  "updated": "2026-12-01",
+  "count": 178,
   "gap_index_description": "Each section's own Gap note, resolved to the specific principle id(s) in security-principles.json that the note points at. Treat this as a known field-wide blind spot list, not a defect in any one paper. A note with kind editorial is this document's own position. Where a section keeps its classic Gap note and also states that position, the position is editorial_position, with kind editorial.",
   "gap_index": {
     "agent-identity": {
@@ -12,7 +12,7 @@
         "ms-immutable-5"
       ],
       "kind": "gap",
-      "note": "None of the 68 sources require the approver's authenticator strength to be recorded with the agent identity it created (Microsoft's Immutable Law 5, weak passwords). Identity standards outside this corpus define that strength: NIST SP 800-63B and FIDO2 (unverified). A strong agent credential can still be created by a person using a weak or reused password.\n\n**Research status:** arXiv work covers part of this gap. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2608.04292](https://arxiv.org/abs/2608.04292) is tagged tested (a lab prototype). [arXiv:2501.09674](https://arxiv.org/abs/2501.09674) is tagged theoretical (a proposal only)."
+      "note": "None of the 70 sources require the approver's authenticator strength to be recorded with the agent identity it created (Microsoft's Immutable Law 5, weak passwords). CSA-AIFIRST asks for phishing-resistant authentication for the people who operate agent fleets, but does not ask that this strength be recorded with each agent identity. Identity standards outside this corpus define that strength: NIST SP 800-63B and FIDO2 (unverified). A strong agent credential can still be created by a person using a weak or reused password.\n\n**Research status:** arXiv work covers part of this gap. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2608.04292](https://arxiv.org/abs/2608.04292) is tagged tested (a lab prototype). [arXiv:2501.09674](https://arxiv.org/abs/2501.09674) is tagged theoretical (a proposal only)."
     },
     "zero-standing-privilege": {
       "classic_ids": [
@@ -44,21 +44,21 @@
         "nist-p7"
       ],
       "kind": "gap",
-      "note": "COSAI-MCP names approval fatigue, but none of the sources weigh an approval gate's latency against the risk it prevents (NIST SP 800-27's principle of identifying trade-offs between risk reduction and operational effectiveness). An escalation tier that's well designed on paper but too slow to use in a live incident gets bypassed in practice, which is the same failure mode named directly in [Human Factors and the Limits of Technical Controls](#human-factors), just not yet connected back to this section's specific oversight tiers.\n\n**Research status:** Tested arXiv work measures oversight cost and approval fatigue. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2606.08919](https://arxiv.org/abs/2606.08919), [arXiv:2603.24582](https://arxiv.org/abs/2603.24582), [arXiv:2604.04918](https://arxiv.org/abs/2604.04918), and [arXiv:2610.22987](https://arxiv.org/abs/2610.22987) are tagged tested (lab, benchmark, or simulation)."
+      "note": "COSAI-MCP names approval fatigue, and CSA-AIFIRST and CSA-HITL warn that gating every action throttles work to human speed while gating too little removes people from consequential decisions. None of the sources give a method for weighing an approval gate's latency against the risk it prevents (NIST SP 800-27's principle of identifying trade-offs between risk reduction and operational effectiveness); CSA-AIFIRST leaves the placement to each organization. An escalation tier that's well designed on paper but too slow to use in a live incident gets bypassed in practice, which is the same failure mode named directly in [Human Factors and the Limits of Technical Controls](#human-factors), just not yet connected back to this section's specific oversight tiers.\n\n**Research status:** Tested arXiv work measures oversight cost and approval fatigue. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2606.08919](https://arxiv.org/abs/2606.08919), [arXiv:2603.24582](https://arxiv.org/abs/2603.24582), [arXiv:2604.04918](https://arxiv.org/abs/2604.04918), and [arXiv:2610.22987](https://arxiv.org/abs/2610.22987) are tagged tested (lab, benchmark, or simulation)."
     },
     "observability": {
       "classic_ids": [
         "nist-p4"
       ],
       "kind": "gap",
-      "note": "every source here treats logging as a purely technical control, and none discuss whether the people expected to review an audit trail are actually trained to recognize what they're looking at (NIST SP 800-27's requirement that developers, and by extension operators, be trained to work securely). An immutable log nobody knows how to read produces the same outcome as no log at all.\n\n**Research status:** No arXiv work was found. This gap is open in the 68 sources and open on arXiv."
+      "note": "every source here treats logging as a purely technical control, and none discuss whether the people expected to review an audit trail are actually trained to recognize what they're looking at (NIST SP 800-27's requirement that developers, and by extension operators, be trained to work securely). An immutable log nobody knows how to read produces the same outcome as no log at all.\n\n**Research status:** No arXiv work was found. This gap is open in the 70 sources and open on arXiv."
     },
     "untrusted-input": {
       "classic_ids": [
         "cis-design-2"
       ],
       "kind": "gap",
-      "note": "since no source claims prompt injection can be fully prevented, the practical question shifts from \"how do we stop this\" to \"where do we spend finite defensive effort first,\" and none of the 68 papers rank injection vectors by how much attention they deserve (CIS's own design principle of focus: identify the most critical actions against the most important attacks rather than trying to solve everything at once).\n\n**Research status:** arXiv work measures injection vectors. It does not rank them for where to spend defense first, so this gap stays open on that point. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2506.09956](https://arxiv.org/abs/2506.09956) is tagged tested (a public challenge). [arXiv:2605.24309](https://arxiv.org/abs/2605.24309) is tagged theoretical (a survey, with no experiment of its own)."
+      "note": "since no source claims prompt injection can be fully prevented, the practical question shifts from \"how do we stop this\" to \"where do we spend finite defensive effort first,\" and none of the 70 papers rank injection vectors by how much attention they deserve (CIS's own design principle of focus: identify the most critical actions against the most important attacks rather than trying to solve everything at once).\n\n**Research status:** arXiv work measures injection vectors. It does not rank them for where to spend defense first, so this gap stays open on that point. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2506.09956](https://arxiv.org/abs/2506.09956) is tagged tested (a public challenge). [arXiv:2605.24309](https://arxiv.org/abs/2605.24309) is tagged theoretical (a survey, with no experiment of its own)."
     },
     "mcp-security": {
       "classic_ids": [
@@ -72,14 +72,14 @@
         "ms-immutable-3"
       ],
       "kind": "gap",
-      "note": "signing and provenance protect an artifact's chain of custody once it exists in digital form, but none of the sources discuss physical access controls over the systems that actually build or store that artifact (NIST SP 800-27's and Microsoft's shared principle that physical access defeats software-level guarantees). A signed model manifest doesn't help if the build server that produced it was physically accessible to anyone who walked up to it.\n\n**Research status:** No arXiv work was found. This gap is open in the 68 sources and open on arXiv. Physical access to a build server is a general security control, and these AI papers do not cover it."
+      "note": "signing and provenance protect an artifact's chain of custody once it exists in digital form, but none of the sources discuss physical access controls over the systems that actually build or store that artifact (NIST SP 800-27's and Microsoft's shared principle that physical access defeats software-level guarantees). A signed model manifest doesn't help if the build server that produced it was physically accessible to anyone who walked up to it.\n\n**Research status:** No arXiv work was found. This gap is open in the 70 sources and open on arXiv. Physical access to a build server is a general security control, and these AI papers do not cover it."
     },
     "shared-responsibility": {
       "classic_ids": [
         "nist-p1"
       ],
       "kind": "gap",
-      "note": "COSAI-SRF assigns exactly one accountable party per activity, but none of the sources require that accountability be backed by a written security policy stating what that party is actually supposed to do (NIST SP 800-27's principle of establishing a sound security policy as the foundation for design). Naming who's accountable isn't the same as documenting what they're accountable for.\n\n**Research status:** arXiv work on written runtime policy is only a proposal. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2510.24383](https://arxiv.org/abs/2510.24383) and [arXiv:2603.16586](https://arxiv.org/abs/2603.16586) are tagged theoretical (a proposal only)."
+      "note": "COSAI-SRF assigns exactly one accountable party per activity, but none of the sources require that accountability be backed by a written security policy stating what that party is actually supposed to do (NIST SP 800-27's principle of establishing a sound security policy as the foundation for design). Naming who's accountable isn't the same as documenting what they're accountable for. CSA-AIFIRST requires organizations to \"draw it explicitly and document it, and then to staff the gates it creates\" and gives \"Decision rights for representative workflows under a GITL-default model\" (Table 2), but it does not require a written security policy stating what each accountable party is supposed to do.\n\n**Research status:** arXiv work on written runtime policy is only a proposal. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2510.24383](https://arxiv.org/abs/2510.24383) and [arXiv:2603.16586](https://arxiv.org/abs/2603.16586) are tagged theoretical (a proposal only)."
     },
     "emerging-risk-models": {
       "classic_ids": [
@@ -163,11 +163,17 @@
       "classic_ids": [
         "psychological-acceptability"
       ],
-      "kind": "unaddressed-in-corpus",
-      "note": "this document names control-adoption friction as a blind spot in the field, but none of the 68 sources, and this document itself, propose a way to actually measure that friction, for instance time-to-bypass, help-desk ticket volume against a new control, or abandonment rate of a mandated review step, the way the rest of this corpus is comfortable measuring technical metrics. The absence is acknowledged here but still not instrumented.\n\n**Research status:** Tested arXiv work measures reviewer fatigue and approval settings in production systems. It does not define time-to-bypass, help-desk volume, or review abandonment. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2605.24309](https://arxiv.org/abs/2605.24309) and [arXiv:2606.08919](https://arxiv.org/abs/2606.08919) are tagged tested (lab, benchmark, or simulation)."
+      "kind": "gap",
+      "note": "this document names control-adoption friction as a blind spot in the field, but apart from CSA-AIFIRST's signs of rubber-stamped review (override rates that fall toward zero, review times that shrink as queues grow, and sampled re-validation that finds missed defects), none of the 70 sources, and this document itself, propose a way to measure that friction for other controls, for instance time-to-bypass or help-desk ticket volume against a new control, the way the rest of this corpus is comfortable measuring technical metrics. The absence is acknowledged here but still mostly not instrumented.\n\n**Research status:** Tested arXiv work measures reviewer fatigue and approval settings in production systems. It does not define time-to-bypass, help-desk volume, or review abandonment. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2605.24309](https://arxiv.org/abs/2605.24309) and [arXiv:2606.08919](https://arxiv.org/abs/2606.08919) are tagged tested (lab, benchmark, or simulation)."
     }
   },
   "principles": [
+    {
+      "id": "agent-inventory-with-active-discovery",
+      "section": "agent-identity",
+      "category": "identity",
+      "statement": "Every agent is recorded in an inventory that names who created it, who granted its authority, what it can reach, what it may do, and how to detect and stop it when it misbehaves; the inventory is built by actively discovering unmanaged agents, not only by registration"
+    },
     {
       "id": "agentic-iam-extends-existing-iam",
       "section": "agent-identity",
@@ -275,6 +281,12 @@
       "section": "zero-standing-privilege",
       "category": "access-control",
       "statement": "When the decision point is silent, missing, or lacks a required identity or telemetry signal, the call is denied rather than allowed"
+    },
+    {
+      "id": "policy-decision-point-outside-the-agent",
+      "section": "zero-standing-privilege",
+      "category": "access-control",
+      "statement": "A policy decision point outside the agent checks each proposed tool call against deterministic allowlists and policy rules before it runs; an agent never decides whether its own proposed action is authorized"
     },
     {
       "id": "short-lived-scoped-revocable-credentials",
@@ -397,10 +409,22 @@
       "statement": "Systems are continuously validated against their intended purpose and predefined failure modes, not checked once at launch and left alone"
     },
     {
+      "id": "fleet-operator-controls",
+      "section": "human-oversight",
+      "category": "access-control",
+      "statement": "People who operate agent fleets get controls matched to their reach: phishing-resistant authentication, just-in-time elevation, separation between those who define agent authority and those who approve it, two-person approval for changes to fleet policy and kill-switch settings, and operator actions logged to the same standard as agent actions"
+    },
+    {
       "id": "human-examiner-owns-forensic-conclusions",
       "section": "human-oversight",
       "category": "governance",
       "statement": "The human examiner remains the final authority for forensic conclusions, attribution, and legally sensitive sign-off; AI does not own those conclusions"
+    },
+    {
+      "id": "human-gate-boundary-documented-before-scale",
+      "section": "human-oversight",
+      "category": "governance",
+      "statement": "The boundary between pre-authorized agent actions and human-gated actions is drawn and documented, and its gates are staffed, before agent fleets scale, rather than discovered during an incident"
     },
     {
       "id": "human-in-loop-is-not-automatically-safe",
@@ -419,6 +443,12 @@
       "section": "human-oversight",
       "category": "agent-autonomy",
       "statement": "A kill-switch, circuit-breaker, or budget limit exists for fully autonomous agents"
+    },
+    {
+      "id": "named-human-authorizer-for-consequential-actions",
+      "section": "human-oversight",
+      "category": "agent-autonomy",
+      "statement": "Actions that are irreversible, production-disruptive, externally visible, usable for privilege escalation, or subject to regulatory attestation need a named human authorizer; an agent may collect evidence and stage the action, but a named person authorizes the step that carries the consequence"
     },
     {
       "id": "override-authority-explicitly-assigned",
@@ -677,6 +707,12 @@
       "section": "shared-responsibility",
       "category": "governance",
       "statement": "Accountability shifts toward the application developer and agentic provider as autonomy increases"
+    },
+    {
+      "id": "agents-never-the-accountable-party",
+      "section": "shared-responsibility",
+      "category": "governance",
+      "statement": "An agent or agent fleet can be responsible for doing the work in a workflow but is never the accountable party; accountability for each automated workflow stays with a named human owner"
     },
     {
       "id": "exactly-one-accountable-party",
@@ -1165,6 +1201,12 @@
       "statement": "Current security programs remain reactive and incident-focused by default, despite general awareness that a preventive posture would be more effective"
     },
     {
+      "id": "restructure-before-resizing",
+      "section": "enterprise-readiness",
+      "category": "governance",
+      "statement": "Security teams restructure before resizing: existing staff move into validation and fleet-management roles first, and measured results then decide team size"
+    },
+    {
       "id": "three-track-governance-model",
       "section": "enterprise-readiness",
       "category": "governance",
@@ -1181,6 +1223,12 @@
       "section": "decommissioning-availability",
       "category": "resilience",
       "statement": "Denial of Service is treated as its own named threat category for AI systems, not folded into a generic resilience catch-all"
+    },
+    {
+      "id": "automation-bias-degrades-human-gates",
+      "section": "human-factors",
+      "category": "human-factors",
+      "statement": "Under queue pressure, reviewers drift into rubber-stamping plausible agent output (automation bias), which turns a human approval gate into cosmetic friction; override rates that fall toward zero, review times that shrink as queues grow, and sampled re-validation that finds missed defects are signs it is happening"
     },
     {
       "id": "simpler-architecture-easier-to-operate-correctly",
