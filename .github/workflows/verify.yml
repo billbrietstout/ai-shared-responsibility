@@ -76,6 +76,7 @@ jobs:
           python3 build/inject_page_metadata.py
           python3 build/inject_chunk_markers.py
           python3 build/sync_llms_full.py
+          python3 build/inject_social_metadata.py
           if ! git diff --quiet; then
             echo "::error::Generated artifacts or page markers are out of date. Run the build/ scripts locally and commit the result."
             git --no-pager diff --stat
