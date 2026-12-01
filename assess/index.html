@@ -128,6 +128,10 @@
         text-decoration: none;
         color: inherit;
       }
+      .tool-card:focus-visible {
+        box-shadow: var(--focus-ring);
+        border-color: var(--cosai-blue);
+      }
       .tool-card__body { padding: var(--sp-5); flex: 1; display: flex; flex-direction: column; gap: var(--sp-3); }
       .tool-card__name { font-size: var(--text-base); font-weight: 700; color: var(--slate-900); }
       .tool-card__desc { font-size: var(--text-sm); color: var(--slate-600); line-height: var(--leading-normal); flex: 1; }
