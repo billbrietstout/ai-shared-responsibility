@@ -328,13 +328,13 @@ a:hover { text-decoration: none; }
 
 site-nav:not(:defined) {
   display: block;
-  min-height: 133px;
+  min-height: 73px;
 }
 
-/* Compact header: Tools button wraps under wordmark on narrow viewports. */
-@media (min-width: 460px) and (max-width: 929px) {
+/* Narrow viewports: Tools button wraps under wordmark (off-by-one fix at 459px). */
+@media (max-width: 458px) {
   site-nav:not(:defined) {
-    min-height: 73px;
+    min-height: 133px;
   }
 }
 
@@ -500,6 +500,8 @@ site-footer:not(:defined) {
     padding-bottom: var(--sp-3);
   }
   .nav__links--open {
+    flex: 1 0 100%;
+    order: 3;
     width: 100%;
     padding-bottom: var(--sp-3);
     gap: var(--sp-1);

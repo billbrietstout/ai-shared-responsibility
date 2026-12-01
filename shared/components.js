@@ -105,10 +105,30 @@ class SiteNav extends HTMLElement {
     const toggle = this.querySelector(".nav__toggle");
     const linksEl = this.querySelector(".nav__links");
 
+    const closeMenu = () => {
+      toggle.setAttribute("aria-expanded", "false");
+      linksEl?.classList.remove("nav__links--open");
+      toggle.focus();
+    };
+
     toggle?.addEventListener("click", () => {
       const expanded = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!expanded));
-      linksEl?.classList.toggle("nav__links--open", !expanded);
+      if (expanded) {
+        closeMenu();
+      } else {
+        toggle.setAttribute("aria-expanded", "true");
+        linksEl?.classList.add("nav__links--open");
+      }
+    });
+
+    this.addEventListener("keydown", (event) => {
+      if (
+        event.key === "Escape" &&
+        toggle?.getAttribute("aria-expanded") === "true"
+      ) {
+        event.preventDefault();
+        closeMenu();
+      }
     });
   }
 }
