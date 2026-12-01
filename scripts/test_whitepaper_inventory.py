@@ -301,7 +301,7 @@ class InventoryScopeTest(unittest.TestCase):
                 stripped,
             )
             stripped = re.sub(
-                r'<a class="pa-cite"[^>]*>\[\d+\]</a>',
+                r'<a class="pa-cite"[^>]*>\[\d+\](?:<span class="sr-only">[^<]*</span>)?</a>',
                 "",
                 stripped,
             )
