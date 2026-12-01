@@ -9,115 +9,38 @@
 <link rel="stylesheet" href="/shared/styles.css">
 <style>
   :root {
-    --surface: #ffffff;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --text: #1e293b;
-    --muted: #475569;
-    --subtle: #334155;
-    --navy: #0e174d;
-    --navy-accent: #1f4af5;
-    --navy-light: #eef2ff;
+    --text: var(--ink);
+    --muted: var(--ink-muted);
+    --subtle: var(--slate-700);
+    --border: var(--slate-200);
+    --border-strong: var(--slate-300);
+    --navy: var(--fill-navy);
+    --navy-accent: var(--cosai-blue);
+    --navy-light: var(--cosai-blue-light);
 
-    --l1-bg: hsl(142 50% 94%);
-    --l1-border: hsl(142 45% 70%);
-    --l1-text: hsl(142 55% 24%);
-    --l1-accent: hsl(142 55% 36%);
+    --l1-accent: var(--l1);
+    --l2-accent: var(--l2);
+    --l3-accent: var(--l3);
+    --l4-accent: var(--l4);
+    --l5-accent: var(--l5);
 
-    --l2-bg: hsl(217 70% 95%);
-    --l2-border: hsl(217 55% 70%);
-    --l2-text: hsl(217 65% 26%);
-    --l2-accent: hsl(217 80% 46%);
-
-    --l3-bg: hsl(21 80% 95%);
-    --l3-border: hsl(21 60% 70%);
-    --l3-text: hsl(21 70% 26%);
-    --l3-accent: hsl(21 85% 44%);
-
-    --l4-bg: hsl(330 55% 95%);
-    --l4-border: hsl(330 45% 70%);
-    --l4-text: hsl(330 55% 26%);
-    --l4-accent: hsl(330 65% 44%);
-
-    --l5-bg: hsl(270 55% 95%);
-    --l5-border: hsl(270 45% 70%);
-    --l5-text: hsl(270 55% 26%);
-    --l5-accent: hsl(270 60% 46%);
-
-    --ok: hsl(142 55% 24%);
-    --ok-bg: hsl(142 50% 94%);
-    --warn: hsl(38 92% 30%);
-    --warn-bg: hsl(38 92% 94%);
-    --gap: hsl(0 72% 35%);
-    --gap-bg: hsl(0 72% 95%);
+    --ok: var(--status-good);
+    --ok-bg: var(--status-good-bg);
+    --warn: var(--status-warn);
+    --warn-bg: var(--status-warn-bg);
+    --gap: var(--status-bad);
+    --gap-bg: var(--status-bad-bg);
   }
 
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-  body {
-    background-color: var(--paper);
-    color: var(--text);
-    font-weight: 400;
-    min-height: 100vh;
-    line-height: 1.6;
-  }
-
-  /* ── HEADER ── */
-  header {
-    background: var(--navy);
-    padding: 0 var(--page-pad);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    border-bottom: 1px solid rgba(255,255,255,0.06);
-  }
-  .header-inner {
-    max-width: var(--max-w-wide);
-    margin: 0 auto;
-    height: 56px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .header-wordmark {
-    font-family: var(--font-serif);
-    font-size: 17px;
-    font-weight: 600;
-    color: #ffffff;
-    letter-spacing: -0.01em;
-    text-decoration: none;
-  }
-  .header-sep {
-    width: 1px;
-    height: 18px;
-    background: rgba(255,255,255,0.2);
-  }
-  .header-tool {
-    font-size: 13px;
-    color: rgba(255,255,255,0.6);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-weight: 400;
-  }
-  .header-back {
-    margin-left: auto;
-    font-size: 12px;
-    color: rgba(255,255,255,0.55);
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    transition: color 0.15s;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  }
-  .header-back:hover { color: rgba(255,255,255,0.9); }
-  .header-back svg { width: 12px; height: 12px; }
-
-  /* ── MAIN ── */
   main {
-    max-width: var(--max-w-wide);
+    max-width: var(--max-w);
     margin: 0 auto;
-    padding: 48px var(--page-pad) 80px;
+    padding: var(--sp-12) var(--page-pad) var(--sp-20);
   }
+
+  button, input, select, textarea { font: inherit; }
 
   .hero { margin-bottom: 40px; }
   .hero-eyebrow {
@@ -129,12 +52,12 @@
   }
   .hero h1 {
     font-family: var(--font-display);
-    font-size: clamp(28px, 4.5vw, 44px);
+    font-size: clamp(var(--text-2xl), 4.5vw, var(--text-4xl));
     font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: var(--text);
-    margin-bottom: 14px;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    margin-bottom: var(--sp-5);
   }
   .hero h1 em {
     font-style: italic;
@@ -225,7 +148,6 @@
     padding: 11px 20px;
     font-size: 14px;
     font-weight: 500;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     cursor: pointer;
   }
   .copy-btn:hover { background: #19267a; }
@@ -241,7 +163,6 @@
     padding: 10px 16px;
     font-size: 13px;
     font-weight: 500;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     cursor: pointer;
   }
   .secondary-btn:hover { border-color: var(--navy-accent); color: var(--navy); }
@@ -349,7 +270,6 @@
     border-radius: 8px;
     color: var(--dm-fg-0f172a);
     caret-color: var(--dm-fg-0f172a);
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     font-size: 14px;
     font-weight: 400;
     padding: 12px 14px;
@@ -383,7 +303,6 @@
     padding: 11px 24px;
     font-size: 14px;
     font-weight: 500;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     cursor: pointer;
     transition: all 0.15s;
   }
