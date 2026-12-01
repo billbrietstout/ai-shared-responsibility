@@ -211,6 +211,17 @@
   "isAccessibleForFree": true
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Whitepaper Assessment Prompt: CoSAI SRF" />
+    <meta property="og:description" content="Copy-ready prompt for assessing an AI security whitepaper against 87 classic security engineering principles, 170 AI and agentic security principles, and the SRF accountability and regulatory data. Confirms the paper was read in full before fetching slim catalogs, screens the submission for citation integrity, unsupported claims, stale references, and artifacts left in the delivered file, maps every claim to a catalog id, checks threat attribution against the layer that owns the control point, reviews working drafts for typos and misdirected links, and ranks every finding on one P1 to P4 scale with severity capped by evidence quality." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/assess/whitepaper-assessment/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.assess-whitepaper-assessment" />
@@ -347,7 +358,7 @@
 
       <h2 class="section-label" id="monitor-inventory">Whitepaper inventory</h2>
       <div data-inventory data-inventory-mode="render">
-        <p>We keep the AI security whitepaper inventory, a list of <span data-inv-count="all">504</span> included papers that we track and tag by evidence level. The list is kept in the public <a href="https://github.com/billbrietstout/ai-security-whitepaper-monitor">ai-security-whitepaper-monitor</a> repository. It includes organization papers this page does not cite, and arXiv research papers that those papers cite. Papers marked for removal or as duplicates stay in the monitor only and are not listed here.</p>
+        <p>We keep the AI security whitepaper inventory, a list of <span data-inv-count="all">506</span> included papers that we track and tag by evidence level. The list is kept in the public <a href="https://github.com/billbrietstout/ai-security-whitepaper-monitor">ai-security-whitepaper-monitor</a> repository. It includes organization papers this page does not cite, and arXiv research papers that those papers cite. Papers marked for removal or as duplicates stay in the monitor only and are not listed here.</p>
         <p>
           The copy-ready prompt matches a paper to the two principle catalogs.
           Widening this list does not add entries to those catalogs.
@@ -394,10 +405,10 @@
     <tr><th scope="col">Count</th><th scope="col">Value</th></tr>
   </thead>
   <tbody>
-    <tr><td>Organization papers</td><td><span data-inv-count="org">112</span></td></tr>
+    <tr><td>Organization papers</td><td><span data-inv-count="org">114</span></td></tr>
     <tr><td>Cited research</td><td><span data-inv-count="research">392</span></td></tr>
-    <tr><td>Organization papers that are metadata only</td><td><span data-inv-count="org-metadata">10</span></td></tr>
-    <tr><td>Research records with extracted principles</td><td><span data-inv-count="research-extracted">25</span></td></tr>
+    <tr><td>Organization papers that are metadata only</td><td><span data-inv-count="org-metadata">0</span></td></tr>
+    <tr><td>Research records with extracted principles</td><td><span data-inv-count="research-extracted">38</span></td></tr>
     <tr><td>Organization arXiv records outside the research count</td><td><span data-inv-count="org-arxiv">2</span></td></tr>
   </tbody>
 </table>
@@ -407,7 +418,7 @@
     <tr><th scope="col">Evidence level</th><th scope="col">Papers</th></tr>
   </thead>
   <tbody>
-    <tr><td>Theoretical: guidance or a framework with no test of its own</td><td><span data-inv-count="ev-org-theoretical">98</span></td></tr>
+    <tr><td>Theoretical: guidance or a framework with no test of its own</td><td><span data-inv-count="ev-org-theoretical">100</span></td></tr>
     <tr><td>Tested: lab tests, benchmarks, or simulations</td><td><span data-inv-count="ev-org-tested">3</span></td></tr>
     <tr><td>Tested, possibly deployed (needs review): a person has not confirmed use in production</td><td><span data-inv-count="ev-org-possibly_deployed">11</span></td></tr>
     <tr><td>Deployed: measured in production or on a real incident</td><td><span data-inv-count="ev-org-deployed">0</span></td></tr>
@@ -423,7 +434,7 @@
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="org">
-      <span>All included organization papers (<span data-inv-count="org">112</span>)</span>
+      <span>All included organization papers (<span data-inv-count="org">114</span>)</span>
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="research">
@@ -431,7 +442,7 @@
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="all">
-      <span>All papers, including cited research (<span data-inv-count="all">504</span>)</span>
+      <span>All papers, including cited research (<span data-inv-count="all">506</span>)</span>
     </label>
   </div>
 </fieldset>

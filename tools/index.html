@@ -33,7 +33,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
       }
 
       /* Tool grid */
@@ -59,6 +59,10 @@
         box-shadow: var(--shadow-md);
         border-color: var(--cosai-blue-soft);
         text-decoration: none;
+      }
+      .tool-card:focus-visible {
+        box-shadow: var(--focus-ring);
+        border-color: var(--cosai-blue);
       }
       .tool-card__body {
         padding: var(--sp-5);
@@ -110,7 +114,7 @@
         font-weight: 700;
         letter-spacing: 0.07em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         background: var(--slate-100);
         border-radius: 999px;
         padding: 2px 7px;
@@ -174,6 +178,17 @@
   ]
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Tools · AI Shared Responsibility" />
+    <meta property="og:description" content="Interactive assessment wizards and system instructions for the CoSAI AI Shared Responsibility Framework." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.tools" />
@@ -266,41 +281,18 @@
                   <path d="M7 10l2.5 2.5L13 8" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </div>
-              <div class="tool-card__name">Controls Assessment (AICM)</div>
+              <div class="tool-card__name">AI Security Controls Assessment</div>
               <p class="tool-card__desc">
-                Five-layer security controls assessment aligned to the CSA AI
-                Controls Matrix v1.0.3. Covers OWASP LLM Top 10, EU AI Act
-                risk tiers, and generates a gap report with PDF export.
+                Five-layer yes / partial / no checklist with CSA AICM v1.0.3
+                domain tags, OWASP LLM Top 10 (2025), and an optional EU AI Act
+                risk-tier question per use case. Gap report and PDF export stay
+                in your browser.
               </p>
             </div>
             <div class="tool-card__footer">
               <div class="tool-card__tags">
                 <span class="tool-card__tag">Security</span>
                 <span class="tool-card__tag">AICM</span>
-                <span class="tool-card__tag">PDF export</span>
-              </div>
-              <svg class="tool-card__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-            </div>
-          </a>
-
-          <a class="tool-card" href="/tools/security-controls/">
-            <div class="tool-card__body">
-              <div class="tool-card__icon tool-card__icon--green">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                  <path d="M10 2.5L4 5v5c0 4 2.7 7.3 6 8.3 3.3-1 6-4.3 6-8.3V5L10 2.5z" stroke-linejoin="round"/>
-                </svg>
-              </div>
-              <div class="tool-card__name">Security Controls Assessment</div>
-              <p class="tool-card__desc">
-                CCI-level security posture assessment across all five CoSAI
-                SRF layers. Focused on defensive controls, threat coverage,
-                and OWASP LLM vulnerability mitigations.
-              </p>
-            </div>
-            <div class="tool-card__footer">
-              <div class="tool-card__tags">
-                <span class="tool-card__tag">Security</span>
-                <span class="tool-card__tag">OWASP</span>
                 <span class="tool-card__tag">PDF export</span>
               </div>
               <svg class="tool-card__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
@@ -344,9 +336,11 @@
               </div>
               <div class="tool-card__name">Layer Integration Matrix</div>
               <p class="tool-card__desc">
-                Cross-layer integration and handoff reference. Shows how
-                controls, data flows, and accountability transfer across the
-                L1 through L5 boundaries for a given deployment.
+                A reference matrix of who is accountable for which component
+                across the five SRF layers and the four operating models
+                (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS). Three views:
+                responsibility matrix, lifecycle by accountable layer, and why
+                layered accountability matters.
               </p>
             </div>
             <div class="tool-card__footer">
@@ -397,10 +391,11 @@
               </div>
               <div class="tool-card__name">AI Security &amp; Accountability Explorer</div>
               <p class="tool-card__desc">
-                Start from a threat, a control, or one accountable persona.
-                The chain uses the word obligation. A security-requirement
-                catalog is not in the data yet. A line is drawn only when the
-                site JSON names that link.
+                Start from a risk, an obligation, a control, or a persona. The
+                tool traces the chain to the controls that address that pick and,
+                for the operating model you choose, the one accountable persona
+                each of those controls names. A line appears only when the site
+                data already names that link.
               </p>
             </div>
             <div class="tool-card__footer">
@@ -495,8 +490,9 @@
               <p class="tool-card__desc">
                 Vendor risk for Business Security Partners at streaming
                 providers. Five supplier families (content custody, GenAI /
-                GenMedia, consumer AI, cloud/MLOps, M&amp;A) with ROCA
-                accountability and tiering for pre-release IP and member data.
+                GenMedia, consumer AI, cloud/MLOps, M&amp;A) with a risk,
+                obligation, control, and accountable-persona chain, and with
+                tiering for pre-release IP and member data.
               </p>
             </div>
             <div class="tool-card__footer">

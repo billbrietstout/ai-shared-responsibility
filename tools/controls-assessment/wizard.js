@@ -225,7 +225,7 @@
           const phases = c.phases.map((p) => `<span class="badge-phase ${p}">${phaseLabel(p)}</span>`).join('');
           return `
             <div class="ctrl-card" id="card-${c.id}">
-              <div class="ctrl-label">${escapeHtml(c.label)}</div>
+              <div class="ctrl-label">${escapeHtml(c.label)}${c.optional ? ' <span class="badge-phase continuous">Optional</span>' : ''}</div>
               <div class="ctrl-why">${escapeHtml(c.why)}</div>
               <div class="ctrl-badges">
                 <span class="badge-aicm">${escapeHtml(c.aicm)}</span>${phases}${aml}
@@ -237,7 +237,7 @@
                 ${answerButton(layer, c.id, 'yes', 'Implemented', '✅')}
                 ${answerButton(layer, c.id, 'partial', 'Partial', '⚠️')}
                 ${answerButton(layer, c.id, 'no', 'Not done', '❌')}
-                ${answerButton(layer, c.id, 'na', 'N/A', ':')}
+                ${answerButton(layer, c.id, 'na', 'N/A', '–')}
               </div>
             </div>`;
         })
@@ -690,12 +690,14 @@
   function calcLayerScore(layer) {
     const answers = state[layer];
     let points = 0, max = 0;
-    for (const val of Object.values(answers)) {
-      if (val === 'na') continue;
+    (DATA.controls[layer] || []).forEach((ctrl) => {
+      const val = answers[ctrl.id];
+      if (ctrl.optional && !val) return;
+      if (val === 'na') return;
       max++;
       if (val === 'yes') points += DATA.scoring.yesWeight;
       else if (val === 'partial') points += DATA.scoring.partialWeight;
-    }
+    });
     return { points, max, pct: max > 0 ? Math.round((points / max) * 100) : null };
   }
 
@@ -717,7 +719,11 @@
   function countGaps() {
     let gaps = 0;
     LAYER_IDS.forEach((l) => {
-      for (const val of Object.values(state[l])) if (val === 'no') gaps++;
+      (DATA.controls[l] || []).forEach((ctrl) => {
+        const val = state[l][ctrl.id];
+        if (ctrl.optional && !val) return;
+        if (val === 'no') gaps++;
+      });
     });
     for (const val of Object.values(state.owasp)) if (val === 'no') gaps++;
     return gaps;
@@ -745,7 +751,7 @@
       }
     } else {
       if (ringFg) ringFg.style.strokeDashoffset = circumference;
-      if (ringVal) ringVal.textContent = ':';
+      if (ringVal) ringVal.textContent = '–';
       if (interp) { interp.textContent = 'Not started'; interp.className = 'score-interp'; }
     }
 
@@ -759,7 +765,7 @@
           pct.textContent = s.pct + '%';
         } else {
           bar.style.width = '0%';
-          pct.textContent = ':';
+          pct.textContent = '–';
         }
       }
     });
@@ -796,7 +802,7 @@
               <div class="layer-result-bar-fill" style="width:${pct}%;background:${scoreColor}"></div>
             </div>
           </div>
-          <div class="layer-result-score" style="color:${scoreColor}">${s.pct !== null ? s.pct + '%' : ':'}</div>
+          <div class="layer-result-score" style="color:${scoreColor}">${s.pct !== null ? s.pct + '%' : '–'}</div>
         </div>`;
     }).join('');
 
@@ -828,7 +834,7 @@
       .map((r) => {
         const val = state.owasp[r.id];
         const cls = val ? 'oi-' + val : 'oi-none';
-        const statusText = val === 'yes' ? '✅ Addressed' : val === 'partial' ? '⚠️ Partial' : val === 'no' ? '❌ Open' : ': Not assessed';
+        const statusText = val === 'yes' ? '✅ Addressed' : val === 'partial' ? '⚠️ Partial' : val === 'no' ? '❌ Open' : '– Not assessed';
         const statusCls = val === 'yes' ? 's-yes' : val === 'partial' ? 's-partial' : val === 'no' ? 's-no' : 's-none';
         return `
           <div class="owasp-result-item ${cls}">

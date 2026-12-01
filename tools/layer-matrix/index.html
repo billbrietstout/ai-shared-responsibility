@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark" />
-<title>Layer Integration Matrix | CoSAI / Enterprise Security</title>
+<title>Layer Integration Matrix | AI Shared Responsibility</title>
 <link rel="stylesheet" href="/shared/styles.css">
 <style>
 :root {
@@ -29,46 +29,49 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--color-background-tertiary);
+  background-color: var(--paper);
   color: var(--color-text-primary);
   min-height: 100vh;
 }
 
 .page-wrap {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 32px 24px 60px;
+  max-width: var(--max-w-wide);
+  margin-inline: auto;
+  padding: 32px var(--page-pad) 60px;
 }
 
-.wrap { font-size: 13px; }
+.wrap { font-size: var(--text-sm); }
 
 .tab-row {
   display: flex;
-  gap: 6px;
-  margin-bottom: 18px;
+  gap: 0;
+  margin-bottom: var(--sp-6);
   flex-wrap: wrap;
+  border-bottom: 2px solid var(--slate-200);
 }
 
 .tab {
-  padding: 6px 15px;
-  border: 1px solid var(--color-border-secondary);
-  border-radius: 20px;
+  padding: var(--sp-3) var(--sp-5);
+  border: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   cursor: pointer;
-  font-size: 12px;
-  font-family: var(--font-mono);
-  color: var(--color-text-secondary);
-  background: var(--color-background-primary);
-  transition: all 0.15s;
+  font-size: var(--text-sm);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  color: var(--slate-600);
+  background: none;
+  transition: color 0.12s, border-color 0.12s;
 }
 
 .tab.active {
-  background: var(--navy);
-  color: #ffffff;
-  border-color: var(--navy);
+  color: var(--cosai-blue);
+  border-bottom-color: var(--cosai-blue);
 }
 
 .tab:hover:not(.active) {
-  background: var(--color-background-secondary);
+  color: var(--slate-800);
 }
 
 .view { display: none; }
@@ -441,6 +444,17 @@ body {
   }
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Layer Integration Matrix | AI Shared Responsibility" />
+    <meta property="og:description" content="Who is accountable for each slice of the AI stack, across the five CoSAI SRF layers, the MLOps lifecycle, and four operating models." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/layer-matrix/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.tools-layer-matrix" />
@@ -847,5 +861,6 @@ gapLayerBlocks.forEach((block) => {
   gapsList.appendChild(wrap);
 });
 </script>
+<site-footer></site-footer>
 </body>
 </html>

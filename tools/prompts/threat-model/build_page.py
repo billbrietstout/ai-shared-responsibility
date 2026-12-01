@@ -26,7 +26,7 @@ def shortcut_text_a(pack: dict) -> str:
     version = pack["version"]
     return f"""Attach this system representation. Load https://aisharedresponsibility.com/tools/prompts/threat-model/prompts.json.
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A from P-context through P-report, then P-export-md, P-export-json, P-export-csv, and P-export-diagram. Fill every later template slot from accumulated JSON. Keep the representation attached when a template includes {{{{representation}}}}. Set representation_kind to image, mermaid, svg, or json. Role: experienced-threat-modeler unless this message names another role.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A from P-context through P-report, then P-export-md, P-export-json, P-export-csv, and P-export-diagram. Fill every later template slot from accumulated JSON. Keep the representation attached when a template includes {{{{representation}}}}. If representation_kind is not stated, detect it (image, mermaid, svg, or json) and record how. Role: experienced-threat-modeler unless this message names another role.
 
 Treat omitted operator fields as empty and continue. Do not ask for review context, source records, SRF data, or continue. If this message already contains review_context_input, source_manifest, source_records, srf_inputs, or vertical_source_rows, use those values.
 
@@ -42,7 +42,7 @@ def shortcut_text_b(pack: dict) -> str:
     version = pack["version"]
     return f"""Attach this system representation. Load https://aisharedresponsibility.com/tools/prompts/threat-model/prompts.json.
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A from P-context through P-qa, then Track B from P-srf-join through P-srf-coverage, then P-report, then P-export-md, P-export-json, P-export-csv, and P-export-diagram. Fill every later template slot from accumulated JSON. Keep the representation attached when a template includes {{{{representation}}}}. Set representation_kind to image, mermaid, svg, or json. Role: experienced-threat-modeler unless this message names another role.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A from P-context through P-qa, then Track B from P-srf-join through P-srf-coverage, then P-report, then P-export-md, P-export-json, P-export-csv, and P-export-diagram. Fill every later template slot from accumulated JSON. Keep the representation attached when a template includes {{{{representation}}}}. If representation_kind is not stated, detect it (image, mermaid, svg, or json) and record how. Role: experienced-threat-modeler unless this message names another role.
 
 Treat omitted operator fields as empty and continue. Do not ask for review context, source records, SRF data, or continue. Use srf_inputs already in this message. If srf_inputs or operating_model is missing, mark Track B incomplete and continue to P-report. Do not ask.
 
@@ -58,7 +58,7 @@ def shortcut_text_c(pack: dict) -> str:
     version = pack["version"]
     return f"""Attach this system representation. Load https://aisharedresponsibility.com/tools/prompts/threat-model/prompts.json.
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A from P-context through P-qa, then Track B from P-srf-join through P-srf-coverage, then Track C from P-vertical-join through P-vertical-route, then P-report, then P-export-md, P-export-json, P-export-csv, and P-export-diagram. Fill every later template slot from accumulated JSON. Keep the representation attached when a template includes {{{{representation}}}}. Set representation_kind to image, mermaid, svg, or json. Role: experienced-threat-modeler unless this message names another role.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A from P-context through P-qa, then Track B from P-srf-join through P-srf-coverage, then Track C from P-vertical-join through P-vertical-route, then P-report, then P-export-md, P-export-json, P-export-csv, and P-export-diagram. Fill every later template slot from accumulated JSON. Keep the representation attached when a template includes {{{{representation}}}}. If representation_kind is not stated, detect it (image, mermaid, svg, or json) and record how. Role: experienced-threat-modeler unless this message names another role.
 
 Treat omitted operator fields as empty and continue. Do not ask for review context, source records, SRF data, or continue. Use srf_inputs, vertical_ids, and vertical_source_rows already in this message. If Track B cannot close, skip Track C, record the gap, and continue to P-report. Do not ask.
 
@@ -427,7 +427,15 @@ def main():
     track_c = [p for p in pack["prompts"] if p["track"] == "C"]
     export_prompts = [p for p in pack["prompts"] if p["track"] == "export"]
     baselines = pack["baseline_prompts"]
-    pb = "\n".join(f"<li><strong>{esc(q['letter'])}</strong> {esc(q['name'])}: {esc(q['ask'])}</li>" for q in pack["phantom_b_questions"])
+    def phantom_li(q: dict) -> str:
+        extra = ""
+        if q.get("also_ask"):
+            extra += f" Also ask: {esc(q['also_ask'])}"
+        if q.get("placement_note"):
+            extra += f" {esc(q['placement_note'])}"
+        return f"<li><strong>{esc(q['letter'])}</strong> {esc(q['name'])}: {esc(q['ask'])}{extra}</li>"
+
+    pb = "\n".join(phantom_li(q) for q in pack["phantom_b_questions"])
     def role_li(r):
         notices = "; ".join(r.get("notices_first", []))
         declines = "; ".join(r.get("declines_to_opine", []))
@@ -796,7 +804,7 @@ def main():
       <div class="deliverable" id="shortcut">
         <h2 class="deliverable__title">Start here: one chat</h2>
         <ol>
-          <li>Attach the representation. Say whether it is an image, Mermaid, SVG, or JSON (<code>representation_kind</code>: <code>image</code>, <code>mermaid</code>, <code>svg</code>, or <code>json</code>).</li>
+          <li>Attach the representation: an image, Mermaid, SVG, or JSON file. The model detects the type. If you paste Mermaid or JSON as plain text, add one line such as <code>representation_kind: json</code>.</li>
           <li>Copy the Track A shortcut. Send it once with the representation.</li>
           <li>Save the four export replies as <code>.md</code>, <code>.json</code>, <code>.csv</code>, and <code>.mmd</code>.</li>
         </ol>
@@ -804,15 +812,17 @@ def main():
           The model loads
           <a href="/tools/prompts/threat-model/prompts.json">prompts.json</a>
           and runs Track A, then the four exports. It treats anything you leave
-          out as empty. Without data that you paste in, the catalog, SRF, and
-          vertical steps are marked not applicable. The optional JSON on this
+          out as empty. If you do not select Track B or Track C, those mappings
+          are not applicable. If you select a track but its data or operating
+          model is missing, that track is incomplete. Catalog mapping without a
+          <code>source_manifest</code> is not applicable. The optional JSON on this
           page is not part of the copied shortcut. If the chat cannot load
           prompts.json, use
           <a href="#copy-one-block">Run one prompt at a time</a>.
         </p>
         <h3 id="shortcut-a">Track A</h3>
         <p>
-          Default path. You need only the representation and its type. The
+          Default path. You need only the representation. The model detects its type. The
           default role is experienced-threat-modeler. If the diagram shows no AI
           components, the run continues without the AI steps
           (<code>if_no_ai_nodes</code>: <code>continue_without_llm</code>).
@@ -872,10 +882,10 @@ def main():
             Use this after Track B inputs are in the first message, plus the
             vertical ids and the vertical source rows
             (<code>vertical_ids</code> and <code>vertical_source_rows</code>).
-            The two rows in the example are reshaped from
+            The two rows in the example are adapted from
             <a href="/data/healthcare-controls.json">healthcare-controls.json</a>.
             Copy more rows from that file or the matching vertical file and keep
-            this object shape. A control candidate is a proposed control.
+            this object structure. A control candidate is a proposed control.
             Vertical ids on this site: <code>healthcare</code>,
             <code>finance</code>, <code>public-sector</code>,
             <code>insurance</code>, <code>defense</code>,
@@ -933,9 +943,11 @@ def main():
         {pb}
       </ul>
       <p class="section-note">
-        These questions adapt the PHANTOM-B white paper. Ask all eight about each
-        AI component, after the traditional STRIDE pass is done or marked not
-        applicable. Write mitigations in P-act, not here.
+        These questions use the PHANTOM-B white paper's wording. Ask each question
+        about this component, after the traditional STRIDE pass is done or marked
+        not applicable. The white paper lists the data-access question without a
+        letter. Placing it under M is this site's interpretation. Write mitigations
+        in P-act, not here.
       </p>
 
       <h2 class="section-label" id="roles">Roles</h2>

@@ -44,7 +44,7 @@
   "@type": "TechArticle",
   "name": "Threat-model prompt pack releases",
   "url": "https://aisharedresponsibility.com/tools/prompts/threat-model/releases/",
-  "dateModified": "2026-08-24",
+  "dateModified": "2026-12-01",
   "publisher": {
     "@type": "Organization",
     "name": "AI Shared Responsibility",
@@ -52,6 +52,17 @@
   }
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Threat-model prompt pack releases · AI Shared Responsibility" />
+    <meta property="og:description" content="Release notes and compatibility changes for the AI-enabled system threat-model prompt pack." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/prompts/threat-model/releases/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.tools-prompts-threat-model-releases" />
@@ -86,6 +97,26 @@
         A v2 matrix does not validate as v3 without new context, phase coverage,
         source, importance, and QA fields. Keep the pack version with each export.
       </div>
+
+      <article class="release" id="v3-2" data-llm="release-v3-2">
+        <h2>3.2</h2>
+        <p class="release-meta">1 December 2026 · corrective and additive</p>
+        <ul>
+          <li>Pack version: <code>chain_meta.prompt_pack_version</code> now records the pack version used. The schema accepts any 3.x version, and P-report writes 3.2.</li>
+          <li>JSON input: P-norm now accepts <code>json</code>, keeps JSON ids exactly as written, maps AI nodes to <code>llm_components</code>, and carries the JSON dialect rules inside the prompt.</li>
+          <li><code>representation_kind</code> is optional. The model detects the type and records <code>representation.kind_source</code>.</li>
+          <li>Track B and Track C: named slot bindings for personas, matrix, threat crosswalk, the source registry, and <code>vertical_source_rows</code>. P-vertical-join now reads <code>vertical_source_rows</code>.</li>
+          <li>Gates: a failed <code>requires</code> gate runs the step in gap mode and does not stop the chain. A missing Track B or Track C input is incomplete when that track was selected, and not applicable when it was not.</li>
+          <li><code>srf.join</code> now records <code>matched</code>, <code>source_id</code>, <code>crosswalk_id</code>, <code>ai_exchange_slug</code>, and <code>copied_from_threats_json</code>.</li>
+          <li>PHANTOM-B questions now use the white paper's wording. The data-access question is listed under M, which is this site's placement.</li>
+          <li>P-stride-map allows an empty STRIDE array for threats found only by PHANTOM-B or operational analysis.</li>
+          <li>P-qa leaves Track B and Track C results null; P-srf-coverage and P-vertical-route set them.</li>
+          <li>P-llm-cut records <code>needs_operator_confirmation</code> from the first message and does not ask. P-importance uses <code>mandatory_obligation</code> only when review context or first-message rows state the obligation.</li>
+          <li>Sources: the RFC 6819 byline notes RFC 9700. The BSI entry gets a working license link and notes Grundschutz++. The MIT AI Risk Repository citation uses Patterns, 2026.</li>
+          <li>The JSON input guide names the P-norm step and links the Structurizr export command to the Structurizr export docs. JSON format invariance is scored on clinical-triage-assistant only.</li>
+          <li>No v3.1 matrix becomes invalid.</li>
+        </ul>
+      </article>
 
       <article class="release" id="v3-1" data-llm="release-v3-1">
         <h2>3.1</h2>

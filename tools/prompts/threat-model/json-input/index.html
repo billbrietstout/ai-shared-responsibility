@@ -4,35 +4,36 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>JSON Input &amp; Vendor Exports · Threat Modeling · AI Shared Responsibility</title>
+  <title>JSON Input and Vendor Exports · Threat Modeling · AI Shared Responsibility</title>
   <meta name="description" content="How to author canonical system representation JSON from scratch or import JSON exports from OWASP Threat Dragon, Structurizr, Excalidraw, and graph tools into the Threat Modeling Prompt Pack." />
-  <link rel="stylesheet" href="/assets/styles.css" />
+  <link rel="stylesheet" href="/shared/styles.css" />
   <style>
-    /* Page-specific components; typography, navigation and color tokens come from /assets/styles.css. */
+    /* Page-specific components; typography and tokens come from /shared/styles.css. */
+  .page-hero__eyebrow a { color: inherit; text-decoration: none; font-weight: 600; }
+  .page-hero__eyebrow a:hover { text-decoration: underline; }
+  .page-hero__eyebrow span { font-weight: 400; }
+  .tm-artifacts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .85rem;
+    margin-top: var(--sp-5);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--slate-200);
+    font-size: var(--text-sm);
+  }
     .tm-section {
       margin: clamp(2rem, 5vw, 3.5rem) 0;
       padding: clamp(1.25rem, 3vw, 2rem);
-      border: 1px solid var(--border, #d7dee8);
-      border-radius: 14px;
-      background: var(--surface, #fff);
-      box-shadow: 0 8px 28px rgb(15 23 42 / 4%);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      background: var(--surface);
     }
     .tm-section > :first-child { margin-top: 0; }
     .tm-section > :last-child { margin-bottom: 0; }
     .tm-section h2 { margin-bottom: .65rem; }
     .tm-section h3 { margin-top: 1.6rem; }
     .tm-section > p { max-width: 78ch; }
-    .tm-hero { margin-bottom: 2rem; }
-    .tm-hero .tm-artifacts {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: .5rem .85rem;
-      margin-top: 1.25rem;
-      padding-top: 1rem;
-      border-top: 1px solid var(--border, #d7dee8);
-      font-size: .92rem;
-    }
     .tm-grid {
       display: grid;
       gap: 1rem;
@@ -42,70 +43,87 @@
     .tm-card {
       min-width: 0;
       padding: 1.25rem;
-      border: 1px solid var(--border, #d7dee8);
-      border-radius: 12px;
-      background: var(--surface, #fff);
-      transition: border-color .18s ease, transform .18s ease;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      background: var(--surface);
+      transition: border-color .18s ease;
     }
-    .tm-card:hover { border-color: var(--accent, #64748b); transform: translateY(-2px); }
+    .tm-card:hover { border-color: var(--slate-400); }
     .tm-card h3 { margin: 0 0 .8rem; font-size: 1.08rem; }
     .tm-card p:last-child { margin-bottom: 0; }
-    .tm-table-wrap { overflow-x: auto; max-width: 100%; margin: 1.25rem 0; border: 1px solid var(--border, #d7dee8); border-radius: 10px; }
+    .tm-table-wrap { overflow-x: auto; max-width: 100%; margin: 1.25rem 0; border: 1px solid var(--slate-200); border-radius: var(--radius); }
     .tm-table-wrap table { width: 100%; border-collapse: collapse; font-size: .92rem; }
-    .tm-table-wrap th, .tm-table-wrap td { padding: .8rem .9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border, #d7dee8); }
-    .tm-table-wrap th { background: var(--surface-alt, var(--code-bg, #f6f8fa)); font-weight: 650; }
+    .tm-table-wrap th, .tm-table-wrap td { padding: .8rem .9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--slate-200); }
+    .tm-table-wrap th { background: var(--paper-band); font-weight: 650; }
     .tm-table-wrap tr:last-child td { border-bottom: 0; }
     .tm-code-wrap { position: relative; margin: 1rem 0 1.5rem; }
     .tm-code-wrap pre {
       max-width: 100%; overflow: auto; margin: 0;
       padding: 1.15rem 1.25rem;
-      border: 1px solid var(--border, #d7dee8);
-      border-radius: 10px;
-      background: var(--code-bg, #f6f8fa);
-      color: var(--text, inherit);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      background: var(--paper-band);
+      color: inherit;
       font-size: .86rem; line-height: 1.6;
       tab-size: 2;
     }
     .tm-code-wrap code { white-space: pre; }
     .tm-btn-row { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin: .9rem 0 1rem; }
-    .tm-btn {
+    .tm-btn:not(.tm-btn-primary) {
       display: inline-flex; align-items: center; justify-content: center;
       min-height: 2.55rem; padding: .55rem .95rem;
-      border: 1px solid var(--border, #cbd5e1); border-radius: 7px;
-      background: var(--surface, #fff); color: inherit;
-      font: inherit; font-size: .9rem; font-weight: 650; line-height: 1.2;
-      cursor: pointer; transition: background .15s ease, border-color .15s ease, transform .15s ease;
+      border: 1px solid var(--slate-300); border-radius: var(--radius);
+      background: var(--surface); color: inherit;
+      font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2;
+      cursor: pointer; transition: background .15s ease, border-color .15s ease;
     }
-    .tm-btn:hover:not(:disabled) { border-color: var(--accent, #64748b); transform: translateY(-1px); }
-    .tm-btn:focus-visible, .tm-textarea:focus-visible { outline: 3px solid var(--focus, #60a5fa); outline-offset: 2px; }
-    .tm-btn-primary { background: var(--accent, #172554); color: var(--accent-contrast, #fff); border-color: var(--accent, #172554); }
-    .tm-btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .tm-btn:not(.tm-btn-primary):hover:not(:disabled) { border-color: var(--slate-400); background: var(--paper-band); }
+    .tm-btn:focus-visible, .tm-textarea:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .tm-btn-primary {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 2.55rem; padding: .55rem .95rem;
+      border: 1px solid var(--fill-navy); border-radius: var(--radius);
+      background: var(--fill-navy); color: var(--on-fill);
+      font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2;
+      cursor: pointer;
+    }
+    .tm-btn-primary:hover:not(:disabled) { background: var(--fill-navy-hover, var(--fill-navy)); }
     .tm-btn:disabled { opacity: .5; cursor: not-allowed; }
     .tm-textarea {
       display: block; width: 100%; box-sizing: border-box; min-height: 260px;
-      padding: 1rem; border: 1px solid var(--border, #cbd5e1); border-radius: 10px;
-      background: var(--surface, #fff); color: inherit;
+      padding: 1rem; border: 1px solid var(--slate-300); border-radius: var(--radius);
+      background: var(--surface); color: inherit;
       font: .88rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       resize: vertical;
     }
-    .tm-tool-panel { padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--border, #d7dee8); border-radius: 12px; background: var(--surface-alt, var(--code-bg, #f8fafc)); }
-    .tm-status { margin-top: 1rem; padding: .9rem 1rem; border: 1px solid var(--border, #d7dee8); border-radius: 9px; font-size: .92rem; overflow-wrap: anywhere; }
+    .tm-tool-panel { padding: clamp(1rem, 2.5vw, 1.5rem); border: 1px solid var(--slate-200); border-radius: var(--radius); background: var(--paper-band); }
+    .tm-status { margin-top: 1rem; padding: .9rem 1rem; border: 1px solid var(--slate-200); border-radius: var(--radius); font-size: var(--text-sm); overflow-wrap: anywhere; }
     .tm-status.ok { background: color-mix(in srgb, #16a34a 9%, var(--surface, #fff)); border-color: color-mix(in srgb, #16a34a 40%, var(--border, #d7dee8)); color: var(--text, inherit); }
     .tm-status.err { background: color-mix(in srgb, #dc2626 8%, var(--surface, #fff)); border-color: color-mix(in srgb, #dc2626 40%, var(--border, #d7dee8)); color: var(--text, inherit); }
     .tm-warn-list { margin: .65rem 0 0; padding-left: 1.25rem; }
     .tm-status ul { margin-bottom: 0; }
     .tm-status li + li { margin-top: .25rem; }
     @media (max-width: 640px) {
-      .tm-section { padding: 1rem; border-radius: 10px; }
+      .tm-section { padding: 1rem; }
       .tm-table-wrap th, .tm-table-wrap td { padding: .65rem; }
       .tm-btn-row { align-items: stretch; }
       .tm-btn-row .tm-btn { flex: 1 1 auto; }
     }
     @media (prefers-reduced-motion: reduce) {
       .tm-card, .tm-btn { transition: none; }
-      .tm-card:hover, .tm-btn:hover:not(:disabled) { transform: none; }
     }
   </style>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="JSON Input and Vendor Exports · Threat Modeling · AI Shared Responsibility" />
+    <meta property="og:description" content="How to author canonical system representation JSON from scratch or import JSON exports from OWASP Threat Dragon, Structurizr, Excalidraw, and graph tools into the Threat Modeling Prompt Pack." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/prompts/threat-model/json-input/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.tools-prompts-threat-model-json-input" />
@@ -113,43 +131,44 @@
     <!-- /llm:meta -->
   </head>
 <body>
-  <a class="skip-link" href="#main-content">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <script type="module" src="/shared/components.js"></script>
+  <site-nav current="tools"></site-nav>
 
-  <header class="site-header">
-    <nav aria-label="Breadcrumb">
-      <a href="/tools/">Tools</a> /
-      <a href="/tools/prompts/">System Instructions</a> /
-      <a href="/tools/prompts/threat-model/">Threat modeling</a> /
-      <span>JSON input guide</span>
-    </nav>
-  </header>
-
-  <main id="main-content" class="container">
-    <section class="page-hero tm-hero" data-llm="json-system-representation-guide">
-      <p class="eyebrow">Threat Modeling Prompt Pack · v3.1</p>
-      <h1>JSON system representation guide</h1>
-      <p class="lead">
-        Pass structured JSON instead of an image, Mermaid diagram, or SVG to lock deterministic component IDs,
-        explicitly flag AI components, and import exports directly from OWASP Threat Dragon, Structurizr, or Excalidraw.
+  <header class="page-hero" data-llm="json-system-representation-guide">
+    <div class="page-hero__inner">
+      <p class="page-hero__eyebrow" aria-label="Breadcrumb">
+        <a href="/tools/">Tools</a> /
+        <a href="/tools/prompts/">System Instructions</a> /
+        <a href="/tools/prompts/threat-model/">Threat modeling</a> /
+        <span>JSON input guide</span>
       </p>
-      <p>
+      <p class="page-hero__eyebrow">Threat Modeling Prompt Pack · v3.2</p>
+      <h1 class="page-hero__title">JSON system representation guide</h1>
+      <p class="page-hero__lede">
+        Pass structured JSON instead of an image, Mermaid diagram, or SVG to keep your component ids, mark AI components, and import exports directly from OWASP Threat Dragon, Structurizr, or Excalidraw.
+      </p>
+      <p class="tm-artifacts">
         Artifacts:
         <a href="/tools/prompts/threat-model/">Threat model prompt pack</a> ·
         <a href="/tools/prompts/threat-model/representation.schema.json">representation.schema.json</a> ·
         <a href="/tools/prompts/threat-model/examples/canonical-triage.json">canonical-triage.json</a>
       </p>
-    </section>
+    </div>
+  </header>
+
+  <main id="main" class="page-body">
 
     <section class="tm-section" aria-labelledby="quick-start" data-llm="how-json-input-works-in-one-chat">
       <h2 id="quick-start">How JSON input works in one chat</h2>
       <ol>
         <li>Prepare a canonical JSON file from scratch or export JSON from a supported diagramming/threat-modeling tool.</li>
         <li>Attach or paste the JSON in your first message alongside the Track A, B, or C shortcut from <a href="/tools/prompts/threat-model/">Threat modeling</a>.</li>
-        <li>Confirm the shortcut specifies <code>Set representation_kind to image, mermaid, svg, or json.</code></li>
+        <li>You do not need to name the type. If you paste the JSON as text together with other JSON, put it under a top-level <code>"representation"</code> key and add <code>"representation_kind": "json"</code>, as in the example below.</li>
       </ol>
       <p>
         <strong>Prompt injection warning:</strong> Imported diagram JSON can carry untrusted text inside node labels or descriptions.
-        Pack v3.1 instructs the model to treat all JSON label and note fields strictly as passive system data.
+        Pack v3.2 instructs the model to treat all JSON label and note fields strictly as passive system data.
       </p>
     </section>
 
@@ -157,7 +176,7 @@
       <h2 id="scratch-build">1. Build a canonical system JSON from scratch</h2>
       <p>
         The canonical schema (<a href="/tools/prompts/threat-model/representation.schema.json"><code>representation.schema.json</code></a>)
-        maps 1:1 to <code>P-inventory</code> so every scenario's <code>diagram_referent</code> traces back to your exact IDs.
+        The P-norm step keeps your ids exactly as written, so every scenario's <code>diagram_referent</code> traces back to your ids.
       </p>
 
       <div class="tm-table-wrap">
@@ -166,7 +185,7 @@
             <tr>
               <th>Top-Level Key</th>
               <th>Required</th>
-              <th>Fields &amp; Rules</th>
+              <th>Fields and Rules</th>
             </tr>
           </thead>
           <tbody>
@@ -196,7 +215,7 @@
               <td>Optional</td>
               <td>
                 <code>id</code>, <code>label</code>, and <code>contains[]</code> (array of node or nested boundary IDs).
-                If omitted or empty, <code>P-inventory</code> records <code>missing_trust_boundaries: true</code>.
+                If omitted or empty, <code>P-norm</code> records <code>missing_trust_boundaries: true</code>.
               </td>
             </tr>
           </tbody>
@@ -261,9 +280,9 @@
     </section>
 
     <section class="tm-section" aria-labelledby="vendor-imports" data-llm="2-import-json-from-vendor-diagramming-tools">
-      <h2 id="vendor-imports">2. Import JSON from vendor &amp; diagramming tools</h2>
+      <h2 id="vendor-imports">2. Import JSON from vendor and diagramming tools</h2>
       <p>
-        <code>P-inventory</code> recognizes raw JSON exports from four common tools without manual conversion,
+        <code>P-norm</code> recognizes raw JSON exports from these tools without manual conversion,
         or you can normalize them locally using the validator tool below.
       </p>
 
@@ -277,7 +296,7 @@
 
         <article class="tm-card">
           <h3>Structurizr (DSL / Lite / Server)</h3>
-          <p><strong>Export:</strong> Run <code>structurizr export -workspace workspace.dsl -format json</code>.</p>
+          <p><strong>Export:</strong> Run <code>structurizr export -workspace workspace.dsl -format json</code> (<a href="https://docs.structurizr.com/export">Structurizr export docs</a>).</p>
           <p><strong>Mapping:</strong> Maps <code>model.people</code>, <code>softwareSystems</code>, <code>containers</code>, and <code>relationships</code> while stripping visual <code>views</code>.</p>
           <p><strong>Tip:</strong> Include <code>AI</code> or <code>LLM</code> in container <code>tags</code> or <code>technology</code> so <code>is_ai: true</code> is detected automatically.</p>
         </article>
@@ -298,7 +317,7 @@
     </section>
 
     <section class="tm-section" aria-labelledby="validator-tool" data-llm="3-validate-normalize-json-locally">
-      <h2 id="validator-tool">3. Validate &amp; normalize JSON locally</h2>
+      <h2 id="validator-tool">3. Validate and normalize JSON locally</h2>
       <p>
         Runs entirely in your browser using <code>json-normalizer.js</code>—no data leaves your machine.
         Paste canonical JSON or a vendor export (Threat Dragon v2, Structurizr, Excalidraw) to check referential integrity or convert to canonical format.
@@ -309,7 +328,7 @@
         <label class="tm-btn" for="json-file-input">Upload .json / .excalidraw</label>
         <input id="json-file-input" type="file" accept=".json,.excalidraw,application/json" hidden />
         <button type="button" class="tm-btn" id="load-example-btn">Load clinical triage example</button>
-        <button type="button" class="tm-btn tm-btn-primary" id="validate-convert-btn">Validate &amp; Normalize</button>
+        <button type="button" class="tm-btn tm-btn-primary" id="validate-convert-btn">Validate and Normalize</button>
         <button type="button" class="tm-btn" id="copy-canonical-btn" disabled>Copy canonical JSON</button>
       </div>
 
@@ -325,6 +344,8 @@
       </div>
     </section>
   </main>
+
+  <site-footer></site-footer>
 
   <script type="module">
     import { normalizeAndValidate } from "/tools/prompts/threat-model/json-normalizer.js";

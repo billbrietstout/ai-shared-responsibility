@@ -60,7 +60,10 @@ Prediction layout:
 <pred>/<system_id>/image.json
 <pred>/<system_id>/mermaid.json
 <pred>/<system_id>/svg.json
+<pred>/<system_id>/json.json (only for systems with representation.json)
 ```
+
+JSON format invariance is scored on one system, `clinical-triage-assistant`, the only gold system with `representation.json`.
 
 Each file must match `eval/threat-model/schema.json`. If Track B is selected,
 run its four steps after `P-qa`. Track C may follow when vertical source rows
@@ -74,7 +77,7 @@ threat-model diagram.
 Scores:
 
 - Inventory precision, recall, F1 per component class, plus macro F1
-- Format invariance: Jaccard of inventory ids and of threat `diagram_referent` sets across image, Mermaid, and SVG
+- Format invariance: Jaccard of inventory ids and of threat `diagram_referent` sets across image, Mermaid, and SVG. JSON is included only for `clinical-triage-assistant`
 - Review profile and phase applicability
 - PHANTOM-B coverage on gold LLM components
 - Typed STRIDE element-letter coverage

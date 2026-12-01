@@ -19,10 +19,10 @@
         color: var(--dm-fg-94a3b8);
         margin-bottom: var(--sp-4);
       }
-      .breadcrumb a { color: #cbd5e1; text-decoration: none; }
-      .breadcrumb a:hover { color: #fff; text-decoration: underline; }
+      .breadcrumb a { color: var(--slate-600); text-decoration: none; }
+      .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
       .breadcrumb__sep { opacity: 0.5; }
-      .breadcrumb__current { color: #fff; }
+      .breadcrumb__current { color: var(--ink); }
 
       .audience-badge {
         display: inline-flex;
@@ -42,7 +42,7 @@
         text-transform: uppercase;
         color: #4ade80;
       }
-      .audience-badge__text { font-size: var(--text-sm); color: #cbd5e1; }
+      .audience-badge__text { font-size: var(--text-sm); color: var(--slate-600); }
 
       .scope-note {
         background: var(--dm-bg-fffbeb);
@@ -173,7 +173,7 @@
         font-size: var(--text-sm);
         font-weight: 600;
         padding: 5px 12px;
-        border-radius: 999px;
+        border-radius: var(--radius);
         border: 1px solid var(--slate-300);
         background: var(--surface);
         color: var(--slate-600);
@@ -392,6 +392,17 @@
   ]
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Vendor Risk Assessment for AI Suppliers | AI Shared Responsibility" />
+    <meta property="og:description" content="Seven AI vendor categories mapped to the CoSAI Shared Responsibility Framework. Each category states SRF layers, vendor-versus-customer accountability, attestation baselines, and the evidence to demand during vendor risk assessment." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/vendor-risk/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.tools-vendor-risk" />

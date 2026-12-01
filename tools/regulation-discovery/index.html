@@ -39,6 +39,17 @@
   }
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="AI Regulation Discovery Wizard | CoSAI Wizards" />
+    <meta property="og:description" content="4-step CoSAI AI regulation discovery wizard. Identify which regulations apply to your planned AI system, mapped to the five CoSAI AI SRF layers. Vanilla web, no backend, no tracking." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/regulation-discovery/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.tools-regulation-discovery" />
@@ -127,7 +138,7 @@
               <span class="tooltip" data-tip="EU market: placed on the EU market or put into service in the EU. US only / UK only: single-jurisdiction. Global: worldwide. Internal only: within your organization.">(?)</span>
             </label>
             <select id="deployment" class="select">
-              <option value="">: Select deployment :</option>
+              <option value="">Select deployment…</option>
             </select>
           </div>
 
@@ -266,7 +277,7 @@
                 <span class="tooltip" data-tip="Yes: GDPR applies. Unknown: treat as likely. No: only non-EU data. This is independent of deployment region.">(?)</span>
               </label>
               <select id="eu-residents-data" class="select">
-                <option value="">: Select :</option>
+                <option value="">Select…</option>
                 <option value="Yes">Yes</option>
                 <option value="No">No</option>
                 <option value="Unknown">Unknown</option>
@@ -358,5 +369,6 @@
         </div>
       </div>
     </main>
+    <site-footer></site-footer>
   </body>
 </html>

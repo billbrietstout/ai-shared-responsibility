@@ -6,7 +6,7 @@
     <title>Assess | AI Shared Responsibility</title>
     <meta
       name="description"
-      content="Interactive accountability assessment tools for the CoSAI AI Shared Responsibility Framework. AI-powered scenario analysis, responsibility mapping, and policy building."
+      content="Prompt packs and reference tools that assign one accountable party across your AI stack. The site does not call a model for you; the Stress Test builds a prompt to paste into your own model."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/shared/styles.css" />
@@ -128,6 +128,10 @@
         text-decoration: none;
         color: inherit;
       }
+      .tool-card:focus-visible {
+        box-shadow: var(--focus-ring);
+        border-color: var(--cosai-blue);
+      }
       .tool-card__body { padding: var(--sp-5); flex: 1; display: flex; flex-direction: column; gap: var(--sp-3); }
       .tool-card__name { font-size: var(--text-base); font-weight: 700; color: var(--slate-900); }
       .tool-card__desc { font-size: var(--text-sm); color: var(--slate-600); line-height: var(--leading-normal); flex: 1; }
@@ -176,6 +180,17 @@
   }
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Assess | AI Shared Responsibility" />
+    <meta property="og:description" content="Prompt packs and reference tools that assign one accountable party across your AI stack. The site does not call a model for you; the Stress Test builds a prompt to paste into your own model." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/assess/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.assess" />
@@ -248,7 +263,7 @@
             <div class="tool-card__name">Whitepaper Assessment</div>
             <p class="tool-card__desc">
               Copy-ready prompt for reviewing an AI security whitepaper against
-              87 classic security engineering principles, 146 AI and agentic
+              87 classic security engineering principles, 170 AI and agentic
               principles, and live SRF accountability data. Your assistant
               confirms the read, then fetches slim catalogs, so there is
               nothing to upload.
@@ -280,9 +295,10 @@
           <div class="tool-card__body">
             <div class="tool-card__name">Layer Integration Matrix</div>
             <p class="tool-card__desc">
-              Interactive responsibility matrix showing who owns what across
-              all four operating models (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS)
-              and all five SRF layers. Filter by layer or operating model.
+              A reference matrix of who is accountable for which component across
+              the five SRF layers and the four operating models (AI-SaaS,
+              AI-PaaS, Agent-PaaS, IaaS). Three views: responsibility matrix,
+              lifecycle by accountable layer, and why layered accountability matters.
             </p>
           </div>
           <div class="tool-card__footer">

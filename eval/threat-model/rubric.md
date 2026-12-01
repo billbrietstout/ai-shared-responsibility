@@ -117,7 +117,7 @@ Schema is skipped:
 - existing-control coverage and control-absence evidence resolve to inventory ids
 - replica inheritance ids and divergence threat resolve
 - `review_order`, when present, contains every threat id once
-- `chain_meta.prompt_pack_version` is `3.0`
+- `chain_meta.prompt_pack_version` matches `^3\.[0-9]+$` and records the root version in prompts.json
 - review profile and traditional applicability agree
 - typed STRIDE rows equal the declared element-letter pairs
 - traditional, abuse, operational, AI, and composition QA flags agree with

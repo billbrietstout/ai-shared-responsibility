@@ -39,7 +39,7 @@ Three rows record an alternative Bill can switch to without rewriting the defini
 
 ## Risk records and obligation links
 
-The 42 rows in `data/threats.json` are the Risk records (L1 12, L2 7, L3 8, L4 8, L5 7). Eleven of the L1 rows are a draft of business and usage risks. The generator emits one `ext.threat.*` node per row, a `mitigated_by` edge to each related control, a `risk_owner` edge to the accountable persona for each of the four SRF models, and a `triggers_obligation` edge for each `obligations[]` entry. The edge carries the same `basis` as the row, and the citation list in `obligation_source` (the edge field is not named `source`, because `source` is the edge's start node). There is no separate path file. A ROCA path is the join of these edges.
+The 77 rows in `data/threats.json` are the Risk records (L1 12, L2 19, L3 16, L4 16, L5 14). Eleven of the L1 rows are a draft of business and usage risks. The generator emits one `ext.threat.*` node per row, a `mitigated_by` edge to each related control, a `risk_owner` edge to the accountable persona for each of the four SRF models, and a `triggers_obligation` edge for each `obligations[]` entry. The edge carries the same `basis` as the row, and the citation list in `obligation_source` (the edge field is not named `source`, because `source` is the edge's start node). There is no separate path file. A ROCA path is the join of these edges.
 
 `obligations[]` has 363 links. 333 use `basis` `derived_via_control`. The source lists the related control, the mapping key, and the citation string that matched a requirement. That link means the control that addresses the risk cites that requirement. It does not mean the legal text names the risk.
 

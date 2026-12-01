@@ -4,48 +4,57 @@
 
 [hidden] { display: none !important; }
 
-/* ─── Header ──────────────────────────────────────────────────────────── */
+body {
+  background: var(--paper);
+}
+
+/* ─── Header (paper hero shell) ──────────────────────────────────────────── */
 .header {
-  background: var(--fill-navy);
-  color: #fff;
-  padding: 0 24px;
-  position: sticky;
-  top: 0;
-  z-index: 50;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0;
+  position: static;
+  border-bottom: 1px solid var(--slate-200);
 }
 .header-inner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 18px 0 16px;
+  max-width: var(--max-w-wide);
+  margin-inline: auto;
+  padding: var(--sp-5) var(--page-pad);
   display: flex;
   align-items: center;
   gap: 16px;
 }
 .header-shield { width: 40px; height: 40px; flex-shrink: 0; }
-.header-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
-.header-sub { font-size: 0.78rem; color: var(--slate-400); margin-top: 2px; }
+.header-title {
+  font-family: var(--font-display);
+  font-size: clamp(var(--text-lg), 3vw, var(--text-xl));
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.header-sub { font-size: var(--text-sm); color: var(--ink-muted); margin-top: 2px; }
 .header-badge {
   margin-left: auto;
-  background: rgba(45, 91, 227, 0.25);
-  border: 1px solid rgba(45, 91, 227, 0.4);
-  color: var(--dm-fg-93c5fd);
+  background: var(--paper-band);
+  border: 1px solid var(--slate-300);
+  color: var(--slate-700);
   font-size: 0.7rem;
   font-weight: 600;
   letter-spacing: 0.05em;
   padding: 4px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius);
   white-space: nowrap;
 }
 .header-home {
   margin-left: 12px;
-  color: var(--slate-400);
-  font-size: 0.8rem;
+  color: var(--cosai-blue);
+  font-size: var(--text-sm);
   text-decoration: none;
 }
-.header-home:hover { color: #fff; text-decoration: underline; }
+.header-home:hover { color: var(--slate-900); text-decoration: underline; }
 
 .boot-error {
-  max-width: 920px;
+  max-width: var(--max-w-wide);
   margin: 16px auto;
   padding: 14px 18px;
   background: var(--status-bad-bg);
@@ -65,9 +74,9 @@
 
 /* ─── Layout / shell ──────────────────────────────────────────────────── */
 .layout {
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 28px 24px 80px;
+  max-width: var(--max-w-wide);
+  margin-inline: auto;
+  padding: 28px var(--page-pad) 80px;
 }
 .wizard {
   display: flex;
