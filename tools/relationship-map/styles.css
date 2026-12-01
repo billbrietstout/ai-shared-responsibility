@@ -1240,28 +1240,7 @@ p.chain-help {
   border: 0;
 }
 
-@media (max-width: 800px) {
-  .map-layout {
-    grid-template-columns: 1fr;
-  }
 
-  .context-band {
-    grid-template-columns: 1fr;
-    gap: var(--sp-2);
-  }
-
-  .chain-columns {
-    grid-template-columns: 1fr;
-  }
-
-  .chain-svg {
-    display: none;
-  }
-
-  .chain-legend li {
-    flex-basis: 100%;
-  }
-}
 
 @media (max-width: 480px) {
   .find-form__row {
@@ -1343,15 +1322,7 @@ p.chain-help {
   scroll-margin-top: 110px;
 }
 
-@media (max-width: 800px) {
-  .map-jump a {
-    min-height: 44px;
-  }
 
-  .show-all-results {
-    width: 100%;
-  }
-}
 
 /* Options above, ROCA chain and record details below. */
 .map-layout {
@@ -1696,122 +1667,7 @@ p.chain-help {
   box-shadow: var(--focus-ring);
 }
 
-@media (max-width: 800px) {
-  .find-form.has-query .map-filters {
-    display: none;
-  }
 
-  .find-form.has-query.filters-open .map-filters {
-    display: flex;
-  }
-
-  .find-form.has-query .toggle-filters {
-    display: inline-block;
-  }
-
-  .map-help {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-  }
-
-  .map-filters .model-filter {
-    padding: var(--sp-2) var(--sp-3);
-  }
-
-  .map-filters .model-filter__list {
-    gap: var(--sp-1) var(--sp-3);
-    margin-top: var(--sp-1);
-  }
-
-  .map-layout {
-    grid-template-columns: 1fr;
-  }
-
-  .map-panel {
-    display: block;
-    position: static;
-    height: auto;
-    overflow: visible;
-    background: transparent;
-    padding: 0;
-  }
-
-  .map-layout .details,
-.map-layout .chain-workspace {
-    position: static;
-    top: auto;
-    border: 0;
-    padding: 0;
-    flex: 0 0 auto;
-    min-height: min-content;
-  }
-
-  body.sheet-open {
-    overflow: hidden;
-  }
-
-  .details__bar,
-.chain-workspace__bar {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    margin: 0 0 var(--sp-2);
-    padding: var(--sp-2) 0;
-    border-bottom: 1px solid var(--slate-200);
-    background: var(--surface);
-  }
-
-  .chain-workspace__head {
-    margin-bottom: var(--sp-2);
-  }
-
-  .chain-settings--roca {
-    width: 100%;
-    flex-basis: 100%;
-  }
-
-  .chain-workspace__actions button,
-.details__actions button {
-    min-height: 44px;
-  }
-
-  .details__bar,
-.chain-workspace__bar {
-    flex-wrap: nowrap;
-    align-items: center;
-  }
-
-  .details__bar h2,
-.chain-workspace__bar h2 {
-    flex: 1 1 auto;
-  }
-
-  #copy-chain {
-    min-width: 0;
-  }
-
-  .label-wide {
-    display: none;
-  }
-
-  .label-narrow {
-    display: inline;
-  }
-
-  #jump-chain {
-    display: none;
-  }
-
-  .map-page.is-workspace-open .details {
-    display: none;
-  }
-
-}
 
 .pick-row[hidden] {
   display: none;
@@ -1957,15 +1813,7 @@ body.coverage-mode .page-hero__lede {
   max-width: 72ch;
 }
 
-@media (max-width: 800px) {
-  .map-page.is-workspace-open .details.details--in-chain {
-    padding: var(--sp-3);
-  }
 
-  .chain-pick {
-    margin-bottom: var(--sp-2);
-  }
-}
 
 .options {
   margin: 0 0 var(--sp-2);
@@ -2083,11 +1931,7 @@ body.coverage-mode .page-hero__lede {
 
 }
 
-@media (max-width: 800px) {
-  .options > .map-tools {
-    padding: var(--sp-3);
-  }
-}
+
 
 .chain-empty-state {
   position: relative;
@@ -2628,16 +2472,7 @@ body.coverage-mode .page-hero__lede {
   right: 0;
 }
 
-@media (max-width: 800px) {
-  .chain-combo__panel,
-  .chain-col[data-column="accountable"] .chain-combo__panel,
-  .chain-col[data-column="control"] .chain-combo__panel {
-    left: 0;
-    right: 0;
-    width: 100%;
-    max-width: 100%;
-  }
-}
+
 
 .chain-combo__panel[hidden] {
   display: none;
@@ -2760,6 +2595,165 @@ body.coverage-mode .page-hero__lede {
 }
 
 @media (max-width: 800px) {
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .context-band {
+    grid-template-columns: 1fr;
+    gap: var(--sp-2);
+  }
+
+  .chain-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .chain-svg {
+    display: none;
+  }
+
+  .chain-legend li {
+    flex-basis: 100%;
+  }
+  .map-jump a {
+    min-height: 44px;
+  }
+
+  .show-all-results {
+    width: 100%;
+  }
+  .find-form.has-query .map-filters {
+    display: none;
+  }
+
+  .find-form.has-query.filters-open .map-filters {
+    display: flex;
+  }
+
+  .find-form.has-query .toggle-filters {
+    display: inline-block;
+  }
+
+  .map-help {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .map-filters .model-filter {
+    padding: var(--sp-2) var(--sp-3);
+  }
+
+  .map-filters .model-filter__list {
+    gap: var(--sp-1) var(--sp-3);
+    margin-top: var(--sp-1);
+  }
+
+  .map-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .map-panel {
+    display: block;
+    position: static;
+    height: auto;
+    overflow: visible;
+    background: transparent;
+    padding: 0;
+  }
+
+  .map-layout .details,
+.map-layout .chain-workspace {
+    position: static;
+    top: auto;
+    border: 0;
+    padding: 0;
+    flex: 0 0 auto;
+    min-height: min-content;
+  }
+
+  body.sheet-open {
+    overflow: hidden;
+  }
+
+  .details__bar,
+.chain-workspace__bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin: 0 0 var(--sp-2);
+    padding: var(--sp-2) 0;
+    border-bottom: 1px solid var(--slate-200);
+    background: var(--surface);
+  }
+
+  .chain-workspace__head {
+    margin-bottom: var(--sp-2);
+  }
+
+  .chain-settings--roca {
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .chain-workspace__actions button,
+.details__actions button {
+    min-height: 44px;
+  }
+
+  .details__bar,
+.chain-workspace__bar {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+
+  .details__bar h2,
+.chain-workspace__bar h2 {
+    flex: 1 1 auto;
+  }
+
+  #copy-chain {
+    min-width: 0;
+  }
+
+  .label-wide {
+    display: none;
+  }
+
+  .label-narrow {
+    display: inline;
+  }
+
+  #jump-chain {
+    display: none;
+  }
+
+  .map-page.is-workspace-open .details {
+    display: none;
+  }
+
+  .map-page.is-workspace-open .details.details--in-chain {
+    padding: var(--sp-3);
+  }
+
+  .chain-pick {
+    margin-bottom: var(--sp-2);
+  }
+  .options > .map-tools {
+    padding: var(--sp-3);
+  }
+  .chain-combo__panel,
+  .chain-col[data-column="accountable"] .chain-combo__panel,
+  .chain-col[data-column="control"] .chain-combo__panel {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+  }
   .unified-controls__status {
     margin-left: 0;
     width: 100%;
