@@ -347,7 +347,7 @@
 
       <h2 class="section-label" id="monitor-inventory">Whitepaper inventory</h2>
       <div data-inventory data-inventory-mode="render">
-        <p>We keep the AI security whitepaper inventory, a list of <span data-inv-count="all">504</span> included papers that we track and tag by evidence level. The list is kept in the public <a href="https://github.com/billbrietstout/ai-security-whitepaper-monitor">ai-security-whitepaper-monitor</a> repository. It includes organization papers this page does not cite, and arXiv research papers that those papers cite. Papers marked for removal or as duplicates stay in the monitor only and are not listed here.</p>
+        <p>We keep the AI security whitepaper inventory, a list of <span data-inv-count="all">506</span> included papers that we track and tag by evidence level. The list is kept in the public <a href="https://github.com/billbrietstout/ai-security-whitepaper-monitor">ai-security-whitepaper-monitor</a> repository. It includes organization papers this page does not cite, and arXiv research papers that those papers cite. Papers marked for removal or as duplicates stay in the monitor only and are not listed here.</p>
         <p>
           The copy-ready prompt matches a paper to the two principle catalogs.
           Widening this list does not add entries to those catalogs.
@@ -394,10 +394,10 @@
     <tr><th scope="col">Count</th><th scope="col">Value</th></tr>
   </thead>
   <tbody>
-    <tr><td>Organization papers</td><td><span data-inv-count="org">112</span></td></tr>
+    <tr><td>Organization papers</td><td><span data-inv-count="org">114</span></td></tr>
     <tr><td>Cited research</td><td><span data-inv-count="research">392</span></td></tr>
-    <tr><td>Organization papers that are metadata only</td><td><span data-inv-count="org-metadata">10</span></td></tr>
-    <tr><td>Research records with extracted principles</td><td><span data-inv-count="research-extracted">25</span></td></tr>
+    <tr><td>Organization papers that are metadata only</td><td><span data-inv-count="org-metadata">0</span></td></tr>
+    <tr><td>Research records with extracted principles</td><td><span data-inv-count="research-extracted">38</span></td></tr>
     <tr><td>Organization arXiv records outside the research count</td><td><span data-inv-count="org-arxiv">2</span></td></tr>
   </tbody>
 </table>
@@ -407,7 +407,7 @@
     <tr><th scope="col">Evidence level</th><th scope="col">Papers</th></tr>
   </thead>
   <tbody>
-    <tr><td>Theoretical: guidance or a framework with no test of its own</td><td><span data-inv-count="ev-org-theoretical">98</span></td></tr>
+    <tr><td>Theoretical: guidance or a framework with no test of its own</td><td><span data-inv-count="ev-org-theoretical">100</span></td></tr>
     <tr><td>Tested: lab tests, benchmarks, or simulations</td><td><span data-inv-count="ev-org-tested">3</span></td></tr>
     <tr><td>Tested, possibly deployed (needs review): a person has not confirmed use in production</td><td><span data-inv-count="ev-org-possibly_deployed">11</span></td></tr>
     <tr><td>Deployed: measured in production or on a real incident</td><td><span data-inv-count="ev-org-deployed">0</span></td></tr>
@@ -423,7 +423,7 @@
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="org">
-      <span>All included organization papers (<span data-inv-count="org">112</span>)</span>
+      <span>All included organization papers (<span data-inv-count="org">114</span>)</span>
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="research">
@@ -431,7 +431,7 @@
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="all">
-      <span>All papers, including cited research (<span data-inv-count="all">504</span>)</span>
+      <span>All papers, including cited research (<span data-inv-count="all">506</span>)</span>
     </label>
   </div>
 </fieldset>
