@@ -296,7 +296,12 @@ def md_title_link(meta: dict, code: str) -> str:
 
 
 PA_CITE_RE = re.compile(
-    r'<a class="pa-cite" href="#(src-[A-Z][A-Z0-9-]+)"[^>]*>\[(\d+)\]</a>'
+    r'<a class="pa-cite" href="#(src-[A-Z][A-Z0-9-]+)"[^>]*>\[(\d+)\]'
+    r'(?:<span class="sr-only">.*?</span>)?</a>'
+)
+PA_CITE_TAG_RE = re.compile(
+    r'<a class="pa-cite" href="#(src-[A-Z][A-Z0-9-]+)"[^>]*>.*?</a>',
+    re.S,
 )
 SOURCE_ROW_RE = re.compile(
     r'<tr id="(src-[A-Z][A-Z0-9-]+)"[^>]*>\s*'
@@ -341,18 +346,84 @@ def restamp_pa_cites(html: str, nums: dict[str, int]) -> str:
         expected = str(nums[code])
         if shown == expected:
             return m.group(0)
-        return m.group(0).replace(f">[{shown}]</a>", f">[{expected}]</a>", 1)
+        return m.group(0).replace(f">[{shown}]", f">[{expected}]", 1)
 
     return PA_CITE_RE.sub(repl, html)
 
 
 def html_cite_link(code: str, meta: dict, num: int) -> str:
+    """Visible [N] is the accessible name; paper title follows in .sr-only.
+
+    Dropping aria-label keeps WCAG 2.5.3 (Label in Name) even if a later
+    restamp only updates the visible number. The title attribute stays as
+    the hover tooltip. The site already has .sr-only in shared/styles.css.
+    """
     title = html_mod.escape(display_title(meta["title"], code), quote=True)
-    label = html_mod.escape(f"[{num}]")
     return (
-        f'<a class="pa-cite" href="#src-{code}" title="{title}" '
-        f'aria-label="{title}">[{num}]</a>'
+        f'<a class="pa-cite" href="#src-{code}" title="{title}">'
+        f'[{num}]<span class="sr-only"> {title}</span></a>'
     )
+
+
+def rewrite_pa_cite_markup(html: str, sources: dict, nums: dict[str, int]) -> str:
+    """Rebuild every pa-cite from html_cite_link so markup stays canonical."""
+
+    def repl(m: re.Match[str]) -> str:
+        code = m.group(1).removeprefix("src-")
+        if code not in sources or code not in nums:
+            return m.group(0)
+        return html_cite_link(code, sources[code], nums[code])
+
+    return PA_CITE_TAG_RE.sub(repl, html)
+
+
+def agentic_cite_label_report(html: str) -> dict:
+    """Flag pa-cite links whose accessible name would miss the visible [N]."""
+    issues = []
+    ok = 0
+    total = 0
+    sr_ok = re.compile(
+        r"^\[(\d+)\]<span class=\"sr-only\"> .+\</span>$"
+    )
+    for m in PA_CITE_TAG_RE.finditer(html):
+        total += 1
+        href = m.group(1)
+        tag = m.group(0)
+        inner = tag[tag.find(">") + 1 : -4]
+        vis = re.match(r"\[(\d+)\]", inner)
+        if not vis:
+            issues.append(
+                {"href": f"#{href}", "reason": "visible label is not [N]"}
+            )
+            continue
+        num = vis.group(1)
+        aria = re.search(r"\baria-label=\"([^\"]*)\"", tag)
+        if aria:
+            name = html_mod.unescape(aria.group(1))
+            if not name.startswith(f"[{num}]"):
+                issues.append(
+                    {
+                        "href": f"#{href}",
+                        "reason": f"aria-label does not start with [{num}]",
+                    }
+                )
+                continue
+        else:
+            sr = sr_ok.match(inner)
+            if not sr or sr.group(1) != num:
+                issues.append(
+                    {
+                        "href": f"#{href}",
+                        "reason": "missing sr-only paper title after [N]",
+                    }
+                )
+                continue
+        ok += 1
+    return {"total": total, "ok": ok, "issues": issues}
+
+
+
+
 
 
 def link_markdown_prose(
@@ -672,6 +743,7 @@ def visible_codes_in_text(text: str, codes: set[str]) -> list[str]:
     scrubbed = re.sub(
         r'\s(?:title|aria-label)="[^"]*"', "", scrubbed, flags=re.I
     )
+    scrubbed = re.sub(r'<span class="sr-only">.*?</span>', "", scrubbed)
     scrubbed = re.sub(r"https?://\S+", "", scrubbed)
     scrubbed = re.sub(r"\[[^\]]*\]\([^\)]+\)", "", scrubbed)
     pat = code_pattern(codes)
@@ -700,6 +772,7 @@ def verify_outputs(html: str, sources: dict, md: str, llms: str) -> dict:
         "llms-full.txt": visible_codes_in_text(llms, code_set),
     }
     cite_report = agentic_cite_number_report(html)
+    label_report = agentic_cite_label_report(html)
     return {
         "linked_cites": linked,
         "anchor_count": len(anchor_ids),
@@ -711,6 +784,9 @@ def verify_outputs(html: str, sources: dict, md: str, llms: str) -> dict:
         "cite_unparsed": cite_report["unparsed"],
         "cite_mismatches": len(cite_report["mismatches"]),
         "cite_mismatch_examples": cite_report["mismatches"][:5],
+        "cite_label_ok": label_report["ok"],
+        "cite_label_issues": len(label_report["issues"]),
+        "cite_label_examples": label_report["issues"][:5],
     }
 
 
@@ -751,6 +827,7 @@ def main() -> int:
     )
     html_out = strip_html_legacy_cite_links(html_out, sources, nums)
     html_out = patch_html_intro(html_out, sources, nums)
+    html_out = rewrite_pa_cite_markup(html_out, sources, nums)
     html_out = restamp_pa_cites(html_out, nums)
 
     llms_body = md_out
@@ -773,6 +850,7 @@ def main() -> int:
             or report["missing_row_anchors"]
             or report["cite_mismatches"]
             or report["cite_unparsed"]
+            or report["cite_label_issues"]
             or any(report["visible_source_codes"].values())
         ):
             return 1
