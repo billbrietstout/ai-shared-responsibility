@@ -161,6 +161,7 @@
   --max-w:       960px;
   --max-w-wide:  1200px;
   --page-pad:    24px;
+  --section-gap: var(--sp-12);
 
   --radius-sm:  0;
   --radius:     2px;
@@ -281,6 +282,14 @@ body {
   border-top: 4px solid var(--cosai-navy);
 }
 
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
 img, svg { display: block; max-width: 100%; }
 
 a {
@@ -316,6 +325,17 @@ a:hover { text-decoration: none; }
 }
 
 .skip-link:focus { top: var(--sp-4); }
+
+site-nav:not(:defined) {
+  display: block;
+  min-height: 133px;
+}
+
+@media (min-width: 681px) {
+  site-nav:not(:defined) {
+    min-height: 97px;
+  }
+}
 
 /* --------------------------------------------------------------------------
    Navigation  (<site-nav> renders these classes)
@@ -463,13 +483,14 @@ a:hover { text-decoration: none; }
 .page-hero {
   background: var(--paper);
   color: var(--ink);
-  padding: var(--sp-16) var(--page-pad) var(--sp-12);
+  padding: var(--sp-16) 0 var(--sp-12);
   border-bottom: 1px solid var(--slate-200);
 }
 
 .page-hero__inner {
   max-width: var(--max-w);
-  margin: 0 auto;
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
 }
 
 .page-hero__eyebrow {
@@ -512,7 +533,7 @@ a:hover { text-decoration: none; }
    -------------------------------------------------------------------------- */
 
 .section {
-  padding: var(--sp-12) var(--page-pad);
+  padding: var(--sp-12) 0;
 }
 
 .section--alt {
@@ -523,7 +544,12 @@ a:hover { text-decoration: none; }
 
 .section__inner {
   max-width: var(--max-w);
-  margin: 0 auto;
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+
+.section + .section {
+  padding-top: var(--section-gap);
 }
 
 .section__label {
@@ -760,12 +786,13 @@ a:hover { text-decoration: none; }
 
 .footer {
   border-top: 1px solid var(--slate-200);
-  padding: var(--sp-8) var(--page-pad);
+  padding: var(--sp-8) 0;
 }
 
 .footer__inner {
   max-width: var(--max-w);
-  margin: 0 auto;
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -809,7 +836,11 @@ a:hover { text-decoration: none; }
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--slate-900);
-  margin: var(--sp-10) 0 var(--sp-3);
+  margin: var(--sp-6) 0 var(--sp-3);
+}
+
+.prose > h2:first-child {
+  margin-top: 0;
 }
 
 .prose h3 {

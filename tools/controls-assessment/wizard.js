@@ -237,7 +237,7 @@
                 ${answerButton(layer, c.id, 'yes', 'Implemented', '✅')}
                 ${answerButton(layer, c.id, 'partial', 'Partial', '⚠️')}
                 ${answerButton(layer, c.id, 'no', 'Not done', '❌')}
-                ${answerButton(layer, c.id, 'na', 'N/A', ':')}
+                ${answerButton(layer, c.id, 'na', 'N/A', '–')}
               </div>
             </div>`;
         })
@@ -751,7 +751,7 @@
       }
     } else {
       if (ringFg) ringFg.style.strokeDashoffset = circumference;
-      if (ringVal) ringVal.textContent = ':';
+      if (ringVal) ringVal.textContent = '–';
       if (interp) { interp.textContent = 'Not started'; interp.className = 'score-interp'; }
     }
 
@@ -765,7 +765,7 @@
           pct.textContent = s.pct + '%';
         } else {
           bar.style.width = '0%';
-          pct.textContent = ':';
+          pct.textContent = '–';
         }
       }
     });
@@ -802,7 +802,7 @@
               <div class="layer-result-bar-fill" style="width:${pct}%;background:${scoreColor}"></div>
             </div>
           </div>
-          <div class="layer-result-score" style="color:${scoreColor}">${s.pct !== null ? s.pct + '%' : ':'}</div>
+          <div class="layer-result-score" style="color:${scoreColor}">${s.pct !== null ? s.pct + '%' : '–'}</div>
         </div>`;
     }).join('');
 
@@ -834,7 +834,7 @@
       .map((r) => {
         const val = state.owasp[r.id];
         const cls = val ? 'oi-' + val : 'oi-none';
-        const statusText = val === 'yes' ? '✅ Addressed' : val === 'partial' ? '⚠️ Partial' : val === 'no' ? '❌ Open' : ': Not assessed';
+        const statusText = val === 'yes' ? '✅ Addressed' : val === 'partial' ? '⚠️ Partial' : val === 'no' ? '❌ Open' : '– Not assessed';
         const statusCls = val === 'yes' ? 's-yes' : val === 'partial' ? 's-partial' : val === 'no' ? 's-no' : 's-none';
         return `
           <div class="owasp-result-item ${cls}">
