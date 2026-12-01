@@ -134,7 +134,7 @@ class InventoryScopeTest(unittest.TestCase):
         self.assertEqual(early["x"], "extracted")
         bare = by_id["WP-0177"]
         self.assertEqual(bare["k"], "org")
-        self.assertEqual(bare["x"], "metadata")
+        self.assertEqual(bare["x"], "extracted")
         self.assertNotIn("c", bare)
         research = by_id["WP-0180"]
         self.assertEqual(research["k"], "research")
