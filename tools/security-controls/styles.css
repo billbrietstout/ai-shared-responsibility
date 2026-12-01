@@ -632,6 +632,22 @@
   overflow-wrap: anywhere;
 }
 
+@media (max-width: 520px) {
+  .header-inner {
+    flex-wrap: wrap;
+    row-gap: var(--sp-2);
+  }
+  .header-badge {
+    margin-left: 0;
+    order: 3;
+  }
+  .header-home {
+    margin-left: 0;
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+}
+
 @media print {
   .header { position: static; }
   .live-panel { position: static; background: var(--surface); color: var(--dm-fg-000000); border: 1px solid var(--dm-bd-000000); }
