@@ -337,6 +337,17 @@ site-nav:not(:defined) {
   }
 }
 
+site-footer:not(:defined) {
+  display: block;
+  min-height: 189px;
+}
+
+@media (min-width: 681px) {
+  site-footer:not(:defined) {
+    min-height: 118px;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Navigation  (<site-nav> renders these classes)
    -------------------------------------------------------------------------- */

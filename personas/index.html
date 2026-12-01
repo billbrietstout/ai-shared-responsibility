@@ -158,6 +158,16 @@
         color: var(--slate-600);
         background: var(--slate-50);
       }
+
+      /* Persona cards render from JSON; reserve full grid height (measured). */
+      #persona-grid {
+        min-height: 6727px;
+      }
+      @media (min-width: 681px) {
+        #persona-grid {
+          min-height: 2939px;
+        }
+      }
     </style>
   
     <script type="application/ld+json">
