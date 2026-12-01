@@ -328,12 +328,42 @@ a:hover { text-decoration: none; }
 
 site-nav:not(:defined) {
   display: block;
-  min-height: 133px;
+  min-height: 73px;
+}
+
+/* Narrow viewports: Tools button wraps under wordmark (off-by-one fix at 459px). */
+@media (max-width: 458px) {
+  site-nav:not(:defined) {
+    min-height: 133px;
+  }
+}
+
+@media (min-width: 930px) {
+  site-nav:not(:defined) {
+    min-height: 97px;
+  }
+}
+
+site-footer:not(:defined) {
+  display: block;
+  min-height: 189px;
+}
+
+@media (min-width: 430px) {
+  site-footer:not(:defined) {
+    min-height: 163px;
+  }
 }
 
 @media (min-width: 681px) {
-  site-nav:not(:defined) {
-    min-height: 97px;
+  site-footer:not(:defined) {
+    min-height: 144px;
+  }
+}
+
+@media (min-width: 804px) {
+  site-footer:not(:defined) {
+    min-height: 118px;
   }
 }
 
@@ -423,10 +453,9 @@ site-nav:not(:defined) {
   flex-shrink: 0;
 }
 
-/* Eight header labels do not fit beside the wordmark in --max-w, so above the
-   mobile breakpoint the links sit on their own row under the wordmark and the
-   Tools & Explorers button. Layout only; no color tokens change. */
-@media (min-width: 681px) {
+/* Wide viewports: wordmark row + one link row (needs ~923px). Below 930px use the
+   compact toggle menu so labels are not clipped. Layout only. */
+@media (min-width: 930px) {
   .nav__inner {
     flex-wrap: wrap;
     height: auto;
@@ -436,7 +465,8 @@ site-nav:not(:defined) {
   .nav__links {
     order: 3;
     flex: 1 0 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 2px;
     margin-left: calc(-1 * var(--sp-2));
   }
   .nav__link {
@@ -456,7 +486,7 @@ site-nav:not(:defined) {
   margin-left: auto;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 929px) {
   .nav__links { display: none; }
   .nav__links--open { display: flex; flex-direction: column; }
   .nav__toggle { display: block; }
@@ -470,6 +500,8 @@ site-nav:not(:defined) {
     padding-bottom: var(--sp-3);
   }
   .nav__links--open {
+    flex: 1 0 100%;
+    order: 3;
     width: 100%;
     padding-bottom: var(--sp-3);
     gap: var(--sp-1);
