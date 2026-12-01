@@ -1133,8 +1133,8 @@ def schema_issues(matrix: dict, schema_required=True) -> list[str]:
     if not isinstance(chain_meta, dict):
         issues.append("chain_meta missing")
         chain_meta = {}
-    if chain_meta.get("prompt_pack_version") != "3.0":
-        issues.append("chain_meta.prompt_pack_version is not 3.0")
+    if not str(chain_meta.get("prompt_pack_version", "")).startswith("3."):
+        issues.append("chain_meta.prompt_pack_version is not a 3.x version")
     track_b = chain_meta.get("track_b_applied")
     track_c = chain_meta.get("track_c_applied")
     if not isinstance(track_b, bool):
@@ -1434,7 +1434,7 @@ def matrix_from_gold_inventory(gold: dict, kind: str) -> dict:
             "gaps": ["threat elicitation not present in this fixture"],
         },
         "chain_meta": {
-            "prompt_pack_version": "3.0",
+            "prompt_pack_version": "3.2",
             "role": "fixture",
             "track_b_applied": False,
             "track_c_applied": False,

@@ -1,6 +1,6 @@
 {
   "$schema_version": "1.0",
-  "updated": "2026-08-24",
+  "updated": "2026-12-01",
   "description": "Registry of external sources that may be supplied to threat-model prompt pack v3. The registry identifies each source and its permitted role. It is not a combined threat database, and presence here does not establish that a source was checked in a run.",
   "run_contract": {
     "manifest_field": "source_manifest",
@@ -210,14 +210,14 @@
       "authority": "German Federal Office for Information Security",
       "canonical_url": "https://www.bsi.bund.de/EN/Themen/Unternehmen-und-Organisationen/Standards-und-Zertifizierung/IT-Grundschutz/it-grundschutz_node.html",
       "license_id": "BSI-Terms",
-      "license_url": "https://www.bsi.bund.de/EN/Service-Navi/Imprint/imprint_node.html",
+      "license_url": "https://www.bsi.bund.de/EN/Service/Impressum/publication-data_node.html",
       "default_integration_mode": "reference-only",
       "identifier_form": "G 0.[number]",
       "supported_use": [
         "operational-catalog-challenge",
         "external-reference"
       ],
-      "binding_rule": "Reference the applicable published edition. Record considered, applicable, or not applicable with a reason; the elementary threats are not exhaustive."
+      "binding_rule": "Reference the applicable published edition. Record considered, applicable, or not applicable with a reason; the elementary threats are not exhaustive. The Grundschutz++ Compendium replaces the IT-Grundschutz Compendium; record which edition supplied the G 0.x threat."
     },
     {
       "id": "mit-ai-risk-repository",
@@ -233,7 +233,7 @@
         "ai-risk-classification",
         "external-reference"
       ],
-      "binding_rule": "Cite the domain number and name, the subdomain number and name, and one causal level each for entity, intent, and timing, as published in Slattery et al., Patterns, 30 March 2026 (DOI 10.1016/j.patter.2026.101517). The article is CC BY 4.0. Do not copy database rows. A partial domain fit must say so."
+      "binding_rule": "Cite the domain number and name, the subdomain number and name, and one causal level each for entity, intent, and timing, as published in Slattery et al., Patterns, 2026 (DOI 10.1016/j.patter.2026.101517). The article is CC BY 4.0. Do not copy database rows. A partial domain fit must say so."
     },
     {
       "id": "oecd-aim",
