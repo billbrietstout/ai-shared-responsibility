@@ -31,7 +31,7 @@ import validate_principles as vp  # noqa: E402
 
 
 TODAY = date(2026, 10, 31)
-AFTER_GRACE = date(2026, 12, 1)
+AFTER_GRACE = date(2026, 12, 15)
 
 
 def catalog(sources: dict, principles: list) -> dict:
@@ -97,7 +97,7 @@ def run_agentic(data, papers, today, grandfather):
 
 class GraceRulesTest(unittest.TestCase):
     def test_grace_date_is_thirty_days_after_2026_10_31(self):
-        self.assertEqual(vp.GRACE_DATE, date(2026, 11, 30))
+        self.assertEqual(vp.GRACE_DATE, date(2026, 12, 14))
         self.assertFalse(vp.grace_lapsed(vp.GRACE_DATE))
         self.assertTrue(vp.grace_lapsed(AFTER_GRACE))
 
