@@ -139,7 +139,7 @@
         padding: 0;
         max-width: 720px;
       }
-      .step-list li {
+      .step-list > li {
         counter-increment: step;
         position: relative;
         padding-left: var(--sp-8);
@@ -147,7 +147,7 @@
         font-size: var(--text-sm);
         line-height: var(--leading-normal);
       }
-      .step-list li::before {
+      .step-list > li::before {
         content: counter(step);
         position: absolute;
         left: 0;
@@ -162,6 +162,17 @@
         display: flex;
         align-items: center;
         justify-content: center;
+      }
+      .step-list ul {
+        list-style: disc;
+        margin: var(--sp-2) 0 0;
+        padding-left: var(--sp-5);
+      }
+      .step-list ul li {
+        margin-bottom: var(--sp-2);
+      }
+      .step-list ul li:last-child {
+        margin-bottom: 0;
       }
 
       h2.section-label {
