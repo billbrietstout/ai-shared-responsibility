@@ -16,12 +16,13 @@
       .hero {
         background: var(--paper);
         color: var(--ink);
-        padding: var(--sp-16) var(--page-pad) var(--sp-12);
+        padding: var(--sp-16) 0 var(--sp-12);
         border-bottom: 1px solid var(--slate-200);
       }
       .hero__inner {
         max-width: var(--max-w);
-        margin: 0 auto;
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
       }
       .hero__eyebrow {
         display: block;
@@ -236,13 +237,14 @@
 
       /* ── Who this is for (below hero) ───────────────────────────── */
       .audience-strip {
-        padding: var(--sp-4) var(--page-pad);
+        padding: var(--sp-4) 0;
         background: var(--paper-band);
         border-bottom: 1px solid var(--slate-200);
       }
       .audience-strip__inner {
         max-width: var(--max-w);
-        margin: 0 auto;
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
         font-size: var(--text-sm);
         color: var(--slate-600);
         line-height: var(--leading-normal);
@@ -267,13 +269,14 @@
 
       /* ── First-timer path ───────────────────────────────────────── */
       .first-path {
-        padding: var(--sp-8) var(--page-pad);
+        padding: var(--sp-8) 0;
         background: var(--paper);
         border-bottom: 1px solid var(--slate-200);
       }
       .first-path__inner {
         max-width: var(--max-w);
-        margin: 0 auto;
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
       }
       .first-path__label {
         font-size: var(--text-xs);
@@ -379,13 +382,14 @@
 
       /* ── Autonomy / override (below fold) ───────────────────────── */
       .autonomy-note {
-        padding: var(--sp-8) var(--page-pad);
+        padding: var(--sp-8) 0;
         background: var(--paper);
         border-bottom: 1px solid var(--slate-200);
       }
       .autonomy-note__inner {
         max-width: var(--max-w);
-        margin: 0 auto;
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
       }
       .autonomy-note__text {
         font-size: var(--text-sm);
@@ -397,13 +401,14 @@
 
       /* ── SRF Stress Test (paper catalog entry) ──────────────────── */
       .feature-callout {
-        padding: var(--sp-16) var(--page-pad);
+        padding: var(--sp-16) 0;
         background: var(--paper);
         border-bottom: 1px solid var(--slate-200);
       }
       .feature-callout__inner {
         max-width: var(--max-w);
-        margin: 0 auto;
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
         display: grid;
         grid-template-columns: 1fr minmax(260px, 380px);
         gap: var(--sp-12);
@@ -498,13 +503,14 @@
 
       /* ── "What SRF adds" strip ──────────────────────────────────── */
       .differentiators {
-        padding: var(--sp-16) var(--page-pad);
+        padding: var(--sp-16) 0;
         background: var(--paper-band);
         border-bottom: 1px solid var(--slate-200);
       }
       .differentiators__inner {
         max-width: var(--max-w);
-        margin: 0 auto;
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
       }
       .diff-header {
         display: flex;
@@ -571,11 +577,12 @@
 
       /* ── Layer stack (compact) ──────────────────────────────────── */
       .layers {
-        padding: var(--sp-16) var(--page-pad);
+        padding: var(--sp-16) 0;
       }
       .layers__inner {
         max-width: var(--max-w);
-        margin: 0 auto;
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
       }
       .layers__header {
         display: flex;
@@ -667,11 +674,15 @@
 
       /* ── Tools grid ─────────────────────────────────────────────── */
       .tools-strip {
-        padding: var(--sp-16) var(--page-pad);
+        padding: var(--sp-16) 0;
         background: var(--paper-band);
         border-top: 1px solid var(--slate-200);
       }
-      .tools-strip__inner { max-width: var(--max-w); margin: 0 auto; }
+      .tools-strip__inner {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
+      }
       .tools-strip__header {
         margin-bottom: var(--sp-6);
       }
