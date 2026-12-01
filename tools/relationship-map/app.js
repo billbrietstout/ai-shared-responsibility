@@ -2566,8 +2566,9 @@
       wrap.appendChild(heading);
       wrap.appendChild(combo.el);
       wrap.appendChild(colBody);
-      var boxes = column[1];
-      var collapsible = column[2] !== "accountable" && boxes.length > COLUMN_LIMIT;
+      var controlPack = column[2] === "control" ? controlColumnBoxes(column[1]) : null;
+      var boxes = controlPack ? controlPack.boxes : column[1];
+      var collapsible = boxes.length > COLUMN_LIMIT;
       var shownItems = collapsible && !expandedColumns[column[2]] ? boxes.slice(0, COLUMN_LIMIT) : boxes;
       shownItems.forEach(function (item) {
         var pressed = chainFocus === item.id;
@@ -2597,6 +2598,10 @@
               return row.name;
             }).join(", ")));
           }
+        } else if (item.grouped) {
+          button.appendChild(makeEl("span", "chain-card__kicker", "Accountable persona"));
+          button.appendChild(makeEl("span", "chain-card__title", item.name));
+          button.appendChild(makeEl("span", "chain-card__meta", "Named on " + unit(item.controlCount, "control", "controls") + " in this chain."));
         } else {
           var one = item.lines.length === 1 ? item.lines[0] : null;
           button.appendChild(makeEl("span", "chain-card__kicker", one ? one.label : item.controlName));
@@ -2628,11 +2633,18 @@
       if (collapsible) {
         var more = makeEl("button", "chain-more", expandedColumns[column[2]]
           ? "Show fewer"
-          : "Show " + (column[1].length - COLUMN_LIMIT) + " more");
+          : (column[2] === "accountable" ? "Show all " + column[1].length : "Show " + (column[1].length - COLUMN_LIMIT) + " more"));
         more.type = "button";
         more.dataset.moreColumn = column[2];
         more.setAttribute("aria-expanded", expandedColumns[column[2]] ? "true" : "false");
         colBody.appendChild(more);
+      }
+      if (controlPack && controlPack.sectorCount && !expandedColumns["sector-controls"]) {
+        var sectorMore = makeEl("button", "chain-more", "Show sector controls (" + controlPack.sectorCount + ")");
+        sectorMore.type = "button";
+        sectorMore.dataset.moreColumn = "sector-controls";
+        sectorMore.setAttribute("aria-expanded", "false");
+        colBody.appendChild(sectorMore);
       }
       if (!column[1].length && chain.columnNotes && chain.columnNotes[column[2]]) {
         colBody.appendChild(makeEl("p", "chain-card__meta", chain.columnNotes[column[2]]));
@@ -2646,6 +2658,7 @@
       });
       columnsWrap.appendChild(wrap);
     });
+    drawChainLines();
     requestAnimationFrame(function () {
       drawChainLines();
       requestAnimationFrame(drawChainLines);
@@ -2798,6 +2811,8 @@
       } else {
         appendSentence(about, controlAttrs.description);
       }
+    } else if (focus && focus.kind === "accountable" && focus.item.grouped) {
+      appendSentence(about, focus.item.name + " is named on " + unit(focus.item.controlCount, "control", "controls") + " in this chain for the operating model you chose.");
     } else {
       appendSentence(about, "Choose a card or a menu entry in the chain to see its record.");
     }
@@ -2891,6 +2906,7 @@
       });
     });
 
+    var compactDetails = chain.controls.length > COLUMN_LIMIT && focus && chainFocus;
     var relatedTitle = chain.startKind === "control" ? "Risks this control covers"
       : chain.startKind === "risk" ? "Controls for this risk" : "Related risks and controls";
     var related = sectionBlock(relatedTitle, "details-related");
@@ -2902,8 +2918,18 @@
       li.appendChild(document.createTextNode(" (" + word + ")"));
       relatedList.appendChild(li);
     }
-    if (chain.startKind !== "risk") chain.risks.forEach(function (item) { addRelated(item, "risk"); });
-    if (chain.startKind !== "control") chain.controls.forEach(function (item) { addRelated(item, "control"); });
+    if (!compactDetails) {
+      if (chain.startKind !== "risk") chain.risks.forEach(function (item) { addRelated(item, "risk"); });
+      if (chain.startKind !== "control") chain.controls.forEach(function (item) { addRelated(item, "control"); });
+    } else if (focus.kind === "risk") {
+      addRelated(focus.item, "risk");
+    } else if (focus.kind === "control") {
+      addRelated(focus.item, "control");
+    } else if (focus.kind === "obligation") {
+      addRelated(focus.item, "obligation");
+    } else if (focus.kind === "accountable") {
+      appendSentence(related, focus.item.name + " is named on " + unit(focus.item.controlCount || 1, "control", "controls") + " in this chain.");
+    }
     if (!relatedList.childNodes.length) {
       var emptyText = chain.startKind === "control" ? "No risk record names this control."
         : chain.startKind === "risk" ? "No control is linked to this risk for the selected operating model."
@@ -2915,13 +2941,18 @@
       ? focus.item.viaObligations : null;
     if (focusedVia) {
       appendSentence(related, viaSentence(focusedVia));
-    } else if ((chain.startKind === "risk" || chain.startKind === "control") && directRiskControl(chain)) {
+    } else if (!compactDetails && (chain.startKind === "risk" || chain.startKind === "control") && directRiskControl(chain)) {
       appendSentence(related, NO_CONTROL_BASIS);
     }
 
     var duties = sectionBlock("Supporting obligations", "details-obligations");
     var dutyList = makeEl("ul", "");
-    chain.obligations.forEach(function (item) {
+    var obligationsForDetails = compactDetails
+      ? chain.obligations.filter(function (item) {
+        return focus && focus.kind === "obligation" && item.id === focus.item.id;
+      })
+      : chain.obligations;
+    obligationsForDetails.forEach(function (item) {
       var li = makeEl("li", "");
       li.appendChild(makeEl("strong", "", obligationRecordLabel(item)));
       if (item.instrumentLevel) {
@@ -2953,7 +2984,7 @@
     duties.appendChild(dutyList);
 
     var sources = sectionBlock("Sources and relationship provenance", "details-sources");
-    chain.risks.forEach(function (item) {
+    function appendRiskSources(item) {
       if (!item.url) return;
       var source = makeEl("p", "");
       source.appendChild(document.createTextNode("Risk source: "));
@@ -2968,8 +2999,8 @@
       } else {
         appendSentence(sources, "No attack-inventory row names this risk in srf_crosswalk.");
       }
-    });
-    chain.controls.forEach(function (item) {
+    }
+    function appendControlSources(item) {
       var page = makeEl("p", "");
       page.appendChild(document.createTextNode("Control page: "));
       page.appendChild(makeLink(item.url, item.name));
@@ -2977,14 +3008,17 @@
       if (item.evidenceText) appendSentence(sources, item.evidenceText);
       if (item.evidenceDetail) appendFold(sources, "Evidence detail", [item.evidenceDetail]);
       if (item.crossLayerNote) appendSentence(sources, "Cross-layer note on this control: " + item.crossLayerNote);
-    });
-    chain.obligations.forEach(function (item) {
+    }
+    function appendObligationSources(item) {
       (item.basisSentences || []).forEach(function (text) { appendSentence(sources, text); });
       if (item.sources && item.sources.length) {
         var through = makeEl("p", "", "Obligation through these controls:");
         sources.appendChild(through);
         var sub = makeEl("ul", "");
-        item.sources.slice().sort(function (x, y) {
+        var sourceRowsList = compactDetails
+          ? item.sources.filter(function (source) { return focus && focus.kind === "control" && source.nodeId === focus.item.id; })
+          : item.sources;
+        sourceRowsList.slice().sort(function (x, y) {
           if (x.nodeId && y.nodeId && graph.hasNode(x.nodeId) && graph.hasNode(y.nodeId)) return compareControlIds(x.nodeId, y.nodeId);
           if (!!x.nodeId !== !!y.nodeId) return x.nodeId ? -1 : 1;
           return textOrder(x.name, y.name);
@@ -2998,18 +3032,35 @@
         });
         sources.appendChild(sub);
       }
-    });
+    }
+    if (!compactDetails) {
+      chain.risks.forEach(appendRiskSources);
+      chain.controls.forEach(appendControlSources);
+      chain.obligations.forEach(appendObligationSources);
+    } else if (focus.kind === "risk") {
+      appendRiskSources(focus.item);
+    } else if (focus.kind === "control") {
+      appendControlSources(focus.item);
+    } else if (focus.kind === "obligation") {
+      appendObligationSources(focus.item);
+    } else if (focus.kind === "accountable" && focus.item.personaId) {
+      appendSentence(sources, "Persona record: /personas/#" + focus.item.personaId);
+    }
     appendSentence(sources, chainSentence(chain));
     [related, account, about, meta, duties, sources].forEach(function (section) { detailsChain.appendChild(section); });
   }
 
   function chainSentence(chain) {
-    var personaBit = (isAllModels() || selectedModels.length > 1) && chain.startKind !== "persona"
-      ? chain.personaCount + (chain.personaCount === 1 ? " accountable persona" : " accountable personas") + ", one for each model on a shown control"
-      : unit(chain.personaCount, "accountable persona", "accountable personas");
     var text = "Showing " + unit(chain.risks.length, "risk", "risks") + ", " +
-      unit(chain.obligations.length, "obligation", "obligations") + ", " +
-      unit(chain.controls.length, "control", "controls") + ", and " + personaBit + ".";
+      unit(chain.obligations.length, "obligation", "obligations") + ", and " +
+      unit(chain.controls.length, "control", "controls") + ".";
+    if ((isAllModels() || selectedModels.length > 1) && chain.startKind !== "persona" && chain.personaCount) {
+      text += " Each control names one accountable persona per operating model (" +
+        unit(chain.personaCount, "persona assignment", "persona assignments") + " in this view).";
+    } else if (chain.startKind !== "persona" && chain.controls.length) {
+      text += " Each of these controls names one accountable persona for " + modelFilterLabel() + ".";
+    }
+    text += " The SRF names 8 accountable personas.";
     if (chain.gaps.length) text += " " + unit(chain.gaps.length, "gap is labeled.", "gaps are labeled.");
     return text;
   }
@@ -3129,7 +3180,7 @@
       var focusKind = "";
       if (focusedName && chainFocus !== root && chainFocus !== reqPick) {
         if (chainFocus.indexOf("instrument:") === 0 || chainFocus.indexOf("obligation:") === 0) focusKind = "Obligation";
-        else if (chainFocus.indexOf("accountable:") === 0) focusKind = "Accountable";
+        else if (chainFocus.indexOf("accountable:") === 0 || chainFocus.indexOf("accountable-group:") === 0) focusKind = "Accountable";
         else if (chainFocus.indexOf("risk:") === 0) focusKind = "Risk";
         else focusKind = "Control";
       }
@@ -3387,6 +3438,90 @@
 
   function sortChainControls(chain) {
     chain.controls.sort(compareControls);
+  }
+
+  function personaCardsForExport(chain) {
+    return chain.personaCardsDetailed || chain.personaCards;
+  }
+
+  function compactChainPersonas(chain) {
+    if (!chain.personaCards.length) return;
+    if (chain.startKind === "persona") return;
+    if (chain.personaCardsDetailed) return;
+    chain.personaCardsDetailed = chain.personaCards.slice();
+    var groupMap = {};
+    var order = [];
+    var remap = {};
+    chain.personaCardsDetailed.forEach(function (card) {
+      card.lines.forEach(function (line) {
+        if (line.missing) return;
+        var spec = card.sectorPersona && card.sectorPersona !== line.personaId ? card.sectorPersona : "";
+        var key = line.personaId + "|" + spec;
+        if (!groupMap[key]) {
+          groupMap[key] = {
+            personaId: line.personaId,
+            name: line.name,
+            specialization: spec ? personaLabel(spec) : "",
+            controlIds: {},
+            count: 0,
+            tapestry: false
+          };
+          order.push(key);
+        }
+        groupMap[key].controlIds[card.controlId] = true;
+        groupMap[key].count += 1;
+        if (card.tapestry) groupMap[key].tapestry = true;
+        remap[card.id] = "accountable-group:" + key;
+      });
+    });
+    if (!order.length) return;
+    order.sort(function (a, b) {
+      return textOrder(groupMap[a].name, groupMap[b].name);
+    });
+    chain.personaCards = order.map(function (key) {
+      var g = groupMap[key];
+      var title = g.specialization && g.specialization !== g.name ? g.specialization : g.name;
+      return {
+        id: "accountable-group:" + key,
+        grouped: true,
+        personaId: g.personaId,
+        name: title,
+        controlCount: g.count,
+        controlIds: Object.keys(g.controlIds),
+        lines: [],
+        controlName: "",
+        sectorPersona: g.specialization,
+        linkBasis: true,
+        tapestry: g.tapestry
+      };
+    });
+    chain.edges.forEach(function (edge) {
+      if (remap[edge.to]) edge.to = remap[edge.to];
+    });
+  }
+
+  function finalizeChainDisplay(chain) {
+    if (!chain || chain.blank) return;
+    compactChainPersonas(chain);
+  }
+
+  function controlColumnBoxes(controls) {
+    var common = [];
+    var sector = [];
+    controls.forEach(function (item) {
+      if (item.vertical === "common" || (showTapestry && item.vertical === "tapestry")) common.push(item);
+      else sector.push(item);
+    });
+    if (!sector.length) {
+      return { boxes: controls, sectorCount: 0 };
+    }
+    if (!isAllLayers()) {
+      return { boxes: common.concat(sector), sectorCount: 0 };
+    }
+    if (expandedColumns["sector-controls"]) {
+      return { boxes: common.concat(sector), sectorCount: sector.length };
+    }
+    return { boxes: common, sectorCount: sector.length };
   }
 
   function layerName(layerId) {
@@ -3966,6 +4101,7 @@
   function commit(push) {
     currentChain = chainForState();
     if (view !== "chain") chainFocus = "";
+    if (currentChain) finalizeChainDisplay(currentChain);
     if (currentChain) renderChain(currentChain);
     else if (chainBoard) chainBoard.textContent = "";
     updateChrome();
@@ -4884,7 +5020,7 @@
     }), "None recorded.");
     var personas = [];
     var counts = {};
-    chain.personaCards.forEach(function (card) {
+    personaCardsForExport(chain).forEach(function (card) {
       card.lines.forEach(function (line) {
         if (line.missing) return;
         var key = line.name + " (" + line.label + ")";
@@ -4952,7 +5088,7 @@
     chain.controls.forEach(function (ctrl) {
       var linkType = LINK_TYPE_BADGE[linkStyleForCard(ctrl, "control", chain)] || "";
       var wrote = false;
-      chain.personaCards.forEach(function (pCard) {
+      personaCardsForExport(chain).forEach(function (pCard) {
         if (pCard.controlId !== ctrl.id) return;
         pCard.lines.forEach(function (line) {
           if (line.missing) return;
