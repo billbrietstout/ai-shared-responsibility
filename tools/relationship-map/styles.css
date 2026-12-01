@@ -21,8 +21,7 @@
 }
 
 /* Wide map stage, but the same left inset as site-nav / page-hero (max-w column). */
-.map-page,
-.coverage {
+.map-page {
   --map-inset: max(var(--page-pad), calc((100vw - var(--max-w)) / 2));
   width: min(var(--max-w-wide), calc(100vw - var(--map-inset)));
   max-width: var(--max-w-wide);
@@ -37,8 +36,7 @@
 }
 
 @media (max-width: 800px) {
-  .map-page,
-  .coverage {
+  .map-page {
     width: auto;
     max-width: var(--max-w);
     margin-inline: auto;
@@ -474,6 +472,8 @@ p.chain-help {
 }
 
 .coverage {
+  margin-inline: 0;
+  width: auto;
   padding-block: 0 var(--sp-16);
 }
 
