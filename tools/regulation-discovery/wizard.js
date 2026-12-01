@@ -133,7 +133,7 @@
     entSel.innerHTML = '';
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = ': Select :';
+    placeholder.textContent = 'Select…';
     entSel.appendChild(placeholder);
     const notApp = document.createElement('option');
     notApp.value = 'NOT_APPLICABLE';
@@ -153,7 +153,7 @@
     sel.innerHTML = '';
     const placeholder = document.createElement('option');
     placeholder.value = '';
-    placeholder.textContent = ': Select :';
+    placeholder.textContent = 'Select…';
     sel.appendChild(placeholder);
     options.forEach((o) => {
       const opt = document.createElement('option');
@@ -430,15 +430,15 @@
     const i = state.inputs;
     const grid = document.getElementById('summary-grid');
     const rows = [
-      ['Verticals', (i.verticals || []).map(labelFromList(DATA.verticals)).join(', ') || ':'],
-      ['Deployment', labelFromList(DATA.deployments)(i.deployment) || ':'],
-      ['System type', labelFromList(DATA.assetTypes)(i.assetType) || ':'],
-      ['Business function', labelFromList(DATA.businessFunctions)(i.businessFunction) || ':'],
-      ['Operating model', labelFromList(DATA.operatingModels)(i.operatingModel) || ':'],
-      ['Autonomy', labelFromList(DATA.autonomyLevels)(i.autonomyLevel) || ':'],
-      ['Data types', (i.dataTypes || []).map(labelFromList(DATA.dataTypes)).join(', ') || ':'],
-      ['EU residents data', i.euResidentsData || (i.euNotApplicable ? 'N/A (EU not applicable)' : ':')],
-      ['Expected risk', labelFromList(DATA.riskLevels)(i.expectedRiskLevel) || ':'],
+      ['Verticals', (i.verticals || []).map(labelFromList(DATA.verticals)).join(', ') || '–'],
+      ['Deployment', labelFromList(DATA.deployments)(i.deployment) || '–'],
+      ['System type', labelFromList(DATA.assetTypes)(i.assetType) || '–'],
+      ['Business function', labelFromList(DATA.businessFunctions)(i.businessFunction) || '–'],
+      ['Operating model', labelFromList(DATA.operatingModels)(i.operatingModel) || '–'],
+      ['Autonomy', labelFromList(DATA.autonomyLevels)(i.autonomyLevel) || '–'],
+      ['Data types', (i.dataTypes || []).map(labelFromList(DATA.dataTypes)).join(', ') || '–'],
+      ['EU residents data', i.euResidentsData || (i.euNotApplicable ? 'N/A (EU not applicable)' : '–')],
+      ['Expected risk', labelFromList(DATA.riskLevels)(i.expectedRiskLevel) || '–'],
     ];
     grid.innerHTML = rows
       .map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`)
