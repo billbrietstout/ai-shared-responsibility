@@ -168,7 +168,10 @@ def restore_bullet_citations(md: str, stmt_src: dict[str, list[str]]) -> str:
         if not srcs:
             out.append(line)
             continue
-        out.append(f"{prefix} ({', '.join(srcs)})")
+        # prefix already includes the whitespace before "(" (split_bullet_citation).
+        # Adding another space widens that gap on every run.
+        gap = "" if prefix.endswith(" ") else " "
+        out.append(f"{prefix}{gap}({', '.join(srcs)})")
     return "\n".join(out)
 
 
@@ -290,6 +293,57 @@ def display_title(title: str, code: str) -> str:
 def md_title_link(meta: dict, code: str) -> str:
     title = display_title(meta["title"], code).replace("|", "\\|")
     return f"[{title}]({meta['url']})"
+
+
+PA_CITE_RE = re.compile(
+    r'<a class="pa-cite" href="#(src-[A-Z][A-Z0-9-]+)"[^>]*>\[(\d+)\]</a>'
+)
+SOURCE_ROW_RE = re.compile(
+    r'<tr id="(src-[A-Z][A-Z0-9-]+)"[^>]*>\s*'
+    r'(?:<th\b[^>]*>|<td\b[^>]*>)\s*'
+    r'<span class="ag-src__id">\[(\d+)\]</span>'
+)
+
+
+def agentic_cite_number_report(html: str) -> dict:
+    """Compare each in-text pa-cite label with its source-table row number."""
+    row_num = {
+        m.group(1): int(m.group(2)) for m in SOURCE_ROW_RE.finditer(html)
+    }
+    cites = list(PA_CITE_RE.finditer(html))
+    total = len(re.findall(r'<a class="pa-cite"', html))
+    mismatches = []
+    for m in cites:
+        code = m.group(1)
+        shown = int(m.group(2))
+        expected = row_num.get(code)
+        if expected is None or expected != shown:
+            mismatches.append(
+                {"href": f"#{code}", "shown": shown, "row": expected}
+            )
+    return {
+        "total": total,
+        "parsed": len(cites),
+        "unparsed": total - len(cites),
+        "rows": len(row_num),
+        "mismatches": mismatches,
+    }
+
+
+def restamp_pa_cites(html: str, nums: dict[str, int]) -> str:
+    """Set each existing pa-cite label from the source-table number of its href."""
+
+    def repl(m: re.Match[str]) -> str:
+        code = m.group(1).removeprefix("src-")
+        if code not in nums:
+            return m.group(0)
+        shown = m.group(2)
+        expected = str(nums[code])
+        if shown == expected:
+            return m.group(0)
+        return m.group(0).replace(f">[{shown}]</a>", f">[{expected}]</a>", 1)
+
+    return PA_CITE_RE.sub(repl, html)
 
 
 def html_cite_link(code: str, meta: dict, num: int) -> str:
@@ -645,6 +699,7 @@ def verify_outputs(html: str, sources: dict, md: str, llms: str) -> dict:
         "index.html": visible_codes_in_text(html, code_set),
         "llms-full.txt": visible_codes_in_text(llms, code_set),
     }
+    cite_report = agentic_cite_number_report(html)
     return {
         "linked_cites": linked,
         "anchor_count": len(anchor_ids),
@@ -652,6 +707,10 @@ def verify_outputs(html: str, sources: dict, md: str, llms: str) -> dict:
         "duplicate_anchors": dupes,
         "missing_row_anchors": missing,
         "visible_source_codes": visible,
+        "cite_total": cite_report["total"],
+        "cite_unparsed": cite_report["unparsed"],
+        "cite_mismatches": len(cite_report["mismatches"]),
+        "cite_mismatch_examples": cite_report["mismatches"][:5],
     }
 
 
@@ -692,6 +751,7 @@ def main() -> int:
     )
     html_out = strip_html_legacy_cite_links(html_out, sources, nums)
     html_out = patch_html_intro(html_out, sources, nums)
+    html_out = restamp_pa_cites(html_out, nums)
 
     llms_body = md_out
     if llms_body.startswith("# "):
@@ -702,9 +762,17 @@ def main() -> int:
 
     if check_only:
         print(report)
+        print(
+            f"Agentic citation numbers: {report['cite_total']} in-text cites, "
+            f"{report['cite_mismatches']} mismatches"
+        )
+        if report["cite_mismatch_examples"]:
+            print("mismatch examples:", report["cite_mismatch_examples"])
         if (
             report["duplicate_anchors"]
             or report["missing_row_anchors"]
+            or report["cite_mismatches"]
+            or report["cite_unparsed"]
             or any(report["visible_source_codes"].values())
         ):
             return 1
@@ -717,9 +785,16 @@ def main() -> int:
         f"synced agentic synthesis: {report['linked_cites']} pa-cite links, "
         f"{report['unique_anchors']} row anchors"
     )
+    print(
+        f"Agentic citation numbers: {report['cite_total']} in-text cites, "
+        f"{report['cite_mismatches']} mismatches"
+    )
     vis = report["visible_source_codes"]
     if any(vis.values()):
         print("visible source codes:", vis, file=sys.stderr)
+        return 1
+    if report["cite_mismatches"] or report["cite_unparsed"]:
+        print("cite mismatch examples:", report["cite_mismatch_examples"], file=sys.stderr)
         return 1
     return 0
 

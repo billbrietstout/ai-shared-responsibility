@@ -757,6 +757,10 @@ class SchemaAndCatalogTest(unittest.TestCase):
         )
         self.assertIn("0 error(s)", proc.stdout)
         self.assertIn("conference-talk source(s) are exempt", proc.stdout)
+        self.assertRegex(
+            proc.stdout,
+            r"Agentic citation numbers: \d+ in-text cites, 0 mismatches",
+        )
         self.assertNotIn("UNPROMPTED1-MCCARTHY: unmatched", proc.stdout)
         self.assertNotIn("UNPROMPTED2-EVRON: unmatched", proc.stdout)
 
