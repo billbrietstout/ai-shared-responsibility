@@ -317,6 +317,17 @@ a:hover { text-decoration: none; }
 
 .skip-link:focus { top: var(--sp-4); }
 
+site-nav:not(:defined) {
+  display: block;
+  min-height: 133px;
+}
+
+@media (min-width: 681px) {
+  site-nav:not(:defined) {
+    min-height: 97px;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Navigation  (<site-nav> renders these classes)
    -------------------------------------------------------------------------- */
