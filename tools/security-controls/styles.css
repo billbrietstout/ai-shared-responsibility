@@ -622,6 +622,16 @@
 }
 
 /* Print -------------------------------------------------------------- */
+.layout > * {
+  min-width: 0;
+}
+
+.badge-aicm,
+.badge-aml,
+.ctrl-label {
+  overflow-wrap: anywhere;
+}
+
 @media print {
   .header { position: static; }
   .live-panel { position: static; background: var(--surface); color: var(--dm-fg-000000); border: 1px solid var(--dm-bd-000000); }
