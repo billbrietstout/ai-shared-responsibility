@@ -210,13 +210,13 @@
         line-height: var(--leading-normal);
       }
 
-      /* JSON matrix hydrates #root; reserve tallest tab panel (measured). */
-      #root {
-        min-height: 1477px;
+      /* Reserve default AI-SaaS panel until JSON renders; cleared in script. */
+      #root.root--loading {
+        min-height: 1187px;
       }
-      @media (min-width: 681px) {
-        #root {
-          min-height: 923px;
+      @media (min-width: 930px) {
+        #root.root--loading {
+          min-height: 804px;
         }
       }
     </style>
@@ -315,7 +315,7 @@
 
     <main id="main" class="page-body" data-llm="operating-models">
 
-      <div id="root">
+      <div id="root" class="root--loading">
         <p style="color: var(--slate-400); font-size: var(--text-sm);">Loading...</p>
       </div>
 
@@ -487,6 +487,7 @@
           data = await res.json();
         } catch {
           root.innerHTML = `<p style="color:var(--status-bad)">Could not load matrix data.</p>`;
+          root.classList.remove("root--loading");
           return;
         }
 
@@ -517,6 +518,8 @@
               render();
             });
           });
+
+          root.classList.remove("root--loading");
         }
 
         window.addEventListener("hashchange", () => {

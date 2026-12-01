@@ -331,7 +331,14 @@ site-nav:not(:defined) {
   min-height: 133px;
 }
 
-@media (min-width: 681px) {
+/* Compact header: Tools button wraps under wordmark on narrow viewports. */
+@media (min-width: 460px) and (max-width: 929px) {
+  site-nav:not(:defined) {
+    min-height: 73px;
+  }
+}
+
+@media (min-width: 930px) {
   site-nav:not(:defined) {
     min-height: 97px;
   }
@@ -342,7 +349,19 @@ site-footer:not(:defined) {
   min-height: 189px;
 }
 
+@media (min-width: 430px) {
+  site-footer:not(:defined) {
+    min-height: 163px;
+  }
+}
+
 @media (min-width: 681px) {
+  site-footer:not(:defined) {
+    min-height: 144px;
+  }
+}
+
+@media (min-width: 804px) {
   site-footer:not(:defined) {
     min-height: 118px;
   }
@@ -434,9 +453,9 @@ site-footer:not(:defined) {
   flex-shrink: 0;
 }
 
-/* Above the mobile breakpoint the wordmark and Tools & Explorers share the top
-   row; all header links sit on one row underneath (--max-w). Layout only. */
-@media (min-width: 681px) {
+/* Wide viewports: wordmark row + one link row (needs ~923px). Below 930px use the
+   compact toggle menu so labels are not clipped. Layout only. */
+@media (min-width: 930px) {
   .nav__inner {
     flex-wrap: wrap;
     height: auto;
@@ -467,7 +486,7 @@ site-footer:not(:defined) {
   margin-left: auto;
 }
 
-@media (max-width: 680px) {
+@media (max-width: 929px) {
   .nav__links { display: none; }
   .nav__links--open { display: flex; flex-direction: column; }
   .nav__toggle { display: block; }
