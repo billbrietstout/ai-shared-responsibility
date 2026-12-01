@@ -209,6 +209,16 @@
         color: var(--slate-600);
         line-height: var(--leading-normal);
       }
+
+      /* JSON matrix hydrates #root; reserve tallest tab panel (measured). */
+      #root {
+        min-height: 1477px;
+      }
+      @media (min-width: 681px) {
+        #root {
+          min-height: 923px;
+        }
+      }
     </style>
   
     <script type="application/ld+json">

@@ -337,6 +337,17 @@ site-nav:not(:defined) {
   }
 }
 
+site-footer:not(:defined) {
+  display: block;
+  min-height: 189px;
+}
+
+@media (min-width: 681px) {
+  site-footer:not(:defined) {
+    min-height: 118px;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Navigation  (<site-nav> renders these classes)
    -------------------------------------------------------------------------- */
@@ -423,9 +434,8 @@ site-nav:not(:defined) {
   flex-shrink: 0;
 }
 
-/* Eight header labels do not fit beside the wordmark in --max-w, so above the
-   mobile breakpoint the links sit on their own row under the wordmark and the
-   Tools & Explorers button. Layout only; no color tokens change. */
+/* Above the mobile breakpoint the wordmark and Tools & Explorers share the top
+   row; all header links sit on one row underneath (--max-w). Layout only. */
 @media (min-width: 681px) {
   .nav__inner {
     flex-wrap: wrap;
@@ -436,7 +446,8 @@ site-nav:not(:defined) {
   .nav__links {
     order: 3;
     flex: 1 0 100%;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 2px;
     margin-left: calc(-1 * var(--sp-2));
   }
   .nav__link {
