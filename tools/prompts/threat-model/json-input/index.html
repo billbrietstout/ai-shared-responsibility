@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>JSON Input &amp; Vendor Exports · Threat Modeling · AI Shared Responsibility</title>
+  <title>JSON Input and Vendor Exports · Threat Modeling · AI Shared Responsibility</title>
   <meta name="description" content="How to author canonical system representation JSON from scratch or import JSON exports from OWASP Threat Dragon, Structurizr, Excalidraw, and graph tools into the Threat Modeling Prompt Pack." />
   <link rel="stylesheet" href="/shared/styles.css" />
   <style>
@@ -117,7 +117,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:title" content="JSON Input &amp; Vendor Exports · Threat Modeling · AI Shared Responsibility" />
+    <meta property="og:title" content="JSON Input and Vendor Exports · Threat Modeling · AI Shared Responsibility" />
     <meta property="og:description" content="How to author canonical system representation JSON from scratch or import JSON exports from OWASP Threat Dragon, Structurizr, Excalidraw, and graph tools into the Threat Modeling Prompt Pack." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/prompts/threat-model/json-input/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
@@ -143,11 +143,10 @@
         <a href="/tools/prompts/threat-model/">Threat modeling</a> /
         <span>JSON input guide</span>
       </p>
-      <p class="page-hero__eyebrow">Threat Modeling Prompt Pack · v3.1</p>
+      <p class="page-hero__eyebrow">Threat Modeling Prompt Pack · v3.2</p>
       <h1 class="page-hero__title">JSON system representation guide</h1>
       <p class="page-hero__lede">
-        Pass structured JSON instead of an image, Mermaid diagram, or SVG to lock deterministic component IDs,
-        explicitly flag AI components, and import exports directly from OWASP Threat Dragon, Structurizr, or Excalidraw.
+        Pass structured JSON instead of an image, Mermaid diagram, or SVG to keep your component ids, mark AI components, and import exports directly from OWASP Threat Dragon, Structurizr, or Excalidraw.
       </p>
       <p class="tm-artifacts">
         Artifacts:
@@ -165,11 +164,11 @@
       <ol>
         <li>Prepare a canonical JSON file from scratch or export JSON from a supported diagramming/threat-modeling tool.</li>
         <li>Attach or paste the JSON in your first message alongside the Track A, B, or C shortcut from <a href="/tools/prompts/threat-model/">Threat modeling</a>.</li>
-        <li>Confirm the shortcut specifies <code>Set representation_kind to image, mermaid, svg, or json.</code></li>
+        <li>You do not need to name the type. If you paste the JSON as text together with other JSON, put it under a top-level <code>"representation"</code> key and add <code>"representation_kind": "json"</code>, as in the example below.</li>
       </ol>
       <p>
         <strong>Prompt injection warning:</strong> Imported diagram JSON can carry untrusted text inside node labels or descriptions.
-        Pack v3.1 instructs the model to treat all JSON label and note fields strictly as passive system data.
+        Pack v3.2 instructs the model to treat all JSON label and note fields strictly as passive system data.
       </p>
     </section>
 
@@ -177,7 +176,7 @@
       <h2 id="scratch-build">1. Build a canonical system JSON from scratch</h2>
       <p>
         The canonical schema (<a href="/tools/prompts/threat-model/representation.schema.json"><code>representation.schema.json</code></a>)
-        maps 1:1 to <code>P-inventory</code> so every scenario's <code>diagram_referent</code> traces back to your exact IDs.
+        The P-norm step keeps your ids exactly as written, so every scenario's <code>diagram_referent</code> traces back to your ids.
       </p>
 
       <div class="tm-table-wrap">
@@ -186,7 +185,7 @@
             <tr>
               <th>Top-Level Key</th>
               <th>Required</th>
-              <th>Fields &amp; Rules</th>
+              <th>Fields and Rules</th>
             </tr>
           </thead>
           <tbody>
@@ -216,7 +215,7 @@
               <td>Optional</td>
               <td>
                 <code>id</code>, <code>label</code>, and <code>contains[]</code> (array of node or nested boundary IDs).
-                If omitted or empty, <code>P-inventory</code> records <code>missing_trust_boundaries: true</code>.
+                If omitted or empty, <code>P-norm</code> records <code>missing_trust_boundaries: true</code>.
               </td>
             </tr>
           </tbody>
@@ -281,9 +280,9 @@
     </section>
 
     <section class="tm-section" aria-labelledby="vendor-imports" data-llm="2-import-json-from-vendor-diagramming-tools">
-      <h2 id="vendor-imports">2. Import JSON from vendor &amp; diagramming tools</h2>
+      <h2 id="vendor-imports">2. Import JSON from vendor and diagramming tools</h2>
       <p>
-        <code>P-inventory</code> recognizes raw JSON exports from four common tools without manual conversion,
+        <code>P-norm</code> recognizes raw JSON exports from these tools without manual conversion,
         or you can normalize them locally using the validator tool below.
       </p>
 
@@ -297,7 +296,7 @@
 
         <article class="tm-card">
           <h3>Structurizr (DSL / Lite / Server)</h3>
-          <p><strong>Export:</strong> Run <code>structurizr export -workspace workspace.dsl -format json</code>.</p>
+          <p><strong>Export:</strong> Run <code>structurizr export -workspace workspace.dsl -format json</code> (<a href="https://docs.structurizr.com/export">Structurizr export docs</a>).</p>
           <p><strong>Mapping:</strong> Maps <code>model.people</code>, <code>softwareSystems</code>, <code>containers</code>, and <code>relationships</code> while stripping visual <code>views</code>.</p>
           <p><strong>Tip:</strong> Include <code>AI</code> or <code>LLM</code> in container <code>tags</code> or <code>technology</code> so <code>is_ai: true</code> is detected automatically.</p>
         </article>
@@ -318,7 +317,7 @@
     </section>
 
     <section class="tm-section" aria-labelledby="validator-tool" data-llm="3-validate-normalize-json-locally">
-      <h2 id="validator-tool">3. Validate &amp; normalize JSON locally</h2>
+      <h2 id="validator-tool">3. Validate and normalize JSON locally</h2>
       <p>
         Runs entirely in your browser using <code>json-normalizer.js</code>—no data leaves your machine.
         Paste canonical JSON or a vendor export (Threat Dragon v2, Structurizr, Excalidraw) to check referential integrity or convert to canonical format.
@@ -329,7 +328,7 @@
         <label class="tm-btn" for="json-file-input">Upload .json / .excalidraw</label>
         <input id="json-file-input" type="file" accept=".json,.excalidraw,application/json" hidden />
         <button type="button" class="tm-btn" id="load-example-btn">Load clinical triage example</button>
-        <button type="button" class="tm-btn tm-btn-primary" id="validate-convert-btn">Validate &amp; Normalize</button>
+        <button type="button" class="tm-btn tm-btn-primary" id="validate-convert-btn">Validate and Normalize</button>
         <button type="button" class="tm-btn" id="copy-canonical-btn" disabled>Copy canonical JSON</button>
       </div>
 

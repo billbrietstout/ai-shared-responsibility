@@ -30,6 +30,7 @@
       "required": ["kind"],
       "properties": {
         "kind": { "type": "string", "enum": ["image", "mermaid", "svg", "json"] },
+        "kind_source": { "type": "string", "enum": ["operator", "detected"] },
         "sha256": { "type": "string" },
         "source_id": { "type": "string" },
         "version": { "type": "string" },
@@ -133,8 +134,8 @@
       "properties": {
         "prompt_pack_version": {
           "type": "string",
-          "const": "3.0",
-          "description": "Must equal the root version in prompts.json."
+          "pattern": "^3\\.[0-9]+$",
+          "description": "Major version 3. Record the root version of the prompts.json used for the run."
         },
         "role": { "type": "string" },
         "method": { "type": "string" },
@@ -1621,6 +1622,9 @@
             "join": {
               "type": "object",
               "properties": {
+                "matched": { "type": "boolean" },
+                "source_id": { "type": "string" },
+                "crosswalk_id": { "type": "string" },
                 "ai_exchange_slug": { "type": ["string", "null"] },
                 "copied_from_threats_json": { "type": "boolean" }
               }

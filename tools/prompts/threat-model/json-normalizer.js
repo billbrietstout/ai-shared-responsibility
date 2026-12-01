@@ -615,7 +615,7 @@ export function validateCanonicalRepresentation(doc) {
 
   if (!Array.isArray(doc.trust_boundaries) || doc.trust_boundaries.length === 0) {
     warnings.push(
-      "No trust_boundaries defined; P-inventory will set inventory.missing_trust_boundaries = true."
+      "No trust_boundaries defined; P-norm will set inventory.missing_trust_boundaries = true."
     );
   }
 
