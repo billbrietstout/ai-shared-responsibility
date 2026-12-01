@@ -744,7 +744,7 @@ def validate_agentic_cite_numbers(report: Report) -> None:
     if result["unparsed"]:
         report.err(
             f"agentic page has {result['unparsed']} pa-cite links "
-            "whose label is not a plain [N]"
+            "whose label is not a [N] (with an optional sr-only title)"
         )
     for item in result["mismatches"][:8]:
         report.err(
@@ -755,6 +755,20 @@ def validate_agentic_cite_numbers(report: Report) -> None:
     extra = len(result["mismatches"]) - 8
     if extra > 0:
         report.err(f"agentic in-text cite mismatches not listed: {extra}")
+
+    labels = mod.agentic_cite_label_report(page.read_text(encoding="utf-8"))
+    report.info(
+        "Agentic citation labels: "
+        f"{labels['ok']} of {labels['total']} pass Label in Name"
+    )
+    for item in labels["issues"][:8]:
+        report.err(
+            "agentic cite "
+            f"{item['href']} fails Label in Name: {item['reason']}"
+        )
+    extra_l = len(labels["issues"]) - 8
+    if extra_l > 0:
+        report.err(f"agentic cite label issues not listed: {extra_l}")
 
 
 def main() -> int:
