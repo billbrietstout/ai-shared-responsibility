@@ -68,9 +68,9 @@ class InventoryScopeTest(unittest.TestCase):
         self.assertEqual(counts["org"], len(org))
         self.assertEqual(counts["research"], len(research))
         self.assertEqual(counts["cited"], cited_codes)
-        self.assertEqual(counts["cited"], 68)
+        self.assertEqual(counts["cited"], 70)
         self.assertEqual(counts["talks"], 14)
-        self.assertEqual(counts["principles"], 170)
+        self.assertEqual(counts["principles"], 178)
         self.assertEqual(counts["classic"], 87)
         self.assertEqual(len(set(row["i"] for row in org) & set(row["i"] for row in research)), 0)
         # Slim inventory is include-only, so all == org + research.

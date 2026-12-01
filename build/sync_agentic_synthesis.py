@@ -72,7 +72,7 @@ TALKS_CAPTION = "Conference talks cited on this page"
 
 LLMS_FULL_HEADER = """# AI and Agent Security: A Cross-Framework Synthesis
 
-> A topic-organized synthesis of the axioms, invariant rules, and principles that recur across sixty-eight published whitepapers, guides, and frameworks on AI and agentic AI security, drawn from BIML, CIS, CSA, CoSAI, NIST, OWASP, SANS, ETSI, ENISA, the Frontier Model Forum, OpenSSF, AI Verify, and CISA. Six claims from seven talks at the first [un]prompted conference (March 2026), and nine claims from seven talks at [un]prompted II (October 2026), appear in the conference section of the source table below.
+> A topic-organized synthesis of the axioms, invariant rules, and principles that recur across seventy published whitepapers, guides, and frameworks on AI and agentic AI security, drawn from BIML, CIS, CSA, CoSAI, NIST, OWASP, SANS, ETSI, ENISA, the Frontier Model Forum, OpenSSF, AI Verify, and CISA. Six claims from seven talks at the first [un]prompted conference (March 2026), and nine claims from seven talks at [un]prompted II (October 2026), appear in the conference section of the source table below.
 >
 > Canonical HTML: https://aisharedresponsibility.com/agentic-ai-security/
 > This file: https://aisharedresponsibility.com/agentic-ai-security/llms-full.txt
