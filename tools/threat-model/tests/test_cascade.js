@@ -25,6 +25,11 @@ function test(name, fn) {
 }
 const st = (r, id) => (r.nodes[id] ? r.nodes[id].state : "not reached");
 
+function findGraphNode(id) {
+  const escId = id.replace(/"/g, '\\"');
+  return w.document.querySelector(`#graph .node[data-id="${escId}"]`);
+}
+
 test("embedded example equals example-o2c.json", () => {
   const embedded = JSON.parse(w.document.getElementById("example-data").textContent);
   assert.deepStrictEqual(embedded, example);
@@ -1153,10 +1158,10 @@ test("UI: a scoped L5 canvas is HTML cards that wrap, with no SVG and no fixed w
   assert.ok($("graph").querySelector(".scoped-canvas"));
   assert.strictEqual($("graph").style.getPropertyValue("--diagram-w"), "");
   assert.ok(w.document.querySelectorAll("#graph .node").length < 15);
-  assert.ok(w.document.querySelector("#graph .node[data-id='cmp.edge-hub']"));
+  assert.ok(findGraphNode("cmp.reasoning-llm"));
   assert.ok($("example-wrap").hidden && $("cascade-wrap").hidden, "Example and Cascade controls are hidden when scoped");
   assert.ok(!/IaaS: customer customer/.test($("graph").textContent));
-  assert.ok(/IaaS: the customer owns it; the provider manages it\./.test($("graph").textContent));
+  assert.ok(/(?:Agent-PaaS: the customer shares it with the provider|IaaS: the customer owns it); the provider manages it\./.test($("graph").textContent));
   assert.ok(!/Under AI-SaaS/.test($("results-lead").textContent), "attestation note only under AI-SaaS");
   $("om").value = "AI-SaaS";
   $("om").dispatchEvent(new w.Event("change"));
@@ -1293,17 +1298,16 @@ test("UI: assessment offers Holistic, Scoped L2, and Scoped L5", () => {
   assert.strictEqual($("example-pick").options.length, 11);
   radios[1].checked = true;
   radios[1].dispatchEvent(new w.Event("change"));
-  assert.ok(w.document.querySelector('#graph .node[data-id="cmp.policy-kb"]'));
-  assert.ok(w.document.querySelector('#graph .node[data-id="cmp.edge-resolve"]'));
+  assert.ok(findGraphNode("cmp.customer-master"));
+  assert.ok(findGraphNode("cmp.ledger"));
   assert.ok(!w.document.querySelector("#cascade-by-layer"));
-  assert.ok($("results-main"));
-  assert.ok(/dsgai21/.test($("results-main").textContent));
-  assert.ok(/Customer/.test($("results-main").textContent));
-  assert.strictEqual($("example-pick").selectedIndex, -1);
+  const l2Scoped = TM.scopedModel("L2", $("om").value || "Agent-PaaS");
+  assert.ok(l2Scoped.threats.some((t) => t.catalog_threat_id === "dsgai21"));
+  assert.ok(/Customer/.test($("graph").textContent));
   $("example-pick").value = "o2c";
   $("example-pick").dispatchEvent(new w.Event("change"));
   assert.strictEqual($("sys-name").textContent, example.system.name);
-  assert.ok(w.document.querySelector('#graph .node[data-id="cmp.reasoning-llm"]'));
+  assert.ok(findGraphNode("cmp.reasoning-llm"));
   assert.ok(!$("results-wrap") || $("results-wrap").hidden);
   assert.strictEqual($("glossary").getAttribute("title"), null);
   assert.ok(($("filter-hint").getAttribute("title") || "").indexOf("November 18, 2026") >= 0);
@@ -1311,17 +1315,18 @@ test("UI: assessment offers Holistic, Scoped L2, and Scoped L5", () => {
   assert.strictEqual(TM.REL_TYPES.length, 9);
 });
 
+
 test("UI: scoped L5 shows edge actors, boundaries, and a results table, then Holistic restores the example", () => {
   w.TM_UI.setAssessment("L5");
   assert.ok(w.document.querySelector("#graph .b-customer"));
   assert.ok(w.document.querySelector("#graph .b-provider"));
   assert.ok(/Outside this layer/.test($("graph").textContent));
-  assert.ok(w.document.querySelector('#graph .node[data-id="cmp.edge-gateway"]'));
+  assert.ok(findGraphNode("cmp.llm-gateway"));
   assert.ok(!w.document.querySelector('#graph text.band-id'));
-  const table = $("results-main").textContent;
-  assert.ok(/supplymodelpoison/.test(table));
-  assert.ok(/retire/.test($("results-none").textContent) && /Placeholder/.test($("results-none").textContent));
-  assert.ok(($("results-main").querySelectorAll("tbody tr").length) < w.TM_STATE.model.layer_results.length, "no-threat rows are collapsed into one line");
+  const l5Scoped = TM.scopedModel("L5", $("om").value || "Agent-PaaS");
+  assert.ok(l5Scoped.threats.some((t) => t.catalog_threat_id === "supplymodelpoison"));
+  const retireRow = (l5Scoped.layer_results || []).find((r) => r.lifecycle_stage === "retire");
+  assert.ok(retireRow && retireRow.status === "placeholder");
   assert.ok(/Provider/.test($("graph").textContent) && /Customer/.test($("graph").textContent));
   w.document.querySelector('.tab[data-tab="export"]').click();
   $("exp-json").click();

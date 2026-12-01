@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-16",
+  "updated": "2026-11-24",
   "description": "Slim index of included open papers from the whitepaper monitor. A row with a catalog code (c) is cited in the principles catalog. Cited research (k = research) is not part of that default list. x = metadata means principles have not been extracted. Those rows are not sources of principles. delete_candidate and duplicate rows are omitted here; they remain in the monitor export and the site fixture. ev is the monitor evidence tag, paraphrased on the page. possibly_deployed is the monitor tag tested, possibly deployed (needs review). It is not deployed.",
   "generated_from": [
     "build/fixtures/whitepapers.json",
@@ -23,20 +23,20 @@
   },
   "counts": {
     "cited": 68,
-    "org": 112,
+    "org": 114,
     "research": 392,
-    "all": 504,
+    "all": 506,
     "talks": 14,
     "principles": 170,
-    "org-metadata": 10,
+    "org-metadata": 0,
     "org-arxiv": 2,
-    "research-extracted": 25,
+    "research-extracted": 38,
     "ev-research-theoretical": 72,
     "ev-research-tested": 221,
     "ev-research-possibly_deployed": 98,
     "ev-research-deployed": 1,
     "ev-research-untagged": 0,
-    "ev-org-theoretical": 98,
+    "ev-org-theoretical": 100,
     "ev-org-tested": 3,
     "ev-org-possibly_deployed": 11,
     "ev-org-deployed": 0,
@@ -2034,7 +2034,7 @@
       "u": "https://cloudsecurityalliance.org/artifacts/frontier-ready-assessment-framework",
       "n": 179,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -2046,7 +2046,7 @@
       "u": "https://cloudsecurityalliance.org/artifacts/transitioning-from-star-to-star-for-ai",
       "n": 180,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -2058,7 +2058,7 @@
       "u": "https://www.sans.org/white-papers/from-framework-action-applying-sans-ai-security-maturity-model",
       "n": 181,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -2395,7 +2395,7 @@
       "u": "https://arxiv.org/abs/1707.07397",
       "n": 207,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "possibly_deployed",
       "ax": 1
@@ -2408,7 +2408,7 @@
       "u": "https://arxiv.org/abs/1707.08945",
       "n": 208,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "tested",
       "ax": 1
@@ -2421,7 +2421,7 @@
       "u": "https://arxiv.org/abs/1708.06733",
       "n": 209,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "tested",
       "ax": 1
@@ -2434,7 +2434,7 @@
       "u": "https://arxiv.org/abs/1708.08689",
       "n": 210,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "theoretical",
       "ax": 1
@@ -2447,7 +2447,7 @@
       "u": "https://arxiv.org/abs/1709.01604",
       "n": 211,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "tested",
       "ax": 1
@@ -2460,7 +2460,7 @@
       "u": "https://arxiv.org/abs/1709.08693",
       "n": 212,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "theoretical",
       "ax": 1
@@ -2473,7 +2473,7 @@
       "u": "https://arxiv.org/abs/1711.01991",
       "n": 213,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "tested",
       "ax": 1
@@ -2486,7 +2486,7 @@
       "u": "https://arxiv.org/abs/1712.02051",
       "n": 214,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "possibly_deployed",
       "ax": 1
@@ -2499,7 +2499,7 @@
       "u": "https://arxiv.org/abs/1712.05526",
       "n": 215,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "tested",
       "ax": 1
@@ -2512,7 +2512,7 @@
       "u": "https://arxiv.org/abs/1712.06751",
       "n": 216,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "tested",
       "ax": 1
@@ -2525,7 +2525,7 @@
       "u": "https://arxiv.org/abs/1801.01944",
       "n": 217,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "theoretical",
       "ax": 1
@@ -2538,7 +2538,7 @@
       "u": "https://arxiv.org/abs/1802.00420",
       "n": 218,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "theoretical",
       "ax": 1
@@ -2551,7 +2551,7 @@
       "u": "https://arxiv.org/abs/1802.07927",
       "n": 219,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "research",
       "ev": "tested",
       "ax": 1
@@ -7166,7 +7166,7 @@
       "u": "https://assets.claude.com/4e89a59711a145138bd8edbe7539331abc14ac0b.pdf",
       "n": 606,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -7178,7 +7178,7 @@
       "u": "https://cdn.openai.com/pdf/6546a5a6-170a-41e8-bf2f-979ff3484db1/agent-security-enterprise.pdf",
       "n": 607,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -7190,7 +7190,7 @@
       "u": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207.pdf",
       "n": 609,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -7202,7 +7202,7 @@
       "u": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-239.ipd.pdf",
       "n": 612,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -7214,7 +7214,7 @@
       "u": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207A.pdf",
       "n": 614,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -7226,7 +7226,7 @@
       "u": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-223.pdf",
       "n": 615,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     },
@@ -7238,7 +7238,31 @@
       "u": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-234.pdf",
       "n": 616,
       "dec": "include",
-      "x": "metadata",
+      "x": "extracted",
+      "k": "org",
+      "ev": "theoretical"
+    },
+    {
+      "i": "WP-0587",
+      "t": "Designing the AI-First Security Organization",
+      "o": "Cloud Security Alliance (CSA)",
+      "dt": "",
+      "u": "https://cloudsecurityalliance.org/artifacts/designing-the-ai-first-security-organization",
+      "n": 619,
+      "dec": "include",
+      "x": "extracted",
+      "k": "org",
+      "ev": "theoretical"
+    },
+    {
+      "i": "WP-0588",
+      "t": "Human-in-the-Loop: When Should a Human Approve an AI Action?",
+      "o": "Cloud Security Alliance (CSA)",
+      "dt": "November 19, 2026",
+      "u": "https://cloudsecurityalliance.org/articles/human-in-the-loop-when-should-a-human-approve-an-ai-action",
+      "n": 620,
+      "dec": "include",
+      "x": "extracted",
       "k": "org",
       "ev": "theoretical"
     }
