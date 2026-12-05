@@ -11,6 +11,10 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/shared/styles.css" />
     <style>
+      /* ---- Loading reserve: keeps the footer below the first screen
+         until regulations.json has rendered, so it does not jump ---- */
+      #root.is-loading { min-height: 100vh; }
+
       /* ---- Filter row ---- */
       .filter-row {
         display: flex;
@@ -24,7 +28,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
       }
       .tag-btn {
         padding: 3px 10px;
@@ -48,7 +52,7 @@
       /* ---- Count line ---- */
       .results-line {
         font-size: var(--text-sm);
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin-bottom: var(--sp-5);
       }
       .results-line strong { color: var(--slate-800); }
@@ -93,7 +97,11 @@
       .reg-item__meta span::before {
         content: '';
       }
+      /* Let long unbroken text (for example a pasted URL) wrap inside the
+         card instead of widening the column and being clipped */
+      .reg-item__main > * { min-width: 0; }
       .reg-item__scope {
+        overflow-wrap: anywhere;
         font-size: var(--text-sm);
         color: var(--slate-600);
         line-height: var(--leading-normal);
@@ -138,7 +146,7 @@
       }
       .freshness__date {
         font-size: 10px;
-        color: var(--slate-400);
+        color: var(--slate-600);
         font-family: var(--font-mono);
       }
 
@@ -248,8 +256,8 @@
     </header>
 
     <main id="main" class="page-body" data-llm="regulations-standards">
-      <div id="root">
-        <p style="color: var(--slate-400); font-size: var(--text-sm);">Loading...</p>
+      <div id="root" class="is-loading">
+        <p style="color: var(--slate-600); font-size: var(--text-sm);">Loading...</p>
       </div>
     </main>
 
@@ -372,6 +380,7 @@
           data = await res.json();
         } catch {
           root.innerHTML = `<p style="color:var(--status-bad)">Could not load regulations data.</p>`;
+          root.classList.remove("is-loading");
           return;
         }
 
@@ -405,7 +414,7 @@
               ${staleCount > 0 ? `&nbsp;&middot;&nbsp; <span style="color:var(--status-warn)">${staleCount} flagged for verification</span>` : ""}
             </p>
             <div class="reg-list" aria-label="Regulations and standards">
-              ${items.length ? items.map((i) => regItem(i, threshold)).join("") : `<p style="color:var(--slate-400);font-size:var(--text-sm)">No entries match that filter.</p>`}
+              ${items.length ? items.map((i) => regItem(i, threshold)).join("") : `<p style="color:var(--slate-600);font-size:var(--text-sm)">No entries match that filter.</p>`}
             </div>
             <div class="contribute">
               <div>
@@ -427,6 +436,7 @@
             </div>
           `;
 
+          root.classList.remove("is-loading");
           root.querySelectorAll("a[data-url]").forEach((a) => {
             a.setAttribute("href", a.getAttribute("data-url"));
             a.removeAttribute("data-url");

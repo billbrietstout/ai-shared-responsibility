@@ -52,11 +52,13 @@
         wireStateBar();
         loadFromStorage();
         updateLivePanel();
+        document.querySelector('.wizard')?.classList.remove('is-loading');
       })
       .catch((err) => {
         console.error('wizard: failed to load data.json', err);
         const el = document.getElementById('boot-error');
         if (el) el.hidden = false;
+        document.querySelector('.wizard')?.classList.remove('is-loading');
       });
   });
 

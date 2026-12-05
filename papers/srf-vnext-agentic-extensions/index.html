@@ -12,6 +12,8 @@
     <link rel="canonical" href="https://aisharedresponsibility.com/papers/srf-vnext-agentic-extensions/" />
     <link rel="stylesheet" href="/shared/styles.css" />
     <style>
+      #asks.is-loading { min-height: 2480px; }
+
       .ask-list { display: flex; flex-direction: column; gap: var(--sp-5); margin: var(--sp-6) 0; }
       .ask {
         border: 1px solid var(--slate-200);
@@ -102,7 +104,7 @@
         an agent may act. It does not move the accountable persona.
       </p>
 
-      <div id="asks">
+      <div id="asks" class="is-loading">
         <p style="color: var(--slate-600); font-size: var(--text-sm);">Loading register…</p>
       </div>
 
@@ -137,6 +139,7 @@
         const refused = (data.refused || []).map((r) =>
           `<li><strong>${r.label}.</strong> ${r.reason}</li>`
         ).join("");
+        root.classList.remove("is-loading");
         root.innerHTML = `
           <h2 class="section-title" style="margin-top: var(--sp-8);">Asks</h2>
           <div class="ask-list">${items}</div>
@@ -146,6 +149,7 @@
           </div>
         `;
       } catch {
+        root.classList.remove("is-loading");
         root.innerHTML = `<p style="color:var(--status-bad)">Could not load <a href="/data/srf-vnext-extensions.json">srf-vnext-extensions.json</a>.</p>`;
       }
     </script>
