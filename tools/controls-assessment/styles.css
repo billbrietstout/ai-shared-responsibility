@@ -641,7 +641,14 @@ body {
   .complete-btn, .pdf-btn, .boot-error { display: none !important; }
 }
 
-/* Reserve space while data.json fills the first layer card */
-.wizard.is-loading { min-height: 1641px; }
+/* Reserve space while data.json fills the first layer card (desktop layout only) */
+@media (min-width: 601px) {
+  .wizard.is-loading { min-height: 1641px; }
+}
 
 #phase-card-1 { min-height: 972px; }
+
+/* Phone: reserve the header cluster so the wizard top does not jump when the badge wraps */
+@media (max-width: 600px) {
+  .header-inner { min-height: 324px; }
+}
