@@ -65,7 +65,7 @@
       .step {
         counter-increment: steps;
         display: grid;
-        grid-template-columns: 48px 1fr;
+        grid-template-columns: 48px minmax(0, 1fr);
         gap: var(--sp-6);
         margin-bottom: var(--sp-10);
         padding-bottom: var(--sp-10);
@@ -252,11 +252,15 @@
       }
 
       @media (max-width: 640px) {
-        .step { grid-template-columns: 36px 1fr; gap: var(--sp-4); }
+        .step { grid-template-columns: 36px minmax(0, 1fr); gap: var(--sp-4); }
         .step__num { width: 36px; height: 36px; font-size: 0.9rem; }
         .workpaper-dl { flex-direction: column; align-items: flex-start; }
       }
 
+          @media (max-width: 600px) {
+        .evidence-row { grid-template-columns: 1fr; }
+        .evidence-block { overflow-x: auto; }
+      }
     </style>
   
     <script type="application/ld+json">
@@ -406,7 +410,8 @@
               determines which controls your agency owns outright, which it shares with a vendor,
               and which it can inherit from a FedRAMP authorization.
             </p>
-            <table class="role-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table">
+      <table class="role-table">
               <caption>Select an operating model and trace CRM inheritance</caption>
 
               <thead>
@@ -439,6 +444,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
             <p>
               Once you have selected a model, open the Customer Responsibility Matrix for the
               relevant FedRAMP authorization and map the <code>responsibility_split</code> values
@@ -464,7 +470,8 @@
               The table below maps each persona to the federal roles most commonly responsible for
               those obligations. Use this mapping to assign ownership rows in the workpaper.
             </p>
-            <table class="role-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table">
+      <table class="role-table">
               <caption>Map SRF personas to agency roles</caption>
 
               <thead>
@@ -507,6 +514,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
             <p>
               The workpaper Persona Mapping sheet carries these assignments pre-populated. Adjust
               them to reflect your agency's actual organizational structure. Where a role is shared
@@ -525,7 +533,8 @@
               the FIPS 199 impact level of the system and the M-25-21 high-impact designation
               to set values in the Tier Parameters sheet of the workpaper.
             </p>
-            <table class="role-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table">
+      <table class="role-table">
               <caption>Set tier parameters by FIPS 199 level and high-impact designation</caption>
 
               <thead>
@@ -557,6 +566,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
             <div class="callout">
               <strong>Zero-tolerance controls are not tier-configurable.</strong> Controls marked
               <code>zero-tolerance</code> (agency data egress block, human oversight gate for adverse

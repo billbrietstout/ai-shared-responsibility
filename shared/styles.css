@@ -1279,3 +1279,13 @@ site-footer:not(:defined) {
     --dm-fg-fb923c: #f5b887;
   }
 }
+
+
+/* Horizontal scroller for wide tables on narrow screens.
+   Pair with tabindex="0" and aria-label so keyboard users can reach it. */
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+}

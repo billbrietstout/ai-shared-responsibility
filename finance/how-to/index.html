@@ -91,7 +91,7 @@
       /* ── Step layout ──────────────────────────────────────────────── */
       .step {
         display: grid;
-        grid-template-columns: 44px 1fr;
+        grid-template-columns: 44px minmax(0, 1fr);
         gap: 0 var(--sp-5);
         margin-bottom: 0;
       }
@@ -123,6 +123,7 @@
       }
       .step:last-child .step__line { display: none; }
       .step__body {
+        min-width: 0;
         padding-bottom: var(--sp-10);
       }
       .step__title {
@@ -388,7 +389,7 @@
       /* ── Responsive ───────────────────────────────────────────────── */
       @media (max-width: 600px) {
         .step {
-          grid-template-columns: 36px 1fr;
+          grid-template-columns: 36px minmax(0, 1fr);
           gap: 0 var(--sp-3);
         }
         .step__num { width: 36px; height: 36px; font-size: var(--text-sm); }
@@ -579,7 +580,8 @@
             column in your validation workpaper and establishes who must produce evidence for
             each control.
           </p>
-          <table class="tier-table" aria-label="Persona to internal owner mapping">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Persona to internal owner mapping">
+      <table class="tier-table" aria-label="Persona to internal owner mapping">
               <caption>Map personas to internal owners</caption>
 
             <thead>
@@ -634,6 +636,7 @@
               </tr>
             </tbody>
           </table>
+      </div>
           <p class="step__desc" style="margin-top: var(--sp-3);">
             For vendor-sourced AI components (AI-SaaS, AI-PaaS), the accountable persona
             is still mapped to the internal team responsible for vendor oversight, not to
@@ -656,7 +659,8 @@
             a single institutional tier table and reference it across all workpapers rather
             than duplicating values per model.
           </p>
-          <table class="tier-table" aria-label="Example tier parameter table">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Example tier parameter table">
+      <table class="tier-table" aria-label="Example tier parameter table">
               <caption>Set your tier parameters</caption>
 
             <thead>
@@ -682,6 +686,7 @@
               </tr>
             </tbody>
           </table>
+      </div>
           <div class="callout callout--green">
             <p>
               Controls with <code>param_type: "zero-tolerance"</code> or
