@@ -41,7 +41,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-2);
         display: block;
       }
@@ -89,7 +89,7 @@
         cursor: pointer;
         font-size: var(--text-xs);
         font-weight: 600;
-        color: var(--slate-500);
+        color: var(--slate-600);
         font-family: inherit;
         transition: background 0.1s, color 0.1s;
       }
@@ -109,7 +109,7 @@
         font-weight: 700;
         color: var(--cosai-navy);
       }
-      .results-count span { color: var(--slate-400); font-weight: 400; }
+      .results-count span { color: var(--slate-600); font-weight: 400; }
       .search-input {
         padding: var(--sp-2) var(--sp-3);
         border: 1px solid var(--slate-200);
@@ -203,7 +203,7 @@
       .ctrl-card__permalink {
         font-family: var(--font-mono);
         font-size: 0.7rem;
-        color: var(--slate-400);
+        color: var(--slate-600);
         background: none;
         border: 1px solid var(--slate-200);
         border-radius: 3px;
@@ -235,7 +235,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-1);
       }
       .detail-field__value {
@@ -274,7 +274,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         background: var(--slate-50);
         padding: var(--sp-2) var(--sp-4);
         border-bottom: 1px solid var(--slate-200);
@@ -296,7 +296,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         background: var(--slate-50);
         padding: var(--sp-2) var(--sp-4);
         border-bottom: 1px solid var(--slate-200);
@@ -346,10 +346,10 @@
         gap: var(--sp-2);
         font-size: var(--text-xs);
         font-weight: 600;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-4);
       }
-      .breadcrumb a { color: var(--slate-500); text-decoration: none; }
+      .breadcrumb a { color: var(--slate-600); text-decoration: none; }
       .breadcrumb a:hover { color: var(--cosai-blue); text-decoration: underline; }
       .breadcrumb__sep { opacity: 0.4; }
       .controls-hero__title {
@@ -361,7 +361,7 @@
       }
       .controls-hero__sub {
         font-size: var(--text-sm);
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin-bottom: 0;
       }
 
@@ -369,7 +369,7 @@
       .empty-state {
         text-align: center;
         padding: var(--sp-16) var(--sp-8);
-        color: var(--slate-400);
+        color: var(--slate-600);
         font-size: var(--text-sm);
       }
       .empty-state strong { display: block; font-size: var(--text-base); color: var(--slate-600); margin-bottom: var(--sp-2); }
@@ -431,7 +431,7 @@
         </nav>
         <h1 class="controls-hero__title">Finance controls browser</h1>
         <p class="controls-hero__sub">41 controls across 5 SRF layers · Filter by layer, stage, persona, or operating model</p>
-        <p style="font-size:var(--text-xs);color:var(--slate-500);margin-top:var(--sp-3);">
+        <p style="font-size:var(--text-xs);color: var(--slate-600);margin-top:var(--sp-3);">
           SR 26-2 mappings reference the
           <a href="https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm"
              target="_blank" rel="noopener">April 2026 letter</a>
@@ -697,7 +697,7 @@
 
     const evidenceClass = ev.ocsf_class && !ev.ocsf_class.startsWith("TBD")
       ? `${escHtml(CBD.formatEvidencePointer(ev.ocsf_class))} ${osfcWarning(ev.ocsf_class)}`
-      : `<span style="color:var(--slate-400);font-style:italic">No OCSF mapping yet</span>`;
+      : `<span style="color: var(--slate-600);font-style:italic">No OCSF mapping yet</span>`;
 
     const evidenceHTML = `
       <div class="evidence-block">
