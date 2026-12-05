@@ -935,6 +935,13 @@ site-footer:not(:defined) {
   white-space: nowrap;
 }
 
+button.card-expand {
+  cursor: pointer;
+  font-family: inherit;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
 .card-expand__hide { display: none; }
 
 .ctrl-card.open .card-expand__show,
@@ -956,7 +963,9 @@ site-footer:not(:defined) {
 .ctrl-card__header:hover .card-expand,
 .ctrl-card__header:focus-visible .card-expand,
 .control-card__head:hover .card-expand,
-.control-card__head:focus-visible .card-expand {
+.control-card__head:focus-visible .card-expand,
+button.card-expand:hover,
+button.card-expand:focus-visible {
   border-color: var(--cosai-navy);
   background: var(--slate-50);
 }

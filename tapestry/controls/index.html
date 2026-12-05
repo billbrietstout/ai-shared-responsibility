@@ -341,7 +341,7 @@
   <body>
     <site-nav current="framework"></site-nav>
 
-    <div class="page-body controls-browser">
+    <main id="main" class="page-body controls-browser">
 
       <div class="controls-hero" data-llm="summary">
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -521,7 +521,7 @@
         </section>
 
       </div>
-    </div>
+    </main>
 
     <site-footer></site-footer>
     <script src="/shared/components.js"></script>
@@ -532,6 +532,7 @@
   "use strict";
 
   const CBD = window.ControlsBrowserDisplay;
+  CBD.initHashDeepLink();
 
   let schema = null;
   let allControls = [];
@@ -582,7 +583,7 @@
       updateCounts();
       wireFilters();
       render();
-      openFromHash();
+      CBD.openCardFromHash();
     })
     .catch(() => {
       document.getElementById("control-list").innerHTML =
@@ -692,20 +693,8 @@
 
     list.innerHTML = results.map(cardHTML).join("");
 
-    list.querySelectorAll(".ctrl-card").forEach(card => {
-      const header = card.querySelector(".ctrl-card__header");
-      const toggle = () => {
-        card.classList.toggle("open");
-        header.setAttribute("aria-expanded", card.classList.contains("open") ? "true" : "false");
-      };
-      header.addEventListener("click", e => {
-        if (e.target.closest(".ctrl-card__permalink")) return;
-        toggle();
-      });
-      header.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
-      });
-    });
+    CBD.wireExpandableCards(list);
+    CBD.openCardFromHash();
   }
 
   function tierById(id) {
@@ -762,7 +751,7 @@
 
     return `
       <article class="ctrl-card" id="${escHtml(c.id)}" data-id="${escHtml(c.id)}">
-        <div class="ctrl-card__header" role="button" tabindex="0" aria-expanded="false">
+        <div class="ctrl-card__header">
           <div class="ctrl-card__layer-badge layer-${escHtml(c.layer)}">${escHtml(c.layer)}</div>
           <div class="ctrl-card__meta">
             <div class="ctrl-card__id">${escHtml(c.id)}<button class="ctrl-card__permalink"
@@ -775,11 +764,11 @@
               <span class="pill pill--${STATUS_PILL[c.implementation_status]}">${escHtml(STATUS_LABEL[c.implementation_status])}</span>
             </div>
           </div>
-          <span class="card-expand">
+          <button type="button" class="card-expand" aria-expanded="false">
             <span class="card-expand__show">Details</span>
             <span class="card-expand__hide">Hide</span>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-          </span>
+          </button>
         </div>
         <div class="ctrl-card__detail">
           <p class="ctrl-desc">${escHtml(c.description)}</p>
@@ -882,16 +871,6 @@
       searchQuery = e.target.value.trim();
       render();
     });
-  }
-
-  function openFromHash() {
-    const id = decodeURIComponent(location.hash.replace(/^#/, ""));
-    if (!id) return;
-    const card = document.getElementById(id);
-    if (!card) return;
-    card.classList.add("open");
-    card.querySelector(".ctrl-card__header").setAttribute("aria-expanded", "true");
-    card.scrollIntoView({ block: "center" });
   }
 
 })();

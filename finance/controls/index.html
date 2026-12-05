@@ -419,7 +419,7 @@
   <body>
     <site-nav current="industries"></site-nav>
 
-    <div class="page-body controls-browser">
+    <main id="main" class="page-body controls-browser">
 
       <div class="controls-hero" data-llm="summary">
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -550,7 +550,7 @@
         </section>
 
       </div>
-    </div>
+    </main>
 
     <site-footer></site-footer>
     <script src="/shared/components.js"></script>
@@ -561,6 +561,7 @@
   "use strict";
 
   const CBD = window.ControlsBrowserDisplay;
+  CBD.initHashDeepLink();
 
   // ── State ──────────────────────────────────────────────────────────────
   let allControls = [];
@@ -591,6 +592,7 @@
       allControls = data.controls;
       updateCounts();
       render();
+      CBD.openCardFromHash();
     })
     .catch(() => {
       document.getElementById("control-list").innerHTML =
@@ -634,18 +636,8 @@
 
     list.innerHTML = results.map(c => cardHTML(c)).join("");
 
-    // Expand/collapse
-    list.querySelectorAll(".ctrl-card").forEach(card => {
-      const header = card.querySelector(".ctrl-card__header");
-      const toggle = () => {
-        card.classList.toggle("open");
-        header.setAttribute("aria-expanded", card.classList.contains("open") ? "true" : "false");
-      };
-      header.addEventListener("click", toggle);
-      header.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
-      });
-    });
+    CBD.wireExpandableCards(list);
+    CBD.openCardFromHash();
   }
 
   function osfcWarning(ocsf_class) {
@@ -720,7 +712,7 @@
 
     return `
       <article class="ctrl-card" id="${escHtml(c.id)}" data-id="${escHtml(c.id)}">
-        <div class="ctrl-card__header" role="button" tabindex="0" aria-expanded="false">
+        <div class="ctrl-card__header">
           <div class="ctrl-card__layer-badge layer-${escHtml(c.layer)}">${escHtml(c.layer)}</div>
           <div class="ctrl-card__meta">
             <div class="ctrl-card__id">${escHtml(c.id)}<button class="ctrl-card__permalink" onclick="navigator.clipboard.writeText(location.origin+location.pathname+'#${escHtml(c.id)}');this.textContent='Copied!';setTimeout(()=>this.textContent='#',1200)" title="Copy permalink">#</button></div>
@@ -730,11 +722,11 @@
               ${agentPill}
             </div>
           </div>
-          <span class="card-expand">
+          <button type="button" class="card-expand" aria-expanded="false">
             <span class="card-expand__show">Details</span>
             <span class="card-expand__hide">Hide</span>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-          </span>
+          </button>
         </div>
         <div class="ctrl-card__detail">
           <p class="ctrl-desc">${escHtml(c.description)}</p>
