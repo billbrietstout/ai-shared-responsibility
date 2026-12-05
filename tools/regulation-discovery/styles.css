@@ -572,3 +572,10 @@ body {
   .step-card { page-break-inside: avoid; box-shadow: none; border: none; }
   body { background: var(--surface); }
 }
+
+@media (min-width: 601px) {
+  #intro-text { min-height: 45px; }
+  #step-1 { min-height: 647px; }
+  .wizard { min-height: 998px; }
+  .state-bar { min-height: 114px; }
+}
