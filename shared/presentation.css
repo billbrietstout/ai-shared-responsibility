@@ -158,6 +158,8 @@ body.deck-present .key-hint {
   display: flex;
   flex-direction: column;
   position: relative;
+  /* Hash jumps and scrollIntoView stop above the sticky control bar. */
+  scroll-margin-top: var(--deck-controls-h);
   min-height: calc(100dvh - var(--deck-controls-h));
   background-color: var(--deck-bg);
   background-image:
@@ -432,6 +434,7 @@ img[data-deck-src]:not([src]) { display: none; }
     break-after: page;
     page-break-after: always;
     min-height: 0;
+    scroll-margin-top: 0;
     background: #fff !important;
     color: #101216 !important;
     animation: none !important;

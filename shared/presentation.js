@@ -64,6 +64,27 @@ export function initDeck(config = {}) {
     root.style.scrollBehavior = previous;
   }
 
+  function slideFromLocation() {
+    const match = location.hash.match(/^#slide-(\d+)$/);
+    if (!match) return 0;
+    const n = parseInt(match[1], 10);
+    if (n < 1 || n > total) return 0;
+    return n;
+  }
+
+  function syncFromLocation() {
+    const n = slideFromLocation();
+    if (!n) return;
+    if (viewAll) {
+      current = n;
+      if (counter) counter.textContent = n + " / " + total;
+      const section = sectionFor(n);
+      if (section) section.scrollIntoView({ block: "start" });
+      return;
+    }
+    showSlide(n, { focus: true });
+  }
+
   function showSlide(n, opts = {}) {
     if (viewAll && !opts.force) return;
     n = Math.max(1, Math.min(total, n | 0));
@@ -206,10 +227,12 @@ export function initDeck(config = {}) {
     swipe = null;
   }, { passive: true });
 
-  const hash = location.hash.match(/^#slide-(\d+)$/);
-  const initial = hash ? parseInt(hash[1], 10) : 1;
-  showSlide(initial, { focus: !!hash, force: true });
-  if (!hash) {
+  window.addEventListener("hashchange", syncFromLocation);
+  window.addEventListener("popstate", syncFromLocation);
+
+  const fromHash = slideFromLocation();
+  showSlide(fromHash || 1, { focus: fromHash > 0, force: true });
+  if (!fromHash) {
     const start = document.getElementById("deck-start");
     const releaseFocus = () => {
       const section = sectionFor(current);
