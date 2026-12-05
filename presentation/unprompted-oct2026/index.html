@@ -287,6 +287,7 @@
     <span class="ctrl-spacer"></span>
     <button type="button" class="view-toggle" id="notesToggle">Notes</button>
     <button type="button" class="view-toggle" id="viewToggle">View all</button>
+    <button type="button" class="view-toggle" id="overviewToggle" aria-expanded="false">Overview</button>
   </nav>
 
   <div id="deck-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
@@ -870,6 +871,14 @@
     </section>
 
   </main>
+
+  <div class="overview" id="deck-overview" role="dialog" aria-modal="true" aria-labelledby="overview-title" hidden>
+    <div class="overview__head">
+      <h2 id="overview-title" class="overview__title">Overview</h2>
+      <button type="button" class="ctrl-btn" id="overviewClose">Close</button>
+    </div>
+    <div class="overview__grid" id="overviewGrid" role="group" aria-label="Slides"></div>
+  </div>
 
   <div class="key-hint" id="keyHint">
     <kbd>←</kbd> <kbd>→</kbd> to navigate &nbsp;·&nbsp; <kbd>n</kbd> notes &nbsp;·&nbsp; <kbd>Esc</kbd> exit full view

@@ -53,6 +53,10 @@ button { font: inherit; }
   --deck-bar-size: 14px;
   --deck-grid-size: 80px;
   --deck-controls-h: 3rem;
+  --deck-enter-ms: 240ms;
+  --deck-select-ms: 260ms;
+  --deck-overview-ms: 180ms;
+  --deck-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -105,7 +109,8 @@ body.deck-present .key-hint {
 }
 
 .deck-controls .ctrl-btn,
-.deck-controls .view-toggle {
+.deck-controls .view-toggle,
+.overview .ctrl-btn {
   background: var(--deck-panel);
   color: var(--deck-ink);
   border: 1px solid var(--deck-ink);
@@ -139,6 +144,7 @@ body.deck-present .key-hint {
 .ctrl-spacer { flex: 1 1 auto; }
 
 .deck-controls button:focus-visible,
+.overview button:focus-visible,
 .slide a:focus-visible,
 .slide:focus,
 .slide:focus-visible,
@@ -159,7 +165,7 @@ body.deck-present .key-hint {
   flex-direction: column;
   position: relative;
   /* Hash jumps and scrollIntoView stop above the sticky control bar. */
-  scroll-margin-top: var(--deck-controls-h);
+  scroll-margin-top: var(--deck-scroll-pad, var(--deck-controls-h));
   min-height: calc(100dvh - var(--deck-controls-h));
   background-color: var(--deck-bg);
   background-image:
@@ -178,12 +184,27 @@ body.deck-present .key-hint {
 html.deck-js .deck:not(.is-all) > .slide { display: none; }
 html.deck-js .deck:not(.is-all) > .slide.active { display: flex; }
 html.deck-js .deck.is-ready:not(.is-all) > .slide.active.is-entering {
-  animation: deck-in 160ms ease-out;
+  animation: deck-in var(--deck-enter-ms) var(--deck-ease);
+}
+
+html.deck-js .deck.is-ready:not(.is-all) > .slide.active.is-entering .slide__select {
+  animation: deck-select var(--deck-select-ms) var(--deck-ease);
 }
 
 @keyframes deck-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes deck-select {
+  from {
+    outline-color: transparent;
+    outline-offset: calc(var(--deck-select-offset, 10px) + 8px);
+  }
+  to {
+    outline-color: var(--deck-sel);
+    outline-offset: var(--deck-select-offset, 10px);
+  }
 }
 
 .slide__inner {
@@ -260,14 +281,15 @@ html.deck-js .deck.is-ready:not(.is-all) > .slide.active.is-entering {
 }
 
 .slide__select {
+  --deck-select-offset: 10px;
   display: inline-block;
   max-width: 100%;
   padding: 0.12em 0.08em 0.06em;
   outline: 2px solid var(--deck-sel);
-  outline-offset: 10px;
+  outline-offset: var(--deck-select-offset);
 }
 
-.slide__h2 .slide__select { outline-offset: 8px; }
+.slide__h2 .slide__select { --deck-select-offset: 8px; }
 
 .slide__sub {
   margin: 1.15rem 0 0;
@@ -397,23 +419,171 @@ img[data-deck-src]:not([src]) { display: none; }
   }
   .slide__h2 { font-size: clamp(1.55rem, 7.5vw, 2.2rem); }
   .slide__select,
-  .slide__h2 .slide__select { outline-offset: 6px; }
+  .slide__h2 .slide__select { --deck-select-offset: 6px; }
   .ctrl-spacer { display: none; }
   .deck-controls {
     padding: 0.4rem 0.55rem;
     gap: 0.35rem;
   }
   .deck-controls .ctrl-btn,
-  .deck-controls .view-toggle {
+  .deck-controls .view-toggle,
+  .overview .ctrl-btn {
     padding: 0.28rem 0.5rem;
     font-size: 0.85rem;
   }
 }
 
+@media (max-width: 420px) {
+  .deck-controls {
+    flex-wrap: nowrap;
+    padding: 0.3rem 0.35rem;
+    gap: 0.2rem;
+  }
+  .deck-controls .ctrl-btn,
+  .deck-controls .view-toggle {
+    padding: 0.28rem 0.32rem;
+    font-size: 0.78rem;
+  }
+  .deck-counter {
+    min-width: 3.2rem;
+    font-size: 0.72rem;
+  }
+}
+
+.overview {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  background: var(--deck-bg);
+  color: var(--deck-ink);
+  font-family: var(--deck-font-text);
+  opacity: 0;
+  transition: opacity var(--deck-overview-ms) var(--deck-ease);
+}
+
+.overview.is-open { opacity: 1; }
+
+.overview[hidden] { display: none; }
+
+.overview__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--deck-controls-h);
+  padding: 0.4rem 0.75rem;
+  background: var(--deck-panel);
+  border-bottom: 1px solid var(--deck-line);
+}
+
+.overview__title {
+  margin: 0;
+  font-family: var(--deck-font-text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--deck-ink);
+}
+
+.overview__grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(7.5rem, 1fr);
+  gap: 0.65rem;
+  padding: 0.75rem;
+}
+
+.overview__cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0.7rem 0 0;
+  text-align: left;
+  background-color: var(--deck-panel);
+  background-image:
+    linear-gradient(var(--deck-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--deck-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 1px solid var(--deck-line);
+  border-radius: 2px;
+  color: var(--deck-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.overview__cell[aria-current="true"] {
+  box-shadow: inset 0 0 0 2px var(--deck-sel);
+}
+
+.overview__meta,
+.overview__name {
+  padding-left: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.overview__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.overview__num,
+.overview__state {
+  font-family: var(--deck-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--deck-muted);
+}
+
+.overview__name {
+  font-family: var(--deck-font-display);
+  font-weight: 800;
+  font-size: clamp(0.95rem, 1.4vw, 1.35rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--deck-ink);
+  overflow-wrap: anywhere;
+}
+
+.overview__bar {
+  height: 8px;
+  width: 100%;
+  margin-top: auto;
+  background: var(--deck-bar);
+}
+
+html.deck-overview,
+html.deck-overview body {
+  overflow: hidden;
+}
+
+@media (max-width: 800px) {
+  .overview__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(8.5rem, auto);
+    padding: 0.55rem;
+    gap: 0.5rem;
+  }
+  .overview__head { padding: 0.4rem 0.55rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html.deck-js .deck.is-ready:not(.is-all) > .slide.active.is-entering,
+  html.deck-js .deck.is-ready:not(.is-all) > .slide.active.is-entering .slide__select,
   .deck,
-  .deck * {
+  .deck *,
+  .overview,
+  .overview * {
     transition: none !important;
     animation: none !important;
   }
@@ -421,6 +591,7 @@ img[data-deck-src]:not([src]) { display: none; }
 
 @media print {
   .deck-controls,
+  .overview,
   .key-hint,
   #deck-status,
   site-nav,
