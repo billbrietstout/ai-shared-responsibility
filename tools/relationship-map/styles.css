@@ -131,7 +131,12 @@ body .page-hero__lede {
   display: grid;
   gap: var(--sp-3);
   align-content: start;
-  min-height: 0; /* was 14rem; shrunk so the panel does not collapse after load */
+  min-height: 0;
+}
+
+/* Chain-area skeleton only; coverage view keeps its own taller reserve */
+#map-loading.load-placeholder {
+  min-height: 14rem;
 }
 
 .load-placeholder[hidden] {
