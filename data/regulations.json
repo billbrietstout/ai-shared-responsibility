@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-19",
+  "updated": "2026-12-05",
   "stale_threshold_days": 180,
   "items": [
     {
@@ -11,7 +11,7 @@
       "url": "https://www.nist.gov/itl/ai-risk-management-framework",
       "version": "1.0",
       "published": "2023-01-26",
-      "last_verified": "2026-11-12",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L1",
         "L2",
@@ -19,7 +19,7 @@
         "L4",
         "L5"
       ],
-      "scope": "Defines what governance outcomes to achieve. The SRF answers who owns each component.",
+      "scope": "Defines what governance outcomes to achieve. The SRF answers who owns each component. NIST states that AI RMF 1.0 is being revised as part of the White House AI Action Plan. On 7 April 2026 NIST released a concept note for an AI RMF Profile on Trustworthy AI in Critical Infrastructure (https://www.nist.gov/itl/ai-risk-management-framework).",
       "tags": [
         "governance",
         "risk",
@@ -46,16 +46,16 @@
       "short": "EU AI Act",
       "body": "European Union",
       "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689",
-      "version": "2024/1689",
+      "version": "2024/1689 (as amended by 2026/1744)",
       "published": "2024-07-12",
-      "last_verified": "2026-11-12",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L1",
         "L2",
         "L3",
         "L5"
       ],
-      "scope": "Defines which regulatory obligations apply by risk tier (Unacceptable / High / Limited / Minimal). Applies to providers and deployers placing AI systems on the EU market.",
+      "scope": "Defines which regulatory obligations apply by risk tier (Unacceptable / High / Limited / Minimal). Applies to providers and deployers placing AI systems on the EU market. As amended by Regulation (EU) 2026/1744 (Digital Omnibus on AI), in force 27 July 2026 (https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32026R1744). High-risk duties in Chapter III Sections 1 to 3 apply from 2 December 2027 for Annex III systems and from 2 August 2028 for Annex I product systems. Generative AI systems already on the market before 2 August 2026 get a four-month transition for the Article 50(2) marking duty. The Omnibus adds two Article 5 bans (non-consensual intimate deepfakes and child sexual abuse material), changes Article 4 AI literacy to a duty to take measures to support literacy, and moves the Machinery Regulation from Annex I Section A to Section B.",
       "tags": [
         "regulation",
         "mandatory",
@@ -83,7 +83,7 @@
       "url": "https://www.iso.org/standard/81230.html",
       "version": "2023",
       "published": "2023-12-18",
-      "last_verified": "2026-11-12",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L1",
         "L2",
@@ -116,7 +116,7 @@
       "url": "https://www.iso.org/standard/74296.html",
       "version": "2022",
       "published": "2022-07-01",
-      "last_verified": "2026-11-12",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L1",
         "L2",
@@ -161,7 +161,7 @@
         "L4",
         "L5"
       ],
-      "scope": "Companion profile to the NIST AI RMF (AI 100-1) that identifies 12 risk categories unique or exacerbated by generative AI and maps over 200 suggested actions to the RMF's Govern, Map, Measure, and Manage functions. It supplements, and does not replace, the base AI RMF. In the SRF this is the substantive genAI mapping target where a broad regulation (e.g. SR 26-2, which places generative AI out of scope) leaves genAI controls unaddressed; its security-control counterpart is the forthcoming COSAiS overlay NISTIR 8605B (Generative AI).",
+      "scope": "Companion profile to the NIST AI RMF (AI 100-1) that identifies 12 risk categories unique or exacerbated by generative AI and maps over 200 suggested actions to the RMF's Govern, Map, Measure, and Manage functions. It supplements, and does not replace, the base AI RMF. In the SRF this is the substantive genAI mapping target where a broad regulation (e.g. SR 26-2, which places generative AI out of scope) leaves genAI controls unaddressed; its security-control counterpart is the forthcoming COSIS overlay NISTIR 8605B (Generative AI). On 20 October 2026 NIST renamed the parent project SP 800-53 Control Overlays for Super Intelligence Systems (COSIS) under Executive Order 14434; earlier document titles are unchanged (https://csrc.nist.gov/projects/cosis).",
       "tags": [
         "guidance",
         "risk",
@@ -189,10 +189,10 @@
       "name": "NISTIR 8605A — Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
       "short": "NISTIR 8605A (COSAiS)",
       "body": "NIST",
-      "url": "https://csrc.nist.gov/projects/cosais",
-      "version": "Annotated outline, Jan 2026 (pre-draft)",
+      "url": "https://csrc.nist.gov/projects/cosis",
+      "version": "Annotated outline, Jan 2026 (pre-draft); project renamed COSIS on 2026-10-20",
       "published": "2026-01-14",
-      "last_verified": "2026-07-05",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L1",
         "L2",
@@ -200,7 +200,7 @@
         "L4",
         "L5"
       ],
-      "scope": "SP 800-53 control overlays tailoring the 800-53B moderate baseline (FIPS 199 moderate) for AI systems. Part of the COSAiS series: NISTIR 8605 (Overview and Methodology), 8605A (Predictive AI, this entry), 8605B (Generative AI), 8605C (AI Developers), 8605D (Agentic AI, single and multi-agent). Overlays are built by mapping the NIST AI 100-2e2025 adversarial ML taxonomy (attack IDs such as NIST AML.011) to 800-53 controls, tailored across AI lifecycle phases (Model Training / Deployment / Maintenance / Continuous). Annotated outline issued for Cyber AI Profile Workshop #2 (Jan 14, 2026); 8605 and 8605A initial public drafts expected Q3 FY2026, series finalized 2027. Subject to change.",
+      "scope": "SP 800-53 control overlays tailoring the 800-53B moderate baseline (FIPS 199 moderate) for AI systems. Part of the COSIS series (formerly COSAiS): NISTIR 8605 (Overview and Methodology), 8605A (Predictive AI, this entry), 8605B (Generative AI), 8605C (AI Developers), 8605D (Agentic AI, single and multi-agent). On 20 October 2026 NIST renamed the project SP 800-53 Control Overlays for Super Intelligence Systems (COSIS) under Executive Order 14434 (https://csrc.nist.gov/projects/cosis). Overlays map the NIST AI 100-2e2025 adversarial ML taxonomy to 800-53 controls across AI lifecycle phases. Annotated outline issued for Cyber AI Profile Workshop #2 (14 January 2026). As of 4 December 2026 the project page lists no initial public draft; the earlier Q3 FY2026 draft target has passed without a published draft. Subject to change.",
       "tags": [
         "guidance",
         "risk",
@@ -273,7 +273,7 @@
       "url": "https://genai.owasp.org/llm-top-10/",
       "version": "2025",
       "published": "2025-01-01",
-      "last_verified": "2026-11-12",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L3",
         "L4",
@@ -306,10 +306,11 @@
       "name": "CSA AI Controls Matrix",
       "short": "CSA AICM",
       "body": "Cloud Security Alliance",
-      "url": "https://cloudsecurityalliance.org/artifacts/ai-controls-matrix",
+      "url": "https://cloudsecurityalliance.org/artifacts/ai-controls-matrix-v1-1",
       "version": "1.1",
-      "published": "2025-11-10",
-      "last_verified": "2026-11-12",
+      "published": "2026-06-22",
+      "last_verified": "2026-12-05",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L2",
@@ -317,7 +318,7 @@
         "L4",
         "L5"
       ],
-      "scope": "247 controls across 18 domains with crosswalks to EU AI Act, ISO 42001, NIST AI RMF / AI 600-1, and BSI AI C4. Ownership tiers (MP/OSP/AP) map to CoSAI layers.",
+      "scope": "247 control objectives across 18 security domains with crosswalks to EU AI Act, ISO 42001, NIST AI RMF / AI 600-1, and BSI AI C4. Ownership tiers (MP/OSP/AP) map to CoSAI layers.",
       "tags": [
         "controls",
         "cloud",
@@ -336,7 +337,7 @@
         "manufacturing"
       ],
       "applicable_verticals_source": "derived-from-controls",
-      "version_note": "Catalog pins v1.0.3 on purpose. AICM v1.1 was released 2026-06-22 with 247 control objectives, up from 243, across the same 18 domains, control specifications and metadata synchronized to CCM v4.1, an added AIUC-1 mapping, and a combined NIST AI 600-1 and AI RMF mapping. The 42 objective IDs the vertical schemas cite were read against 1.0.3, and the v1.1 spreadsheet is behind a CSA account login, so the ID-level diff cannot be done from public sources. Domain prefixes are unchanged, which bounds the risk to renumbering inside a domain. Download v1.1 and re-check all 42 before bumping this version. Press coverage calling Model Security a new v1.1 domain is wrong: MDS ships in 1.0.3, which is where the cited MDS IDs were verified."
+      "version_note": "Catalog pins AICM v1.1 as CSA's current release (released 2026-06-22, 247 control objectives across 18 security domains per https://cloudsecurityalliance.org/artifacts/ai-controls-matrix-v1-1). Control specifications and metadata are synchronized to CCM v4.1, with an added AIUC-1 mapping and a combined NIST AI 600-1 and AI RMF mapping. The 42 objective IDs the vertical schemas cite were last read against v1.0.3; the v1.1 spreadsheet is behind a CSA account login, so reconcile those citations against v1.1 when the spreadsheet is available. Domain prefixes are unchanged, which bounds the risk to renumbering inside a domain."
     },
     {
       "id": "ai-safe2",
@@ -385,7 +386,7 @@
       "url": "https://www.cisecurity.org/controls",
       "version": "8.1",
       "published": "2024-05-01",
-      "last_verified": "2026-07-12",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L1",
         "L2",
@@ -421,15 +422,15 @@
       "short": "MITRE ATLAS",
       "body": "MITRE",
       "url": "https://atlas.mitre.org/",
-      "version": "4.7",
-      "published": "2024-01-01",
-      "last_verified": "2026-05-15",
+      "version": "v2026.11",
+      "published": "2026-11-27",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L3",
         "L4",
         "L5"
       ],
-      "scope": "Adversarial threat landscape for AI-enabled systems. Attack tactics and techniques relevant to L3 application, L4 platform, and L5 model provider layers.",
+      "scope": "Adversarial threat landscape for AI-enabled systems. Attack tactics and techniques relevant to L3 application, L4 platform, and L5 model provider layers. Release v2026.11 (27 November 2026) lists 16 tactics, 235 techniques, 44 mitigations, and 85 case studies (https://atlas.mitre.org/).",
       "tags": [
         "security",
         "threat",
@@ -447,7 +448,8 @@
         "defense",
         "manufacturing"
       ],
-      "applicable_verticals_source": "declared-cross-cutting"
+      "applicable_verticals_source": "declared-cross-cutting",
+      "verification_status": "verified"
     },
     {
       "id": "sr-26-2",
@@ -483,20 +485,20 @@
     {
       "id": "fda-ai-ml",
       "source_kind": "binding",
-      "source_kind_note": "The record tags this FDA instrument regulation and mandatory.",
+      "source_kind_note": "January 2021 AI/ML software as a medical device action plan. Describes FDA policy direction; it is not a binding requirement set.",
       "name": "FDA AI/ML-Based Software as a Medical Device",
       "short": "FDA AI/ML SaMD",
       "body": "FDA",
-      "url": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-aiml-enabled-medical-devices",
+      "url": "https://www.fda.gov/media/145022/download",
       "version": "2021 Action Plan",
       "published": "2021-01-12",
-      "last_verified": "2026-05-15",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L1",
         "L3",
         "L5"
       ],
-      "scope": "Validation and change-control requirements for AI/ML used in medical devices. Model validation responsibility cascades from L5 (model provider) through L3 (application developer) to L1 (deploying organization).",
+      "scope": "FDA's January 2021 action plan on a total product life cycle approach to AI/ML-based software as a medical device. The plan sets policy goals and planned guidance; it does not by itself impose validation or change-control requirements. Binding duties come from statute, regulation, and final or draft guidance cited elsewhere in this catalog (for example fda-tplc and fda-pccp). Model governance still cascades across layers when those instruments apply.",
       "tags": [
         "regulation",
         "healthcare",
@@ -509,7 +511,8 @@
       "applicable_verticals": [
         "healthcare"
       ],
-      "applicable_verticals_source": "declared-sector"
+      "applicable_verticals_source": "declared-sector",
+      "verification_status": "verified"
     },
     {
       "id": "gdpr",
@@ -525,7 +528,7 @@
         "L1",
         "L2"
       ],
-      "scope": "Data protection obligations that intersect AI at the L2 (information / data owner) layer. Relevant to training data, inference data, and automated decision-making (Article 22).",
+      "scope": "Data protection obligations that intersect AI at the L2 (information / data owner) layer. Relevant to training data, inference data, and automated decision-making (Article 22). The European Commission proposed GDPR changes in the Digital Omnibus (COM(2025) 837); the Council agreed its position on 21 October 2026 and Parliament had not voted as of December 2026. Those proposals are not law (https://www.consilium.europa.eu/en/press/press-releases/2026/10/21/digital-rulebook-council-agrees-position-to-simplify-data-protection-privacy-and-cyber-reporting-rules/).",
       "tags": [
         "regulation",
         "privacy",
@@ -555,7 +558,7 @@
       "url": "https://www.gao.gov/products/gao-21-519sp",
       "version": "GAO-21-519SP",
       "published": "2021-06-30",
-      "last_verified": "2026-07-02",
+      "last_verified": "2026-12-04",
       "srf_layers": [
         "L1",
         "L2",
@@ -653,9 +656,9 @@
       "url": "https://www.hhs.gov/hipaa/for-professionals/security/",
       "jurisdiction": "us-federal",
       "mapping_key": "hipaa",
-      "scope": "Administrative, physical, and technical safeguards for electronic protected health information. Constrains what clinical AI systems may access, log, and disclose.",
+      "scope": "Administrative, physical, and technical safeguards for electronic protected health information. Constrains what clinical AI systems may access, log, and disclose. The current Security Rule (45 CFR Part 160 and Part 164 Subparts A and C) dates from the 2003 final rule. HHS published a proposed rule to update the Security Rule on 6 January 2025; it is not final (https://www.hhs.gov/hipaa/for-professionals/security/).",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -667,7 +670,10 @@
       "applicable_verticals": [
         "healthcare"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "45 CFR Part 160 and Part 164 Subparts A and C; update proposed 2025-01-06 (not final)",
+      "published": "2003-02-20"
     },
     {
       "id": "fda-tplc",
@@ -676,12 +682,12 @@
       "name": "FDA Total Product Life Cycle approach for AI-enabled devices",
       "short": "FDA TPLC",
       "body": "FDA",
-      "url": "https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-software-medical-device",
+      "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/artificial-intelligence-enabled-device-software-functions-lifecycle-management-and-marketing",
       "jurisdiction": "us-federal",
       "mapping_key": "fda_tplc",
       "scope": "Lifecycle oversight model for AI/ML medical devices spanning premarket review through postmarket performance monitoring.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -693,7 +699,10 @@
       "applicable_verticals": [
         "healthcare"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "Draft guidance, January 2025 (docket FDA-2024-D-4488)",
+      "published": "2025-01-01"
     },
     {
       "id": "fda-pccp",
@@ -702,7 +711,7 @@
       "name": "FDA Predetermined Change Control Plans for AI-enabled device software",
       "short": "FDA PCCP",
       "body": "FDA",
-      "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence-enabled-device-software-functions",
+      "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/marketing-submission-recommendations-predetermined-change-control-plan-artificial-intelligence",
       "jurisdiction": "us-federal",
       "mapping_key": "fda_pccp",
       "scope": "Lets a manufacturer pre-authorize specified model changes so retraining does not require a new marketing submission, provided the changes stay inside the agreed protocol.",
@@ -720,7 +729,9 @@
         "healthcare"
       ],
       "applicable_verticals_source": "derived+declared",
-      "last_verified": "2026-11-12"
+      "last_verified": "2026-12-04",
+      "version": "Final guidance, August 2025",
+      "published": "2025-08-01"
     },
     {
       "id": "onc-hti-1",
@@ -732,7 +743,7 @@
       "url": "https://healthit.gov/regulations/hti-rules/hti-1-final-rule/",
       "jurisdiction": "us-federal",
       "mapping_key": "onc_hti1",
-      "scope": "Transparency and source-attribute disclosure requirements for predictive decision support interventions in certified health IT.",
+      "scope": "Transparency and source-attribute disclosure requirements for predictive decision support interventions in certified health IT. The HTI-5 final rule overview (26 October 2026) removes 14 certification criteria and revises 7, including the predictive DSI source-attribute and risk-management requirements in 45 CFR 170.315(b)(11) (https://healthit.gov/resources/health-data-technology-and-interoperability-onc-deregulatory-actions-to-unleash-prosperity-hti-5-final-rule/). Federal Register effective timing for HTI-5 was not confirmed from the primary text in the December 2026 verification pass.",
       "depth": "reference",
       "verification_status": "verified",
       "tags": [],
@@ -761,7 +772,7 @@
       "mapping_key": "iec_62304",
       "scope": "Software lifecycle process requirements for medical device software, including software of unknown provenance.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -773,7 +784,10 @@
       "applicable_verticals": [
         "healthcare"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "IEC 62304:2006+AMD1:2015 CSV (Edition 1.1)",
+      "published": "2015-06-26"
     },
     {
       "id": "iso-14971",
@@ -812,9 +826,9 @@
       "url": "https://content.naic.org/sites/default/files/inline-files/2023-12-4%20Model%20Bulletin_Adopted_0.pdf",
       "jurisdiction": "us-multistate",
       "mapping_key": "naic_model_bulletin",
-      "scope": "Model bulletin setting expectations for insurer AI system governance programs. Binding only in states that adopt it, so the same control can be mandatory or advisory depending on the state.",
+      "scope": "Model bulletin setting expectations for insurer AI system governance programs. Binding only in states that adopt it, so the same control can be mandatory or advisory depending on the state. Adopted by 30 jurisdictions (28 states, DC, and Puerto Rico) per NAIC's map dated 3 December 2026 (https://content.naic.org/sites/default/files/legal-adoption-map-ai-model-bulletin.pdf).",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -826,7 +840,10 @@
       "applicable_verticals": [
         "insurance"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "Model bulletin adopted 2023-12-04; 30 jurisdictions adopted as of 2026-12-03",
+      "published": "2023-12-04"
     },
     {
       "id": "naic-ai-eval-tool",
@@ -838,9 +855,9 @@
       "url": "https://content.naic.org/sites/default/files/inline-files/AI%20Systems%20Evaluation%20Tool%204.0%20(Clean).pdf",
       "jurisdiction": "us-multistate",
       "mapping_key": "naic_eval_tool",
-      "scope": "Examiner-facing tool for evaluating insurer AI governance during market conduct examinations.",
+      "scope": "Examiner-facing tool for evaluating insurer AI governance during market conduct examinations. Draft version 4.0 with optional supplemental exhibits; not adopted as a model law. A 12-state pilot ran March through September 2026 (https://content.naic.org/sites/default/files/inline-files/Pilot%20Project%20Summary_1.pdf).",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -852,7 +869,9 @@
       "applicable_verticals": [
         "insurance"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "4.0 (draft, optional supplemental exhibits)"
     },
     {
       "id": "co-reg-10-1-1",
@@ -864,9 +883,9 @@
       "url": "https://doi.colorado.gov/announcements/notice-of-adoption-amended-regulation-10-1-1-governance-and-risk-management-framework",
       "jurisdiction": "us-colorado",
       "mapping_key": "co_reg_10_1_1",
-      "scope": "Governance and risk management requirements for life insurers using external consumer data and algorithms in underwriting.",
+      "scope": "Governance and risk management requirements for life, private passenger automobile, and health benefit plan insurers using external consumer data and algorithms in underwriting. Amended rule effective 15 October 2025 (https://doi.colorado.gov/announcements/notice-of-adoption-amended-regulation-10-1-1-governance-and-risk-management-framework).",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -878,7 +897,10 @@
       "applicable_verticals": [
         "insurance"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "Amended Regulation 10-1-1, effective 2025-10-15",
+      "published": "2025-08-20"
     },
     {
       "id": "nydfs-cl-7-2024",
@@ -892,7 +914,7 @@
       "mapping_key": "nydfs_cl7",
       "scope": "Expectations for insurers using AI systems and external consumer data in underwriting and pricing, including unfair discrimination testing.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -904,7 +926,10 @@
       "applicable_verticals": [
         "insurance"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "Insurance Circular Letter No. 7 (2024), final, 2024-07-11",
+      "published": "2024-07-11"
     },
     {
       "id": "omb-m-25-21",
@@ -918,7 +943,7 @@
       "mapping_key": "m_25_21",
       "scope": "Federal agency AI governance policy covering use-case inventories, high-impact AI designation, CAIO appointment, and minimum risk management practices.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -930,7 +955,10 @@
       "applicable_verticals": [
         "public-sector"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "M-25-21",
+      "published": "2025-04-03"
     },
     {
       "id": "omb-m-25-22",
@@ -944,7 +972,7 @@
       "mapping_key": "m_25_22",
       "scope": "Federal AI acquisition policy covering contract terms for performance, transparency, data rights, and vendor lock-in avoidance.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -956,21 +984,24 @@
       "applicable_verticals": [
         "public-sector"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "M-25-22",
+      "published": "2025-04-03"
     },
     {
       "id": "fedramp-20x-ksi",
       "source_kind": "catalog",
-      "source_kind_note": "Key security indicators that replace narrative control descriptions. A control catalog, not a duty.",
+      "source_kind_note": "Required key security indicators under FedRAMP 20x. A control catalog mapped to NIST SP 800-53, not a standalone statute.",
       "name": "FedRAMP 20x Key Security Indicators",
       "short": "FedRAMP 20x KSI",
       "body": "GSA FedRAMP",
-      "url": "https://www.fedramp.gov/2026/",
+      "url": "https://www.fedramp.gov/2026/providers/20x/c/key-security-indicators/",
       "jurisdiction": "us-federal",
       "mapping_key": "fedramp_20x_ksi",
-      "scope": "Machine-verifiable security indicators replacing narrative control descriptions in the FedRAMP 20x authorization model.",
+      "scope": "Required key security indicators (KSIs) under the FedRAMP 20x Consolidated Rules for 2026, launched 24 June 2026. KSIs are required for 20x authorizations and map to NIST SP 800-53 controls; they reduce narrative control descriptions where the program accepts indicator evidence (https://www.fedramp.gov/2026/providers/20x/c/key-security-indicators/).",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -982,7 +1013,10 @@
       "applicable_verticals": [
         "public-sector"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "Consolidated Rules for 2026 (launched 2026-06-24)",
+      "published": "2026-06-24"
     },
     {
       "id": "nist-sp-800-171",
@@ -1018,12 +1052,12 @@
       "name": "Cybersecurity Maturity Model Certification 2.0",
       "short": "CMMC 2.0",
       "body": "US Department of Defense",
-      "url": "https://dodcio.defense.gov/cmmc/",
+      "url": "https://dodcio.defense.gov/CMMC/Implementation/",
       "jurisdiction": "us-federal",
       "mapping_key": "cmmc_2_0",
-      "scope": "Tiered assessment and certification program for defense contractors handling FCI and CUI.",
+      "scope": "Tiered assessment and certification program for defense contractors handling FCI and CUI. On 13 July 2026 the Department of War suspended CMMC Phase II, which had been set for 10 November 2026. Phase I self-assessment requirements remain in place while the department reviews the program (https://dodcio.defense.gov/CMMC/Implementation/).",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -1035,7 +1069,9 @@
       "applicable_verticals": [
         "defense"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "CMMC 2.0; Phase II suspended 2026-07-13"
     },
     {
       "id": "dod-cc-srg",
@@ -1044,12 +1080,14 @@
       "name": "DoD Cloud Computing Security Requirements Guide",
       "short": "DoD CC SRG",
       "body": "DISA",
-      "url": "https://public.cyber.mil/dccs/",
+      "url": "https://www.cyber.mil/dccs/dccs-documents/",
+      "published": "2026-06-26",
+      "last_verified": "2026-12-05",
       "jurisdiction": "us-federal",
       "mapping_key": "cc_srg",
-      "scope": "Security requirements and impact levels (IL2 through IL6) governing DoD use of commercial cloud services.",
+      "scope": "Security requirements and impact levels (IL2 through IL6) governing DoD use of commercial cloud services. DISA's June 2026 release is listed on the document library as \"Cloud Computing SRG,\" uploaded 2026-06-26 (U_Cloud_Computing_Y26M06_SRG.zip) (https://www.cyber.mil/dccs/dccs-documents/).",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -1073,9 +1111,9 @@
       "url": "https://media.defense.gov/2022/Jun/22/2003022604/-1/-1/0/Department-of-Defense-Responsible-Artificial-Intelligence-Strategy-and-Implementation-Pathway.PDF",
       "jurisdiction": "us-federal",
       "mapping_key": "dod_rai_strategy",
-      "scope": "Implementation pathway for the five DoD AI ethical principles: responsible, equitable, traceable, reliable, and governable.",
+      "scope": "Implementation pathway for the five DoD AI ethical principles: responsible, equitable, traceable, reliable, and governable. On 9 January 2026 the Secretary of War issued an Artificial Intelligence Strategy for the Department of War that directs alignment of existing AI policy guidance with the new strategy and revises responsible-AI contracting language (https://media.defense.gov/2026/Jan/12/2003855671/-1/-1/0/ARTIFICIAL-INTELLIGENCE-STRATEGY-FOR-THE-DEPARTMENT-OF-WAR.PDF). Treat this 2022 pathway as historical context that may be overtaken as implementing policy updates land.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -1087,7 +1125,10 @@
       "applicable_verticals": [
         "defense"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "June 2022; the 2026-01-09 Department of War AI Strategy directs that existing AI policy guidance be aligned to it",
+      "published": "2022-06-22"
     },
     {
       "id": "dodi-5000-89",
@@ -1099,9 +1140,9 @@
       "url": "https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodi/500089p.pdf",
       "jurisdiction": "us-federal",
       "mapping_key": "dodi_5000_89",
-      "scope": "Test and evaluation policy for defense acquisition programs, the basis for TEVV planning on AI-enabled systems.",
+      "scope": "Test and evaluation policy for defense acquisition programs. Effective 19 November 2020. The instruction text does not mention AI; SRF mappings treat its TEVV planning duties as applicable by interpretation to AI-enabled systems. OT&E and LFT&E content is superseded by DoDI 5000.98 (9 December 2024).",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -1113,7 +1154,10 @@
       "applicable_verticals": [
         "defense"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "Effective 2020-11-19; OT&E and LFT&E content superseded by DoDI 5000.98 (2024-12-09)",
+      "published": "2020-11-19"
     },
     {
       "id": "dodi-5000-90",
@@ -1125,9 +1169,9 @@
       "url": "https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodi/500090p.pdf",
       "jurisdiction": "us-federal",
       "mapping_key": "dodi_5000_90",
-      "scope": "Cybersecurity requirements integrated into defense acquisition, including model transparency documentation.",
+      "scope": "Cybersecurity planning duties for defense acquisition programs, including threat-driven controls, supply chain risk management, and RMF authorization to operate. Effective 31 December 2020. AI-enabled systems in acquisition fall under the same cybersecurity program requirements.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -1139,7 +1183,10 @@
       "applicable_verticals": [
         "defense"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "Effective 2020-12-31",
+      "published": "2020-12-31"
     },
     {
       "id": "nist-cyber-ai-profile",
@@ -1151,7 +1198,7 @@
       "url": "https://csrc.nist.gov/pubs/ir/8596/iprd",
       "version": "IR 8596 preliminary draft",
       "published": "2025-12-16",
-      "last_verified": "2026-11-12",
+      "last_verified": "2026-12-04",
       "jurisdiction": "us-federal",
       "mapping_key": "nist_cyber_ai",
       "scope": "CSF 2.0 community profile for the cybersecurity of AI and for AI used in cybersecurity, organized by CSF 2.0 functions, categories, and subcategories across three focus areas: securing AI system components, conducting AI-enabled cyber defense, and thwarting AI-enabled cyber attacks. The preliminary draft was published 16 December 2025 and its comment period closed 30 January 2026, with the next draft in development. Every mapping to it is held at TBD because subcategory assignments can move before the final publication.",
@@ -1186,7 +1233,7 @@
       "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1230",
       "jurisdiction": "eu",
       "mapping_key": "eu_machinery_reg",
-      "scope": "Safety requirements for machinery placed on the EU market, including machinery with self-evolving behaviour. Applies from January 2027 and interlocks with EU AI Act high-risk obligations.",
+      "scope": "Safety requirements for machinery placed on the EU market, including machinery with self-evolving behavior. Applies from January 2027 and interlocks with EU AI Act high-risk obligations. Regulation (EU) 2026/1744 moved the Machinery Regulation to Annex I Section B of the AI Act as a sectoral approach; Commission delegated acts that add AI requirements to machinery rules should apply by 2 August 2028 (https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32026R1744).",
       "depth": "reference",
       "verification_status": "verified",
       "tags": [],
@@ -1215,9 +1262,9 @@
       "published": "2024-11-20",
       "jurisdiction": "eu",
       "mapping_key": "eu_cra",
-      "scope": "Mandatory cybersecurity, vulnerability handling, SBOM, support-period, and technical-documentation duties for manufacturers, importers, distributors, and OSS stewards of products with digital elements placed on the EU market. Article 14 reporting applies from 11 September 2026; full application from 11 December 2027. Interlocks with EU AI Act high-risk product pathways where a product with digital elements is also an AI system.",
+      "scope": "Mandatory cybersecurity, vulnerability handling, SBOM, support-period, and technical-documentation duties for manufacturers, importers, distributors, and OSS stewards of products with digital elements placed on the EU market. Article 14 reporting applies from 11 September 2026; full application from 11 December 2027. Vulnerability reports go through ENISA's Single Reporting Platform where applicable. Interlocks with EU AI Act high-risk product pathways where a product with digital elements is also an AI system.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [
         "regulation",
         "mandatory",
@@ -1234,7 +1281,8 @@
       "applicable_verticals": [
         "manufacturing"
       ],
-      "applicable_verticals_source": "declared-sector"
+      "applicable_verticals_source": "declared-sector",
+      "last_verified": "2026-12-04"
     },
     {
       "id": "iec-62443",
@@ -1246,9 +1294,9 @@
       "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards",
       "jurisdiction": "international",
       "mapping_key": "iec_62443",
-      "scope": "Zone and conduit security model for OT and ICS environments, including AI components deployed at the OT edge.",
+      "scope": "Zone and conduit security model for OT and ICS environments (for example IEC 62443-3-2:2020). The standard does not mention AI components; applying it to AI at the OT edge is SRF interpretation for manufacturing deployments.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -1260,7 +1308,9 @@
       "applicable_verticals": [
         "manufacturing"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "ISA/IEC 62443 series (for example IEC 62443-3-2:2020 Ed. 1.0; ANSI/ISA-62443-2-1-2024)"
     },
     {
       "id": "iec-61508",
@@ -1274,7 +1324,7 @@
       "mapping_key": "iec_61508",
       "scope": "Functional safety lifecycle and safety integrity levels for safety-instrumented systems.",
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "tags": [],
       "srf_layers": [
         "L1",
@@ -1286,7 +1336,10 @@
       "applicable_verticals": [
         "manufacturing"
       ],
-      "applicable_verticals_source": "derived+declared"
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-04",
+      "version": "IEC 61508:2010 Edition 2.0 (Edition 3 in development)",
+      "published": "2010-04-30"
     },
     {
       "id": "uk-ai-regulation-white-paper",
@@ -1334,18 +1387,18 @@
       "url": "https://www.cac.gov.cn/2023-07/13/c_1690898327029107.htm",
       "version": "Effective 15 August 2023",
       "published": "2023-07-13",
-      "last_verified": "2026-07-28",
+      "last_verified": "2026-12-04",
       "jurisdiction": "china",
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L2",
         "L3",
         "L5"
       ],
-      "scope": "Binding rules for generative AI services offered to the public in China, covering training-data legality, content safety, labeling, and security assessments. Adopted at the CAC's 12th office meeting on 23 May 2023 with the agreement of six other ministries, published 13 July 2023, effective 15 August 2023. Article 12 routes content labeling to the Deep Synthesis Provisions rather than restating it, so the two instruments are read together. Provider and platform duties map primarily to L1 governance and L5 model provision.",
+      "scope": "Binding rules for generative AI services offered to the public in China, covering training-data legality, content safety, labeling, and security assessments. Adopted at the CAC's 12th office meeting on 23 May 2023 with the agreement of six other ministries, published 13 July 2023, effective 15 August 2023. Article 12 routes content labeling to the Deep Synthesis Provisions rather than restating it. The Measures for Labeling AI-Generated Synthetic Content (in force 1 September 2025) now set labeling rules read with both instruments (https://www.cac.gov.cn/2025-03/14/c_1743654685899683.htm). Provider and platform duties map primarily to L1 governance and L5 model provision.",
       "tags": [
         "regulation",
         "china",
@@ -1371,11 +1424,11 @@
       "url": "https://www.cac.gov.cn/2022-12/11/c_1672221949354811.htm",
       "version": "Effective 10 January 2023",
       "published": "2022-12-11",
-      "last_verified": "2026-07-28",
+      "last_verified": "2026-12-04",
       "jurisdiction": "china",
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L3",
@@ -1403,13 +1456,13 @@
       "name": "Model Artificial Intelligence Governance Framework (Second Edition)",
       "short": "Singapore Model AI Governance Framework",
       "body": "IMDA / PDPC (Singapore)",
-      "url": "https://www.pdpc.gov.sg/help-and-resources/2020/01/model-ai-governance-framework",
+      "url": "https://www.pdpc.gov.sg/organisations/resources/guidance-by-topic/singapores-approach-to-ai-governance",
       "version": "2nd Edition, 2020 (with subsequent AI Verify companion)",
       "published": "2020-01-21",
       "jurisdiction": "singapore",
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L2",
@@ -1417,7 +1470,7 @@
         "L4",
         "L5"
       ],
-      "scope": "Voluntary governance framework for private-sector AI deployment in Singapore, covering internal governance, human-AI decision patterns, operations management, and stakeholder communication. Widely used as an Asia-Pacific procurement baseline.",
+      "scope": "Voluntary governance framework for private-sector AI deployment in Singapore, covering internal governance, human-AI decision patterns, operations management, and stakeholder communication. Widely used as an Asia-Pacific procurement baseline. IMDA's Model AI Governance Framework for Agentic AI (January 2026) extends voluntary guidance for agentic systems (https://www.imda.gov.sg/-/media/imda/files/news-and-events/media-room/media-releases/2026/01/factsheet-model-ai-governance-framework-for-agentic-ai.pdf).",
       "tags": [
         "guidance",
         "singapore",
@@ -1431,7 +1484,8 @@
         "defense",
         "manufacturing"
       ],
-      "applicable_verticals_source": "declared-cross-cutting"
+      "applicable_verticals_source": "declared-cross-cutting",
+      "last_verified": "2026-12-04"
     },
     {
       "id": "canada-directive-adm",
@@ -1440,7 +1494,7 @@
       "short": "Canada Directive on ADM",
       "body": "Treasury Board of Canada Secretariat",
       "url": "https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592",
-      "version": "Current (as amended)",
+      "version": "Amended 2025-06-24; systems in place before then must comply by 2026-06-24",
       "published": "2019-04-01",
       "jurisdiction": "canada",
       "mapping_key": null,
@@ -1462,12 +1516,12 @@
         "public-sector"
       ],
       "applicable_verticals_source": "declared-sector",
-      "last_verified": "2026-11-12"
+      "last_verified": "2026-12-04"
     },
     {
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L3",
@@ -1475,6 +1529,7 @@
       ],
       "tags": [
         "proposed",
+        "withdrawn",
         "sec",
         "finance",
         "us"
@@ -1485,15 +1540,16 @@
       "name": "Conflicts of Interest Relating to the Use of Predictive Data Analytics by Broker-Dealers and Investment Advisers",
       "short": "SEC PDA Conflicts Rule (proposed)",
       "body": "U.S. Securities and Exchange Commission",
-      "url": "https://www.sec.gov/rules-regulations/proposed-rules",
-      "version": "Proposed 2023 (not finalized)",
+      "url": "https://www.sec.gov/rules-regulations/2025/06/s7-12-23",
+      "version": "Proposed 2023; withdrawn 2025-06-12 (Federal Register 2025-06-17)",
       "published": "2023-07-26",
       "jurisdiction": "us-federal",
-      "scope": "Proposed SEC rulemaking on conflicts when broker-dealers and advisers use predictive data analytics or similar AI technologies that could place firm interests ahead of investors. Finance vertical only; treat as proposed until finalized.",
+      "scope": "SEC proposed rulemaking on conflicts when broker-dealers and advisers use predictive data analytics or similar AI technologies that could place firm interests ahead of investors. The SEC withdrew the proposal on 12 June 2025 (Federal Register 17 June 2025) and stated it does not intend to finalize it (https://www.sec.gov/rules-regulations/2025/06/s7-12-23). Kept as a historical finance anchor only.",
       "applicable_verticals": [
         "finance"
       ],
-      "applicable_verticals_source": "declared-sector"
+      "applicable_verticals_source": "declared-sector",
+      "last_verified": "2026-12-04"
     },
     {
       "mapping_key": null,
@@ -1672,7 +1728,7 @@
       "url": "https://www.mas.gov.sg/regulation/guidelines/guidelines-on-artificial-intelligence-risk-management-for-financial-institutions",
       "version": "Issued 7 October 2026; effective 7 October 2027",
       "published": "2026-10-07",
-      "last_verified": "2026-10-07",
+      "last_verified": "2026-12-04",
       "jurisdiction": "singapore",
       "mapping_key": null,
       "depth": "reference",
@@ -1730,7 +1786,7 @@
     {
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L2",
@@ -1747,11 +1803,11 @@
       "name": "California AB 2013: Generative Artificial Intelligence Training Data Transparency",
       "short": "CA AB 2013",
       "body": "State of California",
-      "url": "https://leginfo.legislature.ca.gov/",
-      "version": "Chaptered 2024",
+      "url": "https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240AB2013",
+      "version": "Chaptered 2024 (Chapter 817, Statutes of 2024); posting duty from 2026-01-01",
       "published": "2024-09-28",
       "jurisdiction": "us-california",
-      "scope": "Requires generative AI developers to publish documentation about training-data sources used to create generative AI systems made available to Californians. Subnational transparency duty, not a horizontal AI Act.",
+      "scope": "Requires generative AI developers to publish documentation about training-data sources used to create generative AI systems made available to Californians. Chapter 817, Statutes of 2024; posting duty operative 1 January 2026. A federal court denied xAI's request for a preliminary injunction on 4 March 2026; appeal (9th Cir. No. 26-1591) was argued 18 November 2026 (https://leginfo.legislature.ca.gov/faces/billTextClient.xhtml?bill_id=202320240AB2013).",
       "applicable_verticals": [
         "finance",
         "healthcare",
@@ -1760,7 +1816,8 @@
         "defense",
         "manufacturing"
       ],
-      "applicable_verticals_source": "declared-cross-cutting"
+      "applicable_verticals_source": "declared-cross-cutting",
+      "last_verified": "2026-12-04"
     },
     {
       "mapping_key": null,
@@ -1800,7 +1857,7 @@
     {
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L2",
@@ -1819,7 +1876,7 @@
       "url": "https://www.industry.gov.au/publications/australias-ai-ethics-principles",
       "version": "2019, page updated 2 December 2025",
       "published": "2019-11-07",
-      "last_verified": "2026-07-28",
+      "last_verified": "2026-12-04",
       "jurisdiction": "australia",
       "scope": "Eight voluntary ethics principles (human wellbeing, human-centred values, fairness, privacy, reliability, transparency, contestability, accountability) that served as Australia's national AI soft-law baseline. The department published Guidance for AI Adoption on 21 October 2025, which condenses the Voluntary AI Safety Standard's ten guardrails and these eight principles into six essential practices, and its page now describes the principles in the past tense. Cite australia-guidance-ai-adoption for current expectations and keep this entry for the 2019 baseline that other national frameworks were written against.",
       "applicable_verticals": [
@@ -1841,7 +1898,7 @@
       "url": "https://www.ai.gov.au/staying-safe-and-responsible/essential-ai-practices/guidance-ai-adoption-implementation-guidance",
       "version": "Implementation guidance, published 5 May 2026",
       "published": "2025-10-21",
-      "last_verified": "2026-07-28",
+      "last_verified": "2026-12-04",
       "jurisdiction": "australia",
       "mapping_key": null,
       "depth": "reference",
@@ -1870,7 +1927,7 @@
     {
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L2",
@@ -1887,11 +1944,11 @@
       "name": "Artificial Intelligence Basic Act (Republic of Korea)",
       "short": "Korea AI Basic Act",
       "body": "National Assembly of the Republic of Korea",
-      "url": "https://www.msit.go.kr/",
-      "version": "Passed 2024",
+      "url": "https://www.msit.go.kr/eng/bbs/view.do?bbsSeqNo=42&mId=4&nttSeqNo=1214&sCode=eng",
+      "version": "In force 2026-01-22 with its Enforcement Decree; fines and fact-finding deferred at least one year",
       "published": "2024-12-26",
       "jurisdiction": "south-korea",
-      "scope": "Horizontal national AI statute establishing governance structures, risk-based duties, and transparency obligations. Phased commencement; use as Korea's comparative binding anchor.",
+      "scope": "Horizontal national AI statute establishing governance structures, risk-based duties, and transparency obligations. In force from 22 January 2026 with its Enforcement Decree. MSIT set a grace period of at least one year; fact-finding and fines are deferred except for serious harm (https://www.msit.go.kr/eng/bbs/view.do?bbsSeqNo=42&mId=4&nttSeqNo=1214&sCode=eng).",
       "applicable_verticals": [
         "finance",
         "healthcare",
@@ -1900,12 +1957,13 @@
         "defense",
         "manufacturing"
       ],
-      "applicable_verticals_source": "declared-cross-cutting"
+      "applicable_verticals_source": "declared-cross-cutting",
+      "last_verified": "2026-12-04"
     },
     {
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L2",
@@ -1921,11 +1979,11 @@
       "name": "Brazil AI Bill (PL 2338/2023)",
       "short": "Brazil PL 2338",
       "body": "National Congress of Brazil",
-      "url": "https://www.camara.leg.br/",
+      "url": "https://www.camara.leg.br/proposicoesWeb/fichadetramitacao/?idProposicao=2487262",
       "version": "Proposed (not enacted)",
       "published": "2023-05-03",
       "jurisdiction": "brazil",
-      "scope": "Proposed Brazilian AI framework bill with risk tiers and rights protections. Reference only until enacted text is stable.",
+      "scope": "Proposed Brazilian AI framework bill with risk tiers and rights protections. Passed by the Senate; in the Chamber since 17 March 2025 under priority procedure, awaiting the rapporteur's report in the Special Committee on AI (https://www.camara.leg.br/proposicoesWeb/fichadetramitacao/?idProposicao=2487262). Reference only until enacted text is stable.",
       "applicable_verticals": [
         "finance",
         "healthcare",
@@ -1934,12 +1992,13 @@
         "defense",
         "manufacturing"
       ],
-      "applicable_verticals_source": "declared-cross-cutting"
+      "applicable_verticals_source": "declared-cross-cutting",
+      "last_verified": "2026-12-04"
     },
     {
       "mapping_key": null,
       "depth": "reference",
-      "verification_status": "unverified",
+      "verification_status": "verified",
       "srf_layers": [
         "L1",
         "L2",
@@ -1955,11 +2014,11 @@
       "name": "MeitY Advisories on AI / Generative AI",
       "short": "India MeitY AI Advisories",
       "body": "Ministry of Electronics and Information Technology (India)",
-      "url": "https://www.meity.gov.in/",
-      "version": "2023–2024 advisories",
+      "url": "https://www.meity.gov.in/static/uploads/2026/02/f55fe52418b03f58b0669f6a8bc03b6d.pdf",
+      "version": "2023-2024 advisories; IT Rules amendment in force 2026-02-20 (synthetic content labels)",
       "published": "2024-03-01",
       "jurisdiction": "india",
-      "scope": "Soft-law MeitY advisories on generative AI platforms, due diligence, and user protections. IndiaAI program companion guidance; no comprehensive AI Act yet.",
+      "scope": "MeitY policy on generative AI platforms, due diligence, and user protections. The IT (Intermediary Guidelines and Digital Media Ethics Code) Amendment Rules, 2026 (notified 10 February 2026, in force 20 February 2026) require labels and metadata on synthetic audio and video (https://www.meity.gov.in/static/uploads/2026/02/f55fe52418b03f58b0669f6a8bc03b6d.pdf). 2023–2024 MeitY advisories on generative AI remain background context only; they were read from secondary copies, not MeitY primary pages. India has no comprehensive horizontal AI Act yet.",
       "applicable_verticals": [
         "finance",
         "healthcare",
@@ -1968,7 +2027,9 @@
         "defense",
         "manufacturing"
       ],
-      "applicable_verticals_source": "declared-cross-cutting"
+      "applicable_verticals_source": "declared-cross-cutting",
+      "last_verified": "2026-12-04",
+      "source_kind_note": "Mix of binding IT Rules amendments and soft-law MeitY advisories. The 2024 advisories were not re-verified from MeitY primary text in the December 2026 pass."
     }
   ],
   "description": "AI regulations and standards mapped to SRF layers and business verticals. The shared catalog is not one-regulation-per-vertical: sector instruments (HIPAA, NAIC, CMMC) apply to one vertical, while cross-cutting instruments (EU AI Act, NIST AI RMF) may apply to several. When vertical controls cite an instrument, applicable_verticals is the set of citing verticals (derived-from-controls). When no control cites it yet, authors declare a sector or cross-cutting scope so comparative jurisdiction queries still resolve. Join controls on mapping_key. Jurisdiction ids live in data/jurisdictions.json. Prefer ontology applies_to_vertical edges for agents. Each item has source_kind set to binding, voluntary_standard, or catalog. An item whose source_kind is catalog is a risk list or a control list, and it is not an obligation.",
