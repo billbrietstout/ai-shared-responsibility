@@ -13,6 +13,11 @@
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="/shared/controls-browser-reader.css" />
     <style>
+      @media (min-width: 601px) {
+        #control-list.is-loading { min-height: 2612px; }
+        section[aria-label="Disclosure tiers"].is-loading { min-height: 938px; }
+      }
+
       /* ── Layout ───────────────────────────────────────────────────── */
       .browser-layout {
         display: grid;
@@ -388,7 +393,7 @@
         <code>build/verify_tapestry_accountability.py</code>.
       </div>
 
-      <section aria-label="Disclosure tiers" data-llm="disclosure-tiers"
+      <section class="is-loading" aria-label="Disclosure tiers" data-llm="disclosure-tiers"
                style="margin-bottom:var(--sp-8)">
         <h2 style="font-size:var(--text-xl);font-weight:750;color:var(--slate-900);margin:0 0 var(--sp-2)">
           The five disclosure tiers, on two axes
@@ -514,7 +519,7 @@
             <p class="results-hint">Use Details on a row to open the threshold and the accountable persona.</p>
           </div>
 
-          <div class="control-list" id="control-list">
+          <div class="control-list is-loading" id="control-list">
             <div class="empty-state"><strong>Loading controls&hellip;</strong></div>
           </div>
 
@@ -586,9 +591,12 @@
       CBD.openCardFromHash();
     })
     .catch(() => {
-      document.getElementById("control-list").innerHTML =
+      const list = document.getElementById("control-list");
+      list.innerHTML =
         `<div class="empty-state"><strong>Could not load controls</strong>` +
         `/data/tapestry-controls.json is not reachable.</div>`;
+      list.classList.remove("is-loading");
+      document.querySelector('section[aria-label="Disclosure tiers"]')?.classList.remove("is-loading");
     });
 
   // ── Tier reference table ───────────────────────────────────────────────
@@ -614,6 +622,7 @@
         <td><small>${escHtml(t.limit)}</small></td>
       </tr>`).join("");
     document.getElementById("tier-tbody").innerHTML = rows;
+    document.querySelector('section[aria-label="Disclosure tiers"]')?.classList.remove("is-loading");
     document.getElementById("frontier-note").textContent = schema.tier_frontier_note;
   }
 
@@ -688,10 +697,12 @@
     if (results.length === 0) {
       list.innerHTML = `<div class="empty-state"><strong>No controls match</strong>` +
         `Try adjusting the filters or clearing your search.</div>`;
+      list.classList.remove("is-loading");
       return;
     }
 
     list.innerHTML = results.map(cardHTML).join("");
+    list.classList.remove("is-loading");
 
     CBD.wireExpandableCards(list);
     CBD.openCardFromHash();

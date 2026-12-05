@@ -566,6 +566,17 @@ body {
   * { transition: none !important; }
 }
 
+@media (max-width: 600px) {
+  .header-inner {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    min-height: 259px;
+  }
+  .header-badge { margin-left: 0; }
+  .header-home { margin-left: 0; flex: 1 1 100%; }
+  #privacy-note { flex: 1 1 100%; }
+}
+
 @media print {
   .header, .nav-row, .state-bar, .step-rail, .run-row,
   .tooltip, #validation-box, .btn { display: none !important; }
@@ -578,4 +589,8 @@ body {
   #step-1 { min-height: 647px; }
   .wizard { min-height: 998px; }
   .state-bar { min-height: 114px; }
+  /* Keep the privacy line full-width so the bar does not reflow when copy loads */
+  #privacy-note { flex: 1 1 100%; }
+  .eu-box { min-height: 98px; }
+  #eu-fields { min-height: 201px; }
 }
