@@ -38,17 +38,17 @@
       }
       .controls-hero__sub {
         font-size: var(--text-sm);
-        color: var(--slate-500);
+        color: var(--slate-600);
       }
       .breadcrumb {
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
         display: flex;
         gap: var(--sp-2);
         align-items: center;
         flex-wrap: wrap;
       }
-      .breadcrumb a { color: var(--slate-500); }
+      .breadcrumb a { color: var(--slate-600); }
       .breadcrumb__sep { color: var(--slate-300); }
 
       /* ── Filter sidebar ───────────────────────────────────────────── */
@@ -59,7 +59,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-2);
         display: block;
       }
@@ -112,7 +112,7 @@
         margin-bottom: var(--sp-4);
         flex-wrap: wrap;
       }
-      .results-count { font-size: var(--text-sm); color: var(--slate-500); }
+      .results-count { font-size: var(--text-sm); color: var(--slate-600); }
       .results-count strong { color: var(--slate-900); font-size: var(--text-base); }
       .search-input {
         padding: var(--sp-2) var(--sp-3);
@@ -166,7 +166,7 @@
       .ctrl-card__id {
         font-family: var(--font-mono, ui-monospace, monospace);
         font-size: 0.7rem;
-        color: var(--slate-500);
+        color: var(--slate-600);
         letter-spacing: 0.02em;
       }
       .ctrl-card__title {
@@ -226,7 +226,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: 2px;
       }
       .detail-field__value {
@@ -289,9 +289,9 @@
         font-weight: 800;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
       }
-      .tier-table td small { color: var(--slate-500); }
+      .tier-table td small { color: var(--slate-600); }
       .tier-table tr.dominated td { background: var(--dm-bg-fffbeb); }
       .score {
         display: inline-grid;
@@ -307,7 +307,7 @@
       .empty-state {
         padding: var(--sp-10);
         text-align: center;
-        color: var(--slate-500);
+        color: var(--slate-600);
         border: 1px dashed var(--slate-200);
         border-radius: 10px;
         font-size: var(--text-sm);
@@ -353,7 +353,7 @@
         </nav>
         <h1 class="controls-hero__title">Federated consortium accountability controls</h1>
         <p class="controls-hero__sub" id="hero-sub">Loading&hellip;</p>
-        <p style="font-size:var(--text-xs);color:var(--slate-500);margin-top:var(--sp-3);max-width:70ch;">
+        <p style="font-size:var(--text-xs);color: var(--slate-600);margin-top:var(--sp-3);max-width:70ch;">
           A federation of peer institutions cannot use the customer-and-provider roles that
           the other control sets on this site assume. Every layer here divides into two
           governing domains instead: a Shared Commons that stays open and independently
@@ -839,7 +839,7 @@
             </div>
             <div class="sub-block__body">
               <p>${escHtml(tier.evidence_seen_by)}</p>
-              <p style="margin-top:var(--sp-2);color:var(--slate-500)">
+              <p style="margin-top:var(--sp-2);color: var(--slate-600)">
                 Floor for a ${escHtml(c.property_class)} claim is
                 <strong>${escHtml(tierById(pclass.minimum_tier).label)}</strong>.
                 ${escHtml(pclass.rationale)}
