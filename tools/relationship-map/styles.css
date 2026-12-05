@@ -131,7 +131,7 @@ body .page-hero__lede {
   display: grid;
   gap: var(--sp-3);
   align-content: start;
-  min-height: 14rem;
+  min-height: 0; /* was 14rem; shrunk so the panel does not collapse after load */
 }
 
 .load-placeholder[hidden] {
@@ -2779,4 +2779,17 @@ body.coverage-mode .page-hero__lede {
   .scope-counts {
     white-space: normal;
   }
+}
+
+/* cls-reserve: keep filter chrome at its loaded height so the panel does not move down */
+.chain-workspace__head { min-height: 297px; }
+#layer-filter-list { min-height: 70px; }
+
+/* cls-reserve: match the taller loading-placeholder pass so the panel does not shrink after data loads */
+.map-panel { min-height: 818px; }
+
+@media (max-width: 600px) {
+  .chain-workspace__head { min-height: 539px; }
+  #layer-filter-list { min-height: 108px; }
+  .map-panel { min-height: 1520px; }
 }

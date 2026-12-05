@@ -572,3 +572,20 @@ body {
   .step-card { page-break-inside: avoid; box-shadow: none; border: none; }
   body { background: var(--surface); }
 }
+/* Reserve first-step content that JS fills in */
+#intro-text { min-height: 45px; }
+#step-1 { min-height: 647px; }
+.wizard { min-height: 998px; }
+.state-bar { min-height: 114px; }
+#verticals-chips { min-height: 66px; }
+.eu-box { min-height: 98px; }
+#eu-fields { min-height: 201px; }
+
+@media (max-width: 600px) {
+  #step-1 { min-height: 1128px; }
+  .wizard { min-height: 1704px; }
+  .state-bar { min-height: 210px; }
+  #verticals-chips { min-height: 251px; }
+  .eu-box { min-height: 176px; }
+  #eu-fields { min-height: 335px; }
+}

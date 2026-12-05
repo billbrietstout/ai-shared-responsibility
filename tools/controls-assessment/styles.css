@@ -640,3 +640,8 @@ body {
   .phase-chevron, .header-badge, .header-home { display: none !important; }
   .complete-btn, .pdf-btn, .boot-error { display: none !important; }
 }
+
+/* Reserve space while data.json fills the first layer card */
+.wizard.is-loading { min-height: 1641px; }
+
+#phase-card-1 { min-height: 972px; }

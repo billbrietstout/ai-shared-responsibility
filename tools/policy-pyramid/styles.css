@@ -800,3 +800,11 @@ body {
   .tier__cards { grid-template-columns: 1fr 1fr; }
   body { background: var(--surface); }
 }
+
+/* Reserve first-visit chrome (empty state visible) so the footer does not jump */
+.wizard { min-height: 663px; }
+
+
+/* State bar gains a second row of buttons after JS; reserve that height. */
+.state-bar { min-height: 106px; }
+
