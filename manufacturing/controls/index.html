@@ -420,7 +420,7 @@
     <a class="skip-link" href="#main">Skip to content</a>
     <site-nav current="industries"></site-nav>
 
-    <div id="main" class="page-body controls-browser">
+    <main id="main" class="page-body controls-browser">
 
       <div class="controls-hero" data-llm="summary">
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -564,7 +564,7 @@
         </section>
 
       </div>
-    </div>
+    </main>
 
     <site-footer></site-footer>
     <script src="/shared/components.js"></script>
@@ -596,6 +596,8 @@
       var filters = { layer: 'all', stage: null, ot: null, risk: null, model: null, split: null, persona: null, paramtype: null };
       var searchQuery = '';
 
+      CBD.initHashDeepLink();
+
       // ── Load data ─────────────────────────────────────────────────────
       Promise.all([
         RegulationMappings.load(),
@@ -607,6 +609,7 @@
           allControls = data.controls || [];
           initCounts();
           render();
+          CBD.openCardFromHash();
         })
         .catch(function () {
           document.getElementById('controls-list').innerHTML =
@@ -656,24 +659,11 @@
           });
         }
 
-        document.getElementById('controls-list').innerHTML = html;
+        var listEl = document.getElementById('controls-list');
+        listEl.innerHTML = html;
 
-        // attach expand/collapse
-        document.querySelectorAll('.control-card__head').forEach(function (head) {
-          head.addEventListener('click', function () { toggle(head.closest('.control-card')); });
-          head.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              toggle(head.closest('.control-card'));
-            }
-          });
-        });
-      }
-
-      function toggle(card) {
-        var isOpen = card.classList.contains('open');
-        card.classList.toggle('open', !isOpen);
-        card.querySelector('.control-card__head').setAttribute('aria-expanded', String(!isOpen));
+        CBD.wireExpandableCards(listEl);
+        CBD.openCardFromHash();
       }
 
       // ── Mapping display ───────────────────────────────────────────────
@@ -719,8 +709,8 @@
           return '<span class="operating-tag">' + escHtml(m) + '</span>';
         }).join('');
 
-        return '<article class="control-card" id="control-' + escHtml(c.id) + '" role="listitem">' +
-          '<div class="control-card__head" tabindex="0" role="button" aria-expanded="false">' +
+        return '<article class="control-card" id="control-' + escHtml(c.id) + '">' +
+          '<div class="control-card__head">' +
           '<div>' +
           '<div class="control-card__badges">' +
           renderOtBadge(c.ot_applicability) +
@@ -731,7 +721,7 @@
           '<div class="control-card__title">' + escHtml(c.title) + '</div>' +
           '<div class="control-card__persona">' + escHtml(CBD.personaLabel(c.accountable_persona)) + ' &middot; ' + escHtml(CBD.formatSlugPhrase(c.lifecycle_stage)) + '</div>' +
           '</div>' +
-          '<span class="card-expand"><span class="card-expand__show">Details</span><span class="card-expand__hide">Hide</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span>' +
+          '<button type="button" class="card-expand" aria-expanded="false"><span class="card-expand__show">Details</span><span class="card-expand__hide">Hide</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>' +
           '</div>' +
           '<div class="control-detail">' +
           '<div class="detail-grid">' +

@@ -517,6 +517,8 @@
       let activeFilters = { layer: 'all', stage: null, model: null, persona: null, paramtype: null };
       let searchQuery = '';
 
+      CBD.initHashDeepLink();
+
       function escHtml(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -537,6 +539,7 @@
           allControls = data.controls;
           initCounts();
           renderControls();
+          CBD.openCardFromHash();
         })
         .catch(() => {
           document.getElementById('controls-list').innerHTML =
@@ -585,17 +588,8 @@
 
         container.innerHTML = list.map(c => controlCardHTML(c)).join('');
 
-        container.querySelectorAll('.control-card__head').forEach(head => {
-          const toggle = () => {
-            const card = head.closest('.control-card');
-            card.classList.toggle('open');
-            head.setAttribute('aria-expanded', card.classList.contains('open') ? 'true' : 'false');
-          };
-          head.addEventListener('click', toggle);
-          head.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-          });
-        });
+        CBD.wireExpandableCards(container);
+        CBD.openCardFromHash();
       }
 
       function stageBadgeHTML(stage) {
@@ -635,7 +629,7 @@
           : 'Document artifact';
 
         return '<article class="control-card" id="control-' + escHtml(c.id) + '">' +
-          '<div class="control-card__head" role="button" aria-expanded="false" tabindex="0">' +
+          '<div class="control-card__head">' +
             '<div class="control-card__badges">' +
               '<span class="badge badge--' + escHtml(c.layer.toLowerCase()) + '">' + escHtml(c.layer) + '</span>' +
               stageBadgeHTML(c.insurance_stage) +
@@ -648,7 +642,7 @@
                 escHtml(c.component) + ' · ' + escHtml(CBD.personaLabel(c.accountable_persona)) +
               '</div>' +
             '</div>' +
-            '<span class="card-expand"><span class="card-expand__show">Details</span><span class="card-expand__hide">Hide</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></span>' +
+            '<button type="button" class="card-expand" aria-expanded="false"><span class="card-expand__show">Details</span><span class="card-expand__hide">Hide</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>' +
           '</div>' +
           '<div class="control-detail">' +
             '<div class="detail-grid">' +

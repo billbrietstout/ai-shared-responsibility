@@ -282,6 +282,92 @@
     return controlSearchHaystack(control).indexOf(String(query).toLowerCase()) !== -1;
   }
 
+  function cardElementFromHash(hash) {
+    var raw = decodeURIComponent(String(hash || "").replace(/^#/, "").trim());
+    if (!raw || typeof document === "undefined") {
+      return null;
+    }
+    var candidates = [raw];
+    if (raw.indexOf("control-") !== 0) {
+      candidates.push("control-" + raw);
+    }
+    for (var i = 0; i < candidates.length; i++) {
+      var el = document.getElementById(candidates[i]);
+      if (el) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function setCardOpen(card, open) {
+    var expand = card.querySelector("button.card-expand");
+    card.classList.toggle("open", open);
+    if (expand) {
+      expand.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+  }
+
+  function wireExpandableCards(root) {
+    if (typeof document === "undefined") {
+      return;
+    }
+    var scope = root && root.querySelectorAll ? root : document;
+    scope.querySelectorAll(".control-card, .ctrl-card").forEach(function (card) {
+      if (card.getAttribute("data-expand-wired") === "true") {
+        return;
+      }
+      card.setAttribute("data-expand-wired", "true");
+      var head = card.querySelector(".control-card__head, .ctrl-card__header");
+      var expand = card.querySelector("button.card-expand");
+      if (!expand) {
+        return;
+      }
+
+      function toggle() {
+        setCardOpen(card, !card.classList.contains("open"));
+      }
+
+      expand.addEventListener("click", function (e) {
+        e.stopPropagation();
+        toggle();
+      });
+      expand.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          toggle();
+        }
+      });
+
+      if (head) {
+        head.addEventListener("click", function (e) {
+          if (e.target.closest(".control-card__permalink, .ctrl-card__permalink, button.card-expand")) {
+            return;
+          }
+          toggle();
+        });
+      }
+    });
+  }
+
+  function openCardFromHash() {
+    var card = cardElementFromHash(typeof location !== "undefined" ? location.hash : "");
+    if (!card) {
+      return;
+    }
+    setCardOpen(card, true);
+    card.scrollIntoView({ block: "center" });
+  }
+
+  var hashDeepLinkInit = false;
+  function initHashDeepLink() {
+    if (hashDeepLinkInit || typeof window === "undefined") {
+      return;
+    }
+    hashDeepLinkInit = true;
+    window.addEventListener("hashchange", openCardFromHash);
+  }
+
   global.ControlsBrowserDisplay = {
     ready: ready,
     personaLabel: personaLabel,
@@ -294,5 +380,8 @@
     isParamConstant: isParamConstant,
     matchesSearch: matchesSearch,
     controlSearchHaystack: controlSearchHaystack,
+    wireExpandableCards: wireExpandableCards,
+    openCardFromHash: openCardFromHash,
+    initHashDeepLink: initHashDeepLink,
   };
 })(typeof window !== "undefined" ? window : this);
