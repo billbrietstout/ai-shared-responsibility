@@ -3149,6 +3149,23 @@ function relatedControlsForRisk(riskId) {
 
 async function testControlScopeFilter(browser, base) {
   console.log("\n## Control set, component, stage, CSV catalog, and related chain items");
+  const defaultPage = await openPage(browser, base, 1280, 900, "");
+  const disabledStage = await defaultPage.evaluate(() => {
+    const block = document.getElementById("stage-filter-fieldset");
+    const label = document.getElementById("stage-filter-label");
+    return {
+      disabledClass: block ? block.classList.contains("is-disabled") : false,
+      ariaDisabled: block ? block.getAttribute("aria-disabled") : null,
+      labelText: label ? label.textContent : ""
+    };
+  });
+  check(
+    "default view marks a disabled lifecycle stage block with aria-disabled",
+    disabledStage.disabledClass && disabledStage.ariaDisabled === "true",
+    JSON.stringify(disabledStage)
+  );
+  await defaultPage.close();
+
   const riskId = "modelexfiltration";
   const onRisk = relatedControlsForRisk(riskId);
   const commonOnRisk = onRisk.filter((id) => id.indexOf(":common:") !== -1);

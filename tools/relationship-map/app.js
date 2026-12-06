@@ -4904,7 +4904,11 @@
 
     var stages = stageOptions();
     var enabled = stageFilterEnabled();
-    if (stageFieldset) stageFieldset.classList.toggle("is-disabled", !enabled);
+    if (stageFieldset) {
+      stageFieldset.classList.toggle("is-disabled", !enabled);
+      if (enabled) stageFieldset.removeAttribute("aria-disabled");
+      else stageFieldset.setAttribute("aria-disabled", "true");
+    }
     var stageLabel = document.getElementById("stage-filter-label");
     if (stageLabel && enabled) stageLabel.textContent = activeStageFieldLabel();
     if (!enabled) {
