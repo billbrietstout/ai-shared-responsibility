@@ -2048,14 +2048,39 @@ body.coverage-mode .page-hero__lede {
 
 .unified-controls__filters {
   display: grid;
-  grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.2fr) minmax(220px, 0.9fr);
+  grid-template-columns: minmax(160px, 1fr) minmax(220px, 1.25fr) minmax(200px, 0.9fr) minmax(200px, 0.9fr);
+  grid-template-areas:
+    "model layer set stage"
+    "group group group group";
   gap: var(--sp-2) var(--sp-4);
   align-items: start;
+}
+
+.unified-controls__filters .model-filter { grid-area: model; }
+.unified-controls__filters .layer-filter { grid-area: layer; }
+.unified-controls__filters .control-set-filter { grid-area: set; }
+.unified-controls__filters .stage-filter { grid-area: stage; }
+.unified-controls__filters .control-group-filter { grid-area: group; }
+
+@media (max-width: 1023px) and (min-width: 721px) {
+  .unified-controls__filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-areas:
+      "model layer"
+      "set stage"
+      "group group";
+  }
 }
 
 @media (max-width: 720px) {
   .unified-controls__filters {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      "model"
+      "layer"
+      "set"
+      "stage"
+      "group";
   }
 }
 
@@ -2090,20 +2115,30 @@ body.coverage-mode .page-hero__lede {
 }
 
 .filter-group.control-group-filter {
-  grid-column: 1 / -1;
+  min-width: 0;
 }
 
 .control-group-filters {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--sp-2) var(--sp-4);
-  align-items: start;
+  display: block;
+  min-width: 0;
 }
 
-@media (max-width: 600px) {
-  .control-group-filters {
-    grid-template-columns: 1fr;
-  }
+.component-filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+
+.component-filter-toolbar .component-filter-search {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.component-filter-toolbar .component-filter-more {
+  margin-top: 0;
+  flex: 0 0 auto;
 }
 
 .control-group-filters__label {
@@ -2118,13 +2153,20 @@ body.coverage-mode .page-hero__lede {
   opacity: 1;
 }
 
-.control-group-filters__block.is-disabled .filter-chip-list {
+.control-group-filters__block.is-disabled .filter-chip-list,
+.stage-filter.is-disabled #stage-filter-list {
   display: none;
 }
 
 #stage-filter-disabled-reason {
   margin: 0;
   max-width: 36em;
+}
+
+@media (min-width: 721px) {
+  #stage-filter-disabled-reason {
+    max-width: none;
+  }
 }
 
 .component-filter-search {
@@ -2159,6 +2201,15 @@ body.coverage-mode .page-hero__lede {
 
 #component-filter-list.is-expanded {
   max-height: 220px;
+}
+
+@media (min-width: 721px) {
+  #component-filter-list.filter-chip-list--compact {
+    max-height: 80px;
+  }
+  #component-filter-list.is-expanded {
+    max-height: 160px;
+  }
 }
 
 .component-filter-more {
@@ -3005,23 +3056,31 @@ body.coverage-mode .page-hero__lede {
 /* cls-reserve: keep filter chrome at its loaded height so the panel does not move down */
 .map-stage { min-height: 32px; }
 .chain-wrap { min-height: 328px; }
-.chain-workspace__head { min-height: 580px; }
+.chain-workspace__head { min-height: 512px; }
 #layer-filter-list { min-height: 70px; }
 .chain-meta-toggles { min-height: 32px; }
-.control-group-filters { min-height: 210px; }
+.control-group-filters { min-height: 0; }
 .filter-group.control-set-filter { min-height: 52px; }
 .control-set-filter .seg { min-height: 32px; }
-#component-filter-list { min-height: 96px; }
-#stage-filter-list { min-height: 44px; }
+#component-filter-list { min-height: 80px; }
+#stage-filter-list { min-height: 0; }
+@media (min-width: 721px) {
+  #component-filter-list { min-height: 80px; }
+  .stage-filter { min-height: 72px; }
+}
+@media (max-width: 720px) {
+  #stage-filter-list { min-height: 44px; }
+  #component-filter-list { min-height: 96px; }
+}
 
 /* cls-reserve: match the taller loading-placeholder pass so the panel does not shrink after data loads */
-.map-panel { min-height: 948px; }
+.map-panel { min-height: 1024px; }
 
 @media (max-width: 600px) {
   .chain-workspace__head { min-height: 920px; }
   #map-filters { min-height: 520px; }
   #layer-filter-list { min-height: 108px; }
-  .control-group-filters { min-height: 280px; }
+  .control-group-filters { min-height: 0; }
   #component-filter-list { min-height: 96px; }
   .map-panel { min-height: 1720px; }
 }

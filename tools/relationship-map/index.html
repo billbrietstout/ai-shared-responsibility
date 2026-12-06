@@ -17,20 +17,26 @@
       /* cls-reserve: apply before first paint so filter chrome does not push the panel */
       .map-stage { min-height: 32px; }
       .chain-wrap { min-height: 328px; }
-      .chain-workspace__head { min-height: 580px; }
+      .chain-workspace__head { min-height: 512px; }
       #layer-filter-list { min-height: 70px; }
       .chain-meta-toggles { min-height: 32px; }
-      .control-group-filters { min-height: 210px; }
+      .control-group-filters { min-height: 0; }
       .filter-group.control-set-filter { min-height: 52px; }
       .control-set-filter .seg { min-height: 32px; }
-      #component-filter-list { min-height: 96px; }
-      #stage-filter-list { min-height: 44px; }
-      .map-panel { min-height: 948px; }
+      #component-filter-list { min-height: 80px; }
+      #stage-filter-list { min-height: 0; }
+      .stage-filter { min-height: 72px; }
+      .map-panel { min-height: 1024px; }
+      @media (max-width: 720px) {
+        #component-filter-list { min-height: 96px; }
+        #stage-filter-list { min-height: 44px; }
+        .stage-filter { min-height: 0; }
+      }
       @media (max-width: 600px) {
         .chain-workspace__head { min-height: 920px; }
         #map-filters { min-height: 520px; }
         #layer-filter-list { min-height: 108px; }
-        .control-group-filters { min-height: 280px; }
+        .control-group-filters { min-height: 0; }
         #component-filter-list { min-height: 96px; }
         .map-panel { min-height: 1720px; }
       }
@@ -197,22 +203,24 @@
                     </div>
                   </fieldset>
 
+                  <fieldset class="filter-group stage-filter" id="stage-filter-fieldset">
+                    <legend class="filter-group__legend" id="stage-filter-label">Lifecycle stage</legend>
+                    <div id="stage-filter-list" class="filter-chip-list filter-chip-list--compact" aria-labelledby="stage-filter-label"></div>
+                    <p id="stage-filter-disabled-reason" class="filter-group__note">Stages are available when the controls in scope share one stage list. Turn on Common only to filter by that catalog's stages.</p>
+                  </fieldset>
+
                   <fieldset class="filter-group control-group-filter" id="control-group-filter">
-                    <legend class="filter-group__legend">Control group</legend>
+                    <legend class="filter-group__legend" id="component-filter-label">Component</legend>
                     <div class="control-group-filters">
                       <div class="control-group-filters__block">
-                        <span class="control-group-filters__label" id="component-filter-label">Component</span>
-                        <div class="component-filter-search">
-                          <label class="visually-hidden" for="component-filter-q">Type to filter component names</label>
-                          <input id="component-filter-q" type="search" autocomplete="off" spellcheck="false" placeholder="Type to filter names" />
+                        <div class="component-filter-toolbar">
+                          <div class="component-filter-search">
+                            <label class="visually-hidden" for="component-filter-q">Type to filter component names</label>
+                            <input id="component-filter-q" type="search" autocomplete="off" spellcheck="false" placeholder="Type to filter names" />
+                          </div>
+                          <button id="component-filter-more" class="component-filter-more" type="button" hidden>Show all names</button>
                         </div>
                         <div id="component-filter-list" class="filter-chip-list filter-chip-list--compact" role="group" aria-labelledby="component-filter-label"></div>
-                        <button id="component-filter-more" class="component-filter-more" type="button" hidden>Show all names</button>
-                      </div>
-                      <div class="control-group-filters__block" id="stage-filter-fieldset">
-                        <span class="control-group-filters__label" id="stage-filter-label">Lifecycle stage</span>
-                        <div id="stage-filter-list" class="filter-chip-list filter-chip-list--compact" aria-labelledby="stage-filter-label"></div>
-                        <p id="stage-filter-disabled-reason" class="filter-group__note" hidden>Stages are available when the controls in scope share one stage list. Turn on Common only to filter by that catalog's stages.</p>
                       </div>
                     </div>
                     <p id="component-filter-note" class="filter-group__note">Component and lifecycle stage values come from the controls now in scope. Picking a component shows only those controls and updates the counts.</p>
