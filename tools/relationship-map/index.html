@@ -17,21 +17,22 @@
       /* cls-reserve: apply before first paint so filter chrome does not push the panel */
       .map-stage { min-height: 32px; }
       .chain-wrap { min-height: 328px; }
-      .chain-workspace__head { min-height: 450px; }
+      .chain-workspace__head { min-height: 700px; }
       #layer-filter-list { min-height: 70px; }
       .chain-meta-toggles { min-height: 32px; }
-      .control-group-filters { min-height: 86px; }
+      .control-group-filters { min-height: 300px; }
       .filter-group.control-set-filter { min-height: 52px; }
       .control-set-filter .seg { min-height: 32px; }
-      #component-filter-list,
+      #component-filter-list { min-height: 220px; }
       #stage-filter-list { min-height: 44px; }
-      .map-panel { min-height: 818px; }
+      .map-panel { min-height: 1068px; }
       @media (max-width: 600px) {
-        .chain-workspace__head { min-height: 720px; }
-        #map-filters { min-height: 328px; }
+        .chain-workspace__head { min-height: 1100px; }
+        #map-filters { min-height: 700px; }
         #layer-filter-list { min-height: 108px; }
-        .control-group-filters { min-height: 108px; }
-        .map-panel { min-height: 1520px; }
+        .control-group-filters { min-height: 420px; }
+        #component-filter-list { min-height: 220px; }
+        .map-panel { min-height: 1900px; }
       }
     </style>
     <script type="application/ld+json">
@@ -200,14 +201,18 @@
                     <div class="control-group-filters">
                       <div class="control-group-filters__block">
                         <span class="control-group-filters__label" id="component-filter-label">Component</span>
-                        <div id="component-filter-list" class="filter-chip-list filter-chip-list--compact" aria-labelledby="component-filter-label"></div>
+                        <div class="component-filter-search">
+                          <label class="visually-hidden" for="component-filter-q">Type to filter component names</label>
+                          <input id="component-filter-q" type="search" autocomplete="off" spellcheck="false" placeholder="Type to filter names" />
+                        </div>
+                        <div id="component-filter-list" class="filter-chip-list filter-chip-list--compact" role="group" aria-labelledby="component-filter-label"></div>
                       </div>
                       <div class="control-group-filters__block" id="stage-filter-fieldset">
                         <span class="control-group-filters__label" id="stage-filter-label">Lifecycle stage</span>
                         <div id="stage-filter-list" class="filter-chip-list filter-chip-list--compact" aria-labelledby="stage-filter-label"></div>
                       </div>
                     </div>
-                    <p id="component-filter-note" class="filter-group__note visually-hidden">Component and lifecycle stage values come from the controls now in scope.</p>
+                    <p id="component-filter-note" class="filter-group__note">Component and lifecycle stage values come from the controls now in scope. Picking a component shows only those controls and updates the counts.</p>
                   </fieldset>
                 </div>
 

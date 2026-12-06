@@ -2117,9 +2117,44 @@ body.coverage-mode .page-hero__lede {
   pointer-events: none;
 }
 
+.component-filter-search {
+  margin: 0 0 6px;
+}
+
+.component-filter-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+.component-filter-search input:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
 .filter-chip-list--compact {
-  max-height: 64px;
+  max-height: 220px;
   overflow-y: auto;
+  outline: 1px solid var(--slate-300);
+  border-radius: var(--radius);
+  padding: 8px;
+}
+
+#component-filter-list .filter-chip[hidden] {
+  display: none;
+}
+
+.component-filter-empty {
+  margin: 4px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
 }
 
 .filter-group__note {
@@ -2237,8 +2272,10 @@ body.coverage-mode .page-hero__lede {
 
 .filter-chip.is-checked {
   border-color: var(--fill-blue);
-  background: color-mix(in srgb, var(--fill-blue) 10%, var(--surface));
+  border-width: 2px;
+  background: color-mix(in srgb, var(--fill-blue) 16%, var(--surface));
   color: var(--ink);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fill-blue) 35%, transparent);
 }
 
 .filter-chip:has(input:focus-visible) {
@@ -2910,22 +2947,23 @@ body.coverage-mode .page-hero__lede {
 /* cls-reserve: keep filter chrome at its loaded height so the panel does not move down */
 .map-stage { min-height: 32px; }
 .chain-wrap { min-height: 328px; }
-.chain-workspace__head { min-height: 450px; }
+.chain-workspace__head { min-height: 700px; }
 #layer-filter-list { min-height: 70px; }
 .chain-meta-toggles { min-height: 32px; }
-.control-group-filters { min-height: 86px; }
+.control-group-filters { min-height: 300px; }
 .filter-group.control-set-filter { min-height: 52px; }
 .control-set-filter .seg { min-height: 32px; }
-#component-filter-list,
+#component-filter-list { min-height: 220px; }
 #stage-filter-list { min-height: 44px; }
 
 /* cls-reserve: match the taller loading-placeholder pass so the panel does not shrink after data loads */
-.map-panel { min-height: 818px; }
+.map-panel { min-height: 1068px; }
 
 @media (max-width: 600px) {
-  .chain-workspace__head { min-height: 720px; }
-  #map-filters { min-height: 328px; }
+  .chain-workspace__head { min-height: 1100px; }
+  #map-filters { min-height: 700px; }
   #layer-filter-list { min-height: 108px; }
-  .control-group-filters { min-height: 108px; }
-  .map-panel { min-height: 1520px; }
+  .control-group-filters { min-height: 420px; }
+  #component-filter-list { min-height: 220px; }
+  .map-panel { min-height: 1900px; }
 }

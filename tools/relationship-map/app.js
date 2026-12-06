@@ -4886,6 +4886,78 @@
       label.appendChild(text);
       host.appendChild(label);
     });
+    if (host === componentList) applyComponentNameFilter();
+    else bindRovingChipList(host);
+  }
+
+  function visibleChipInputs(host) {
+    if (!host) return [];
+    return Array.prototype.filter.call(host.querySelectorAll(".filter-chip input"), function (input) {
+      var chip = input.closest(".filter-chip");
+      return chip && !chip.hidden && !input.disabled;
+    });
+  }
+
+  function bindRovingChipList(host) {
+    if (!host) return;
+    var inputs = visibleChipInputs(host);
+    var active = null;
+    if (document.activeElement && inputs.indexOf(document.activeElement) !== -1) {
+      active = document.activeElement;
+    } else {
+      inputs.forEach(function (input) {
+        if (!active && input.checked) active = input;
+      });
+      active = active || inputs[0] || null;
+    }
+    inputs.forEach(function (input) {
+      input.tabIndex = input === active ? 0 : -1;
+    });
+    if (!host.dataset.rovingBound) {
+      host.dataset.rovingBound = "1";
+      host.addEventListener("keydown", function (event) {
+        var keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: "home", End: "end" };
+        var move = keys[event.key];
+        if (!move) return;
+        var list = visibleChipInputs(host);
+        var i = list.indexOf(event.target);
+        if (i === -1) return;
+        event.preventDefault();
+        var next = 0;
+        if (move === "home") next = 0;
+        else if (move === "end") next = list.length - 1;
+        else next = (i + move + list.length) % list.length;
+        list.forEach(function (input, n) { input.tabIndex = n === next ? 0 : -1; });
+        if (list[next]) list[next].focus();
+      });
+    }
+  }
+
+  function applyComponentNameFilter() {
+    if (!componentList) return;
+    var q = componentFilterQuery && componentFilterQuery.value ? componentFilterQuery.value.trim().toLowerCase() : "";
+    var shown = 0;
+    Array.prototype.forEach.call(componentList.querySelectorAll(".filter-chip"), function (chip) {
+      var text = (chip.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      var match = !q || text.indexOf(q) !== -1;
+      chip.hidden = !match;
+      if (match) shown += 1;
+    });
+    var empty = componentList.querySelector(".component-filter-empty");
+    if (!shown && q) {
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.className = "component-filter-empty";
+        empty.setAttribute("role", "status");
+        componentList.appendChild(empty);
+      }
+      empty.hidden = false;
+      empty.textContent = "No component names match that filter.";
+    } else if (empty) {
+      empty.hidden = true;
+      empty.textContent = "";
+    }
+    bindRovingChipList(componentList);
   }
 
   function activeStageFieldLabel() {
@@ -5223,6 +5295,9 @@
     if (input.name === "control-component") toggleComponent(input.value, input.checked, true);
     else if (input.name === "control-stage") toggleStage(input.value, input.checked, true);
   });
+  if (componentFilterQuery) {
+    componentFilterQuery.addEventListener("input", applyComponentNameFilter);
+  }
   if (activePillsEl) {
     activePillsEl.addEventListener("click", function (event) {
       var btn = event.target.closest("button.filter-pill");
