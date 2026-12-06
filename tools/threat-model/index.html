@@ -19,7 +19,10 @@
   * { box-sizing: border-box; }
   /* The document scrolls, as on the other tools. The graph keeps its own height. */
   html, body { height:auto; }
-  body { margin:0; display:flex; flex-direction:column; min-height:100vh; overflow:visible; font: 14px/1.45 var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--paper); }
+  body { margin:0; display:flex; flex-direction:column; min-height:100vh; overflow:visible; color:var(--ink); background:var(--paper); }
+  /* Keep the compact tool font off site-nav and site-footer so the shared
+     :not(:defined) height reserves still match the rendered menu. */
+  .page-hero, .tool-chrome, main { font: 14px/1.45 var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); }
   site-nav, site-footer { flex:0 0 auto; display:block; }
   /* Body is a flex column, which would trap the shared sticky bar. Stick the header itself. */
   site-nav { position:sticky; top:0; z-index:200; background:var(--bg); }
@@ -29,6 +32,16 @@
   .page-hero__eyebrow { margin-bottom:2px; font-size:11px; letter-spacing:0.08em; }
   .page-hero__eyebrow a { color: inherit; }
   .page-hero__title { margin:0 0 2px; }
+  /* #sys-name is empty on first paint and filled after the example loads.
+     Reserve the title so the lede and callout are not pushed down. */
+  @media (max-width: 1024px) {
+    .page-hero { min-height: 164px; }
+    .page-hero__title { min-height: 96px; }
+  }
+  @media (max-width: 400px) {
+    .page-hero { min-height: 202px; }
+    .page-hero__title { min-height: 90px; }
+  }
   .page-hero__lede { margin:0 0 3px; font-size:12px; max-width:none; line-height:1.3; font-family:var(--font-sans), system-ui, sans-serif; }
   .page-hero .callout { margin:0; max-width:none; padding:2px 8px; font-size:11px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .tool-chrome { flex:0 0 auto; padding:3px var(--page-pad) 4px; border-bottom:1px solid var(--line); background:var(--bg-soft); }
@@ -37,7 +50,7 @@
   #model-source { margin:0 0 2px; line-height:1.3; }
   .bar label { display:flex; gap:4px; align-items:center; }
   main { flex:1 1 auto; min-height:0; display:flex; align-items:stretch; overflow:visible; }
-  #graph-wrap { flex:1 1 auto; min-width:0; min-height:825px; display:flex; flex-direction:column; overflow:visible; position:relative; } /* cls-reserve */
+  #graph-wrap { flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:visible; position:relative; }
   #graph-scroll { flex:1 1 auto; min-height:min-content; min-width:0; overflow:visible; background:var(--bg); }
   #graph-scroll:not(.is-fit) { overflow-x:auto; }
   /* Zoom multiplies native diagram width. Cap at the pane so wide models shrink;
