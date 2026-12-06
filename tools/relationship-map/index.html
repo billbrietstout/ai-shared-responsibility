@@ -15,8 +15,11 @@
     <link rel="stylesheet" href="styles.css" />
     <style>
       /* cls-reserve: apply before first paint so filter chrome does not push the panel */
+      .map-stage { min-height: 32px; }
+      .chain-wrap { min-height: 328px; }
       .chain-workspace__head { min-height: 450px; }
       #layer-filter-list { min-height: 70px; }
+      .chain-meta-toggles { min-height: 32px; }
       .control-group-filters { min-height: 86px; }
       .filter-group.control-set-filter { min-height: 52px; }
       .control-set-filter .seg { min-height: 32px; }
@@ -238,7 +241,7 @@
               <textarea id="copy-fallback" class="copy-fallback" readonly rows="8" aria-label="Chain as Markdown. Select all and copy." hidden></textarea>
             </div>
 
-            <div class="chain-wrap">
+            <div class="chain-wrap chain-wrap--chain">
               <div id="context-board" class="context-board" hidden></div>
               <div id="chain" class="chain">
                 <div class="chain-header-bar">
