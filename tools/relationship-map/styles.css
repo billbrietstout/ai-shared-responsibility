@@ -2042,7 +2042,7 @@ body.coverage-mode .page-hero__lede {
 
 .unified-controls__filters {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(300px, 1.35fr);
+  grid-template-columns: minmax(200px, 1fr) minmax(260px, 1.2fr) minmax(220px, 0.9fr);
   gap: var(--sp-2) var(--sp-4);
   align-items: start;
 }
@@ -2073,11 +2073,14 @@ body.coverage-mode .page-hero__lede {
 }
 
 .filter-group.control-set-filter {
-  flex: 1 1 240px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.filter-group.control-set-filter .seg {
+  width: 100%;
 }
 
 .filter-group.control-group-filter {
@@ -2904,15 +2907,16 @@ body.coverage-mode .page-hero__lede {
 }
 
 /* cls-reserve: keep filter chrome at its loaded height so the panel does not move down */
-.chain-workspace__head { min-height: 337px; }
+.chain-workspace__head { min-height: 450px; }
 #layer-filter-list { min-height: 70px; }
-.control-group-filters { min-height: 64px; }
+.control-group-filters { min-height: 86px; }
+.control-set-filter .seg { min-height: 32px; }
 
 /* cls-reserve: match the taller loading-placeholder pass so the panel does not shrink after data loads */
 .map-panel { min-height: 818px; }
 
 @media (max-width: 600px) {
-  .chain-workspace__head { min-height: 579px; }
+  .chain-workspace__head { min-height: 620px; }
   #layer-filter-list { min-height: 108px; }
   .control-group-filters { min-height: 108px; }
   .map-panel { min-height: 1520px; }
