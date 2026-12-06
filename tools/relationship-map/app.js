@@ -138,6 +138,39 @@
     insurance_stage: "Insurance stage",
     public_sector_stage: "Public sector stage"
   };
+  // Display-only labels for near-duplicate component names.
+  // Catalog values, URLs, and ids are unchanged. Needs Research Lead review.
+  var COMPONENT_DISPLAY_LABEL = {
+    "Processes & Governance": "Processes & Governance (SRF v1.0)",
+    "Governance & Processes": "Governance & Processes (healthcare)",
+    "Governance and Processes": "Governance and Processes (insurance, public sector, defense, and manufacturing)",
+    "Application & Agent": "Application & Agent (healthcare)",
+    "Application and Agent": "Application and Agent (insurance)",
+    "Application and Integration": "Application and Integration (public sector)",
+    "Application and Orchestration": "Application and Orchestration (defense)",
+    "Application and Use Case": "Application and Use Case (defense and manufacturing)",
+    "Application Platforms": "Application Platforms (SRF v1.0)",
+    "Data & Training": "Data & Training (healthcare)",
+    "Data and Training": "Data and Training (insurance)",
+    "Data and Feedback": "Data and Feedback (defense)",
+    "Data and Input": "Data and Input (defense and manufacturing)",
+    "Data and Input Control": "Data and Input Control (public sector)",
+    "AI Training Data": "AI Training Data (SRF v1.0)",
+    "Platform & Infrastructure": "Platform & Infrastructure (healthcare)",
+    "Platform and Infrastructure": "Platform and Infrastructure (insurance, public sector, and manufacturing)",
+    "AI Platform": "AI Platform (defense)",
+    "AI Platform (Runtime and Infrastructure)": "AI Platform, runtime and infrastructure (defense)",
+    "Compute Infrastructure": "Compute Infrastructure (SRF v1.0)",
+    "Model": "Model (healthcare, insurance, and defense)",
+    "Model and Supplier": "Model and Supplier (public sector and manufacturing)",
+    "Model Governance": "Model Governance (SRF v1.0)",
+    "Model Distribution": "Model Distribution (SRF v1.0)",
+    "Foundation Models": "Foundation Models (SRF v1.0)"
+  };
+
+  function componentDisplayLabel(name) {
+    return COMPONENT_DISPLAY_LABEL[name] || name;
+  }
   var COMMON_SECTOR = CONTROL_FILES[0][1];
   var controlAliases = {};
 
@@ -4047,7 +4080,7 @@
     var layer = layerFilterLabel("All layers");
     var bits = [model, layer];
     if (controlSetView !== "both") bits.push("Control set: " + controlSetLabel());
-    if (selectedComponents.length) bits.push("Components: " + selectedComponents.join(", "));
+    if (selectedComponents.length) bits.push("Components: " + selectedComponents.map(componentDisplayLabel).join(", "));
     if (selectedStages.length && stageFilterEnabled()) bits.push("Stages: " + selectedStages.join(", "));
     bits.push(showTapestry ? "Tapestry on" : "Tapestry off");
     return bits.join(" \u00b7 ");
@@ -4067,7 +4100,7 @@
       pills.push({ kind: "controlset", value: controlSetView, label: "Control set: " + controlSetLabel() });
     }
     selectedComponents.forEach(function (id) {
-      pills.push({ kind: "component", value: id, label: "Component: " + id });
+      pills.push({ kind: "component", value: id, label: "Component: " + componentDisplayLabel(id) });
     });
     if (stageFilterEnabled()) {
       selectedStages.forEach(function (id) {
@@ -4934,7 +4967,7 @@
       input.checked = chip.id === "all" ? !selected.length : selected.indexOf(chip.id) !== -1;
       label.classList.toggle("is-checked", input.checked);
       var text = document.createElement("span");
-      text.textContent = chip.label;
+      text.textContent = inputName === "control-component" && chip.id !== "all" ? componentDisplayLabel(chip.label) : chip.label;
       label.appendChild(input);
       label.appendChild(text);
       host.appendChild(label);
