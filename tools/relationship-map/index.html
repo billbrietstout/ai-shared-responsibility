@@ -10,8 +10,23 @@
       content="Explore how AI security risks connect to obligations, controls, and one accountable persona. A security-requirement catalog is not in the data yet."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='5' r='2' fill='%23166534'/%3E%3Ccircle cx='11' cy='11' r='2' fill='%231d4ed8'/%3E%3C/svg%3E" />
+    <link rel="canonical" href="https://aisharedresponsibility.com/tools/relationship-map/" />
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* cls-reserve: apply before first paint so filter chrome does not push the panel */
+      .map-stage { min-height: 32px; }
+      .chain-wrap { min-height: 328px; }
+      .chain-workspace__head { min-height: 297px; }
+      #layer-filter-list { min-height: 70px; }
+      .chain-meta-toggles { min-height: 32px; }
+      .map-panel { min-height: 818px; }
+      @media (max-width: 600px) {
+        .chain-workspace__head { min-height: 539px; }
+        #layer-filter-list { min-height: 108px; }
+        .map-panel { min-height: 1520px; }
+      }
+    </style>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -28,6 +43,17 @@
   }
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="AI Security &amp; Accountability Explorer | AI Shared Responsibility" />
+    <meta property="og:description" content="Explore how AI security risks connect to obligations, controls, and one accountable persona. A security-requirement catalog is not in the data yet." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/relationship-map/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.tools-relationship-map" />
@@ -178,7 +204,7 @@
               <textarea id="copy-fallback" class="copy-fallback" readonly rows="8" aria-label="Chain as Markdown. Select all and copy." hidden></textarea>
             </div>
 
-            <div class="chain-wrap">
+            <div class="chain-wrap chain-wrap--chain">
               <div id="context-board" class="context-board" hidden></div>
               <div id="chain" class="chain">
                 <div class="chain-header-bar">

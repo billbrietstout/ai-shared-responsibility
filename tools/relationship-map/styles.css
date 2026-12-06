@@ -131,6 +131,11 @@ body .page-hero__lede {
   display: grid;
   gap: var(--sp-3);
   align-content: start;
+  min-height: 0;
+}
+
+/* Chain-area skeleton only; coverage view keeps its own taller reserve */
+#map-loading.load-placeholder {
   min-height: 14rem;
 }
 
@@ -565,7 +570,7 @@ p.chain-help {
 
 .details__bar button:disabled,
 .details__actions button:disabled {
-  color: var(--slate-500);
+  color: var(--slate-600);
   background: var(--slate-100);
   border-color: var(--slate-300);
   cursor: default;
@@ -2779,4 +2784,20 @@ body.coverage-mode .page-hero__lede {
   .scope-counts {
     white-space: normal;
   }
+}
+
+/* cls-reserve: keep filter chrome at its loaded height so the panel does not move down */
+.map-stage { min-height: 32px; }
+.chain-wrap { min-height: 328px; }
+.chain-workspace__head { min-height: 297px; }
+#layer-filter-list { min-height: 70px; }
+.chain-meta-toggles { min-height: 32px; }
+
+/* cls-reserve: match the taller loading-placeholder pass so the panel does not shrink after data loads */
+.map-panel { min-height: 818px; }
+
+@media (max-width: 600px) {
+  .chain-workspace__head { min-height: 539px; }
+  #layer-filter-list { min-height: 108px; }
+  .map-panel { min-height: 1520px; }
 }

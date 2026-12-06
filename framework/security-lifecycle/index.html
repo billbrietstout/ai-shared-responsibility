@@ -59,7 +59,7 @@
         font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         padding-top: 2px;
       }
       .cat__val {
@@ -126,7 +126,7 @@
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         border-bottom: 1px solid var(--slate-200);
       }
       .xwalk td:first-child { font-weight: 600; color: var(--slate-900); }
@@ -134,11 +134,11 @@
       .xwalk__ext {
         font-family: var(--font-mono);
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
       }
       .xwalk-note {
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin-top: var(--sp-3);
       }
 
@@ -159,7 +159,7 @@
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         border-bottom: 1px solid var(--slate-200);
       }
       .members td:first-child { font-weight: 700; color: var(--slate-900); white-space: nowrap; }
@@ -505,7 +505,7 @@
                 <div class="cat__key">Site has</div>
                 <div class="cat__val">
                   <a href="/tools/controls-assessment/">Controls Assessment (AICM)</a>,
-                  <a href="/tools/security-controls/">Security Controls</a>, six
+                  <a href="/tools/controls-assessment/">Security Controls</a>, six
                   vertical <a href="/controls/">control schemas</a>, the
                   <a href="/export/srf-oscal-catalog.json">OSCAL catalog</a>, and
                   a <a href="/compare/">CIS Controls card</a> with thirty-four
@@ -649,7 +649,7 @@
                 </tr>
               </thead>
               <tbody id="xwalk-body">
-                <tr><td colspan="5" style="color:var(--slate-400)">Loading crosswalk…</td></tr>
+                <tr><td colspan="5" style="color: var(--slate-600)">Loading crosswalk…</td></tr>
               </tbody>
             </table>
           </div>
@@ -683,7 +683,7 @@
                 </tr>
               </thead>
               <tbody id="routing-body">
-                <tr><td colspan="4" style="color:var(--slate-400)">Loading routing reference…</td></tr>
+                <tr><td colspan="4" style="color: var(--slate-600)">Loading routing reference…</td></tr>
               </tbody>
             </table>
           </div>
@@ -908,7 +908,7 @@
             ".";
         } catch (e) {
           body.innerHTML =
-            '<tr><td colspan="5" style="color:var(--slate-500)">' +
+            '<tr><td colspan="5" style="color: var(--slate-600)">' +
             'The crosswalk is available at <a href="/data/threats.json">/data/threats.json</a>.' +
             "</td></tr>";
         }
@@ -944,7 +944,7 @@
             (data.updated || "") + ".";
         } catch (e) {
           body.innerHTML =
-            '<tr><td colspan="4" style="color:var(--slate-500)">' +
+            '<tr><td colspan="4" style="color: var(--slate-600)">' +
             'The routing reference is available at <a href="/data/finding-routing.json">/data/finding-routing.json</a>.' +
             "</td></tr>";
         }

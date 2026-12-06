@@ -95,7 +95,7 @@ body {
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
-.state-bar__label { color: var(--slate-500); font-size: 0.8rem; margin-right: auto; }
+.state-bar__label { color: var(--slate-600); font-size: 0.8rem; margin-right: auto; }
 #file-import { display: none; }
 
 .intro-block {
@@ -123,7 +123,7 @@ body {
   flex-wrap: wrap;
 }
 .toolbar__count {
-  color: var(--slate-500);
+  color: var(--slate-600);
   font-size: 0.85rem;
 }
 .toolbar__toggle {
@@ -154,7 +154,7 @@ body {
 }
 .toolbar__toggle small {
   font-size: 0.68rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   line-height: 1.2;
 }
 .toolbar__buttons {
@@ -219,7 +219,7 @@ body {
   margin-bottom: 12px;
 }
 .empty-state__title { font-size: 1rem; font-weight: 700; color: var(--slate-900); }
-.empty-state__desc { font-size: 0.88rem; color: var(--slate-500); margin-top: 4px; }
+.empty-state__desc { font-size: 0.88rem; color: var(--slate-600); margin-top: 4px; }
 .empty-state__actions {
   display: flex;
   justify-content: center;
@@ -275,7 +275,7 @@ body {
 }
 .tier__desc {
   font-size: 0.78rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   margin-top: 2px;
 }
 .tier__count {
@@ -296,7 +296,7 @@ body {
 }
 .tier__guidance {
   font-size: 0.78rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   font-style: italic;
   margin-bottom: 12px;
   padding: 8px 10px;
@@ -307,7 +307,7 @@ body {
 .tier__empty {
   text-align: center;
   font-size: 0.85rem;
-  color: var(--slate-400);
+  color: var(--slate-600);
   padding: 12px 0;
 }
 .tier__empty button {
@@ -470,13 +470,13 @@ body {
 .entry__source {
   margin-top: 6px;
   font-size: 0.72rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
 }
 
 .entry__rels { margin-top: 8px; }
 .entry__rels-row {
   font-size: 0.72rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   margin-bottom: 4px;
 }
 .entry__rels-row:last-child { margin-bottom: 0; }
@@ -534,7 +534,7 @@ body {
 
 .footnote {
   font-size: 0.78rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   line-height: 1.55;
   padding: 14px 0 0;
   border-top: 1px solid var(--slate-100);
@@ -579,7 +579,7 @@ body {
   background: none;
   font-size: 1.5rem;
   line-height: 1;
-  color: var(--slate-400);
+  color: var(--slate-600);
   cursor: pointer;
   padding: 0 6px;
 }
@@ -679,7 +679,7 @@ body {
 .lib-card__source {
   margin-top: 6px;
   font-size: 0.7rem;
-  color: var(--slate-400);
+  color: var(--slate-600);
 }
 .lib-card__adopted {
   display: inline-flex;
@@ -762,7 +762,7 @@ body {
   font-weight: 600;
   color: var(--slate-700);
 }
-.field__hint { font-weight: 400; color: var(--slate-400); }
+.field__hint { font-weight: 400; color: var(--slate-600); }
 .field__input {
   font: inherit;
   font-size: 0.88rem;
@@ -779,7 +779,7 @@ body {
 }
 .field__counter {
   font-size: 0.7rem;
-  color: var(--slate-400);
+  color: var(--slate-600);
   text-align: right;
 }
 .field__error {
@@ -800,3 +800,11 @@ body {
   .tier__cards { grid-template-columns: 1fr 1fr; }
   body { background: var(--surface); }
 }
+
+/* Reserve first-visit chrome (empty state visible) so the footer does not jump */
+.wizard { min-height: 663px; }
+
+
+/* State bar gains a second row of buttons after JS; reserve that height. */
+.state-bar { min-height: 106px; }
+

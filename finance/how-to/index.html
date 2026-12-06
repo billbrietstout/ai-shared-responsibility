@@ -15,7 +15,7 @@
       /* ── Breadcrumb ───────────────────────────────────────────────── */
       .breadcrumb {
         font-size: var(--text-xs);
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-600);
         margin-bottom: var(--sp-4);
         display: flex;
         align-items: center;
@@ -23,13 +23,12 @@
         flex-wrap: wrap;
       }
       .breadcrumb a {
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-700);
         text-decoration: none;
-        opacity: 0.75;
       }
-      .breadcrumb a:hover { opacity: 1; text-decoration: underline; }
+      .breadcrumb a:hover { color: var(--slate-900); text-decoration: underline; }
       .breadcrumb__sep { opacity: 0.4; }
-      .breadcrumb__current { opacity: 0.9; }
+      .breadcrumb__current { color: var(--slate-800); }
 
       /* ── Audience badge ───────────────────────────────────────────── */
       .audience-badge {
@@ -48,11 +47,11 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-600);
       }
       .audience-badge__text {
         font-size: var(--text-sm);
-        color: #cbd5e1;
+        color: var(--slate-700);
       }
 
       /* ── Page body ────────────────────────────────────────────────── */
@@ -84,14 +83,14 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-6);
       }
 
       /* ── Step layout ──────────────────────────────────────────────── */
       .step {
         display: grid;
-        grid-template-columns: 44px 1fr;
+        grid-template-columns: 44px minmax(0, 1fr);
         gap: 0 var(--sp-5);
         margin-bottom: 0;
       }
@@ -123,6 +122,7 @@
       }
       .step:last-child .step__line { display: none; }
       .step__body {
+        min-width: 0;
         padding-bottom: var(--sp-10);
       }
       .step__title {
@@ -185,7 +185,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         padding: var(--sp-2) var(--sp-3) var(--sp-3) 0;
         border-bottom: 1px solid var(--slate-200);
       }
@@ -231,7 +231,7 @@
         font-weight: 700;
         letter-spacing: 0.07em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-1);
       }
       .control-card__title {
@@ -250,7 +250,7 @@
         font-weight: 700;
         letter-spacing: 0.07em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: 3px;
       }
       .control-field__val {
@@ -299,7 +299,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         padding: var(--sp-2) var(--sp-4) var(--sp-3) 0;
         border-bottom: 1px solid var(--slate-200);
       }
@@ -350,7 +350,7 @@
       }
       .workpaper-dl__meta {
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
       }
 
       /* ── Bottom nav ───────────────────────────────────────────────── */
@@ -388,7 +388,7 @@
       /* ── Responsive ───────────────────────────────────────────────── */
       @media (max-width: 600px) {
         .step {
-          grid-template-columns: 36px 1fr;
+          grid-template-columns: 36px minmax(0, 1fr);
           gap: 0 var(--sp-3);
         }
         .step__num { width: 36px; height: 36px; font-size: var(--text-sm); }
@@ -523,7 +523,7 @@
           toward continuous, verifiable evidence that controls are operating. The OCSF evidence
           plane in this schema is built for exactly that standard.
         </p>
-        <p style="font-size:var(--text-xs);color:var(--slate-500);margin-top:var(--sp-2);border-top:1px solid var(--slate-200);padding-top:var(--sp-3);">
+        <p style="font-size:var(--text-xs);color: var(--slate-600);margin-top:var(--sp-2);border-top:1px solid var(--slate-200);padding-top:var(--sp-3);">
           SR 26-2 supersedes SR 11-7 (<em>Guidance on Model Risk Management</em>, 2011) and
           SR 21-8 (<em>Interagency Statement on Model Risk Management for BSA/AML</em>, 2021),
           issued jointly by the Federal Reserve, OCC, and FDIC.
@@ -579,7 +579,8 @@
             column in your validation workpaper and establishes who must produce evidence for
             each control.
           </p>
-          <table class="tier-table" aria-label="Persona to internal owner mapping">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Persona to internal owner mapping">
+      <table class="tier-table" aria-label="Persona to internal owner mapping">
               <caption>Map personas to internal owners</caption>
 
             <thead>
@@ -634,6 +635,7 @@
               </tr>
             </tbody>
           </table>
+      </div>
           <p class="step__desc" style="margin-top: var(--sp-3);">
             For vendor-sourced AI components (AI-SaaS, AI-PaaS), the accountable persona
             is still mapped to the internal team responsible for vendor oversight, not to
@@ -656,7 +658,8 @@
             a single institutional tier table and reference it across all workpapers rather
             than duplicating values per model.
           </p>
-          <table class="tier-table" aria-label="Example tier parameter table">
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Example tier parameter table">
+      <table class="tier-table" aria-label="Example tier parameter table">
               <caption>Set your tier parameters</caption>
 
             <thead>
@@ -682,6 +685,7 @@
               </tr>
             </tbody>
           </table>
+      </div>
           <div class="callout callout--green">
             <p>
               Controls with <code>param_type: "zero-tolerance"</code> or
@@ -782,6 +786,7 @@
             to trace each control to its SR 26-2 principle without additional lookup.
           </p>
 
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Workpaper column structure">
           <table class="data-table" aria-label="Workpaper column structure">
               <caption>Perform and document effective challenge</caption>
 
@@ -830,6 +835,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
 
           <div class="callout callout--green">
             <p>

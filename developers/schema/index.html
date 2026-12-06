@@ -28,7 +28,7 @@
         font-size: var(--text-xs);
         text-transform: uppercase;
         letter-spacing: .06em;
-        color: var(--slate-500);
+        color: var(--slate-600);
       }
       .join-table code {
         font-family: var(--font-mono);
@@ -111,7 +111,8 @@
         </div>
 
         <h2>Canonical ID namespaces</h2>
-        <table class="join-table">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Canonical ID namespaces">
+      <table class="join-table">
               <caption>Canonical ID namespaces</caption>
 
           <thead>
@@ -126,9 +127,11 @@
             <tr><td><code>srf.jurisdiction.*</code></td><td>Jurisdiction vocabulary entry</td><td><code>srf.jurisdiction.us-federal</code></td></tr>
           </tbody>
         </table>
+      </div>
 
         <h2>Preferred edge relations</h2>
-        <table class="join-table">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Preferred edge relations">
+      <table class="join-table">
               <caption>Preferred edge relations</caption>
 
           <thead>
@@ -179,6 +182,7 @@
             </tr>
           </tbody>
         </table>
+      </div>
 
         <h2>Control ID collision rule</h2>
         <p>
@@ -235,7 +239,8 @@
           shared: one instrument can appear in several verticals when those
           schemas cite it. Prefer the ontology edges for agents.
         </p>
-        <table class="join-table">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Jurisdiction to vertical join">
+      <table class="join-table">
               <caption>Jurisdiction to vertical join</caption>
 
           <thead>
@@ -267,6 +272,7 @@
             </tr>
           </tbody>
         </table>
+      </div>
         <p>
           Sector instruments (HIPAA, NAIC, CMMC) list one vertical.
           Cited cross-cutting instruments list only the verticals that map them
@@ -281,7 +287,8 @@
           tags concrete requirements inside priority instruments with
           independent 0-3 salience on three dimensions:
         </p>
-        <table class="join-table">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Moral orientation tags">
+      <table class="join-table">
               <caption>Moral orientation tags</caption>
 
           <thead>
@@ -305,6 +312,7 @@
             </tr>
           </tbody>
         </table>
+      </div>
         <p>
           Salience scores are independent (not a partition that sums to 1).
           Each requirement carries a rationale. Instrument-level rollups use

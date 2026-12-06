@@ -15,7 +15,7 @@
       /* ── Breadcrumb ───────────────────────────────────────────────── */
       .breadcrumb {
         font-size: var(--text-xs);
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-600);
         margin-bottom: var(--sp-4);
         display: flex;
         align-items: center;
@@ -23,13 +23,12 @@
         flex-wrap: wrap;
       }
       .breadcrumb a {
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-700);
         text-decoration: none;
-        opacity: 0.75;
       }
-      .breadcrumb a:hover { opacity: 1; text-decoration: underline; }
+      .breadcrumb a:hover { color: var(--slate-900); text-decoration: underline; }
       .breadcrumb__sep { opacity: 0.4; }
-      .breadcrumb__current { opacity: 0.9; }
+      .breadcrumb__current { color: var(--slate-800); }
 
       /* ── Audience badge ───────────────────────────────────────────── */
       .audience-badge {
@@ -48,11 +47,11 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-600);
       }
       .audience-badge__text {
         font-size: var(--text-sm);
-        color: #cbd5e1;
+        color: var(--slate-700);
       }
 
       /* ── Step list ────────────────────────────────────────────────── */
@@ -65,7 +64,7 @@
       .step {
         counter-increment: steps;
         display: grid;
-        grid-template-columns: 48px 1fr;
+        grid-template-columns: 48px minmax(0, 1fr);
         gap: var(--sp-6);
         margin-bottom: var(--sp-10);
         padding-bottom: var(--sp-10);
@@ -91,7 +90,8 @@
         margin-top: 2px;
       }
       .step__num::before { content: counter(steps); }
-      .step__body {}
+      .step__body {
+        min-width: 0;}
       .step__title {
         font-size: 1.1rem;
         font-weight: 700;
@@ -279,7 +279,7 @@
       .split-chip--shared { color: var(--dm-fg-475569); background: var(--dm-bg-f8fafc); border: 1px solid var(--dm-bd-cbd5e1); }
 
       @media (max-width: 640px) {
-        .step { grid-template-columns: 1fr; }
+        .step { grid-template-columns: minmax(0, 1fr); }
         .step__num { width: 36px; height: 36px; font-size: 0.9rem; }
       }
     </style>
@@ -449,7 +449,8 @@
               explicitly rather than leaving it undefined.
             </p>
 
-            <table class="persona-table" role="table" aria-label="SRF persona to manufacturing role mapping">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="SRF persona to manufacturing role mapping">
+      <table class="persona-table" role="table" aria-label="SRF persona to manufacturing role mapping">
               <caption>Map SRF personas to manufacturing roles</caption>
 
               <thead>
@@ -492,6 +493,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
 
             <p>
               For controls owned by external parties (model vendor, equipment OEM, system integrator),
@@ -513,7 +515,8 @@
               must document the split and assign sub-obligations to the relevant parties.
             </p>
 
-            <table class="split-table" role="table" aria-label="Responsibility split values and scope">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Responsibility split values and scope">
+      <table class="split-table" role="table" aria-label="Responsibility split values and scope">
               <caption>Trace responsibility splits by operating model</caption>
 
               <thead>
@@ -551,6 +554,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
 
             <p>
               Use the <a href="/manufacturing/controls/" style="color:var(--cosai-blue);">controls browser</a>
@@ -573,7 +577,8 @@
               appetite.
             </p>
 
-            <table class="layer-table" role="table" aria-label="Recommended tier parameter starting points">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Recommended tier parameter starting points">
+      <table class="layer-table" role="table" aria-label="Recommended tier parameter starting points">
               <caption>Set tier parameters by operating model and EU AI Act risk class</caption>
 
               <thead>
@@ -636,6 +641,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
 
             <p>
               Document tier parameters in a policy annex or configuration management record.

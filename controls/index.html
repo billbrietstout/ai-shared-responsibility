@@ -13,7 +13,7 @@
     <style>
       .tool-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
         gap: var(--sp-5);
         margin-bottom: var(--sp-10);
       }
@@ -50,7 +50,7 @@
         padding: 2px 8px; border-radius: 999px; border: 1px solid;
       }
       .tool-tag--blue { color: var(--cosai-blue); background: var(--cosai-blue-light); border-color: var(--cosai-blue-soft); }
-      .tool-tag--slate { color: var(--slate-500); background: var(--slate-100); border-color: var(--slate-200); }
+      .tool-tag--slate { color: var(--slate-600); background: var(--slate-100); border-color: var(--slate-200); }
       .tool-tag--orange { color: var(--dm-fg-c2410c); background: var(--dm-bg-fff7ed); border-color: var(--dm-bd-fed7aa); }
       .tool-card__footer {
         padding: var(--sp-4) var(--sp-6);
@@ -76,7 +76,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-2);
       }
       .crosswalk-item__name {
@@ -171,28 +171,6 @@
             </p>
             <div class="tool-card__tags">
               <span class="tool-tag tool-tag--blue">CSA AICM v1.0.3</span>
-              <span class="tool-tag tool-tag--orange">MITRE ATLAS</span>
-              <span class="tool-tag tool-tag--slate">PDF export</span>
-            </div>
-          </div>
-          <div class="tool-card__footer">
-            <span class="tool-card__cta">Start assessment →</span>
-          </div>
-        </a>
-
-        <a class="tool-card tool-card--security" href="/tools/security-controls/">
-          <div class="tool-card__accent"></div>
-          <div class="tool-card__body">
-            <div class="tool-card__name">AI Security Controls</div>
-            <p class="tool-card__desc">
-              Layer-by-layer security controls assessment using the SRF
-              5-layer model. Includes the OWASP LLM Top 10 with adversarial
-              threat mapping to MITRE ATLAS techniques (AML.Txxxx): each
-              technique links directly to the ATLAS catalog. Export a
-              security posture report.
-            </p>
-            <div class="tool-card__tags">
-              <span class="tool-tag tool-tag--blue">OWASP LLM Top 10</span>
               <span class="tool-tag tool-tag--orange">MITRE ATLAS</span>
               <span class="tool-tag tool-tag--slate">PDF export</span>
             </div>

@@ -50,7 +50,7 @@ Each vertical adds a regulatory crosswalk, risk-tier calibration, and evidence s
 - [Controls Assessment (AICM)](https://aisharedresponsibility.com/tools/controls-assessment/): Assess control implementation status against the SRF across all five layers.
 - [Layer Matrix](https://aisharedresponsibility.com/tools/layer-matrix/): Visual matrix of accountability assignments across all five SRF layers and operating models.
 - [Policy Pyramid](https://aisharedresponsibility.com/tools/policy-pyramid/): Governance policy hierarchy tool showing how L1 policy cascades through lower layers.
-- [Security Controls](https://aisharedresponsibility.com/tools/security-controls/): Security-specific control reference with SRF layer mapping.
+- [Security Controls](https://aisharedresponsibility.com/tools/controls-assessment/): Security-specific control reference with SRF layer mapping.
 - [SRF Stress Test](https://aisharedresponsibility.com/tools/srf-stress/): Accepts a plain-language AI deployment scenario and stress-tests it against SRF accountability rules.
 - [Vendor Risk Assessment](https://aisharedresponsibility.com/tools/vendor-risk/): Seven AI supplier categories mapped to SRF layers for procurement and third-party risk teams (core platform/infrastructure, pre-trained model providers, AI-enabled SaaS, agentic AI, data/labeling/retrieval, consulting, software/VARs). Each category states vendor-versus-customer accountability, attestation baseline (SOC 2, ISO 27001, ISO 42001, ISO 9001, FedRAMP), and the evidence to demand. Includes a risk-tiering model, cross-cutting AI risks (prompt injection, model supply chain, agent authorization), and an attestation reference.
 - [Vendor Risk Assessment How-To](https://aisharedresponsibility.com/tools/vendor-risk/how-to/): Five-step workflow (tier, place on SRF, split accountability, demand evidence, contract the boundary) plus a downloadable XLSX VRA workpaper with a question bank for all seven categories.
@@ -139,11 +139,7 @@ A canonical concept layer for retrieval and reasoning. Every concept has one sta
 - [Incident Response Playbooks (JSON)](https://aisharedresponsibility.com/export/playbooks.json): Seven AI incident response playbooks as structured data, with SRF layer mapping, who-leads-by-operating-model, triage steps, vendor asks, and evidence to preserve.
 - [Retrieval Validation Tool](https://aisharedresponsibility.com/llm/test/): Simulate RAG ingestion against the knowledge pack. Returns matched chunks, concept hits, and a confidence score. Append ?q=QUERY&format=json for a JSON response.
 
-## NIST standards demo (separate corpus)
-
-- [NIST AI RMF RAG Demo](https://aisharedresponsibility.com/nist-ai-rmf/llms.txt): Separate dual-readable extracts of NIST AI RMF 1.0 and the Generative AI Profile. Agents: start at that llms.txt; for ranked JSON use `/nist-ai-rmf/retrieve/*.json` or fetch `/nist-ai-rmf/data/chunks.json` (do not treat `?format=json` as an agent API). Not official NIST output and not part of the SRF knowledge graph.
-
-Unlinked NIST CoI orphans (not in this index, not in sitemap.xml, not in /data/index.json or the SRF knowledge graph; do not add them): `/nist/` (early TACIP machine-readable example), `/tacip/` (versioned TACIP discussion-draft test packs), `/sici/` (SICI Guidebook web edition and for-assistants pack). Not official NIST guidance.
+Unlinked NIST CoI orphans (not in this index, not in sitemap.xml, not in /data/index.json or the SRF knowledge graph; do not add them): `/nist/` (early TACIP machine-readable example), `/nist-ai-rmf/` (NIST AI RMF RAG demo; separate corpus), `/tacip/` (versioned TACIP discussion-draft test packs), `/sici/` (SICI Guidebook web edition and for-assistants pack). Not official NIST guidance.
 
 ## Full content for agent retrieval
 

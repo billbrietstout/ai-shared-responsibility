@@ -125,7 +125,7 @@ body {
 .step-rail__label {
   text-align: center;
   font-size: 0.78rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   margin: 0;
 }
 
@@ -167,13 +167,13 @@ body {
 }
 .field-hint {
   font-weight: 400;
-  color: var(--slate-500);
+  color: var(--slate-600);
   font-size: 0.78rem;
 }
 .counter {
   align-self: flex-end;
   font-size: 0.72rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
 }
 
 .select,
@@ -270,13 +270,13 @@ body {
 
 .hint {
   font-size: 0.78rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   margin: 0;
 }
 
 .tooltip {
   font-size: 0.72rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   cursor: help;
   border-bottom: 1px dotted var(--slate-400);
   line-height: 1;
@@ -375,7 +375,7 @@ body {
 .summary-grid > div { display: flex; flex-direction: column; }
 .summary-grid dt {
   font-size: 0.72rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
@@ -410,7 +410,7 @@ body {
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--slate-500);
+  color: var(--slate-600);
 }
 .score-val {
   font-size: 1.6rem;
@@ -420,7 +420,7 @@ body {
 }
 .score-sub {
   font-size: 0.76rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
 }
 
 .results-section {
@@ -463,7 +463,7 @@ body {
 }
 .reg-juris {
   font-size: 0.72rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
 }
 .reg-why {
   font-size: 0.8rem;
@@ -473,7 +473,7 @@ body {
 }
 .reg-citations {
   font-size: 0.72rem;
-  color: var(--slate-500);
+  color: var(--slate-600);
   margin-top: 4px;
 }
 
@@ -566,9 +566,31 @@ body {
   * { transition: none !important; }
 }
 
+@media (max-width: 600px) {
+  .header-inner {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    min-height: 259px;
+  }
+  .header-badge { margin-left: 0; }
+  .header-home { margin-left: 0; flex: 1 1 100%; }
+  #privacy-note { flex: 1 1 100%; }
+}
+
 @media print {
   .header, .nav-row, .state-bar, .step-rail, .run-row,
   .tooltip, #validation-box, .btn { display: none !important; }
   .step-card { page-break-inside: avoid; box-shadow: none; border: none; }
   body { background: var(--surface); }
+}
+
+@media (min-width: 601px) {
+  #intro-text { min-height: 45px; }
+  #step-1 { min-height: 647px; }
+  .wizard { min-height: 998px; }
+  .state-bar { min-height: 114px; }
+  /* Keep the privacy line full-width so the bar does not reflow when copy loads */
+  #privacy-note { flex: 1 1 100%; }
+  .eu-box { min-height: 98px; }
+  #eu-fields { min-height: 201px; }
 }

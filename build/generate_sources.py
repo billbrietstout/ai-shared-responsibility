@@ -517,7 +517,7 @@ def render_html(entries: list[dict]) -> str:
         flex-shrink: 0;
         font-size: var(--text-sm);
         font-weight: 700;
-        color: var(--slate-400);
+        color: var(--slate-600);
         text-decoration: none;
         padding: 0 var(--sp-1);
       }}
@@ -541,7 +541,7 @@ def render_html(entries: list[dict]) -> str:
       .src-item__title a:hover {{ text-decoration: underline; }}
       .src-item__meta {{
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin-top: var(--sp-1);
       }}
     </style>
