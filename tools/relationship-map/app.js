@@ -4901,17 +4901,15 @@
     if (!graph) return;
     var components = componentOptions();
     renderChipFilter(componentList, "control-component", components, selectedComponents, "All");
-    if (componentList && !components.length) componentList.hidden = true;
-    else if (componentList) componentList.hidden = false;
 
     var stages = stageOptions();
     var enabled = stageFilterEnabled();
-    if (stageList) stageList.hidden = !enabled;
-    if (stageFieldset) stageFieldset.hidden = !enabled;
+    if (stageFieldset) stageFieldset.classList.toggle("is-disabled", !enabled);
     var stageLabel = document.getElementById("stage-filter-label");
     if (stageLabel && enabled) stageLabel.textContent = activeStageFieldLabel();
     if (!enabled) {
       if (selectedStages.length) selectedStages = [];
+      renderChipFilter(stageList, "control-stage", [], selectedStages, "All");
     } else {
       renderChipFilter(stageList, "control-stage", stages, selectedStages, "All");
     }

@@ -2915,12 +2915,15 @@ body.coverage-mode .page-hero__lede {
 .control-group-filters { min-height: 86px; }
 .filter-group.control-set-filter { min-height: 52px; }
 .control-set-filter .seg { min-height: 32px; }
+#component-filter-list,
+#stage-filter-list { min-height: 44px; }
 
 /* cls-reserve: match the taller loading-placeholder pass so the panel does not shrink after data loads */
 .map-panel { min-height: 818px; }
 
 @media (max-width: 600px) {
-  .chain-workspace__head { min-height: 620px; }
+  .chain-workspace__head { min-height: 720px; }
+  #map-filters { min-height: 328px; }
   #layer-filter-list { min-height: 108px; }
   .control-group-filters { min-height: 108px; }
   .map-panel { min-height: 1520px; }
