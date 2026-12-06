@@ -17,22 +17,22 @@
       /* cls-reserve: apply before first paint so filter chrome does not push the panel */
       .map-stage { min-height: 32px; }
       .chain-wrap { min-height: 328px; }
-      .chain-workspace__head { min-height: 700px; }
+      .chain-workspace__head { min-height: 580px; }
       #layer-filter-list { min-height: 70px; }
       .chain-meta-toggles { min-height: 32px; }
-      .control-group-filters { min-height: 300px; }
+      .control-group-filters { min-height: 210px; }
       .filter-group.control-set-filter { min-height: 52px; }
       .control-set-filter .seg { min-height: 32px; }
-      #component-filter-list { min-height: 220px; }
+      #component-filter-list { min-height: 96px; }
       #stage-filter-list { min-height: 44px; }
-      .map-panel { min-height: 1068px; }
+      .map-panel { min-height: 948px; }
       @media (max-width: 600px) {
-        .chain-workspace__head { min-height: 1100px; }
-        #map-filters { min-height: 700px; }
+        .chain-workspace__head { min-height: 920px; }
+        #map-filters { min-height: 520px; }
         #layer-filter-list { min-height: 108px; }
-        .control-group-filters { min-height: 420px; }
-        #component-filter-list { min-height: 220px; }
-        .map-panel { min-height: 1900px; }
+        .control-group-filters { min-height: 280px; }
+        #component-filter-list { min-height: 96px; }
+        .map-panel { min-height: 1720px; }
       }
     </style>
     <script type="application/ld+json">
@@ -88,6 +88,7 @@
       <nav id="map-jump" class="map-jump" aria-label="On this page">
         <a href="#node-search" data-jump>Find</a>
         <a href="#chain-settings" data-jump>Filters</a>
+        <a href="#control-group-filter" data-jump>Control group</a>
         <a id="jump-chain" href="#chain-heading" data-jump hidden>Chain</a>
       </nav>
 
@@ -196,7 +197,7 @@
                     </div>
                   </fieldset>
 
-                  <fieldset class="filter-group control-group-filter">
+                  <fieldset class="filter-group control-group-filter" id="control-group-filter">
                     <legend class="filter-group__legend">Control group</legend>
                     <div class="control-group-filters">
                       <div class="control-group-filters__block">
@@ -206,6 +207,7 @@
                           <input id="component-filter-q" type="search" autocomplete="off" spellcheck="false" placeholder="Type to filter names" />
                         </div>
                         <div id="component-filter-list" class="filter-chip-list filter-chip-list--compact" role="group" aria-labelledby="component-filter-label"></div>
+                        <button id="component-filter-more" class="component-filter-more" type="button" hidden>Show all names</button>
                       </div>
                       <div class="control-group-filters__block" id="stage-filter-fieldset">
                         <span class="control-group-filters__label" id="stage-filter-label">Lifecycle stage</span>

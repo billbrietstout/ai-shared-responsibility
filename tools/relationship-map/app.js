@@ -179,6 +179,9 @@
   var clearFiltersBtn = document.getElementById("clear-filters");
   var layerList = document.getElementById("layer-filter-list");
   var componentList = document.getElementById("component-filter-list");
+  var componentFilterQuery = document.getElementById("component-filter-q");
+  var componentFilterMore = document.getElementById("component-filter-more");
+  var componentListExpanded = false;
   var stageList = document.getElementById("stage-filter-list");
   var stageFieldset = document.getElementById("stage-filter-fieldset");
   var stageFilterBlock = document.querySelector(".control-group-filters");
@@ -2679,6 +2682,7 @@
     var label = makeEl("span", "chain-col__label", COLUMN_WORD[key].toLowerCase());
     label.setAttribute("aria-hidden", "true");
     text.appendChild(label);
+    text.appendChild(document.createTextNode(" "));
     text.appendChild(makeEl("span", "chain-col__name", headingName));
     return text;
   }
@@ -2742,7 +2746,7 @@
         toggle.appendChild(columnTitle(column[2], headingName));
         toggle.type = "button";
         toggle.dataset.column = column[2];
-        toggle.setAttribute("aria-label", accessibleName);
+        toggle.setAttribute("aria-label", COLUMN_WORD[column[2]].toLowerCase() + " " + headingName);
         toggle.setAttribute("aria-expanded", colOpen ? "true" : "false");
         toggle.setAttribute("aria-controls", colBody.id);
         heading.textContent = "";
@@ -5007,6 +5011,20 @@
       empty.textContent = "";
     }
     bindRovingChipList(componentList);
+    syncComponentListExpand();
+  }
+
+  function syncComponentListExpand() {
+    if (!componentList) return;
+    var q = componentFilterQuery && componentFilterQuery.value ? componentFilterQuery.value.trim() : "";
+    var total = componentList.querySelectorAll(".filter-chip").length;
+    if (q) componentListExpanded = true;
+    componentList.classList.toggle("is-expanded", !!componentListExpanded || !!q);
+    if (componentFilterMore) {
+      componentFilterMore.hidden = !(total > 3 && !q);
+      componentFilterMore.textContent = componentListExpanded ? "Show fewer names" : "Show all " + total + " names";
+      componentFilterMore.setAttribute("aria-expanded", componentListExpanded ? "true" : "false");
+    }
   }
 
   function activeStageFieldLabel() {
@@ -5352,6 +5370,12 @@
   });
   if (componentFilterQuery) {
     componentFilterQuery.addEventListener("input", applyComponentNameFilter);
+  }
+  if (componentFilterMore) {
+    componentFilterMore.addEventListener("click", function () {
+      componentListExpanded = !componentListExpanded;
+      syncComponentListExpand();
+    });
   }
   if (activePillsEl) {
     activePillsEl.addEventListener("click", function (event) {
