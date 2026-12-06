@@ -1,7 +1,9 @@
 /**
  * Reusable slide deck. The talk page calls initDeck({ total: 11 }).
- * One-slide view, hash routing, keyboard, swipe, notes, and view-all.
- * No autoplay. Slide changes are an instant cut, or a CSS fade of 160ms.
+ * One-slide view, hash routing, keyboard, swipe, notes, view-all, and overview.
+ * No autoplay. With motion allowed, a slide fades and rises in 240ms and the
+ * selection frame draws in 260ms. Overview fades in 180ms. Reduced motion
+ * cuts instantly.
  */
 
 export function initDeck(config = {}) {
@@ -14,6 +16,10 @@ export function initDeck(config = {}) {
   const counter = document.getElementById("counter");
   const viewToggle = document.getElementById("viewToggle");
   const notesToggle = document.getElementById("notesToggle");
+  const overviewToggle = document.getElementById("overviewToggle");
+  const overview = document.getElementById("deck-overview");
+  const overviewGrid = document.getElementById("overviewGrid");
+  const overviewClose = document.getElementById("overviewClose");
   const status = document.getElementById("deck-status");
   const keyHint = document.getElementById("keyHint");
 
@@ -23,6 +29,9 @@ export function initDeck(config = {}) {
   let current = 0;
   let viewAll = false;
   let notesOn = false;
+  let overviewOpen = false;
+  let overviewGen = 0;
+  let enterTimer = 0;
 
   function talkSlides() {
     return [...deck.querySelectorAll(":scope > .slide")].filter((section) => {
@@ -64,6 +73,255 @@ export function initDeck(config = {}) {
     root.style.scrollBehavior = previous;
   }
 
+  function motionOK() {
+    return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function motionMs(name, fallback) {
+    const raw = getComputedStyle(document.documentElement).getPropertyValue(name);
+    const n = parseFloat(raw);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function watchControls() {
+    const bar = document.querySelector(".deck-controls");
+    if (!bar) return;
+    const apply = () => {
+      const next = Math.ceil(bar.getBoundingClientRect().height) + "px";
+      if (document.documentElement.style.getPropertyValue("--deck-scroll-pad") !== next) {
+        document.documentElement.style.setProperty("--deck-scroll-pad", next);
+      }
+    };
+    apply();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(apply);
+    observer.observe(bar);
+  }
+
+  function fillOverview() {
+    if (!overviewGrid) return;
+    overviewGrid.replaceChildren();
+    talkSlides().forEach((section) => {
+      const n = parseInt(section.id.slice("slide-".length), 10);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "overview__cell";
+      btn.dataset.slide = String(n);
+
+      const meta = document.createElement("span");
+      meta.className = "overview__meta";
+      const num = document.createElement("span");
+      num.className = "overview__num";
+      num.textContent = String(n);
+      const state = document.createElement("span");
+      state.className = "overview__state";
+      state.textContent = "Current";
+      state.hidden = true;
+      meta.append(num, state);
+
+      const name = document.createElement("span");
+      name.className = "overview__name";
+      const heading = section.querySelector("h1, h2");
+      name.textContent = heading ? heading.textContent.replace(/\s+/g, " ").trim() : "";
+
+      const bar = document.createElement("span");
+      bar.className = "overview__bar";
+      bar.setAttribute("aria-hidden", "true");
+
+      btn.append(meta, name, bar);
+      overviewGrid.append(btn);
+    });
+  }
+
+  function markCurrent() {
+    if (!overviewGrid) return;
+    overviewGrid.querySelectorAll(".overview__cell").forEach((cell) => {
+      const on = parseInt(cell.dataset.slide, 10) === current;
+      const state = cell.querySelector(".overview__state");
+      if (on) cell.setAttribute("aria-current", "true");
+      else cell.removeAttribute("aria-current");
+      if (state) state.hidden = !on;
+    });
+  }
+
+  function currentCell() {
+    if (!overviewGrid) return null;
+    return overviewGrid.querySelector('.overview__cell[aria-current="true"]')
+      || overviewGrid.querySelector(".overview__cell");
+  }
+
+  function overviewCells() {
+    if (!overviewGrid) return [];
+    return [...overviewGrid.querySelectorAll(".overview__cell")];
+  }
+
+  function columnCount(cells) {
+    if (cells.length < 2) return 1;
+    const top = cells[0].getBoundingClientRect().top;
+    let count = 0;
+    for (const cell of cells) {
+      if (Math.abs(cell.getBoundingClientRect().top - top) > 4) break;
+      count += 1;
+    }
+    return Math.max(1, count);
+  }
+
+  function moveCell(delta) {
+    const cells = overviewCells();
+    if (!cells.length) return;
+    let index = cells.indexOf(document.activeElement);
+    if (index < 0) {
+      index = cells.findIndex((cell) => cell.getAttribute("aria-current") === "true");
+    }
+    if (index < 0) index = 0;
+    const next = Math.max(0, Math.min(cells.length - 1, index + delta));
+    cells[next].focus();
+  }
+
+  function focusablesInOverview() {
+    if (!overview) return [];
+    return [...overview.querySelectorAll("button")].filter((el) => !el.disabled && el.getClientRects().length > 0);
+  }
+
+  function setInert(on) {
+    ["site-nav", ".deck-controls", "#deck", "#deck-status", "#keyHint", "#deck-start", "site-footer"].forEach((sel) => {
+      document.querySelectorAll(sel).forEach((el) => {
+        el.inert = on;
+      });
+    });
+  }
+
+  function restoreSlideFocus() {
+    const section = sectionFor(current);
+    if (!section) return;
+    if (viewAll) section.scrollIntoView({ block: "start" });
+    else scrollTopInstant();
+    section.focus({ preventScroll: true });
+    announce(current);
+  }
+
+  function openOverview() {
+    if (!overview || !overviewGrid) return;
+    overviewGen += 1;
+    if (!overviewGrid.childElementCount) fillOverview();
+    markCurrent();
+    overviewOpen = true;
+    document.documentElement.classList.add("deck-overview");
+    overview.hidden = false;
+    overview.removeAttribute("aria-hidden");
+    if (overviewToggle) overviewToggle.setAttribute("aria-expanded", "true");
+    setInert(true);
+    const reveal = () => {
+      if (!overviewOpen) return;
+      overview.classList.add("is-open");
+    };
+    if (motionOK()) {
+      window.requestAnimationFrame(() => window.requestAnimationFrame(reveal));
+    } else {
+      reveal();
+    }
+    const cell = currentCell();
+    if (cell) cell.focus();
+  }
+
+  function dismissOverview(opts = {}) {
+    if (!overview) return;
+    const gen = ++overviewGen;
+    const wasOpen = overviewOpen || !overview.hidden;
+    overviewOpen = false;
+    if (overviewToggle) overviewToggle.setAttribute("aria-expanded", "false");
+    if (!opts.restore) setInert(false);
+    if (!wasOpen) return;
+    overview.classList.remove("is-open");
+    const finish = () => {
+      if (gen !== overviewGen) return;
+      overview.hidden = true;
+      overview.removeAttribute("aria-hidden");
+      document.documentElement.classList.remove("deck-overview");
+      if (opts.restore) {
+        setInert(false);
+        restoreSlideFocus();
+      }
+    };
+    if (!motionOK()) {
+      finish();
+      return;
+    }
+    const onEnd = (event) => {
+      if (event.target !== overview || event.propertyName !== "opacity") return;
+      overview.removeEventListener("transitionend", onEnd);
+      finish();
+    };
+    overview.addEventListener("transitionend", onEnd);
+    window.setTimeout(() => {
+      overview.removeEventListener("transitionend", onEnd);
+      finish();
+    }, motionMs("--deck-overview-ms", 180) + 60);
+  }
+
+  function goToSlide(n) {
+    const wasAll = viewAll;
+    dismissOverview({ restore: false });
+    if (wasAll) setViewAll(false, { show: false });
+    showSlide(n, { force: true, focus: true });
+    if (overview) overview.setAttribute("aria-hidden", "true");
+  }
+
+  function onOverviewKey(event) {
+    const key = event.key;
+    if (key === "Escape") {
+      event.preventDefault();
+      dismissOverview({ restore: true });
+      return;
+    }
+    if (key === "o" || key === "O") {
+      event.preventDefault();
+      dismissOverview({ restore: true });
+      return;
+    }
+    if (key === "Tab") {
+      const items = focusablesInOverview();
+      if (items.length < 2) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
+    if (key === "Home") {
+      event.preventDefault();
+      const cells = overviewCells();
+      if (cells[0]) cells[0].focus();
+      return;
+    }
+    if (key === "End") {
+      event.preventDefault();
+      const cells = overviewCells();
+      if (cells.length) cells[cells.length - 1].focus();
+      return;
+    }
+    const cells = overviewCells();
+    const cols = columnCount(cells);
+    if (key === "ArrowRight") {
+      event.preventDefault();
+      moveCell(1);
+    } else if (key === "ArrowLeft") {
+      event.preventDefault();
+      moveCell(-1);
+    } else if (key === "ArrowDown") {
+      event.preventDefault();
+      moveCell(cols);
+    } else if (key === "ArrowUp") {
+      event.preventDefault();
+      moveCell(-cols);
+    }
+  }
+
   function slideFromLocation() {
     const match = location.hash.match(/^#slide-(\d+)$/);
     if (!match) return 0;
@@ -75,6 +333,13 @@ export function initDeck(config = {}) {
   function syncFromLocation() {
     const n = slideFromLocation();
     if (!n) return;
+    if (overviewOpen) {
+      showSlide(n, { force: true, focus: false });
+      markCurrent();
+      const cell = currentCell();
+      if (cell) cell.focus();
+      return;
+    }
     if (viewAll) {
       current = n;
       if (counter) counter.textContent = n + " / " + total;
@@ -101,10 +366,14 @@ export function initDeck(config = {}) {
     const deckTitle = document.getElementById("deck-title");
     if (deckTitle) deckTitle.setAttribute("aria-hidden", n === 1 ? "true" : "false");
     revealImages(section);
-    if (section && deck.classList.contains("is-ready") && !same) {
+    if (section && deck.classList.contains("is-ready") && !same && motionOK()) {
+      deck.querySelectorAll(".slide.is-entering").forEach((el) => el.classList.remove("is-entering"));
       section.classList.add("is-entering");
-      window.setTimeout(() => section.classList.remove("is-entering"), 180);
+      const wait = Math.max(motionMs("--deck-enter-ms", 240), motionMs("--deck-select-ms", 260)) + 40;
+      window.clearTimeout(enterTimer);
+      enterTimer = window.setTimeout(() => section.classList.remove("is-entering"), wait);
     }
+    if (overviewOpen) markCurrent();
     if (!same || opts.force) announce(n);
     if (opts.focus && section) {
       scrollTopInstant();
@@ -116,7 +385,7 @@ export function initDeck(config = {}) {
     }
   }
 
-  function setViewAll(on) {
+  function setViewAll(on, opts = {}) {
     viewAll = on;
     deck.classList.toggle("is-all", on);
     document.body.classList.toggle("deck-present", !on);
@@ -129,9 +398,9 @@ export function initDeck(config = {}) {
     if (nextBtn) nextBtn.disabled = on;
     if (on) {
       revealImages(deck);
-      scrollTopInstant();
-    } else {
-      showSlide(current || 1, { force: true, focus: true });
+      if (opts.focus !== false) scrollTopInstant();
+    } else if (opts.show !== false) {
+      showSlide(current || 1, { force: true, focus: opts.focus !== false });
     }
   }
 
@@ -149,8 +418,14 @@ export function initDeck(config = {}) {
     return !!target.closest("input, textarea, select, [contenteditable='true'], [contenteditable='']");
   }
 
-  if (prevBtn) prevBtn.addEventListener("click", () => showSlide(current - 1, { focus: true }));
-  if (nextBtn) nextBtn.addEventListener("click", () => showSlide(current + 1, { focus: true }));
+  if (prevBtn) prevBtn.addEventListener("click", () => {
+    if (overviewOpen) return;
+    showSlide(current - 1, { focus: true });
+  });
+  if (nextBtn) nextBtn.addEventListener("click", () => {
+    if (overviewOpen) return;
+    showSlide(current + 1, { focus: true });
+  });
   if (viewToggle) {
     viewToggle.setAttribute("aria-pressed", "false");
     viewToggle.addEventListener("click", () => setViewAll(!viewAll));
@@ -159,11 +434,37 @@ export function initDeck(config = {}) {
     notesToggle.setAttribute("aria-pressed", "false");
     notesToggle.addEventListener("click", () => setNotes(!notesOn));
   }
+  if (overviewToggle) {
+    overviewToggle.setAttribute("aria-expanded", "false");
+    overviewToggle.addEventListener("click", () => {
+      if (overviewOpen) dismissOverview({ restore: true });
+      else openOverview();
+    });
+  }
+  if (overviewClose) {
+    overviewClose.addEventListener("click", () => dismissOverview({ restore: true }));
+  }
+  if (overviewGrid) {
+    overviewGrid.addEventListener("click", (event) => {
+      const cell = event.target.closest(".overview__cell");
+      if (!cell) return;
+      goToSlide(parseInt(cell.dataset.slide, 10));
+    });
+  }
 
   document.addEventListener("keydown", (event) => {
-    if (viewAll) return;
     if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
     if (typingInField(event.target)) return;
+    if (overviewOpen) {
+      onOverviewKey(event);
+      return;
+    }
+    if ((event.key === "o" || event.key === "O") && !(event.target.closest && event.target.closest(".table-scroll"))) {
+      event.preventDefault();
+      openOverview();
+      return;
+    }
+    if (viewAll) return;
     if (event.target.closest && event.target.closest(".table-scroll")) return;
 
     const key = event.key;
@@ -197,7 +498,7 @@ export function initDeck(config = {}) {
 
   let swipe = null;
   deck.addEventListener("touchstart", (event) => {
-    if (viewAll || event.touches.length !== 1) {
+    if (overviewOpen || viewAll || event.touches.length !== 1) {
       swipe = null;
       return;
     }
@@ -209,7 +510,7 @@ export function initDeck(config = {}) {
   }, { passive: true });
 
   deck.addEventListener("touchend", (event) => {
-    if (!swipe || viewAll || event.touches.length > 0) {
+    if (!swipe || overviewOpen || viewAll || event.touches.length > 0) {
       swipe = null;
       return;
     }
@@ -229,6 +530,9 @@ export function initDeck(config = {}) {
 
   window.addEventListener("hashchange", syncFromLocation);
   window.addEventListener("popstate", syncFromLocation);
+
+  fillOverview();
+  watchControls();
 
   const fromHash = slideFromLocation();
   showSlide(fromHash || 1, { focus: fromHash > 0, force: true });
