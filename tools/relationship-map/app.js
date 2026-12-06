@@ -121,6 +121,23 @@
     ["manufacturing", "Manufacturing", "/data/manufacturing-controls.json"],
     ["tapestry", "Tapestry", "/data/tapestry-controls.json"]
   ];
+  var STAGE_FIELD_BY_SLUG = {
+    common: "lifecycle_stage",
+    defense: "lifecycle_stage",
+    manufacturing: "lifecycle_stage",
+    tapestry: "lifecycle_stage",
+    finance: "mrm_stage",
+    healthcare: "clinical_stage",
+    insurance: "insurance_stage",
+    "public-sector": "public_sector_stage"
+  };
+  var STAGE_FIELD_LABEL = {
+    lifecycle_stage: "Lifecycle stage",
+    mrm_stage: "MRM stage",
+    clinical_stage: "Clinical stage",
+    insurance_stage: "Insurance stage",
+    public_sector_stage: "Public sector stage"
+  };
   var COMMON_SECTOR = CONTROL_FILES[0][1];
   var controlAliases = {};
 
@@ -161,6 +178,10 @@
   var activePillsEl = document.getElementById("active-filter-pills");
   var clearFiltersBtn = document.getElementById("clear-filters");
   var layerList = document.getElementById("layer-filter-list");
+  var componentList = document.getElementById("component-filter-list");
+  var stageList = document.getElementById("stage-filter-list");
+  var stageFieldset = document.getElementById("stage-filter-fieldset");
+  var stageFilterBlock = document.querySelector(".control-group-filters");
   var tapestryInput = document.getElementById("show-tapestry");
   var contextBtn = document.getElementById("show-context");
   var contextBoard = document.getElementById("context-board");
@@ -226,6 +247,9 @@
   var showTapestry = false;
   var selectedModels = [];
   var selectedLayers = [];
+  var controlSetView = "both";
+  var selectedComponents = [];
+  var selectedStages = [];
   var personaPick = "";
   var reqPick = "";
   var catalog = null;
@@ -275,8 +299,115 @@
     return isAllLayers() ? "all" : selectedLayers.join(",");
   }
 
+  function hasControlGroupFilter() {
+    return controlSetView !== "both" || selectedComponents.length > 0 || selectedStages.length > 0;
+  }
+
+  function isCommonCatalogControl(attrs) {
+    return !!(attrs && attrs.kind === "control" && attrs.vertical === "common");
+  }
+
+  function controlCatalogKind(attrs) {
+    if (!attrs || attrs.kind !== "control") return "";
+    return isCommonCatalogControl(attrs) ? "common" : "sector";
+  }
+
+  function controlSetAllowed(attrs) {
+    if (!attrs || attrs.kind !== "control") return false;
+    if (controlSetView === "both") return true;
+    if (controlSetView === "common") return isCommonCatalogControl(attrs);
+    if (controlSetView === "sector") return attrs.vertical !== "common" && attrs.vertical !== "tapestry";
+    return true;
+  }
+
+  function componentAllowed(attrs) {
+    if (!selectedComponents.length) return true;
+    return !!(attrs && selectedComponents.indexOf(attrs.component || "") !== -1);
+  }
+
+  function readControlStage(attrs) {
+    if (!attrs || attrs.kind !== "control") return "";
+    var field = STAGE_FIELD_BY_SLUG[attrs.vertical];
+    return field ? String(attrs[field] || "") : "";
+  }
+
+  function stageFilterEnabled() {
+    var fields = {};
+    var hasStage = false;
+    controlsForGroupOptions().forEach(function (id) {
+      var attrs = graph.getNodeAttributes(id);
+      var field = STAGE_FIELD_BY_SLUG[attrs.vertical];
+      if (!field) return;
+      fields[field] = true;
+      if (readControlStage(attrs)) hasStage = true;
+    });
+    return hasStage && Object.keys(fields).length === 1;
+  }
+
+  function stageAllowed(attrs) {
+    if (!selectedStages.length || !stageFilterEnabled()) return true;
+    return selectedStages.indexOf(readControlStage(attrs)) !== -1;
+  }
+
+  function controlGroupAllowed(attrs) {
+    return controlSetAllowed(attrs) && componentAllowed(attrs) && stageAllowed(attrs);
+  }
+
+  function controlForChain(attrs) {
+    return controlInChain(attrs) && controlGroupAllowed(attrs);
+  }
+
+  function controlSetLabel() {
+    if (controlSetView === "common") return "Common only";
+    if (controlSetView === "sector") return "Sector only";
+    return "Both";
+  }
+
+  function controlGroupFilterKey() {
+    return [controlSetView, selectedComponents.join(","), selectedStages.join(",")].join("|");
+  }
+
+  function controlsForGroupOptions() {
+    var ids = [];
+    graph.forEachNode(function (id, attrs) {
+      if (attrs.kind !== "control" || !nodeAllowed(attrs) || !layerAllowed(attrs)) return;
+      if (isAllModels() && !(attrs.coreModels && attrs.coreModels.length) && !isTapestryRecord(attrs)) return;
+      if (!attrs.layer) return;
+      if (!controlSetAllowed(attrs)) return;
+      ids.push(id);
+    });
+    return ids.sort(compareControlIds);
+  }
+
+  function componentOptions() {
+    var seen = {};
+    var options = [];
+    controlsForGroupOptions().forEach(function (id) {
+      var component = graph.getNodeAttribute(id, "component") || "";
+      if (!component || seen[component]) return;
+      seen[component] = true;
+      options.push(component);
+    });
+    options.sort(function (a, b) { return textOrder(a, b); });
+    return options;
+  }
+
+  function stageOptions() {
+    if (!stageFilterEnabled()) return [];
+    var seen = {};
+    var options = [];
+    controlsForGroupOptions().forEach(function (id) {
+      var stage = readControlStage(graph.getNodeAttributes(id));
+      if (!stage || seen[stage]) return;
+      seen[stage] = true;
+      options.push(stage);
+    });
+    options.sort(function (a, b) { return textOrder(a, b); });
+    return options;
+  }
+
   function hasActiveFilters() {
-    return !isAllModels() || !isAllLayers() || showTapestry || !!(searchInput && searchInput.value.trim());
+    return !isAllModels() || !isAllLayers() || hasControlGroupFilter() || showTapestry || !!(searchInput && searchInput.value.trim());
   }
 
   function showError(message, focusRetry) {
@@ -608,7 +739,8 @@
         else if (!tapestry) stats.noModels += 1;
         if (!tapestry && !directCore && sectorModels.length) stats.mappedFromSector += 1;
         var fullId = "srf.control." + file.slug + "." + control.id;
-        addNode(id, {
+        var stageField = STAGE_FIELD_BY_SLUG[file.slug];
+        var nodeAttrs = {
           kind: "control",
           name: control.title,
           label: file.short + " " + String(control.id || "").replace(/^SRF-(COM-)?/, ""),
@@ -617,9 +749,10 @@
           meta: file.name,
           vertical: file.slug,
           layer: control.layer || "",
+          component: control.component || "",
           coreModels: coreModels,
           otherModels: otherModels,
-          searchExtra: [control.description],
+          searchExtra: [control.description, control.component, stageField ? control[stageField] : ""],
           description: control.description || "",
           sectorModels: sectorModels,
           accountablePersona: control.accountable_persona || "",
@@ -630,7 +763,9 @@
           crossLayerNote: control.cross_layer_note || "",
           tapestry: tapestry,
           provenance: tapestry ? "proposed-extension" : (control.provenance || "")
-        });
+        };
+        if (stageField && control[stageField]) nodeAttrs[stageField] = control[stageField];
+        addNode(id, nodeAttrs);
         catalog.byFull[fullId] = id;
         (control.former_ids || []).forEach(function (oldId) {
           controlAliases[oldId] = id;
@@ -1058,6 +1193,7 @@
       evidenceText: attrs.evidenceText || "",
       evidenceDetail: attrs.evidenceDetail || "",
       crossLayerNote: attrs.crossLayerNote || "",
+      catalog: controlCatalogKind(attrs),
       tapestry: isTapestryRecord(attrs)
     };
   }
@@ -1108,7 +1244,7 @@
         ref: node ? node.attrs.ref : "",
         vertical: node ? node.attrs.vertical : "",
         citation: row.citation || "",
-        inChain: !!(node && controlInChain(node.attrs))
+        inChain: !!(node && controlForChain(node.attrs))
       };
     });
   }
@@ -1258,7 +1394,7 @@
     var nodes = [];
     var seen = {};
     graph.forEachNode(function (id, controlAttrs) {
-      if (!controlInChain(controlAttrs) || seen[id]) return;
+      if (!controlForChain(controlAttrs) || seen[id]) return;
       var direct = (threat.related_controls || []).indexOf(controlAttrs.fullId) !== -1;
       var vias = direct ? [] : viasBetween(threat, controlAttrs);
       if (!direct && !vias.length) return;
@@ -1420,7 +1556,7 @@
     var chain = blankChain("persona");
     var nodes = [];
     graph.forEachNode(function (nodeId, attrs) {
-      if (!controlInChain(attrs)) return;
+      if (!controlForChain(attrs)) return;
       var named = modelsFor(attrs).some(function (modelId) {
         return (attrs.accountableByModel || {})[modelId] === id;
       });
@@ -1578,7 +1714,7 @@
   var obligationChoiceCache = { key: "", cards: [], byId: {} };
 
   function obligationChoiceCards() {
-    var key = [modelFilterKey(), layerFilterKey(), showTapestry].join("|");
+    var key = [modelFilterKey(), layerFilterKey(), showTapestry, controlGroupFilterKey()].join("|");
     if (obligationChoiceCache.key === key) return obligationChoiceCache.cards;
     var seen = {};
     var cards = [];
@@ -1608,7 +1744,7 @@
     var nodes = [];
     var card = null;
     graph.forEachNode(function (nodeId, attrs) {
-      if (!controlInChain(attrs)) return;
+      if (!controlForChain(attrs)) return;
       var cited = citationsForControl(attrs);
       var hit = null;
       var instrumentLevel = false;
@@ -1676,7 +1812,7 @@
     if (isTapestryRecord(attrs) && !showTapestry) return null;
     if (attrs.kind === "risk") return chainFromRisk(nodeId, attrs);
     if (attrs.kind === "control") {
-      if (!controlInChain(attrs)) return null;
+      if (!controlForChain(attrs)) return null;
       return chainFromControl(nodeId, attrs);
     }
     return null;
@@ -3374,6 +3510,7 @@
     var every = [];
     graph.forEachNode(function (id, attrs) {
       if (attrs.kind !== "control" || !nodeAllowed(attrs) || !layerAllowed(attrs)) return;
+      if (!controlGroupAllowed(attrs)) return;
       if (isAllModels() && !(attrs.coreModels && attrs.coreModels.length) && !isTapestryRecord(attrs)) return;
       if (!attrs.layer) return;
       every.push(id);
@@ -3506,14 +3643,27 @@
   }
 
   function controlColumnBoxes(controls) {
+    var scoped = controls;
+    if (controlSetView === "common") {
+      scoped = controls.filter(function (item) {
+        return item.vertical === "common" || (showTapestry && item.vertical === "tapestry");
+      });
+    } else if (controlSetView === "sector") {
+      scoped = controls.filter(function (item) {
+        return item.vertical !== "common" && item.vertical !== "tapestry";
+      });
+    }
     var common = [];
     var sector = [];
-    controls.forEach(function (item) {
+    if (controlSetView !== "both") {
+      return { boxes: scoped, sectorCount: 0 };
+    }
+    scoped.forEach(function (item) {
       if (item.vertical === "common" || (showTapestry && item.vertical === "tapestry")) common.push(item);
       else sector.push(item);
     });
     if (!sector.length) {
-      return { boxes: controls, sectorCount: 0 };
+      return { boxes: scoped, sectorCount: 0 };
     }
     if (!isAllLayers()) {
       return { boxes: common.concat(sector), sectorCount: 0 };
@@ -3522,6 +3672,35 @@
       return { boxes: common.concat(sector), sectorCount: sector.length };
     }
     return { boxes: common, sectorCount: sector.length };
+  }
+
+  function narrowChainToControlScope(chain) {
+    if (!chain || chain.blank || !hasControlGroupFilter()) return;
+    var allowed = {};
+    chain.controls.forEach(function (item) { allowed[item.id] = true; });
+    var personaRoots = {};
+    chain.personaCards = chain.personaCards.filter(function (card) {
+      if (card.controlId.indexOf("persona:") === 0) {
+        personaRoots[card.id] = true;
+        return true;
+      }
+      return !!allowed[card.controlId];
+    });
+    chain.obligations = chain.obligations.filter(function (item) {
+      if (item.sources && item.sources.some(function (row) { return row.nodeId && allowed[row.nodeId]; })) return true;
+      return chain.edges.some(function (edge) {
+        if (edge.from !== item.id && edge.to !== item.id) return false;
+        return allowed[edge.from] || allowed[edge.to];
+      });
+    });
+    var kept = {};
+    chain.risks.forEach(function (item) { kept[item.id] = true; });
+    chain.obligations.forEach(function (item) { kept[item.id] = true; });
+    Object.keys(allowed).forEach(function (id) { kept[id] = true; });
+    Object.keys(personaRoots).forEach(function (id) { kept[id] = true; });
+    chain.edges = chain.edges.filter(function (edge) {
+      return !!(kept[edge.from] && kept[edge.to]);
+    });
   }
 
   function layerName(layerId) {
@@ -3673,6 +3852,7 @@
     graph.forEachNode(function (id, attrs) {
       if (attrs.kind !== "control" && attrs.kind !== "risk") return;
       if (!nodeAllowed(attrs) || !layerAllowed(attrs)) return;
+      if (attrs.kind === "control" && !controlGroupAllowed(attrs)) return;
       allowed.push(id);
       if (searchHaystackMatches(attrs.search, q)) ids.push(id);
     });
@@ -3811,8 +3991,12 @@
   function scopeSummaryLine() {
     var model = modelFilterLabel("All models");
     var layer = layerFilterLabel("All layers");
-    var tapestry = showTapestry ? "Tapestry on" : "Tapestry off";
-    return model + " \u00b7 " + layer + " \u00b7 " + tapestry;
+    var bits = [model, layer];
+    if (controlSetView !== "both") bits.push("Control set: " + controlSetLabel());
+    if (selectedComponents.length) bits.push("Components: " + selectedComponents.join(", "));
+    if (selectedStages.length && stageFilterEnabled()) bits.push("Stages: " + selectedStages.join(", "));
+    bits.push(showTapestry ? "Tapestry on" : "Tapestry off");
+    return bits.join(" \u00b7 ");
   }
 
   function renderActivePills() {
@@ -3825,6 +4009,17 @@
     selectedLayers.forEach(function (id) {
       pills.push({ kind: "layer", value: id, label: "Layer: " + id });
     });
+    if (controlSetView !== "both") {
+      pills.push({ kind: "controlset", value: controlSetView, label: "Control set: " + controlSetLabel() });
+    }
+    selectedComponents.forEach(function (id) {
+      pills.push({ kind: "component", value: id, label: "Component: " + id });
+    });
+    if (stageFilterEnabled()) {
+      selectedStages.forEach(function (id) {
+        pills.push({ kind: "stage", value: id, label: "Stage: " + id });
+      });
+    }
     if (showTapestry) {
       pills.push({ kind: "tapestry", value: "1", label: "Tapestry: On" });
     }
@@ -3861,6 +4056,7 @@
     if (summaryEl) {
       summaryEl.textContent = modelFilterLabel("All operating models") + ", " + layerFilterLabel("all layers") + ": " + unit(controlCount, "control", "controls") + ", " + unit(riskCount, "risk", "risks");
     }
+    renderControlGroupFilters();
     renderActivePills();
   }
 
@@ -3875,6 +4071,26 @@
     });
     document.querySelectorAll('input[name="layer"]').forEach(function (input) {
       var checked = input.value === "all" ? isAllLayers() : selectedLayers.indexOf(input.value) !== -1;
+      input.checked = checked;
+      if (input.parentNode && input.parentNode.classList) {
+        input.parentNode.classList.toggle("is-checked", checked);
+      }
+    });
+    document.querySelectorAll('input[name="control-set"]').forEach(function (input) {
+      input.checked = input.value === controlSetView;
+      if (input.parentNode && input.parentNode.classList) {
+        input.parentNode.classList.toggle("is-checked", input.checked);
+      }
+    });
+    document.querySelectorAll('input[name="control-component"]').forEach(function (input) {
+      var checked = input.value === "all" ? !selectedComponents.length : selectedComponents.indexOf(input.value) !== -1;
+      input.checked = checked;
+      if (input.parentNode && input.parentNode.classList) {
+        input.parentNode.classList.toggle("is-checked", checked);
+      }
+    });
+    document.querySelectorAll('input[name="control-stage"]').forEach(function (input) {
+      var checked = input.value === "all" ? !selectedStages.length : selectedStages.indexOf(input.value) !== -1;
       input.checked = checked;
       if (input.parentNode && input.parentNode.classList) {
         input.parentNode.classList.toggle("is-checked", checked);
@@ -4024,9 +4240,12 @@
       if (slugs.length) params.set("model", slugs.join(","));
     }
     if (!isAllLayers()) params.set("layer", selectedLayers.join(","));
+    if (controlSetView !== "both") params.set("controlset", controlSetView);
+    if (selectedComponents.length) params.set("component", selectedComponents.join(","));
+    if (selectedStages.length && stageFilterEnabled()) params.set("stage", selectedStages.join(","));
     if (showTapestry) params.set("tapestry", "1");
     if (view === "context") params.set("view", "context");
-    else if (hasNode || !isAllModels() || !isAllLayers() || showTapestry) params.set("view", "list");
+    else if (hasNode || !isAllModels() || !isAllLayers() || hasControlGroupFilter() || showTapestry) params.set("view", "list");
     return params.toString().replace(/%3A/g, ":").replace(/%2C/g, ",");
   }
 
@@ -4099,7 +4318,9 @@
   }
 
   function commit(push) {
+    renderControlGroupFilters();
     currentChain = chainForState();
+    narrowChainToControlScope(currentChain);
     if (view !== "chain") chainFocus = "";
     if (currentChain) finalizeChainDisplay(currentChain);
     if (currentChain) renderChain(currentChain);
@@ -4250,6 +4471,21 @@
       if (LAYERS.indexOf(tok) !== -1 && selectedLayers.indexOf(tok) === -1) selectedLayers.push(tok);
     });
     selectedLayers.sort(function (a, b) { return LAYERS.indexOf(a) - LAYERS.indexOf(b); });
+
+    var rawControlSet = String(params.get("controlset") || "both").trim().toLowerCase();
+    controlSetView = rawControlSet === "common" || rawControlSet === "sector" ? rawControlSet : "both";
+
+    selectedComponents = [];
+    String(params.get("component") || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (tok) {
+      if (selectedComponents.indexOf(tok) === -1) selectedComponents.push(tok);
+    });
+    selectedComponents.sort(function (a, b) { return textOrder(a, b); });
+
+    selectedStages = [];
+    String(params.get("stage") || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (tok) {
+      if (selectedStages.indexOf(tok) === -1) selectedStages.push(tok);
+    });
+    selectedStages.sort(function (a, b) { return textOrder(a, b); });
 
     showTapestry = params.get("tapestry") === "1";
     linkHits = null;
@@ -4459,7 +4695,7 @@
       if (people.childNodes.length) body.appendChild(people);
       var controls = [];
       graph.forEachNode(function (id, attrs) {
-        if (attrs.kind !== "control" || attrs.layer !== layerId || !nodeAllowed(attrs)) return;
+        if (attrs.kind !== "control" || attrs.layer !== layerId || !nodeAllowed(attrs) || !controlGroupAllowed(attrs)) return;
         controls.push(id);
       });
       controls.sort(compareControlIds);
@@ -4577,9 +4813,12 @@
   }
 
   function clearFilters(push) {
-    var changed = !isAllModels() || !isAllLayers() || showTapestry;
+    var changed = !isAllModels() || !isAllLayers() || hasControlGroupFilter() || showTapestry;
     selectedModels = [];
     selectedLayers = [];
+    controlSetView = "both";
+    selectedComponents = [];
+    selectedStages = [];
     if (showTapestry) {
       showTapestry = false;
       if (root && graph.hasNode(root) && !nodeAllowed(graph.getNodeAttributes(root))) {
@@ -4622,6 +4861,110 @@
         chainFocus = "";
       }
     }
+    commit(push);
+  }
+
+  function renderChipFilter(host, inputName, options, selected, allLabel) {
+    if (!host) return;
+    host.textContent = "";
+    var chips = [{ id: "all", label: allLabel || "All" }].concat(options.map(function (value) {
+      return { id: value, label: value };
+    }));
+    chips.forEach(function (chip) {
+      var label = document.createElement("label");
+      label.className = "filter-chip";
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.name = inputName;
+      input.value = chip.id;
+      input.checked = chip.id === "all" ? !selected.length : selected.indexOf(chip.id) !== -1;
+      label.classList.toggle("is-checked", input.checked);
+      var text = document.createElement("span");
+      text.textContent = chip.label;
+      label.appendChild(input);
+      label.appendChild(text);
+      host.appendChild(label);
+    });
+  }
+
+  function activeStageFieldLabel() {
+    var field = "";
+    controlsForGroupOptions().forEach(function (id) {
+      var slug = graph.getNodeAttribute(id, "vertical");
+      if (STAGE_FIELD_BY_SLUG[slug]) field = STAGE_FIELD_BY_SLUG[slug];
+    });
+    return STAGE_FIELD_LABEL[field] || "Lifecycle stage";
+  }
+
+  function renderControlGroupFilters() {
+    if (!graph) return;
+    var components = componentOptions();
+    renderChipFilter(componentList, "control-component", components, selectedComponents, "All");
+    if (componentList && !components.length) componentList.hidden = true;
+    else if (componentList) componentList.hidden = false;
+
+    var stages = stageOptions();
+    var enabled = stageFilterEnabled();
+    if (stageList) stageList.hidden = !enabled;
+    if (stageFieldset) stageFieldset.hidden = !enabled;
+    var stageLabel = document.getElementById("stage-filter-label");
+    if (stageLabel && enabled) stageLabel.textContent = activeStageFieldLabel();
+    if (!enabled) {
+      if (selectedStages.length) selectedStages = [];
+    } else {
+      renderChipFilter(stageList, "control-stage", stages, selectedStages, "All");
+    }
+    if (stageFilterBlock) stageFilterBlock.classList.toggle("is-stage-disabled", !enabled);
+  }
+
+  function setControlSetView(next, push) {
+    if (next !== "both" && next !== "common" && next !== "sector") return;
+    if (next === controlSetView) {
+      syncToggles();
+      return;
+    }
+    controlSetView = next;
+    selectedComponents = [];
+    selectedStages = [];
+    commit(push);
+  }
+
+  function toggleComponent(id, checked, push) {
+    if (id === "all") {
+      if (!selectedComponents.length) {
+        syncToggles();
+        return;
+      }
+      selectedComponents = [];
+      commit(push);
+      return;
+    }
+    var next = selectedComponents.slice();
+    var idx = next.indexOf(id);
+    if (checked && idx === -1) next.push(id);
+    else if (!checked && idx !== -1) next.splice(idx, 1);
+    next.sort(function (a, b) { return textOrder(a, b); });
+    selectedComponents = next;
+    commit(push);
+  }
+
+  function toggleStage(id, checked, push) {
+    if (id === "all") {
+      if (!selectedStages.length) {
+        syncToggles();
+        return;
+      }
+      selectedStages = [];
+      commit(push);
+      return;
+    }
+    if (!stageFilterEnabled()) return;
+    var next = selectedStages.slice();
+    var idx = next.indexOf(id);
+    if (checked && idx === -1) next.push(id);
+    else if (!checked && idx !== -1) next.splice(idx, 1);
+    next.sort(function (a, b) { return textOrder(a, b); });
+    selectedStages = next;
     commit(push);
   }
 
@@ -4764,7 +5107,11 @@
       csvEscape: csvEscape,
       matches: matches,
       compareCitation: compareCitation,
-      obligationGroupLabel: obligationGroupLabel
+      obligationGroupLabel: obligationGroupLabel,
+      controlCatalogKind: controlCatalogKind,
+      controlGroupAllowed: controlGroupAllowed,
+      controlSetView: function () { return controlSetView; },
+      narrowChainToControlScope: narrowChainToControlScope
     };
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -4864,6 +5211,15 @@
   tapestryInput.addEventListener("change", function () {
     setTapestry(tapestryInput.checked, true);
   });
+  document.addEventListener("change", function (event) {
+    var input = event.target;
+    if (!input || input.name === "control-set") {
+      if (input && input.name === "control-set") setControlSetView(input.value, true);
+      return;
+    }
+    if (input.name === "control-component") toggleComponent(input.value, input.checked, true);
+    else if (input.name === "control-stage") toggleStage(input.value, input.checked, true);
+  });
   if (activePillsEl) {
     activePillsEl.addEventListener("click", function (event) {
       var btn = event.target.closest("button.filter-pill");
@@ -4873,6 +5229,9 @@
       if (kind === "model") toggleModel(val, false, true);
       else if (kind === "layer") toggleLayer(val, false, true);
       else if (kind === "tapestry") setTapestry(false, true);
+      else if (kind === "controlset") setControlSetView("both", true);
+      else if (kind === "component") toggleComponent(val, false, true);
+      else if (kind === "stage") toggleStage(val, false, true);
       else if (kind === "query") {
         searchInput.value = "";
         linkHits = null;
@@ -5016,7 +5375,9 @@
       return item.citation && item.citation !== item.title ? item.citation + ": " + item.title : item.title;
     }), "None recorded.");
     section("Controls", chain.controls.map(function (item) {
-      return item.name + " (" + item.vertical + ":" + item.ref + (item.layer ? ", " + item.layer : "") + ")";
+      var suffix = item.vertical + ":" + item.ref + (item.layer ? ", " + item.layer : "");
+      if (item.catalog) suffix += ", catalog " + item.catalog;
+      return item.name + " (" + suffix + ")";
     }), "None recorded.");
     var personas = [];
     var counts = {};
@@ -5079,6 +5440,7 @@
         risk: riskDefault,
         obligation: obligationDefault,
         control: "",
+        catalog: "",
         persona: "",
         model: modelFilterLabel("All"),
         linkType: ""
@@ -5097,6 +5459,7 @@
             risk: riskDefault,
             obligation: obligationDefault,
             control: ctrl.name,
+            catalog: ctrl.catalog || controlCatalogKind(graph.hasNode(ctrl.id) ? graph.getNodeAttributes(ctrl.id) : null),
             persona: line.name,
             model: line.label,
             linkType: linkType
@@ -5108,6 +5471,7 @@
           risk: riskDefault,
           obligation: obligationDefault,
           control: ctrl.name,
+          catalog: ctrl.catalog || controlCatalogKind(graph.hasNode(ctrl.id) ? graph.getNodeAttributes(ctrl.id) : null),
           persona: "",
           model: modelFilterLabel("All"),
           linkType: linkType
@@ -5118,13 +5482,14 @@
   }
 
   function chainCsvText() {
-    var header = ["risk", "obligation", "control", "persona", "model", "link type"];
+    var header = ["risk", "obligation", "control", "catalog", "persona", "model", "link type"];
     var lines = [header.map(csvEscape).join(",")];
     chainCsvRows().forEach(function (row) {
       lines.push([
         row.risk,
         row.obligation,
         row.control,
+        row.catalog,
         row.persona,
         row.model,
         row.linkType
