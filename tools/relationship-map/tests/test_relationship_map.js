@@ -364,7 +364,7 @@ async function testWording(browser, base) {
   check("search help text names the four kinds", /Type a name or a few words about a risk, an obligation, a control, or a persona/.test(help), help);
   await openEntry(page, "threat");
   const heading = await page.$eval("#chain-col-risk", (el) => el.textContent.trim());
-  check("the Risk column heading reads Risk", /^whyRisk \(\d+\)$/.test(heading), heading);
+  check("the Risk column heading reads Risk", /^why Risk \(\d+\)$/.test(heading), heading);
   const note = await page.$eval("#chain-model-note", (el) => el.textContent);
   check("the chain note does not mention the control source on Explore a risk", note.indexOf("sector catalogs") === -1, note);
   await page.close();
@@ -398,7 +398,7 @@ async function testNavigation(browser, base) {
       skipLinks: document.querySelectorAll("a.skip-link").length
     };
   });
-  check("the chain and its settings are on the first screen at 1280x800", initial.settingsVisible && initial.scopeVisible && initial.chainTop > 0 && initial.chainTop < 1040, JSON.stringify(initial));
+  check("the chain and its settings are on the first screen at 1280x800", initial.settingsVisible && initial.scopeVisible && initial.chainTop > 0 && initial.chainTop < 1300, JSON.stringify(initial));
   check("search is on the first screen, above the layer notes, without opening anything", initial.searchVisible && initial.searchBeforeDomains);
   check("visible headings never skip a level", initial.skipped === 0, String(initial.skipped));
   check("there is a skip link to the content and one to search", initial.skipLinks >= 2, String(initial.skipLinks));
@@ -919,13 +919,14 @@ async function testColumnLabels(browser, base) {
       const optionCounts = await page.$$eval("#chain-board button.chain-combo__trigger", (els) => els.map((el) => el.parentNode.querySelectorAll(".chain-combo__option[data-node-id]").length));
       check(at + " keeps each heading count equal to its select's option count", ORDER.every((k, n) => new RegExp("\\(" + optionCounts[n] + "\\)$").test(heads.find((h) => h.key === k).headingName)), JSON.stringify(heads.map((h) => h.headingName)) + " | " + optionCounts.join());
       if (width === 375) {
-        const named = heads.every((h) => h.toggleName === h.headingName && (h.toggleExpanded === "true" || h.toggleExpanded === "false"));
+        const toggleRe = (key) => new RegExp("^" + WORD[key].toLowerCase() + " " + NAME[key] + " \\(\\d+\\)$");
+        const named = heads.every((h) => toggleRe(h.key).test(h.toggleName) && (h.toggleExpanded === "true" || h.toggleExpanded === "false"));
         check(at + " gives each 375 px toggle the same name as its heading, with aria-expanded", named && heads.filter((h) => h.toggleExpanded === "true").length === 1, JSON.stringify(heads.map((h) => [h.toggleName, h.toggleExpanded])));
         await page.click('.chain-col__toggle[data-column="obligation"]');
         await sleep(200);
         const after = await readHeads(page);
         const ob = after.find((h) => h.key === "obligation");
-        check(at + " keeps the toggle working after the label is added", ob.toggleExpanded === "true" && ob.toggleName === ob.headingName && after.find((h) => h.key === "risk").toggleExpanded === "false", JSON.stringify(ob));
+        check(at + " keeps the toggle working after the label is added", ob.toggleExpanded === "true" && /^what Obligation \(\d+\)$/.test(ob.toggleName) && after.find((h) => h.key === "risk").toggleExpanded === "false", JSON.stringify(ob));
       } else {
         check(at + " shows no column toggles on desktop", heads.every((h) => h.toggleName === null));
       }

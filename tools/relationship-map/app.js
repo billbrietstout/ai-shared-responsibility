@@ -138,6 +138,39 @@
     insurance_stage: "Insurance stage",
     public_sector_stage: "Public sector stage"
   };
+  // Display-only labels for near-duplicate component names.
+  // Catalog values, URLs, and ids are unchanged. Needs Research Lead review.
+  var COMPONENT_DISPLAY_LABEL = {
+    "Processes & Governance": "Processes & Governance (SRF v1.0)",
+    "Governance & Processes": "Governance & Processes (healthcare)",
+    "Governance and Processes": "Governance and Processes (insurance, public sector, defense, and manufacturing)",
+    "Application & Agent": "Application & Agent (healthcare)",
+    "Application and Agent": "Application and Agent (insurance)",
+    "Application and Integration": "Application and Integration (public sector)",
+    "Application and Orchestration": "Application and Orchestration (defense)",
+    "Application and Use Case": "Application and Use Case (defense and manufacturing)",
+    "Application Platforms": "Application Platforms (SRF v1.0)",
+    "Data & Training": "Data & Training (healthcare)",
+    "Data and Training": "Data and Training (insurance)",
+    "Data and Feedback": "Data and Feedback (defense)",
+    "Data and Input": "Data and Input (defense and manufacturing)",
+    "Data and Input Control": "Data and Input Control (public sector)",
+    "AI Training Data": "AI Training Data (SRF v1.0)",
+    "Platform & Infrastructure": "Platform & Infrastructure (healthcare)",
+    "Platform and Infrastructure": "Platform and Infrastructure (insurance, public sector, and manufacturing)",
+    "AI Platform": "AI Platform (defense)",
+    "AI Platform (Runtime and Infrastructure)": "AI Platform, runtime and infrastructure (defense)",
+    "Compute Infrastructure": "Compute Infrastructure (SRF v1.0)",
+    "Model": "Model (healthcare, insurance, and defense)",
+    "Model and Supplier": "Model and Supplier (public sector and manufacturing)",
+    "Model Governance": "Model Governance (SRF v1.0)",
+    "Model Distribution": "Model Distribution (SRF v1.0)",
+    "Foundation Models": "Foundation Models (SRF v1.0)"
+  };
+
+  function componentDisplayLabel(name) {
+    return COMPONENT_DISPLAY_LABEL[name] || name;
+  }
   var COMMON_SECTOR = CONTROL_FILES[0][1];
   var controlAliases = {};
 
@@ -179,6 +212,9 @@
   var clearFiltersBtn = document.getElementById("clear-filters");
   var layerList = document.getElementById("layer-filter-list");
   var componentList = document.getElementById("component-filter-list");
+  var componentFilterQuery = document.getElementById("component-filter-q");
+  var componentFilterMore = document.getElementById("component-filter-more");
+  var componentListExpanded = false;
   var stageList = document.getElementById("stage-filter-list");
   var stageFieldset = document.getElementById("stage-filter-fieldset");
   var stageFilterBlock = document.querySelector(".control-group-filters");
@@ -250,6 +286,7 @@
   var controlSetView = "both";
   var selectedComponents = [];
   var selectedStages = [];
+  var stageOrderBySlug = {};
   var personaPick = "";
   var reqPick = "";
   var catalog = null;
@@ -393,6 +430,46 @@
     return options;
   }
 
+  function officialStageValues(json) {
+    if (!json) return [];
+    var lists = [json.lifecycle_stage_values, json.lifecycle_stages];
+    var i, val, keys;
+    for (i = 0; i < lists.length; i++) {
+      val = lists[i];
+      if (Array.isArray(val) && val.length && val.every(function (item) { return typeof item === "string"; })) {
+        return val.slice();
+      }
+      if (val && typeof val === "object" && !Array.isArray(val)) {
+        keys = Object.keys(val);
+        if (keys.length && keys.every(function (key) { return key === key.toLowerCase(); })) {
+          return keys.slice();
+        }
+      }
+    }
+    return [];
+  }
+
+  function stageSortOrder() {
+    var seen = {};
+    var order = [];
+    function add(name) {
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      order.push(name);
+    }
+    var slugs = {};
+    controlsForGroupOptions().forEach(function (id) {
+      slugs[graph.getNodeAttribute(id, "vertical") || ""] = true;
+    });
+    Object.keys(slugs).forEach(function (slug) {
+      (stageOrderBySlug[slug] || []).forEach(add);
+    });
+    controlsForGroupOptions().forEach(function (id) {
+      add(readControlStage(graph.getNodeAttributes(id)));
+    });
+    return order;
+  }
+
   function stageOptions() {
     if (!stageFilterEnabled()) return [];
     var seen = {};
@@ -403,7 +480,15 @@
       seen[stage] = true;
       options.push(stage);
     });
-    options.sort(function (a, b) { return textOrder(a, b); });
+    var order = stageSortOrder();
+    options.sort(function (a, b) {
+      var ia = order.indexOf(a);
+      var ib = order.indexOf(b);
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
     return options;
   }
 
@@ -2630,6 +2715,7 @@
     var label = makeEl("span", "chain-col__label", COLUMN_WORD[key].toLowerCase());
     label.setAttribute("aria-hidden", "true");
     text.appendChild(label);
+    text.appendChild(document.createTextNode(" "));
     text.appendChild(makeEl("span", "chain-col__name", headingName));
     return text;
   }
@@ -2693,7 +2779,7 @@
         toggle.appendChild(columnTitle(column[2], headingName));
         toggle.type = "button";
         toggle.dataset.column = column[2];
-        toggle.setAttribute("aria-label", accessibleName);
+        toggle.setAttribute("aria-label", COLUMN_WORD[column[2]].toLowerCase() + " " + headingName);
         toggle.setAttribute("aria-expanded", colOpen ? "true" : "false");
         toggle.setAttribute("aria-controls", colBody.id);
         heading.textContent = "";
@@ -3994,7 +4080,7 @@
     var layer = layerFilterLabel("All layers");
     var bits = [model, layer];
     if (controlSetView !== "both") bits.push("Control set: " + controlSetLabel());
-    if (selectedComponents.length) bits.push("Components: " + selectedComponents.join(", "));
+    if (selectedComponents.length) bits.push("Components: " + selectedComponents.map(componentDisplayLabel).join(", "));
     if (selectedStages.length && stageFilterEnabled()) bits.push("Stages: " + selectedStages.join(", "));
     bits.push(showTapestry ? "Tapestry on" : "Tapestry off");
     return bits.join(" \u00b7 ");
@@ -4014,7 +4100,7 @@
       pills.push({ kind: "controlset", value: controlSetView, label: "Control set: " + controlSetLabel() });
     }
     selectedComponents.forEach(function (id) {
-      pills.push({ kind: "component", value: id, label: "Component: " + id });
+      pills.push({ kind: "component", value: id, label: "Component: " + componentDisplayLabel(id) });
     });
     if (stageFilterEnabled()) {
       selectedStages.forEach(function (id) {
@@ -4881,11 +4967,97 @@
       input.checked = chip.id === "all" ? !selected.length : selected.indexOf(chip.id) !== -1;
       label.classList.toggle("is-checked", input.checked);
       var text = document.createElement("span");
-      text.textContent = chip.label;
+      text.textContent = inputName === "control-component" && chip.id !== "all" ? componentDisplayLabel(chip.label) : chip.label;
       label.appendChild(input);
       label.appendChild(text);
       host.appendChild(label);
     });
+    if (host === componentList) applyComponentNameFilter();
+    else bindRovingChipList(host);
+  }
+
+  function visibleChipInputs(host) {
+    if (!host) return [];
+    return Array.prototype.filter.call(host.querySelectorAll(".filter-chip input"), function (input) {
+      var chip = input.closest(".filter-chip");
+      return chip && !chip.hidden && !input.disabled;
+    });
+  }
+
+  function bindRovingChipList(host) {
+    if (!host) return;
+    var inputs = visibleChipInputs(host);
+    var active = null;
+    if (document.activeElement && inputs.indexOf(document.activeElement) !== -1) {
+      active = document.activeElement;
+    } else {
+      inputs.forEach(function (input) {
+        if (!active && input.checked) active = input;
+      });
+      active = active || inputs[0] || null;
+    }
+    inputs.forEach(function (input) {
+      input.tabIndex = input === active ? 0 : -1;
+    });
+    if (!host.dataset.rovingBound) {
+      host.dataset.rovingBound = "1";
+      host.addEventListener("keydown", function (event) {
+        var keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: "home", End: "end" };
+        var move = keys[event.key];
+        if (!move) return;
+        var list = visibleChipInputs(host);
+        var i = list.indexOf(event.target);
+        if (i === -1) return;
+        event.preventDefault();
+        var next = 0;
+        if (move === "home") next = 0;
+        else if (move === "end") next = list.length - 1;
+        else next = (i + move + list.length) % list.length;
+        list.forEach(function (input, n) { input.tabIndex = n === next ? 0 : -1; });
+        if (list[next]) list[next].focus();
+      });
+    }
+  }
+
+  function applyComponentNameFilter() {
+    if (!componentList) return;
+    var q = componentFilterQuery && componentFilterQuery.value ? componentFilterQuery.value.trim().toLowerCase() : "";
+    var shown = 0;
+    Array.prototype.forEach.call(componentList.querySelectorAll(".filter-chip"), function (chip) {
+      var text = (chip.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      var match = !q || text.indexOf(q) !== -1;
+      chip.hidden = !match;
+      if (match) shown += 1;
+    });
+    var empty = componentList.querySelector(".component-filter-empty");
+    if (!shown && q) {
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.className = "component-filter-empty";
+        empty.setAttribute("role", "status");
+        componentList.appendChild(empty);
+      }
+      empty.hidden = false;
+      empty.textContent = "No component names match that filter.";
+    } else if (empty) {
+      empty.hidden = true;
+      empty.textContent = "";
+    }
+    bindRovingChipList(componentList);
+    syncComponentListExpand();
+  }
+
+  function syncComponentListExpand() {
+    if (!componentList) return;
+    var q = componentFilterQuery && componentFilterQuery.value ? componentFilterQuery.value.trim() : "";
+    var total = componentList.querySelectorAll(".filter-chip").length;
+    if (q) componentListExpanded = true;
+    componentList.classList.toggle("is-expanded", !!componentListExpanded || !!q);
+    if (componentFilterMore) {
+      componentFilterMore.hidden = !(total > 3 && !q);
+      componentFilterMore.textContent = componentListExpanded ? "Show fewer names" : "Show all " + total + " names";
+      componentFilterMore.setAttribute("aria-expanded", componentListExpanded ? "true" : "false");
+    }
   }
 
   function activeStageFieldLabel() {
@@ -4904,16 +5076,22 @@
 
     var stages = stageOptions();
     var enabled = stageFilterEnabled();
+    var stageReason = document.getElementById("stage-filter-disabled-reason");
     if (stageFieldset) {
       stageFieldset.classList.toggle("is-disabled", !enabled);
       if (enabled) stageFieldset.removeAttribute("aria-disabled");
       else stageFieldset.setAttribute("aria-disabled", "true");
     }
+    if (stageReason) stageReason.hidden = !!enabled;
+    if (stageList) {
+      if (enabled) stageList.removeAttribute("inert");
+      else stageList.setAttribute("inert", "");
+    }
     var stageLabel = document.getElementById("stage-filter-label");
     if (stageLabel && enabled) stageLabel.textContent = activeStageFieldLabel();
     if (!enabled) {
       if (selectedStages.length) selectedStages = [];
-      renderChipFilter(stageList, "control-stage", [], selectedStages, "All");
+      if (stageList) stageList.textContent = "";
     } else {
       renderChipFilter(stageList, "control-stage", stages, selectedStages, "All");
     }
@@ -5223,6 +5401,15 @@
     if (input.name === "control-component") toggleComponent(input.value, input.checked, true);
     else if (input.name === "control-stage") toggleStage(input.value, input.checked, true);
   });
+  if (componentFilterQuery) {
+    componentFilterQuery.addEventListener("input", applyComponentNameFilter);
+  }
+  if (componentFilterMore) {
+    componentFilterMore.addEventListener("click", function () {
+      componentListExpanded = !componentListExpanded;
+      syncComponentListExpand();
+    });
+  }
   if (activePillsEl) {
     activePillsEl.addEventListener("click", function (event) {
       var btn = event.target.closest("button.filter-pill");
@@ -5810,7 +5997,9 @@
           };
         })
       };
+      stageOrderBySlug = {};
       data.controlFiles.forEach(function (file) {
+        stageOrderBySlug[file.slug] = officialStageValues(file.json);
         if (file.slug === "public-sector") file.short = "PUB";
         if (file.slug === "healthcare") file.short = "HCR";
         if (file.slug === "manufacturing") file.short = "MFG";
