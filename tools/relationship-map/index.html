@@ -15,12 +15,14 @@
     <link rel="stylesheet" href="styles.css" />
     <style>
       /* cls-reserve: apply before first paint so filter chrome does not push the panel */
-      .chain-workspace__head { min-height: 297px; }
+      .chain-workspace__head { min-height: 337px; }
       #layer-filter-list { min-height: 70px; }
+      .control-group-filters { min-height: 64px; }
       .map-panel { min-height: 818px; }
       @media (max-width: 600px) {
-        .chain-workspace__head { min-height: 539px; }
+        .chain-workspace__head { min-height: 579px; }
         #layer-filter-list { min-height: 108px; }
+        .control-group-filters { min-height: 108px; }
         .map-panel { min-height: 1520px; }
       }
     </style>
@@ -166,9 +168,41 @@
                     <legend class="filter-group__legend">Layer</legend>
                     <div id="layer-filter-list" class="filter-chip-list"></div>
                   </fieldset>
+
+                  <fieldset class="filter-group control-group-filter">
+                    <legend class="filter-group__legend">Control group</legend>
+                    <div class="control-group-filters">
+                      <div class="control-group-filters__block">
+                        <span class="control-group-filters__label" id="component-filter-label">Component</span>
+                        <div id="component-filter-list" class="filter-chip-list filter-chip-list--compact" aria-labelledby="component-filter-label"></div>
+                      </div>
+                      <div class="control-group-filters__block" id="stage-filter-fieldset">
+                        <span class="control-group-filters__label" id="stage-filter-label">Lifecycle stage</span>
+                        <div id="stage-filter-list" class="filter-chip-list filter-chip-list--compact" aria-labelledby="stage-filter-label"></div>
+                      </div>
+                    </div>
+                    <p id="component-filter-note" class="filter-group__note visually-hidden">Component and lifecycle stage values come from the controls now in scope.</p>
+                  </fieldset>
                 </div>
 
                 <div class="unified-controls__footer">
+                  <fieldset class="filter-group control-set-filter">
+                    <legend class="filter-group__legend">Control set</legend>
+                    <div class="seg seg--radio" role="presentation">
+                      <label class="seg__option">
+                        <input type="radio" name="control-set" value="both" checked />
+                        <span>Both</span>
+                      </label>
+                      <label class="seg__option">
+                        <input type="radio" name="control-set" value="common" />
+                        <span>Common only</span>
+                      </label>
+                      <label class="seg__option">
+                        <input type="radio" name="control-set" value="sector" />
+                        <span>Sector only</span>
+                      </label>
+                    </div>
+                  </fieldset>
                   <div class="unified-controls__tapestry">
                     <label class="tapestry-toggle" for="show-tapestry">
                       <input id="show-tapestry" type="checkbox" />

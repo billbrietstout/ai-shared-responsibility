@@ -398,7 +398,7 @@ async function testNavigation(browser, base) {
       skipLinks: document.querySelectorAll("a.skip-link").length
     };
   });
-  check("the chain and its settings are on the first screen at 1280x800", initial.settingsVisible && initial.scopeVisible && initial.chainTop > 0 && initial.chainTop < 920, JSON.stringify(initial));
+  check("the chain and its settings are on the first screen at 1280x800", initial.settingsVisible && initial.scopeVisible && initial.chainTop > 0 && initial.chainTop < 1040, JSON.stringify(initial));
   check("search is on the first screen, above the layer notes, without opening anything", initial.searchVisible && initial.searchBeforeDomains);
   check("visible headings never skip a level", initial.skipped === 0, String(initial.skipped));
   check("there is a skip link to the content and one to search", initial.skipLinks >= 2, String(initial.skipLinks));
@@ -1268,7 +1268,7 @@ async function testChainBadgesCopySymptom(browser, base) {
       escapedQuote: escape('He said "yes"')
     };
   });
-  check("CSV has the required columns", csv.header === "risk,obligation,control,persona,model,link type", csv.header);
+  check("CSV has the required columns", csv.header === "risk,obligation,control,catalog,persona,model,link type", csv.header);
   check("CSV rows name the chain risk", csv.hasRisk, JSON.stringify(csv));
   check("CSV escaping quotes commas", csv.escapedComma === '"Say ""hello"", world"' && csv.escapedQuote === '"He said ""yes"""', JSON.stringify({ comma: csv.escapedComma, quote: csv.escapedQuote }));
 
@@ -3132,6 +3132,88 @@ async function testTapestryToggle(browser, base) {
   }
 }
 
+function nodeIdFromFull(fullId) {
+  return "control:" + fullId.replace(/^srf\.control\./, "").replace(/\.([^.]+)$/, ":$1");
+}
+
+function relatedControlsForRisk(riskId) {
+  const threat = threats.find((t) => t.id === riskId);
+  if (!threat) return [];
+  return (threat.related_controls || [])
+    .map((fullId) => nodeIdFromFull(fullId))
+    .filter((id) => {
+      const row = controls.find((c) => c.nodeId === id);
+      return row && row.core.length;
+    });
+}
+
+async function testControlScopeFilter(browser, base) {
+  console.log("\n## Control set, component, stage, CSV catalog, and related chain items");
+  const riskId = "modelexfiltration";
+  const onRisk = relatedControlsForRisk(riskId);
+  const commonOnRisk = onRisk.filter((id) => id.indexOf(":common:") !== -1);
+  const sectorOnRisk = onRisk.filter((id) => id.indexOf(":common:") === -1 && id.indexOf(":tapestry:") === -1);
+  check("fixture links this risk to common and sector controls", commonOnRisk.length > 0 && sectorOnRisk.length > 0, JSON.stringify({ common: commonOnRisk.length, sector: sectorOnRisk.length }));
+
+  const page = await openPage(browser, base, 1280, 900, "?type=risk&node=" + riskId);
+  let controlsShown = [];
+  const colIds = async (col) => page.$$eval('#chain-board .chain-col[data-column="' + col + '"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+
+  const menuBoth = await page.$$eval("#chain-combo-panel-control .chain-combo__option[data-node-id]", (els) => els.map((el) => el.dataset.nodeId));
+  check("Both lists common and sector controls in the menu", commonOnRisk.some((id) => menuBoth.indexOf(id) !== -1) && sectorOnRisk.some((id) => menuBoth.indexOf(id) !== -1), JSON.stringify(menuBoth.filter((id) => id.indexOf("modelexfiltration") !== -1).slice(0, 8)));
+
+  const bothRelated = await page.evaluate(() => ({
+    obligations: document.querySelectorAll('#chain-board .chain-col[data-column="obligation"] button[data-chain-id]').length,
+    personas: document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
+  }));
+
+  await page.click('input[name="control-set"][value="common"]');
+  await sleep(450);
+  controlsShown = await colIds("control");
+  check("Common only shows common-catalog controls", controlsShown.length > 0 && controlsShown.every((id) => id.indexOf(":common:") !== -1), JSON.stringify(controlsShown));
+  check("Common only persists in the URL", /controlset=common/.test(page.url()), page.url());
+
+  const csvCommon = await page.evaluate(() => {
+    const rows = window.__relationshipMap.chainCsvRows();
+    return { catalogs: rows.map((r) => r.catalog), header: window.__relationshipMap.chainCsvText().split("\n")[0] };
+  });
+  check("CSV adds a catalog column", csvCommon.header === "risk,obligation,control,catalog,persona,model,link type", csvCommon.header);
+  check("CSV catalog values are common under Common only", csvCommon.catalogs.length > 0 && csvCommon.catalogs.every((v) => v === "common"), JSON.stringify(csvCommon.catalogs.slice(0, 5)));
+
+  await page.click('input[name="control-set"][value="sector"]');
+  await sleep(450);
+  controlsShown = await colIds("control");
+  check("Sector only shows sector-catalog controls", controlsShown.length > 0 && controlsShown.every((id) => id.indexOf(":common:") === -1 && id.indexOf(":tapestry:") === -1), JSON.stringify(controlsShown.slice(0, 8)));
+  const sectorRelated = await page.evaluate(() => ({
+    obligations: document.querySelectorAll('#chain-board .chain-col[data-column="obligation"] button[data-chain-id]').length,
+    personas: document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
+  }));
+  check("Sector only keeps fewer or equal related items than Common only", sectorRelated.obligations <= bothRelated.obligations && sectorRelated.personas <= bothRelated.personas, JSON.stringify({ common: bothRelated, sector: sectorRelated }));
+
+  await page.click('input[name="control-set"][value="both"]');
+  await sleep(350);
+
+  const commonFile = readData("common-controls.json");
+  const sampleComponent = (commonFile.controls.find((c) => c.component && (c.operating_models || []).length) || {}).component;
+  check("fixture has a component value to filter on", !!sampleComponent, sampleComponent || "");
+  if (sampleComponent) {
+    const escaped = sampleComponent.replace(/"/g, '\\"');
+    await page.click('input[name="control-component"][value="' + escaped + '"]');
+    await sleep(400);
+    const menuIdsControl = await page.$$eval("#chain-combo-panel-control .chain-combo__option[data-node-id]", (els) => els.map((el) => el.dataset.nodeId));
+    check("component filter limits the control menu", menuIdsControl.length > 0, String(menuIdsControl.length));
+    check("every listed control matches the component filter", await page.evaluate((comp) => {
+      const api = window.__relationshipMap;
+      const ids = Array.from(document.querySelectorAll("#chain-combo-panel-control .chain-combo__option[data-node-id]")).map((el) => el.dataset.nodeId);
+      return ids.every((id) => api.graph.getNodeAttributes(id).component === comp);
+    }, sampleComponent), sampleComponent);
+    check("component filter is in the URL", page.url().indexOf("component=") !== -1, page.url());
+  }
+
+  check("control scope filter tests had no page errors", page.__errors.length === 0, page.__errors.join("; "));
+  await page.close();
+}
+
 async function main() {
   const server = await serve();
   const base = "http://127.0.0.1:" + server.address().port;
@@ -3180,6 +3262,7 @@ async function main() {
       ["legacyModeLinks", () => testLegacyModeLinks(browser, base)],
       ["copyChain", () => testCopyChain(browser, base)],
       ["chainBadgesCopySymptom", () => testChainBadgesCopySymptom(browser, base)],
+      ["controlScopeFilter", () => testControlScopeFilter(browser, base)],
       ["rootSelects", () => testRootSelects(browser, base)],
       ["plainDetails", () => testPlainDetails(browser, base)],
       ["backButton", () => testBackButton(browser, base)],

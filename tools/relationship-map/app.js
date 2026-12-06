@@ -304,7 +304,8 @@
   }
 
   function isCommonCatalogControl(attrs) {
-    return !!(attrs && attrs.kind === "control" && attrs.vertical === "common");
+    return !!(attrs && attrs.kind === "control" &&
+      (attrs.vertical === "common" || (showTapestry && attrs.vertical === "tapestry")));
   }
 
   function controlCatalogKind(attrs) {
@@ -316,7 +317,7 @@
     if (!attrs || attrs.kind !== "control") return false;
     if (controlSetView === "both") return true;
     if (controlSetView === "common") return isCommonCatalogControl(attrs);
-    if (controlSetView === "sector") return attrs.vertical !== "common" && attrs.vertical !== "tapestry";
+    if (controlSetView === "sector") return !isCommonCatalogControl(attrs);
     return true;
   }
 
