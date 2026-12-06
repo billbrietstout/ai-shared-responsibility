@@ -2113,8 +2113,12 @@ body.coverage-mode .page-hero__lede {
 }
 
 .control-group-filters__block.is-disabled .filter-chip-list {
-  opacity: 0.65;
-  pointer-events: none;
+  display: none;
+}
+
+#stage-filter-disabled-reason {
+  margin: 0;
+  max-width: 36em;
 }
 
 .component-filter-search {

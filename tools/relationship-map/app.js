@@ -250,6 +250,7 @@
   var controlSetView = "both";
   var selectedComponents = [];
   var selectedStages = [];
+  var stageOrderBySlug = {};
   var personaPick = "";
   var reqPick = "";
   var catalog = null;
@@ -393,6 +394,46 @@
     return options;
   }
 
+  function officialStageValues(json) {
+    if (!json) return [];
+    var lists = [json.lifecycle_stage_values, json.lifecycle_stages];
+    var i, val, keys;
+    for (i = 0; i < lists.length; i++) {
+      val = lists[i];
+      if (Array.isArray(val) && val.length && val.every(function (item) { return typeof item === "string"; })) {
+        return val.slice();
+      }
+      if (val && typeof val === "object" && !Array.isArray(val)) {
+        keys = Object.keys(val);
+        if (keys.length && keys.every(function (key) { return key === key.toLowerCase(); })) {
+          return keys.slice();
+        }
+      }
+    }
+    return [];
+  }
+
+  function stageSortOrder() {
+    var seen = {};
+    var order = [];
+    function add(name) {
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      order.push(name);
+    }
+    var slugs = {};
+    controlsForGroupOptions().forEach(function (id) {
+      slugs[graph.getNodeAttribute(id, "vertical") || ""] = true;
+    });
+    Object.keys(slugs).forEach(function (slug) {
+      (stageOrderBySlug[slug] || []).forEach(add);
+    });
+    controlsForGroupOptions().forEach(function (id) {
+      add(readControlStage(graph.getNodeAttributes(id)));
+    });
+    return order;
+  }
+
   function stageOptions() {
     if (!stageFilterEnabled()) return [];
     var seen = {};
@@ -403,7 +444,15 @@
       seen[stage] = true;
       options.push(stage);
     });
-    options.sort(function (a, b) { return textOrder(a, b); });
+    var order = stageSortOrder();
+    options.sort(function (a, b) {
+      var ia = order.indexOf(a);
+      var ib = order.indexOf(b);
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
     return options;
   }
 
@@ -4976,16 +5025,22 @@
 
     var stages = stageOptions();
     var enabled = stageFilterEnabled();
+    var stageReason = document.getElementById("stage-filter-disabled-reason");
     if (stageFieldset) {
       stageFieldset.classList.toggle("is-disabled", !enabled);
       if (enabled) stageFieldset.removeAttribute("aria-disabled");
       else stageFieldset.setAttribute("aria-disabled", "true");
     }
+    if (stageReason) stageReason.hidden = !!enabled;
+    if (stageList) {
+      if (enabled) stageList.removeAttribute("inert");
+      else stageList.setAttribute("inert", "");
+    }
     var stageLabel = document.getElementById("stage-filter-label");
     if (stageLabel && enabled) stageLabel.textContent = activeStageFieldLabel();
     if (!enabled) {
       if (selectedStages.length) selectedStages = [];
-      renderChipFilter(stageList, "control-stage", [], selectedStages, "All");
+      if (stageList) stageList.textContent = "";
     } else {
       renderChipFilter(stageList, "control-stage", stages, selectedStages, "All");
     }
@@ -5885,7 +5940,9 @@
           };
         })
       };
+      stageOrderBySlug = {};
       data.controlFiles.forEach(function (file) {
+        stageOrderBySlug[file.slug] = officialStageValues(file.json);
         if (file.slug === "public-sector") file.short = "PUB";
         if (file.slug === "healthcare") file.short = "HCR";
         if (file.slug === "manufacturing") file.short = "MFG";
