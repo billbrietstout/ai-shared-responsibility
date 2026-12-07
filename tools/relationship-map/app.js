@@ -4079,7 +4079,7 @@
     var model = modelFilterLabel("All models");
     var layer = layerFilterLabel("All layers");
     var bits = [model, layer];
-    if (controlSetView !== "both") bits.push("Control set: " + controlSetLabel());
+    if (controlSetView !== "both") bits.push("Control catalog: " + controlSetLabel());
     if (selectedComponents.length) bits.push("Components: " + selectedComponents.map(componentDisplayLabel).join(", "));
     if (selectedStages.length && stageFilterEnabled()) bits.push("Stages: " + selectedStages.join(", "));
     bits.push(showTapestry ? "Tapestry on" : "Tapestry off");
@@ -4097,7 +4097,7 @@
       pills.push({ kind: "layer", value: id, label: "Layer: " + id });
     });
     if (controlSetView !== "both") {
-      pills.push({ kind: "controlset", value: controlSetView, label: "Control set: " + controlSetLabel() });
+      pills.push({ kind: "controlset", value: controlSetView, label: "Control catalog: " + controlSetLabel() });
     }
     selectedComponents.forEach(function (id) {
       pills.push({ kind: "component", value: id, label: "Component: " + componentDisplayLabel(id) });
