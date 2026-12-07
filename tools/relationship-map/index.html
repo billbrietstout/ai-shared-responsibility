@@ -186,21 +186,22 @@
                   </fieldset>
 
                   <fieldset class="filter-group control-set-filter">
-                    <legend class="filter-group__legend">Control set</legend>
+                    <legend class="filter-group__legend">Control catalog</legend>
                     <div class="seg seg--radio" role="presentation">
-                      <label class="seg__option">
-                        <input type="radio" name="control-set" value="both" checked />
+                      <label class="seg__option" title="Controls from the common catalog and the sector catalogs">
+                        <input type="radio" name="control-set" value="both" aria-describedby="control-set-note" checked />
                         <span>Both</span>
                       </label>
-                      <label class="seg__option">
-                        <input type="radio" name="control-set" value="common" />
+                      <label class="seg__option" title="Only controls from the common catalog, which applies to all sectors">
+                        <input type="radio" name="control-set" value="common" aria-describedby="control-set-note" />
                         <span>Common only</span>
                       </label>
-                      <label class="seg__option">
-                        <input type="radio" name="control-set" value="sector" />
+                      <label class="seg__option" title="Only controls from the sector catalogs, all six sectors together">
+                        <input type="radio" name="control-set" value="sector" aria-describedby="control-set-note" />
                         <span>Sector only</span>
                       </label>
                     </div>
+                    <p id="control-set-note" class="filter-group__note">Common catalog: controls for all sectors. Sector catalogs: finance, healthcare, insurance, public sector, defense and manufacturing.</p>
                   </fieldset>
 
                   <fieldset class="filter-group stage-filter" id="stage-filter-fieldset">
