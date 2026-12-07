@@ -490,7 +490,7 @@ body {
     <p class="view-note" style="margin-top:-10px;margin-bottom:14px;font-size:11px;color:var(--color-text-tertiary)">Three views of one idea: <strong>decompose AI accountability by enterprise layer</strong> so obligations land on a <strong>named owner</strong>. Generic risk frameworks do not spell that out for AI-native, multi-vendor stacks.</p>
 
     <div id="matrix" class="view active" role="tabpanel" aria-labelledby="tab-matrix">
-      <p class="view-note">AI responsibility components mapped to the five layers of the <strong>CoSAI AI Shared Responsibility Framework</strong> (V1.0). Cells follow the RACI matrices in §A.1.2 – §A.1.5 of the whitepaper: <em>Primary</em> = accountable owner. <em>Supporting</em> = does part of the work or supplies evidence; the Primary layer stays accountable. <em>Inherited</em> = not directly involved, or inherited from an upstream layer.</p>
+      <p class="view-note">AI responsibility components mapped to the five layers of the <strong>CoSAI AI Shared Responsibility Framework</strong> (V1.0). Cells follow the RACI matrices in §A.1.2 – §A.1.5 of the whitepaper: <em>Primary</em> = accountable owner. <em>Supporting</em> = does part of the work or supplies evidence, and may be accountable for a narrower piece; the Primary layer stays accountable for the component. <em>Inherited</em> = not directly involved, or inherited from an upstream layer.</p>
       <div class="legend-row">
         <div class="leg"><div class="leg-sq" style="background:#185FA5"></div> primary (accountable)</div>
         <div class="leg"><div class="leg-sq" style="background:var(--dm-bg-9fe1cb)"></div> supporting (does part of the work or supplies evidence)</div>
@@ -591,7 +591,7 @@ const cells = [
     { type: 'sec', sub: 'Defines acceptable outputs (Responsible)' },
     { type: 'sec', sub: 'Lawful-basis & consent policy' },
     { type: 'na' },
-    { type: 'sec', sub: 'Override policy & autonomy classification (Accountable); §A.1.3.3' },
+    { type: 'sec', sub: 'Override policy & autonomy limits (accountable for these limits); §A.1.3.3' },
     { type: 'na' },
     { type: 'sec', sub: 'Vendor due-diligence cadence' },
   ],
@@ -640,7 +640,7 @@ const cells = [
     { type: 'pri', sub: 'Source verification, bias eval, privacy-preserving training; §A.1.5.1' },
     { type: 'na' },
     { type: 'na' },
-    { type: 'sec', sub: 'Model interop standards (Accountable for cross-model)' },
+    { type: 'sec', sub: 'Model interop standards (accountable for cross-model standards); §A.1.4.2' },
     { type: 'pri', sub: 'Model cards, SLSA, SBOM-ML, CVE disclosure; §A.1.5.1' },
   ],
 ];
