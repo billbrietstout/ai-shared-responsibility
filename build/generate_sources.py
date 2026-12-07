@@ -229,6 +229,21 @@ def load_agentic_sources() -> list[dict]:
     return out
 
 
+def load_start_here() -> list[dict]:
+    """Sources cited on /start/ pages that are not in other generator inputs."""
+    return [
+        {
+            "anchor": "src-CSA-BOTTLENECK",
+            "kind": "paper",
+            "title": "The Disclosure Bottleneck: When AI Discovery Outpaces Patch Consumption",
+            "publisher": "Cloud Security Alliance",
+            "year": "2026",
+            "url": "https://labs.cloudsecurityalliance.org/research/csa-whitepaper-ai-vulnerability-disclosure-bottleneck-202611/",
+            "origin": "start-here",
+        },
+    ]
+
+
 def load_prior_art() -> list[dict]:
     path = os.path.join(ROOT, "framework", "prior-art", "index.html")
     text = open(path, encoding="utf-8").read()
@@ -297,6 +312,7 @@ def collect_entries() -> tuple[list[dict], list[str]]:
         + fw_entries
         + load_agentic_sources()
         + load_prior_art()
+        + load_start_here()
     )
     missing = []
     for e in entries:
