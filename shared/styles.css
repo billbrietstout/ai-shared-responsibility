@@ -328,19 +328,19 @@ a:hover { text-decoration: none; }
 
 site-nav:not(:defined) {
   display: block;
-  min-height: 73px;
+  min-height: 149px;
 }
 
-/* Narrow viewports: Tools button wraps under wordmark (off-by-one fix at 459px). */
-@media (max-width: 458px) {
+/* Start here button wraps in nav: tallest bar below 459px (measured ~205px at 360). */
+@media (max-width: 374px) {
   site-nav:not(:defined) {
-    min-height: 133px;
+    min-height: 205px;
   }
 }
 
 @media (min-width: 930px) {
   site-nav:not(:defined) {
-    min-height: 97px;
+    min-height: 105px;
   }
 }
 
