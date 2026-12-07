@@ -68,12 +68,12 @@
     <p>Agents often call other agents. The papers agree on one rule for that: authority can only get narrower as a request passes down the chain, and each step checks access again on its own. A CoSAI paper calls the full approach "delegation with full lineage." The credential carries both the agent's identity and the identity of the person who started the request.</p>
     <p>The same rule applies when an agent reaches tools through the Model Context Protocol (MCP), the common way agents find and call tools. One MCP guide forbids passing a token straight through to the next service unchanged.</p>
     <h2>Two gaps the papers leave open</h2>
-    <p>The synthesis also records what the 70 papers do not cover. This site picked two that matter for identity.</p>
+    <p>The synthesis also records what the 70 papers do not cover. Bill Stout picked two that matter for identity.</p>
     <p><strong>The approver.</strong> None of the 70 sources require you to record how strongly the approving person signed in, tied to the agent identity that person created. Identity standards outside these papers define that strength, such as NIST SP 800-63B and FIDO2 (unverified). A strong agent credential can still trace back to a person who signed in with a weak or reused password.</p>
     <p><strong>Collusion.</strong> CoSAI's Agentic Identity and Access Management paper names agent collusion. Two agents, each with the right limits, pass data or calls so that together they do what neither could do alone. None of the sources say how to test for it. Lab research reports that it happens (arXiv:2509.14284, unverified).</p>
-    <h2>Our view: who asked, until when, and how far</h2>
-    <p><em>This part is the site's opinion. It is not a consensus of the sources and not CoSAI text.</em></p>
-    <p>Identity tells you which agent acted. It does not tell you who asked, or whether that request is still valid. We think every agent action should carry three facts and pass them to the next agent:</p>
+    <h2>Bill Stout's view: who asked, until when, and how far</h2>
+    <p><em>Bill Stout's view, not CoSAI text. It is not a consensus of the sources.</em></p>
+    <p>Identity tells you which agent acted. It does not tell you who asked, or whether that request is still valid. Bill Stout thinks every agent action should carry three facts and pass them to the next agent:</p>
     <ol>
 <li>Who first made the request.</li>
 <li>When that person's approval runs out.</li>
