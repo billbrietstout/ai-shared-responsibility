@@ -92,6 +92,21 @@ def classify(rel):
             "srf.concept.accountable-party"]
     if rel == "framework/nice-mapping":
         return "mapping", ROLES8 + ["srf.framework.cosai-srf"]
+    if top == "start":
+        base = ["srf.framework.cosai-srf"] + LAYERS + ACCT + [
+            "srf.concept.operating-model", "srf.concept.persona"]
+        if len(seg) == 1:
+            return "reference", base + OPMODELS
+        if rel == "start/what-you-know":
+            return "reference", base + ["srf.concept.accountable-party",
+                                        "srf.concept.shared-responsibility"]
+        if rel == "start/agent-identity":
+            return "reference", base + ["srf.concept.agentic-system",
+                                        "srf.concept.autonomy-level"]
+        if rel == "start/vulnerability-management":
+            return "reference", base + ["srf.concept.control",
+                                        "srf.data.threats"]
+        return "reference", base
     if top == "operating-models":
         return "operating-models", OPMODELS + TAPESTRY + LAYERS + [
             "srf.concept.enforcement-plane"]
