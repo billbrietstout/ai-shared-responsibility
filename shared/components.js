@@ -104,7 +104,7 @@ class SiteNav extends HTMLElement {
               class="btn btn--ghost nav__start${startHereActive ? " nav__start--active" : ""}"
               href="/start/"
               ${startHereActive ? 'aria-current="page"' : ""}
-            >New to AI security? Start here</a>
+            >New to AI systems security? Start here</a>
             <a class="btn btn--ghost" href="/tools/">
               Tools &amp; Explorers
             </a>
