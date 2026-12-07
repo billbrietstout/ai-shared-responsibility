@@ -63,7 +63,7 @@
 <li>L4 AI Platform</li>
 <li>L5 AI Model Provider</li>
 </ul>
-    <p>In Microsoft's model, training data and the AI model both sit inside the platform layer. The SRF gives data its own layer, L2, and gives the AI Model Provider its own layer, L5. Bill Stout's view, not CoSAI text, is that the model needs its own layer because the customer usually cannot inspect or fix how an outside model was trained.</p>
+    <p>In Microsoft's model, training data and the AI model both sit inside the platform layer. The SRF gives data its own layer, L2, and gives the AI Model Provider its own layer, L5. My view, not CoSAI text, is that the model needs its own layer because the customer usually cannot inspect or fix how an outside model was trained.</p>
     <p>The SRF then sets one rule: "exactly one accountable party per component."</p>
     <h2>Two words to keep apart</h2>
     <p>A <strong>component</strong> is something someone owns. One example is LLM Routers &amp; Gateways, the service that passes requests to a model. A <strong>layer</strong> is where that component sits. LLM Routers &amp; Gateways sits at L4 AI Platform.</p>
@@ -74,19 +74,19 @@
 <li><strong>Agent-PaaS:</strong> you build AI agents on a provider's platform made for agents.</li>
 <li><strong>IaaS:</strong> you run the AI applications and platform yourself on cloud infrastructure, so you carry the most responsibility.</li>
 </ul>
-    <p>Some cells in the SRF's matrix say <strong>Shared</strong>. The SRF defines that as both parties having "defined, complementary obligations." Bill Stout's reading, not CoSAI text: both sides have work to do, and you still name one <a href="/glossary/#accountable-party">accountable party</a>. Shared does not mean everyone owns it.</p>
+    <p>Some cells in the SRF's matrix say <strong>Shared</strong>. The SRF defines that as both parties having "defined, complementary obligations." My reading, not CoSAI text: both sides have work to do, and you still name one <a href="/glossary/#accountable-party">accountable party</a>. Shared does not mean everyone owns it.</p>
     <h2>Frameworks you may already use</h2>
-    <p>Bill Stout compared it with frameworks many teams already use. These comparisons are his view, not CoSAI text. "Secondary" means the point rests on a summary, not the official text.</p>
+    <p>I compared it with frameworks many teams already use. These comparisons are my view, not CoSAI text. "Secondary" means the point rests on a summary, not the official text.</p>
     <ul>
 <li><strong>TOGAF</strong> names four architecture domains: business, data, application, and technology. They line up with L1 to L4 (secondary; the TOGAF text is behind a sign-in).</li>
 <li><strong>OBASHI</strong> puts ownership above its asset layers. That fits the one-owner rule (secondary).</li>
 <li><strong>Zachman</strong> asks six questions: What, How, When, Who, Where, and Why. Used as a checklist, it shows the SRF answers Who well and leaves Where and When open.</li>
 <li><strong>NIST Cybersecurity Framework 2.0</strong> and the <strong>NIST AI Risk Management Framework 1.0</strong> both ask organizations to document roles and responsibilities. The SRF says who holds them at each layer. NIST is revising the AI Risk Management Framework, so this comparison will need a recheck.</li>
-<li><strong>ISO/IEC 42001 and 22989.</strong> SRF v1.0 says its structure "can satisfy ISO 42001 Clause 5.3 requirements." That is the SRF's claim; Bill Stout has not read the full 42001 text. The SRF also maps its personas to the stakeholder roles in 22989 (secondary).</li>
+<li><strong>ISO/IEC 42001 and 22989.</strong> SRF v1.0 says its structure "can satisfy ISO 42001 Clause 5.3 requirements." That is the SRF's claim; I have not read the full 42001 text. The SRF also maps its personas to the stakeholder roles in 22989 (secondary).</li>
 </ul>
     <h2>Where the SRF goes further</h2>
-    <p>In Bill Stout's view, not CoSAI text, the older architecture frameworks treat an outside AI model as one more supplier. The SRF gives the AI Model Provider a layer of its own, with its own owner.</p>
-    <p>Bill Stout also reads the layers as areas of accountability, not a strict stack. One component can depend on several layers.</p>
+    <p>In my view, not CoSAI text, the older architecture frameworks treat an outside AI model as one more supplier. The SRF gives the AI Model Provider a layer of its own, with its own owner.</p>
+    <p>I also read the layers as areas of accountability, not a strict stack. One component can depend on several layers.</p>
     <p>Some questions are still open, such as where data is kept and when a model version changes. The prior-art page lists these open areas. CoSAI has not committed to any of them, and they are not part of the published framework.</p>
     <h2>Try it on paper</h2>
     <p>Pick one AI system you use. List its components and write the layer and one owner next to each. If a component has no owner, or has two, you have found the kind of gap the one-owner rule is meant to catch. No tool on this site does this exercise for you.</p>
