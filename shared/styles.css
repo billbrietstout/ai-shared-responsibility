@@ -1488,11 +1488,33 @@ button.card-expand:focus-visible {
 .ex p {
   margin-bottom: var(--sp-4);
 }
+.ex ul {
+  margin: 0 0 var(--sp-4) var(--sp-5);
+}
 .ex ol {
   margin: 0 0 var(--sp-4) var(--sp-5);
 }
 .ex li {
   margin-bottom: var(--sp-2);
+}
+.ex table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  margin-bottom: var(--sp-4);
+}
+.ex th,
+.ex td {
+  border: 1px solid var(--slate-200);
+  padding: var(--sp-2) var(--sp-3);
+  text-align: left;
+  vertical-align: top;
+}
+.page-hero__lede p {
+  margin-bottom: var(--sp-4);
+}
+.page-hero__lede p:last-child {
+  margin-bottom: 0;
 }
 .deeper {
   margin-top: var(--sp-10);

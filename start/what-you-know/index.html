@@ -30,11 +30,10 @@
 <site-nav current=""></site-nav>
 <header class="page-hero" data-llm="summary">
   <div class="page-hero__inner">
-    <nav class="bc" aria-label="Breadcrumb"><a href="/">Home</a><span class="bc__sep" aria-hidden="true">›</span><a href="/start/">Start here</a><span class="bc__sep" aria-hidden="true">›</span><span aria-current="page">Built on prior art</span></nav>
+    <nav class="bc" aria-label="Breadcrumb"><a href="/">Home</a><span class="bc__sep" aria-hidden="true">›</span><a href="/start/">Start here</a><span class="bc__sep" aria-hidden="true">›</span><span aria-current="page">Start with what you know</span></nav>
     <span class="page-hero__eyebrow">Start here · Step 1 of 3</span>
-    <h1 class="page-hero__title"><span class="sr-only">Step 1 of 3</span><!-- TEXT: step1.title --></h1>
-    <p class="page-hero__lede"><!-- TEXT: step1.lede --></p>
-    <p class="ex-meta"><span><!-- TEXT: step1.reading-time --></span><span>Last checked: <!-- TEXT: step1.last-checked --></span></p>
+    <h1 class="page-hero__title">Who owns which part of an AI system? Start with what you already know</h1>
+<p class="ex-meta"><span>About 4 minutes</span><span>Last checked: December 6, 2026</span></p>
     <div class="ex-progress" aria-hidden="true">
 <span class="on"></span>
 <span></span>
@@ -44,107 +43,90 @@
 </header>
 <main id="main" class="page-body" data-llm="start-what-you-know">
   <article class="ex">
-    <h2><span class="sr-only">Section 1</span><!-- TEXT: step1.section1.heading --></h2>
-    <p><!-- TEXT: step1.section1.body --></p>
-    <h2><span class="sr-only">Section 2</span><!-- TEXT: step1.section2.heading --></h2>
-    <p><!-- TEXT: step1.section2.body --></p>
-    <h2><span class="sr-only">Section 3</span><!-- TEXT: step1.section3.heading --></h2>
-    <p><!-- TEXT: step1.section3.body --></p>
-    <h2><span class="sr-only">Section 4</span><!-- TEXT: step1.section4.heading --></h2>
-    <p><!-- TEXT: step1.section4.body --></p>
-    <aside class="deeper" aria-labelledby="deeper-h-1">
-      <h2 id="deeper-h-1">Go deeper</h2>
+    <p><strong>Illustrative example (not a real incident).</strong> A company buys an AI assistant for its support team. One day the assistant tells a customer the wrong refund terms. Whose problem is that? The vendor that runs the assistant? The team that wrote the refund policy the assistant reads? The company that built the AI model inside it? If nobody wrote it down, each team can assume another one owns it.</p>
+    <p>The Coalition for Secure AI (CoSAI) AI Shared Responsibility Framework (SRF) v1.0 exists to answer that question.</p>
+    <h2>You have seen this idea before</h2>
+    <p>If your team uses the cloud, you have met a shared responsibility model. AWS calls its version "security of the cloud," which AWS handles, and "security in the cloud," which the customer handles. Where that line falls depends on the service you buy.</p>
+    <p>Microsoft carries the same idea over to AI. Its AI shared responsibility model sorts the work into three layers: AI usage, AI application, and AI platform. How much the customer does changes with the type of service, from software as a service (SaaS) to platform as a service (PaaS) to infrastructure as a service (IaaS).</p>
+    <p>SRF v1.0 says it "aligns with and extends" earlier AI shared responsibility models, and Microsoft's model is one it cites. The core rule carries over: responsibility is shared "at the boundary of what is being provided."</p>
+    <h2>What the SRF changes</h2>
+    <p>The SRF uses five layers instead of three:</p>
+    <ul>
+<li>L1 AI Business &amp; Usage</li>
+<li>L2 AI Information</li>
+<li>L3 AI Application</li>
+<li>L4 AI Platform</li>
+<li>L5 AI Model Provider</li>
+</ul>
+    <p>In Microsoft's model, training data and the AI model both sit inside the platform layer. The SRF gives data its own layer, L2, and gives the AI Model Provider its own layer, L5. This site's analysis is that the model needs its own layer because the customer usually cannot inspect or fix how an outside model was trained.</p>
+    <p>The SRF then sets one rule: "exactly one accountable party per component."</p>
+    <h2>Two words to keep apart</h2>
+    <p>A <strong>component</strong> is something someone owns. One example is LLM Routers &amp; Gateways, the service that passes requests to a model. A <strong>layer</strong> is where that component sits. LLM Routers &amp; Gateways sits at L4 AI Platform.</p>
+    <p>The component stays in its layer. What changes is who owns it, and that depends on how you get your AI. The SRF names four operating models:</p>
+    <ul>
+<li><strong>AI-SaaS:</strong> you use a finished AI application that the provider runs.</li>
+<li><strong>AI-PaaS:</strong> you build your own AI application on a provider's managed AI platform.</li>
+<!-- OPEN: agent-paas-layers --><li><strong>Agent-PaaS:</strong> you build AI agents on a provider's platform made for agents.</li>
+<li><strong>IaaS:</strong> you run the AI applications and platform yourself on cloud infrastructure, so you carry the most responsibility.</li>
+</ul>
+    <p>Some cells in the SRF's matrix say <strong>Shared</strong>. The SRF defines that as both parties having "defined, complementary obligations." This site reads it this way: both sides have work to do, and you still name one <a href="/glossary/#accountable-party">accountable party</a>. Shared does not mean everyone owns it.</p>
+    <h2>Frameworks you may already use</h2>
+    <p>This site compared it with frameworks many teams already use. These comparisons are the site's own analysis, not CoSAI text. "Secondary" means the point rests on a summary, not the official text.</p>
+    <ul>
+<li><strong>TOGAF</strong> names four architecture domains: business, data, application, and technology. They line up with L1 to L4 (secondary; the TOGAF text is behind a sign-in).</li>
+<li><strong>OBASHI</strong> puts ownership above its asset layers. That fits the one-owner rule (secondary).</li>
+<li><strong>Zachman</strong> asks six questions: What, How, When, Who, Where, and Why. Used as a checklist, it shows the SRF answers Who well and leaves Where and When open.</li>
+<li><strong>NIST Cybersecurity Framework 2.0</strong> and the <strong>NIST AI Risk Management Framework 1.0</strong> both ask organizations to document roles and responsibilities. The SRF says who holds them at each layer. NIST is revising the AI Risk Management Framework, so this comparison will need a recheck.</li>
+<li><strong>ISO/IEC 42001 and 22989.</strong> SRF v1.0 says its structure "can satisfy ISO 42001 Clause 5.3 requirements." That is the SRF's claim; this site has not read the full 42001 text. The SRF also maps its personas to the stakeholder roles in 22989 (secondary).</li>
+</ul>
+    <h2>Where the SRF goes further</h2>
+    <p>In this site's analysis, the older architecture frameworks treat an outside AI model as one more supplier. The SRF gives the AI Model Provider a layer of its own, with its own owner.</p>
+    <p>The site also reads the layers as areas of accountability, not a strict stack. One component can depend on several layers.</p>
+    <p>Some questions are still open, such as where data is kept and when a model version changes. The prior-art page lists these open areas. CoSAI has not committed to any of them, and they are not part of the published framework.</p>
+    <h2>Try it on paper</h2>
+    <p>Pick one AI system you use. List its components and write the layer and one owner next to each. If a component has no owner, or has two, you have found the kind of gap the one-owner rule is meant to catch. No tool on this site does this exercise for you.</p>
+    <p>When your list is done, compare it with the <a href="/tools/layer-matrix/">Layer Integration Matrix</a>, which shows who SRF v1.0 marks accountable at each layer.</p>
+    <aside class="deeper" aria-labelledby="deeper-h">
+      <h2 id="deeper-h">Go deeper</h2>
       <ul>
         <li>
-          <a href="/framework/#orient-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.orient.link --></a>
-          <span><!-- TEXT: step1.deeper.orient.promise --></span>
+          <a href="/framework/#orient-heading" aria-label="Go deeper reference">Start with what you know</a>
+          <span>Microsoft's three layers next to the SRF's five, in one table.</span>
         </li>
         <li>
-          <a href="/framework/#layers-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.layers.link --></a>
-          <span><!-- TEXT: step1.deeper.layers.promise --></span>
+          <a href="/framework/#layers-heading" aria-label="Go deeper reference">Layer detail</a>
+          <span>what each of the five layers covers and which components sit there.</span>
         </li>
         <li>
-          <a href="/framework/#diagram-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.diagram.link --></a>
-          <span><!-- TEXT: step1.deeper.diagram.promise --></span>
+          <a href="/framework/#diagram-heading" aria-label="Go deeper reference">Order of dependency</a>
+          <span>why the layers work as a graph, not a ladder.</span>
         </li>
         <li>
-          <a href="/framework/#prior-art-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.prior-art.link --></a>
-          <span><!-- TEXT: step1.deeper.prior-art.promise --></span>
+          <a href="/framework/prior-art/#crosswalk-heading" aria-label="Go deeper reference">Prior-art crosswalk</a>
+          <span>one table that lines up each framework with each layer.</span>
         </li>
         <li>
-          <a href="/framework/prior-art/#crosswalk-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.crosswalk.link --></a>
-          <span><!-- TEXT: step1.deeper.crosswalk.promise --></span>
+          <a href="/framework/prior-art/#extends-heading" aria-label="Go deeper reference">Where the SRF goes further</a> and <a href="/framework/prior-art/#open-heading" aria-label="Go deeper reference">open areas</a>
+          <span>what is new in the SRF and what it does not cover yet.</span>
         </li>
         <li>
-          <a href="/framework/prior-art/#bdat-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.bdat.link --></a>
-          <span><!-- TEXT: step1.deeper.bdat.promise --></span>
+          <a href="/operating-models/" aria-label="Go deeper reference">Operating models</a>
+          <span>how ownership moves across AI-SaaS, AI-PaaS, Agent-PaaS, and IaaS.</span>
         </li>
         <li>
-          <a href="/framework/prior-art/#obashi-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.obashi.link --></a>
-          <span><!-- TEXT: step1.deeper.obashi.promise --></span>
+          <a href="/personas/" aria-label="Go deeper reference">Personas</a>
+          <span>the eight SRF roles that can be the accountable party.</span>
         </li>
         <li>
-          <a href="/framework/prior-art/#zachman-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.zachman.link --></a>
-          <span><!-- TEXT: step1.deeper.zachman.promise --></span>
-        </li>
-        <li>
-          <a href="/framework/prior-art/#risk-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.risk.link --></a>
-          <span><!-- TEXT: step1.deeper.risk.promise --></span>
-        </li>
-        <li>
-          <a href="/framework/prior-art/#cloud-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.cloud.link --></a>
-          <span><!-- TEXT: step1.deeper.cloud.promise --></span>
-        </li>
-        <li>
-          <a href="/framework/prior-art/#extends-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.extends.link --></a>
-          <span><!-- TEXT: step1.deeper.extends.promise --></span>
-        </li>
-        <li>
-          <a href="/framework/prior-art/#open-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.open.link --></a>
-          <span><!-- TEXT: step1.deeper.open.promise --></span>
-        </li>
-        <li>
-          <a href="/framework/prior-art/#sources-heading" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.sources.link --></a>
-          <span><!-- TEXT: step1.deeper.sources.promise --></span>
-        </li>
-        <li>
-          <a href="/data/layers.json" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.layers-json.link --></a>
-          <span><!-- TEXT: step1.deeper.layers-json.promise --></span>
-        </li>
-        <li>
-          <a href="/operating-models/" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.operating-models.link --></a>
-          <span><!-- TEXT: step1.deeper.operating-models.promise --></span>
-        </li>
-        <li>
-          <a href="/compare/" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.compare.link --></a>
-          <span><!-- TEXT: step1.deeper.compare.promise --></span>
-        </li>
-        <li>
-          <a href="/glossary/#accountable-party" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.glossary-accountable.link --></a>
-          <span><!-- TEXT: step1.deeper.glossary-accountable.promise --></span>
-        </li>
-        <li>
-          <a href="/glossary/#operating-model" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.glossary-opmodel.link --></a>
-          <span><!-- TEXT: step1.deeper.glossary-opmodel.promise --></span>
-        </li>
-        <li>
-          <a href="/personas/" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.personas.link --></a>
-          <span><!-- TEXT: step1.deeper.personas.promise --></span>
-        </li>
-        <li>
-          <a href="/tools/layer-matrix/" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.layer-matrix.link --></a>
-          <span><!-- TEXT: step1.deeper.layer-matrix.promise --></span>
-        </li>
-        <li>
-          <a href="/tools/decision-record/" aria-label="Go deeper reference"><!-- TEXT: step1.deeper.decision-record.link --></a>
-          <span><!-- TEXT: step1.deeper.decision-record.promise --></span>
+          <a href="/framework/prior-art/#sources-heading" aria-label="Go deeper reference">Sources and checks</a>
+          <span>every source behind the comparison, and how each was checked.</span>
         </li>
       </ul>
     </aside>
     <nav class="step-nav" aria-label="Start here steps">
-      <a class="next" href="/start/agent-identity/"><small>Step 2 →</small><strong><!-- TEXT: step1.nav.next.title --></strong></a>
+      <a class="next" href="/start/agent-identity/"><small>Step 2 →</small><strong>Who asked the agent?</strong></a>
     </nav>
-    <p class="start-disclaimer"><!-- TEXT: step1.disclaimer --></p>
+    <p class="start-disclaimer">This site is independent. It is not affiliated with or endorsed by OASIS or CoSAI.</p>
   </article>
 </main>
 <site-footer></site-footer>
