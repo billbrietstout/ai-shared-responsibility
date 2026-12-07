@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Start here, step 2 | AI Shared Responsibility</title>
+<meta name="description" content="Start here step 2 on AI Shared Responsibility. Short explainer with links into the CoSAI SRF reference site." />
+<meta name="color-scheme" content="light dark" />
+<link rel="stylesheet" href="/shared/styles.css" />
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Start here, step 2 | AI Shared Responsibility" />
+    <meta property="og:description" content="Start here step 2 on AI Shared Responsibility. Short explainer with links into the CoSAI SRF reference site." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/start/agent-identity/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
+    <!-- llm:meta -->
+    <meta name="llm:type" content="reference" />
+    <meta name="llm:canonical-id" content="srf.page.start-agent-identity" />
+    <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.layer.L1, srf.layer.L2, srf.layer.L3, srf.layer.L4, srf.layer.L5, srf.concept.accountability, srf.concept.responsibility-cascade, srf.concept.operating-model, srf.concept.persona, srf.concept.agentic-system, srf.concept.autonomy-level" />
+    <!-- /llm:meta -->
+  </head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<script type="module" src="/shared/components.js"></script>
+<site-nav current=""></site-nav>
+<header class="page-hero" data-llm="summary">
+  <div class="page-hero__inner">
+    <nav class="bc" aria-label="Breadcrumb"><a href="/">Home</a><span class="bc__sep" aria-hidden="true">›</span><a href="/start/">Start here</a><span class="bc__sep" aria-hidden="true">›</span><span aria-current="page">Who asked the agent?</span></nav>
+    <span class="page-hero__eyebrow">Start here · Step 2 of 3</span>
+    <h1 class="page-hero__title">Who asked the agent? Why each AI agent needs its own identity</h1>
+    <div class="page-hero__lede">
+    <p><strong>Illustrative example (not a real system).</strong> Three AI agents share one account called svc-automation. One drafts invoices, one matches payments, and one emails vendors. A bad payment goes out. The log says svc-automation did it, and the trail ends there. You cannot tell which agent acted, or who asked it to.</p>
+    <p>Now give each agent its own identity and a credential that works only for its task and expires after an hour. The log now shows the payment agent acted, with which credential, for which task. You can turn off that one agent and leave the other two running.</p>
+    </div>
+<p class="ex-meta"><span>About 4 minutes</span><span>Last checked: December 6, 2026</span></p>
+    <div class="ex-progress" aria-hidden="true">
+<span></span>
+<span class="on"></span>
+<span></span>
+    </div>
+  </div>
+</header>
+<main id="main" class="page-body" data-llm="start-agent-identity">
+  <article class="ex">
+    
+    <h2>What the published guidance agrees on</h2>
+    <p>This site's synthesis reads 70 published papers on AI and agent security from groups such as the Cloud Security Alliance (CSA), CoSAI, OWASP, the Center for Internet Security (CIS), and NIST. On identity, they mostly agree:</p>
+    <ul>
+<li>Give each agent its own identity. Do not run it on a shared service account or a person's login.</li>
+<li>Make identity claims checkable with cryptography. A name the agent gives itself is not enough.</li>
+<li>Use credentials that are short-lived and limited to one task, not standing access.</li>
+<li>Issue, rotate, and retire agent identities with the same care as any other credential.</li>
+<li>Do not trust another agent just because it is internal.</li>
+<li>Extend the identity and access management (IAM) system you already run. You do not need a second one.</li>
+</ul>
+    <p>The OWASP Top 10 for Agentic Applications 2026 calls the lack of a distinct, governed agent identity the "attribution gap." An OWASP report from June 2026 adds that non-human identities already outnumber human ones in production.</p>
+    <h2>When one agent calls another</h2>
+    <p>Agents often call other agents. The papers agree on one rule for that: authority can only get narrower as a request passes down the chain, and each step checks access again on its own. A CoSAI paper calls the full approach "delegation with full lineage." The credential carries both the agent's identity and the identity of the person who started the request.</p>
+    <p>The same rule applies when an agent reaches tools through the Model Context Protocol (MCP), the common way agents find and call tools. One MCP guide forbids passing a token straight through to the next service unchanged.</p>
+    <h2>Two gaps the papers leave open</h2>
+    <p>The synthesis also records what the 70 papers do not cover. This site picked two that matter for identity.</p>
+    <p><strong>The approver.</strong> None of the 70 sources require you to record how strongly the approving person signed in, tied to the agent identity that person created. Identity standards outside these papers define that strength, such as NIST SP 800-63B and FIDO2 (unverified). A strong agent credential can still trace back to a person who signed in with a weak or reused password.</p>
+    <p><strong>Collusion.</strong> CoSAI's Agentic Identity and Access Management paper names agent collusion. Two agents, each with the right limits, pass data or calls so that together they do what neither could do alone. None of the sources say how to test for it. Lab research reports that it happens (arXiv:2509.14284, unverified).</p>
+    <h2>Our view: who asked, until when, and how far</h2>
+    <p><em>This part is the site's opinion. It is not a consensus of the sources and not CoSAI text.</em></p>
+    <p>Identity tells you which agent acted. It does not tell you who asked, or whether that request is still valid. We think every agent action should carry three facts and pass them to the next agent:</p>
+    <ol>
+<li>Who first made the request.</li>
+<li>When that person's approval runs out.</li>
+<li>How much the agent may do on its own.</li>
+</ol>
+    <p>None of the 70 sources require these facts. None require them to survive when a request moves between agents run by different companies.</p>
+    <p><strong>Illustrative example (not a real incident).</strong> Someone sends a request in March. It gets queued, retried, or saved in agent memory, and it runs in September. By then that person may have changed roles or left. Nothing stops the action, and no one can trace it back to who asked.</p>
+    <p>Some building blocks exist outside the AI papers. OAuth 2.0 Token Exchange (RFC 8693) can record a chain of agents acting for someone. OpenID Connect can record how the approver signed in. Neither sets a limit on what an agent may do alone, and the AI guidance requires neither.</p>
+    <h2>Who owns it</h2>
+    <p>The SRF's rule still applies: one accountable party per component. Which SRF persona that is depends on the layer and the operating model. For an agent your team builds, the Application Developer persona works at L3. The Agentic Platform &amp; Framework Providers persona supplies the agent framework and runtime. The <a href="/personas/">personas page</a> shows each one.</p>
+    <h2>What to do first</h2>
+    <ul>
+<li>List every agent that runs on a shared account or a person's login. Give each one its own identity.</li>
+<li>Replace standing credentials with short-lived, task-limited ones.</li>
+<li>For each agent, record who approved it and how that person signed in.</li>
+<li>Test whether any agent will act on a request older than its approver's current access.</li>
+</ul>
+    <p>The site's <a href="/tools/decision-record/">Accountability Decision Record</a> lets you name one accountable party per layer for a deployment and export it as a signed one-page record. It does not list your agents or run these tests for you.</p>
+    <aside class="deeper" aria-labelledby="deeper-h">
+      <h2 id="deeper-h">Go deeper</h2>
+      <ul>
+        <li>
+          <a href="/agentic-ai-security/#agent-identity" aria-label="Go deeper reference">Agent identity</a>
+          <span>what the 70 papers say about agent identity, with the approver gap and its sources.</span>
+        </li>
+        <li>
+          <a href="/agentic-ai-security/#zero-standing-privilege" aria-label="Go deeper reference">Zero standing privilege</a>
+          <span>short-lived, task-limited access, plus the three-facts position and RFC 8693.</span>
+        </li>
+        <li>
+          <a href="/agentic-ai-security/#delegation-chains" aria-label="Go deeper reference">Delegation chains</a>
+          <span>how authority should narrow from agent to agent, and the collusion gap.</span>
+        </li>
+        <li>
+          <a href="/agentic-ai-security/#observability" aria-label="Go deeper reference">Audit trails</a>
+          <span>what an agent's log should record so you can trace an action later.</span>
+        </li>
+        <li>
+          <a href="/agentic-ai-security/#mcp-security" aria-label="Go deeper reference">MCP security</a>
+          <span>rules for agents that reach tools through MCP servers.</span>
+        </li>
+        <li>
+          <a href="/tools/decision-record/" aria-label="Go deeper reference">Accountability Decision Record</a>
+          <span>record one accountable party per layer for one deployment.</span>
+        </li>
+        <li>
+          <a href="/framework/" aria-label="Go deeper reference">Framework</a> and <a href="/personas/" aria-label="Go deeper reference">Personas</a>
+          <span>the one-owner rule and the eight roles that can hold it.</span>
+        </li>
+      </ul>
+    </aside>
+    <nav class="step-nav" aria-label="Start here steps">
+      <a href="/start/what-you-know/"><small>← Step 1</small><strong>Start with what you know</strong></a>
+      <a class="next" href="/start/vulnerability-management/"><small>Step 3 →</small><strong>Fixing flaws at AI speed</strong></a>
+    </nav>
+    <p class="start-disclaimer">This site is independent. It is not affiliated with or endorsed by OASIS or CoSAI.</p>
+  </article>
+</main>
+<site-footer></site-footer>
+</body>
+</html>

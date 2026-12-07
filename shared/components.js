@@ -23,6 +23,7 @@ const NAV_LINKS = [
 
 // Links that left the header stay reachable here. Hrefs are unchanged.
 const FOOTER_LINKS = [
+  { label: "Start here",    href: "/start/" },
   { label: "Personas",      href: "/personas/" },
   { label: "Assess",        href: "/assess/" },
   { label: "Compare",       href: "/compare/" },
@@ -52,6 +53,11 @@ function activeNavId(current) {
   return byId ? byId.id : "";
 }
 
+function onStartHerePath() {
+  const path = (typeof location !== "undefined" && location.pathname) || "";
+  return path === "/start/" || path.startsWith("/start/");
+}
+
 /* --------------------------------------------------------------------------
    <site-nav current="page-id">
    -------------------------------------------------------------------------- */
@@ -60,6 +66,7 @@ class SiteNav extends HTMLElement {
   connectedCallback() {
     const current = this.getAttribute("current") || "";
     const activeId = activeNavId(current);
+    const startHereActive = onStartHerePath();
 
     const links = NAV_LINKS.map((link) => {
       const isActive = link.id === activeId;
@@ -93,6 +100,11 @@ class SiteNav extends HTMLElement {
           </button>
           <ul class="nav__links" id="nav-links" role="list">${links}</ul>
           <div class="nav__cta">
+            <a
+              class="btn btn--ghost nav__start${startHereActive ? " nav__start--active" : ""}"
+              href="/start/"
+              ${startHereActive ? 'aria-current="page"' : ""}
+            >New to AI security? Start here</a>
             <a class="btn btn--ghost" href="/tools/">
               Tools &amp; Explorers
             </a>
