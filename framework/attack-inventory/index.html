@@ -6,7 +6,7 @@
     <title>Attack inventory · AI Shared Responsibility</title>
     <meta
       name="description"
-      content="37 published attack classes against AI models, LLM applications, and agents. Each class states a failure mode and carries MITRE ATLAS, OWASP, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk."
+      content="58 published attack classes against AI models, LLM applications, and agents. Each class states a failure mode and carries MITRE ATLAS, OWASP, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/shared/styles.css" />
@@ -106,11 +106,11 @@
       .inv__title { display: block; font-size: var(--text-xs); color: var(--slate-600); }
       .q {
         display: inline-block;
-        font-size: 10px;
+        font-size: 11px;
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        padding: 0 6px;
+        padding: 1px 6px;
         border-radius: 999px;
         margin-left: 4px;
         vertical-align: 1px;
@@ -152,8 +152,136 @@
 
       .table-scroll { overflow-x: auto; }
 
+      a.page-hero__eyebrow {
+        color: var(--slate-600);
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        width: fit-content;
+      }
+      a.page-hero__eyebrow:hover { color: var(--cosai-blue); }
+      .page-hero__checked {
+        margin-top: var(--sp-4);
+        max-width: 640px;
+        font-size: var(--text-sm);
+        color: var(--slate-600);
+      }
+      .page-hero__cta { margin-top: var(--sp-5); }
+      .page-hero__cta .btn { gap: 0; }
+
+      main.page-body { max-width: 1128px; }
+      .section:not(#inventory) .section__inner { max-width: 912px; }
+      #inventory .section__inner { max-width: 1080px; padding-inline: 0; }
+      #inventory,
+      #inventory tr[id] { scroll-margin-top: 7.5rem; }
+
+      .filters__clear {
+        font: inherit;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        text-transform: none;
+        letter-spacing: normal;
+        color: var(--slate-800);
+        padding: 6px 12px;
+        border: 1px solid var(--slate-300);
+        border-radius: var(--radius);
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .inv__key {
+        font-size: var(--text-sm);
+        color: var(--slate-600);
+        margin: 0 0 var(--sp-3);
+      }
+      .inv__sub {
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--slate-600);
+        margin: var(--sp-3) 0 var(--sp-1);
+      }
+      .inv__id, .inv__name { overflow-wrap: anywhere; }
+      a.layer-pill { text-decoration: none; }
+      a.layer-pill:hover { text-decoration: underline; }
+      .related-links { font-size: var(--text-sm); line-height: var(--leading-normal); }
+
+      @media (min-width: 761px) {
+        #inventory .inv { table-layout: fixed; }
+        #inventory .inv th:first-child,
+        #inventory .inv td.inv__class { width: 190px; }
+        #inventory .inv td.inv__fold,
+        #inventory .inv__details { display: none; }
+      }
+
       @media (max-width: 760px) {
         .stats { grid-template-columns: repeat(2, 1fr); }
+        #inventory .filters label { width: 100%; }
+        #inventory .filters select,
+        #inventory .filters input,
+        #inventory .filters__clear {
+          width: 100%;
+          min-width: 0;
+          min-height: 44px;
+          box-sizing: border-box;
+        }
+        #inventory .table-scroll { overflow: visible; }
+        #inventory .inv,
+        #inventory .inv tbody,
+        #inventory .inv tr,
+        #inventory .inv td {
+          display: block;
+          width: auto;
+          max-width: 100%;
+          min-width: 0;
+        }
+        #inventory .inv thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        }
+        #inventory .inv tbody tr {
+          border: 1px solid var(--slate-200);
+          border-radius: var(--radius-lg);
+          background: var(--surface);
+          margin-bottom: var(--sp-3);
+          padding: var(--sp-3) var(--sp-4);
+        }
+        #inventory .inv tr.inv__empty {
+          border: 0;
+          background: transparent;
+          padding: 0;
+        }
+        #inventory .inv td { border: 0; padding: var(--sp-1) 0; }
+        #inventory .inv td.inv__papers,
+        #inventory .inv td.inv__xwcell,
+        #inventory .inv__desk-note { display: none; }
+        #inventory .inv__cats .inv__title { display: none; }
+        #inventory .inv__refs { display: flex; flex-wrap: wrap; gap: 0 var(--sp-4); }
+        #inventory .inv__refs li {
+          display: inline-flex;
+          align-items: center;
+          gap: 4px;
+          margin: 0;
+        }
+        #inventory .inv__refs a {
+          display: inline-flex;
+          align-items: center;
+          min-height: 44px;
+        }
+        #inventory .inv summary {
+          min-height: 44px;
+          display: flex;
+          align-items: center;
+          font-weight: 600;
+          cursor: pointer;
+        }
+        #inventory a.layer-pill { min-height: 44px; }
       }
     </style>
 
@@ -184,11 +312,12 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Attack inventory · AI Shared Responsibility" />
-    <meta property="og:description" content="37 published attack classes against AI models, LLM applications, and agents. Each class states a failure mode and carries MITRE ATLAS, OWASP, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk." />
+    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, and agents. Each class states a failure mode and carries MITRE ATLAS, OWASP, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk." />
     <meta property="og:url" content="https://aisharedresponsibility.com/framework/attack-inventory/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, and agents. Each class states a failure mode and carries MITRE ATLAS, OWASP, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk." />
     <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="reference" />
@@ -203,22 +332,118 @@
 
     <header class="page-hero" data-llm="summary">
       <div class="page-hero__inner">
-        <span class="page-hero__eyebrow">Framework in practice</span>
+        <a class="page-hero__eyebrow" href="/framework/">Framework in practice</a>
         <h1 class="page-hero__title">Attack inventory</h1>
         <p class="page-hero__lede">
-          58 published attack classes against AI models, LLM applications,
-          agents, and the business processes agents run. Each class states a
-          failure mode and lists MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE,
-          arXiv, and CVE ids. Every id was checked against a pinned catalog
-          version or its source record on 1 or 2 October 2026. The file assigns no
-          owners: 45 classes link to the SRF threat crosswalk, which names the
-          accountable persona, and 13 have no crosswalk row yet. Seven
-          business-process classes also link to vertical profile controls.
+          This is a checked reference list of <span data-attack-count>58</span> published attack classes against AI models, LLM applications, agents, and the business processes agents run. Search it, or filter by scope and topic.
+        </p>
+        <p class="page-hero__lede">
+          Each class describes a failure mode: who loses what, under what condition. Each class also cites one or more ids from MITRE ATLAS (techniques and case studies), MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, or CVE. Each id was checked against a pinned catalog version or its source record on 1 or 2 October 2026.
+        </p>
+        <p class="page-hero__lede">
+          The inventory itself does not say who is accountable. 45 classes link to the SRF threat crosswalk, which names the accountable persona, and 13 have no crosswalk row yet. Seven business-process classes also link to vertical profile controls.
+        </p>
+        <p class="page-hero__checked">
+          Last checked 1 to 2 October 2026 · version 0.6.0 · <a href="/changelog/">Changelog</a>
+        </p>
+        <p class="page-hero__cta">
+          <a class="btn btn--primary" href="#inventory">Browse the <span data-attack-count>58</span> attack classes ↓</a>
         </p>
       </div>
     </header>
 
     <main id="main" class="page-body" data-llm="attack-inventory">
+
+      <section class="section section--alt" id="inventory" data-llm="inventory">
+        <div class="section__inner">
+          <span class="section__label">Live data</span>
+          <h2 class="section__title">Inventory</h2>
+          <p class="section__body">
+            Grades: <span class="q q--exact">exact</span> the catalog text covers
+            the class without stretching; <span class="q q--closest">closest</span>
+            it covers part of the class or a neighbor and is the best entry
+            available; <span class="q q--analogy">analogy</span> it describes a
+            different mechanism with a similar effect. The source file is
+            <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>,
+            with its schema at
+            <a href="/data/attack-inventory.schema.json">/data/attack-inventory.schema.json</a>.
+          </p>
+          <noscript>
+            <p class="section__body">This list needs JavaScript. The same data is at <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>.</p>
+          </noscript>
+
+          <a class="skip-link" href="#catalogs">Skip the table</a>
+          <div class="filters" role="search">
+            <label>Scope
+              <select id="f-scope">
+                <option value="">All</option>
+                <option value="ai">AI</option>
+                <option value="agentic">Agentic</option>
+                <option value="classical-reopened">Classical, reopened</option>
+                <option value="business-process">Business process</option>
+              </select>
+            </label>
+            <label>Topic
+              <select id="f-topic"><option value="">All</option></select>
+            </label>
+            <label>Search
+              <input id="f-text" type="search" placeholder="name, id, failure mode, or catalog" />
+            </label>
+            <button type="button" class="filters__clear" id="f-clear">Clear</button>
+            <span class="filters__count" id="f-count" aria-live="polite"></span>
+          </div>
+          <p class="inv__key">L3 is layer 3 of the SRF.</p>
+
+          <div class="table-scroll">
+            <table class="inv" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Class</th>
+                  <th role="columnheader" scope="col">Failure mode</th>
+                  <th role="columnheader" scope="col">Catalog refs</th>
+                  <th role="columnheader" scope="col">Papers and incidents</th>
+                  <th role="columnheader" scope="col">SRF crosswalk and vertical controls</th>
+                </tr>
+              </thead>
+              <tbody id="inv-body" role="rowgroup">
+                <tr class="inv__empty" role="row"><td colspan="5" role="cell" class="inv__none">
+                  The inventory loads from
+                  <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>.
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="catalogs" data-llm="catalogs">
+        <div class="section__inner">
+          <span class="section__label">Pins</span>
+          <h2 class="section__title">Catalog versions</h2>
+          <p class="section__body">
+            Each catalog ref records the version below. Where a file was
+            downloaded, the SHA-256 or commit lets a reviewer confirm the same
+            bytes were read.
+          </p>
+          <div class="table-scroll">
+            <table class="cat-table">
+              <caption>Catalog versions</caption>
+
+              <thead>
+                <tr>
+                  <th scope="col">Catalog</th>
+                  <th scope="col">Version</th>
+                  <th scope="col">Released</th>
+                  <th scope="col">Pin</th>
+                </tr>
+              </thead>
+              <tbody id="cat-body">
+                <tr><td colspan="4" class="inv__none">Catalog pins load from the same file.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
       <section class="section" data-llm="use">
         <div class="section__inner">
@@ -244,8 +469,8 @@
             no severity and holds no procedures: each entry says who loses what,
             under what condition.
           </p>
-          <div class="stats" aria-label="Inventory counts">
-            <div class="stat"><div class="stat__num">58</div><div class="stat__label">classes: 23 AI, 17 agentic, 8 business process, 10 classical weaknesses that agents reopen</div></div>
+          <div class="stats">
+            <div class="stat"><div class="stat__num" data-attack-count>58</div><div class="stat__label">classes: 23 AI, 17 agentic, 8 business process, 10 classical weaknesses that agents reopen</div></div>
             <div class="stat"><div class="stat__num">292</div><div class="stat__label">refs: 193 catalog, 39 paper, 60 incident, all checked</div></div>
             <div class="stat"><div class="stat__num">81 / 106 / 6</div><div class="stat__label">catalog refs graded exact, closest, and analogy</div></div>
             <div class="stat"><div class="stat__num">12</div><div class="stat__label">classes with no exact catalog entry, 6 of them business process</div></div>
@@ -324,93 +549,6 @@
         </div>
       </section>
 
-      <section class="section section--alt" id="inventory" data-llm="inventory">
-        <div class="section__inner">
-          <span class="section__label">Live data</span>
-          <h2 class="section__title">Inventory</h2>
-          <p class="section__body">
-            Grades: <span class="q q--exact">exact</span> the catalog text covers
-            the class without stretching; <span class="q q--closest">closest</span>
-            it covers part of the class or a neighbor and is the best entry
-            available; <span class="q q--analogy">analogy</span> it describes a
-            different mechanism with a similar effect. The source file is
-            <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>,
-            with its schema at
-            <a href="/data/attack-inventory.schema.json">/data/attack-inventory.schema.json</a>.
-          </p>
-
-          <div class="filters" role="search">
-            <label>Scope
-              <select id="f-scope">
-                <option value="">All</option>
-                <option value="ai">AI</option>
-                <option value="agentic">Agentic</option>
-                <option value="classical-reopened">Classical, reopened</option>
-                <option value="business-process">Business process</option>
-              </select>
-            </label>
-            <label>Topic
-              <select id="f-topic"><option value="">All</option></select>
-            </label>
-            <label>Search
-              <input id="f-text" type="search" placeholder="name, id, or ref" />
-            </label>
-            <span class="filters__count" id="f-count" aria-live="polite"></span>
-          </div>
-
-          <div class="table-scroll">
-            <table class="inv">
-              <caption>Class / Failure mode / Catalog refs / Papers and incidents / SRF crosswalk and vertical controls</caption>
-
-              <thead>
-                <tr>
-                  <th scope="col">Class</th>
-                  <th scope="col">Failure mode</th>
-                  <th scope="col">Catalog refs</th>
-                  <th scope="col">Papers and incidents</th>
-                  <th scope="col">SRF crosswalk and vertical controls</th>
-                </tr>
-              </thead>
-              <tbody id="inv-body">
-                <tr><td colspan="5" class="inv__none">
-                  The inventory loads from
-                  <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>.
-                </td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="catalogs" data-llm="catalogs">
-        <div class="section__inner">
-          <span class="section__label">Pins</span>
-          <h2 class="section__title">Catalog versions</h2>
-          <p class="section__body">
-            Each catalog ref records the version below. Where a file was
-            downloaded, the SHA-256 or commit lets a reviewer confirm the same
-            bytes were read.
-          </p>
-          <div class="table-scroll">
-            <table class="cat-table">
-              <caption>Catalog versions</caption>
-
-              <thead>
-                <tr>
-                  <th scope="col">Catalog</th>
-                  <th scope="col">Version</th>
-                  <th scope="col">Released</th>
-                  <th scope="col">Pin</th>
-                </tr>
-              </thead>
-              <tbody id="cat-body">
-                <tr><td colspan="4" class="inv__none">Catalog pins load from the same file.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
       <section class="section section--alt" id="limits" data-llm="limits">
         <div class="section__inner">
           <span class="section__label">Known limits</span>
@@ -420,7 +558,7 @@
             <li>A verified paper ref means the arXiv id resolves and the title and first author match. Abstracts were read for the three telemetry-triage papers, AgentDojo, and Agent Security Bench. The Agents of Chaos cases cited for display-name spoofing and false self-reports were not reread.</li>
             <li>Twelve classes have no exact catalog entry. Three predate 0.2.0: deceptive agent self-report (OWASP Agentic T7 is the closest), observability-plane evasion (<code>AML.T0081</code> covers a disabled setting, not a starved guardrail), and the token-length side channel (no ATLAS, OWASP LLM, or OWASP Agentic entry). Replay of encrypted reasoning blocks has only closest refs, because <code>CWE-294</code> assumes captured network traffic and the blocks came from published logs. Media preprocessing that hides content has only closest refs: <code>AML.T0015</code> describes crafted adversarial data, and <code>CWE-436</code> names two readers of one input without naming a model. Untrusted media decoded in a model server has six closest refs, each covering either the code execution or the memory exhaustion. The other six are business-process classes; the section above names them.</li>
             <li>Thirteen classes have no row in <a href="/data/threats.json">/data/threats.json</a>, so the inventory cannot name an SRF layer or accountable persona for them from that file: agent memory poisoning, hallucinated package squatting, sandbox escape, deceptive agent self-report, repudiation by log tampering, observability-plane evasion, approval fatigue, the token-length side channel, approval gate bypass, false process status reporting, deepfake approver impersonation, the malicious LLM API router, and computer-use action on a stale screen. Adding an L1 row for approval processes would need a source catalog id, because that file mints none of its own.</li>
-            <li><code>vertical_controls</code> is filled only on the eight business-process classes. Earlier classes such as excessive agency and approval fatigue likely match finance and insurance controls too, but no one has checked those links.</li>
+            <li><code>vertical_controls</code> is filled on seven of the eight business-process classes. Earlier classes such as excessive agency and approval fatigue likely match finance and insurance controls too, but no one has checked those links.</li>
             <li>Bank payment-system intrusions with no AI step, such as the 2016 Bangladesh Bank theft, have no entry. The US Department of Justice page that would anchor that case returned a bot-check page with no text on 1 October 2026, so it could not be verified.</li>
             <li>BIML LLM24 ids are not mapped. They name risk areas broader than these classes, and choosing between them needs a reviewer.</li>
             <li>ATLAS v2026.09 is out and adds <code>AML.T0129</code> Triggers in Multimodal Inputs, which may fit multimodal instruction injection more narrowly. The pin stays at v2026.08; every cited id keeps its name in v2026.09.</li>
@@ -450,14 +588,14 @@
             or method, or an em dash in any text field. It warns when a newer catalog
             release has been seen or a URL ref is more than 180 days old.
           </p>
-          <pre class="cmd"><code>python3 build/verify_attack_inventory.py</code></pre>
+          <pre class="cmd" tabindex="0" role="region" aria-label="Command to verify the attack inventory"><code>python3 build/verify_attack_inventory.py</code></pre>
           <p class="section__body">
             A claims-test run reads the whole file unless it is given an
             export. To limit a run to the draft's topics, export them and attach
             the result. Rows are numbered ATT-01 upward after the filter; draft
             overlap stays null for the run to judge.
           </p>
-          <pre class="cmd"><code>python3 build/export_attack_inventory.py --topics telemetry,MCP --format md
+          <pre class="cmd" tabindex="0" role="region" aria-label="Commands to export attack classes"><code>python3 build/export_attack_inventory.py --topics telemetry,MCP --format md
 python3 build/export_attack_inventory.py --scope agentic --out attacks.json
 python3 build/export_attack_inventory.py --topics payment,approval --vertical finance</code></pre>
           <p class="section__body">
@@ -466,6 +604,22 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
             OWASP revises the LLM Top 10 or the Agentic AI Threats document, when
             a CoSAI WS2 draft cites a new incident, or when a claims-test run
             finds a class missing here.
+          </p>
+        </div>
+      </section>
+
+      <section class="section" id="related" data-llm="related-pages">
+        <div class="section__inner">
+          <span class="section__label">Related</span>
+          <h2 class="section__title">Related pages</h2>
+          <p class="section__body">I link this list to the rest of the framework.</p>
+          <p class="section__body related-links">
+            <a href="/framework/">The framework</a>
+            · <a href="/framework/security-lifecycle/">Security lifecycle</a>
+            · <a href="/tools/relationship-map/">Accountability Explorer</a>
+            · <a href="/tools/layer-matrix/">Layer Matrix</a>
+            · <a href="/assess/claims-test/">Claims test</a>
+            · <a href="/changelog/">Changelog</a>
           </p>
         </div>
       </section>
@@ -550,30 +704,62 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
         return e.srf_crosswalk.map((id) => {
           const t = threats[id];
           if (!t) return "<span class=\"inv__xw\">" + esc(id) + "</span>";
-          return "<span class=\"inv__xw\"><span class=\"layer-pill layer-pill--" + esc(t.srf_layer.toLowerCase()) +
-            "\"><span class=\"layer-pill__dot\"></span>" + esc(t.srf_layer) + "</span> " + esc(t.name) + "</span>";
+          const layer = esc(t.srf_layer.toLowerCase());
+          return "<span class=\"inv__xw\"><a class=\"layer-pill layer-pill--" + layer +
+            "\" href=\"/tools/layer-matrix/\"><span class=\"layer-pill__dot\"></span>" + esc(t.srf_layer) +
+            "</a> " + esc(t.name) + "</span>";
         }).join("") + vertical;
       }
 
       function row(e, catalogs, threats) {
-        return "<tr>" +
-          "<td><span class=\"inv__name\">" + esc(e.name) + "</span>" +
+        const note = e.verification && e.verification.notes
+          ? "<p class=\"inv__note\">" + esc(e.verification.notes) + "</p>" : "";
+        const papers = renderSources(e);
+        const xw = renderCrosswalk(e, threats);
+        const scope = SCOPE_LABEL[e.scope] || e.scope;
+        return "<tr id=\"" + esc(e.id) + "\" role=\"row\">" +
+          "<td role=\"cell\" class=\"inv__class\"><span class=\"inv__name\">" + esc(e.name) + "</span>" +
           "<span class=\"inv__id\">" + esc(e.id) + "</span>" +
-          "<span class=\"inv__scope\">" + esc(SCOPE_LABEL[e.scope] || e.scope) + " · " + esc(e.family) + "</span></td>" +
-          "<td>" + esc(e.failure_mode) +
-          (e.verification.notes ? "<span class=\"inv__note\">" + esc(e.verification.notes) + "</span>" : "") + "</td>" +
-          "<td>" + renderTax(e, catalogs) + "</td>" +
-          "<td>" + renderSources(e) + "</td>" +
-          "<td>" + renderCrosswalk(e, threats) + "</td>" +
+          "<span class=\"inv__scope\">" + esc(scope) + " · " + esc(e.family) + "</span></td>" +
+          "<td role=\"cell\" class=\"inv__mode\">" + esc(e.failure_mode) +
+          "<div class=\"inv__desk-note\">" + note + "</div></td>" +
+          "<td role=\"cell\" class=\"inv__cats\">" + renderTax(e, catalogs) + "</td>" +
+          "<td role=\"cell\" class=\"inv__papers\">" + papers + "</td>" +
+          "<td role=\"cell\" class=\"inv__xwcell\">" + xw + "</td>" +
+          "<td role=\"cell\" class=\"inv__fold\"><details class=\"inv__details\"><summary>Evidence and crosswalk</summary>" +
+          note +
+          "<p class=\"inv__sub\">Papers and incidents</p>" + papers +
+          "<p class=\"inv__sub\">SRF crosswalk and vertical controls</p>" + xw +
+          "</details></td>" +
           "</tr>";
       }
 
-      function haystack(e) {
-        return [e.id, e.name, e.family, ...e.aliases,
-          ...e.taxonomy_refs.map((r) => r.id + " " + r.title_in_catalog),
-          ...e.paper_refs.map((p) => p.id + " " + p.title + " " + p.first_author),
-          ...e.incident_refs.map((x) => x.id + " " + x.label),
-          ...(e.vertical_controls || [])].join(" ").toLowerCase();
+      function haystack(e, catalogs) {
+        const parts = [
+          e.id, e.name, e.family, e.failure_mode,
+          SCOPE_LABEL[e.scope] || e.scope, e.scope,
+          ...(e.aliases || []),
+          ...(e.topics || []),
+        ];
+        for (const r of e.taxonomy_refs || []) {
+          const cat = catalogs[r.catalog] || {};
+          parts.push(r.id, r.title_in_catalog, r.catalog, r.catalog_version,
+            CATALOG_SHORT[r.catalog] || "", cat.name || "");
+        }
+        for (const p of e.paper_refs || []) {
+          parts.push(p.id, p.title, p.first_author, p.venue || "");
+        }
+        for (const x of e.incident_refs || []) {
+          parts.push(x.id, x.label, x.url || "");
+        }
+        parts.push(...(e.vertical_controls || []));
+        return parts.join(" ").toLowerCase();
+      }
+
+      function matchesQuery(e, catalogs, q) {
+        if (!q) return true;
+        const hay = haystack(e, catalogs);
+        return q.split(/\s+/).filter(Boolean).every((word) => hay.includes(word));
       }
 
       (async () => {
@@ -582,6 +768,9 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
         const fScope = document.getElementById("f-scope");
         const fTopic = document.getElementById("f-topic");
         const fText = document.getElementById("f-text");
+        const fClear = document.getElementById("f-clear");
+        const params = new URLSearchParams(location.search);
+        if (params.get("q")) fText.value = params.get("q");
         try {
           const [invRes, thrRes] = await Promise.all([
             fetch("/data/attack-inventory.json"),
@@ -597,17 +786,58 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
           const topics = [...new Set(entries.flatMap((e) => e.topics))].sort((a, b) => a.localeCompare(b));
           fTopic.insertAdjacentHTML("beforeend", topics.map((t) => "<option value=\"" + esc(t) + "\">" + esc(t) + "</option>").join(""));
 
+          const syncQuery = () => {
+            const url = new URL(location.href);
+            const q = fText.value.trim();
+            if (q) url.searchParams.set("q", q);
+            else url.searchParams.delete("q");
+            history.replaceState(null, "", url);
+          };
+          const openRow = (id) => {
+            const rowEl = document.getElementById(id);
+            if (!rowEl) return false;
+            const details = rowEl.querySelector("details");
+            if (details) details.open = true;
+            rowEl.setAttribute("tabindex", "-1");
+            rowEl.focus({ preventScroll: true });
+            rowEl.scrollIntoView({ block: "start" });
+            return true;
+          };
+          const revealFromUrl = () => {
+            const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
+            if (hash.startsWith("atk-") && openRow(hash)) return;
+            const q = fText.value.trim();
+            if (!q) return;
+            const rows = body.querySelectorAll("tr[id]");
+            if (rows.length === 1) openRow(rows[0].id);
+            else if (rows.length) document.getElementById("inventory").scrollIntoView({ block: "start" });
+          };
+          let firstDraw = true;
           const draw = () => {
             const s = fScope.value, t = fTopic.value, q = fText.value.trim().toLowerCase();
             const shown = entries.filter((e) =>
-              (!s || e.scope === s) && (!t || e.topics.includes(t)) && (!q || haystack(e).includes(q)));
+              (!s || e.scope === s) && (!t || e.topics.includes(t)) && matchesQuery(e, inv.catalogs, q));
             body.innerHTML = shown.length
               ? shown.map((e) => row(e, inv.catalogs, threats)).join("")
-              : '<tr><td colspan="5" class="inv__none">No class matches these filters.</td></tr>';
+              : '<tr class="inv__empty" role="row"><td colspan="5" role="cell" class="inv__none">No class matches these filters. Clear the search, or try fewer words.</td></tr>';
             count.textContent = "Showing " + shown.length + " of " + entries.length + " · version " + inv.inventory_version;
+            if (firstDraw) {
+              firstDraw = false;
+              revealFromUrl();
+            } else {
+              syncQuery();
+            }
           };
           [fScope, fTopic].forEach((el) => el.addEventListener("change", draw));
           fText.addEventListener("input", draw);
+          fClear.addEventListener("click", () => {
+            fScope.value = "";
+            fTopic.value = "";
+            fText.value = "";
+            draw();
+            fText.focus();
+          });
+          window.addEventListener("hashchange", revealFromUrl);
           draw();
 
           document.getElementById("cat-body").innerHTML = Object.entries(inv.catalogs).map(([key, c]) => {
@@ -619,7 +849,7 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
               "<td><span class=\"mono\">" + esc(pin) + "</span>" + newer + "</td></tr>";
           }).join("");
         } catch (err) {
-          body.innerHTML = '<tr><td colspan="5" class="inv__none">The inventory is available at <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>.</td></tr>';
+          body.innerHTML = '<tr class="inv__empty" role="row"><td colspan="5" role="cell" class="inv__none">The inventory is available at <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>.</td></tr>';
         }
       })();
     </script>
