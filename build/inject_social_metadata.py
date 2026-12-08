@@ -15,6 +15,7 @@ Usage:
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import sys
@@ -35,6 +36,16 @@ ICON_LINKS = (
     '    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />\n'
     '    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />\n'
 )
+
+# Active attack-class count is filled from data/attack-inventory.json so the
+# meta description, Open Graph description, and Twitter description stay on
+# the same number as the inventory. Visible spans marked data-attack-count
+# on that page are filled in the same pass.
+ATTACK_PAGE = "framework/attack-inventory/index.html"
+ATTACK_COUNT_SENTENCE = re.compile(
+    r"(\d+)( published attack classes against AI models, LLM applications, and agents\.)"
+)
+ATTACK_COUNT_SPAN = re.compile(r"(data-attack-count>)(\d+)(</)")
 
 # og:description fallback when a page has no meta description (first intro sentence).
 OG_DESC_FALLBACK: dict[str, str] = {
@@ -127,7 +138,24 @@ def og_description(rel_path: str, src: str) -> str:
     raise ValueError(f"{rel_path}: no meta description and no intro fallback")
 
 
-def build_block(title: str, description: str, url: str) -> str:
+def active_attack_count() -> int:
+    path = os.path.join(ROOT, "data", "attack-inventory.json")
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    return sum(1 for entry in doc.get("entries") or [] if entry.get("status") == "active")
+
+
+def apply_attack_count(src: str, count: int) -> str:
+    """Write the live class count into the description sentence and marked spans."""
+    src, hits = ATTACK_COUNT_SENTENCE.subn(rf"{count}\2", src, count=1)
+    if hits != 1:
+        raise SystemExit(
+            f"{ATTACK_PAGE}: meta description is missing the attack-class count sentence"
+        )
+    return ATTACK_COUNT_SPAN.sub(lambda m: f"{m.group(1)}{count}{m.group(3)}", src)
+
+
+def build_block(title: str, description: str, url: str, twitter_description: str | None = None) -> str:
     esc = lambda s: html.escape(s, quote=True)
     lines = [
         "    <!-- social:meta -->",
@@ -138,9 +166,12 @@ def build_block(title: str, description: str, url: str) -> str:
         f'    <meta property="og:image" content="{esc(OG_IMAGE)}" />',
         '    <meta property="og:type" content="website" />',
         '    <meta name="twitter:card" content="summary_large_image" />',
-        "    <!-- /social:meta -->",
-        "",
     ]
+    if twitter_description:
+        lines.append(
+            f'    <meta name="twitter:description" content="{esc(twitter_description)}" />'
+        )
+    lines.extend(["    <!-- /social:meta -->", ""])
     return "\n".join(lines)
 
 
@@ -159,18 +190,23 @@ def main() -> None:
 
     for url, rel in sitemap_pages():
         path = os.path.join(ROOT, rel)
-        src = open(path, encoding="utf-8").read()
+        original = open(path, encoding="utf-8").read()
+        src = original
         title = extract_title(src)
         if not title:
             print(f"WARN  {rel}: missing <title>")
             continue
+        twitter_description = None
+        if rel == ATTACK_PAGE:
+            src = apply_attack_count(src, active_attack_count())
         if rel in OG_DESC_FALLBACK or not extract_meta_description(src):
-            if rel in OG_DESC_FALLBACK or not extract_meta_description(src):
-                fallbacks_used.append(url)
+            fallbacks_used.append(url)
         description = og_description(rel, src)
-        block = build_block(title, description, url)
+        if rel == ATTACK_PAGE:
+            twitter_description = description
+        block = build_block(title, description, url, twitter_description)
         new = insert_block(src, block)
-        if new != src:
+        if new != original:
             changed += 1
             if not check:
                 open(path, "w", encoding="utf-8").write(new)
