@@ -9,8 +9,40 @@
       content="58 published attack classes against AI models, LLM applications, and agents. Each class states a failure mode and carries MITRE ATLAS, OWASP, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk."
     />
     <meta name="color-scheme" content="light dark" />
+    <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/SourceSerif4Display-Semibold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/shared/styles.css" />
     <style>
+      /* Match the hero lede's Source Serif 4 width so the fallback does not
+         wrap an extra line when the file arrives. Each local face is the
+         first installed fallback on its system. */
+      @font-face {
+        font-family: "Attack Lede Fallback";
+        src: local("Georgia");
+        size-adjust: 107.45%;
+        ascent-override: 96.42%;
+        descent-override: 31.18%;
+        line-gap-override: 0%;
+      }
+      @font-face {
+        font-family: "Attack Lede Fallback";
+        src: local("Times New Roman");
+        size-adjust: 117.91%;
+        ascent-override: 87.86%;
+        descent-override: 28.41%;
+        line-gap-override: 0%;
+      }
+      @font-face {
+        font-family: "Attack Lede Fallback";
+        src: local("Liberation Serif");
+        size-adjust: 110.08%;
+        ascent-override: 94.11%;
+        descent-override: 30.43%;
+        line-gap-override: 0%;
+      }
+      .page-hero__lede {
+        font-family: "Source Serif 4", "Attack Lede Fallback", Georgia, "Times New Roman", serif;
+      }
       .section__body + .section__body { margin-top: var(--space-4, 1rem); }
       .stats {
         display: grid;
@@ -172,7 +204,16 @@
       .section:not(#inventory) .section__inner { max-width: 912px; }
       #inventory .section__inner { max-width: 1080px; padding-inline: 0; }
       #inventory,
-      #inventory tr[id] { scroll-margin-top: 7.5rem; }
+      #inventory tr[id],
+      #catalogs { scroll-margin-top: 7.5rem; }
+      .cat-scroll-hint {
+        display: none;
+        margin: 0 0 var(--sp-2);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--slate-700);
+      }
+      .cat-scroll-hint:not([hidden]) { display: block; }
 
       .filters__clear {
         font: inherit;
@@ -209,7 +250,6 @@
         #inventory .inv { table-layout: fixed; }
         #inventory .inv th:first-child,
         #inventory .inv td.inv__class { width: 190px; }
-        #inventory .inv td.inv__fold,
         #inventory .inv__details { display: none; }
       }
 
@@ -396,6 +436,7 @@
 
           <div class="table-scroll">
             <table class="inv" role="table">
+              <caption class="sr-only">Published attack classes</caption>
               <thead role="rowgroup">
                 <tr role="row">
                   <th role="columnheader" scope="col">Class</th>
@@ -425,7 +466,8 @@
             downloaded, the SHA-256 or commit lets a reviewer confirm the same
             bytes were read.
           </p>
-          <div class="table-scroll">
+          <p class="cat-scroll-hint" id="cat-scroll-hint" hidden>Scroll →</p>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Catalog versions, scroll sideways for the pin">
             <table class="cat-table">
               <caption>Catalog versions</caption>
 
@@ -723,14 +765,14 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
           "<span class=\"inv__scope\">" + esc(scope) + " · " + esc(e.family) + "</span></td>" +
           "<td role=\"cell\" class=\"inv__mode\">" + esc(e.failure_mode) +
           "<div class=\"inv__desk-note\">" + note + "</div></td>" +
-          "<td role=\"cell\" class=\"inv__cats\">" + renderTax(e, catalogs) + "</td>" +
-          "<td role=\"cell\" class=\"inv__papers\">" + papers + "</td>" +
-          "<td role=\"cell\" class=\"inv__xwcell\">" + xw + "</td>" +
-          "<td role=\"cell\" class=\"inv__fold\"><details class=\"inv__details\"><summary>Evidence and crosswalk</summary>" +
+          "<td role=\"cell\" class=\"inv__cats\">" + renderTax(e, catalogs) +
+          "<details class=\"inv__details\"><summary>Evidence and crosswalk</summary>" +
           note +
           "<p class=\"inv__sub\">Papers and incidents</p>" + papers +
           "<p class=\"inv__sub\">SRF crosswalk and vertical controls</p>" + xw +
           "</details></td>" +
+          "<td role=\"cell\" class=\"inv__papers\">" + papers + "</td>" +
+          "<td role=\"cell\" class=\"inv__xwcell\">" + xw + "</td>" +
           "</tr>";
       }
 
@@ -848,6 +890,13 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
               "<td>" + esc(c.version) + "</td><td>" + esc(c.released) + "</td>" +
               "<td><span class=\"mono\">" + esc(pin) + "</span>" + newer + "</td></tr>";
           }).join("");
+          const catScroll = document.querySelector("#catalogs .table-scroll");
+          const catHint = document.getElementById("cat-scroll-hint");
+          const syncCatHint = () => {
+            catHint.hidden = catScroll.scrollWidth <= catScroll.clientWidth + 1;
+          };
+          syncCatHint();
+          window.addEventListener("resize", syncCatHint);
         } catch (err) {
           body.innerHTML = '<tr class="inv__empty" role="row"><td colspan="5" role="cell" class="inv__none">The inventory is available at <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>.</td></tr>';
         }
