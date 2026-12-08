@@ -3084,3 +3084,18 @@ body.coverage-mode .page-hero__lede {
   #component-filter-list { min-height: 96px; }
   .map-panel { min-height: 1720px; }
 }
+
+/* Control catalog group: let options wrap instead of clipping "Sector only" */
+.control-set-filter .seg--radio {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.control-set-filter .seg--radio .seg__option {
+  flex: 1 1 auto;
+  min-width: max-content;
+}
+.control-set-filter .seg--radio .seg__option span {
+  padding-left: 6px;
+  padding-right: 6px;
+}
