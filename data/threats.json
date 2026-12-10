@@ -692,7 +692,7 @@
       },
       "mappings": {
         "owasp_llm_top10": null,
-        "mitre_atlas": "AML.T0015 Evade ML Model; AML.T0043 Craft Adversarial Data",
+        "mitre_atlas": "AML.T0015 Evade AI Model; AML.T0043 Craft Adversarial Data",
         "biml_llm24": "[LLMtop10:5:prompt manipulation]",
         "owasp_dsgai": null
       },
@@ -891,7 +891,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning",
-        "mitre_atlas": "AML.T0018 Backdoor ML Model",
+        "mitre_atlas": "AML.T0149 Manipulate AI Model at Runtime; AML.T0018 Manipulate AI Model Artifact",
         "biml_llm24": null,
         "owasp_dsgai": "DSGAI04 Data, Model & Artifact Poisoning"
       },
@@ -1102,7 +1102,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning",
-        "mitre_atlas": "AML.T0018.000 Poison ML Model",
+        "mitre_atlas": "AML.T0147 Poison AI Model",
         "biml_llm24": "[LLMtop10:6:poison in the data]",
         "owasp_dsgai": "DSGAI04 Data, Model & Artifact Poisoning"
       },
@@ -1324,7 +1324,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning",
-        "mitre_atlas": "AML.T0020 Poison Training Data",
+        "mitre_atlas": "AML.T0020 Training Data Poisoning",
         "biml_llm24": "[LLMtop10:6:poison in the data]",
         "owasp_dsgai": "DSGAI04 Data, Model & Artifact Poisoning"
       },
@@ -1592,7 +1592,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM03:2025 Supply Chain",
-        "mitre_atlas": "AML.T0010.003 ML Supply Chain Compromise: Model",
+        "mitre_atlas": "AML.T0010.003 Supply Chain Compromise: Model Repository",
         "biml_llm24": "[LLMtop10:6:poison in the data]",
         "owasp_dsgai": "DSGAI04 Data, Model & Artifact Poisoning"
       },
@@ -1835,7 +1835,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure",
-        "mitre_atlas": "AML.T0057 LLM Data Leakage",
+        "mitre_atlas": "AML.T0137.003 Training Data Information from AI Models: Extract Memorized Data",
         "biml_llm24": "[LLMtop10:8:data ownership]",
         "owasp_dsgai": "DSGAI01 Sensitive Data Leakage"
       },
@@ -2039,7 +2039,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure",
-        "mitre_atlas": "AML.T0024.000 Infer Training Data Membership; AML.T0024.001 Invert ML Model",
+        "mitre_atlas": "AML.T0137.000 Training Data Information from AI Models: Infer Membership; AML.T0137.002 Training Data Information from AI Models: Invert AI Model",
         "biml_llm24": "[LLMtop10:8:data ownership]",
         "owasp_dsgai": "DSGAI18 Inference & Data Reconstruction"
       },
@@ -2404,7 +2404,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM10:2025 Unbounded Consumption",
-        "mitre_atlas": "AML.T0024.002 Extract ML Model",
+        "mitre_atlas": "AML.T0005.001 Replicate AI Model Behavior: Replicate Behavior from Model Outputs; AML.T0144 Recover AI Model Internals",
         "biml_llm24": null,
         "owasp_dsgai": "DSGAI20 Model Exfiltration & IP Replication"
       },
@@ -2876,7 +2876,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM10:2025 Unbounded Consumption",
-        "mitre_atlas": "AML.T0029 Denial of ML Service",
+        "mitre_atlas": "AML.T0029 Denial of AI Service",
         "biml_llm24": null,
         "owasp_dsgai": null
       },
@@ -3057,7 +3057,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM07:2025 System Prompt Leakage (system prompt subset of input leakage)",
-        "mitre_atlas": "AML.T0056 Extract LLM System Prompt (system prompt subset of input leakage)",
+        "mitre_atlas": "AML.T0085.003 Data from AI Services: System Instructions (system prompt subset of input leakage)",
         "biml_llm24": null,
         "owasp_dsgai": null
       },
@@ -4292,7 +4292,7 @@
       "mappings": {
         "owasp_dsgai": "DSGAI09 Multimodal Capture & Cross-Channel Data Leakage",
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure (non-text channels)",
-        "mitre_atlas": "AML.T0057 LLM Data Leakage",
+        "mitre_atlas": "AML.T0085.002 Data from AI Services: Conversation Context and Memory",
         "biml_llm24": null
       },
       "related_controls": [
@@ -4512,7 +4512,7 @@
       "mappings": {
         "owasp_dsgai": "DSGAI10 Synthetic Data, Anonymization & Transformation Pitfalls",
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure (re-identification of transformed data)",
-        "mitre_atlas": "AML.T0024.000 Infer Training Data Membership",
+        "mitre_atlas": "AML.T0137.000 Training Data Information from AI Models: Infer Membership",
         "biml_llm24": "[LLMtop10:8:data ownership]"
       },
       "related_controls": [
@@ -5271,7 +5271,7 @@
       "mappings": {
         "owasp_dsgai": "DSGAI13 Vector Store Platform Data Security",
         "owasp_llm_top10": "LLM08:2025 Vector and Embedding Weaknesses",
-        "mitre_atlas": "AML.T0024.001 Invert ML Model (embedding inversion)",
+        "mitre_atlas": "AML.T0137.002 Training Data Information from AI Models: Invert AI Model (embedding inversion)",
         "biml_llm24": null
       },
       "related_controls": [
@@ -5657,7 +5657,7 @@
       "mappings": {
         "owasp_dsgai": "DSGAI15 Over-Broad Context Windows & Prompt Over-Sharing",
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure (over-broad context as a disclosure path)",
-        "mitre_atlas": "AML.T0057 LLM Data Leakage",
+        "mitre_atlas": "AML.T0085.002 Data from AI Services: Conversation Context and Memory",
         "biml_llm24": null
       },
       "related_controls": [
@@ -6142,7 +6142,7 @@
       "mappings": {
         "owasp_dsgai": "DSGAI17 Data Availability & Resilience Failures in AI Pipelines",
         "owasp_llm_top10": null,
-        "mitre_atlas": "AML.T0029 Denial of ML Service (data-plane availability)",
+        "mitre_atlas": "AML.T0029 Denial of AI Service (data-plane availability)",
         "biml_llm24": null
       },
       "related_controls": [

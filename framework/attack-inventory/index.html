@@ -378,13 +378,13 @@
           This is a checked reference list of <span data-attack-count>58</span> published attack classes against AI models, LLM applications, agents, and the business processes agents run. Search it, or filter by scope and topic.
         </p>
         <p class="page-hero__lede">
-          Each class describes a failure mode: who loses what, under what condition. Each class also cites one or more ids from MITRE ATLAS (techniques and case studies), MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, or CVE. Each id was checked against a pinned catalog version or its source record on 1 or 2 October 2026.
+          Each class describes a failure mode: who loses what, under what condition. Each class also cites one or more ids from MITRE ATLAS (techniques and case studies), MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, or CVE. Each id was checked against a pinned catalog version or its source record on 1 or 2 October 2026, and the ATLAS ids were checked again against v2026.11 on December 10, 2026.
         </p>
         <p class="page-hero__lede">
           The inventory itself does not say who is accountable. 45 classes link to the SRF threat crosswalk, which names the accountable persona, and 13 have no crosswalk row yet. Seven business-process classes also link to vertical profile controls.
         </p>
         <p class="page-hero__checked">
-          Last checked 1 to 2 October 2026 · version 0.6.0 · <a href="/changelog/">Changelog</a>
+          Last checked 1 to 2 October 2026, with the ATLAS pin rechecked on December 10, 2026 · version 0.6.1 · <a href="/changelog/">Changelog</a>
         </p>
         <p class="page-hero__cta">
           <a class="btn btn--primary" href="#inventory"><span>Browse the <span data-attack-count>58</span> attack classes ↓</span></a>
@@ -495,7 +495,7 @@
             The <a href="/assess/claims-test/">claims test</a> builds a table of
             published attack classes in its C-attacks step. Pack 1.0.9 reads
             this inventory by default and builds rows from it first, so those
-            rows carry ids resolved against ATLAS v2026.08, OWASP LLM Top 10
+            rows carry ids resolved against ATLAS v2026.11, OWASP LLM Top 10
             2025, OWASP Agentic AI Threats and Mitigations v1.1, OWASP GenAI
             Data Security 1.0, FINOS AI Governance Framework v2, ATT&amp;CK
             Enterprise 19.2, or CWE 4.20. Classes the inventory lacks still
@@ -513,8 +513,8 @@
           </p>
           <div class="stats">
             <div class="stat"><div class="stat__num" data-attack-count>58</div><div class="stat__label">classes: 23 AI, 17 agentic, 8 business process, 10 classical weaknesses that agents reopen</div></div>
-            <div class="stat"><div class="stat__num">292</div><div class="stat__label">refs: 193 catalog, 39 paper, 60 incident, all checked</div></div>
-            <div class="stat"><div class="stat__num">81 / 106 / 6</div><div class="stat__label">catalog refs graded exact, closest, and analogy</div></div>
+            <div class="stat"><div class="stat__num">293</div><div class="stat__label">refs: 194 catalog, 39 paper, 60 incident; all 293 verified</div></div>
+            <div class="stat"><div class="stat__num">81 / 107 / 6</div><div class="stat__label">catalog refs graded exact, closest, and analogy</div></div>
             <div class="stat"><div class="stat__num">12</div><div class="stat__label">classes with no exact catalog entry, 6 of them business process</div></div>
           </div>
         </div>
@@ -556,7 +556,7 @@
           <ul class="findings">
             <li>Two of the eight have an exact catalog entry. Approval gate bypass matches FINOS <code>AIR-SEC-024</code> Agent Action Authorization Bypass and <code>CWE-841</code> Improper Enforcement of Behavioral Workflow. Deepfake approver impersonation matches <code>AML.T0052.001</code> Deepfake-Assisted Phishing. For the other six, closest is the best grade available.</li>
             <li>ATLAS v2026.08 names the harm (<code>AML.T0048.000</code> Financial Harm) and the tool step (<code>AML.T0053</code> AI Agent Tool Invocation). It has no technique for changing a business process. ATT&amp;CK <code>T1565</code> Data Manipulation and its three sub-techniques say the adversary may aim to affect a business process, so ATT&amp;CK Enterprise 19.2 is now pinned for those refs.</li>
-            <li>ATT&amp;CK 19.x revoked <code>T1656</code> Impersonation and moved it to <code>T1684.001</code>. ATLAS v2026.08 <code>AML.T0073</code> Impersonation still links to <code>T1656</code>, so a ref recalled from memory or copied from ATLAS would cite the revoked id.</li>
+            <li>ATT&amp;CK 19.x revoked <code>T1656</code> Impersonation and moved it to <code>T1684.001</code>. ATLAS v2026.08 <code>AML.T0073</code> Impersonation linked to <code>T1656</code>. v2026.11 links it to <code>T1684.001</code>.</li>
             <li>Three process classes have no row in <a href="/data/threats.json">/data/threats.json</a>: approval gate bypass, false status reporting, and deepfake approver impersonation. That file keys rows by OWASP AI Exchange or DSGAI ids and has no L1 row for approvals. Approval gate bypass reaches L1 through <code>vertical_controls</code> instead: finance <code>SRF-L1-DEV-004</code> requires a named human business owner for each process an agent acts in. No vertical control checks who an approver is, so the deepfake class has none.</li>
             <li>Vendor master data and invoices are L2 records, so those two classes cross-walk to DSGAI05 Data Integrity &amp; Validation Failures. The decision to accept a changed record still belongs to the L1 process owner.</li>
           </ul>
@@ -578,7 +578,7 @@
           <ul class="findings">
             <li>MCP tool poisoning covers a tool definition that a connected server serves, or changes after approval. Agent skill poisoning covers a package of instructions and code that a user installs from a registry, where install counts and look-alike names decide what gets installed. ATLAS uses <code>AML.T0110.000</code> for both, so a claims-test run may select both entries for one claim. <code>AML.CS0049</code> moved from MCP tool poisoning to skill poisoning.</li>
             <li>Indirect prompt injection covers content an agent reads while it works on a task. A coding agent's rules or configuration file loads when the project opens and applies to every later task; CVE-2026-12957 ran commands from project configuration before the developer typed anything. Both entries cross-walk to the same <code>threats.json</code> row, because one application team decides what the agent accepts as instructions.</li>
-            <li>Agent config credential exposure is about secrets stored in readable files. An exposed control interface hands over the agent's tools even when no secret is stored in plain text. <code>AML.CS0048</code> shows both on the same hosts; it is cited under the control interface because ATLAS records the entry point as <code>AML.T0049</code> Exploit Public-Facing Application.</li>
+            <li>Agent config credential exposure is about secrets stored in readable files. An exposed control interface hands over the agent's tools even when no secret is stored in plain text. <code>AML.CS0048</code> shows both on the same hosts. In v2026.08 that case study records the entry point as <code>AML.T0049</code> Exploit Public-Facing Application. v2026.11 records the same step as <code>AML.T0132</code> Misconfigured or Publicly Exposed AI Services, and the ref follows that step.</li>
             <li>Agent session smuggling and the malicious LLM API router have no neighboring entry. DSGAI06 names inter-agent context smuggling, but ATLAS v2026.08 has no technique for a victim agent that receives hidden turns. The router class rests on one measurement paper, cites no incident, and has no <code>threats.json</code> row.</li>
             <li>Encoded input guardrail evasion covers a classifier that sees an encoded form and misjudges it. In the multi-agent covert channel (0.4.0) the monitor's tokenizer deletes the hidden characters before the monitor reads anything, so a better monitor prompt cannot help; the cited report measured 0% recovery even when the monitor held the decoding key. The fix sits before the monitor: strip tag, private-use, and format characters from the text it checks.</li>
             <li>Computer-use action on a stale screen (0.4.0) is separate from indirect prompt injection because the agent decides correctly and the screen changes before the click. The defender's check is a fresh look at the screen just before each action, which prompt-injection filters do not perform.</li>
@@ -603,7 +603,7 @@
             <li><code>vertical_controls</code> is filled on seven of the eight business-process classes. The deepfake approver class has none.</li>
             <li>Bank payment-system intrusions with no AI step, such as the 2016 Bangladesh Bank theft, have no entry. The US Department of Justice page that would anchor that case returned a bot-check page with no text on 1 October 2026, so it could not be verified.</li>
             <li>BIML LLM24 ids are not mapped. They name risk areas broader than these classes, and choosing between them needs a reviewer.</li>
-            <li>ATLAS v2026.09 is out and adds <code>AML.T0129</code> Triggers in Multimodal Inputs, which may fit multimodal instruction injection more narrowly. The pin stays at v2026.08; every cited id keeps its name in v2026.09.</li>
+            <li>MITRE ATLAS v2026.11, released November 27, 2026, is the pin. It is the newest tag in the ATLAS data repository as of December 10, 2026. I moved <code>AML.T0018.002</code> to <code>AML.T0148</code>, <code>AML.T0024.001</code> to <code>AML.T0137.002</code>, and <code>AML.T0056</code> to <code>AML.T0085.003</code>. <code>AML.T0137.002</code> stays analogy: embeddings appear only as an observation, and the target is training data. <code>AML.T0057</code> was divided. Its official successor is <code>AML.T0085.002</code>. Training-data extraction keeps <code>AML.T0137.003</code> as the exact fit and also cites <code>AML.T0085.002</code>. I also moved the exposed-control-interface ref from <code>AML.T0049</code> to <code>AML.T0132</code>, because v2026.11 records the same case-study step under <code>AML.T0132</code>. Backdoored model trigger adds <code>AML.T0147</code> Poison AI Model as exact, and <code>AML.T0018.000</code> Modify AI Model Weights is now closest. Model extraction cites <code>AML.T0005.001</code> as exact and <code>AML.T0144</code> Recover AI Model Internals as closest. Reasoning-block replay drops <code>AML.T0024.002</code> and cites <code>AML.T0085.002</code> as closest. Zero-click exfiltration cites <code>AML.T0136</code> as closest. Cross-tenant leakage cites <code>AML.T0085.002</code> as closest. <code>AML.T0129</code> Triggers in Multimodal Inputs may fit multimodal instruction injection more narrowly, and I have not added that ref.</li>
             <li>The list started from one claims-test attack table, six classical weaknesses, and eight business-process classes. ATLAS techniques outside those topics, such as <code>AML.T0041</code> physical-environment attacks, have no entry of their own; <code>AML.T0015</code> model evasion got one in 0.6.0. KYC onboarding fraud with deepfakes (<code>AML.CS0033</code>, <code>AML.CS0034</code>) is also unlisted.</li>
             <li>The multi-agent covert channel rests on one self-published report. Its author did not notify vendors first, and no use in the wild is reported. The ref is pinned to commit <code>acb93a9</code> so later edits to the report do not change the cited text.</li>
             <li>OWASP published the Top 10 for LLM Applications 2026 on August 4, 2026. This version still cites the 2025 list, so 25 of the 35 LLM refs carry a number that changed. Improper Output Handling is now LLM10 (it was LLM05), Excessive Agency is LLM03 (it was LLM06), and System Prompt Leakage became LLM08 Hidden Context Exposure.</li>
