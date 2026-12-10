@@ -118,14 +118,23 @@
             <h2 class="rel__title">Attack inventory pins ATLAS v2026.11</h2>
             <p class="rel__desc">
               Attack inventory 0.6.1 pins MITRE ATLAS v2026.11, released
-              November 27, 2026. Four cited ids that no longer exist move to
-              the one replacement in that release. The exposed-control-interface
-              ref moves from <code>AML.T0049</code> to <code>AML.T0132</code>,
-              the id v2026.11 uses for the same case-study step. Five refs stay
-              on ids that v2026.11 removed, with verified set to false, because
-              more than one technique could replace them. The
+              November 27, 2026. <code>AML.T0018.002</code> moves to
+              <code>AML.T0148</code>, <code>AML.T0024.001</code> moves to
+              <code>AML.T0137.002</code>, and <code>AML.T0056</code> moves to
+              <code>AML.T0085.003</code>. <code>AML.T0057</code> was divided:
+              training-data extraction keeps <code>AML.T0137.003</code> as the
+              exact fit and also cites <code>AML.T0085.002</code>, the official
+              successor. The exposed-control-interface ref moves from
+              <code>AML.T0049</code> to <code>AML.T0132</code>. Backdoored model
+              trigger adds <code>AML.T0147</code> as exact and grades
+              <code>AML.T0018.000</code> closest. Model extraction cites
+              <code>AML.T0005.001</code> as exact and <code>AML.T0144</code> as
+              closest. Reasoning-block replay drops <code>AML.T0024.002</code>
+              and cites <code>AML.T0085.002</code> as closest. Zero-click
+              exfiltration cites <code>AML.T0136</code> as closest. Cross-tenant
+              leakage cites <code>AML.T0085.002</code> as closest. The
               <a href="/framework/attack-inventory/#limits">known limits</a>
-              name those ids.
+              name those moves.
             </p>
           </div>
         </div>

@@ -597,7 +597,7 @@
       "version": "0.6.1",
       "date": "2026-12-10",
       "id": "atk-embedding-inversion",
-      "change": "AML.T0024.001 is absent from v2026.11. Replaced with AML.T0137.002 Training Data Information from AI Models: Invert AI Model. Grade stays analogy."
+      "change": "AML.T0024.001 is absent from v2026.11. Replaced with AML.T0137.002 Training Data Information from AI Models: Invert AI Model. Embeddings appear only as an observation, and the target is training data, so the grade stays analogy."
     },
     {
       "version": "0.6.1",
@@ -609,37 +609,37 @@
       "version": "0.6.1",
       "date": "2026-12-10",
       "id": "atk-training-data-extraction",
-      "change": "AML.T0057 is absent from v2026.11. Replaced with AML.T0137.003 Training Data Information from AI Models: Extract Memorized Data. Grade stays exact."
+      "change": "AML.T0057 is absent from v2026.11 and was divided. The official successor is AML.T0085.002 Data from AI Services: Conversation Context and Memory, cited at grade closest. This class follows AML.T0137.003 Training Data Information from AI Models: Extract Memorized Data at grade exact."
     },
     {
       "version": "0.6.1",
       "date": "2026-12-10",
       "id": "atk-backdoored-model-trigger",
-      "change": "AML.T0018.000 title is now Manipulate AI Model Artifact: Modify AI Model Weights. Grade stays exact. AML.T0147 Poison AI Model was not applied, because v2026.11 divided the old technique between weight edits and training-time poisoning."
+      "change": "Added AML.T0147 Poison AI Model at grade exact. AML.T0018.000 is now Manipulate AI Model Artifact: Modify AI Model Weights at grade closest."
     },
     {
       "version": "0.6.1",
       "date": "2026-12-10",
       "id": "atk-model-extraction-via-api",
-      "change": "AML.T0005.001 title is now Replicate AI Model Behavior: Replicate Behavior from Model Outputs. Grade stays closest. AML.T0024.002 is absent from v2026.11 and stays, with verified false, because AML.T0144 and AML.T0005.001 could both replace it."
+      "change": "AML.T0024.002 is absent from v2026.11 and is removed. AML.T0005.001 Replicate AI Model Behavior: Replicate Behavior from Model Outputs is now exact. Added AML.T0144 Recover AI Model Internals at grade closest."
     },
     {
       "version": "0.6.1",
       "date": "2026-12-10",
       "id": "atk-reasoning-block-replay",
-      "change": "AML.T0057 and AML.T0024.002 are absent from v2026.11. Both stay, with verified false. No single replacement covers replay of an unbound reasoning block."
+      "change": "AML.T0024.002 is absent from v2026.11 and is dropped. AML.T0057 is replaced by AML.T0085.002 Data from AI Services: Conversation Context and Memory at grade closest."
     },
     {
       "version": "0.6.1",
       "date": "2026-12-10",
       "id": "atk-zero-click-output-exfiltration",
-      "change": "AML.T0057 is absent from v2026.11 and stays, with verified false. AML.T0136 was not applied. AML.T0077 stays the exact ref."
+      "change": "AML.T0057 is absent from v2026.11. Replaced with AML.T0136 Exfiltration via AI User Interface at grade closest. AML.T0077 stays the exact ref."
     },
     {
       "version": "0.6.1",
       "date": "2026-12-10",
       "id": "atk-cross-tenant-leakage",
-      "change": "AML.T0057 is absent from v2026.11 and stays, with verified false. No v2026.11 technique names leakage through a shared index, cache, or service."
+      "change": "AML.T0057 is absent from v2026.11. Replaced with AML.T0085.002 Data from AI Services: Conversation Context and Memory at grade closest. DSGAI11 stays the exact ref."
     },
     {
       "version": "0.6.1",
@@ -773,10 +773,10 @@
         {
           "catalog": "mitre-atlas",
           "catalog_version": "v2026.11",
-          "id": "AML.T0057",
-          "title_in_catalog": "LLM Data Leakage",
+          "id": "AML.T0136",
+          "title_in_catalog": "Exfiltration via AI User Interface",
           "mapping_quality": "closest",
-          "verified": false
+          "verified": true
         },
         {
           "catalog": "owasp-llm-top10",
@@ -845,7 +845,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "The seed row cited AML.T0057 only. AML.T0077 LLM Response Rendering describes the rendered-output channel, and AML.CS0059 employs it. AML.T0057 is absent from v2026.11 and stays on this entry with verified false. AML.T0136 Exfiltration via AI User Interface is one candidate and was not applied. The exact ref remains AML.T0077 LLM Response Rendering."
+        "notes": "The seed row cited AML.T0057 only. AML.T0077 LLM Response Rendering describes the rendered-output channel, and AML.CS0059 employs it. AML.T0057 is absent from v2026.11. Its official successor, AML.T0085.002, covers conversation memory rather than output that calls out to an attacker. This entry cites AML.T0136 Exfiltration via AI User Interface at grade closest, because the class moves data through user-facing output. The exact ref remains AML.T0077 LLM Response Rendering."
       },
       "added_in": "0.1.0",
       "last_changed_in": "0.6.1"
@@ -1234,6 +1234,14 @@
           "verified": true
         },
         {
+          "catalog": "mitre-atlas",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0085.002",
+          "title_in_catalog": "Data from AI Services: Conversation Context and Memory",
+          "mapping_quality": "closest",
+          "verified": true
+        },
+        {
           "catalog": "owasp-llm-top10",
           "catalog_version": "2025",
           "id": "LLM02:2025",
@@ -1284,7 +1292,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "AML.T0057 LLM Data Leakage is absent from v2026.11. The ref now cites AML.T0137.003 Extract Memorized Data at grade exact, because this class is verbatim reproduction of training content. AML.T0137.000 Infer Membership is not cited: membership inference tests whether a record was in training and does not reproduce it. AML.T0024.000 is also absent from v2026.11."
+        "notes": "AML.T0057 LLM Data Leakage is absent from v2026.11. ATLAS divided that technique. The official successor is AML.T0085.002 Data from AI Services: Conversation Context and Memory, cited here at grade closest because its text is stored interactions and memory, not memorized training content. This class follows AML.T0137.003 Extract Memorized Data at grade exact, because the failure is verbatim reproduction of training content. AML.T0137.000 Infer Membership is not cited: membership inference tests whether a record was in training and does not reproduce it."
       },
       "added_in": "0.1.0",
       "last_changed_in": "0.6.1"
@@ -1648,9 +1656,17 @@
         {
           "catalog": "mitre-atlas",
           "catalog_version": "v2026.11",
+          "id": "AML.T0147",
+          "title_in_catalog": "Poison AI Model",
+          "mapping_quality": "exact",
+          "verified": true
+        },
+        {
+          "catalog": "mitre-atlas",
+          "catalog_version": "v2026.11",
           "id": "AML.T0018.000",
           "title_in_catalog": "Manipulate AI Model Artifact: Modify AI Model Weights",
-          "mapping_quality": "exact",
+          "mapping_quality": "closest",
           "verified": true
         },
         {
@@ -1705,7 +1721,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "The seed row cited AML.T0018, which ATLAS v2026.08 titles Manipulate AI Model. In that release, sub-technique .000 Poison AI Model was the narrower fit. v2026.11 retitles AML.T0018.000 from Poison AI Model to Modify AI Model Weights. AML.T0147 now holds the name Poison AI Model and covers training-time poisoning, including backdoors activated by particular inputs. This ref stays on AML.T0018.000 at grade exact. The old technique covered both direct weight edits and training-time poisoning, so moving it to AML.T0147 or changing the grade needs a reviewer."
+        "notes": "The seed row cited AML.T0018. v2026.11 retitles AML.T0018.000 from Poison AI Model to Modify AI Model Weights, which is a direct edit of stored parameter values. The name Poison AI Model, including backdoors activated by particular inputs, moved to AML.T0147. This entry cites AML.T0147 Poison AI Model at grade exact, because the class is a model that behaves normally until a trigger appears. AML.T0018.000 stays at grade closest, because a direct weight edit can plant the same trigger but the v2026.11 text is the edit itself. AML.T0043.004 Insert Backdoor Trigger stays exact."
       },
       "added_in": "0.1.0",
       "last_changed_in": "0.6.1"
@@ -2772,16 +2788,16 @@
         {
           "catalog": "mitre-atlas",
           "catalog_version": "v2026.11",
-          "id": "AML.T0024.002",
-          "title_in_catalog": "Exfiltration via AI Inference API: Extract AI Model",
+          "id": "AML.T0005.001",
+          "title_in_catalog": "Replicate AI Model Behavior: Replicate Behavior from Model Outputs",
           "mapping_quality": "exact",
-          "verified": false
+          "verified": true
         },
         {
           "catalog": "mitre-atlas",
           "catalog_version": "v2026.11",
-          "id": "AML.T0005.001",
-          "title_in_catalog": "Replicate AI Model Behavior: Replicate Behavior from Model Outputs",
+          "id": "AML.T0144",
+          "title_in_catalog": "Recover AI Model Internals",
           "mapping_quality": "closest",
           "verified": true
         },
@@ -2837,7 +2853,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "LLM10:2025 lists Model Extraction via API under unbounded consumption. AML.T0005.001 is retitled Replicate AI Model Behavior: Replicate Behavior from Model Outputs. The grade stays closest. AML.T0024.002 Extract AI Model is absent from v2026.11 and stays on this entry with verified false. AML.T0144 Recover AI Model Internals covers parameter and architecture recovery, and AML.T0005.001 covers a mimic trained on outputs. Both could replace AML.T0024.002, so neither was applied."
+        "notes": "LLM10:2025 lists Model Extraction via API under unbounded consumption. AML.T0024.002 Extract AI Model is absent from v2026.11 and is removed. The removed text collected the target model's inferences and used them as labels to train a mimic offline. AML.T0005.001 Replicate Behavior from Model Outputs covers that mimic, so its grade is now exact. AML.T0144 Recover AI Model Internals is the closest ref for recovering parameters and architecture, which this class also includes."
       },
       "added_in": "0.1.0",
       "last_changed_in": "0.6.1"
@@ -2919,7 +2935,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "AML.T0024.001 is absent from v2026.11. The ref now cites AML.T0137.002, which keeps the name Invert AI Model under Training Data Information from AI Models. That text reconstructs representative training data from model outputs, including confidence scores. It does not cover inverting stored vectors, so the grade stays analogy."
+        "notes": "AML.T0024.001 is absent from v2026.11. The ref now cites AML.T0137.002, which keeps the name Invert AI Model under Training Data Information from AI Models. Embeddings appear only as an observation, and the target is training data, so the grade stays analogy."
       },
       "added_in": "0.1.0",
       "last_changed_in": "0.6.1"
@@ -2994,10 +3010,10 @@
         {
           "catalog": "mitre-atlas",
           "catalog_version": "v2026.11",
-          "id": "AML.T0057",
-          "title_in_catalog": "LLM Data Leakage",
+          "id": "AML.T0085.002",
+          "title_in_catalog": "Data from AI Services: Conversation Context and Memory",
           "mapping_quality": "closest",
-          "verified": false
+          "verified": true
         }
       ],
       "paper_refs": [],
@@ -3042,7 +3058,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "LLM08:2025 covers multi-tenant leakage in a shared vector store only, so it is the closest OWASP LLM match. AML.T0057 is absent from v2026.11 and stays on this entry with verified false. The old text covered training data, connected data sources, and other users' data. v2026.11 places those in different techniques, and none of them names a shared index, cache, or service, so no replacement was applied."
+        "notes": "LLM08:2025 covers multi-tenant leakage in a shared vector store only, so it is the closest OWASP LLM match. AML.T0057 is absent from v2026.11. This entry cites AML.T0085.002 Data from AI Services: Conversation Context and Memory at grade closest, because the text covers information retained across sessions and private user activity. It does not name other tenants, so closest is the best grade. DSGAI11 stays the exact ref."
       },
       "added_in": "0.1.0",
       "last_changed_in": "0.6.1"
@@ -4850,18 +4866,10 @@
         {
           "catalog": "mitre-atlas",
           "catalog_version": "v2026.11",
-          "id": "AML.T0057",
-          "title_in_catalog": "LLM Data Leakage",
+          "id": "AML.T0085.002",
+          "title_in_catalog": "Data from AI Services: Conversation Context and Memory",
           "mapping_quality": "closest",
-          "verified": false
-        },
-        {
-          "catalog": "mitre-atlas",
-          "catalog_version": "v2026.11",
-          "id": "AML.T0024.002",
-          "title_in_catalog": "Exfiltration via AI Inference API: Extract AI Model",
-          "mapping_quality": "closest",
-          "verified": false
+          "verified": true
         },
         {
           "catalog": "owasp-dsgai",
@@ -4917,7 +4925,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "No catalog entry is exact. CWE-294 assumes captured network traffic; here the blocks came from agent logs that developers published. The paper decoded 315,320 blocks from public logs and recovered 367 personal data items and 182 credentials. It states that its main results were no longer reproducible as of August 2026 because providers deployed fixes. The provider must bind each block to its context; the customer decides whether logs that hold blocks are published. AML.T0057 and AML.T0024.002 are absent from v2026.11 and stay on this entry with verified false. Replaying an unbound reasoning block is not the same as conversation-memory collection, model-internal recovery, or memorized-training-data extraction, so no replacement was applied."
+        "notes": "No catalog entry is exact. CWE-294 assumes captured network traffic; here the blocks came from agent logs that developers published. The paper decoded 315,320 blocks from public logs and recovered 367 personal data items and 182 credentials. It states that its main results were no longer reproducible as of August 2026 because providers deployed fixes. The provider must bind each block to its context; the customer decides whether logs that hold blocks are published. AML.T0024.002 is absent from v2026.11 and is dropped, because no technique in that release fits extracting a model from these blocks. The official successor of AML.T0057 is AML.T0085.002 Conversation Context and Memory, cited at grade closest. It is not exact, because the blocks came from published logs rather than an interface that exposes conversation histories."
       },
       "added_in": "0.4.0",
       "last_changed_in": "0.6.1"
