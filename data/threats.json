@@ -11535,9 +11535,10 @@
       "attack_surface": "Encrypted AI assets that an adversary can collect now and decrypt later",
       "srf_layer": "L2",
       "affected_layers": [
-        "L2"
+        "L2",
+        "L4"
       ],
-      "layer_rationale": "The NSA press release of December 2, 2026 says adversaries are already collecting encrypted information to decrypt once the capabilities become available. NIST IR 8547 (October 2026) names the same harvest now, decrypt later threat for data that stays sensitive for years. This row is that case for long-lived AI information at L2 AI Information. It shares the cryptographic protection controls already linked from unencryptedcui. The link does not mean those controls' legal text names harvest now, decrypt later.",
+      "layer_rationale": "The NSA press release of December 2, 2026 says adversaries are already collecting encrypted information to decrypt once the capabilities become available. NIST IR 8547 (October 2026) names the same harvest now, decrypt later threat for data that stays sensitive for years. This row is that case for long-lived AI information at L2 AI Information. It links the existing L2 data controls and the common encryption control. None of them names harvest now, decrypt later.",
       "accountability": {
         "AI-SaaS": {
           "accountable_persona": "data-provider",
@@ -11587,7 +11588,8 @@
       },
       "related_controls": [
         "srf.control.defense.SRF-L2-ACQ-008",
-        "srf.control.defense.SRF-L2-OPS-002"
+        "srf.control.defense.SRF-L2-OPS-002",
+        "srf.control.common.SRF-COM-L4-004"
       ],
       "related_threats": [
         "unencryptedcui"
@@ -11610,6 +11612,45 @@
               }
             ]
           }
+        },
+        {
+          "requirement": "nist-ai-rmf.measure-2-7",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L4-004",
+                "mapping_key": "nist_ai_rmf",
+                "citation": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "nist-ai-rmf.measure-2-10",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L4-004",
+                "mapping_key": "nist_ai_rmf",
+                "citation": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "eu-ai-act.art-15",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L4-004",
+                "mapping_key": "eu_ai_act",
+                "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+              }
+            ]
+          }
         }
       ]
     },
@@ -11623,9 +11664,10 @@
       "attack_surface": "Model artifact signatures, firmware validation, and hardware roots of trust",
       "srf_layer": "L5",
       "affected_layers": [
-        "L5"
+        "L5",
+        "L4"
       ],
-      "layer_rationale": "The NSA press release of December 2, 2026 says to prioritize quantum-resistant firmware signatures and hardware roots of trust, which may be difficult or impossible to update after acquisition. NIST IR 8547 (October 2026) says that when signature verification code cannot be updated after manufacture, the device should require quantum-resistant signatures if it may still be in use after a cryptanalytically relevant quantum computer exists. This row sits at L5 AI Model Provider because signing the released artifact is that provider's component. It links the common control for signing weights at release. That link means the control cites the requirement. It does not mean the requirement names an irreplaceable signer.",
+      "layer_rationale": "The NSA press release of December 2, 2026 says to prioritize quantum-resistant firmware signatures and hardware roots of trust, which may be difficult or impossible to update after acquisition. NIST IR 8547 (October 2026) says that when signature verification code cannot be updated after manufacture, the device should require quantum-resistant signatures if it may still be in use after a cryptanalytically relevant quantum computer exists. This row sits at L5 AI Model Provider because signing the released artifact is that provider's component. It links the common control for signing weights at release. That link means the control cites the requirement. It does not mean the requirement names an irreplaceable signer. Firmware validation and hardware roots of trust sit at L4 AI Platform. No linked control covers them yet.",
       "accountability": {
         "AI-SaaS": {
           "accountable_persona": "model-provider",
@@ -11730,7 +11772,7 @@
       "affected_layers": [
         "L4"
       ],
-      "layer_rationale": "The NSA press release of December 2, 2026 places recent discoveries that affect cryptographic systems now in use alongside quantum computing. The NIST statement of December 3, 2026 says NIST assessed research results reported by Anthropic, remains confident in the post-quantum standards, and asks organizations to aggressively accelerate the planned transition. This row is the case where a classical algorithm becomes weak sooner than the migration plan assumed, including by AI-assisted cryptanalysis. It sits at L4 AI Platform, where platform traffic and keys are protected, and it shares the encryption control already linked from unprotectedplatformtraffic. The control text does not name AI-assisted cryptanalysis.",
+      "layer_rationale": "The NSA press release of December 2, 2026 places recent discoveries that affect cryptographic systems now in use alongside quantum computing. The NIST statement of December 3, 2026 says NIST assessed research results reported by Anthropic, remains confident in the post-quantum standards, and asks organizations to aggressively accelerate the planned transition. This row is the case where a classical algorithm becomes weak sooner than the migration plan assumed. NIST says it is re-evaluating how long quantum-vulnerable algorithms will stay adequate. The NSA and NIST releases do not say which algorithms the recent research affects. It sits at L4 AI Platform, where platform traffic and keys are protected, and it shares the encryption control already linked from unprotectedplatformtraffic.",
       "accountability": {
         "AI-SaaS": {
           "accountable_persona": "ai-platform-provider",

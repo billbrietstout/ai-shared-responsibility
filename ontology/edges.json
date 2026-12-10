@@ -34,7 +34,7 @@
     "superseded_by",
     "triggers_obligation"
   ],
-  "count": 6918,
+  "count": 6922,
   "edges": [
     {
       "source": "srf.framework.cosai-srf",
@@ -43754,6 +43754,11 @@
     },
     {
       "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L4-004"
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
       "rel": "triggers_obligation",
       "target": "ext.requirement.cmmc-2-0.sc-l2-3-13-1",
       "basis": "derived_via_control",
@@ -43768,6 +43773,51 @@
             "control": "srf.control.defense.SRF-L2-OPS-002",
             "mapping_key": "cmmc_2_0",
             "citation": "AC.L2-3.1.3 (control the flow of CUI); SC.L2-3.13.1 (boundary protection)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-7",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L4-004",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-10",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L4-004",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-15",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L4-004",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
           }
         ]
       }

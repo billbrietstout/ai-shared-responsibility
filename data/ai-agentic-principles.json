@@ -1949,7 +1949,7 @@
       "id": "inventory-cryptographic-surfaces",
       "section": "mcp-security",
       "category": "mcp-protocol",
-      "statement": "Teams list every cryptographic surface before migrating, including transport, workload identity, tokens, signed receipts, and data at rest",
+      "statement": "Teams list the cryptographic surfaces of their MCP deployment, including transport, workload identity, tokens, signed receipts, and data at rest, so migration planning has a clear scope",
       "src": [
         "COSAI-MCP-PQC"
       ]
@@ -2475,7 +2475,7 @@
       "id": "long-lived-data-harvest-now-decrypt-later",
       "section": "data-security",
       "category": "data-protection",
-      "statement": "Long-lived AI information faces two drivers for a post-quantum move. The NSA press release of December 2, 2026 names recent discoveries that affect some cryptographic systems now in use, alongside quantum computing, and says adversaries are already collecting encrypted information to decrypt once the capabilities become available. The NIST statement of December 3, 2026 says NIST remains confident in its post-quantum standards and asks organizations to aggressively accelerate the planned transition. Data crossing an MCP boundary whose sensitivity outlasts the quantum timeline, such as biometrics, identity roots, and long-term contracts, is exposed to harvest-now-decrypt-later capture today",
+      "statement": "Data crossing an MCP boundary whose sensitivity outlasts the quantum timeline, such as biometrics, identity roots, and long-term contracts, is exposed to harvest-now-decrypt-later capture today",
       "src": [
         "COSAI-MCP-PQC"
       ]
