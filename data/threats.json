@@ -688,7 +688,7 @@
       },
       "mappings": {
         "owasp_llm_top10": null,
-        "mitre_atlas": "AML.T0015 Evade ML Model; AML.T0043 Craft Adversarial Data",
+        "mitre_atlas": "AML.T0015 Evade AI Model; AML.T0043 Craft Adversarial Data",
         "biml_llm24": "[LLMtop10:5:prompt manipulation]",
         "owasp_dsgai": null
       },
@@ -887,7 +887,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning",
-        "mitre_atlas": "AML.T0018 Manipulate AI Model Artifact",
+        "mitre_atlas": "AML.T0149 Manipulate AI Model at Runtime; AML.T0018 Manipulate AI Model Artifact",
         "biml_llm24": null,
         "owasp_dsgai": "DSGAI04 Data, Model & Artifact Poisoning"
       },
@@ -1320,7 +1320,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning",
-        "mitre_atlas": "AML.T0020 Poison Training Data",
+        "mitre_atlas": "AML.T0020 Training Data Poisoning",
         "biml_llm24": "[LLMtop10:6:poison in the data]",
         "owasp_dsgai": "DSGAI04 Data, Model & Artifact Poisoning"
       },
@@ -1831,7 +1831,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure",
-        "mitre_atlas": "AML.T0085.002 Data from AI Services: Conversation Context and Memory",
+        "mitre_atlas": "AML.T0137.003 Training Data Information from AI Models: Extract Memorized Data",
         "biml_llm24": "[LLMtop10:8:data ownership]",
         "owasp_dsgai": "DSGAI01 Sensitive Data Leakage"
       },
@@ -2872,7 +2872,7 @@
       },
       "mappings": {
         "owasp_llm_top10": "LLM10:2025 Unbounded Consumption",
-        "mitre_atlas": "AML.T0029 Denial of ML Service",
+        "mitre_atlas": "AML.T0029 Denial of AI Service",
         "biml_llm24": null,
         "owasp_dsgai": null
       },
@@ -6138,7 +6138,7 @@
       "mappings": {
         "owasp_dsgai": "DSGAI17 Data Availability & Resilience Failures in AI Pipelines",
         "owasp_llm_top10": null,
-        "mitre_atlas": "AML.T0029 Denial of ML Service (data-plane availability)",
+        "mitre_atlas": "AML.T0029 Denial of AI Service (data-plane availability)",
         "biml_llm24": null
       },
       "related_controls": [
