@@ -4,7 +4,7 @@
   "full_catalog": "https://aisharedresponsibility.com/data/ai-agentic-principles.json",
   "description": "Slim projection of ai-agentic-principles.json for assessment mapping: id, section, category, statement, and gap_index. Fetch the full catalog for src citations and the sources table.",
   "updated": "2026-12-01",
-  "count": 178,
+  "count": 181,
   "gap_index_description": "Each section's own Gap note, resolved to the specific principle id(s) in security-principles.json that the note points at. Treat this as a known field-wide blind spot list, not a defect in any one paper. A note with kind editorial is this document's own position. Where a section keeps its classic Gap note and also states that position, the position is editorial_position, with kind editorial.",
   "gap_index": {
     "agent-identity": {
@@ -607,6 +607,12 @@
       "statement": "Discovering a capability and being authorized to use it are different decisions; discovery filtering is risk reduction, not authorization"
     },
     {
+      "id": "do-not-build-own-pqc",
+      "section": "mcp-security",
+      "category": "mcp-protocol",
+      "statement": "Deployments must not build their own PQC or MCP-specific cryptographic framings"
+    },
+    {
       "id": "dual-signoff-third-party-mcp",
       "section": "mcp-security",
       "category": "governance",
@@ -623,6 +629,12 @@
       "section": "mcp-security",
       "category": "access-control",
       "statement": "Every capability or tool is granted individually and explicitly, never through a broad or opaque grant"
+    },
+    {
+      "id": "inventory-cryptographic-surfaces",
+      "section": "mcp-security",
+      "category": "mcp-protocol",
+      "statement": "Teams list the cryptographic surfaces of their MCP deployment, including transport, workload identity, tokens, signed receipts, and data at rest, so migration planning has a clear scope"
     },
     {
       "id": "isolated-sessions-no-shared-state",
@@ -953,6 +965,12 @@
       "section": "data-security",
       "category": "data-protection",
       "statement": "Lifecycle controls such as retention and erasure must reach every derived asset; a deletion that leaves embeddings, traces, or adapter weights behind does not meet the erasure requirement"
+    },
+    {
+      "id": "long-lived-data-harvest-now-decrypt-later",
+      "section": "data-security",
+      "category": "data-protection",
+      "statement": "Data crossing an MCP boundary whose sensitivity outlasts the quantum timeline, such as biometrics, identity roots, and long-term contracts, is exposed to harvest-now-decrypt-later capture today"
     },
     {
       "id": "non-human-identities-rotated-periodically",

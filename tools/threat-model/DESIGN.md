@@ -633,6 +633,8 @@ Results replace the cascade. Columns are asset, lifecycle stage, threat, control
 
 Lifecycle stages are collect, label, store, train, retrieve, write back, retain, and delete for L2, and source or select, train or tune, evaluate, sign and register, deploy or load, update or version, and retire for L5. A stage with no catalog threat is Placeholder. Retire has no supporting threat in `/data/threats.json` or in the CoSAI controls used here, so that row is Placeholder, not Proposed.
 
+Two stage questions are stored on `layer_results[].question` and shown above the placeholder line. L2 store and L2 retain ask: "How many years must this asset stay secret, and does that pass 2030 to 2035?" L5 sign and register, deploy or load, and retire ask: "Which algorithm signs and verifies this artifact? Can it be replaced without re-releasing the model?" Component types `key_store` and `cryptographic_inventory` record who owns a key store or a cryptographic inventory. They can sit on any layer. They are not SRF v1.0 components. A missing owner on either type is the same MD-03 gap as any other component.
+
 Threat ids come from `/data/threats.json`. A CoSAI Risk Map id sits beside a threat only as Proposed, because that map is the November 17 plan and is not a field in the catalog. A control id is used only when `controls.yaml` at commit `622605a` lists the Risk Map risk on that control. Each control has one accountable owner. The owner persona comes from the catalog accountability row when there is one. Otherwise the owner is Placeholder. Nothing a scoped assessment builds is Verified.
 
 Worked sketches:

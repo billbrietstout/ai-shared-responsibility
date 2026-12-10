@@ -18,7 +18,7 @@
     "ext.requirement": "A concrete requirement inside an external instrument",
     "ext.threat": "A catalog risk from threats.json. The definition belongs to the external source."
   },
-  "count": 733,
+  "count": 736,
   "ids": [
     {
       "id": "ext.framework.ai-safe2",
@@ -1771,6 +1771,13 @@
       "url": "https://owaspai.org/go/airesourceexhaustion/"
     },
     {
+      "id": "ext.threat.algorithmweakenedearly",
+      "name": "Cryptographic algorithm weakened faster than planned",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+    },
+    {
       "id": "ext.threat.bypassedhumanreview",
       "name": "High-impact AI application action without human review or appeal",
       "type": "concept",
@@ -1932,6 +1939,13 @@
       "url": "https://owaspai.org/go/evasion/"
     },
     {
+      "id": "ext.threat.harvestnowdecryptlater",
+      "name": "Long-lived AI assets exposed to harvest now, decrypt later",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+    },
+    {
       "id": "ext.threat.highriskuse",
       "name": "Prohibited or unclassified high-risk use",
       "type": "concept",
@@ -1993,6 +2007,13 @@
       "type": "concept",
       "subtype": "risk",
       "url": "https://airisk.mit.edu/risks"
+    },
+    {
+      "id": "ext.threat.irreplaceablesignatures",
+      "name": "Signatures and trust roots that cannot be replaced in place",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
     },
     {
       "id": "ext.threat.misleadingclaims",

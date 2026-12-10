@@ -537,9 +537,11 @@
             "model_card",
             "evaluation",
             "model_registry",
+            "key_store",
+            "cryptographic_inventory",
             "edge_actor"
           ],
-          "description": "network, facility, edge_ot_host and location are candidate L4 types (Bill, Nov 16, 2026: candidates). They are not SRF v1.0 components. retrieval_corpus through edge_actor are for a scoped assessment. An edge_actor is outside the assessed layer. It is not an L1 or L3 component."
+          "description": "network, facility, edge_ot_host and location are candidate L4 types (Bill, Nov 16, 2026: candidates). They are not SRF v1.0 components. retrieval_corpus through model_registry are for a scoped assessment. key_store and cryptographic_inventory record who owns a key store or a cryptographic inventory. They can sit on any layer. They are not SRF v1.0 components. An edge_actor is outside the assessed layer. It is not an L1 or L3 component."
         },
         "srf_component": {
           "$ref": "#/$defs/srf_component"
@@ -1512,9 +1514,11 @@
             "model_card",
             "evaluation",
             "model_registry",
+            "key_store",
+            "cryptographic_inventory",
             "edge_actor"
           ],
-          "description": "network, facility, edge_ot_host and location are candidate L4 types (Bill, Nov 16, 2026: candidates). They are not SRF v1.0 components. retrieval_corpus through edge_actor are for a scoped assessment. An edge_actor is outside the assessed layer. It is not an L1 or L3 component."
+          "description": "network, facility, edge_ot_host and location are candidate L4 types (Bill, Nov 16, 2026: candidates). They are not SRF v1.0 components. retrieval_corpus through model_registry are for a scoped assessment. key_store and cryptographic_inventory record who owns a key store or a cryptographic inventory. They can sit on any layer. They are not SRF v1.0 components. An edge_actor is outside the assessed layer. It is not an L1 or L3 component."
         },
         "srf_component": {
           "$ref": "#/$defs/srf_component"
@@ -1909,6 +1913,10 @@
         },
         "note": {
           "type": "string"
+        },
+        "question": {
+          "type": "string",
+          "description": "Optional question the scoped assessment asks at this lifecycle stage. L2 store and retain ask how many years the asset must stay secret. L5 sign and register, deploy or load, and retire ask which algorithm signs the artifact and whether it can be replaced without re-releasing the model."
         }
       }
     },
