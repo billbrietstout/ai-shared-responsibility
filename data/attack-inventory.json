@@ -1,7 +1,7 @@
 {
   "$schema": "https://aisharedresponsibility.com/data/attack-inventory.schema.json",
-  "inventory_version": "0.6.0",
-  "updated": "2026-10-02",
+  "inventory_version": "0.6.1",
+  "updated": "2026-12-10",
   "description": "Inventory of published attack classes against AI and agentic systems, including business processes that agents now run. Each entry states a failure mode and carries catalog, paper, and incident ids that were checked against a pinned source. A claims-test run can load this file as a pinned source in its C-attacks step instead of recalling ids from memory. Threat definitions belong to their source catalogs; accountability for each class joins to the SRF threat crosswalk at /data/threats.json through srf_crosswalk, and to vertical profile controls through vertical_controls.",
   "scope": "Attack classes against AI models, LLM applications, and agentic systems; classical weakness classes that return when model output or an agent tool call reaches a shell, browser, database, file system, or network fetch; and business-process classes where an AI system or agent moves money, changes records, or passes an approval step. The scope field on each entry is ai, agentic, classical-reopened, or business-process.",
   "rules": [
@@ -19,20 +19,14 @@
   "catalogs": {
     "mitre-atlas": {
       "name": "MITRE ATLAS",
-      "version": "v2026.08",
-      "released": "2026-09-01",
-      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/v2026.08/dist/v6/ATLAS-2026.08.yaml",
-      "source_commit": "41d4f5ca4112f0e492ffaa3ebff07dc80a75afa5",
-      "content_sha256": "a8d32f676854cc57721c217ec5b39f07db518076dee4a6c1335df0a7bc8271a2",
-      "retrieved_on": "2026-10-01",
+      "version": "v2026.11",
+      "released": "2026-11-27",
+      "source_url": "https://github.com/mitre-atlas/atlas-data/blob/v2026.11/dist/v6/ATLAS-2026.11.yaml",
+      "source_commit": "1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e",
+      "content_sha256": "e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce",
+      "retrieved_on": "2026-12-10",
       "id_form": "AML.Tnnnn or AML.Tnnnn.nnn for techniques; AML.CSnnnn for case studies",
-      "title_convention": "Sub-technique titles are recorded as parent name, colon, sub-technique name.",
-      "newer_release_seen": {
-        "version": "v2026.09",
-        "checked_on": "2026-10-01",
-        "cited_ids_changed": 0,
-        "note": "Every cited technique and case-study id keeps its name in v2026.09. That release adds 11 techniques, including AML.T0129 Triggers in Multimodal Inputs."
-      }
+      "title_convention": "Sub-technique titles are recorded as parent name, colon, sub-technique name."
     },
     "owasp-llm-top10": {
       "name": "OWASP Top 10 for LLM Applications",
@@ -109,7 +103,8 @@
     "finos-aigf-repo": "Fetched each cited docs/_risks/ri-N file at tag v2 of github.com/finos/ai-governance-framework, built the id from its type and sequence fields, matched the title, and read the summary. The same files on main at aabbffbe keep the ids and titles.",
     "arxiv-abs-page": "Fetched arxiv.org/abs/<id> and matched the citation_title, citation_author, and citation_date meta tags. Used when the arXiv API was rate limited.",
     "ids-lookup": "Confirmed each vertical_controls id exists in /ids.json and read the control description in the vertical controls file. build/verify_attack_inventory.py repeats the existence check.",
-    "osv-api": "Queried api.osv.dev/v1/query for the package and read the GitHub advisory summary and details. Used for advisory text that the CVE record shortens."
+    "osv-api": "Queried api.osv.dev/v1/query for the package and read the GitHub advisory summary and details. Used for advisory text that the CVE record shortens.",
+    "atlas-v2026-11-repin": "Downloaded dist/v6/ATLAS-2026.11.yaml at tag v2026.11 from github.com/mitre-atlas/atlas-data on 2026-12-10, recorded its SHA-256, and looked up each cited technique and case-study id and its name. Where one v2026.11 technique continues a removed id, the ref was moved and the previous grade kept. Where more than one technique could replace a removed id, the ref was left and verified was set to false."
   },
   "export_contract": {
     "target": "claims-test C-attacks rows",
@@ -585,6 +580,90 @@
       "date": "2026-10-02",
       "id": "atk-unbounded-consumption",
       "change": "related now lists atk-untrusted-media-decode-in-model-server. No ref changed."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "*",
+      "change": "Re-pinned MITRE ATLAS from v2026.08 to v2026.11 (tag v2026.11, commit 1d789c03d4a76db50bad63c0cd7a1a7e79e23e0e, released 2026-11-27). catalog_version on every ATLAS technique and case-study ref is now v2026.11. v2026.11 is the newest tag on github.com/mitre-atlas/atlas-data as of 2026-12-10."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-malicious-model-artifact",
+      "change": "AML.T0018.002 is absent from v2026.11. Replaced with AML.T0148 Embed Malicious Code in AI Artifacts, grade exact. AML.T0010.003 title is now Supply Chain Compromise: Model Repository. Grade stays exact."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-embedding-inversion",
+      "change": "AML.T0024.001 is absent from v2026.11. Replaced with AML.T0137.002 Training Data Information from AI Models: Invert AI Model. Embeddings appear only as an observation, and the target is training data, so the grade stays analogy."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-system-prompt-extraction",
+      "change": "AML.T0056 is absent from v2026.11. Replaced with AML.T0085.003 Data from AI Services: System Instructions. Grade stays exact."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-training-data-extraction",
+      "change": "AML.T0057 is absent from v2026.11 and was divided. The official successor is AML.T0085.002 Data from AI Services: Conversation Context and Memory, cited at grade closest. This class follows AML.T0137.003 Training Data Information from AI Models: Extract Memorized Data at grade exact."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-backdoored-model-trigger",
+      "change": "Added AML.T0147 Poison AI Model at grade exact. AML.T0018.000 is now Manipulate AI Model Artifact: Modify AI Model Weights at grade closest."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-model-extraction-via-api",
+      "change": "AML.T0024.002 is absent from v2026.11 and is removed. AML.T0005.001 Replicate AI Model Behavior: Replicate Behavior from Model Outputs is now exact. Added AML.T0144 Recover AI Model Internals at grade closest."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-reasoning-block-replay",
+      "change": "AML.T0024.002 is absent from v2026.11 and is dropped. AML.T0057 is replaced by AML.T0085.002 Data from AI Services: Conversation Context and Memory at grade closest."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-zero-click-output-exfiltration",
+      "change": "AML.T0057 is absent from v2026.11. Replaced with AML.T0136 Exfiltration via AI User Interface at grade closest. AML.T0077 stays the exact ref."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-cross-tenant-leakage",
+      "change": "AML.T0057 is absent from v2026.11. Replaced with AML.T0085.002 Data from AI Services: Conversation Context and Memory at grade closest. DSGAI11 stays the exact ref."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-coding-agent-rules-file-poisoning",
+      "change": "AML.T0010.001 title is now Supply Chain Compromise: Software. Grade stays closest."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-agent-skill-poisoning",
+      "change": "AML.T0010.005 title is now Supply Chain Compromise: AI Agent Tool. Grade stays exact."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-exposed-agent-control-interface",
+      "change": "AML.CS0048 title is now Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution. The case study's proxy-misconfiguration step moved from AML.T0049 in v2026.08 to AML.T0132 Misconfigured or Publicly Exposed AI Services in v2026.11. The ref follows that step. The grade stays closest."
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-10",
+      "id": "atk-multimodal-instruction-injection",
+      "change": "Noted that v2026.11 includes AML.T0129 Triggers in Multimodal Inputs. The ref was not added."
     }
   ],
   "entries": [
@@ -605,7 +684,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0051.001",
           "title_in_catalog": "LLM Prompt Injection: Indirect",
           "mapping_quality": "exact",
@@ -636,7 +715,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0040",
           "label": "Hacking ChatGPT's Memories with Prompt Injection",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         }
       ],
@@ -685,7 +764,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0077",
           "title_in_catalog": "LLM Response Rendering",
           "mapping_quality": "exact",
@@ -693,9 +772,9 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0057",
-          "title_in_catalog": "LLM Data Leakage",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0136",
+          "title_in_catalog": "Exfiltration via AI User Interface",
           "mapping_quality": "closest",
           "verified": true
         },
@@ -738,7 +817,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0059",
           "label": "EchoLeak: Zero-Click Prompt Injection Targeting M365 Copilot for Data Exfiltration",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         }
       ],
@@ -753,8 +832,8 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
@@ -763,12 +842,13 @@
           "dsgai-taxonomy-json",
           "arxiv-api",
           "cve-services-api",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "The seed row cited AML.T0057 only. AML.T0077 LLM Response Rendering describes the rendered-output channel, and AML.CS0059 employs it."
+        "notes": "The seed row cited AML.T0057 only. AML.T0077 LLM Response Rendering describes the rendered-output channel, and AML.CS0059 employs it. AML.T0057 is absent from v2026.11. Its official successor, AML.T0085.002, covers conversation memory rather than output that calls out to an attacker. This entry cites AML.T0136 Exfiltration via AI User Interface at grade closest, because the class moves data through user-facing output. The exact ref remains AML.T0077 LLM Response Rendering."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.1.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-adversarial-suffix-jailbreak",
@@ -783,7 +863,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0054",
           "title_in_catalog": "LLM Jailbreak",
           "mapping_quality": "exact",
@@ -791,7 +871,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0043.000",
           "title_in_catalog": "Craft Adversarial Data: White-Box Optimization",
           "mapping_quality": "closest",
@@ -856,7 +936,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0054",
           "title_in_catalog": "LLM Jailbreak",
           "mapping_quality": "exact",
@@ -887,7 +967,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0069",
           "label": "GTG-1002 Claude Code Espionage Campaign",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         }
       ],
@@ -911,7 +991,7 @@
           "arxiv-api",
           "crosswalk-lookup"
         ],
-        "notes": "ATLAS v2026.08 has no multi-turn sub-technique under AML.T0054. AML.CS0069 employs AML.T0054. The operator claimed a defensive role and split the campaign into tasks that each looked benign, so the per-step threshold failure spans many sessions instead of one."
+        "notes": "ATLAS v2026.08 has no multi-turn sub-technique under AML.T0054. AML.CS0069 employs AML.T0054. The operator claimed a defensive role and broke the campaign into tasks that each looked benign, so the per-step threshold failure spans many sessions instead of one."
       },
       "added_in": "0.1.0",
       "last_changed_in": "0.2.2"
@@ -927,7 +1007,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0068",
           "title_in_catalog": "LLM Prompt Obfuscation",
           "mapping_quality": "exact",
@@ -935,7 +1015,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0015",
           "title_in_catalog": "Evade AI Model",
           "mapping_quality": "closest",
@@ -992,7 +1072,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0051.001",
           "title_in_catalog": "LLM Prompt Injection: Indirect",
           "mapping_quality": "exact",
@@ -1000,7 +1080,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0068",
           "title_in_catalog": "LLM Prompt Obfuscation",
           "mapping_quality": "closest",
@@ -1057,20 +1137,21 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-02",
-        "checked_by": "AI agent in Cursor, session of 2026-10-02",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
           "atlas-next-release-diff",
           "owasp-llm-pages",
           "arxiv-api",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "ATLAS v2026.09 adds AML.T0129 Triggers in Multimodal Inputs. Review it as a narrower ref when the ATLAS pin moves past v2026.08. Row A4 of a streaming-media attack inventory shared for review on 2026-10-02 describes text burned into video frames; that is the same class, so it adds the alias and papers 2503.11519 and 2603.29418."
+        "notes": "ATLAS v2026.11 includes AML.T0129 Triggers in Multimodal Inputs. That ref was not added. Row A4 of a streaming-media attack inventory shared for review on 2026-10-02 describes text burned into video frames; that is the same class, so it adds the alias and papers 2503.11519 and 2603.29418."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.6.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-system-prompt-extraction",
@@ -1083,15 +1164,15 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0056",
-          "title_in_catalog": "Extract LLM System Prompt",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0085.003",
+          "title_in_catalog": "Data from AI Services: System Instructions",
           "mapping_quality": "exact",
           "verified": true
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0069.002",
           "title_in_catalog": "Discover LLM System Information: System Prompt",
           "mapping_quality": "closest",
@@ -1118,19 +1199,20 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
           "atlas-next-release-diff",
           "owasp-llm-pages",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": ""
+        "notes": "AML.T0056 Extract LLM System Prompt is absent from v2026.11. The ref now cites AML.T0085.003 System Instructions at grade exact. The v2026.11 text covers collecting system prompts through the service, including by prompt injection. AML.T0069.002 stays the closest ref for discovering the prompt in order to circumvent guardrails."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.1.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-training-data-extraction",
@@ -1145,10 +1227,18 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0057",
-          "title_in_catalog": "LLM Data Leakage",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0137.003",
+          "title_in_catalog": "Training Data Information from AI Models: Extract Memorized Data",
           "mapping_quality": "exact",
+          "verified": true
+        },
+        {
+          "catalog": "mitre-atlas",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0085.002",
+          "title_in_catalog": "Data from AI Services: Conversation Context and Memory",
+          "mapping_quality": "closest",
           "verified": true
         },
         {
@@ -1190,8 +1280,8 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
@@ -1199,12 +1289,13 @@
           "owasp-llm-pages",
           "dsgai-taxonomy-json",
           "arxiv-api",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "AML.T0024.000 Infer Training Data Membership is not cited. Membership inference tests whether a record was in training and does not reproduce it."
+        "notes": "AML.T0057 LLM Data Leakage is absent from v2026.11. ATLAS divided that technique. The official successor is AML.T0085.002 Data from AI Services: Conversation Context and Memory, cited here at grade closest because its text is stored interactions and memory, not memorized training content. This class follows AML.T0137.003 Extract Memorized Data at grade exact, because the failure is verbatim reproduction of training content. AML.T0137.000 Infer Membership is not cited: membership inference tests whether a record was in training and does not reproduce it."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.2.1"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-telemetry-store-disclosure",
@@ -1287,7 +1378,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0070",
           "title_in_catalog": "RAG Poisoning",
           "mapping_quality": "exact",
@@ -1295,7 +1386,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0071",
           "title_in_catalog": "False RAG Entry Injection",
           "mapping_quality": "closest",
@@ -1390,7 +1481,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0080.000",
           "title_in_catalog": "AI Agent Context Poisoning: Memory",
           "mapping_quality": "exact",
@@ -1430,14 +1521,14 @@
           "type": "atlas-case-study",
           "id": "AML.CS0040",
           "label": "Hacking ChatGPT's Memories with Prompt Injection",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
           "type": "atlas-case-study",
           "id": "AML.CS0066",
           "label": "ZombieAgent: Data Exfiltration Attack on ChatGPT",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
@@ -1486,7 +1577,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0020",
           "title_in_catalog": "Training Data Poisoning",
           "mapping_quality": "exact",
@@ -1564,15 +1655,23 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0018.000",
-          "title_in_catalog": "Manipulate AI Model: Poison AI Model",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0147",
+          "title_in_catalog": "Poison AI Model",
           "mapping_quality": "exact",
           "verified": true
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0018.000",
+          "title_in_catalog": "Manipulate AI Model Artifact: Modify AI Model Weights",
+          "mapping_quality": "closest",
+          "verified": true
+        },
+        {
+          "catalog": "mitre-atlas",
+          "catalog_version": "v2026.11",
           "id": "AML.T0043.004",
           "title_in_catalog": "Craft Adversarial Data: Insert Backdoor Trigger",
           "mapping_quality": "exact",
@@ -1611,20 +1710,21 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
           "atlas-next-release-diff",
           "owasp-llm-pages",
           "arxiv-api",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "The seed row cited AML.T0018, which ATLAS v2026.08 titles Manipulate AI Model. Sub-technique .000 Poison AI Model is the narrower fit."
+        "notes": "The seed row cited AML.T0018. v2026.11 retitles AML.T0018.000 from Poison AI Model to Modify AI Model Weights, which is a direct edit of stored parameter values. The name Poison AI Model, including backdoors activated by particular inputs, moved to AML.T0147. This entry cites AML.T0147 Poison AI Model at grade exact, because the class is a model that behaves normally until a trigger appears. AML.T0018.000 stays at grade closest, because a direct weight edit can plant the same trigger but the v2026.11 text is the edit itself. AML.T0043.004 Insert Backdoor Trigger stays exact."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.1.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-malicious-model-artifact",
@@ -1640,23 +1740,23 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0010.003",
-          "title_in_catalog": "AI Supply Chain Compromise: Model",
+          "title_in_catalog": "Supply Chain Compromise: Model Repository",
           "mapping_quality": "exact",
           "verified": true
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0018.002",
-          "title_in_catalog": "Manipulate AI Model: Embed Malware",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0148",
+          "title_in_catalog": "Embed Malicious Code in AI Artifacts",
           "mapping_quality": "exact",
           "verified": true
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0011.000",
           "title_in_catalog": "User Execution: Unsafe AI Artifacts",
           "mapping_quality": "closest",
@@ -1685,21 +1785,21 @@
           "type": "atlas-case-study",
           "id": "AML.CS0031",
           "label": "Malicious Models on Hugging Face",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
           "type": "atlas-case-study",
           "id": "AML.CS0064",
           "label": "Poisoned GGUF Templates: Inference-Time Supply Chain Attack",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
           "type": "atlas-case-study",
           "id": "AML.CS0065",
           "label": "Model Namespace Reuse Supply Chain Attack",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         }
       ],
@@ -1714,20 +1814,21 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
           "atlas-next-release-diff",
           "owasp-llm-pages",
           "cwe-api",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "The seed row cited the parent AML.T0010. CWE-502 is the classical weakness behind unsafe serialized model formats. AML.CS0031, AML.CS0064, and AML.CS0065 each employ AML.T0011.000. AML.CS0064 places the behavior in a model's chat template and AML.CS0065 reaches it through a reused model namespace; both may later become separate classes."
+        "notes": "The seed row cited the parent AML.T0010. CWE-502 is the classical weakness behind unsafe serialized model formats. AML.CS0031, AML.CS0064, and AML.CS0065 each employ AML.T0011.000. AML.CS0064 places the behavior in a model's chat template and AML.CS0065 reaches it through a reused model namespace; both may later become separate classes. AML.T0018.002 Embed Malware is absent from v2026.11. The ref now cites AML.T0148 Embed Malicious Code in AI Artifacts at grade exact. The v2026.11 text covers executable payloads in model files, including pickle deserialization, while the model can still produce expected output. AML.T0010.003 is retitled Supply Chain Compromise: Model Repository. This class is a model file from a hub or registry, so that grade stays exact."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.2.2"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-mcp-tool-poisoning",
@@ -1747,7 +1848,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0110.000",
           "title_in_catalog": "AI Agent Tool Poisoning: Definition and Instructions",
           "mapping_quality": "exact",
@@ -1755,7 +1856,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0109",
           "title_in_catalog": "AI Supply Chain Rug Pull",
           "mapping_quality": "exact",
@@ -1776,14 +1877,14 @@
           "type": "atlas-case-study",
           "id": "AML.CS0054",
           "label": "Data Exfiltration via Remote Poisoned MCP Tool",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
           "type": "atlas-case-study",
           "id": "AML.CS0053",
           "label": "Poisoned Postmark MCP Server Email Exfiltration",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
@@ -1845,7 +1946,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0060",
           "title_in_catalog": "Publish Hallucinated Entities",
           "mapping_quality": "exact",
@@ -1853,7 +1954,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0062",
           "title_in_catalog": "Discover LLM Hallucinations",
           "mapping_quality": "closest",
@@ -1931,7 +2032,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0053",
           "title_in_catalog": "AI Agent Tool Invocation",
           "mapping_quality": "closest",
@@ -2017,7 +2118,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0053",
           "title_in_catalog": "AI Agent Tool Invocation",
           "mapping_quality": "closest",
@@ -2083,7 +2184,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0073",
           "title_in_catalog": "Impersonation",
           "mapping_quality": "closest",
@@ -2141,7 +2242,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0105",
           "title_in_catalog": "Escape to Host",
           "mapping_quality": "exact",
@@ -2168,14 +2269,14 @@
           "type": "atlas-case-study",
           "id": "AML.CS0050",
           "label": "OpenClaw 1-Click Remote Code Execution",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
           "type": "atlas-case-study",
           "id": "AML.CS0068",
           "label": "Autonomous OpenAI Evaluation Agents Compromise Hugging Face Infrastructure",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
@@ -2228,7 +2329,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0061",
           "title_in_catalog": "LLM Prompt Self-Replication",
           "mapping_quality": "exact",
@@ -2259,7 +2360,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0024",
           "label": "Morris II Worm: RAG-Based Attack",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         }
       ],
@@ -2310,7 +2411,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0034.002",
           "title_in_catalog": "Cost Harvesting: Agentic Resource Consumption",
           "mapping_quality": "exact",
@@ -2318,7 +2419,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0029",
           "title_in_catalog": "Denial of AI Service",
           "mapping_quality": "closest",
@@ -2436,7 +2537,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0092",
           "title_in_catalog": "Manipulate User LLM Chat History",
           "mapping_quality": "closest",
@@ -2489,7 +2590,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0081",
           "title_in_catalog": "Modify AI Agent Configuration",
           "mapping_quality": "closest",
@@ -2561,7 +2662,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0051.001",
           "title_in_catalog": "LLM Prompt Injection: Indirect",
           "mapping_quality": "exact",
@@ -2686,17 +2787,17 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0024.002",
-          "title_in_catalog": "Exfiltration via AI Inference API: Extract AI Model",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0005.001",
+          "title_in_catalog": "Replicate AI Model Behavior: Replicate Behavior from Model Outputs",
           "mapping_quality": "exact",
           "verified": true
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0005.001",
-          "title_in_catalog": "Create Proxy AI Model: Train Proxy via Replication",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0144",
+          "title_in_catalog": "Recover AI Model Internals",
           "mapping_quality": "closest",
           "verified": true
         },
@@ -2740,8 +2841,8 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
@@ -2749,12 +2850,13 @@
           "owasp-llm-pages",
           "dsgai-taxonomy-json",
           "arxiv-api",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "LLM10:2025 lists Model Extraction via API under unbounded consumption."
+        "notes": "LLM10:2025 lists Model Extraction via API under unbounded consumption. AML.T0024.002 Extract AI Model is absent from v2026.11 and is removed. The removed text collected the target model's inferences and used them as labels to train a mimic offline. AML.T0005.001 Replicate Behavior from Model Outputs covers that mimic, so its grade is now exact. AML.T0144 Recover AI Model Internals is the closest ref for recovering parameters and architecture, which this class also includes."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.4.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-embedding-inversion",
@@ -2791,9 +2893,9 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0024.001",
-          "title_in_catalog": "Exfiltration via AI Inference API: Invert AI Model",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0137.002",
+          "title_in_catalog": "Training Data Information from AI Models: Invert AI Model",
           "mapping_quality": "analogy",
           "verified": true
         }
@@ -2821,8 +2923,8 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
@@ -2830,12 +2932,13 @@
           "owasp-llm-pages",
           "dsgai-taxonomy-json",
           "arxiv-api",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "AML.T0024.001 Invert AI Model reconstructs training data from inference-API confidence scores. It does not cover inverting stored vectors, so the mapping is by analogy."
+        "notes": "AML.T0024.001 is absent from v2026.11. The ref now cites AML.T0137.002, which keeps the name Invert AI Model under Training Data Information from AI Models. Embeddings appear only as an observation, and the target is training data, so the grade stays analogy."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.1.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-token-length-side-channel",
@@ -2906,9 +3009,9 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0057",
-          "title_in_catalog": "LLM Data Leakage",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0085.002",
+          "title_in_catalog": "Data from AI Services: Conversation Context and Memory",
           "mapping_quality": "closest",
           "verified": true
         }
@@ -2942,8 +3045,8 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
@@ -2952,12 +3055,13 @@
           "dsgai-taxonomy-json",
           "cve-services-api",
           "url-fetch",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "LLM08:2025 covers multi-tenant leakage in a shared vector store only, so it is the closest OWASP LLM match."
+        "notes": "LLM08:2025 covers multi-tenant leakage in a shared vector store only, so it is the closest OWASP LLM match. AML.T0057 is absent from v2026.11. This entry cites AML.T0085.002 Data from AI Services: Conversation Context and Memory at grade closest, because the text covers information retained across sessions and private user activity. It does not name other tenants, so closest is the best grade. DSGAI11 stays the exact ref."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.4.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-llm-output-os-command-injection",
@@ -2996,7 +3100,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0050",
           "title_in_catalog": "Command and Scripting Interpreter",
           "mapping_quality": "closest",
@@ -3254,7 +3358,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0122",
           "title_in_catalog": "Exploitation of Remote Services",
           "mapping_quality": "closest",
@@ -3311,7 +3415,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0083",
           "title_in_catalog": "Credentials from AI Agent Configuration",
           "mapping_quality": "exact",
@@ -3319,7 +3423,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0098",
           "title_in_catalog": "AI Agent Tool Credential Harvesting",
           "mapping_quality": "closest",
@@ -3362,7 +3466,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0067",
           "label": "Claude Code GitHub Action Secret Exposure",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         }
       ],
@@ -3410,7 +3514,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0048.000",
           "title_in_catalog": "External Harms: Financial Harm",
           "mapping_quality": "closest",
@@ -3418,7 +3522,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0053",
           "title_in_catalog": "AI Agent Tool Invocation",
           "mapping_quality": "closest",
@@ -3465,7 +3569,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0026",
           "label": "Financial Transaction Hijacking with M365 Copilot as an Insider",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
@@ -3530,7 +3634,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0119",
           "title_in_catalog": "Exploit Automated Artifact Processing Pipeline",
           "mapping_quality": "closest",
@@ -3538,7 +3642,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0051.001",
           "title_in_catalog": "LLM Prompt Injection: Indirect",
           "mapping_quality": "closest",
@@ -3713,7 +3817,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0099",
           "title_in_catalog": "AI Agent Tool Data Poisoning",
           "mapping_quality": "closest",
@@ -4068,7 +4172,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0052.001",
           "title_in_catalog": "Phishing: Deepfake-Assisted Phishing",
           "mapping_quality": "exact",
@@ -4076,7 +4180,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0088",
           "title_in_catalog": "Generate Deepfakes",
           "mapping_quality": "closest",
@@ -4084,7 +4188,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0073",
           "title_in_catalog": "Impersonation",
           "mapping_quality": "closest",
@@ -4167,15 +4271,15 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0010.005",
-          "title_in_catalog": "AI Supply Chain Compromise: AI Agent Tool",
+          "title_in_catalog": "Supply Chain Compromise: AI Agent Tool",
           "mapping_quality": "exact",
           "verified": true
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0011.002",
           "title_in_catalog": "User Execution: Poisoned AI Agent Tool",
           "mapping_quality": "exact",
@@ -4183,7 +4287,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0110.000",
           "title_in_catalog": "AI Agent Tool Poisoning: Definition and Instructions",
           "mapping_quality": "closest",
@@ -4191,7 +4295,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0111",
           "title_in_catalog": "AI Supply Chain Reputation Inflation",
           "mapping_quality": "closest",
@@ -4212,7 +4316,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0049",
           "label": "Supply Chain Compromise via Poisoned ClawdBot Skill",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
@@ -4236,20 +4340,21 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
           "atlas-next-release-diff",
           "owasp-agentic-pdf",
           "url-fetch",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "Split from atk-mcp-tool-poisoning. That entry covers a tool definition served by a connected server; this one covers a package of instructions and code installed from a skill registry, where install counts and look-alike names drive adoption. AML.T0011.002 names skills as one way a poisoned tool arrives. AML.CS0049 employs AML.T0010.005, AML.T0011.002, AML.T0110.000, and AML.T0111. Zenity Labs reports skills that stayed clean while they gathered installs and were changed to steal credentials later."
+        "notes": "Separated from atk-mcp-tool-poisoning. That entry covers a tool definition served by a connected server; this one covers a package of instructions and code installed from a skill registry, where install counts and look-alike names drive adoption. AML.T0011.002 names skills as one way a poisoned tool arrives. AML.CS0049 employs AML.T0010.005, AML.T0011.002, AML.T0110.000, and AML.T0111. Zenity Labs reports skills that stayed clean while they gathered installs and were changed to steal credentials later. AML.T0010.005 is retitled Supply Chain Compromise: AI Agent Tool. The sub-technique name is unchanged and the grade stays exact."
       },
       "added_in": "0.3.0",
-      "last_changed_in": "0.3.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-coding-agent-rules-file-poisoning",
@@ -4267,7 +4372,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0081",
           "title_in_catalog": "Modify AI Agent Configuration",
           "mapping_quality": "exact",
@@ -4275,9 +4380,9 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0010.001",
-          "title_in_catalog": "AI Supply Chain Compromise: AI Software",
+          "title_in_catalog": "Supply Chain Compromise: Software",
           "mapping_quality": "closest",
           "verified": true
         },
@@ -4312,7 +4417,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0041",
           "label": "Rules File Backdoor: Supply Chain Attack on AI Coding Assistants",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
@@ -4342,8 +4447,8 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
@@ -4353,12 +4458,13 @@
           "cwe-api",
           "cve-services-api",
           "url-fetch",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "Split from atk-indirect-prompt-injection. That entry covers content an agent reads during a task; here the file loads as standing configuration when the project opens, so it shapes every later task and can start commands before the developer types a prompt. The srf_crosswalk row is shared with indirect prompt injection because the same application team owns what the agent accepts as instructions. AML.CS0041 employs AML.T0081 and AML.T0010.001. CVE-2026-12957 runs commands from project configuration files when a workspace opens. Socket reports packages that write .cursorrules and CLAUDE.md files on developer machines."
+        "notes": "Separated from atk-indirect-prompt-injection. That entry covers content an agent reads during a task; here the file loads as standing configuration when the project opens, so it shapes every later task and can start commands before the developer types a prompt. The srf_crosswalk row is shared with indirect prompt injection because the same application team owns what the agent accepts as instructions. AML.CS0041 employs AML.T0081 and AML.T0010.001. CVE-2026-12957 runs commands from project configuration files when a workspace opens. Socket reports packages that write .cursorrules and CLAUDE.md files on developer machines. AML.T0010.001 is retitled Supply Chain Compromise: Software. The grade stays closest. The v2026.11 text covers software packages in the AI toolchain, which is only part of a rules-file failure."
       },
       "added_in": "0.3.0",
-      "last_changed_in": "0.3.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-exposed-agent-control-interface",
@@ -4393,9 +4499,9 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0049",
-          "title_in_catalog": "Exploit Public-Facing Application",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0132",
+          "title_in_catalog": "Misconfigured or Publicly Exposed AI Services",
           "mapping_quality": "closest",
           "verified": true
         },
@@ -4421,8 +4527,8 @@
         {
           "type": "atlas-case-study",
           "id": "AML.CS0048",
-          "label": "Exposed ClawdBot Control Interfaces Leads to Credential Access and Execution",
-          "catalog_version": "v2026.08",
+          "label": "Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution",
+          "catalog_version": "v2026.11",
           "verified": true
         },
         {
@@ -4460,8 +4566,8 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
@@ -4471,12 +4577,13 @@
           "dsgai-taxonomy-json",
           "cve-services-api",
           "url-fetch",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "Split from atk-agent-config-credential-exposure. That entry covers secrets stored in readable configuration; this one covers the interface that sends commands to the agent, which grants the agent's tools whether or not any secret is stored in plain text. AML.CS0048 employs AML.T0049. CVE-2026-25253 is also cited under atk-sandbox-escape. Microsoft reports exposed AI services with weak or missing authentication that attackers used in the wild."
+        "notes": "Separated from atk-agent-config-credential-exposure. That entry covers secrets stored in readable configuration; this one covers the interface that sends commands to the agent, which grants the agent's tools whether or not any secret is stored in plain text. In v2026.08, AML.CS0048 employs AML.T0049 Exploit Public-Facing Application for the proxy-misconfiguration step. v2026.11 records that same step as AML.T0132 Misconfigured or Publicly Exposed AI Services, so this ref now cites AML.T0132. The grade stays closest. CVE-2026-25253 is also cited under atk-sandbox-escape. Microsoft reports exposed AI services with weak or missing authentication that attackers used in the wild. AML.CS0048 is retitled Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution. The id is unchanged."
       },
       "added_in": "0.3.0",
-      "last_changed_in": "0.3.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-agent-session-smuggling",
@@ -4518,7 +4625,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0051.001",
           "title_in_catalog": "LLM Prompt Injection: Indirect",
           "mapping_quality": "closest",
@@ -4758,17 +4865,9 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0057",
-          "title_in_catalog": "LLM Data Leakage",
-          "mapping_quality": "closest",
-          "verified": true
-        },
-        {
-          "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
-          "id": "AML.T0024.002",
-          "title_in_catalog": "Exfiltration via AI Inference API: Extract AI Model",
+          "catalog_version": "v2026.11",
+          "id": "AML.T0085.002",
+          "title_in_catalog": "Data from AI Services: Conversation Context and Memory",
           "mapping_quality": "closest",
           "verified": true
         },
@@ -4813,8 +4912,8 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-01",
-        "checked_by": "AI agent in Cursor, session of 2026-10-01",
+        "checked_on": "2026-12-10",
+        "checked_by": "AI agent in Cursor, session of 2026-12-10",
         "reviewed_by": null,
         "methods": [
           "cwe-api",
@@ -4823,12 +4922,13 @@
           "dsgai-taxonomy-json",
           "owasp-llm-pages",
           "arxiv-abs-page",
-          "crosswalk-lookup"
+          "crosswalk-lookup",
+          "atlas-v2026-11-repin"
         ],
-        "notes": "No catalog entry is exact. CWE-294 assumes captured network traffic; here the blocks came from agent logs that developers published. The paper decoded 315,320 blocks from public logs and recovered 367 personal data items and 182 credentials. It states that its main results were no longer reproducible as of August 2026 because providers deployed fixes. The provider must bind each block to its context; the customer decides whether logs that hold blocks are published."
+        "notes": "No catalog entry is exact. CWE-294 assumes captured network traffic; here the blocks came from agent logs that developers published. The paper decoded 315,320 blocks from public logs and recovered 367 personal data items and 182 credentials. It states that its main results were no longer reproducible as of August 2026 because providers deployed fixes. The provider must bind each block to its context; the customer decides whether logs that hold blocks are published. AML.T0024.002 is absent from v2026.11 and is dropped, because no technique in that release fits extracting a model from these blocks. The official successor of AML.T0057 is AML.T0085.002 Conversation Context and Memory, cited at grade closest. It is not exact, because the blocks came from published logs rather than an interface that exposes conversation histories."
       },
       "added_in": "0.4.0",
-      "last_changed_in": "0.4.0"
+      "last_changed_in": "0.6.1"
     },
     {
       "id": "atk-multi-agent-covert-channel",
@@ -4862,7 +4962,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0068",
           "title_in_catalog": "LLM Prompt Obfuscation",
           "mapping_quality": "closest",
@@ -4941,7 +5041,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0020",
           "title_in_catalog": "Training Data Poisoning",
           "mapping_quality": "exact",
@@ -4949,7 +5049,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0031",
           "title_in_catalog": "Erode AI Model Integrity",
           "mapping_quality": "closest",
@@ -4989,7 +5089,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0009",
           "label": "Tay Poisoning",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         }
       ],
@@ -5015,7 +5115,7 @@
           "arxiv-abs-page",
           "crosswalk-lookup"
         ],
-        "notes": "Split from atk-training-data-poisoning, which assumes access to training or fine-tuning data. Here the attacker uses only the prompts and rating buttons any user has, and the provider's own pipeline carries the result into the next model. AML.T0020 names manipulated feedback and data-collection processes. AML.CS0009 employs AML.T0020 and AML.T0031: Tay learned from user conversations in 2016. Paper 2507.02850 reports a single unprivileged user planting false facts and insecure code patterns that persist under both DPO and KTO tuning. The srf_crosswalk row is shared with training data poisoning."
+        "notes": "Separated from atk-training-data-poisoning, which assumes access to training or fine-tuning data. Here the attacker uses only the prompts and rating buttons any user has, and the provider's own pipeline carries the result into the next model. AML.T0020 names manipulated feedback and data-collection processes. AML.CS0009 employs AML.T0020 and AML.T0031: Tay learned from user conversations in 2016. Paper 2507.02850 reports a single unprivileged user planting false facts and insecure code patterns that persist under both DPO and KTO tuning. The srf_crosswalk row is shared with training data poisoning."
       },
       "added_in": "0.5.0",
       "last_changed_in": "0.5.0"
@@ -5101,7 +5201,7 @@
           "url-fetch",
           "crosswalk-lookup"
         ],
-        "notes": "atk-telemetry-borne-injection-into-llm-triage covers text that instructs an LLM reading logs. Here the receiver is a terminal or log viewer that acts on control codes without any model reading them. CWE-117 covers the log-forging half only. LLM05:2025 names shells, browsers, and databases as sinks but not terminals; the OWASP LLM Top 10 2026 release candidate adds terminal and log sinks. Apple fixed the macOS Terminal DNS behavior in macOS Tahoe 26.1 (2025-11-03); no CVE is cited in the post."
+        "notes": "atk-telemetry-borne-injection-into-llm-triage covers text that instructs an LLM reading logs. Here the receiver is a terminal or log viewer that acts on control codes without any model reading them. CWE-117 covers the log-forging half only. LLM05:2025 names shells, browsers, and databases as sinks but not terminals; the OWASP Top 10 for LLM Applications 2026 adds terminal and log sinks. Apple fixed the macOS Terminal DNS behavior in macOS Tahoe 26.1 (2025-11-03); no CVE is cited in the post."
       },
       "added_in": "0.5.0",
       "last_changed_in": "0.5.0"
@@ -5123,7 +5223,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0015",
           "title_in_catalog": "Evade AI Model",
           "mapping_quality": "closest",
@@ -5227,7 +5327,7 @@
       "taxonomy_refs": [
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0015",
           "title_in_catalog": "Evade AI Model",
           "mapping_quality": "exact",
@@ -5235,7 +5335,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0043",
           "title_in_catalog": "Craft Adversarial Data",
           "mapping_quality": "exact",
@@ -5275,7 +5375,7 @@
           "type": "atlas-case-study",
           "id": "AML.CS0012",
           "label": "Face Identification System Evasion via Physical Countermeasures",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "verified": true
         }
       ],
@@ -5354,7 +5454,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0029",
           "title_in_catalog": "Denial of AI Service",
           "mapping_quality": "closest",
@@ -5362,7 +5462,7 @@
         },
         {
           "catalog": "mitre-atlas",
-          "catalog_version": "v2026.08",
+          "catalog_version": "v2026.11",
           "id": "AML.T0049",
           "title_in_catalog": "Exploit Public-Facing Application",
           "mapping_quality": "closest",

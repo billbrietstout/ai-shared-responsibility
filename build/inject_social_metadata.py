@@ -43,7 +43,7 @@ ICON_LINKS = (
 # on that page are filled in the same pass.
 ATTACK_PAGE = "framework/attack-inventory/index.html"
 ATTACK_COUNT_SENTENCE = re.compile(
-    r"(\d+)( published attack classes against AI models, LLM applications, and agents\.)"
+    r"(\d+)( published attack classes against AI models, LLM applications, agents, and the business processes agents run\.)"
 )
 ATTACK_COUNT_SPAN = re.compile(r"(data-attack-count>)(\d+)(</)")
 

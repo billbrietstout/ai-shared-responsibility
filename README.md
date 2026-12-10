@@ -65,7 +65,7 @@ stage labels.
 
 The whitepaper assessment page loads:
 
-- `data/ai-agentic-principles.json` (and `.slim.json`): 178 agentic principles
+- `data/ai-agentic-principles.json` (and `.slim.json`): 181 agentic principles
   from 70 papers and 14 conference talks. Each source row carries a monitor
   `wp_id` when matched.
 - `data/security-principles.json` (and `.slim.json`): 87 classic axioms from

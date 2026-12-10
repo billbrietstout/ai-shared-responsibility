@@ -170,7 +170,7 @@ async function search(page, text) {
 async function testSearchIndex(browser, base) {
   console.log("\n## Search index: framework IDs and descriptions");
   const page = await openPage(browser, base, 1280, 900, "");
-  const frameworkIds = ["LLM01", "AML.T0051", "DSGAI02", "LLM04", "AML.T0018.000", "dsgai21"];
+  const frameworkIds = ["LLM01", "AML.T0051", "DSGAI02", "LLM04", "AML.T0147", "dsgai21"];
   for (const token of frameworkIds) {
     const needle = token.toLowerCase();
     const expected = threats.filter((t) => FRAMEWORK_KEYS.some((key) => {
