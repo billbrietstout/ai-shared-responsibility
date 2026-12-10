@@ -34,7 +34,7 @@
     "superseded_by",
     "triggers_obligation"
   ],
-  "count": 6895,
+  "count": 6918,
   "edges": [
     {
       "source": "srf.framework.cosai-srf",
@@ -43740,6 +43740,208 @@
       "source": "ext.threat.unqualifiedclinicalmodel",
       "rel": "risk_owner",
       "target": "srf.role.model-provider",
+      "operating_model": "IaaS"
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "mitigated_by",
+      "target": "srf.control.defense.SRF-L2-ACQ-008"
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "mitigated_by",
+      "target": "srf.control.defense.SRF-L2-OPS-002"
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.cmmc-2-0.sc-l2-3-13-1",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L2-ACQ-008",
+            "mapping_key": "cmmc_2_0",
+            "citation": "AC.L2-3.1.3 (control the flow of CUI); SC.L2-3.13.1 (boundary protection)"
+          },
+          {
+            "control": "srf.control.defense.SRF-L2-OPS-002",
+            "mapping_key": "cmmc_2_0",
+            "citation": "AC.L2-3.1.3 (control the flow of CUI); SC.L2-3.13.1 (boundary protection)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "risk_owner",
+      "target": "srf.role.data-provider",
+      "operating_model": "AI-SaaS"
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "risk_owner",
+      "target": "srf.role.data-provider",
+      "operating_model": "AI-PaaS"
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "risk_owner",
+      "target": "srf.role.data-provider",
+      "operating_model": "Agent-PaaS"
+    },
+    {
+      "source": "ext.threat.harvestnowdecryptlater",
+      "rel": "risk_owner",
+      "target": "srf.role.data-provider",
+      "operating_model": "IaaS"
+    },
+    {
+      "source": "ext.threat.irreplaceablesignatures",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L5-002"
+    },
+    {
+      "source": "ext.threat.irreplaceablesignatures",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-6-1",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L5-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.irreplaceablesignatures",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-7",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L5-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.irreplaceablesignatures",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-15",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L5-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.irreplaceablesignatures",
+      "rel": "risk_owner",
+      "target": "srf.role.model-provider",
+      "operating_model": "AI-SaaS"
+    },
+    {
+      "source": "ext.threat.irreplaceablesignatures",
+      "rel": "risk_owner",
+      "target": "srf.role.model-provider",
+      "operating_model": "AI-PaaS"
+    },
+    {
+      "source": "ext.threat.irreplaceablesignatures",
+      "rel": "risk_owner",
+      "target": "srf.role.model-provider",
+      "operating_model": "Agent-PaaS"
+    },
+    {
+      "source": "ext.threat.irreplaceablesignatures",
+      "rel": "risk_owner",
+      "target": "srf.role.model-provider",
+      "operating_model": "IaaS"
+    },
+    {
+      "source": "ext.threat.algorithmweakenedearly",
+      "rel": "mitigated_by",
+      "target": "srf.control.defense.SRF-L4-OPS-004"
+    },
+    {
+      "source": "ext.threat.algorithmweakenedearly",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.cmmc-2-0.sc-l2-3-13-8",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L4-OPS-004",
+            "mapping_key": "cmmc_2_0",
+            "citation": "SC.L2-3.13.8 (cryptography to prevent unauthorized disclosure of CUI in transit); SC.L2-3.13.10 (cryptographic key management)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.algorithmweakenedearly",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.cmmc-2-0.sc-l2-3-13-10",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L4-OPS-004",
+            "mapping_key": "cmmc_2_0",
+            "citation": "SC.L2-3.13.8 (cryptography to prevent unauthorized disclosure of CUI in transit); SC.L2-3.13.10 (cryptographic key management)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.algorithmweakenedearly",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-sp-800-171.3-13-8",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L4-OPS-004",
+            "mapping_key": "nist_800_171",
+            "citation": "3.13.8"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.algorithmweakenedearly",
+      "rel": "risk_owner",
+      "target": "srf.role.ai-platform-provider",
+      "operating_model": "AI-SaaS"
+    },
+    {
+      "source": "ext.threat.algorithmweakenedearly",
+      "rel": "risk_owner",
+      "target": "srf.role.ai-platform-provider",
+      "operating_model": "AI-PaaS"
+    },
+    {
+      "source": "ext.threat.algorithmweakenedearly",
+      "rel": "risk_owner",
+      "target": "srf.role.ai-platform-provider",
+      "operating_model": "Agent-PaaS"
+    },
+    {
+      "source": "ext.threat.algorithmweakenedearly",
+      "rel": "risk_owner",
+      "target": "srf.role.ai-platform-provider",
       "operating_model": "IaaS"
     },
     {

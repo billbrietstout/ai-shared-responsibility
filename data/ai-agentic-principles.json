@@ -5,10 +5,10 @@
   "generated_from": "agentic-ai-security/agentic-security.md",
   "source_document": "https://aisharedresponsibility.com/agentic-ai-security/",
   "method": "Bulleted claims transcribed per section with their original citations. Bullets the synthesis itself calls restatements of an earlier claim were merged, contributing only their sources. Sentences describing an absence of coverage in the corpus, rather than a claim any source makes, were excluded from the principle list and are carried in `gap_index` instead, so a statement about what nobody said is not represented as if somebody said it.",
-  "raw_bullet_count": 183,
+  "raw_bullet_count": 186,
   "merged_restatements": 2,
   "excluded_absence_statements": 3,
-  "count": 178,
+  "count": 181,
   "gap_index_description": "Each section's own Gap note, resolved to the specific principle id(s) in security-principles.json that the note points at. Treat this as a known field-wide blind spot list, not a defect in any one paper. A note with kind editorial is this document's own position. Where a section keeps its classic Gap note and also states that position, the position is editorial_position, with kind editorial.",
   "sources": {
     "CIS-AGENTS": {
@@ -1908,6 +1908,15 @@
       ]
     },
     {
+      "id": "do-not-build-own-pqc",
+      "section": "mcp-security",
+      "category": "mcp-protocol",
+      "statement": "Deployments must not build their own PQC or MCP-specific cryptographic framings",
+      "src": [
+        "COSAI-MCP-PQC"
+      ]
+    },
+    {
       "id": "dual-signoff-third-party-mcp",
       "section": "mcp-security",
       "category": "governance",
@@ -1934,6 +1943,15 @@
         "CIS-MCP",
         "OPENSSF-SAF-MCP",
         "CSA-MCP-GATE"
+      ]
+    },
+    {
+      "id": "inventory-cryptographic-surfaces",
+      "section": "mcp-security",
+      "category": "mcp-protocol",
+      "statement": "Teams list every cryptographic surface before migrating, including transport, workload identity, tokens, signed receipts, and data at rest",
+      "src": [
+        "COSAI-MCP-PQC"
       ]
     },
     {
@@ -2451,6 +2469,15 @@
       "statement": "Lifecycle controls such as retention and erasure must reach every derived asset; a deletion that leaves embeddings, traces, or adapter weights behind does not meet the erasure requirement",
       "src": [
         "OWASP-DATASEC2"
+      ]
+    },
+    {
+      "id": "long-lived-data-harvest-now-decrypt-later",
+      "section": "data-security",
+      "category": "data-protection",
+      "statement": "Long-lived AI information faces two drivers for a post-quantum move. The NSA press release of December 2, 2026 names recent discoveries that affect some cryptographic systems now in use, alongside quantum computing, and says adversaries are already collecting encrypted information to decrypt once the capabilities become available. The NIST statement of December 3, 2026 says NIST remains confident in its post-quantum standards and asks organizations to aggressively accelerate the planned transition. Data crossing an MCP boundary whose sensitivity outlasts the quantum timeline, such as biometrics, identity roots, and long-term contracts, is exposed to harvest-now-decrypt-later capture today",
+      "src": [
+        "COSAI-MCP-PQC"
       ]
     },
     {
