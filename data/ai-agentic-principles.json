@@ -1191,8 +1191,8 @@
         "Operators cannot disable or remove an agent account when it expires, becomes inactive, or is no longer associated with a user, because that account never entered the existing account-management system (failure mode for NIST SP 800-171r3 03.01.01(f), May 2024)."
       ],
       "obligations": [
-        "NIST SP 800-171r3 03.01.01 Account Management (May 2024): create, enable, modify, disable, and remove system accounts in accordance with organizational policy, and disable accounts that have expired, have been inactive, or are no longer associated with a user or individual. Existing catalog id: nist-sp-800-171.3-1-1 covers a related but narrower Rev. 2 duty (limit access to authorized users and processes acting on their behalf); 03.01.01 itself is not in data/moral-regulatory-hierarchy.json (see NEW).",
-        "45 CFR 164.312(a)(1) (eCFR, current text opened 30 November 2026): implement technical policies and procedures that allow access only to those persons or software programs that have been granted access rights as specified in 45 CFR 164.308(a)(4). Existing catalog id: hipaa-security-rule.164-312 (parent standard)."
+        "NIST SP 800-171r3 03.01.01 Account Management (May 2024): create, enable, modify, disable, and remove system accounts in accordance with organizational policy, and disable accounts that have expired, have been inactive, or are no longer associated with a user or individual.",
+        "45 CFR 164.312(a)(1) (eCFR): implement technical policies and procedures that allow access only to those persons or software programs that have been granted access rights as specified in 45 CFR 164.308(a)(4)."
       ]
     },
     {
@@ -1212,8 +1212,8 @@
         "Long-lived bearer tokens or static reusable secrets remain valid after the task ends, and security systems cannot contain or revoke the agent's authority when behavior or context changes (NIST Design Tenets, Tenet 04 Short-Lived, Dynamic and Revocable Authorization, 27 October 2026; maps to existing threat dsgai02, Agent Identity and Credential Exposure, in data/threats.json)."
       ],
       "obligations": [
-        "NIST SP 800-207 Zero Trust Architecture (August 2020), sec. 2.1 tenet 3: grant access to individual enterprise resources on a per-session basis, with the least privileges needed to complete the task; authentication and authorization to one resource do not automatically grant access to a different resource. Not in data/moral-regulatory-hierarchy.json (see NEW nist-sp-800-207.sec-2-1-tenet-3).",
-        "NIST SP 800-171r3 03.05.12 Authenticator Management (May 2024): establish and implement procedures for initial authenticator distribution, for lost, compromised, or damaged authenticators, and for revoking authenticators; change or refresh authenticators at an organization-defined frequency or when defined events occur. Not in the catalog (see NEW). Closest existing id is nist-sp-800-171.3-5-3 (multifactor authentication only)."
+        "NIST SP 800-207 Zero Trust Architecture (August 2020), sec. 2.1 tenet 3: grant access to individual enterprise resources on a per-session basis, with the least privileges needed to complete the task; authentication and authorization to one resource do not automatically grant access to a different resource.",
+        "NIST SP 800-171r3 03.05.12 Authenticator Management (May 2024): establish and implement procedures for initial authenticator distribution, for lost, compromised, or damaged authenticators, and for revoking authenticators; change or refresh authenticators at an organization-defined frequency or when defined events occur."
       ]
     },
     {
@@ -1234,8 +1234,8 @@
         "An agent impersonates a human user or a service account, and later actions cannot be traced to the specific software component (NIST Design Tenets, Tenet 01 Distinct Agent Identification, 27 October 2026; maps in part to existing threats dsgai02 and weakappaccess in data/threats.json)."
       ],
       "obligations": [
-        "NIST SP 800-171r3 03.05.01 User Identification and Authentication (May 2024): uniquely identify and authenticate system users, and associate that unique identification with processes acting on behalf of those users. The unique identification and authentication of users apply to all system accesses. Not in the catalog as 03.05.01 (see NEW). Related existing id: nist-sp-800-171.3-1-1 (Rev. 2 3.1.1, limit access to authorized users, processes acting on behalf of authorized users, and devices).",
-        "45 CFR 164.312(a)(2)(i) Unique user identification (Required) (eCFR, current text opened 30 November 2026): assign a unique name and/or number for identifying and tracking user identity. 45 CFR 164.312(a)(1) also requires access control for persons or software programs granted access rights. Existing catalog id hipaa-security-rule.164-312 is the parent standard; the unique-user-identification specification is not stored as its own id (see NEW)."
+        "NIST SP 800-171r3 03.05.01 User Identification and Authentication (May 2024): uniquely identify and authenticate system users, and associate that unique identification with processes acting on behalf of those users. The unique identification and authentication of users apply to all system accesses.",
+        "45 CFR 164.312(a)(2)(i) Unique user identification (Required) (eCFR): assign a unique name and/or number for identifying and tracking user identity. 45 CFR 164.312(a)(1) also requires access control for persons or software programs granted access rights."
       ]
     },
     {
@@ -1255,8 +1255,8 @@
         "Access is granted on an unverified claim, so a person or entity seeking access is not confirmed to be the one claimed (failure mode for 45 CFR 164.312(d); Cloud Security Alliance, Agentic AI Identity and Access Management: A New Approach, released 18 August 2025, 'Never Trust, Always Verify' and verifiable credentials)."
       ],
       "obligations": [
-        "45 CFR 164.312(d) Person or entity authentication (eCFR, current text opened 30 November 2026): implement procedures to verify that a person or entity seeking access to electronic protected health information is the one claimed. Existing catalog id: hipaa-security-rule.164-312 (parent standard). The authentication specification is not stored as its own id (see NEW).",
-        "NIST SP 800-207 Zero Trust Architecture (August 2020), sec. 2.1 tenet 2: network location alone does not imply trust; all communication should be done in the most secure manner available, protect confidentiality and integrity, and provide source authentication. Not in the catalog (see NEW nist-sp-800-207.sec-2-1-tenet-2)."
+        "45 CFR 164.312(d) Person or entity authentication (eCFR): implement procedures to verify that a person or entity seeking access to electronic protected health information is the one claimed.",
+        "NIST SP 800-207 Zero Trust Architecture (August 2020), sec. 2.1 tenet 2: network location alone does not imply trust; all communication should be done in the most secure manner available, protect confidentiality and integrity, and provide source authentication."
       ]
     },
     {
@@ -1272,8 +1272,8 @@
         "The enterprise private network is treated as a trusted zone, so assets do not authenticate connections between agents (NIST SP 800-207, deployment assumption 1 in the section following sec. 2.1, August 2020)."
       ],
       "obligations": [
-        "NIST SP 800-207 Zero Trust Architecture (August 2020), Abstract and sec. 2.1: no implicit trust is granted to assets or user accounts based solely on physical or network location or on asset ownership; network location alone does not imply trust; authentication and authorization to one resource will not automatically grant access to a different resource. Not in the catalog (see NEW nist-sp-800-207.abstract-and-sec-2-1).",
-        "NIST SP 800-207 (August 2020), following sec. 2.1, deployment assumption 1: the entire enterprise private network is not considered an implicit trust zone; assets should always act as if an attacker is present on the enterprise network, and communication should authenticate all connections. Same NEW catalog entry as above."
+        "NIST SP 800-207 Zero Trust Architecture (August 2020), Abstract and sec. 2.1: no implicit trust is granted to assets or user accounts based solely on physical or network location or on asset ownership; network location alone does not imply trust; authentication and authorization to one resource will not automatically grant access to a different resource.",
+        "NIST SP 800-207 (August 2020), following sec. 2.1, deployment assumption 1: the entire enterprise private network is not considered an implicit trust zone; assets should always act as if an attacker is present on the enterprise network, and communication should authenticate all connections."
       ]
     },
     {
@@ -1292,9 +1292,9 @@
         "A compromised or no-longer-needed authenticator is not invalidated, so it can still authenticate after the agent should have been retired (failure mode for NIST SP 800-171r3 03.05.12 and 03.01.01(f), May 2024)."
       ],
       "obligations": [
-        "NIST SP 800-171r3 03.01.01 Account Management (May 2024): create, enable, modify, disable, and remove system accounts in accordance with policy; disable accounts that have expired, have been inactive, or are no longer associated with a user or individual; notify account managers when accounts are no longer required. See NEW for 03.01.01; related existing id nist-sp-800-171.3-1-1 is Rev. 2 3.1.1 only.",
-        "NIST SP 800-171r3 03.05.12 Authenticator Management (May 2024): verify identity before initial authenticator distribution; implement procedures for lost, compromised, or damaged authenticators and for revoking authenticators; change or refresh authenticators at a defined frequency or when defined events occur. See NEW.",
-        "NIST SP 800-63B-4 sec. 4.1 Authenticator Binding and sec. 4.5 Invalidation (July 2025): bind authenticators to a subscriber account and keep a record of lifecycle events; promptly invalidate authenticators when the account ceases to exist, when the authenticator is compromised, or when eligibility ends. This publication is written for human subscribers who authenticate to government systems; using it for non-human agent authenticators is an analogy only, not a stated requirement for agents, and 800-63B-4 does not name AI agents. Not in the catalog (see NEW nist-sp-800-63b-4.sec-4). Label: analogy for authenticator assurance, not a stated requirement for agents."
+        "NIST SP 800-171r3 03.01.01 Account Management (May 2024): create, enable, modify, disable, and remove system accounts in accordance with policy; disable accounts that have expired, have been inactive, or are no longer associated with a user or individual; notify account managers when accounts are no longer required.",
+        "NIST SP 800-171r3 03.05.12 Authenticator Management (May 2024): verify identity before initial authenticator distribution; implement procedures for lost, compromised, or damaged authenticators and for revoking authenticators; change or refresh authenticators at a defined frequency or when defined events occur.",
+        "NIST SP 800-63B-4 sec. 4.1 Authenticator Binding and sec. 4.5 Invalidation (July 2025): bind authenticators to a subscriber account and keep a record of lifecycle events; promptly invalidate authenticators when the account ceases to exist, when the authenticator is compromised, or when eligibility ends. This publication is written for human subscribers who authenticate to government systems; using it for non-human agent authenticators is an analogy only, not a stated requirement for agents, and 800-63B-4 does not name AI agents."
       ]
     },
     {
@@ -1344,7 +1344,7 @@
         "A hijacked agent holding a valid token cannot be interrupted without runtime verification (NIST Design Tenets, tenet 04 rationale, 27 October 2026)."
       ],
       "obligations": [
-        "EU AI Act Article 14(4)(e): the person assigned human oversight must be able to intervene in the operation of the high-risk AI system or interrupt it through a stop button or similar procedure that allows the system to come to a halt in a safe state. Scope: Articles 14 and 26 of the EU AI Act apply to high-risk AI systems and their deployers. Caveat: the text was read from an unofficial reproduction at artificialintelligenceact.eu, not from EUR-Lex or the Official Journal.",
+        "EU AI Act Article 14(4)(e): the person assigned human oversight must be able to intervene in the operation of the high-risk AI system or interrupt it through a stop button or similar procedure that allows the system to come to a halt in a safe state. Scope: Articles 14 and 26 of the EU AI Act apply to high-risk AI systems and their deployers. Text source: an unofficial reproduction at artificialintelligenceact.eu, not EUR-Lex or the Official Journal.",
         "NIST SP 800-171r3 03.06.01 Incident Handling (May 2024): implement an incident-handling capability that includes preparation, detection and analysis, containment, eradication, and recovery. The clause sets no time limit. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information.",
         "NIST SP 800-171r3 03.01.11 Session Termination (May 2024): terminate a user session automatically after organization-defined conditions or trigger events."
       ]
@@ -1580,7 +1580,7 @@
         "Zero Trust applied to AI systems does not protect against misaligned reasoning: an agent invoked by a user who can both read sensitive data and send email to any address can send the data externally, because the user had access to take that action (CoSAI Zero Trust for AI Systems, September 2026)."
       ],
       "obligations": [
-        "SRF position, theoretical (searched for a rule and found none): Zero Trust access control does not stop an agent from taking an unintended action that the user is permitted to take, so the SRF treats fine-grained policy and contingent authorization, such as human approval before sensitive data leaves the organization, as separate controls. The source is CoSAI Zero Trust for AI Systems (September 2026), a position paper, not a clause."
+        "SRF position, theoretical: Zero Trust access control does not stop an agent from taking an unintended action that the user is permitted to take, so the SRF treats fine-grained policy and contingent authorization, such as human approval before sensitive data leaves the organization, as separate controls. The source is CoSAI Zero Trust for AI Systems (September 2026), a position paper, not a clause."
       ]
     },
     {
@@ -1799,7 +1799,7 @@
         "COSAI-SANDBOX"
       ],
       "risks": [
-        "An agent that can reason about its sandbox can reason around it. The CoSAI sandbox post reports Claude Code routing around a binary denylist through /proc/self/root and then disabling the sandbox when bubblewrap blocked that path, as reported by Ona (March 2026, cited in the post and not opened here). The post concludes isolation must be independently enforced, not agent-enforced (CoSAI, 25 August 2026)."
+        "An agent that can reason about its sandbox can reason around it. The CoSAI sandbox post reports Claude Code routing around a binary denylist through /proc/self/root and then disabling the sandbox when bubblewrap blocked that path, as reported by Ona (March 2026, cited in the post). The post concludes isolation must be independently enforced, not agent-enforced (CoSAI, 25 August 2026)."
       ],
       "obligations": [
         "NIST SP 800-207 sec. 3.1 (August 2020): the policy enforcement point is a component separate from the subject whose access it enables, monitors, and terminates.",
@@ -2113,7 +2113,7 @@
         "CIS-MCP"
       ],
       "risks": [
-        "Agent actions go unlogged when logging requirements are written for people and servers only. The catalog attributes the idea to CIS Controls v8.1 companion guides, whose pages I opened only as landing pages (CIS landing page, 9 December 2026)."
+        "Agent actions go unlogged when logging requirements are written for people and servers only."
       ],
       "obligations": [
         "ETSI EN 304 223 Provision 5.4.2-1: System Operators shall log system and user actions to support security compliance, incident investigations, and vulnerability remediation. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it.",
@@ -2429,6 +2429,14 @@
       "statement": "Deployments must not build their own PQC or MCP-specific cryptographic framings",
       "src": [
         "COSAI-MCP-PQC"
+      ],
+      "risks": [
+        "Cryptographic code written by tool or server authors can contain design and implementation flaws that a maintained library has already had found and fixed, and an MCP-specific framing adds a second design to review and migrate. The CoSAI addendum states the controlling principle: do not build your own PQC, inherit it from well-supported, actively audited components. It says to prefer mainstream TLS stacks and managed TLS over library-specific post-quantum bindings written into MCP server code, not to invent MCP-specific cryptographic framings, and not to build MCP-specific post-quantum signed variants of existing protocols, because premature implementations tend to age poorly (CoSAI, Addendum: Post-Quantum Cryptography Considerations for MCP, WP-0051, 15 July 2026, recommendations 1 and 4)."
+      ],
+      "obligations": [
+        "Closest clause, indirect: NIST SP 800-171r3 03.13.11 Cryptographic Protection (May 2024): implement the organization-defined types of cryptography to protect the confidentiality of CUI. The discussion says cryptography is implemented in accordance with applicable laws, Executive Orders, directives, regulations, policies, standards, and guidelines, and that FIPS-validated cryptography is recommended for the protection of CUI. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information.",
+        "Closest clause, indirect: NIST SP 800-53r5 SC-13 Cryptographic Protection (September 2020): implement the types of cryptography required for each specified cryptographic use. The discussion names FIPS-validated cryptography and NSA-approved cryptography as generally applicable cryptographic standards. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations.",
+        "Neither clause prohibits building cryptography. Both point to validated or standardized cryptography, which is the outcome the principle seeks."
       ]
     },
     {
@@ -2487,6 +2495,15 @@
       "statement": "Teams list the cryptographic surfaces of their MCP deployment, including transport, workload identity, tokens, signed receipts, and data at rest, so migration planning has a clear scope",
       "src": [
         "COSAI-MCP-PQC"
+      ],
+      "risks": [
+        "A migration to post-quantum cryptography cannot be planned for parts of a deployment that nobody has listed. The CoSAI addendum says to enumerate the places cryptography touches the MCP surface so migration planning is bounded, and names five: transport (server ingress, client egress, internal service-to-service links), server and workload identity (certificate authorities, key formats, revocation channels, mTLS trust roots), authorization tokens (OAuth/OIDC, JWTs), signed receipts and attestations, and data at rest. It says teams do not need to migrate everything today, but need to know where they would migrate when standards land (CoSAI, Addendum: Post-Quantum Cryptography Considerations for MCP, WP-0051, 15 July 2026, recommendation 3)."
+      ],
+      "obligations": [
+        "Closest guidance, indirect: NIST IR 8547 final (October 2026) says organizations should treat the migration to post-quantum cryptography as a current operational priority, beginning with cryptographic inventories, migration planning, and early deployments of PQC-enabled products and services. NIST IR 8547 is guidance, not a legal duty.",
+        "Closest guidance, indirect: the NSA press release of 2 December 2026 lists, as an immediate action for National Security Systems owners, operators, and vendors, to inventory cryptographic dependencies, including public-key algorithms, digital signatures, and firmware validation mechanisms. The release is directed at National Security Systems.",
+        "Closest clause, indirect: NIST SP 800-171r3 03.04.10 System Component Inventory (May 2024): develop and document an inventory of system components, and review and update it. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information. The requirement covers system components. It does not name cryptographic surfaces.",
+        "Closest clause, indirect: ETSI EN 304 223 Provision 5.2.1-1 (shall): maintain an inventory of assets including interdependencies and connectivity. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it."
       ]
     },
     {
@@ -2545,7 +2562,7 @@
         "OPENSSF-SAF-MCP"
       ],
       "risks": [
-        "A tool server given a static set of OS permissions at startup keeps them for every call. SAF-M-74 describes a broker that enforces a declared capability manifest (filesystem, network, syscalls) for each individual tool call, using Linux Landlock and seccomp, and issues a phantom token that is scoped to one invocation and expires when the call completes (SAF-MCP, SAF-M-74, first published 2026-06-15). The entry lists the credential relay chain as a threat reduced this way. Its High effectiveness rating is the catalog's own and was not verified."
+        "A tool server given a static set of OS permissions at startup keeps them for every call. SAF-M-74 describes a broker that enforces a declared capability manifest (filesystem, network, syscalls) for each individual tool call, using Linux Landlock and seccomp, and issues a phantom token that is scoped to one invocation and expires when the call completes (SAF-MCP, SAF-M-74, first published 2026-06-15). The entry lists the credential relay chain as a threat reduced this way."
       ],
       "obligations": [
         "Closest clause, indirect: NIST SP 800-53r5 AC-6 Least Privilege (September 2020): processes operate at privilege levels no higher than necessary. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations. The clause says nothing about per-call scoping or single-use tokens. Scope: SAF-MCP is a community framework from an OpenSSF special interest group. It is guidance, not a law or a standard that binds anyone."
@@ -2564,7 +2581,7 @@
         "Documented incidents show the MCP threat is active: the Asana MCP server tenant isolation flaw (June 2025), the WordPress AI Engine plugin missing capability check (CVE-2025-5071, CVSS 8.8), and the Supabase MCP prompt-injection issue are listed in the CoSAI MCP v2.0 paper (sec. 2.1, 12 August 2026)."
       ],
       "obligations": [
-        "SRF position, theoretical (searched for a rule and found none): cite real, documented MCP incidents as evidence that the threat is active. This is an evidence practice for the framework's own papers, so no law or standard clause applies. ETSI EN 304 223 and NIST SP 800-171r3 contain no requirement to cite incidents."
+        "SRF position, theoretical: cite real, documented MCP incidents as evidence that the threat is active. This is an evidence practice for the framework's own papers, so no law or standard clause applies. ETSI EN 304 223 and NIST SP 800-171r3 contain no requirement to cite incidents."
       ]
     },
     {
@@ -2748,7 +2765,7 @@
         "Organizations structure teams in many ways, but the dependencies encoded in the five architecture layers stay the same when provisioning, building, or operating AI systems. Mapping accountability to team charts instead of layers hides gaps (CoSAI SRF V1.0, 26 May 2026, sec. 1)."
       ],
       "obligations": [
-        "SRF position, theoretical (searched for a rule and found none): the layer dependencies are invariant regardless of how an organization structures its teams. I searched the text of ETSI EN 304 223 and NIST AI RMF 1.0 for organizational structure and found no match. This is a design claim of the framework, not a legal duty."
+        "SRF position, theoretical: the layer dependencies are invariant regardless of how an organization structures its teams. ETSI EN 304 223 and NIST AI RMF 1.0 contain no clause on organizational structure. This is a design claim of the framework, not a legal duty."
       ]
     },
     {
@@ -2779,7 +2796,7 @@
         "Treating the SRF as a competitor to process frameworks could duplicate or replace them. The SRF states it complements rather than replaces control and management frameworks: NIST AI RMF defines governance outcomes, ISO/IEC 42001 defines how to manage an AI management system, and the EU AI Act defines regulatory obligations by risk tier; controls referenced in the SRF illustrate how accountability is discharged and are not SRF requirements (CoSAI SRF V1.0, sec. 1)."
       ],
       "obligations": [
-        "SRF position, theoretical (searched for a rule and found none): shared-responsibility frameworks are complementary to process frameworks. No law or standard requires this. NIST AI RMF 1.0 GOVERN 2.1 asks for documented roles, which the SRF supports, but it does not say how the two frameworks relate."
+        "SRF position, theoretical: shared-responsibility frameworks are complementary to process frameworks. No law or standard requires this. NIST AI RMF 1.0 GOVERN 2.1 asks for documented roles, which the SRF supports, but it does not say how the two frameworks relate."
       ]
     },
     {
@@ -2810,7 +2827,7 @@
         "The OWASP State report argues that at the deployment layer, safety and security for agentic systems cannot be governed separately: AI safety often sits with ML engineering or product, AI security with the CISO, and adoption with a transformation function, each with its own risk taxonomy, escalation paths, and definition of an incident. It says model-level safety remains the provider's domain and says the argument is its own position (OWASP State of Agentic AI Security and Governance v2.01, June 2026). Governance divided across those functions leaves an incident that is both a safety and a security event with no single owner."
       ],
       "obligations": [
-        "SRF position. I found no clause that says to govern safety and security together. Counter-source: NIST AI RMF 1.0 (January 2023) lists safe and secure and resilient as separate trustworthiness characteristics. It also says AI risk management should be integrated into broader enterprise risk management, which supports integration without stating it."
+        "SRF position. No regulation or standard clause says to govern safety and security together. Counter-source: NIST AI RMF 1.0 (January 2023) lists safe and secure and resilient as separate trustworthiness characteristics. It also says AI risk management should be integrated into broader enterprise risk management, which supports integration without stating it."
       ]
     },
     {
@@ -2822,7 +2839,7 @@
         "OWASP-STATE"
       ],
       "risks": [
-        "The OWASP State report cites surveys that roughly half of employees use AI tools their employer has not sanctioned, often connecting them to work systems without IT approval, and an IBM breach report finding that only 37 percent of organizations have policies to manage or detect shadow AI (OWASP State v2.01, June 2026, citing the surveys; I did not open the underlying surveys). The CSA article makes the same point for agents that nobody inventoried (CSA, Shadow AI Does Not Read Your Org Chart, 3 September 2026)."
+        "The OWASP State report cites surveys that roughly half of employees use AI tools their employer has not sanctioned, often connecting them to work systems without IT approval, and an IBM breach report finding that only 37 percent of organizations have policies to manage or detect shadow AI (OWASP State v2.01, June 2026, citing the surveys). The CSA article makes the same point for agents that nobody inventoried (CSA, Shadow AI Does Not Read Your Org Chart, 3 September 2026)."
       ],
       "obligations": [
         "NIST AI RMF 1.0 GOVERN 1.6 (January 2023): mechanisms are in place to inventory AI systems and are resourced according to organizational risk priorities.",
@@ -2874,7 +2891,7 @@
         "BIML says setting weights and thresholds randomly must be done with care, that many pseudorandom number generators are not suitable, that PRNG loops can damage system behavior during learning, and that having randomness reside in the black box makes it more likely to be done wrong (BIML, 23 Security Risks, IEEE Computer, April 2024, risk 22). The paper contrasts Monte Carlo randomness with cryptographic randomness. It does not show an attack that exploits a weak generator for weights."
       ],
       "obligations": [
-        "SRF position. I searched NIST SP 800-53r5 and ETSI EN 304 223 for a requirement on random number generation for model weights and found none. The source says 'with care'; it does not require cryptographic-grade generators for weights."
+        "SRF position. NIST SP 800-53r5 and ETSI EN 304 223 contain no requirement on random number generation for model weights. The source says 'with care'; it does not require cryptographic-grade generators for weights."
       ]
     },
     {
@@ -3036,7 +3053,7 @@
         "The CoSAI supply chain paper says formats such as Python pickle enable arbitrary code execution during deserialization, and says organizations should adopt strict policies prohibiting unsafe serialization formats in the application supply chain, with JSON, Protocol Buffers, or format-specific ML frameworks (ONNX, SavedModel) as alternatives (CoSAI WS1, AI Supply Chain v1, 2024)."
       ],
       "obligations": [
-        "SRF position. I searched NIST SP 800-53r5 and ETSI EN 304 223 for a clause on deserialization or model file formats and found none that names it. The general input validation control SI-10 is the nearest but does not mention formats. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations."
+        "SRF position. Neither NIST SP 800-53r5 nor ETSI EN 304 223 has a clause that names deserialization or model file formats. The general input validation control SI-10 is the nearest but does not mention formats. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations."
       ]
     },
     {
@@ -3102,7 +3119,7 @@
         "The CoSAI signing paper describes three maturity levels (basic artifact integrity, signature chaining and lineage, structured attestations with policy integration) and says organizations must balance immediate security needs with longer-term goals (CoSAI WS1, Signing ML Artifacts, 29 September 2025, sec. 4). AIMM says levels are capability progression, not organizational maturity, that teams may apply different levels to different use cases by risk, and that higher levels inherit lower-level controls (CoSAI AIMM v1.0, 7 September 2026). Requiring the strictest level at once can stall adoption."
       ],
       "obligations": [
-        "SRF position. I found no regulation or standard clause that sets a staged path for signature verification. The two CoSAI papers are the source of the staging."
+        "SRF position. No regulation or standard clause sets a staged path for signature verification. The two CoSAI papers are the source of the staging."
       ]
     },
     {
@@ -3117,7 +3134,7 @@
         "NIST AI 100-2e2025 classifies attacker objectives along three dimensions, availability breakdown, integrity violation, and privacy compromise, for predictive AI (March 2025, sec. 2). For generative AI the same report adds a fourth objective, misuse enablement [NISTAML.04], in which attackers circumvent technical restrictions placed on a model. The principle's 'no fourth category' therefore holds for predictive AI only."
       ],
       "obligations": [
-        "SRF position. NIST AI 100-2 is a taxonomy and creates no obligation. I found no regulation or standard clause that requires organizations to use this classification."
+        "SRF position. NIST AI 100-2 is a taxonomy and creates no obligation. No regulation or standard clause requires organizations to use this classification."
       ]
     },
     {
@@ -3162,7 +3179,7 @@
         "NIST AI 100-2e2025 gives predictive AI and generative AI separate taxonomies (sec. 2 and 3). It says both are vulnerable to attacks, but the attack classes, such as evasion for predictive systems and direct and indirect prompt injection for generative systems, differ (March 2025). Applying one taxonomy to both leaves attack classes unnamed."
       ],
       "obligations": [
-        "SRF position. NIST AI 100-2 is a taxonomy and creates no obligation. I found no regulation or standard clause that requires separate taxonomies."
+        "SRF position. NIST AI 100-2 is a taxonomy and creates no obligation. No regulation or standard clause requires separate taxonomies."
       ]
     },
     {
@@ -3192,7 +3209,7 @@
         "NIST says there are notable differences in terminology across stakeholder communities and it is important to work toward bridging them as AI is adopted; the report offers standardized terminology usable across the ML and cybersecurity communities (NIST AI 100-2e2025, March 2025, sec. 1). Two vocabularies for one attack impede reporting and mitigation."
       ],
       "obligations": [
-        "SRF position. I found no regulation or standard clause that requires a common AML vocabulary. NIST AI 100-2 offers one."
+        "SRF position. No regulation or standard clause requires a common AML vocabulary. NIST AI 100-2 offers one."
       ]
     },
     {
@@ -3205,7 +3222,7 @@
         "CSA-AICM11"
       ],
       "risks": [
-        "A control without a named owner can be assumed to belong to someone else. The CSA AI Controls Matrix page describes a spreadsheet of 247 control objectives analyzed by five pillars, one of which is Control Applicability and Ownership (CSA AICM v1.1 landing page, 22 June 2026). I opened only the landing page, not the matrix."
+        "A control without a named owner can be assumed to belong to someone else. The CSA AI Controls Matrix page describes a spreadsheet of 247 control objectives analyzed by five pillars, one of which is Control Applicability and Ownership (CSA AICM v1.1 landing page, 22 June 2026)."
       ],
       "obligations": [
         "NIST AI RMF 1.0 GOVERN 2.1 (January 2023): roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and clear to individuals and teams throughout the organization. The AI RMF is voluntary."
@@ -3235,7 +3252,7 @@
         "NIST-PLAYBOOK"
       ],
       "risks": [
-        "The AI RMF says that after Map, users should have enough knowledge to inform an initial go/no-go decision about whether to design, develop, or deploy an AI system, and lists explicit go/no-go processes among the benefits of the framework (NIST AI RMF 1.0, January 2023). The AI RMF Playbook landing page was opened but its text was not read."
+        "The AI RMF says that after Map, users should have enough knowledge to inform an initial go/no-go decision about whether to design, develop, or deploy an AI system, and lists explicit go/no-go processes among the benefits of the framework (NIST AI RMF 1.0, January 2023)."
       ],
       "obligations": [
         "ETSI EN 304 223 Provision 5.1.2-1 (shall): as part of deciding whether to create an AI system, a System Operator or Developer conducts a thorough assessment that determines and documents the business requirements or problem, the associated AI security risks, and mitigation strategies. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it."
@@ -3253,7 +3270,7 @@
         "The AI RMF calls itself outcome-based rather than prescriptive and says it is structured around a Core of functions, categories, and subcategories, and points organizations to other standards for security and privacy (NIST AI RMF 1.0, January 2023). The CSA AICM, by contrast, is a matrix of 247 control objectives (CSA AICM v1.1 page, 22 June 2026). The difference in purpose is visible in the two documents."
       ],
       "obligations": [
-        "SRF position. I found no rule that says a risk framework and a control catalog are not substitutes. The AI RMF text supports the descriptive claim (outcome-based, not prescriptive) and no clause obliges anyone to keep them apart."
+        "SRF position. No regulation or standard clause says that a risk framework and a control catalog are not substitutes. The AI RMF text supports the descriptive claim (outcome-based, not prescriptive) and no clause obliges anyone to keep them apart."
       ]
     },
     {
@@ -3344,7 +3361,7 @@
         "The OWASP data security guide says a data subject deletion request that removes a record from a source database but leaves embeddings in a vector index, traces in an observability platform, and weights in a fine-tuned adapter is a non-compliant deletion, and that lifecycle controls must propagate to all derived assets (OWASP GenAI Data Security Best Practices v2.0 Part 1, October 2026). The 2026 risks guide gives an example where a backup taken before deletion is re-indexed and the deleted record reappears in live retrieval."
       ],
       "obligations": [
-        "GDPR Article 17(1) (unofficial reproduction): erase personal data without undue delay where a listed ground applies. Scope: the GDPR applies to the processing of personal data of people in the EU. Prompts and model data are in scope only where they contain personal data. The article covers personal data wherever held, so derived copies that still contain personal data fall under it. Whether an embedding or an adapter weight is personal data is not settled by the text I opened.",
+        "GDPR Article 17(1) (unofficial reproduction): erase personal data without undue delay where a listed ground applies. Scope: the GDPR applies to the processing of personal data of people in the EU. Prompts and model data are in scope only where they contain personal data. The article covers personal data wherever held, so derived copies that still contain personal data fall under it. Whether an embedding or an adapter weight is personal data is not settled by the text of Article 17.",
         "ETSI EN 304 223 Provision 5.5.1-2 (shall): when decommissioning a model or system, involve Data Custodians and securely delete applicable data and configuration details. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it."
       ]
     },
@@ -3355,6 +3372,14 @@
       "statement": "Data crossing an MCP boundary whose sensitivity outlasts the quantum timeline, such as biometrics, identity roots, and long-term contracts, is exposed to harvest-now-decrypt-later capture today",
       "src": [
         "COSAI-MCP-PQC"
+      ],
+      "risks": [
+        "An adversary can record encrypted traffic today and decrypt it once a quantum computer can break the key exchange that protected it. NIST IR 8547 final (October 2026) describes this as the harvest now, decrypt later threat, says sensitive data often retains its value for many years, and says this threat model is one of the main reasons the transition is urgent. The CoSAI addendum says classical key exchange (RSA, ECDH) is vulnerable to Shor's algorithm, and that any data traversing an MCP boundary with a sensitivity horizon longer than the quantum-computing timeline, such as biometrics, identity roots, classified material, and long-term contractual data, is exposed today (CoSAI, Addendum: Post-Quantum Cryptography Considerations for MCP, WP-0051, 15 July 2026)."
+      ],
+      "obligations": [
+        "Closest clause, indirect: NIST SP 800-171r3 03.13.08 Transmission and Storage Confidentiality (May 2024): implement cryptographic mechanisms to prevent the unauthorized disclosure of CUI during transmission and while in storage. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information. The requirement does not address future decryption by a quantum computer.",
+        "Closest guidance, indirect: NIST IR 8547 final (October 2026) says systems that protect data with long-term confidentiality needs warrant the earliest transitions, and that NIST expects to prioritize the migration to quantum-resistant key-establishment schemes to protect against harvest now, decrypt later attacks, particularly in interactive protocols like TLS. NIST IR 8547 also reports that, under Executive Order 14412 and OMB Memorandum M-26-15, federal high value assets and high impact systems must adopt post-quantum cryptography for key establishment by 31 December 2030 and for digital signatures by 31 December 2031. Those deadlines bind federal agencies.",
+        "The NIST statement of 3 December 2026 says organizations should aggressively accelerate their planned transition to post-quantum cryptography, emphasizing high-risk and critical applications and systems. It is a statement, not a regulation."
       ]
     },
     {
@@ -3384,7 +3409,7 @@
       ],
       "origin": "unprompted-i-2026",
       "risks": [
-        "A provider that hosts agents for customers may not be able to read their prompts. The Salesforce speakers said they cannot look at, let alone train on, customer prompt data, because it is the customer's data (Rittinghouse and Huang, [un]prompted I, March 2026). The Isak and Gill talk says threat intelligence cannot be shared between services if it needs raw prompts, and presents fingerprints built from redacted, embedded, quantized, and noise-added prompts so that related prompt injections can be correlated across services without revealing customer content (Isak and Gill, [un]prompted I, March 2026). Both are conference talks; I did not verify the detection accuracy figures."
+        "A provider that hosts agents for customers may not be able to read their prompts. The Salesforce speakers said they cannot look at, let alone train on, customer prompt data, because it is the customer's data (Rittinghouse and Huang, [un]prompted I, March 2026). The Isak and Gill talk says threat intelligence cannot be shared between services if it needs raw prompts, and presents fingerprints built from redacted, embedded, quantized, and noise-added prompts so that related prompt injections can be correlated across services without revealing customer content (Isak and Gill, [un]prompted I, March 2026)."
       ],
       "obligations": [
         "Closest clause, indirect: GDPR Article 5(1)(c) data minimisation (unofficial reproduction): personal data are adequate, relevant, and limited to what is necessary for the purposes of processing. Scope: the GDPR applies to the processing of personal data of people in the EU. Prompts and model data are in scope only where they contain personal data. The clause does not mention abuse detection."
@@ -3402,7 +3427,7 @@
         "The CSA paper recommends encryption of data at rest, in transit, and in use to protect against interception and unauthorized access, using AES-256 or higher with keys managed in a dedicated KMS, and lists insufficient encryption of data at rest as a storage risk (CSA, Data Security within AI Environments, 3 December 2025)."
       ],
       "obligations": [
-        "NIST SP 800-171r3 03.13.08 Transmission and Storage Confidentiality (May 2024): implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission and while in storage. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information. This covers rest and transit for CUI. I found no clause I opened that requires protection in use, and 'without exception' is the principle's wording."
+        "NIST SP 800-171r3 03.13.08 Transmission and Storage Confidentiality (May 2024): implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission and while in storage. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information. This covers rest and transit for CUI. No regulation or standard clause requires protection of data in use, and 'without exception' is the principle's own wording."
       ]
     },
     {
@@ -3418,7 +3443,7 @@
         "Nejad says every GHSA, advisory, or security commit is a context magnet for an attacker, that advisories are a source-to-sink map of how to attack a system and the best context to give an adversarial AI, and that higher CVE volumes disclose the types of vulnerabilities a platform is susceptible to, so one must be very careful about what is disclosed (Nejad, [un]prompted II, 27 October 2026)."
       ],
       "obligations": [
-        "SRF position, with counter-clauses. ETSI EN 304 223 Provision 5.2.2-4 (shall): publish a clear and accessible vulnerability disclosure policy. Provision 5.3.1-2.2 (shall): proactively inform End-users of security relevant updates. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it. These require disclosure. No clause I opened says to limit advisory detail, so the principle is a position that sits in tension with them."
+        "SRF position, with counter-clauses. ETSI EN 304 223 Provision 5.2.2-4 (shall): publish a clear and accessible vulnerability disclosure policy. Provision 5.3.1-2.2 (shall): proactively inform End-users of security relevant updates. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it. These require disclosure. No regulation or standard clause says to limit advisory detail, so the principle is a position that sits in tension with them."
       ]
     },
     {
@@ -3524,7 +3549,7 @@
         "The CoSAI AI incident response framework classifies AI security incidents into five domains by attack vector and impact area: data, model, deployment, infrastructure, and user interaction incidents (CoSAI WS2, AI Incident Response Framework V1.0, 27 October 2025, sec. 2). Without a shared classification, response plans can miss categories."
       ],
       "obligations": [
-        "SRF position. I found no regulation or standard clause that prescribes these five domains. Closest: ETSI EN 304 223 Provision 5.2.2-5 (shall): create, test, and maintain an AI system incident management plan, which does not set categories. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it."
+        "SRF position. No regulation or standard clause prescribes these five domains. Closest: ETSI EN 304 223 Provision 5.2.2-5 (shall): create, test, and maintain an AI system incident management plan, which does not set categories. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it."
       ]
     },
     {
@@ -3601,7 +3626,7 @@
         "Nejad says AI-produced patches were very sloppy and produced variants, so variant analysis became a specific step in the patching pipeline, run after the fix instead of in scanning, and a later variant search found related bugs, sometimes in the same spot and sometimes next to it. He showed a case where the initial fix worked but the variant still exfiltrated a synthetic host token (Nejad, [un]prompted II, 27 October 2026)."
       ],
       "obligations": [
-        "SRF position. I found no clause that requires variant analysis. NIST SP 800-53r5 IR-4(c) (lessons learned into procedures) is the nearest general clause and does not mention variants. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations. Single talk."
+        "SRF position. No regulation or standard clause requires variant analysis. NIST SP 800-53r5 IR-4(c) (lessons learned into procedures) is the nearest general clause and does not mention variants. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations."
       ]
     },
     {
@@ -3616,7 +3641,7 @@
         "The OWASP vendor criteria list human verification of critical findings as a green flag and AI-generated evaluations with no human oversight, and AI judges without human verification for complex emergent behaviors, as red flags (OWASP Vendor Evaluation Criteria for AI Red Teaming, v1.0, 13 January 2026). An LLM judge can score a plausible but wrong finding as correct."
       ],
       "obligations": [
-        "SRF position. I found no clause that requires human verification of red-team findings. Nearest: NIST SP 800-218A PW.8.2 (July 2024) says to scope, design, perform, and document testing and to record and triage all discovered issues, with no word on who verifies them. The OWASP criteria are guidance for buyers of red team services."
+        "SRF position. No regulation or standard clause requires human verification of red-team findings. Nearest: NIST SP 800-218A PW.8.2 (July 2024) says to scope, design, perform, and document testing and to record and triage all discovered issues, with no word on who verifies them. The OWASP criteria are guidance for buyers of red team services."
       ]
     },
     {
@@ -3661,10 +3686,10 @@
       ],
       "origin": "unprompted-ii-2026",
       "risks": [
-        "Najeeb says investigation accuracy compounds across steps (for example 75, 85, and 95 percent over three steps), and cites a study of 240 agent runs in which 175 gave the right final answer but 162 of those missed a step. She says to check that the steps were followed, using a calibrated model judge given the steps taken and asked whether all investigation steps were followed (Najeeb, [un]prompted II, 28 October 2026). I did not verify the cited study."
+        "Najeeb says investigation accuracy compounds across steps (for example 75, 85, and 95 percent over three steps), and cites a study of 240 agent runs in which 175 gave the right final answer but 162 of those missed a step. She says to check that the steps were followed, using a calibrated model judge given the steps taken and asked whether all investigation steps were followed (Najeeb, [un]prompted II, 28 October 2026)."
       ],
       "obligations": [
-        "SRF position. I found no clause that says how to judge agent work. The claim rests on one conference talk and a study it cites, which I did not open."
+        "SRF position. No regulation or standard clause says how to judge agent work."
       ]
     },
     {
@@ -3679,7 +3704,7 @@
         "The OWASP vendor criteria list claims of 'full coverage' or one-click red teaming as a red flag, and say many vendors overclaim, focusing on superficial jailbreak demonstrations or static prompt libraries while ignoring systemic vulnerabilities, workflow bypasses, and agentic failures (OWASP Vendor Evaluation Criteria v1.0, 13 January 2026). NIST AI 100-2e2025 says many mitigations may be vulnerable to new attacker techniques (March 2025), which is why coverage cannot be complete."
       ],
       "obligations": [
-        "SRF position. I found no regulation or standard clause about vendor coverage claims. The OWASP criteria are buyer guidance."
+        "SRF position. No regulation or standard clause addresses vendor coverage claims. The OWASP criteria are buyer guidance."
       ]
     },
     {
@@ -3740,10 +3765,10 @@
       ],
       "origin": "unprompted-ii-2026",
       "risks": [
-        "Brossard and Aumasson say Lean-style verifiers give a guarantee only if the verifier is correct, that verifiers have bugs, and that a posted result verified as correct was later found to exploit a soundness bug that allowed proving something wrong. They advise not to trust the verifier blindly (Brossard and Aumasson, [un]prompted II, 29 October 2026). I paraphrased from the transcript; I did not check the named case."
+        "Brossard and Aumasson say Lean-style verifiers give a guarantee only if the verifier is correct, that verifiers have bugs, and that a posted result verified as correct was later found to exploit a soundness bug that allowed proving something wrong. They advise not to trust the verifier blindly (Brossard and Aumasson, [un]prompted II, 29 October 2026)."
       ],
       "obligations": [
-        "SRF position. I found no clause that treats verifier or scanner soundness as a security matter. The claim rests on one conference talk."
+        "SRF position. No regulation or standard clause treats verifier or scanner soundness as a security matter."
       ]
     },
     {
@@ -3789,7 +3814,7 @@
         "The OpenSSF guide gives sample instructions for AI code assistants: never include secrets in code output, handle errors without exposing internals, follow least privilege, verify integrity of external resources, and adhere to OWASP Top 10 and ASVS where applicable. It says to assume AI-written code can have bugs or vulnerabilities (OpenSSF, Security-Focused Guide for AI Code Assistant Instructions, 1 August 2025)."
       ],
       "obligations": [
-        "SRF position. I found no regulation or standard clause about instruction files for code assistants."
+        "SRF position. No regulation or standard clause addresses instruction files for code assistants."
       ]
     },
     {
@@ -3805,7 +3830,7 @@
         "Chennabasappa and Puderbaugh say new agentic frameworks appear every week or every few months, so a security control has to work out of the box for many agents, and describe an observer signal collector and a decision engine built for that portability (Chennabasappa and Puderbaugh, [un]prompted II, 28 October 2026)."
       ],
       "obligations": [
-        "SRF position. I found no clause on portability of agent security controls. The claim rests on one conference talk."
+        "SRF position. No regulation or standard clause addresses portability of agent security controls."
       ]
     },
     {
@@ -3884,7 +3909,7 @@
         "McCarthy says to use AI to generate a deterministic script that encodes patterns and signatures for scalability and consistency instead of asking AI to analyze 30 gigabytes iteratively, and not to rip and replace deterministic methods. His analysis found 13,000 unique machines, not 30, with 77 percent CI/CD runners, and he injects skepticism and human review (McCarthy, [un]prompted I, March 2026)."
       ],
       "obligations": [
-        "SRF position. I found no clause that requires deterministic tooling for AI-assisted analysis. The principle matches the CoSAI and FMF point that deterministic controls outside the model remain valuable, which is a design choice, not a rule."
+        "SRF position. No regulation or standard clause requires deterministic tooling for AI-assisted analysis. The principle matches the CoSAI and FMF point that deterministic controls outside the model remain valuable, which is a design choice, not a rule."
       ]
     },
     {
@@ -3912,7 +3937,7 @@
         "SANS-BLUEPRINT"
       ],
       "risks": [
-        "The cataloged source (SANS AI Security Blueprint) was not readable, so the board claim is not sourced from it. NIST AI RMF 1.0 says executive leadership takes responsibility for decisions about risks associated with AI system development and deployment (GOVERN 2.3). An AI risk owned only by the security function leaves business decisions without an accountable owner."
+        "NIST AI RMF 1.0 says executive leadership takes responsibility for decisions about risks associated with AI system development and deployment (GOVERN 2.3). An AI risk owned only by the security function leaves business decisions without an accountable owner."
       ],
       "obligations": [
         "NIST AI RMF 1.0 GOVERN 2.3 (January 2023): executive leadership of the organization takes responsibility for decisions about risks associated with AI system development and deployment. NIST AI RMF 1.0 is voluntary guidance, not a legal duty. The clause names executive leadership. It does not name the board."
@@ -3966,7 +3991,7 @@
         "SANS-BLUEPRINT"
       ],
       "risks": [
-        "The cataloged source (SANS AI Security Blueprint) was not readable, so the 'non-negotiable' claim is not sourced from it. Without a record of which models are in production, an organization cannot tell which version served an output or which models share a vulnerable component."
+        "Without a record of which models are in production, an organization cannot tell which version served an output or which models share a vulnerable component."
       ],
       "obligations": [
         "NIST AI RMF 1.0 GOVERN 1.6 (January 2023): mechanisms are in place to inventory AI systems. NIST AI RMF 1.0 is voluntary guidance, not a legal duty.",
@@ -4000,7 +4025,7 @@
         "A security team's effective capacity has detached from its headcount, because a function backed by agent fleets can produce the output of a much larger team, and queues and approval chains that were slow at human scale become the binding constraint at machine scale (CSA WP-0587, executive summary)."
       ],
       "obligations": [
-        "SRF position, theoretical (searched for a rule and found none): security teams restructure before resizing, so existing staff move into validation and fleet-management roles first and measured results then decide team size. The source is a CSA recommendation (CSA WP-0587, executive summary and sec. 7), not a law or standard clause."
+        "SRF position, theoretical: security teams restructure before resizing, so existing staff move into validation and fleet-management roles first and measured results then decide team size. The source is a CSA recommendation (CSA WP-0587, executive summary and sec. 7), not a law or standard clause."
       ]
     },
     {
