@@ -1,6 +1,6 @@
 {
   "$schema_version": "1.0",
-  "description": "Contemporary AI and agentic security principles, normalized from a 70-source synthesis (BIML, CIS, CSA, CoSAI, NIST, OWASP, SANS, ETSI, ENISA, FMF, OpenSSF, AI Verify, 2019 to 2026) organized into 22 topic sections. These are current industry positions, not settled axioms; weigh disagreement with an entry here less heavily than disagreement with the classic catalog. Six entries from the first [un]prompted conference (March 2026) carry origin \"unprompted-i-2026\", and nine entries from [un]prompted II (October 2026) carry origin \"unprompted-ii-2026\"; both sit outside the 52-source paper corpus. One entry uses src editorial-position. That entry is this document's own editorial position, not a claim from a source paper. Companion catalog: security-principles.json.",
+  "description": "Contemporary AI and agentic security principles, normalized from a 70-source synthesis (BIML, CIS, CSA, CoSAI, NIST, OWASP, SANS, ETSI, ENISA, FMF, OpenSSF, AI Verify, 2019 to 2026) organized into 23 topic sections. These are current industry positions, not settled axioms; weigh disagreement with an entry here less heavily than disagreement with the classic catalog. Six entries from the first [un]prompted conference (March 2026) carry origin \"unprompted-i-2026\", and nine entries from [un]prompted II (October 2026) carry origin \"unprompted-ii-2026\"; both sit outside the 52-source paper corpus. One entry uses src editorial-position. That entry is this document's own editorial position, not a claim from a source paper. Companion catalog: security-principles.json.",
   "updated": "2026-12-01",
   "generated_from": "agentic-ai-security/agentic-security.md",
   "source_document": "https://aisharedresponsibility.com/agentic-ai-security/",
@@ -978,6 +978,17 @@
         "Training and Awareness",
         "Governance Risk and Compliance"
       ]
+    },
+    "post-quantum-cryptography": {
+      "n": 23,
+      "title": "Post-Quantum Cryptography and Cryptographic Agility",
+      "opencre_crosswalk": [
+        "Cryptography",
+        "Secrets Management",
+        "Supply Chain",
+        "Data Protection",
+        "Governance Risk and Compliance"
+      ]
     }
   },
   "gap_index": {
@@ -1139,6 +1150,13 @@
       ],
       "kind": "gap",
       "note": "this document names control-adoption friction as a blind spot in the field, but apart from CSA-AIFIRST's signs of rubber-stamped review (override rates that fall toward zero, review times that shrink as queues grow, and sampled re-validation that finds missed defects), none of the 70 sources, and this document itself, propose a way to measure that friction for other controls, for instance time-to-bypass or help-desk ticket volume against a new control, the way the rest of this corpus is comfortable measuring technical metrics. The absence is acknowledged here but still mostly not instrumented.\n\n**Research status:** Tested arXiv work measures reviewer fatigue and approval settings in production systems. It does not define time-to-bypass, help-desk volume, or review abandonment. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2605.24309](https://arxiv.org/abs/2605.24309) and [arXiv:2606.08919](https://arxiv.org/abs/2606.08919) are tagged tested (lab, benchmark, or simulation)."
+    },
+    "post-quantum-cryptography": {
+      "classic_ids": [
+        "encryption-is-not-sufficient"
+      ],
+      "kind": "gap",
+      "note": "none of the sources opened say who is accountable for choosing the signature algorithm on model, dataset, SBOM, or agent-package signatures, or how those signatures stay verifiable once their algorithm is deprecated (Microsoft's law that encrypted data is only as secure as its decryption key, and its related risk law that encryption alone isn't a data protection solution)."
     }
   },
   "excluded_statements": [
@@ -2430,23 +2448,6 @@
       ]
     },
     {
-      "id": "do-not-build-own-pqc",
-      "section": "mcp-security",
-      "category": "mcp-protocol",
-      "statement": "Deployments must not build their own PQC or MCP-specific cryptographic framings",
-      "src": [
-        "COSAI-MCP-PQC"
-      ],
-      "risks": [
-        "Cryptographic code written by tool or server authors can contain design and implementation flaws that a maintained library has already had found and fixed, and an MCP-specific framing adds a second design to review and migrate. The CoSAI addendum states the controlling principle: do not build your own PQC, inherit it from well-supported, actively audited components. It says to prefer mainstream TLS stacks and managed TLS over library-specific post-quantum bindings written into MCP server code, not to invent MCP-specific cryptographic framings, and not to build MCP-specific post-quantum signed variants of existing protocols, because premature implementations tend to age poorly (CoSAI, Addendum: Post-Quantum Cryptography Considerations for MCP, WP-0051, 15 July 2026, recommendations 1 and 4)."
-      ],
-      "obligations": [
-        "Closest clause, indirect: NIST SP 800-171r3 03.13.11 Cryptographic Protection (May 2024): implement the organization-defined types of cryptography to protect the confidentiality of CUI. The discussion says cryptography is implemented in accordance with applicable laws, Executive Orders, directives, regulations, policies, standards, and guidelines, and that FIPS-validated cryptography is recommended for the protection of CUI. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information.",
-        "Closest clause, indirect: NIST SP 800-53r5 SC-13 Cryptographic Protection (September 2020): implement the types of cryptography required for each specified cryptographic use. The discussion names FIPS-validated cryptography and NSA-approved cryptography as generally applicable cryptographic standards. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations.",
-        "Neither clause prohibits building cryptography. Both point to validated or standardized cryptography, which is the outcome the principle seeks."
-      ]
-    },
-    {
       "id": "dual-signoff-third-party-mcp",
       "section": "mcp-security",
       "category": "governance",
@@ -2496,24 +2497,6 @@
       ]
     },
     {
-      "id": "inventory-cryptographic-surfaces",
-      "section": "mcp-security",
-      "category": "mcp-protocol",
-      "statement": "Teams list the cryptographic surfaces of their MCP deployment, including transport, workload identity, tokens, signed receipts, and data at rest, so migration planning has a clear scope",
-      "src": [
-        "COSAI-MCP-PQC"
-      ],
-      "risks": [
-        "A migration to post-quantum cryptography cannot be planned for parts of a deployment that nobody has listed. The CoSAI addendum says to enumerate the places cryptography touches the MCP surface so migration planning is bounded, and names five: transport (server ingress, client egress, internal service-to-service links), server and workload identity (certificate authorities, key formats, revocation channels, mTLS trust roots), authorization tokens (OAuth/OIDC, JWTs), signed receipts and attestations, and data at rest. It says teams do not need to migrate everything today, but need to know where they would migrate when standards land (CoSAI, Addendum: Post-Quantum Cryptography Considerations for MCP, WP-0051, 15 July 2026, recommendation 3)."
-      ],
-      "obligations": [
-        "Closest guidance, indirect: NIST IR 8547 final (October 2026) says organizations should treat the migration to post-quantum cryptography as a current operational priority, beginning with cryptographic inventories, migration planning, and early deployments of PQC-enabled products and services. NIST IR 8547 is guidance, not a legal duty.",
-        "Closest guidance, indirect: the NSA press release of 2 December 2026 lists, as an immediate action for National Security Systems owners, operators, and vendors, to inventory cryptographic dependencies, including public-key algorithms, digital signatures, and firmware validation mechanisms. The release is directed at National Security Systems.",
-        "Closest clause, indirect: NIST SP 800-171r3 03.04.10 System Component Inventory (May 2024): develop and document an inventory of system components, and review and update it. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information. The requirement covers system components. It does not name cryptographic surfaces.",
-        "Closest clause, indirect: ETSI EN 304 223 Provision 5.2.1-1 (shall): maintain an inventory of assets including interdependencies and connectivity. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it."
-      ]
-    },
-    {
       "id": "isolated-sessions-no-shared-state",
       "section": "mcp-security",
       "category": "mcp-protocol",
@@ -2527,21 +2510,6 @@
       "obligations": [
         "NIST SP 800-171r3 03.13.04 Information in Shared System Resources (May 2024): prevent unauthorized and unintended information transfer via shared system resources, including information left by prior processes after resources are released. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information.",
         "NIST SP 800-171r3 03.01.03 Information Flow Enforcement (May 2024): enforce approved authorizations for controlling the flow of CUI within the system and between connected systems."
-      ]
-    },
-    {
-      "id": "mcp-crypto-externalized-to-proxy",
-      "section": "mcp-security",
-      "category": "mcp-protocol",
-      "statement": "MCP tool and server authors do not write cryptographic code; TLS libraries, proxies, and managed platforms supply it, and hybrid PQ TLS terminates at a reverse proxy, sidecar, or gateway",
-      "src": [
-        "COSAI-MCP-PQC"
-      ],
-      "risks": [
-        "Each MCP tool or server that implements its own cryptography adds code that must be audited and updated as post-quantum migration moves. The CoSAI addendum says MCP tool and server authors should not be writing cryptographic code, and recommends relying on well-supported TLS libraries and terminating TLS at a proxy, sidecar, or gateway that supports hybrid post-quantum key exchange, which gives a single control point when standards shift (CoSAI Workstream 4, PQC Addendum for MCP, 15 July 2026). The addendum says it is not an implementation or algorithm-selection guide."
-      ],
-      "obligations": [
-        "Closest clause, indirect: NIST SP 800-171r3 03.13.11 Cryptographic Protection (May 2024), discussion: cryptography is implemented in accordance with applicable laws, Executive Orders, directives, regulations, policies, standards, and guidelines, and FIPS-validated cryptography is recommended for protecting CUI. Reliance on validated, maintained components is consistent with that wording. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information. The clause does not mention proxies or prohibit custom code, and 'recommended' is not 'required'."
       ]
     },
     {
@@ -4135,6 +4103,56 @@
       "statement": "A simpler architecture is treated as easier to secure in part because it is easier to operate correctly, though only as an implicit design virtue rather than a direct study of control adoption or bypass",
       "src": [
         "SANS-CAISG1"
+      ]
+    },
+    {
+      "id": "do-not-build-own-pqc",
+      "section": "post-quantum-cryptography",
+      "category": "mcp-protocol",
+      "statement": "Deployments must not build their own PQC or MCP-specific cryptographic framings",
+      "src": [
+        "COSAI-MCP-PQC"
+      ],
+      "risks": [
+        "Cryptographic code written by tool or server authors can contain design and implementation flaws that a maintained library has already had found and fixed, and an MCP-specific framing adds a second design to review and migrate. The CoSAI addendum states the controlling principle: do not build your own PQC, inherit it from well-supported, actively audited components. It says to prefer mainstream TLS stacks and managed TLS over library-specific post-quantum bindings written into MCP server code, not to invent MCP-specific cryptographic framings, and not to build MCP-specific post-quantum signed variants of existing protocols, because premature implementations tend to age poorly (CoSAI, Addendum: Post-Quantum Cryptography Considerations for MCP, WP-0051, 15 July 2026, recommendations 1 and 4)."
+      ],
+      "obligations": [
+        "Closest clause, indirect: NIST SP 800-171r3 03.13.11 Cryptographic Protection (May 2024): implement the organization-defined types of cryptography to protect the confidentiality of CUI. The discussion says cryptography is implemented in accordance with applicable laws, Executive Orders, directives, regulations, policies, standards, and guidelines, and that FIPS-validated cryptography is recommended for the protection of CUI. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information.",
+        "Closest clause, indirect: NIST SP 800-53r5 SC-13 Cryptographic Protection (September 2020): implement the types of cryptography required for each specified cryptographic use. The discussion names FIPS-validated cryptography and NSA-approved cryptography as generally applicable cryptographic standards. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations.",
+        "Neither clause prohibits building cryptography. Both point to validated or standardized cryptography, which is the outcome the principle seeks."
+      ]
+    },
+    {
+      "id": "inventory-cryptographic-surfaces",
+      "section": "post-quantum-cryptography",
+      "category": "mcp-protocol",
+      "statement": "Teams list the cryptographic surfaces of their MCP deployment, including transport, workload identity, tokens, signed receipts, and data at rest, so migration planning has a clear scope",
+      "src": [
+        "COSAI-MCP-PQC"
+      ],
+      "risks": [
+        "A migration to post-quantum cryptography cannot be planned for parts of a deployment that nobody has listed. The CoSAI addendum says to enumerate the places cryptography touches the MCP surface so migration planning is bounded, and names five: transport (server ingress, client egress, internal service-to-service links), server and workload identity (certificate authorities, key formats, revocation channels, mTLS trust roots), authorization tokens (OAuth/OIDC, JWTs), signed receipts and attestations, and data at rest. It says teams do not need to migrate everything today, but need to know where they would migrate when standards land (CoSAI, Addendum: Post-Quantum Cryptography Considerations for MCP, WP-0051, 15 July 2026, recommendation 3)."
+      ],
+      "obligations": [
+        "Closest guidance, indirect: NIST IR 8547 final (October 2026) says organizations should treat the migration to post-quantum cryptography as a current operational priority, beginning with cryptographic inventories, migration planning, and early deployments of PQC-enabled products and services. NIST IR 8547 is guidance, not a legal duty.",
+        "Closest guidance, indirect: the NSA press release of 2 December 2026 lists, as an immediate action for National Security Systems owners, operators, and vendors, to inventory cryptographic dependencies, including public-key algorithms, digital signatures, and firmware validation mechanisms. The release is directed at National Security Systems.",
+        "Closest clause, indirect: NIST SP 800-171r3 03.04.10 System Component Inventory (May 2024): develop and document an inventory of system components, and review and update it. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information. The requirement covers system components. It does not name cryptographic surfaces.",
+        "Closest clause, indirect: ETSI EN 304 223 Provision 5.2.1-1 (shall): maintain an inventory of assets including interdependencies and connectivity. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it."
+      ]
+    },
+    {
+      "id": "mcp-crypto-externalized-to-proxy",
+      "section": "post-quantum-cryptography",
+      "category": "mcp-protocol",
+      "statement": "MCP tool and server authors do not write cryptographic code; TLS libraries, proxies, and managed platforms supply it, and hybrid PQ TLS terminates at a reverse proxy, sidecar, or gateway",
+      "src": [
+        "COSAI-MCP-PQC"
+      ],
+      "risks": [
+        "Each MCP tool or server that implements its own cryptography adds code that must be audited and updated as post-quantum migration moves. The CoSAI addendum says MCP tool and server authors should not be writing cryptographic code, and recommends relying on well-supported TLS libraries and terminating TLS at a proxy, sidecar, or gateway that supports hybrid post-quantum key exchange, which gives a single control point when standards shift (CoSAI Workstream 4, PQC Addendum for MCP, 15 July 2026). The addendum says it is not an implementation or algorithm-selection guide."
+      ],
+      "obligations": [
+        "Closest clause, indirect: NIST SP 800-171r3 03.13.11 Cryptographic Protection (May 2024), discussion: cryptography is implemented in accordance with applicable laws, Executive Orders, directives, regulations, policies, standards, and guidelines, and FIPS-validated cryptography is recommended for protecting CUI. Reliance on validated, maintained components is consistent with that wording. Scope: NIST SP 800-171r3 applies to nonfederal systems that handle Controlled Unclassified Information. The clause does not mention proxies or prohibit custom code, and 'recommended' is not 'required'."
       ]
     }
   ]

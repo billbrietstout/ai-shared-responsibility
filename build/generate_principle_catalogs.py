@@ -19,7 +19,7 @@ table. Fetch a full file when a mapping row needs a citation check.
 
 Sources of truth:
   security_principles_reference.oscal.json   OSCAL 1.1.2 catalog, 93 controls
-  agentic-ai-security/agentic-security.md    22-section synthesis, 135 bullets
+  agentic-ai-security/agentic-security.md    23-section synthesis, 186 bullets
 
 Editorial judgment that cannot be derived from either source (stable ids,
 category tags, which restatements merge, which sentences describe an absence
@@ -404,9 +404,6 @@ CURATION = {
         ("tool-call-is-a-request-not-a-command", "access-control"),
         ("approval-artifact-names-tool-args-session-expiry", "access-control"),
         ("per-call-capability-brokering", "access-control"),
-        ("mcp-crypto-externalized-to-proxy", "mcp-protocol"),
-        ("inventory-cryptographic-surfaces", "mcp-protocol"),
-        ("do-not-build-own-pqc", "mcp-protocol"),
         ("revalidate-tools-after-change", "supply-chain"),
     ],
     "supply-chain": [
@@ -537,6 +534,11 @@ CURATION = {
         ("simpler-architecture-easier-to-operate-correctly", "human-factors"),
         ("automation-bias-degrades-human-gates", "human-factors"),
         ("x", "Apart from rubber-stamped human review, no source examines whether friction from its own recommended controls leads operators to disable or route around them."),
+    ],
+    "post-quantum-cryptography": [
+        ("mcp-crypto-externalized-to-proxy", "mcp-protocol"),
+        ("inventory-cryptographic-surfaces", "mcp-protocol"),
+        ("do-not-build-own-pqc", "mcp-protocol"),
     ],
 }
 
@@ -2342,6 +2344,7 @@ GAP_INDEX = {
     "enterprise-readiness": (["ms-risk-1"], "gap"),
     "decommissioning-availability": (["cis18-11", "nist-p23"], "unaddressed-in-corpus"),
     "human-factors": (["psychological-acceptability"], "gap"),
+    "post-quantum-cryptography": (["encryption-is-not-sufficient"], "gap"),
 }
 
 SECTION_RE = re.compile(r"^## (\d+)\. (.+?) \{#([a-z0-9-]+)\}\s*$")
@@ -2877,7 +2880,7 @@ def main():
         "description": (
             "Contemporary AI and agentic security principles, normalized from "
             "a 70-source synthesis (BIML, CIS, CSA, CoSAI, NIST, OWASP, SANS, "
-            "ETSI, ENISA, FMF, OpenSSF, AI Verify, 2019 to 2026) organized into 22 topic sections. These are current "
+            "ETSI, ENISA, FMF, OpenSSF, AI Verify, 2019 to 2026) organized into 23 topic sections. These are current "
             "industry positions, not settled axioms; weigh disagreement with "
             "an entry here less heavily than disagreement with the classic "
             "catalog. Six entries from the first [un]prompted conference "
