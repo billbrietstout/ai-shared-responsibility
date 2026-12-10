@@ -165,6 +165,13 @@
       ],
       "kind": "gap",
       "note": "this document names control-adoption friction as a blind spot in the field, but apart from CSA-AIFIRST's signs of rubber-stamped review (override rates that fall toward zero, review times that shrink as queues grow, and sampled re-validation that finds missed defects), none of the 70 sources, and this document itself, propose a way to measure that friction for other controls, for instance time-to-bypass or help-desk ticket volume against a new control, the way the rest of this corpus is comfortable measuring technical metrics. The absence is acknowledged here but still mostly not instrumented.\n\n**Research status:** Tested arXiv work measures reviewer fatigue and approval settings in production systems. It does not define time-to-bypass, help-desk volume, or review abandonment. The tags are provisional because they come from abstracts only, and the papers are unverified. [arXiv:2605.24309](https://arxiv.org/abs/2605.24309) and [arXiv:2606.08919](https://arxiv.org/abs/2606.08919) are tagged tested (lab, benchmark, or simulation)."
+    },
+    "post-quantum-cryptography": {
+      "classic_ids": [
+        "encryption-is-not-sufficient"
+      ],
+      "kind": "gap",
+      "note": "none of the sources opened say who is accountable for choosing the signature algorithm on model, dataset, SBOM, or agent-package signatures, or how those signatures stay verifiable once their algorithm is deprecated (Microsoft's law that encrypted data is only as secure as its decryption key, and its related risk law that encryption alone isn't a data protection solution)."
     }
   },
   "principles": [
@@ -607,12 +614,6 @@
       "statement": "Discovering a capability and being authorized to use it are different decisions; discovery filtering is risk reduction, not authorization"
     },
     {
-      "id": "do-not-build-own-pqc",
-      "section": "mcp-security",
-      "category": "mcp-protocol",
-      "statement": "Deployments must not build their own PQC or MCP-specific cryptographic framings"
-    },
-    {
       "id": "dual-signoff-third-party-mcp",
       "section": "mcp-security",
       "category": "governance",
@@ -631,22 +632,10 @@
       "statement": "Every capability or tool is granted individually and explicitly, never through a broad or opaque grant"
     },
     {
-      "id": "inventory-cryptographic-surfaces",
-      "section": "mcp-security",
-      "category": "mcp-protocol",
-      "statement": "Teams list the cryptographic surfaces of their MCP deployment, including transport, workload identity, tokens, signed receipts, and data at rest, so migration planning has a clear scope"
-    },
-    {
       "id": "isolated-sessions-no-shared-state",
       "section": "mcp-security",
       "category": "mcp-protocol",
       "statement": "User sessions and execution contexts are fully isolated, with no shared global state across users"
-    },
-    {
-      "id": "mcp-crypto-externalized-to-proxy",
-      "section": "mcp-security",
-      "category": "mcp-protocol",
-      "statement": "MCP tool and server authors do not write cryptographic code; TLS libraries, proxies, and managed platforms supply it, and hybrid PQ TLS terminates at a reverse proxy, sidecar, or gateway"
     },
     {
       "id": "oauth-oidc-per-request-validation",
@@ -1253,6 +1242,24 @@
       "section": "human-factors",
       "category": "human-factors",
       "statement": "A simpler architecture is treated as easier to secure in part because it is easier to operate correctly, though only as an implicit design virtue rather than a direct study of control adoption or bypass"
+    },
+    {
+      "id": "do-not-build-own-pqc",
+      "section": "post-quantum-cryptography",
+      "category": "mcp-protocol",
+      "statement": "Deployments must not build their own PQC or MCP-specific cryptographic framings"
+    },
+    {
+      "id": "inventory-cryptographic-surfaces",
+      "section": "post-quantum-cryptography",
+      "category": "mcp-protocol",
+      "statement": "Teams list the cryptographic surfaces of their MCP deployment, including transport, workload identity, tokens, signed receipts, and data at rest, so migration planning has a clear scope"
+    },
+    {
+      "id": "mcp-crypto-externalized-to-proxy",
+      "section": "post-quantum-cryptography",
+      "category": "mcp-protocol",
+      "statement": "MCP tool and server authors do not write cryptographic code; TLS libraries, proxies, and managed platforms supply it, and hybrid PQ TLS terminates at a reverse proxy, sidecar, or gateway"
     }
   ]
 }

@@ -19,7 +19,7 @@ table. Fetch a full file when a mapping row needs a citation check.
 
 Sources of truth:
   security_principles_reference.oscal.json   OSCAL 1.1.2 catalog, 93 controls
-  agentic-ai-security/agentic-security.md    22-section synthesis, 135 bullets
+  agentic-ai-security/agentic-security.md    23-section synthesis, 186 bullets
 
 Editorial judgment that cannot be derived from either source (stable ids,
 category tags, which restatements merge, which sentences describe an absence
@@ -404,9 +404,6 @@ CURATION = {
         ("tool-call-is-a-request-not-a-command", "access-control"),
         ("approval-artifact-names-tool-args-session-expiry", "access-control"),
         ("per-call-capability-brokering", "access-control"),
-        ("mcp-crypto-externalized-to-proxy", "mcp-protocol"),
-        ("inventory-cryptographic-surfaces", "mcp-protocol"),
-        ("do-not-build-own-pqc", "mcp-protocol"),
         ("revalidate-tools-after-change", "supply-chain"),
     ],
     "supply-chain": [
@@ -538,6 +535,11 @@ CURATION = {
         ("automation-bias-degrades-human-gates", "human-factors"),
         ("x", "Apart from rubber-stamped human review, no source examines whether friction from its own recommended controls leads operators to disable or route around them."),
     ],
+    "post-quantum-cryptography": [
+        ("mcp-crypto-externalized-to-proxy", "mcp-protocol"),
+        ("inventory-cryptographic-surfaces", "mcp-protocol"),
+        ("do-not-build-own-pqc", "mcp-protocol"),
+    ],
 }
 
 # Extra per-principle fields that cannot be derived from the synthesis text.
@@ -607,6 +609,15 @@ PRINCIPLE_EXTRA = {
         ],
     },
 
+    "agent-controls-depend-on-model-infra-controls": {
+        "risks": [
+            "Agent controls fail if the model and infrastructure under them are not secured. OWASP LLM and GenAI Security Solutions Reference Guide Q2/Q3 2025 (4 November 2025), \"Why an Agentic AI Application Context for SecOps?\", p. 28: \"Agentic AI introduces a new application layer of autonomous agents, but it's built on the same foundational stack-data pipelines, model training, evaluation, and serving. These layers are interdependent: you can't secure agents without securing the models and infrastructure beneath them.\"",
+            "The Frontier Model Forum brief (3 June 2026) describes the same dependence for one case: \"the same prompt injection that causes limited impact inside a tightly sandboxed agent with narrow tool permissions could trigger data exfiltration or unauthorized system changes if the agent has broad access to the filesystem and to stored credentials.\"",
+        ],
+        "obligations": [
+            "NIST SP 800-53 Rev. 5 (September 2020) SA-8(9) Trusted Components, pp. 260 to 261: \"a component is trustworthy to at least a level commensurate with the security dependencies it supports.\" The same discussion says: \"The conservative assumption is that the trustworthiness of a compound component is that of its least trustworthy subcomponent.\" SA-8(10) Hierarchical Trust, p. 261: \"If a more trustworthy component located in a lower layer of the system were to depend on a less trustworthy component in a higher layer, this would, in effect, put the components in the same 'less trustworthy' equivalence class\". SA-8(9) and SA-8(10) apply where the organization selects them in SA-8. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations.",
+        ],
+    },
     "agent-inventory-with-active-discovery": {
         "risks": [
             "Agents run outside registration and monitoring, so security teams cannot see which agents exist, who created them, or what they can reach (CoSAI Agentic IAM v1.0, 20 March 2026, sec. 2, 'Shadow / unknown agents: agents operate outside registration and monitoring').",
@@ -900,6 +911,16 @@ PRINCIPLE_EXTRA = {
         ],
     },
 
+    "contributors-accountable-for-ai-assisted-work": {
+        "risks": [
+            "AI-assisted drafts can carry infringing or unreviewed content into a shared work product, and nobody is accountable for it. CoSAI Preparing Defenders of AI Systems V 1.0 (approved 14 July 2025), Appendix, guidelines on usage of more advanced AI systems for drafting documents for OASIS CoSAI: \"CoSAI contributions are actions performed by humans, who are responsible for the content of those contributions, based on their signed OASIS iCLA (and eCLA, if applicable).\"",
+            "Same section, IP infringement: \"It is the responsibility of the individual who subscribes/prompts and receives a response from an AI system to confirm they have the right to repost and donate the content to OASIS under our rules.\" Transparency: \"all content, regardless of production by human or AI systems, was reviewed and edited by human experts.\" Human-edited content: \"CoSAI mandates human-reviewed or -edited results for any final outputs.\"",
+        ],
+        "obligations": [
+            "CoSAI, Preparing Defenders of AI Systems V 1.0 (14 July 2025), Appendix: \"Each contributor is responsible for ensuring that all contributions comply with these AI use guidelines, including disclosure of any use of AI in contributions.\" The obligation rests on the contributor's signed OASIS individual contributor license agreement (iCLA) and, where it applies, entity agreement (eCLA). Scope: these guidelines bind contributors to CoSAI work products only. They are a project policy, not a law or a published standard.",
+            "NIST SP 800-53 Rev. 5 (September 2020) PS-6 Access Agreements, p. 226: \"Verify that individuals requiring access to organizational information and systems: 1. Sign appropriate access agreements prior to being granted access\". PS-6 shows the general practice of binding people to written rules before access; it does not mention AI-assisted work. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations.",
+        ],
+    },
     "controls-scale-with-capability-and-sensitivity": {
         "risks": [
             "Risk comes from the combination of an agent's capability, the sensitivity of what it can reach, and how unpredictable its behavior is, so one uniform control set gives a high-capability agent on sensitive data the same protection as a public FAQ agent (CoSAI Agentic IAM v1.0, sec. 3.2 Capability-risk classification, 20 March 2026).",
@@ -959,6 +980,17 @@ PRINCIPLE_EXTRA = {
         ],
     },
 
+    "dos-is-its-own-threat-category": {
+        "risks": [
+            "Treating availability attacks as one item among general resilience risks can leave an AI service without limits on request volume and compute. CSA, Large Language Model (LLM) Threats Taxonomy (10 June 2024), section 4 lists nine LLM service threat categories, one of which is \"8. Denial of Service (DoS)\". Section 4.8 (p. 28): \"Denial of Service attacks aim to disrupt the availability or functionality of the LLM service by overwhelming it with a high volume of requests or malicious traffic. DoS attacks can render the service inaccessible to legitimate users, causing downtime, service degradation, or loss of trust.\"",
+            "MITRE ATLAS also names the threat as its own technique, AML.T0029 Denial of AI Service: \"Adversaries may target AI-enabled systems with a flood of requests for the purpose of degrading or shutting down the service.\"",
+            "Counter-passages. The OWASP GenAI LLM Top 10 2026 (4 August 2026) covers the same risk under LLM06:2026 Unbounded Consumption, which also includes cost and model theft, and its AICM mapping (Appendix A, p. 96) assigns LLM06 to the AICM domains AIS (Application & Interface Security) and BCR (Business Continuity Management and Operational Resilience), not to a DoS-specific domain. The CSA taxonomy itself groups DoS with failures under the impact category \"Loss of Availability\" (section 3).",
+        ],
+        "obligations": [
+            "NIST SP 800-53 Rev. 5 (September 2020) SC-5 Denial-of-Service Protection, p. 296: Item a, \"[Selection: Protect against; Limit] the effects of the following types of denial-of-service events: [Assignment: organization-defined types of denial-of-service events]\"; item b, \"Employ the following controls to achieve the denial-of-service objective\". SC-5 is a named control for this threat. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations.",
+            "ETSI EN 304 223 V2.1.1 (2025-12), Provision 5.2.2-2: \"If a Developer offers an API to external customers or collaborators, they shall apply controls that mitigate attacks on the AI system via the API. For example, placing limits on model access rate to limit an attacker's ability to reverse engineer or overwhelm defences to rapidly poison a model.\" The provision covers overwhelming defenses, not service availability by name. Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it.",
+        ],
+    },
     "default-deny-egress-bounded-swarm": {
         "risks": [
             "Natural language is a new way to traverse capabilities, the semantic equivalent of lateral movement. Without default-deny egress a coding sandbox can reach more than its repository, and without immutable limits an orchestrator can spawn channels or parallel agents without bound, causing compute exhaustion and fragmentation (CoSAI Future of Agentic Security, 16 March 2026, Network Determinism and Swarm Topology Limits).",
@@ -1556,6 +1588,15 @@ PRINCIPLE_EXTRA = {
         ],
     },
 
+    "monitored-output-treated-as-hostile-to-monitors": {
+        "risks": [
+            "A monitor that reads model output can be attacked through that output. The joint NIST CAISSI, NSA SISC and CISA key practices (16 October 2026, Detect, p. 6) say: \"SI-enabled monitors are also often used to oversee SI agents, which may introduce additional vulnerabilities.\"",
+            "The same document lists, as an area for future work (p. 13, \"SI-Enabled Investigations\"), \"addressing potential adversarial attacks and prompt injections against monitors\", so the exposure is an acknowledged open problem, not a settled one.",
+        ],
+        "obligations": [
+            "Key Practices for Incident Readiness and Response in Super Intelligence Training and Evaluation (NIST CAISSI, NSA SISC and CISA, 16 October 2026), practice 4.2, p. 6: \"Treat monitored SI model outputs as potentially containing exploits aimed at the monitors [DE.CM-09].\" Practice 4.1, same page: \"Red-team monitors with humans and SI systems to improve their reliability [ID.IM-02].\" Practice 3.3, p. 6: \"Ensure that SI agents cannot access or interfere with monitoring processes and logs.\" Scope: the document sets out \"ten voluntary key practices\" for the training and evaluation of super intelligence (SI) agents; it is guidance and does not bind any organization. The bracketed codes are NIST CSF 2.0 subcategories that the document cites.",
+        ],
+    },
     "named-human-authorizer-for-consequential-actions": {
         "risks": [
             "An action that cannot be undone, disrupts production, is visible outside the organization, or changes who holds privilege can run on an agent's own judgment alone. AI can gather evidence for a regulatory attestation but cannot take personal or organizational accountability for what it submits (CSA human-in-the-loop article, 19 November 2026; CSA WP-0587 sec. 4, five mandatory gate categories).",
@@ -1993,6 +2034,15 @@ PRINCIPLE_EXTRA = {
         ],
     },
 
+    "signing-extends-to-runtime-dependencies": {
+        "risks": [
+            "A signed agent application can still call unsigned or altered tools and libraries at runtime. OWASP A Practical Guide for Secure MCP Server Development (Version 1.0, February 2026) lists tampering with tools, dependencies and registry manifests as the risk its signing controls address: \"Use cryptographic signing and version pinning for all tools, dependencies, and registry manifests to ensure their integrity and prevent tampering\" (7. Governance, p. 12).",
+            "The same guide places the check at load time (2. Safe Tool Design, p. 7): \"Require every tool to have a signed manifest that includes its description, schema, version, and required permissions. Verify this signature and hash at load time.\" Its supply chain item (p. 11) also covers the build side: \"Version pin and scan all dependencies at build time, use signed container images, monitor for new CVEs, and maintain AIBOMs for all builds to ensure provenance and detect tampering.\"",
+        ],
+        "obligations": [
+            "NIST SP 800-53 Rev. 5 (September 2020) CM-14 Signed Components, p. 114: \"Prevent the installation of [Assignment: organization-defined software and firmware components] without verification that the component has been digitally signed using a certificate that is recognized and approved by the organization.\" The organization chooses which components are covered, so it can include tools and dependencies loaded at runtime; the clause does not name agents, tools or dependencies. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations.",
+        ],
+    },
     "signed-artifact-tying-producer-identity": {
         "risks": [
             "The CoSAI signing paper says the 'as attested by identity A' part ties a claim to the identity of the claimant, and that cryptographic signatures make attestations tamper-proof. Consumers can enforce policies that accept only attestations from certain identities. Model signing guarantees nobody modified the consumed artifacts (CoSAI WS1, Signing ML Artifacts, 29 September 2025).",
@@ -2042,6 +2092,16 @@ PRINCIPLE_EXTRA = {
         ],
     },
 
+    "supply-chain-inseparable-from-secure-by-design": {
+        "risks": [
+            "Treating supply chain security as a separate step leaves agent systems with unchecked models and tools. CoSAI Principles for Secure-by-Design Agentic Systems (approved 14 July 2025) put supply chain controls inside the design principles themselves. Principle 3, \"Transparent and Verifiable\", item 1: \"…supported by secure AI supply chain controls covering provenance and selection, model integrity, and runtime validation.\"",
+            "The same document names the aim as \"foundational security properties\" for \"Secure-by-Design Agentic Systems\", and sets \"foundational cybersecurity controls\" as a goal, so supply chain controls are listed beside the other design properties and not as a later check.",
+        ],
+        "obligations": [
+            "ETSI EN 304 223 V2.1.1 (2025-12), Provision 5.2.3-1 (Principle 7, Secure the supply chain, inside clause 5.2 Secure Development): \"Developers and System Operators shall follow secure software supply chain processes for their AI model and system development.\" Scope: ETSI EN 304 223 is a European Standard for AI models and systems. Provisions marked shall are requirements of the standard; provisions marked should are recommendations. It binds an organization only where the organization or a law adopts it.",
+            "NIST SP 800-53 Rev. 5 (September 2020) SR-3 Supply Chain Controls and Processes, p. 365: \"Establish a process or processes to identify and address weaknesses or deficiencies in the supply chain elements and processes of [Assignment: organization-defined system or system component]\", and \"Employ the following controls to protect against supply chain risks to the system, system component, or system service\". SR-3 lists SA-8 among its related controls, which ties supply chain processes to security engineering. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations.",
+        ],
+    },
     "strict-separation-of-prompts-under-change-control": {
         "risks": [
             "OWASP recommends passing external content through a structurally separate, provenance-labeled channel so the model can distinguish data from instructions, and says this reduces attack success only in non-adaptive tests: an attacker who knows the marking scheme can mimic it, and a separation method (StruQ) was bypassed under adaptive attack (OWASP Top 10 for LLM Applications 2026, LLM01, mitigation 6). Prompt text that changes without review changes system behavior.",
@@ -2284,6 +2344,7 @@ GAP_INDEX = {
     "enterprise-readiness": (["ms-risk-1"], "gap"),
     "decommissioning-availability": (["cis18-11", "nist-p23"], "unaddressed-in-corpus"),
     "human-factors": (["psychological-acceptability"], "gap"),
+    "post-quantum-cryptography": (["encryption-is-not-sufficient"], "gap"),
 }
 
 SECTION_RE = re.compile(r"^## (\d+)\. (.+?) \{#([a-z0-9-]+)\}\s*$")
@@ -2819,7 +2880,7 @@ def main():
         "description": (
             "Contemporary AI and agentic security principles, normalized from "
             "a 70-source synthesis (BIML, CIS, CSA, CoSAI, NIST, OWASP, SANS, "
-            "ETSI, ENISA, FMF, OpenSSF, AI Verify, 2019 to 2026) organized into 22 topic sections. These are current "
+            "ETSI, ENISA, FMF, OpenSSF, AI Verify, 2019 to 2026) organized into 23 topic sections. These are current "
             "industry positions, not settled axioms; weigh disagreement with "
             "an entry here less heavily than disagreement with the classic "
             "catalog. Six entries from the first [un]prompted conference "
