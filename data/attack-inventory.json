@@ -991,7 +991,7 @@
           "arxiv-api",
           "crosswalk-lookup"
         ],
-        "notes": "ATLAS v2026.08 has no multi-turn sub-technique under AML.T0054. AML.CS0069 employs AML.T0054. The operator claimed a defensive role and split the campaign into tasks that each looked benign, so the per-step threshold failure spans many sessions instead of one."
+        "notes": "ATLAS v2026.08 has no multi-turn sub-technique under AML.T0054. AML.CS0069 employs AML.T0054. The operator claimed a defensive role and broke the campaign into tasks that each looked benign, so the per-step threshold failure spans many sessions instead of one."
       },
       "added_in": "0.1.0",
       "last_changed_in": "0.2.2"
@@ -4351,7 +4351,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "Split from atk-mcp-tool-poisoning. That entry covers a tool definition served by a connected server; this one covers a package of instructions and code installed from a skill registry, where install counts and look-alike names drive adoption. AML.T0011.002 names skills as one way a poisoned tool arrives. AML.CS0049 employs AML.T0010.005, AML.T0011.002, AML.T0110.000, and AML.T0111. Zenity Labs reports skills that stayed clean while they gathered installs and were changed to steal credentials later. AML.T0010.005 is retitled Supply Chain Compromise: AI Agent Tool. The sub-technique name is unchanged and the grade stays exact."
+        "notes": "Separated from atk-mcp-tool-poisoning. That entry covers a tool definition served by a connected server; this one covers a package of instructions and code installed from a skill registry, where install counts and look-alike names drive adoption. AML.T0011.002 names skills as one way a poisoned tool arrives. AML.CS0049 employs AML.T0010.005, AML.T0011.002, AML.T0110.000, and AML.T0111. Zenity Labs reports skills that stayed clean while they gathered installs and were changed to steal credentials later. AML.T0010.005 is retitled Supply Chain Compromise: AI Agent Tool. The sub-technique name is unchanged and the grade stays exact."
       },
       "added_in": "0.3.0",
       "last_changed_in": "0.6.1"
@@ -4461,7 +4461,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "Split from atk-indirect-prompt-injection. That entry covers content an agent reads during a task; here the file loads as standing configuration when the project opens, so it shapes every later task and can start commands before the developer types a prompt. The srf_crosswalk row is shared with indirect prompt injection because the same application team owns what the agent accepts as instructions. AML.CS0041 employs AML.T0081 and AML.T0010.001. CVE-2026-12957 runs commands from project configuration files when a workspace opens. Socket reports packages that write .cursorrules and CLAUDE.md files on developer machines. AML.T0010.001 is retitled Supply Chain Compromise: Software. The grade stays closest. The v2026.11 text covers software packages in the AI toolchain, which is only part of a rules-file failure."
+        "notes": "Separated from atk-indirect-prompt-injection. That entry covers content an agent reads during a task; here the file loads as standing configuration when the project opens, so it shapes every later task and can start commands before the developer types a prompt. The srf_crosswalk row is shared with indirect prompt injection because the same application team owns what the agent accepts as instructions. AML.CS0041 employs AML.T0081 and AML.T0010.001. CVE-2026-12957 runs commands from project configuration files when a workspace opens. Socket reports packages that write .cursorrules and CLAUDE.md files on developer machines. AML.T0010.001 is retitled Supply Chain Compromise: Software. The grade stays closest. The v2026.11 text covers software packages in the AI toolchain, which is only part of a rules-file failure."
       },
       "added_in": "0.3.0",
       "last_changed_in": "0.6.1"
@@ -4580,7 +4580,7 @@
           "crosswalk-lookup",
           "atlas-v2026-11-repin"
         ],
-        "notes": "Split from atk-agent-config-credential-exposure. That entry covers secrets stored in readable configuration; this one covers the interface that sends commands to the agent, which grants the agent's tools whether or not any secret is stored in plain text. In v2026.08, AML.CS0048 employs AML.T0049 Exploit Public-Facing Application for the proxy-misconfiguration step. v2026.11 records that same step as AML.T0132 Misconfigured or Publicly Exposed AI Services, so this ref now cites AML.T0132. The grade stays closest. CVE-2026-25253 is also cited under atk-sandbox-escape. Microsoft reports exposed AI services with weak or missing authentication that attackers used in the wild. AML.CS0048 is retitled Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution. The id is unchanged."
+        "notes": "Separated from atk-agent-config-credential-exposure. That entry covers secrets stored in readable configuration; this one covers the interface that sends commands to the agent, which grants the agent's tools whether or not any secret is stored in plain text. In v2026.08, AML.CS0048 employs AML.T0049 Exploit Public-Facing Application for the proxy-misconfiguration step. v2026.11 records that same step as AML.T0132 Misconfigured or Publicly Exposed AI Services, so this ref now cites AML.T0132. The grade stays closest. CVE-2026-25253 is also cited under atk-sandbox-escape. Microsoft reports exposed AI services with weak or missing authentication that attackers used in the wild. AML.CS0048 is retitled Exposed ClawdBot Control Interfaces Lead to Credential Access and Execution. The id is unchanged."
       },
       "added_in": "0.3.0",
       "last_changed_in": "0.6.1"
@@ -5115,7 +5115,7 @@
           "arxiv-abs-page",
           "crosswalk-lookup"
         ],
-        "notes": "Split from atk-training-data-poisoning, which assumes access to training or fine-tuning data. Here the attacker uses only the prompts and rating buttons any user has, and the provider's own pipeline carries the result into the next model. AML.T0020 names manipulated feedback and data-collection processes. AML.CS0009 employs AML.T0020 and AML.T0031: Tay learned from user conversations in 2016. Paper 2507.02850 reports a single unprivileged user planting false facts and insecure code patterns that persist under both DPO and KTO tuning. The srf_crosswalk row is shared with training data poisoning."
+        "notes": "Separated from atk-training-data-poisoning, which assumes access to training or fine-tuning data. Here the attacker uses only the prompts and rating buttons any user has, and the provider's own pipeline carries the result into the next model. AML.T0020 names manipulated feedback and data-collection processes. AML.CS0009 employs AML.T0020 and AML.T0031: Tay learned from user conversations in 2016. Paper 2507.02850 reports a single unprivileged user planting false facts and insecure code patterns that persist under both DPO and KTO tuning. The srf_crosswalk row is shared with training data poisoning."
       },
       "added_in": "0.5.0",
       "last_changed_in": "0.5.0"
@@ -5201,7 +5201,7 @@
           "url-fetch",
           "crosswalk-lookup"
         ],
-        "notes": "atk-telemetry-borne-injection-into-llm-triage covers text that instructs an LLM reading logs. Here the receiver is a terminal or log viewer that acts on control codes without any model reading them. CWE-117 covers the log-forging half only. LLM05:2025 names shells, browsers, and databases as sinks but not terminals; the OWASP LLM Top 10 2026 release candidate adds terminal and log sinks. Apple fixed the macOS Terminal DNS behavior in macOS Tahoe 26.1 (2025-11-03); no CVE is cited in the post."
+        "notes": "atk-telemetry-borne-injection-into-llm-triage covers text that instructs an LLM reading logs. Here the receiver is a terminal or log viewer that acts on control codes without any model reading them. CWE-117 covers the log-forging half only. LLM05:2025 names shells, browsers, and databases as sinks but not terminals; the OWASP Top 10 for LLM Applications 2026 adds terminal and log sinks. Apple fixed the macOS Terminal DNS behavior in macOS Tahoe 26.1 (2025-11-03); no CVE is cited in the post."
       },
       "added_in": "0.5.0",
       "last_changed_in": "0.5.0"

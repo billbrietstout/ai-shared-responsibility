@@ -405,6 +405,8 @@ CURATION = {
         ("approval-artifact-names-tool-args-session-expiry", "access-control"),
         ("per-call-capability-brokering", "access-control"),
         ("mcp-crypto-externalized-to-proxy", "mcp-protocol"),
+        ("inventory-cryptographic-surfaces", "mcp-protocol"),
+        ("do-not-build-own-pqc", "mcp-protocol"),
         ("revalidate-tools-after-change", "supply-chain"),
     ],
     "supply-chain": [
@@ -466,6 +468,7 @@ CURATION = {
         ("governance-considers-whether-to-build-at-all", "governance"),
     ],
     "data-security": [
+        ("long-lived-data-harvest-now-decrypt-later", "data-protection"),
         ("sensitive-data-encrypted-always", "data-protection"),
         ("non-human-identities-rotated-periodically", "identity"),
         ("=", "classification-labels-propagate"),

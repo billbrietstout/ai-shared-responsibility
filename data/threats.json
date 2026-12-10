@@ -1,9 +1,9 @@
 {
   "$schema_version": "0.2",
   "srf_version": "1.0",
-  "updated": "2026-11-21",
+  "updated": "2026-12-10",
   "description": "Threat-to-accountability crosswalk for the CoSAI AI Shared Responsibility Framework. Maps each named AI security threat to the SRF layer where it lands and the accountable persona per operating model. The SRF does not define threats, attack techniques, or severity. Every threat definition here belongs to its external source. This file adds who must authorize the mitigating activity, who owns each finding, and who signs the residual risk. Threat catalogs do not carry those answers. obligations[] is a risk-to-obligation link. A derived_via_control link is stored only when a related control's citation matches a current obligation. That basis means the link was reached through the control, and the source lists the control id and the citation. basis official_text means the cited provision's wording covers the risk. The source then names the URL, the article and paragraph, and a short excerpt. A named_citation link is derived. The requirement states a duty that addresses the risk. The text does not state the harm, and the link does not run through a control. No link is stored without one of those bases. Eleven draft L1 rows and nineteen draft L2 and L3 rows add business, information, and application risks. Fifteen draft L4 and L5 rows add platform and AI Model Provider risks. L1-tagged requirements that state one of those risks are linked on the row. Their definitions are cited to the MIT AI Risk Repository and to OECD/LEGAL/0449 and the OECD AI Incidents Monitor. The draft rows are for review and are not a claim that the catalog is closed.",
-  "id_convention": "AI Exchange entries are keyed by the OWASP AI Exchange permalink slug (the stable identifier in owaspai.org/go/<slug>/ URLs). Entries that exist only in the OWASP GenAI Data Security Risks taxonomy are keyed dsgaiNN (lowercase), matching the published DSGAI identifier. Threat names for AI Exchange rows are taken verbatim from the AI Exchange AI security matrix; names for DSGAI-only rows are taken verbatim from the DSGAI 2026 taxonomy. impact and attack_surface for DSGAI-only rows are derived from the published DSGAI summary, because that taxonomy does not use the AI Exchange field names. Mappings reference external IDs exactly as published by each source; a null mapping means no defensible one-to-one mapping exists, not that none was looked for. This file cites DSGAI identifiers; it does not copy DSGAI mitigation text. Control references use canonical srf.control.<vertical>.<control-id> IDs from /ids.json. DSGAI07 (governance, lifecycle, and classification as an enabling condition) and DSGAI08 (regulatory non-compliance as an outcome) have no rows: they are not attack techniques. Classification and provenance duties already sit on the Data Provider persona at L2. Draft L1 business and usage rows are keyed by a short slug (overreliance, outofpurpose, inventorygap, missingoversight, ailititeracy, unclearaccountability, misleadingclaims, highriskuse, noimpactassessment, uncontestable, unreportedincidents). Draft L2 and L3 rows add slugs such as incompletetechdoc, missinginforecords, nopremarketconformity, and unlabeledsyntheticout. Draft L4 and L5 rows add slugs such as weakplatformmfa, incompleteplatformqms, unscreenedmodelpersonnel, and opaquefederalmodelacq. Those slugs are not external catalog ids. Their names are SRF labels for the sourced risk. The MIT and OECD fields cite the published taxonomy labels and the retrieved monitor pages.",
+  "id_convention": "AI Exchange entries are keyed by the OWASP AI Exchange permalink slug (the stable identifier in owaspai.org/go/<slug>/ URLs). Entries that exist only in the OWASP GenAI Data Security Risks taxonomy are keyed dsgaiNN (lowercase), matching the published DSGAI identifier. Threat names for AI Exchange rows are taken verbatim from the AI Exchange AI security matrix; names for DSGAI-only rows are taken verbatim from the DSGAI 2026 taxonomy. impact and attack_surface for DSGAI-only rows are derived from the published DSGAI summary, because that taxonomy does not use the AI Exchange field names. Mappings reference external IDs exactly as published by each source; a null mapping means no defensible one-to-one mapping exists, not that none was looked for. This file cites DSGAI identifiers; it does not copy DSGAI mitigation text. Control references use canonical srf.control.<vertical>.<control-id> IDs from /ids.json. DSGAI07 (governance, lifecycle, and classification as an enabling condition) and DSGAI08 (regulatory non-compliance as an outcome) have no rows: they are not attack techniques. Classification and provenance duties already sit on the Data Provider persona at L2. Draft L1 business and usage rows are keyed by a short slug (overreliance, outofpurpose, inventorygap, missingoversight, ailititeracy, unclearaccountability, misleadingclaims, highriskuse, noimpactassessment, uncontestable, unreportedincidents). Draft L2 and L3 rows add slugs such as incompletetechdoc, missinginforecords, nopremarketconformity, and unlabeledsyntheticout. Draft L4 and L5 rows add slugs such as weakplatformmfa, incompleteplatformqms, unscreenedmodelpersonnel, and opaquefederalmodelacq. Those slugs are not external catalog ids. Their names are SRF labels for the sourced risk. The MIT and OECD fields cite the published taxonomy labels and the retrieved monitor pages. Post-quantum rows use the slugs harvestnowdecryptlater, irreplaceablesignatures, and algorithmweakenedearly. Those slugs are not external catalog ids.",
   "accountability_convention": "One accountable persona per threat per operating model. The responsibility object quotes the customer and provider cell values verbatim from /data/matrix.json for the threat's primary SRF layer. Where the matrix says shared, this file still names a single accountable lead and records the counterparty obligation in the note, because shared is not a valid final answer.",
   "verification": {
     "date": "2026-08-27",
@@ -20,6 +20,10 @@
     "platform_model_provider_draft": {
       "date": "2026-11-21",
       "method": "MIT domain numbers and subdomain names checked against https://airisk.mit.edu/risks on 2026-11-21. Obligation links use derived_via_control only where a related control's citation matches a current obligation."
+    },
+    "pqc_rows": {
+      "date": "2026-12-10",
+      "method": "Three rows added from the NSA press release of December 2, 2026 (article 4662430), the NIST statement of December 3, 2026, and NIST IR 8547 final (October 2026). External catalog mappings are null because no one-to-one catalog id was retrieved for these rows. Obligation links use derived_via_control only where a related control's citation matches a current obligation. The link does not mean the legal text names the risk."
     }
   },
   "sources": {
@@ -68,7 +72,7 @@
       "license_note": "Incident pages say the information displayed should not be reported as the official views of the OECD or of its member countries. This file cites incident URLs and titles that were retrieved. It does not copy incident narratives. Where no incident page was retrieved for a row, the citation is the monitor URL only."
     }
   },
-  "count": 77,
+  "count": 80,
   "threats": [
     {
       "id": "directpromptinjection",
@@ -11520,13 +11524,357 @@
           }
         }
       ]
+    },
+    {
+      "id": "harvestnowdecryptlater",
+      "name": "Long-lived AI assets exposed to harvest now, decrypt later",
+      "ai_exchange": null,
+      "dsgai": null,
+      "source_url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "impact": "Confidentiality of AI information that must stay secret for years",
+      "attack_surface": "Encrypted AI assets that an adversary can collect now and decrypt later",
+      "srf_layer": "L2",
+      "affected_layers": [
+        "L2",
+        "L4"
+      ],
+      "layer_rationale": "The NSA press release of December 2, 2026 says adversaries are already collecting encrypted information to decrypt once the capabilities become available. NIST IR 8547 (October 2026) names the same harvest now, decrypt later threat for data that stays sensitive for years. This row is that case for long-lived AI information at L2 AI Information. It links the existing L2 data controls and the common encryption control. None of them names harvest now, decrypt later.",
+      "accountability": {
+        "AI-SaaS": {
+          "accountable_persona": "data-provider",
+          "accountable_party": "customer",
+          "responsibility": {
+            "customer": "shared",
+            "provider": "provider-managed"
+          },
+          "note": "The provider owns managed data planes in this model. The customer is accountable for information it connects or supplies, because the L2 matrix cell is shared and this failure is information the customer governs."
+        },
+        "AI-PaaS": {
+          "accountable_persona": "data-provider",
+          "accountable_party": "customer",
+          "responsibility": {
+            "customer": "shared",
+            "provider": "provider-managed"
+          },
+          "note": "The customer leads for data pipelines and corpora it owns. The provider owns integrity for data planes it manages."
+        },
+        "Agent-PaaS": {
+          "accountable_persona": "data-provider",
+          "accountable_party": "customer",
+          "responsibility": {
+            "customer": "shared",
+            "provider": "provider-managed"
+          },
+          "note": "The customer leads for memory, retrieval, and context stores it populates. The provider owns managed state it writes."
+        },
+        "IaaS": {
+          "accountable_persona": "data-provider",
+          "accountable_party": "customer",
+          "responsibility": {
+            "customer": "customer-owned",
+            "provider": "provider-managed"
+          },
+          "note": "The customer owns the entire information layer in this operating model."
+        }
+      },
+      "mappings": {
+        "owasp_llm_top10": null,
+        "mitre_atlas": null,
+        "biml_llm24": null,
+        "owasp_dsgai": null,
+        "mit_ai_risk_repository": null,
+        "oecd_ai_principles": "No OECD principle states this harm on this row. AIM is cited at monitor level. The principles record is data/regulations.json id oecd-ai-principles.",
+        "oecd_aim": "https://oecd.ai/en/incidents (monitor). No incident page was retrieved for this row."
+      },
+      "related_controls": [
+        "srf.control.defense.SRF-L2-ACQ-008",
+        "srf.control.defense.SRF-L2-OPS-002",
+        "srf.control.common.SRF-COM-L4-004"
+      ],
+      "related_threats": [
+        "unencryptedcui"
+      ],
+      "obligations": [
+        {
+          "requirement": "cmmc-2-0.sc-l2-3-13-1",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.defense.SRF-L2-ACQ-008",
+                "mapping_key": "cmmc_2_0",
+                "citation": "AC.L2-3.1.3 (control the flow of CUI); SC.L2-3.13.1 (boundary protection)"
+              },
+              {
+                "control": "srf.control.defense.SRF-L2-OPS-002",
+                "mapping_key": "cmmc_2_0",
+                "citation": "AC.L2-3.1.3 (control the flow of CUI); SC.L2-3.13.1 (boundary protection)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "nist-ai-rmf.measure-2-7",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L4-004",
+                "mapping_key": "nist_ai_rmf",
+                "citation": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "nist-ai-rmf.measure-2-10",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L4-004",
+                "mapping_key": "nist_ai_rmf",
+                "citation": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "eu-ai-act.art-15",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L4-004",
+                "mapping_key": "eu_ai_act",
+                "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "irreplaceablesignatures",
+      "name": "Signatures and trust roots that cannot be replaced in place",
+      "ai_exchange": null,
+      "dsgai": null,
+      "source_url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "impact": "Trust in model artifacts and firmware whose signer cannot be replaced after release",
+      "attack_surface": "Model artifact signatures, firmware validation, and hardware roots of trust",
+      "srf_layer": "L5",
+      "affected_layers": [
+        "L5",
+        "L4"
+      ],
+      "layer_rationale": "The NSA press release of December 2, 2026 says to prioritize quantum-resistant firmware signatures and hardware roots of trust, which may be difficult or impossible to update after acquisition. NIST IR 8547 (October 2026) says that when signature verification code cannot be updated after manufacture, the device should require quantum-resistant signatures if it may still be in use after a cryptanalytically relevant quantum computer exists. This row sits at L5 AI Model Provider because signing the released artifact is that provider's component. It links the common control for signing weights at release. That link means the control cites the requirement. It does not mean the requirement names an irreplaceable signer. Firmware validation and hardware roots of trust sit at L4 AI Platform. No linked control covers them yet.",
+      "accountability": {
+        "AI-SaaS": {
+          "accountable_persona": "model-provider",
+          "accountable_party": "provider",
+          "responsibility": {
+            "customer": "N/A",
+            "provider": "provider-managed"
+          },
+          "note": "The SaaS provider supplies the model and owns provider-side model duties in this model."
+        },
+        "AI-PaaS": {
+          "accountable_persona": "model-provider",
+          "accountable_party": "provider",
+          "responsibility": {
+            "customer": "model-evaluation",
+            "provider": "provider-managed"
+          },
+          "note": "The model provider owns the model artifact. The customer evaluates whether that model fits its use cases."
+        },
+        "Agent-PaaS": {
+          "accountable_persona": "model-provider",
+          "accountable_party": "provider",
+          "responsibility": {
+            "customer": "shared",
+            "provider": "provider-managed"
+          },
+          "note": "The model provider owns the base model. The customer validates behavior under agent workloads."
+        },
+        "IaaS": {
+          "accountable_persona": "model-provider",
+          "accountable_party": "customer",
+          "responsibility": {
+            "customer": "customer-owned",
+            "provider": "provider-managed"
+          },
+          "note": "The customer procures or builds models it runs. Third-party model vendors remain subject to contract terms the customer enforces."
+        }
+      },
+      "mappings": {
+        "owasp_llm_top10": null,
+        "mitre_atlas": null,
+        "biml_llm24": null,
+        "owasp_dsgai": null,
+        "mit_ai_risk_repository": null,
+        "oecd_ai_principles": "No OECD principle states this harm on this row. AIM is cited at monitor level. The principles record is data/regulations.json id oecd-ai-principles.",
+        "oecd_aim": "https://oecd.ai/en/incidents (monitor). No incident page was retrieved for this row."
+      },
+      "related_controls": [
+        "srf.control.common.SRF-COM-L5-002"
+      ],
+      "obligations": [
+        {
+          "requirement": "nist-ai-rmf.govern-6-1",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L5-002",
+                "mapping_key": "nist_ai_rmf",
+                "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); MEASURE 2.7 (security and resilience are evaluated and documented)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "nist-ai-rmf.measure-2-7",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L5-002",
+                "mapping_key": "nist_ai_rmf",
+                "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); MEASURE 2.7 (security and resilience are evaluated and documented)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "eu-ai-act.art-15",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.common.SRF-COM-L5-002",
+                "mapping_key": "eu_ai_act",
+                "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "algorithmweakenedearly",
+      "name": "Cryptographic algorithm weakened faster than planned",
+      "ai_exchange": null,
+      "dsgai": null,
+      "source_url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security",
+      "impact": "A classical algorithm stays in use after it is weaker than the migration plan assumed",
+      "attack_surface": "Platform cryptography for sessions, keys, and other long-lived protections",
+      "srf_layer": "L4",
+      "affected_layers": [
+        "L4"
+      ],
+      "layer_rationale": "The NSA press release of December 2, 2026 places recent discoveries that affect cryptographic systems now in use alongside quantum computing. The NIST statement of December 3, 2026 says NIST assessed research results reported by Anthropic, remains confident in the post-quantum standards, and asks organizations to aggressively accelerate the planned transition. This row is the case where a classical algorithm becomes weak sooner than the migration plan assumed. NIST says it is re-evaluating how long quantum-vulnerable algorithms will stay adequate. The NSA and NIST releases do not say which algorithms the recent research affects. It sits at L4 AI Platform, where platform traffic and keys are protected, and it shares the encryption control already linked from unprotectedplatformtraffic.",
+      "accountability": {
+        "AI-SaaS": {
+          "accountable_persona": "ai-platform-provider",
+          "accountable_party": "provider",
+          "responsibility": {
+            "customer": "shared",
+            "provider": "provider-managed"
+          },
+          "note": "The provider owns the managed AI platform in this model. The customer is accountable for configuration it controls, because the L4 matrix cell is shared."
+        },
+        "AI-PaaS": {
+          "accountable_persona": "ai-platform-provider",
+          "accountable_party": "provider",
+          "responsibility": {
+            "customer": "shared",
+            "provider": "provider-managed"
+          },
+          "note": "The provider owns the platform runtime. The customer owns custom deployments and integrations on that runtime."
+        },
+        "Agent-PaaS": {
+          "accountable_persona": "ai-platform-provider",
+          "accountable_party": "provider",
+          "responsibility": {
+            "customer": "shared",
+            "provider": "provider-managed"
+          },
+          "note": "No related control applies in this operating model. The persona stays ai-platform-provider, and the cell records no_linked_control_in_model.",
+          "no_linked_control_in_model": true
+        },
+        "IaaS": {
+          "accountable_persona": "ai-platform-provider",
+          "accountable_party": "customer",
+          "responsibility": {
+            "customer": "customer-owned",
+            "provider": "provider-managed"
+          },
+          "note": "The customer runs the AI platform stack. The infrastructure provider retains obligations for physical and virtual resources underneath."
+        }
+      },
+      "mappings": {
+        "owasp_llm_top10": null,
+        "mitre_atlas": null,
+        "biml_llm24": null,
+        "owasp_dsgai": null,
+        "mit_ai_risk_repository": null,
+        "oecd_ai_principles": "No OECD principle states this harm on this row. AIM is cited at monitor level. The principles record is data/regulations.json id oecd-ai-principles.",
+        "oecd_aim": "https://oecd.ai/en/incidents (monitor). No incident page was retrieved for this row."
+      },
+      "related_controls": [
+        "srf.control.defense.SRF-L4-OPS-004"
+      ],
+      "related_threats": [
+        "unprotectedplatformtraffic"
+      ],
+      "obligations": [
+        {
+          "requirement": "cmmc-2-0.sc-l2-3-13-8",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.defense.SRF-L4-OPS-004",
+                "mapping_key": "cmmc_2_0",
+                "citation": "SC.L2-3.13.8 (cryptography to prevent unauthorized disclosure of CUI in transit); SC.L2-3.13.10 (cryptographic key management)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "cmmc-2-0.sc-l2-3-13-10",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.defense.SRF-L4-OPS-004",
+                "mapping_key": "cmmc_2_0",
+                "citation": "SC.L2-3.13.8 (cryptography to prevent unauthorized disclosure of CUI in transit); SC.L2-3.13.10 (cryptographic key management)"
+              }
+            ]
+          }
+        },
+        {
+          "requirement": "nist-sp-800-171.3-13-8",
+          "basis": "derived_via_control",
+          "source": {
+            "controls": [
+              {
+                "control": "srf.control.defense.SRF-L4-OPS-004",
+                "mapping_key": "nist_800_171",
+                "citation": "3.13.8"
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "layer_counts": {
     "L1": 12,
-    "L2": 19,
+    "L2": 20,
     "L3": 16,
-    "L4": 16,
-    "L5": 14
+    "L4": 17,
+    "L5": 15
   }
 }

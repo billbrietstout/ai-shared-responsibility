@@ -22754,6 +22754,7 @@ var TM = (function () {
     "model",
     "retrieval_corpus", "vector_index", "training_set", "feature_store", "lineage_record", "data_set",
     "base_weights", "tuned_weights", "model_version", "model_card", "evaluation", "model_registry",
+    "key_store", "cryptographic_inventory",
     "edge_actor"];
   // Candidate L4 component types (Bill, Nov 16, 2026: "candidates"). Not SRF v1.0 components.
   var CANDIDATE_L4_TYPES = ["network", "facility", "edge_ot_host", "location"];
@@ -23392,6 +23393,12 @@ var TM = (function () {
   };
   var L2_STAGES = ["collect", "label", "store", "train", "retrieve", "write back", "retain", "delete"];
   var L5_STAGES = ["source or select", "train or tune", "evaluate", "sign and register", "deploy or load", "update or version", "retire"];
+  var L2_SECRET_YEARS = "How many years must this asset stay secret, and does that pass 2030 to 2035?";
+  var L5_SIGNER = "Which algorithm signs and verifies this artifact? Can it be replaced without re-releasing the model?";
+  var STAGE_QUESTIONS = {
+    L2: { store: L2_SECRET_YEARS, retain: L2_SECRET_YEARS },
+    L5: { "sign and register": L5_SIGNER, "deploy or load": L5_SIGNER, retire: L5_SIGNER }
+  };
   var CATALOG_SIDE = {
     datapoison: { "AI-SaaS": ["data-provider", "provider"], "AI-PaaS": ["data-provider", "customer"], "Agent-PaaS": ["data-provider", "customer"], "IaaS": ["data-provider", "customer"] },
     dsgai21: { "AI-SaaS": ["data-provider", "provider"], "AI-PaaS": ["data-provider", "customer"], "Agent-PaaS": ["data-provider", "customer"], "IaaS": ["data-provider", "customer"] },
@@ -23545,12 +23552,17 @@ var TM = (function () {
   }
   function stageRows(layer, om, byStage, fallbackAsset) {
     var stages = layer === "L5" ? L5_STAGES : L2_STAGES;
+    var questions = STAGE_QUESTIONS[layer] || {};
     return stages.map(function (stage) {
-      if (byStage[stage]) return byStage[stage];
-      var note = stage === "retire"
-        ? "No catalog threat in /data/threats.json, and none of the CoSAI controls used here, names a retire-stage threat for this sketch. Placeholder, not Proposed."
-        : "No catalog threat is tied to this stage in this sketch.";
-      return blankRow(fallbackAsset, stage, om, layer, note);
+      var row = byStage[stage];
+      if (!row) {
+        var note = stage === "retire"
+          ? "No catalog threat in /data/threats.json, and none of the CoSAI controls used here, names a retire-stage threat for this sketch. Placeholder, not Proposed."
+          : "No catalog threat is tied to this stage in this sketch.";
+        row = blankRow(fallbackAsset, stage, om, layer, note);
+      }
+      if (questions[stage]) row.question = questions[stage];
+      return row;
     });
   }
   function rowFromControl(assetId, stage, control, status, extra) {
@@ -24383,7 +24395,17 @@ if (typeof module !== "undefined") module.exports = TM;
     var empty = resultRows().filter(function (r) { return !hasContent(r); }).map(function (r) { return r.lifecycle_stage; });
     var seenStage = {};
     empty = empty.filter(function (x) { if (seenStage[x]) return false; seenStage[x] = true; return true; });
-    box.innerHTML = resultsTableHTML("results-main") + (empty.length ? '<p class="small" id="results-none">Stages with no catalog threat (Placeholder): ' + esc(empty.join(", ")) + ".</p>" : "");
+    var asked = [];
+    var seenQ = {};
+    resultRows().forEach(function (r) {
+      if (!r.question || seenQ[r.question]) return;
+      seenQ[r.question] = true;
+      var stages = resultRows().filter(function (x) { return x.question === r.question; }).map(function (x) { return x.lifecycle_stage; });
+      asked.push(stages.join(", ") + ": " + r.question);
+    });
+    box.innerHTML = resultsTableHTML("results-main")
+      + (asked.length ? '<p class="small" id="stage-questions">' + esc(asked.join(" ")) + "</p>" : "")
+      + (empty.length ? '<p class="small" id="results-none">Stages with no catalog threat (Placeholder): ' + esc(empty.join(", ")) + ".</p>" : "");
     Array.prototype.forEach.call(box.querySelectorAll("button[data-sort]"), function (b) {
       b.addEventListener("click", function () {
         var map = { asset: "asset", stage: "stage", threat: "threat", control: "control", owner: "owner", side: "side", status: "status" };

@@ -753,6 +753,18 @@ test("scoped L2 and L5 models stay on that layer, name one owner per control, an
     const reached = TM.cascade(m, m.components[0].id);
     assert.strictEqual(reached.reached.length, 1, "cascade does not leave the seeded component");
   });
+  const l2Store = l2.layer_results.filter((r) => r.lifecycle_stage === "store" || r.lifecycle_stage === "retain");
+  assert.strictEqual(l2Store.length, 2);
+  l2Store.forEach((r) => {
+    assert.strictEqual(r.question, "How many years must this asset stay secret, and does that pass 2030 to 2035?");
+  });
+  ["sign and register", "deploy or load", "retire"].forEach((stage) => {
+    const row = l5.layer_results.filter((r) => r.lifecycle_stage === stage)[0];
+    assert.ok(row, stage);
+    assert.strictEqual(row.question, "Which algorithm signs and verifies this artifact? Can it be replaced without re-releasing the model?");
+  });
+  assert.ok(TM.COMPONENT_TYPES.indexOf("key_store") >= 0);
+  assert.ok(TM.COMPONENT_TYPES.indexOf("cryptographic_inventory") >= 0);
   assert.ok(l2.components.some((c) => c.type === "retrieval_corpus"));
   assert.ok(l2.components.some((c) => c.type === "vector_index"));
   assert.ok(!l2.components.some((c) => c.type === "sub_agent" || c.type === "business_process"));
