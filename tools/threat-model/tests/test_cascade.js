@@ -756,7 +756,7 @@ test("scoped L2 and L5 models stay on that layer, name one owner per control, an
   const l2Store = l2.layer_results.filter((r) => r.lifecycle_stage === "store" || r.lifecycle_stage === "retain");
   assert.strictEqual(l2Store.length, 2);
   l2Store.forEach((r) => {
-    assert.strictEqual(r.question, "How many years must this asset stay secret, and does that pass 2030 to 2035?");
+    assert.strictEqual(r.question, "How many years must this asset stay secret, and does that pass the NIST deprecation and disallowance dates?");
   });
   ["sign and register", "deploy or load", "retire"].forEach((stage) => {
     const row = l5.layer_results.filter((r) => r.lifecycle_stage === stage)[0];
