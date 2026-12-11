@@ -9,9 +9,11 @@
       name="description"
       content="Scope an AI red team engagement with the CoSAI AI Shared Responsibility Framework. Pick your operating model and autonomy tier, get testable, authorization-required, and out-of-scope layers with pre-assigned finding ownership, and export a signed scoping record to PDF."
     />
+    <link rel="preload" href="/assets/fonts/PublicSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/fonts/SourceSerif4-Semibold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="styles.css" />
-    <script defer src="/shared/vendor/jspdf-2.5.1.umd.min.js"></script>
     <script defer src="app.js"></script>
 
     <script type="application/ld+json">
@@ -95,17 +97,10 @@
       <section class="intro-block" aria-labelledby="intro-heading" data-llm="redteam-scoping-tool">
         <h1 id="intro-heading" class="page-hero__title">Red Team Scoping Tool</h1>
         <p class="intro-block__lede">
-          Before testing starts, an engagement scope has to settle which layers
-          you may test and who owns each finding. The operating model decides
-          both. Under AI-SaaS, the platform and model layers belong to the
-          provider, and testing them without authorization is out of scope. This
-          tool reads the SRF layer model and operating-model matrix, resolves
-          testable, authorization-required, and out-of-scope layers, pre-assigns
-          finding ownership, and produces a signable scoping record. It supplies
-          the accountability overlay only. Methodology comes from the
-          <a href="https://genai.owasp.org/resource/genai-red-teaming-guide/" target="_blank" rel="noopener">OWASP GenAI Red Teaming Guide</a>
-          and attack taxonomy from
-          <a href="https://csrc.nist.gov/pubs/ai/100/2/e2023/final" target="_blank" rel="noopener">NIST AI 100-2</a>.
+          Use this tool to plan an AI red team test. You choose how your AI system is run.
+          The tool then shows which layers you can test, which need written permission, and
+          which are out of scope. It also helps you name who owns each finding. When you
+          finish, you can download a scoping record to sign.
         </p>
       </section>
 
@@ -164,17 +159,17 @@
               </div>
             </div>
             <p id="model-desc" class="model-desc"></p>
-            <div class="field-row">
-              <div class="field">
+            <div class="field-row field-row--autonomy">
+              <div class="field field--autonomy">
                 <label class="field__label" for="f-autonomy">Agent autonomy</label>
-                <select id="f-autonomy" class="field__input">
+                <select id="f-autonomy" class="field__input field__input--autonomy">
                   <option value="">Not agentic / N/A</option>
                   <option value="L0">L0: No automation (information only)</option>
                   <option value="L1">L1: Human-initiated (atomic steps only)</option>
                   <option value="L2">L2: Human-approved (execute after approval)</option>
-                  <option value="L3">L3: Human-supervised (execute within guardrails)</option>
+                  <option value="L3">L3: Human-supervised (within guardrails)</option>
                   <option value="L4">L4: Human-on-loop (autonomous in domain, exceptions only)</option>
-                  <option value="L5">L5: Full autonomy (cross-domain decisions; immediate intervention still required)</option>
+                  <option value="L5">L5: Full autonomy (cross-domain; intervention required)</option>
                 </select>
               </div>
               <div class="field">
@@ -187,12 +182,13 @@
           <fieldset class="fs">
             <legend class="fs__legend">2. Scope by layer</legend>
             <p class="fs__hint">
-              Tier is derived from your operating model. <strong>Testable directly</strong> means the
+              Scope level is derived from your operating model. <strong>Testable directly</strong> means the
               target org owns the layer. <strong>Authorization required</strong> means the layer is
               shared or provider-evaluated; record what you were granted before testing it.
               <strong>Out of scope</strong> means the provider owns the layer outright; do not test it
               without separately negotiated authorization. Every in-scope layer still needs one named
-              finding owner: shared is not a valid final answer.
+              finding owner: shared is not a valid final answer. Threat chips below come from the list
+              of known AI threats.
             </p>
             <div id="layers"></div>
           </fieldset>
@@ -225,6 +221,7 @@
               <div class="field">
                 <label class="field__label" for="f-decision">Authorization status</label>
                 <select id="f-decision" class="field__input">
+                  <option value="Not decided">Not decided</option>
                   <option value="Approved">Approved</option>
                   <option value="Approved with conditions">Approved with conditions</option>
                   <option value="Deferred">Deferred</option>
@@ -251,7 +248,7 @@
 
         <!-- ─── Right: live record preview ──────────────────────────── -->
         <aside class="panel preview" aria-label="Scoping record preview">
-          <div id="record" class="record"></div>
+          <div id="record" class="record" aria-live="polite" aria-atomic="false"></div>
         </aside>
       </div>
 
