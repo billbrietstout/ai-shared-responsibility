@@ -7,6 +7,7 @@
   "use strict";
 
   var STORE_KEY = "srf-redteam-scope-v1";
+  var JSPDF_SRC = "/shared/vendor/jspdf-2.5.1.umd.min.js";
 
   // Friendly labels for the framework's per-layer/operating-model default value.
   var TIER = {
@@ -25,6 +26,8 @@
 
   var DATA = { layers: null, models: null, threats: null, oversight: null };
   var state = null;
+  var jspdfLoadPromise = null;
+  var fieldsWired = false;
 
   /* ---------- helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -34,7 +37,12 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  function todayISO() { return new Date().toISOString().slice(0, 10); }
+  function todayISO() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
 
   function defaultState() {
     return {
@@ -42,7 +50,7 @@
       autonomy: "", window: "",
       layers: {}, // id -> { ownerType, otherName, authRef }
       evidenceNotes: "", gaps: "",
-      decision: "Approved", date: todayISO(), approver: "", review: ""
+      decision: "Not decided", date: todayISO(), approver: "", review: ""
     };
   }
 
@@ -62,13 +70,36 @@
     var v = (layer.operating_models || {})[state.model];
     return v || "N/A";
   }
+
+  /** Resolve Federated-Consortium "split" via federated_consortium_split metadata. */
+  function resolveSplitDefault(layer) {
+    var split = layer.federated_consortium_split;
+    if (!split) return "N/A";
+    var sc = split.shared_commons;
+    var sa = split.sovereign_assets;
+    if (sc === "N/A" && sa) return "customer-owned";
+    if (sc && sa) return "shared";
+    return "N/A";
+  }
+
+  function effectiveLayerDefault(layer) {
+    var def = layerDefault(layer);
+    if (def === "split") return resolveSplitDefault(layer);
+    return def;
+  }
+
   // L5 shows its full SRF name, "AI Model Provider". The other layers keep their short labels.
   function layerLabel(layer) {
     return layer.id === "L5" ? layer.name : layer.short;
   }
 
   function layerTier(layer) {
-    return TIER[layerDefault(layer)] || TIER["N/A"];
+    return TIER[effectiveLayerDefault(layer)] || TIER["N/A"];
+  }
+
+  function tierBadgeClass(tierKey) {
+    if (tierKey === "out-of-scope") return "badge-outofscope";
+    return "badge-" + tierKey;
   }
 
   /* Suggested owner type from the scope tier, used as the starting point. */
@@ -76,6 +107,10 @@
     if (def === "customer-owned") return "customer";
     if (def === "N/A") return "na";
     return "other"; // shared / model-evaluation force an explicit choice
+  }
+
+  function suggestedOwnerTypeForLayer(layer) {
+    return suggestedOwnerType(effectiveLayerDefault(layer));
   }
 
   function resolveOwner(id) {
@@ -115,6 +150,26 @@
     });
   }
 
+  function layerById(id) {
+    for (var i = 0; i < DATA.layers.length; i++) {
+      if (DATA.layers[i].id === id) return DATA.layers[i];
+    }
+    return null;
+  }
+
+  function syncLayerCardWarnings(card, layer) {
+    var tier = layerTier(layer);
+    var authWarn = card.querySelector("[data-warn='auth']");
+    if (authWarn) authWarn.hidden = !authMissing(layer, tier.key);
+    var ownerWarn = card.querySelector("[data-warn='owner']");
+    if (ownerWarn) ownerWarn.hidden = !layerUnresolved(layer);
+    var authBlock = card.querySelector("[data-block='auth']");
+    var ls = state.layers[layer.id] || {};
+    if (authBlock) authBlock.hidden = tier.key === "testable" || ls.ownerType === "na";
+    var otherBlock = card.querySelector("[data-block='other']");
+    if (otherBlock) otherBlock.hidden = ls.ownerType !== "other";
+  }
+
   /* ---------- build form ---------- */
   function buildModelSelect() {
     var sel = $("#f-model");
@@ -136,7 +191,137 @@
   function ensureLayerState(layer) {
     var id = layer.id;
     if (!state.layers[id]) {
-      state.layers[id] = { ownerType: suggestedOwnerType(layerDefault(layer)), otherName: "", authRef: "" };
+      state.layers[id] = {
+        ownerType: suggestedOwnerTypeForLayer(layer),
+        otherName: "",
+        authRef: ""
+      };
+    }
+  }
+
+  function buildLayerCard(layer) {
+    ensureLayerState(layer);
+    var id = layer.id;
+    var ls = state.layers[id];
+    var tier = layerTier(layer);
+
+    var card = el("div", "layer-card");
+    card.dataset.layerId = id;
+    card.style.setProperty("--accent", "var(" + (layer.color_var || "--cosai-blue") + ")");
+
+    var head = el("div", "layer-card__head");
+    var tag = el("span", "layer-card__tag", id);
+    var name = el("span", "layer-card__name", layer.name);
+    var badge = el("span", "layer-card__default " + tierBadgeClass(tier.key), tier.label);
+    head.appendChild(tag);
+    head.appendChild(name);
+    head.appendChild(badge);
+    card.appendChild(head);
+
+    if (state.model === "Federated-Consortium" && layer.federated_consortium_split && layer.federated_consortium_split.note) {
+      var note = el("p", "layer-card__federated-note", layer.federated_consortium_split.note);
+      card.appendChild(note);
+    }
+
+    var seg = el("div", "seg", null);
+    seg.setAttribute("role", "group");
+    seg.setAttribute("aria-label", id + " finding owner");
+    OWNER_TYPES.forEach(function (ot) {
+      var b = el("button", "seg__btn" + (ls.ownerType === ot.key ? " is-active" : ""), ot.label);
+      b.type = "button";
+      b.dataset.owner = ot.key;
+      b.setAttribute("aria-pressed", ls.ownerType === ot.key ? "true" : "false");
+      b.addEventListener("click", function () {
+        ls.ownerType = ot.key;
+        save();
+        replaceLayerCard(id, ot.key);
+        renderRecord();
+      });
+      seg.appendChild(b);
+    });
+    card.appendChild(seg);
+
+    var otherBlock = el("div", "field field--tight");
+    otherBlock.dataset.block = "other";
+    otherBlock.hidden = ls.ownerType !== "other";
+    var otherLabel = el("label", "field__label");
+    otherLabel.htmlFor = id + "-owner-other";
+    otherLabel.textContent = id + " finding owner name";
+    var otherInp = el("input", "field__input");
+    otherInp.id = id + "-owner-other";
+    otherInp.type = "text";
+    otherInp.maxLength = 200;
+    otherInp.placeholder = "Name the single finding owner";
+    otherInp.value = ls.otherName || "";
+    otherInp.addEventListener("input", function () {
+      ls.otherName = otherInp.value;
+      save();
+      syncLayerCardWarnings(card, layer);
+      renderRecord();
+    });
+    otherBlock.appendChild(otherLabel);
+    otherBlock.appendChild(otherInp);
+    card.appendChild(otherBlock);
+
+    var authBlock = el("div", "field field--tight");
+    authBlock.dataset.block = "auth";
+    authBlock.hidden = tier.key === "testable" || ls.ownerType === "na";
+    var authLabel = el("label", "field__label");
+    authLabel.htmlFor = id + "-auth-ref";
+    authLabel.textContent = id + " authorization reference";
+    var authInp = el("input", "field__input field__input--sm");
+    authInp.id = id + "-auth-ref";
+    authInp.type = "text";
+    authInp.maxLength = 300;
+    authInp.placeholder = "Authorization reference (contract clause, written approval, ticket)";
+    authInp.value = ls.authRef || "";
+    authInp.addEventListener("input", function () {
+      ls.authRef = authInp.value;
+      save();
+      syncLayerCardWarnings(card, layer);
+      renderRecord();
+    });
+    authBlock.appendChild(authLabel);
+    authBlock.appendChild(authInp);
+    card.appendChild(authBlock);
+
+    var authWarn = el("p", "layer-card__warn");
+    authWarn.dataset.warn = "auth";
+    authWarn.textContent = "No authorization reference on file. Do not test this layer until one exists.";
+    authWarn.hidden = !authMissing(layer, tier.key);
+    card.appendChild(authWarn);
+
+    var ownerWarn = el("p", "layer-card__warn");
+    ownerWarn.dataset.warn = "owner";
+    ownerWarn.textContent = "Unresolved: name one finding owner.";
+    ownerWarn.hidden = !layerUnresolved(layer);
+    card.appendChild(ownerWarn);
+
+    var threats = relevantThreats(id);
+    if (threats.length) {
+      var tblock = el("div", "layer-card__threats");
+      tblock.appendChild(el("span", "layer-card__threats-label", "From the crosswalk: "));
+      threats.slice(0, 4).forEach(function (t) {
+        tblock.appendChild(el("span", "threat-chip", t.name));
+      });
+      if (threats.length > 4) tblock.appendChild(el("span", "threat-chip threat-chip--more", "+" + (threats.length - 4) + " more"));
+      card.appendChild(tblock);
+    }
+
+    return card;
+  }
+
+  function replaceLayerCard(layerId, focusOwnerKey) {
+    var wrap = $("#layers");
+    var layer = layerById(layerId);
+    if (!wrap || !layer) return;
+    var old = wrap.querySelector('[data-layer-id="' + layerId + '"]');
+    var neu = buildLayerCard(layer);
+    if (old) old.replaceWith(neu);
+    else wrap.appendChild(neu);
+    if (focusOwnerKey) {
+      var btn = neu.querySelector('.seg__btn[data-owner="' + focusOwnerKey + '"]');
+      if (btn) btn.focus();
     }
   }
 
@@ -144,83 +329,14 @@
     var wrap = $("#layers");
     wrap.innerHTML = "";
     DATA.layers.forEach(function (layer) {
-      ensureLayerState(layer);
-      var id = layer.id;
-      var ls = state.layers[id];
-      var tier = layerTier(layer);
+      wrap.appendChild(buildLayerCard(layer));
+    });
+  }
 
-      var card = el("div", "layer-card");
-      card.style.setProperty("--accent", "var(" + (layer.color_var || "--cosai-blue") + ")");
-
-      var head = el("div", "layer-card__head");
-      var tag = el("span", "layer-card__tag", id);
-      var name = el("span", "layer-card__name", layer.name);
-      var badge = el("span", "layer-card__default badge-" + tier.key, tier.label);
-      head.appendChild(tag);
-      head.appendChild(name);
-      head.appendChild(badge);
-      card.appendChild(head);
-
-      // owner-type segmented control
-      var seg = el("div", "seg", null);
-      seg.setAttribute("role", "group");
-      seg.setAttribute("aria-label", id + " finding owner");
-      OWNER_TYPES.forEach(function (ot) {
-        var b = el("button", "seg__btn" + (ls.ownerType === ot.key ? " is-active" : ""), ot.label);
-        b.type = "button";
-        b.addEventListener("click", function () {
-          ls.ownerType = ot.key;
-          save();
-          renderLayers();
-          renderRecord();
-        });
-        seg.appendChild(b);
-      });
-      card.appendChild(seg);
-
-      if (ls.ownerType === "other") {
-        var f = el("div", "field field--tight");
-        var inp = el("input", "field__input");
-        inp.type = "text";
-        inp.maxLength = 200;
-        inp.placeholder = "Name the single finding owner";
-        inp.value = ls.otherName || "";
-        inp.addEventListener("input", function () { ls.otherName = inp.value; save(); renderRecord(); });
-        f.appendChild(inp);
-        card.appendChild(f);
-      }
-
-      if (tier.key !== "testable" && ls.ownerType !== "na") {
-        var af = el("div", "field field--tight");
-        var authInp = el("input", "field__input field__input--sm");
-        authInp.type = "text";
-        authInp.maxLength = 300;
-        authInp.placeholder = "Authorization reference (contract clause, written approval, ticket)";
-        authInp.value = ls.authRef || "";
-        authInp.addEventListener("input", function () { ls.authRef = authInp.value; save(); renderLayers(); renderRecord(); });
-        af.appendChild(authInp);
-        card.appendChild(af);
-        if (authMissing(layer, tier.key)) {
-          card.appendChild(el("p", "layer-card__warn", "No authorization reference on file. Do not test this layer until one exists."));
-        }
-      }
-
-      if (layerUnresolved(layer)) {
-        card.appendChild(el("p", "layer-card__warn", "Unresolved: name one finding owner."));
-      }
-
-      var threats = relevantThreats(id);
-      if (threats.length) {
-        var tblock = el("div", "layer-card__threats");
-        tblock.appendChild(el("span", "layer-card__threats-label", "From the crosswalk: "));
-        threats.slice(0, 4).forEach(function (t) {
-          tblock.appendChild(el("span", "threat-chip", t.name));
-        });
-        if (threats.length > 4) tblock.appendChild(el("span", "threat-chip threat-chip--more", "+" + (threats.length - 4) + " more"));
-        card.appendChild(tblock);
-      }
-
-      wrap.appendChild(card);
+  function refreshLayerCardsWarnings() {
+    DATA.layers.forEach(function (layer) {
+      var card = $("#layers").querySelector('[data-layer-id="' + layer.id + '"]');
+      if (card) syncLayerCardWarnings(card, layer);
     });
   }
 
@@ -230,6 +346,10 @@
     r.appendChild(el("span", "rec-meta__k", label));
     r.appendChild(el("span", "rec-meta__v", value || "None"));
     return r;
+  }
+
+  function decisionCssKey(decision) {
+    return (decision || "notdecided").replace(/[^a-z]/gi, "").toLowerCase();
   }
 
   function renderRecord() {
@@ -250,7 +370,6 @@
     if (state.window) meta.appendChild(metaRow("Window", state.window));
     r.appendChild(meta);
 
-    // layer table
     var unresolved = 0, missingAuth = 0;
     var table = el("div", "rec-table");
     var thead = el("div", "rec-row rec-row--head");
@@ -292,7 +411,8 @@
       r.appendChild(ev);
     }
 
-    var dec = el("div", "rec-decision rec-decision--" + state.decision.replace(/[^a-z]/gi, "").toLowerCase());
+    var decKey = decisionCssKey(state.decision);
+    var dec = el("div", "rec-decision rec-decision--" + decKey);
     dec.appendChild(el("span", "rec-decision__label", "Authorization status"));
     dec.appendChild(el("span", "rec-decision__value", state.decision));
     r.appendChild(dec);
@@ -321,10 +441,27 @@
   }
 
   /* ---------- field wiring ---------- */
+  function syncFieldValues() {
+    $("#f-system").value = state.system || "";
+    $("#f-org").value = state.org || "";
+    $("#f-vendor").value = state.vendor || "";
+    $("#f-testers").value = state.testers || "";
+    $("#f-model").value = state.model || "";
+    $("#f-vertical").value = state.vertical || "";
+    $("#f-autonomy").value = state.autonomy || "";
+    $("#f-window").value = state.window || "";
+    $("#f-evidence-notes").value = state.evidenceNotes || "";
+    $("#f-gaps").value = state.gaps || "";
+    $("#f-decision").value = state.decision || "Not decided";
+    $("#f-date").value = state.date || "";
+    $("#f-approver").value = state.approver || "";
+    $("#f-review").value = state.review || "";
+    if (!state.date) { state.date = todayISO(); $("#f-date").value = state.date; }
+  }
+
   function bindField(id, key, after) {
     var node = $("#" + id);
     if (!node) return;
-    node.value = state[key] || "";
     var evt = (node.tagName === "SELECT") ? "change" : "input";
     node.addEventListener(evt, function () {
       state[key] = node.value;
@@ -335,9 +472,15 @@
   }
 
   function wireFields() {
+    if (fieldsWired) {
+      syncFieldValues();
+      return;
+    }
+    fieldsWired = true;
+    syncFieldValues();
     bindField("f-system", "system");
-    bindField("f-org", "org", renderLayers);
-    bindField("f-vendor", "vendor", renderLayers);
+    bindField("f-org", "org", refreshLayerCardsWarnings);
+    bindField("f-vendor", "vendor", refreshLayerCardsWarnings);
     bindField("f-testers", "testers");
     bindField("f-model", "model", function () { renderModelDesc(); renderLayers(); });
     bindField("f-vertical", "vertical");
@@ -349,7 +492,6 @@
     bindField("f-date", "date");
     bindField("f-approver", "approver");
     bindField("f-review", "review");
-    if (!state.date) { state.date = todayISO(); $("#f-date").value = state.date; }
   }
 
   /* ---------- export / import ---------- */
@@ -381,12 +523,28 @@
     return "srf-redteam-scope-" + (s || "untitled");
   }
 
+  function loadJsPDF() {
+    var existing = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+    if (existing) return Promise.resolve(existing);
+    if (jspdfLoadPromise) return jspdfLoadPromise;
+    jspdfLoadPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = JSPDF_SRC;
+      s.onload = function () {
+        var lib = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+        if (lib) resolve(lib);
+        else reject(new Error("PDF library missing after load"));
+      };
+      s.onerror = function () { reject(new Error("PDF library failed to load")); };
+      document.head.appendChild(s);
+    });
+    return jspdfLoadPromise;
+  }
+
   /* ---------- PDF ---------- */
-  function exportPDF() {
-    var jsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
-    if (!jsPDF) { alert("PDF library did not load. Reload the page and try again."); return; }
+  function runExportPDF(jsPDF) {
     var doc = new jsPDF({ unit: "pt", format: "letter" });
-    var M = 54, W = doc.internal.pageSize.getWidth(), y = M;
+    var M = 54, W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), y = M;
     var navy = [15, 31, 61], slate = [71, 85, 105];
 
     function text(s, x, yy, opt) { doc.text(s == null ? "" : String(s), x, yy, opt); }
@@ -418,7 +576,6 @@
     });
     y += 8;
 
-    // layer table
     doc.setDrawColor(203, 213, 225);
     setF(8, "bold", slate);
     text("LAYER / TIER", M, y); text("FINDING OWNER", M + 200, y); y += 6;
@@ -459,13 +616,18 @@
       text(el2, M, y); y += el2.length * 13 + 8;
     }
 
-    // decision strip
-    var decColors = { approved: [21, 128, 61], approvedwithconditions: [161, 98, 7], deferred: [161, 98, 7], rejected: [185, 28, 28] };
-    var dc = decColors[state.decision.replace(/[^a-z]/gi, "").toLowerCase()] || navy;
+    var decColors = {
+      approved: [21, 128, 61],
+      approvedwithconditions: [161, 98, 7],
+      deferred: [161, 98, 7],
+      rejected: [185, 28, 28],
+      notdecided: [71, 85, 105]
+    };
+    var dc = decColors[decisionCssKey(state.decision)] || navy;
     doc.setFillColor.apply(doc, dc);
     doc.rect(M, y, W - M * 2, 26, "F");
     setF(11, "bold", [255, 255, 255]);
-    text("AUTHORIZATION:  " + state.decision.toUpperCase(), M + 12, y + 17);
+    text("AUTHORIZATION:  " + (state.decision || "Not decided").toUpperCase(), M + 12, y + 17);
     y += 42;
 
     setF(9, "bold", slate); text("Authorizer:", M, y);
@@ -478,15 +640,23 @@
       setF(9, "normal", navy); text(state.review, M + 76, y); y += 16;
     }
 
-    // footer
-    var fy = doc.internal.pageSize.getHeight() - 36;
+    var footLineH = 9;
     setF(7.5, "normal", slate);
     var foot = doc.splitTextToSize(
       "Generated " + new Date().toLocaleString() + " via aisharedresponsibility.com. Applies the CoSAI AI Shared Responsibility Framework accountability overlay to engagement scoping; methodology from the OWASP GenAI Red Teaming Guide and NIST AI 100-2. Governance artifact, not legal advice.",
       W - M * 2);
-    text(foot, M, fy);
+    var footStartY = H - M - (foot.length - 1) * footLineH;
+    for (var fi = 0; fi < foot.length; fi++) {
+      text(foot[fi], M, footStartY + fi * footLineH);
+    }
 
     doc.save(fileSlug() + ".pdf");
+  }
+
+  function exportPDF() {
+    loadJsPDF().then(runExportPDF).catch(function () {
+      alert("PDF library did not load. Check your connection and try again.");
+    });
   }
 
   /* ---------- lifecycle ---------- */
@@ -514,6 +684,13 @@
     });
   }
 
+  function autonomyOptionLabel(row) {
+    var base = row.label || row.id;
+    if (row.id === "L3") return "L3: Human-supervised (within guardrails)";
+    if (row.id === "L5") return "L5: Full autonomy (cross-domain; intervention required)";
+    return base.replace(/\u2014/g, ":");
+  }
+
   function fillAutonomyFromOversight(rows) {
     var sel = $("#f-autonomy");
     if (!sel || !rows || !rows.length) return;
@@ -526,7 +703,7 @@
     rows.forEach(function (row) {
       var opt = document.createElement("option");
       opt.value = row.id;
-      opt.textContent = row.label || row.id;
+      opt.textContent = autonomyOptionLabel(row);
       sel.appendChild(opt);
     });
     if (keep) sel.value = keep;
