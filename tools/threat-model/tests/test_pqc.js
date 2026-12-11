@@ -181,7 +181,12 @@ test("O2C rows, inbound reason, model site reading, and the data-driven question
   await until(() => w.document.getElementById("pqc-wrap").textContent.indexOf("Inbound PO email") >= 0, "rows");
   const body = w.document.getElementById("pqc-wrap").textContent;
   assert.ok(body.indexOf("Inbound PO email and EDI retention and encryption algorithm unknown; P1 if secrecy passes the first NIST date.") >= 0);
-  assert.ok(body.indexOf("customer-owned placeholder") >= 0);
+  const inboundRow = Array.prototype.filter.call(w.document.querySelectorAll("#pqc-wrap tbody tr"), function (tr) {
+    return tr.textContent.indexOf("Inbound order documents") >= 0;
+  })[0];
+  assert.ok(inboundRow, "inbound docs row");
+  assert.ok(inboundRow.textContent.indexOf("Unsourced") >= 0);
+  assert.ok(inboundRow.textContent.indexOf("customer-owned placeholder") < 0);
   assert.ok(body.indexOf("P1 if firmware verification cannot be replaced in place, else P2") >= 0);
   assert.ok(body.indexOf("Plan next") >= 0);
   assert.ok(body.indexOf("Site reading (not CoSAI or NIST text)") >= 0);

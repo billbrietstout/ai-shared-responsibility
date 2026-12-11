@@ -207,6 +207,9 @@
   #assessment-mode { border:1px solid var(--line); border-radius:6px; margin:0; padding:2px 8px; flex:0 1 auto; max-width:100%; background:var(--bg); }
   #assessment-mode[open] { flex:1 1 100%; }
   #assessment-mode summary { font-weight:700; cursor:pointer; min-height:32px; line-height:32px; font-size:12px; }
+  @media (max-width: 760px) {
+    #assessment-mode summary { min-height:44px; line-height:44px; }
+  }
   .options-body { padding:2px 0 6px; }
   .options-body .bar { margin-top:4px; }
   .start-choices { display:flex; flex-wrap:wrap; gap:4px 16px; padding:4px 0 6px; }
@@ -278,6 +281,16 @@
   #pqc-toggle:focus-visible, .pqc-wrap button:focus-visible, .pqc-wrap summary:focus-visible, .pqc-drawer summary:focus-visible, .pqc-timeline-phone summary:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
   #pqc-toggle[aria-pressed="true"] { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
   #pqc-status { flex:1 1 180px; min-width:0; }
+  #pqc-status:empty { display:none; flex:0 0 0; min-width:0; }
+  /* Phone: an empty status takes no space. Pack zoom on the first row and
+     the lens button with Expand and Details on the second, so Details is not alone. */
+  @media (max-width: 760px) {
+    #view-bar { gap:4px; padding:4px 8px; }
+    .zoom-group { order:1; margin-left:0; }
+    #pqc-toggle { order:2; }
+    #expand-graph { order:3; }
+    #open-drawer { order:4; }
+  }
   #pqc-wrap { flex:0 0 auto; min-width:0; max-width:100%; padding:8px 10px 14px; border-top:1px solid var(--line); background:var(--bg); overflow-wrap:anywhere; }
   .pqc-loading { min-height:240px; margin:0; }
   .pqc-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
