@@ -6,7 +6,7 @@
     <title>NIST documents on this site | AI Shared Responsibility</title>
     <meta
       name="description"
-      content="Hub linking National Institute of Standards and Technology frameworks, publications, crosswalks, and whitepaper inventory entries already published on AI Shared Responsibility."
+      content="Links to human-readable National Institute of Standards and Technology documents published under /nist/, /sici/, and /nist-ai-rmf/ on AI Shared Responsibility."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="https://aisharedresponsibility.com/nist/links/" />
@@ -26,16 +26,6 @@
         color: var(--slate-600);
         line-height: var(--leading-normal);
         margin-bottom: var(--sp-8);
-      }
-      .nist-note {
-        font-size: var(--text-sm);
-        color: var(--slate-600);
-        background: var(--slate-50);
-        border: 1px solid var(--slate-200);
-        border-radius: var(--radius-md);
-        padding: var(--sp-4) var(--sp-5);
-        margin-bottom: var(--sp-10);
-        line-height: var(--leading-normal);
       }
       .nist-group {
         margin-bottom: var(--sp-10);
@@ -68,11 +58,19 @@
         font-weight: 600;
         margin: 0 0 var(--sp-2);
       }
-      .nist-item__title a {
+      .nist-item__title a,
+      .nist-item__secondary a,
+      .nist-intro a {
         color: var(--cosai-blue);
         text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: var(--sp-1) 0;
       }
-      .nist-item__title a:hover {
+      .nist-item__title a:hover,
+      .nist-item__secondary a:hover,
+      .nist-intro a:hover {
         text-decoration: underline;
       }
       .nist-item__desc {
@@ -81,13 +79,10 @@
         line-height: var(--leading-normal);
         margin: 0;
       }
-      .nist-item__official {
-        font-size: var(--text-xs);
+      .nist-item__secondary {
+        font-size: var(--text-sm);
         color: var(--slate-600);
         margin: var(--sp-2) 0 0;
-      }
-      .nist-item__official a {
-        color: var(--slate-600);
       }
     </style>
     <!-- social:meta -->
@@ -95,7 +90,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="NIST documents on this site | AI Shared Responsibility" />
-    <meta property="og:description" content="Hub linking National Institute of Standards and Technology frameworks, publications, crosswalks, and whitepaper inventory entries already published on AI Shared Responsibility." />
+    <meta property="og:description" content="Links to human-readable National Institute of Standards and Technology documents published under /nist/, /sici/, and /nist-ai-rmf/ on AI Shared Responsibility." />
     <meta property="og:url" content="https://aisharedresponsibility.com/nist/links/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -120,7 +115,7 @@
         <span class="page-hero__eyebrow">Reference</span>
         <h1 class="page-hero__title">NIST documents on this site</h1>
         <p class="page-hero__lede">
-          Links to National Institute of Standards and Technology frameworks and publications that this site already cites, crosswalks, or tracks in its whitepaper inventory. Each entry points at an on-site page or data file first; official NIST URLs are listed only as references beside those links.
+          This page lists human-readable National Institute of Standards and Technology documents that already live on this site under <code>/nist/</code>, <code>/sici/</code>, and <code>/nist-ai-rmf/</code>. Each entry links to the on-site edition first. Official NIST publications remain on nist.gov.
         </p>
       </div>
     </header>
@@ -128,136 +123,74 @@
     <main id="main" class="page-body" data-llm="nist-hub">
       <div class="nist-layout">
         <p class="nist-intro">
-          Use the <a href="/sources/">Sources</a> catalog for stable citation anchors, the <a href="/regulations/">Regulations &amp; standards</a> page for how each instrument maps to CoSAI SRF layers, and the <a href="/assess/whitepaper-assessment/">whitepaper assessment</a> workflow for monitor inventory rows.
+          Machine-readable JSON catalogs, internal retrieval indexes, and sub-pages under individual guidebooks are omitted here. Use the linked entry pages to browse full document structure.
         </p>
 
-        <section class="nist-group" aria-labelledby="nist-tacip" data-llm="nist-tacip-reference">
-          <h2 id="nist-tacip" class="nist-group__heading">Machine-readable profile example</h2>
+        <section class="nist-group" aria-labelledby="nist-tree" data-llm="nist-reference-tree">
+          <h2 id="nist-tree" class="nist-group__heading"><code>/nist/</code></h2>
           <ul class="nist-list">
             <li class="nist-item">
               <p class="nist-item__title">
                 <a href="/nist/">Trustworthy AI in Critical Infrastructure Profile (TACIP)</a>
               </p>
               <p class="nist-item__desc">
-                Static, LLM-referenceable rendering of the NIST AI RMF TACIP discussion draft with stable anchors (reference document at <code>/nist/</code>).
+                Static, LLM-referenceable rendering of the NIST AI RMF TACIP discussion draft with stable anchors.
               </p>
             </li>
-          </ul>
-        </section>
-
-        <section id="si-rmf-2-0" class="nist-group" aria-labelledby="si-rmf-heading" data-llm="si-rmf-placeholder">
-          <h2 id="si-rmf-heading" class="nist-group__heading">NIST SI RMF 2.0</h2>
-          <p class="nist-note">
-            <a href="/nist/sp-2400-101/">NIST SP 2400-101 (initial public draft)</a> (<a href="/nist-ai-rmf/NIST.SP.2400-101.ipd.md">raw Markdown file</a>)
-          </p>
-        </section>
-
-        <section class="nist-group" aria-labelledby="nist-ai-frameworks" data-llm="nist-ai-frameworks">
-          <h2 id="nist-ai-frameworks" class="nist-group__heading">NIST AI frameworks</h2>
-          <ul class="nist-list">
             <li class="nist-item">
               <p class="nist-item__title">
-                <a href="/regulations/">NIST AI Risk Management Framework</a>
+                <a href="/nist/sp-2400-101/">NIST SP 2400-101 (initial public draft)</a>
               </p>
               <p class="nist-item__desc">
-                Living regulations catalog entry for AI RMF 1.0: scope, SRF layer mapping, and vertical applicability across the site schemas.
+                On-site HTML edition of the Super Intelligence Risk Management Framework initial public draft.
               </p>
-              <p class="nist-item__official">
-                Official: <a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">nist.gov AI Risk Management Framework</a>
+              <p class="nist-item__secondary">
+                <a href="/nist-ai-rmf/NIST.SP.2400-101.ipd.md">Raw Markdown file</a>
               </p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">
-                <a href="/compare/">Framework Comparison</a>
-              </p>
-              <p class="nist-item__desc">Explains how the CoSAI SRF complements NIST AI RMF by naming accountable parties per layer and operating model.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">
-                <a href="/tools/redteam-scope/">Red Team Scoping Tool</a>
-              </p>
-              <p class="nist-item__desc">Practitioner tool that cites NIST AI 100-2 for attack taxonomy and supplies the CoSAI SRF accountability overlay for engagements.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">
-                <a href="/public-sector/">Public Sector vertical</a>
-              </p>
-              <p class="nist-item__desc">Federal civilian schema crosswalk that maps controls to NIST AI RMF, NIST AI 600-1, and draft COSAiS overlays.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">
-                <a href="/data/moral-regulatory-hierarchy.json">Moral Regulatory Hierarchy</a>
-              </p>
-              <p class="nist-item__desc">Machine-readable salience tags for NIST AI RMF requirements alongside EU AI Act and other priority instruments.</p>
             </li>
           </ul>
         </section>
 
-        <section class="nist-group" aria-labelledby="nist-csf" data-llm="nist-csf">
-          <h2 id="nist-csf" class="nist-group__heading">Cybersecurity Framework</h2>
+        <section class="nist-group" aria-labelledby="sici-tree" data-llm="sici-reference-tree">
+          <h2 id="sici-tree" class="nist-group__heading"><code>/sici/</code></h2>
           <ul class="nist-list">
             <li class="nist-item">
               <p class="nist-item__title">
-                <a href="/manufacturing/">Manufacturing vertical</a>
+                <a href="/sici/20261109_1200a/">SICI Profile web edition</a>
               </p>
-              <p class="nist-item__desc">Schema notes that NIST Cyber AI Profile mappings stay TBD pending finalization of the December 2025 preliminary draft.</p>
+              <p class="nist-item__desc">
+                Community of Interest discussion document for the Secure Integration of Cyber-physical and Intelligence (SICI) Profile, version 20261109_1200a.
+              </p>
+            </li>
+            <li class="nist-item">
+              <p class="nist-item__title">
+                <a href="/sici/20261109_1200a/for-assistants/">SICI Guidebook for assistants</a>
+              </p>
+              <p class="nist-item__desc">
+                Markdown and YAML pack for LLM-based assistants working from the same SICI Guidebook text.
+              </p>
+            </li>
+            <li class="nist-item">
+              <p class="nist-item__title">
+                <a href="/sici/20261109_1200a/SICI%20Profile_20261109_1200a.pdf">SICI Profile PDF</a>
+              </p>
+              <p class="nist-item__desc">
+                Print edition of the SICI Profile, same version stamp as the web edition (20261109_1200a).
+              </p>
             </li>
           </ul>
         </section>
 
-        <section class="nist-group" aria-labelledby="nist-sp-ir" data-llm="nist-sp-ir">
-          <h2 id="nist-sp-ir" class="nist-group__heading">SP 800 and IR publications</h2>
+        <section class="nist-group" aria-labelledby="nist-ai-rmf-tree" data-llm="nist-ai-rmf-reference-tree">
+          <h2 id="nist-ai-rmf-tree" class="nist-group__heading"><code>/nist-ai-rmf/</code></h2>
           <ul class="nist-list">
             <li class="nist-item">
               <p class="nist-item__title">
-                <a href="/data/security-principles.json">Classic Security Principles</a>
+                <a href="/nist-ai-rmf/">NIST AI RMF hub</a>
               </p>
-              <p class="nist-item__desc">JSON catalog of engineering axioms including NIST SP 800-27 principles used in the whitepaper assessment workflow.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">
-                <a href="/defense/">Defense / DoD vertical</a>
+              <p class="nist-item__desc">
+                Static retrieval demo and dual-readable sources for NIST AI 100-1, NIST AI 600-1, NIST SP 800-53 control family excerpts used in the demo, and the SP 2400-101 Markdown corpus. Not official NIST output.
               </p>
-              <p class="nist-item__desc">Defense industry schema that maps controls to NIST SP 800-171 Rev 3 and NIST AI RMF family instruments.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">
-                <a href="/data/threat-sources.json">Threat Source Registry</a>
-              </p>
-              <p class="nist-item__desc">Registers NIST SP 800-30 Rev. 1 threat sources and events for threat-model runs that pin external catalogs.</p>
-            </li>
-          </ul>
-        </section>
-
-        <section class="nist-group" aria-labelledby="nist-inventory" data-llm="nist-whitepaper-inventory">
-          <h2 id="nist-inventory" class="nist-group__heading">NIST papers in the whitepaper inventory</h2>
-          <p class="nist-intro">
-            Rows below come from <a href="/data/whitepaper-inventory.slim.json">whitepaper-inventory.slim.json</a>; cited NIST papers also appear in the <a href="/agentic-ai-security/">agentic synthesis</a>.
-          </p>
-          <ul class="nist-list">
-            <li class="nist-item">
-              <p class="nist-item__title">NIST COSAIS: Control Overlays for Securing AI Systems</p>
-              <p class="nist-item__desc">Monitor inventory row WP-0163 for the COSAiS/COSIS overlay project summary.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">Zero Trust Architecture (NIST SP 800-207)</p>
-              <p class="nist-item__desc">Monitor inventory row WP-0582.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">AI Data Center Security Analysis: A High-Performance Computing (HPC) Driven Approach (NIST SP 800-239 IPD)</p>
-              <p class="nist-item__desc">Monitor inventory row WP-0583.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">A Zero Trust Architecture Model for Access Control in Cloud-Native Applications in Multi-Cloud Environments (NIST SP 800-207A)</p>
-              <p class="nist-item__desc">Monitor inventory row WP-0584.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">High-Performance Computing Security: Architecture, Threat Analysis, and Security Posture (NIST SP 800-223)</p>
-              <p class="nist-item__desc">Monitor inventory row WP-0585.</p>
-            </li>
-            <li class="nist-item">
-              <p class="nist-item__title">High-Performance Computing (HPC) Security Overlay (NIST SP 800-234)</p>
-              <p class="nist-item__desc">Monitor inventory row WP-0586.</p>
             </li>
           </ul>
         </section>
