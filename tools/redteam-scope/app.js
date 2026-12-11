@@ -562,7 +562,7 @@
       W - M * 2);
     var footerReserve = footGovernance.length * footLineH + SECTION + 6;
 
-    function text(s, x, yy, opt) { doc.text(s == null ? "" : String(s), x, yy, opt); }
+    function text(s, x, yy, opt) { doc.text(s == null ? "" : (Array.isArray(s) ? s : String(s)), x, yy, opt); }
     function setF(size, style, color) {
       doc.setFontSize(size);
       doc.setFont("helvetica", style || "normal");
