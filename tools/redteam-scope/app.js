@@ -541,23 +541,149 @@
     return jspdfLoadPromise;
   }
 
+  function layerOutOfScopeOrNotTested(layer) {
+    var tier = layerTier(layer);
+    var ls = state.layers[layer.id] || {};
+    var ot = ls.ownerType;
+    if (tier.key === "out-of-scope") return true;
+    if (ot === "na" || ot === "not-tested" || ot === "out-of-scope") return true;
+    return false;
+  }
+
   /* ---------- PDF ---------- */
   function runExportPDF(jsPDF) {
     var doc = new jsPDF({ unit: "pt", format: "letter" });
     var M = 54, W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), y = M;
-    var navy = [15, 31, 61], slate = [71, 85, 105];
+    var navy = [15, 31, 61], slate = [71, 85, 105], warnRed = [185, 28, 28];
+    var LH = 12, LH_SM = 11, SECTION = 14;
+    var footLineH = 9;
+    var footGovernance = doc.splitTextToSize(
+      "Generated " + new Date().toLocaleString() + " via aisharedresponsibility.com. Applies the CoSAI AI Shared Responsibility Framework accountability overlay to engagement scoping; methodology from the OWASP GenAI Red Teaming Guide and NIST AI 100-2. Governance artifact, not legal advice.",
+      W - M * 2);
+    var footerReserve = footGovernance.length * footLineH + SECTION + 6;
 
-    function text(s, x, yy, opt) { doc.text(s == null ? "" : String(s), x, yy, opt); }
+    function text(s, x, yy, opt) { doc.text(s == null ? "" : (Array.isArray(s) ? s : String(s)), x, yy, opt); }
     function setF(size, style, color) {
       doc.setFontSize(size);
       doc.setFont("helvetica", style || "normal");
       doc.setTextColor.apply(doc, color || navy);
+    }
+    function contentBottom() { return H - M - footerReserve; }
+    function ensureSpace(needed) {
+      if (y + needed > contentBottom()) {
+        doc.addPage();
+        y = M;
+      }
+    }
+    function drawRule(gapAfter) {
+      doc.setDrawColor(235, 238, 243);
+      doc.line(M, y, W - M, y);
+      y += gapAfter == null ? 10 : gapAfter;
+    }
+
+    function writeWrapped(lines, x, lineH) {
+      if (!lines.length) return 0;
+      ensureSpace(lines.length * lineH);
+      text(lines, x, y);
+      y += lines.length * lineH;
+      return lines.length;
+    }
+
+    function sectionHeading(label, minBody) {
+      ensureSpace(SECTION + (minBody || SECTION));
+      setF(8, "bold", slate);
+      text(label, M, y);
+      y += SECTION;
+    }
+
+    function federatedConsortiumNote(layer) {
+      if (state.model !== "Federated-Consortium") return "";
+      var split = layer.federated_consortium_split;
+      return split && split.note ? split.note : "";
+    }
+
+    function renderScopeLayer(layer, includeThreats) {
+      var tier = layerTier(layer);
+      var ls = state.layers[layer.id] || {};
+      var owner = resolveOwner(layer.id);
+      var unresolved = layerUnresolved(layer);
+      var missAuth = authMissing(layer, tier.key);
+      var fedNote = federatedConsortiumNote(layer);
+      var threats = includeThreats ? relevantThreats(layer.id) : [];
+
+      var headerLine = layerLabel(layer) + " · " + tier.label;
+      var headerLines = doc.splitTextToSize(headerLine, W - M * 2 - 28);
+      var threatRowCount = 0;
+      if (threats.length) {
+        threats.forEach(function (t) {
+          threatRowCount += doc.splitTextToSize(t.name + " (" + t.id + ")", W - M * 2 - 14).length;
+        });
+      }
+      var ownerLines = doc.splitTextToSize(owner, W - M * 2);
+      var authLines = ls.authRef
+        ? doc.splitTextToSize("Authorization reference: " + ls.authRef, W - M * 2)
+        : [];
+      var fedLines = fedNote ? doc.splitTextToSize(fedNote, W - M * 2) : [];
+      var warnLines = [];
+      if (missAuth) warnLines.push("No authorization reference on file. Do not test this layer until one exists.");
+      if (unresolved) warnLines.push("Unresolved: name one finding owner.");
+
+      var blockH = headerLines.length * LH_SM + ownerLines.length * LH + 4;
+      if (authLines.length) blockH += authLines.length * LH_SM + 2;
+      if (fedLines.length) blockH += fedLines.length * LH_SM + 4;
+      if (warnLines.length) blockH += warnLines.length * LH_SM + 4;
+      if (threats.length) blockH += SECTION + threatRowCount * LH_SM + 4;
+      blockH += 10;
+      ensureSpace(blockH);
+
+      setF(10, "bold", navy);
+      text(layer.id, M, y);
+      setF(9, "normal", slate);
+      text(headerLines, M + 24, y);
+      y += Math.max(LH_SM, headerLines.length * LH_SM) + 4;
+
+      setF(10, unresolved ? "bolditalic" : "normal", unresolved ? warnRed : navy);
+      writeWrapped(ownerLines, M, LH);
+
+      if (authLines.length) {
+        setF(8, "italic", slate);
+        writeWrapped(authLines, M, LH_SM);
+      }
+
+      if (fedLines.length) {
+        setF(8, "normal", slate);
+        writeWrapped(fedLines, M, LH_SM);
+      }
+
+      warnLines.forEach(function (w) {
+        setF(8, "bold", warnRed);
+        writeWrapped(doc.splitTextToSize(w, W - M * 2), M, LH_SM);
+      });
+
+      if (threats.length) {
+        setF(8, "bold", slate);
+        text("Threats from the crosswalk (in scope to test):", M, y);
+        y += SECTION;
+        setF(8, "normal", navy);
+        threats.forEach(function (t) {
+          var parts = doc.splitTextToSize(t.name + " (" + t.id + ")", W - M * 2 - 14);
+          ensureSpace(parts.length * LH_SM);
+          parts.forEach(function (line, idx) {
+            text((idx === 0 ? "• " : "  ") + line, M + 8, y);
+            y += LH_SM;
+          });
+        });
+        y += 2;
+      }
+
+      drawRule(8);
     }
 
     setF(8, "bold", slate);
     text("AI RED TEAM SCOPING RECORD", M, y); y += 18;
     setF(18, "bold", navy);
     var titleLines = doc.splitTextToSize(state.system || "Untitled engagement", W - M * 2);
+    ensureSpace(titleLines.length * 20 + 4);
     text(titleLines, M, y); y += titleLines.length * 20 + 4;
 
     var m = DATA.models.filter(function (x) { return x.id === state.model; })[0];
@@ -568,7 +694,7 @@
     ];
     if (state.autonomy) metaPairs.push(["Autonomy", state.autonomy]);
     if (state.window) metaPairs.push(["Window", state.window]);
-    setF(9, "normal", slate);
+    ensureSpace(metaPairs.length * 14 + 8);
     metaPairs.forEach(function (p) {
       setF(9, "bold", slate); text(p[0] + ":", M, y);
       setF(9, "normal", navy); text(p[1] || "None", M + 96, y);
@@ -576,44 +702,52 @@
     });
     y += 8;
 
-    doc.setDrawColor(203, 213, 225);
-    setF(8, "bold", slate);
-    text("LAYER / TIER", M, y); text("FINDING OWNER", M + 200, y); y += 6;
-    doc.line(M, y, W - M, y); y += 14;
+    var inScope = [];
+    var outScope = [];
+    var unresolvedCount = 0;
+    var missingAuthCount = 0;
     DATA.layers.forEach(function (layer) {
       var tier = layerTier(layer);
-      setF(10, "bold", navy); text(layer.id, M, y);
-      setF(9, "normal", slate); text(layerLabel(layer) + " · " + tier.label, M + 24, y);
-      var owner = resolveOwner(layer.id);
-      var unresolved = layerUnresolved(layer);
-      setF(10, unresolved ? "bolditalic" : "normal", unresolved ? [185, 28, 28] : navy);
-      var ol = doc.splitTextToSize(owner, W - M - (M + 200));
-      text(ol, M + 200, y);
-      var ls = state.layers[layer.id] || {};
-      var rows = ol.length;
-      if (ls.authRef) {
-        setF(8, "italic", slate);
-        var al = doc.splitTextToSize("auth: " + ls.authRef, W - M - (M + 200));
-        text(al, M + 200, y + rows * 12);
-        rows += al.length;
-      }
-      y += Math.max(16, rows * 12 + 4);
-      doc.setDrawColor(235, 238, 243); doc.line(M, y - 8, W - M, y - 8);
+      if (layerUnresolved(layer)) unresolvedCount++;
+      if (authMissing(layer, tier.key)) missingAuthCount++;
+      if (layerOutOfScopeOrNotTested(layer)) outScope.push(layer);
+      else inScope.push(layer);
     });
+
+    sectionHeading("IN-SCOPE LAYERS (TESTED)", SECTION * 2);
+    if (!inScope.length) {
+      setF(9, "italic", slate);
+      text("No in-scope layers are marked for testing.", M, y);
+      y += SECTION;
+    } else {
+      inScope.forEach(function (layer) { renderScopeLayer(layer, true); });
+    }
+    y += 4;
+
+    sectionHeading("OUT-OF-SCOPE / NOT TESTED LAYERS", SECTION * 2);
+    if (!outScope.length) {
+      setF(9, "italic", slate);
+      text("Every layer is in scope for testing.", M, y);
+      y += SECTION;
+    } else {
+      outScope.forEach(function (layer) { renderScopeLayer(layer, false); });
+    }
     y += 6;
 
     if (state.gaps) {
-      setF(8, "bold", slate); text("RULES OF ENGAGEMENT / EXCLUSIONS", M, y); y += 14;
+      sectionHeading("RULES OF ENGAGEMENT / EXCLUSIONS", LH * 2);
       setF(10, "normal", navy);
       var gl = doc.splitTextToSize(state.gaps, W - M * 2);
-      text(gl, M, y); y += gl.length * 13 + 8;
+      writeWrapped(gl, M, 13);
+      y += 4;
     }
 
     if (state.evidenceNotes) {
-      setF(8, "bold", slate); text("EVIDENCE HANDLING NOTES", M, y); y += 14;
+      sectionHeading("EVIDENCE HANDLING NOTES", LH * 2);
       setF(10, "normal", navy);
       var el2 = doc.splitTextToSize(state.evidenceNotes, W - M * 2);
-      text(el2, M, y); y += el2.length * 13 + 8;
+      writeWrapped(el2, M, 13);
+      y += 4;
     }
 
     var decColors = {
@@ -624,12 +758,14 @@
       notdecided: [71, 85, 105]
     };
     var dc = decColors[decisionCssKey(state.decision)] || navy;
+    ensureSpace(42);
     doc.setFillColor.apply(doc, dc);
     doc.rect(M, y, W - M * 2, 26, "F");
     setF(11, "bold", [255, 255, 255]);
     text("AUTHORIZATION:  " + (state.decision || "Not decided").toUpperCase(), M + 12, y + 17);
     y += 42;
 
+    ensureSpace(state.review ? 32 : 16);
     setF(9, "bold", slate); text("Authorizer:", M, y);
     setF(9, "normal", navy); text(state.approver || "________________________", M + 70, y);
     setF(9, "bold", slate); text("Date:", M + 300, y);
@@ -640,14 +776,25 @@
       setF(9, "normal", navy); text(state.review, M + 76, y); y += 16;
     }
 
-    var footLineH = 9;
-    setF(7.5, "normal", slate);
-    var foot = doc.splitTextToSize(
-      "Generated " + new Date().toLocaleString() + " via aisharedresponsibility.com. Applies the CoSAI AI Shared Responsibility Framework accountability overlay to engagement scoping; methodology from the OWASP GenAI Red Teaming Guide and NIST AI 100-2. Governance artifact, not legal advice.",
-      W - M * 2);
-    var footStartY = H - M - (foot.length - 1) * footLineH;
-    for (var fi = 0; fi < foot.length; fi++) {
-      text(foot[fi], M, footStartY + fi * footLineH);
+    var problems = unresolvedCount + missingAuthCount;
+    var bannerText = problems
+      ? unresolvedCount + " layer" + (unresolvedCount === 1 ? "" : "s") + " with no named finding owner, " +
+        missingAuthCount + " with no authorization reference. Do not begin testing until both are resolved."
+      : "Every layer has a named finding owner and, where required, an authorization reference on file.";
+    setF(9, problems ? "bold" : "normal", problems ? warnRed : [21, 128, 61]);
+    var bl = doc.splitTextToSize(bannerText, W - M * 2);
+    y += 8;
+    writeWrapped(bl, M, LH);
+
+    var totalPages = doc.getNumberOfPages();
+    for (var pi = 1; pi <= totalPages; pi++) {
+      doc.setPage(pi);
+      var footStartY = H - M - (footGovernance.length - 1) * footLineH;
+      setF(7.5, "normal", slate);
+      text("Page " + pi + " of " + totalPages, W - M, footStartY - 12, { align: "right" });
+      for (var fi = 0; fi < footGovernance.length; fi++) {
+        text(footGovernance[fi], M, footStartY + fi * footLineH);
+      }
     }
 
     doc.save(fileSlug() + ".pdf");
