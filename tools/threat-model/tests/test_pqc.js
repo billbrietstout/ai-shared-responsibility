@@ -1,0 +1,213 @@
+// Data and render checks for the PQC lens.
+// Run: node tests/test_pqc.js   (from tools/threat-model)
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const assert = require("assert");
+const { JSDOM } = require("jsdom");
+
+const DIR = path.join(__dirname, "..");
+const ROOT = path.join(DIR, "..", "..");
+const htmlPath = path.join(DIR, "index.html");
+const html = fs.readFileSync(htmlPath, "utf8");
+const example = JSON.parse(fs.readFileSync(path.join(DIR, "example-o2c.json"), "utf8"));
+const touch = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "pqc-touchpoints.json"), "utf8"));
+const timeline = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "pqc-timeline.json"), "utf8"));
+
+let pass = 0, fail = 0, pending = 0, started = false;
+function finish() {
+  if (!started || pending !== 0) return;
+  console.log(pass + " passed, " + fail + " failed");
+  process.exit(fail ? 1 : 0);
+}
+function test(name, fn) {
+  pending++;
+  const done = (err) => {
+    if (err) { fail++; console.log("FAIL " + name + "\n     " + (err.stack || err.message)); }
+    else { pass++; console.log("ok   " + name); }
+    pending--;
+    finish();
+  };
+  try {
+    const out = fn();
+    if (out && typeof out.then === "function") out.then(() => done(), done);
+    else done();
+  } catch (e) { done(e); }
+}
+
+function idsOf(list, key) {
+  const out = {};
+  (list || []).forEach((row) => { out[row[key] || row.id] = true; });
+  return out;
+}
+
+test("both JSON files parse and O2C ids exist", () => {
+  assert.strictEqual(touch.pqc_touchpoints_version, "0.1.0-draft");
+  assert.strictEqual(timeline.pqc_timeline_version, "0.1.0-draft");
+  assert.strictEqual(typeof timeline.p1_secrecy_year, "number");
+  const comps = idsOf(example.components, "id");
+  const rels = idsOf(example.relationships, "id");
+  const rows = touch.systems["sys.o2c-agentic"].touchpoints;
+  rows.forEach((tp) => {
+    (tp.target_ids || []).forEach((id) => {
+      assert.ok(comps[id] || rels[id], tp.id + " target " + id);
+    });
+    (tp.node_ids || []).forEach((id) => assert.ok(comps[id], tp.id + " node " + id));
+    (tp.link_ids || []).forEach((id) => assert.ok(rels[id], tp.id + " link " + id));
+  });
+});
+
+test("O2C has 11 rows, inbound docs, and no rel.f1", () => {
+  const rows = touch.systems["sys.o2c-agentic"].touchpoints;
+  assert.strictEqual(rows.length, 11);
+  assert.ok(rows.some((tp) => tp.id === "tp.inbound-docs"));
+  rows.forEach((tp) => {
+    const bag = (tp.target_ids || []).concat(tp.node_ids || []).concat(tp.link_ids || []);
+    assert.ok(bag.indexOf("rel.f1") < 0, tp.id);
+  });
+});
+
+test("site reading, unsourced note, and the rel.f17 tier", () => {
+  const rows = touch.systems["sys.o2c-agentic"].touchpoints;
+  const models = rows.filter((tp) => tp.id === "tp.models")[0];
+  assert.strictEqual(models.reading, "site");
+  rows.forEach((tp) => {
+    if (tp.accountable == null) assert.strictEqual(tp.accountable_note, "unsourced", tp.id);
+  });
+  const f17 = rows.filter((tp) => tp.id === "tp.f17")[0];
+  assert.strictEqual(f17.priority, "P2");
+  assert.strictEqual(f17.provisional, true);
+  assert.strictEqual(f17.why, "P1 if firmware verification cannot be replaced in place, else P2");
+});
+
+test("index.html has no hard-coded NIST year", () => {
+  const visible = html.replace(/<script type="application\/json"[\s\S]*?<\/script>/g, "");
+  assert.ok(visible.indexOf("2030") < 0, "2030");
+  assert.ok(visible.indexOf("2035") < 0, "2035");
+  assert.ok(html.indexOf("2030") < 0 && html.indexOf("2035") < 0);
+});
+
+function mockFetch(calls) {
+  return function (url) {
+    const target = String(url);
+    calls.push(target);
+    let file = null;
+    if (target.indexOf("pqc-touchpoints.json") >= 0) file = path.join(ROOT, "data", "pqc-touchpoints.json");
+    else if (target.indexOf("pqc-timeline.json") >= 0) file = path.join(ROOT, "data", "pqc-timeline.json");
+    else return Promise.reject(new Error("unexpected " + target));
+    const data = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Promise.resolve({ ok: true, json: () => Promise.resolve(data) });
+  };
+}
+
+function openPage(hash) {
+  const calls = [];
+  const dom = new JSDOM(html, {
+    runScripts: "dangerously",
+    pretendToBeVisual: true,
+    url: "http://localhost/tools/threat-model/" + (hash || ""),
+    beforeParse(window) {
+      window.fetch = mockFetch(calls);
+      window.alert = () => {};
+      window.URL.createObjectURL = () => "blob:test";
+      window.print = () => { window.__printed = (window.__printed || 0) + 1; };
+    }
+  });
+  return { dom, calls, w: dom.window };
+}
+
+function ready(w) {
+  return new Promise((resolve) => {
+    if (w.document.readyState !== "loading") resolve();
+    else w.document.addEventListener("DOMContentLoaded", () => resolve());
+  });
+}
+
+function until(fn, label) {
+  const started = Date.now();
+  return new Promise((resolve, reject) => {
+    (function tick() {
+      let ok = false;
+      try { ok = fn(); } catch (e) { return reject(e); }
+      if (ok) return resolve();
+      if (Date.now() - started > 2000) return reject(new Error("timed out: " + label));
+      setTimeout(tick, 20);
+    })();
+  });
+}
+
+test("data files are not requested before the first toggle", async () => {
+  const { w, calls } = openPage("");
+  await ready(w);
+  assert.deepStrictEqual(calls, []);
+  assert.strictEqual(w.document.getElementById("pqc-toggle").getAttribute("aria-pressed"), "false");
+  assert.ok(w.document.getElementById("pqc-wrap").hidden);
+});
+
+test("#pqc=1 turns the lens on, and the toggle updates the hash without history growth", async () => {
+  const hashed = openPage("#pqc=1");
+  await ready(hashed.w);
+  await until(() => hashed.w.document.getElementById("pqc-status").textContent.indexOf("11 touchpoints") >= 0, "hash status");
+  assert.ok(hashed.calls.length >= 2, "hash load requests the data files");
+  assert.strictEqual(hashed.w.document.getElementById("pqc-toggle").getAttribute("aria-pressed"), "true");
+  assert.ok(hashed.w.document.getElementById("pqc-status").textContent.indexOf("PQC lens on. 11 touchpoints.") === 0);
+
+  const { w, calls } = openPage("");
+  await ready(w);
+  const btn = w.document.getElementById("pqc-toggle");
+  const before = w.history.length;
+  assert.deepStrictEqual(calls, []);
+  btn.click();
+  assert.strictEqual(btn.getAttribute("aria-pressed"), "true");
+  assert.ok(w.location.hash.indexOf("pqc=1") >= 0, w.location.hash);
+  assert.strictEqual(w.history.length, before);
+  await until(() => w.document.getElementById("pqc-status").textContent.indexOf("10 are P2") >= 0, "toggle status");
+  assert.strictEqual(calls.length, 2);
+  const again = w.history.length;
+  btn.click();
+  assert.strictEqual(btn.getAttribute("aria-pressed"), "false");
+  assert.ok(w.location.hash.indexOf("pqc=") < 0, w.location.hash);
+  assert.strictEqual(w.history.length, again);
+  assert.strictEqual(w.document.getElementById("pqc-status").textContent, "PQC lens off.");
+  btn.click();
+  await until(() => w.document.getElementById("pqc-status").textContent.indexOf("11 touchpoints") >= 0, "second on");
+  assert.strictEqual(calls.length, 2, "the files are fetched once");
+});
+
+test("O2C rows, inbound reason, model site reading, and the data-driven question", async () => {
+  const { w } = openPage("");
+  await ready(w);
+  w.document.getElementById("pqc-toggle").click();
+  await until(() => w.document.getElementById("pqc-wrap").textContent.indexOf("Inbound PO email") >= 0, "rows");
+  const body = w.document.getElementById("pqc-wrap").textContent;
+  assert.ok(body.indexOf("Inbound PO email and EDI retention and encryption algorithm unknown; P1 if secrecy passes the first NIST date.") >= 0);
+  const inboundRow = Array.prototype.filter.call(w.document.querySelectorAll("#pqc-wrap tbody tr"), function (tr) {
+    return tr.textContent.indexOf("Inbound order documents") >= 0;
+  })[0];
+  assert.ok(inboundRow, "inbound docs row");
+  assert.ok(inboundRow.textContent.indexOf("Unsourced") >= 0);
+  assert.ok(inboundRow.textContent.indexOf("customer-owned placeholder") < 0);
+  assert.ok(body.indexOf("P1 if firmware verification cannot be replaced in place, else P2") >= 0);
+  assert.ok(body.indexOf("Plan next") >= 0);
+  assert.ok(body.indexOf("Site reading (not CoSAI or NIST text)") >= 0);
+  assert.ok(body.indexOf("Key establishment") >= 0);
+  assert.ok(body.indexOf("Algorithm unknown; P1 if secrecy passes " + timeline.p1_secrecy_year) >= 0);
+  const dep = String(timeline.entries.filter((e) => e.id === "deprecation")[0].date).slice(0, 4);
+  const dis = String(timeline.entries.filter((e) => e.id === "disallowed")[0].date).slice(0, 4);
+  const q = w.TM.scopedModel("L2", "Agent-PaaS").layer_results.filter((r) => r.lifecycle_stage === "store")[0].question;
+  assert.strictEqual(q, "How many years must this asset stay secret, and does that pass " + dep + " to " + dis + "?");
+  const models = w.document.getElementById("pqc-details-tp.models");
+  assert.ok(models);
+  models.click();
+  const panel = w.document.getElementById("panel").textContent;
+  assert.ok(panel.indexOf("PQC at this component") >= 0);
+  assert.ok(panel.indexOf("No source we opened names one accountable party for this.") >= 0);
+  assert.ok(panel.indexOf("Years it must stay secret (or verifiable)") >= 0);
+  assert.ok(panel.indexOf("Can you replace it in place? (crypto agility)") >= 0);
+  assert.ok(panel.indexOf("Target standard and date") >= 0);
+  assert.ok(panel.indexOf("FIPS 204, FIPS 205 (signatures). See the NIST dates above.") >= 0);
+});
+
+started = true;
+finish();
+
