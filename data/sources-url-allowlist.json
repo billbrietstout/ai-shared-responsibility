@@ -1,6 +1,13 @@
 {
   "bare_homepage": [
     {
+      "url": "https://standard.aiuc-1.com",
+      "anchors": [
+        "src-reg-aiuc-1"
+      ],
+      "reason": "AIUC-1 is published as the site root of standard.aiuc-1.com; the catalog cites the standard, not a single page."
+    },
+    {
       "url": "https://atlas.mitre.org/",
       "anchors": ["src-reg-mitre-atlas"],
       "reason": "MITRE ATLAS cites the project landing page; there is no separate stable document path in the catalog."
@@ -68,6 +75,14 @@
     }
   ],
   "shared_url": [
+    {
+      "url": "https://www.iso.org/standard/27001",
+      "anchors": [
+        "src-reg-iso-27001",
+        "src-fw-iso27001"
+      ],
+      "reason": "Regulation row and security-principles framework source cite the same ISO/IEC 27001 catalog page."
+    },
     {
       "url": "https://www.nist.gov/itl/ai-risk-management-framework",
       "anchors": ["src-reg-nist-ai-rmf", "src-NIST-RMF"],
