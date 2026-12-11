@@ -326,10 +326,13 @@ CI: `.github/workflows/validate-principles.yml` and
 ## NIST SP 2400-101 page
 
 `render_nist_sp2400_101.py` reads `nist-ai-rmf/NIST.SP.2400-101.ipd.md` and
-writes `nist/sp-2400-101/index.html`. Do not edit the Markdown source or the
-generated HTML. The converter is Python-Markdown 3.11.4 (`tables`, `attr_list`,
-`toc`), installed in `.github/workflows/verify.yml`. Pandoc is not used
-because the other generators are Python and CI does not install pandoc.
+writes `nist/sp-2400-101/index.html`. Document figures are written as lossless
+WebP files in `nist/sp-2400-101/img/`. Do not edit the Markdown source, the
+generated HTML, or those images. The converter is Python-Markdown 3.11.4
+(`tables`, `attr_list`, `toc`). Pillow 13.0.0 encodes the WebP. Both packages
+are installed in `.github/workflows/verify.yml`. Pandoc is not used because
+the other generators are Python and CI does not install pandoc. `--check`
+compares the page and the image files with a fresh render.
 
 ```bash
 python3 build/render_nist_sp2400_101.py
@@ -349,14 +352,14 @@ See [`docs/monitor-data-flow.md`](../docs/monitor-data-flow.md).
 `verify.yml` runs:
 
 1. `generate_knowledge_layer.py --check` (structural parse)
-2. `render_nist_sp2400_101.py --check` (NIST SP 2400-101 page matches the Markdown source)
+2. `render_nist_sp2400_101.py --check` (NIST SP 2400-101 page and figure files match the Markdown source)
 3. `verify_knowledge_layer.py` (JSON integrity)
 4. `verify_pages.py` (metadata, chunk markers, markup)
 5. `verify_attack_inventory.py` (inventory schema, refs, staleness warnings)
 6. Drift gate: regenerate the knowledge layer, regenerate
    `data/whitepaper-inventory.slim.json` and the scope counts on the
    agentic AI security and whitepaper assessment pages, regenerate
-   `nist/sp-2400-101/index.html`, re-run the page injectors, then
+   `nist/sp-2400-101/index.html` and its figure files, re-run the page injectors, then
    `git diff --exit-code`. Fails if committed artifacts
    or page markers are out of date, so stale generated files cannot land.
 

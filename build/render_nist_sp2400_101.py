@@ -11,8 +11,15 @@ package in the verify workflow (there is no requirements file). Heading
 anchors come from the toc extension. Repeated heading text gets a
 deterministic ``_1``, ``_2``, ... suffix from that extension's ``unique()``.
 
-The same source bytes always produce the same HTML bytes. No clock and no
-random ids.
+Document figures are extracted from the Markdown data URIs and written as
+lossless WebP under nist/sp-2400-101/img/ (figure-1.webp, figure-2.webp, ...).
+Pillow 13.0.0 encodes them with fixed settings: lossless, quality 100,
+method 6, and exact. Those settings, and the Pillow pin in the verify
+workflow, keep the WebP bytes stable. ``--check`` compares the HTML and each
+image file.
+
+The same source bytes always produce the same HTML bytes and the same image
+bytes. No clock and no random ids.
 
 Usage:
     python3 build/render_nist_sp2400_101.py
@@ -23,6 +30,7 @@ from __future__ import annotations
 
 import base64
 import html
+import io
 import os
 import re
 import struct
@@ -32,6 +40,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "nist-ai-rmf", "NIST.SP.2400-101.ipd.md")
 OUTPUT = os.path.join(ROOT, "nist", "sp-2400-101", "index.html")
 REQUIRED_MARKDOWN = "3.11.4"
+REQUIRED_PILLOW = "13.0.0"
+IMAGE_SUBDIR = "img"
 SITE = "https://aisharedresponsibility.com"
 PAGE_PATH = "/nist/sp-2400-101/"
 CANONICAL = SITE + PAGE_PATH
@@ -48,6 +58,15 @@ except ImportError:
     sys.stderr.write(
         "Python-Markdown %s is required.\n"
         "pip install Markdown==%s\n" % (REQUIRED_MARKDOWN, REQUIRED_MARKDOWN)
+    )
+    sys.exit(1)
+
+try:
+    from PIL import Image
+except ImportError:
+    sys.stderr.write(
+        "Pillow %s is required.\n"
+        "pip install Pillow==%s\n" % (REQUIRED_PILLOW, REQUIRED_PILLOW)
     )
     sys.exit(1)
 
@@ -142,7 +161,7 @@ PAGE = """\
         margin: var(--sp-10) 0 var(--sp-4);
         padding-bottom: var(--sp-2);
         border-bottom: 1px solid var(--slate-200);
-        scroll-margin-top: 72px;
+        scroll-margin-top: 120px;
       }}
       .sp2400-doc h2:first-child {{
         margin-top: 0;
@@ -264,39 +283,91 @@ def require_markdown_version() -> None:
         sys.exit(1)
 
 
+def require_pillow_version() -> None:
+    found = getattr(Image, "__version__", "")
+    if found != REQUIRED_PILLOW:
+        sys.stderr.write(
+            "Pillow %s is required, found %s.\n"
+            "pip install Pillow==%s\n"
+            % (REQUIRED_PILLOW, found or "unknown", REQUIRED_PILLOW)
+        )
+        sys.exit(1)
+
+
 def read_source() -> str:
     with open(SOURCE, encoding="utf-8", newline="\n") as fh:
         return fh.read()
 
 
-def png_size(b64: str) -> tuple[int, int]:
-    """Read width and height from the PNG IHDR of a base64 payload."""
-    chunk = b64[:64]
-    pad = "=" * ((4 - len(chunk) % 4) % 4)
-    raw = base64.b64decode(chunk + pad)
-    if raw[:8] != b"\x89PNG\r\n\x1a\n" or raw[12:16] != b"IHDR":
+def png_size(png: bytes) -> tuple[int, int]:
+    """Read width and height from a PNG IHDR."""
+    if png[:8] != b"\x89PNG\r\n\x1a\n" or png[12:16] != b"IHDR":
         raise ValueError("image is not a PNG")
-    return struct.unpack(">II", raw[16:24])
+    return struct.unpack(">II", png[16:24])
 
 
-def add_image_dimensions(fragment: str) -> str:
-    """Set width and height from the PNG header so the image box is stable."""
+def png_to_webp(png: bytes) -> tuple[bytes, int, int]:
+    """Encode one PNG as lossless WebP. Settings are fixed for stable bytes."""
+    width, height = png_size(png)
+    with Image.open(io.BytesIO(png)) as im:
+        im.load()
+        if im.size != (width, height):
+            raise ValueError("PNG size does not match the IHDR")
+        out = io.BytesIO()
+        im.save(
+            out,
+            format="WEBP",
+            lossless=True,
+            quality=100,
+            method=6,
+            exact=True,
+            icc_profile=im.info.get("icc_profile") or "",
+            exif=b"",
+            xmp="",
+        )
+        return out.getvalue(), width, height
+
+
+def extract_images(fragment: str) -> tuple[str, list[tuple[str, bytes]]]:
+    """Replace inlined PNGs with relative lossless WebP paths.
+
+    The first figure is eager. The rest use loading="lazy". Alt text, width,
+    and height stay on the img element. Paths are img/figure-N.webp in
+    document order.
+    """
+    images: list[tuple[str, bytes]] = []
+    number = 0
 
     def repl(match: re.Match[str]) -> str:
-        alt, src = match.group(1), match.group(2)
-        width, height = png_size(src.split(",", 1)[1])
+        nonlocal number
+        number += 1
+        alt = match.group(1)
+        png = base64.b64decode(match.group(2).split(",", 1)[1])
+        webp, width, height = png_to_webp(png)
+        rel = "%s/figure-%d.webp" % (IMAGE_SUBDIR, number)
+        images.append((rel, webp))
+        lazy = "" if number == 1 else ' loading="lazy"'
         return (
-            f'<img alt="{alt}" src="{src}" width="{width}" height="{height}" />'
+            '<img alt="%s" src="%s" width="%d" height="%d"%s />'
+            % (alt, rel, width, height, lazy)
         )
 
-    return IMG_RE.sub(repl, fragment)
+    return IMG_RE.sub(repl, fragment), images
 
 
 def wrap_tables(fragment: str) -> str:
-    return TABLE_RE.sub(
-        lambda match: '<div class="sp2400-table">\n' + match.group(0) + "\n</div>",
-        fragment,
-    )
+    """Wrap each table. The scroll region is focusable and named in order."""
+    number = 0
+
+    def repl(match: re.Match[str]) -> str:
+        nonlocal number
+        number += 1
+        return (
+            '<div class="sp2400-table" tabindex="0" role="region" '
+            'aria-label="Table %d">\n%s\n</div>' % (number, match.group(0))
+        )
+
+    return TABLE_RE.sub(repl, fragment)
 
 
 def flatten_toc(tokens: list) -> list:
@@ -327,7 +398,7 @@ def render_toc(tokens: list, indent: str) -> str:
     return "\n".join(lines)
 
 
-def convert(source: str) -> tuple[str, list]:
+def convert(source: str) -> tuple[str, list, list[tuple[str, bytes]]]:
     md = markdown.Markdown(
         extensions=["tables", "attr_list", "toc"],
         extension_configs={
@@ -339,11 +410,11 @@ def convert(source: str) -> tuple[str, list]:
         },
     )
     fragment = md.convert(source)
-    fragment = add_image_dimensions(fragment)
+    fragment, images = extract_images(fragment)
     fragment = wrap_tables(fragment)
     if not fragment.endswith("\n"):
         fragment += "\n"
-    return fragment, flatten_toc(md.toc_tokens)
+    return fragment, flatten_toc(md.toc_tokens), images
 
 
 def deduped_slug_count(tokens: list) -> int:
@@ -418,8 +489,8 @@ def assert_faithful(source: str, fragment: str, tokens: list) -> None:
         sys.exit(1)
 
 
-def build_page(source: str) -> tuple[str, int, int]:
-    fragment, tokens = convert(source)
+def build_page(source: str) -> tuple[str, int, int, list[tuple[str, bytes]]]:
+    fragment, tokens, images = convert(source)
     assert_faithful(source, fragment, tokens)
     toc = render_toc(tokens, "          ")
     page = PAGE.format(
@@ -432,21 +503,28 @@ def build_page(source: str) -> tuple[str, int, int]:
     )
     if not page.endswith("\n"):
         page += "\n"
-    return page, len(tokens), deduped_slug_count(tokens)
+    return page, len(tokens), deduped_slug_count(tokens), images
+
+
+def image_output_path(rel: str) -> str:
+    return os.path.join(os.path.dirname(OUTPUT), rel)
 
 
 def main() -> None:
     check = "--check" in sys.argv
     require_markdown_version()
+    require_pillow_version()
     source = read_source()
-    page, headings, deduped = build_page(source)
+    page, headings, deduped, images = build_page(source)
     rel = os.path.relpath(OUTPUT, ROOT)
     size_kb = len(page.encode("utf-8")) / 1024
     print(
-        "NIST SP 2400-101: Python-Markdown %s, %d headings, "
-        "%d de-duplicated slugs, %.1f KB"
-        % (REQUIRED_MARKDOWN, headings, deduped, size_kb)
+        "NIST SP 2400-101: Python-Markdown %s, Pillow %s, %d headings, "
+        "%d de-duplicated slugs, HTML %.1f KB, %d images"
+        % (REQUIRED_MARKDOWN, REQUIRED_PILLOW, headings, deduped, size_kb, len(images))
     )
+    for image_rel, data in images:
+        print("  %s %.1f KB" % (image_rel, len(data) / 1024))
     if check:
         if not os.path.isfile(OUTPUT):
             sys.stderr.write("%s is missing. Run build/render_nist_sp2400_101.py\n" % rel)
@@ -458,12 +536,32 @@ def main() -> None:
                 "%s is out of date. Run python3 build/render_nist_sp2400_101.py\n" % rel
             )
             sys.exit(1)
+        for image_rel, data in images:
+            path = image_output_path(image_rel)
+            shown = os.path.relpath(path, ROOT)
+            if not os.path.isfile(path):
+                sys.stderr.write(
+                    "%s is missing. Run python3 build/render_nist_sp2400_101.py\n" % shown
+                )
+                sys.exit(1)
+            with open(path, "rb") as fh:
+                current_image = fh.read()
+            if current_image != data:
+                sys.stderr.write(
+                    "%s is out of date. Run python3 build/render_nist_sp2400_101.py\n"
+                    % shown
+                )
+                sys.exit(1)
         print("Freshness check passed.")
         return
     os.makedirs(os.path.dirname(OUTPUT), exist_ok=True)
+    os.makedirs(os.path.join(os.path.dirname(OUTPUT), IMAGE_SUBDIR), exist_ok=True)
     with open(OUTPUT, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(page)
-    print("Wrote %s" % rel)
+    for image_rel, data in images:
+        with open(image_output_path(image_rel), "wb") as fh:
+            fh.write(data)
+    print("Wrote %s and %d images" % (rel, len(images)))
 
 
 if __name__ == "__main__":

@@ -21,8 +21,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Python-Markdown
-        run: python3 -m pip install "Markdown==3.11.4"
+      - name: Install Python-Markdown and Pillow
+        run: python3 -m pip install "Markdown==3.11.4" "Pillow==13.0.0"
 
       - name: Structural check (generator --check)
         run: python3 build/generate_knowledge_layer.py --check
