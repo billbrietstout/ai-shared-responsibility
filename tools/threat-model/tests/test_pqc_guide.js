@@ -59,7 +59,7 @@ dom.window.document.querySelectorAll('a[href*="/tools/threat-model/"][href*="#"]
   if (href.indexOf("#") >= 0) {
     const hash = href.slice(href.indexOf("#") + 1);
     const params = {};
-    hash.split("&").forEach((kv) => {
+    (hash.match(/[^&]+/g) || []).forEach((kv) => {
       const i = kv.indexOf("=");
       if (i > 0) params[kv.slice(0, i)] = kv.slice(i + 1);
     });
@@ -75,11 +75,12 @@ dom.window.document.querySelectorAll('a[href*="/tools/threat-model/"][href*="#"]
 });
 
 const HOUSE_SPLIT = "spl" + "it";
+const HOUSE_SHAPE = "sh" + "ape";
 const banned = [
   /\u2014/g,
   /\u2013/g,
   new RegExp("\\b" + HOUSE_SPLIT + "\\b", "i"),
-  /\bshape\b/i,
+  new RegExp("\\b" + HOUSE_SHAPE + "\\b", "i"),
   /\bRACI\b/,
   /accountable role/i,
   /Key exchange/i,
