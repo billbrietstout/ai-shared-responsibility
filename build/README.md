@@ -323,6 +323,19 @@ The data flow and the branch protection settings are in
 CI: `.github/workflows/validate-principles.yml` and
 `.github/workflows/monitor-fixture-sync.yml`.
 
+## NIST SP 2400-101 page
+
+`render_nist_sp2400_101.py` reads `nist-ai-rmf/NIST.SP.2400-101.ipd.md` and
+writes `nist/sp-2400-101/index.html`. Do not edit the Markdown source or the
+generated HTML. The converter is Python-Markdown 3.11.4 (`tables`, `attr_list`,
+`toc`), installed in `.github/workflows/verify.yml`. Pandoc is not used
+because the other generators are Python and CI does not install pandoc.
+
+```bash
+python3 build/render_nist_sp2400_101.py
+python3 build/render_nist_sp2400_101.py --check
+```
+
 ## Continuous integration
 
 `.github/workflows/verify.yml` runs on every push to `develop`/`main` and on
@@ -336,13 +349,15 @@ See [`docs/monitor-data-flow.md`](../docs/monitor-data-flow.md).
 `verify.yml` runs:
 
 1. `generate_knowledge_layer.py --check` (structural parse)
-2. `verify_knowledge_layer.py` (JSON integrity)
-3. `verify_pages.py` (metadata, chunk markers, markup)
-4. `verify_attack_inventory.py` (inventory schema, refs, staleness warnings)
-5. Drift gate: regenerate the knowledge layer, regenerate
+2. `render_nist_sp2400_101.py --check` (NIST SP 2400-101 page matches the Markdown source)
+3. `verify_knowledge_layer.py` (JSON integrity)
+4. `verify_pages.py` (metadata, chunk markers, markup)
+5. `verify_attack_inventory.py` (inventory schema, refs, staleness warnings)
+6. Drift gate: regenerate the knowledge layer, regenerate
    `data/whitepaper-inventory.slim.json` and the scope counts on the
-   agentic AI security and whitepaper assessment pages, re-run both
-   injectors, then `git diff --exit-code`. Fails if committed artifacts
+   agentic AI security and whitepaper assessment pages, regenerate
+   `nist/sp-2400-101/index.html`, re-run the page injectors, then
+   `git diff --exit-code`. Fails if committed artifacts
    or page markers are out of date, so stale generated files cannot land.
 
 The drift gate is why the generators must stay idempotent. If you change the
