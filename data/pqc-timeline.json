@@ -1,0 +1,20 @@
+{
+  "pqc_timeline_version": "0.1.0-draft",
+  "as_of": "2026-12-11",
+  "source_line": "NIST IR 8547 and later NIST statements",
+  "p1_secrecy_year": 2030,
+  "change_notice": "NIST statement, Dec 3, 2026: NIST will soon release a revised and more aggressive deprecation timeline. Treat 2030 and 2035 as subject to change.",
+  "scope_note": "For other organizations these dates are planning anchors, not legal deadlines.",
+  "entries": [
+    { "id": "federal-key-establishment", "label": "Key establishment", "applies_to": "key establishment", "scope": "federal high value assets and high impact systems", "date": "2030-12-31", "kind": "federal deadline", "status": "subject to change", "source_name": "NIST IR 8547 (final)", "source_date": "2026-10-27" },
+    { "id": "federal-signatures", "label": "Signatures", "applies_to": "signatures", "scope": "federal high value assets and high impact systems", "date": "2031-12-31", "kind": "federal deadline", "status": "subject to change", "source_name": "NIST IR 8547 (final)", "source_date": "2026-10-27" },
+    { "id": "deprecation", "label": "Deprecation", "applies_to": "quantum-vulnerable public-key cryptography", "scope": "general rule", "date": "2030-12-31", "date_precision": "year", "kind": "deprecate", "status": "subject to change", "source_name": "NIST IR 8547 (final)", "source_date": "2026-10-27" },
+    { "id": "disallowed", "label": "Disallowed", "applies_to": "quantum-vulnerable public-key cryptography under NIST standards and guidelines", "scope": "NIST standards and guidelines", "date": "2035-12-31", "date_precision": "year", "kind": "disallow", "status": "subject to change", "source_name": "NIST IR 8547 (final)", "source_date": "2026-10-27" }
+  ],
+  "standards": [
+    { "id": "fips-203", "name": "FIPS 203", "use": "ML-KEM, key establishment", "date": "2024-08-13" },
+    { "id": "sp-800-227", "name": "SP 800-227", "use": "recommendations for key-encapsulation mechanisms, including hybrid schemes", "date": "2025-09" },
+    { "id": "fips-204", "name": "FIPS 204", "use": "ML-DSA signatures", "date": "2024-08-13" },
+    { "id": "fips-205", "name": "FIPS 205", "use": "SLH-DSA, hash-based signatures", "date": "2024-08-13" }
+  ]
+}

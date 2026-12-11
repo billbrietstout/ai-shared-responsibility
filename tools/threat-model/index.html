@@ -101,6 +101,7 @@
     main.drawer-open #graph-wrap > #glossary,
     main.drawer-open #graph-wrap > #graph-scroll,
     main.drawer-open #graph-wrap > #results-wrap { margin-right:min(var(--drawer-w), 90%); }
+    main.drawer-open #graph-wrap > #pqc-wrap { margin-right:min(var(--drawer-w), 90%); }
   }
   .drawer-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; border-bottom:1px solid var(--line); }
   #drawer-title { font-size:14px; }
@@ -122,6 +123,8 @@
   table.grid th { background:var(--th-bg); color:var(--ink); }
   #gap-table td:first-child { white-space:nowrap; }
   .muted { color:var(--muted); } .small { font-size:12px; } .bad { color:var(--bad); font-weight:600; }
+  /* Co-fix: darker muted text. The --muted token stays, so the pane handle and sheet grip keep their color. */
+  .muted, #zoom-label, #view-hint, table.kv th, .g-sub, table.results td::before, #pqc-status { color:#475569; }
   .pill { display:inline-block; font-size:11px; padding:0 6px; border-radius:9px; background:var(--pill); color:#0f172a; }
   .badge { display:inline-block; font-size:11px; font-weight:700; line-height:1.45; padding:0 6px; border-radius:4px; border:1px solid #334155; background:#fff; color:#0f172a; }
   .badge-placeholder { border-color:#9a3412; }
@@ -164,6 +167,7 @@
     .node-box { fill:#0f172a; stroke:#94a3b8; }
     .s-name, .b-label, .s-meta { fill:#e2e8f0; }
     .s-owner, .b-sub { fill:#cbd5e1; }
+    .muted, #zoom-label, #view-hint, table.kv th, .g-sub, table.results td::before, #pqc-status { color:var(--muted); }
   }
   #drawer-scrim { display:none; position:fixed; inset:0; background:rgba(15,23,42,.45); border:0; padding:0; z-index:35; }
   @media (max-width: 760px) {
@@ -183,6 +187,10 @@
       visibility:visible; transform:translateY(0);
     }
     #view-hint { display:none; }
+    #view-bar button, #drawer-close, nav.tabs .tab, #assessment-mode summary { min-height:44px; }
+    label:has(#owner-ov) { min-height:44px; align-items:center; }
+    #owner-ov { width:44px; height:44px; flex:0 0 44px; }
+    main.drawer-open #pqc-wrap { padding-bottom:min(50vh, 440px); }
     .page-hero, .tool-chrome, .bar, #overlay-controls { width:100%; max-width:100%; }
     .page-hero__lede, .page-hero .callout, #glossary { white-space:normal; overflow:visible; text-overflow:unset; }
     #rel-filters { flex-wrap:wrap; overflow-x:visible; }
@@ -199,6 +207,9 @@
   #assessment-mode { border:1px solid var(--line); border-radius:6px; margin:0; padding:2px 8px; flex:0 1 auto; max-width:100%; background:var(--bg); }
   #assessment-mode[open] { flex:1 1 100%; }
   #assessment-mode summary { font-weight:700; cursor:pointer; min-height:32px; line-height:32px; font-size:12px; }
+  @media (max-width: 760px) {
+    #assessment-mode summary { min-height:44px; line-height:44px; }
+  }
   .options-body { padding:2px 0 6px; }
   .options-body .bar { margin-top:4px; }
   .start-choices { display:flex; flex-wrap:wrap; gap:4px 16px; padding:4px 0 6px; }
@@ -239,7 +250,10 @@
   @media (max-width: 900px) { .sc-cols { grid-template-columns:minmax(0, 1fr); } }
   #graph-wrap.scoped #rel-filters,
   #graph-wrap.scoped #glossary,
-  #graph-wrap.scoped #view-hint { display:none !important; }
+  #graph-wrap.scoped #view-hint,
+  #graph-wrap.scoped #pqc-toggle,
+  #graph-wrap.scoped #pqc-status,
+  #graph-wrap.scoped #pqc-wrap { display:none !important; }
   #graph-wrap.scoped #graph-scroll { flex:0 0 auto; max-height:none; overflow:visible; }
   #graph-wrap.scoped #results-wrap { flex:1 1 auto; min-height:0; max-height:none; overflow:visible; }
   .b-label { font-size:12px; font-weight:700; fill:var(--band-ink); }
@@ -260,8 +274,97 @@
     table.results, table.results tbody, table.results tr, table.results td { display:block; width:100%; }
     table.results tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 0; }
     table.results td { display:grid; grid-template-columns:7.6em 1fr; gap:4px 8px; border:0; }
-    table.results td::before { content:attr(data-label); font-weight:700; color:var(--muted); }
+    table.results td::before { content:attr(data-label); font-weight:700; color:#475569; }
   }
+  #graph-wrap.expanded #pqc-wrap { display:none; }
+  #pqc-toggle { min-height:44px; }
+  #pqc-toggle:focus-visible, .pqc-wrap button:focus-visible, .pqc-wrap summary:focus-visible, .pqc-drawer summary:focus-visible, .pqc-timeline-phone summary:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  #pqc-toggle[aria-pressed="true"] { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+  #pqc-status { flex:1 1 180px; min-width:0; }
+  #pqc-status:empty { display:none; flex:0 0 0; min-width:0; }
+  /* Phone: an empty status takes no space. Pack zoom on the first row and
+     the lens button with Expand and Details on the second, so Details is not alone. */
+  @media (max-width: 760px) {
+    #view-bar { gap:4px; padding:4px 8px; }
+    .zoom-group { order:1; margin-left:0; }
+    #pqc-toggle { order:2; }
+    #expand-graph { order:3; }
+    #open-drawer { order:4; }
+  }
+  #pqc-wrap { flex:0 0 auto; min-width:0; max-width:100%; padding:8px 10px 14px; border-top:1px solid var(--line); background:var(--bg); overflow-wrap:anywhere; }
+  .pqc-loading { min-height:240px; margin:0; }
+  .pqc-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+  .pqc-head h2 { font-size:16px; margin:0; }
+  .pqc-intro, .pqc-legend, .pqc-note { margin:8px 0; max-width:78ch; }
+  .pqc-timeline-row, .pqc-timeline-phone { margin:8px 0; }
+  .pqc-timeline-phone { display:none; }
+  .pqc-timeline-label, .pqc-timeline-entries, .pqc-timeline-note { margin:0 0 4px; }
+  .pqc-filters { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; align-items:stretch; }
+  .pqc-filters button, #pqc-print, #pqc-clear, .pqc-actions button, .pqc-wrap summary, .pqc-drawer summary, .pqc-timeline-phone summary { min-height:44px; }
+  .pqc-filters button { text-align:left; }
+  .pqc-filters button[aria-pressed="true"] { background:#1d4ed8; color:#fff; border-color:#1d4ed8; }
+  .pqc-sub { display:block; font-weight:400; font-size:12px; }
+  .pqc-badge { display:inline-block; font-size:12px; font-weight:700; line-height:1.4; padding:1px 6px; border-radius:4px; }
+  .pqc-tier-P1 { color:#fff; background:#b91c1c; }
+  .pqc-tier-P2 { color:#fff; background:#92400e; }
+  .pqc-tier-P3 { color:#fff; background:#475569; }
+  .pqc-site { color:#1e3a8a; background:#dbeafe; }
+  .pqc-unsourced { color:#7c2d12; background:#fff7ed; border:1px dashed #7c2d12; }
+  .pqc-change { display:inline-block; margin-left:4px; font-size:11px; font-weight:700; padding:0 4px; border:1px solid currentColor; border-radius:4px; }
+  .pqc-pips { display:inline-flex; gap:3px; margin-right:4px; vertical-align:middle; }
+  .pqc-pip { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  .pqc-pip-P1 { background:#b91c1c; }
+  .pqc-pip-P2 { background:#92400e; }
+  .pqc-pip-P3 { background:#475569; }
+  .pqc-halo-P1 { stroke:#b91c1c; }
+  .pqc-halo-P2 { stroke:#b45309; }
+  .pqc-halo-P3 { stroke:#475569; }
+  .pqc-meta { font-size:12px; }
+  .pqc-table { width:100%; table-layout:fixed; }
+  .pqc-table th, .pqc-table td { overflow-wrap:anywhere; }
+  .pqc-actions { display:flex; flex-wrap:wrap; gap:6px; }
+  .pqc-drawer { margin:0 0 12px; padding-bottom:8px; border-bottom:1px solid var(--line); }
+  .pqc-drawer table.kv th { width:46%; }
+  .pqc-rules { margin:6px 0 0; padding-left:1.2em; }
+  @media (max-width: 760px) {
+    .pqc-timeline-row { display:none; }
+    .pqc-timeline-phone { display:block; }
+    .pqc-filters button { flex:1 1 140px; }
+  }
+  @media (max-width: 359px) {
+    .pqc-actions { flex-direction:column; align-items:stretch; }
+    .pqc-actions button { width:100%; }
+    table.pqc-table td[data-label="Actions"] { display:block; }
+  }
+  @media (prefers-color-scheme: dark) {
+    #pqc-toggle[aria-pressed="true"], .pqc-filters button[aria-pressed="true"] { background:#93c5fd; color:#0f172a; border-color:#93c5fd; }
+    .pqc-tier-P1 { color:#450a0a; background:#fca5a5; }
+    .pqc-tier-P2 { color:#451a03; background:#fcd34d; }
+    .pqc-tier-P3 { color:#0f172a; background:#cbd5e1; }
+    .pqc-site { color:#bfdbfe; background:#1e3a8a; }
+    .pqc-unsourced { color:#fed7aa; background:#431407; border-color:#fed7aa; }
+    .pqc-pip-P1 { background:#fca5a5; }
+    .pqc-pip-P2 { background:#fcd34d; }
+    .pqc-pip-P3 { background:#cbd5e1; }
+    .pqc-halo-P1 { stroke:#fca5a5; }
+    .pqc-halo-P2 { stroke:#fcd34d; }
+    .pqc-halo-P3 { stroke:#cbd5e1; }
+    table.results td::before { color:var(--muted); }
+  }
+  @page { size: letter landscape; margin: 12mm; }
+  @media print {
+    body.pqc-printing > *:not(#pqc-sheet) { display: none !important; }
+    body.pqc-printing #pqc-sheet { display: block !important; }
+    #pqc-sheet tr { break-inside: avoid; }
+    #pqc-sheet thead { display: table-header-group; }
+  }
+  #pqc-sheet { display: none; }
+  #pqc-sheet h1 { font-size:14px; margin:0 0 4px; }
+  #pqc-sheet p, #pqc-sheet li { font-size:10px; margin:0 0 2px; }
+  #pqc-sheet ol { margin:2px 0 6px; padding-left:1.2em; }
+  #pqc-sheet table { width:100%; border-collapse:collapse; font-size:9px; line-height:1.15; }
+  #pqc-sheet th, #pqc-sheet td { border:1px solid #000; padding:1px 2px; vertical-align:top; text-align:left; }
+  .pqc-blank { display:block; min-height:12px; border:1px solid #334155; }
 </style>
     <!-- social:meta -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -292,7 +395,7 @@
     <div class="callout callout--warn draft" role="note">Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.</div>
   </div>
 </header>
-<div class="tool-chrome">
+<section class="tool-chrome" aria-label="Tool controls" data-llm="tool-controls">
   <div class="bar bar--primary">
     <label id="example-wrap">Example <select id="example-pick"></select></label>
     <details id="assessment-mode">
@@ -319,11 +422,13 @@
       </div>
     </details>
   </div>
-</div>
+</section>
 <main id="main" class="drawer-closed">
   <section id="graph-wrap" aria-label="Component graph" data-llm="component-graph">
     <div id="view-bar">
       <button type="button" id="view-toggle" aria-pressed="false">List view</button>
+      <button type="button" id="pqc-toggle" aria-pressed="false" title="Shows where post-quantum cryptography (PQC) matters in this process.">PQC lens</button>
+      <span id="pqc-status" role="status" aria-live="polite"></span>
       <span class="muted" id="view-hint">The list shows every component by layer, with its owner, as text.</span>
       <span class="zoom-group" role="group" aria-label="Diagram zoom">
         <button type="button" id="zoom-out">Zoom out</button>
@@ -340,6 +445,7 @@
     <div id="graph-scroll">
       <div id="graph"></div>
     </div>
+    <div id="pqc-wrap" class="pqc-wrap" hidden></div>
     <div id="results-wrap" hidden>
       <h2>Results</h2>
       <p id="results-lead" class="small"></p>
@@ -23393,10 +23499,35 @@ var TM = (function () {
   };
   var L2_STAGES = ["collect", "label", "store", "train", "retrieve", "write back", "retain", "delete"];
   var L5_STAGES = ["source or select", "train or tune", "evaluate", "sign and register", "deploy or load", "update or version", "retire"];
-  var L2_SECRET_YEARS = "How many years must this asset stay secret, and does that pass 2030 to 2035?";
   var L5_SIGNER = "Which algorithm signs and verifies this artifact? Can it be replaced without re-releasing the model?";
+  var pqcTimelineRef = { data: null, failed: true };
+  function pqcYearFromEntry(entry) {
+    var m = String(entry && entry.date || "").match(/^(\d{4})/);
+    return m ? m[1] : "";
+  }
+  function l2SecretYearsQuestion() {
+    var dep = "", dis = "";
+    var data = pqcTimelineRef.data;
+    if (!pqcTimelineRef.failed && data && data.entries) {
+      data.entries.forEach(function (e) {
+        if (e.id === "deprecation" || e.kind === "deprecate") dep = pqcYearFromEntry(e);
+        if (e.id === "disallowed" || e.kind === "disallow") dis = pqcYearFromEntry(e);
+      });
+    }
+    if (dep && dis) return "How many years must this asset stay secret, and does that pass " + dep + " to " + dis + "?";
+    return "How many years must this asset stay secret, and does that pass the NIST deprecation and disallowance dates?";
+  }
+  function setPqcTimeline(data, failed) {
+    var empty = !data || !data.entries || !data.entries.length;
+    var missingYear = !data || data.p1_secrecy_year == null || data.p1_secrecy_year === "";
+    pqcTimelineRef.data = data || null;
+    pqcTimelineRef.failed = !!failed || empty || missingYear;
+  }
   var STAGE_QUESTIONS = {
-    L2: { store: L2_SECRET_YEARS, retain: L2_SECRET_YEARS },
+    L2: {
+      get store() { return l2SecretYearsQuestion(); },
+      get retain() { return l2SecretYearsQuestion(); }
+    },
     L5: { "sign and register": L5_SIGNER, "deploy or load": L5_SIGNER, retire: L5_SIGNER }
   };
   var CATALOG_SIDE = {
@@ -23967,7 +24098,8 @@ var TM = (function () {
     CONTROL_GAP_MARK: CONTROL_GAP_MARK, CONTROL_GAP_LINE: CONTROL_GAP_LINE,
     cascade: cascade, pathTo: pathTo, controlsFor: controlsFor, controlStatus: controlStatus, gaps: gaps, toYAML: toYAML,
     scopedModel: scopedModel, isScoped: isScoped, controlOwnerCount: controlOwnerCount, SRF_CELLS: SRF_CELLS, L2_STAGES: L2_STAGES, L5_STAGES: L5_STAGES,
-    COSAI_CONTROL_SOURCE: COSAI_CONTROL_SOURCE, COSAI_RISK_SOURCE: COSAI_RISK_SOURCE, CATALOG_REFS: CATALOG_REFS, ATTESTATION_NOTE: ATTESTATION_NOTE
+    COSAI_CONTROL_SOURCE: COSAI_CONTROL_SOURCE, COSAI_RISK_SOURCE: COSAI_RISK_SOURCE, CATALOG_REFS: CATALOG_REFS, ATTESTATION_NOTE: ATTESTATION_NOTE,
+    l2SecretYearsQuestion: l2SecretYearsQuestion, setPqcTimeline: setPqcTimeline
   };
 })();
 if (typeof module !== "undefined") module.exports = TM;
@@ -23978,7 +24110,7 @@ if (typeof module !== "undefined") module.exports = TM;
 (function () {
   "use strict";
   var doc = document;
-  var STATE = { model: null, selected: null, selectedThreat: null, mode: "worst", tab: "details", hidden: {}, ownerOverlay: false, exampleId: "o2c", scopedExampleId: "o2c", view: "graph" };
+  var STATE = { model: null, selected: null, selectedThreat: null, mode: "worst", tab: "details", hidden: {}, ownerOverlay: false, exampleId: "o2c", scopedExampleId: "o2c", view: "graph", pqcOn: false, pqcFilter: "", pqcLayer: "", pqcHighlight: "", pqcOpenTp: "" };
   window.TM_STATE = STATE;
   var REL_STYLE = {
     composition: { color: "#334155", dash: "" },
@@ -24100,6 +24232,7 @@ if (typeof module !== "undefined") module.exports = TM;
     });
     var zg = doc.querySelector(".zoom-group");
     if (zg) zg.hidden = scopedOn() && !overlayOpen;
+    syncPqcVisibility();
     applyZoom();
     queuePlaceDrawer();
   }
@@ -24222,6 +24355,9 @@ if (typeof module !== "undefined") module.exports = TM;
     pendingFocus = null;
     returnFocusId = null;
     returnFocusKind = "details";
+    STATE.pqcHighlight = "";
+    STATE.pqcOpenTp = "";
+    pqcDirty = true;
     syncHeader(); render();
   }
   function syncHeader() {
@@ -24486,8 +24622,8 @@ if (typeof module !== "undefined") module.exports = TM;
     h += "</div></div>";
     graphEl.innerHTML = h;
     Array.prototype.forEach.call(graphEl.querySelectorAll(".node"), function (g) {
-      g.addEventListener("click", function () { selectComponent(g.getAttribute("data-id")); });
-      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectComponent(g.getAttribute("data-id")); } });
+      g.addEventListener("click", function () { STATE.pqcOpenTp = ""; if (STATE.pqcOn) STATE.tab = "details"; selectComponent(g.getAttribute("data-id")); });
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); STATE.pqcOpenTp = ""; if (STATE.pqcOn) STATE.tab = "details"; selectComponent(g.getAttribute("data-id")); } });
     });
   }
   function scopedListHTML(m) {
@@ -24508,6 +24644,655 @@ if (typeof module !== "undefined") module.exports = TM;
   }
 
 
+  /* PQC lens. Read-only. Data loads on the first toggle, or at load when #pqc=1. */
+  var pqcCache = null;
+  var pqcLoading = null;
+  var pqcDirty = true;
+  var PQC_TOUCH_URL = "/data/pqc-touchpoints.json";
+  var PQC_TIME_URL = "/data/pqc-timeline.json";
+  var PQC_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var PQC_FACT_LABELS = [
+    "Years it must stay secret (or verifiable)",
+    "Algorithm today",
+    "Can you replace it in place? (crypto agility)",
+    "Who lists it in the inventory?",
+    "Target standard and date"
+  ];
+  var PQC_TIER_NAME = { P1: "Act first", P2: "Plan next", P3: "Watch" };
+
+  function pqcFormatDate(value, precision) {
+    var s = String(value || "");
+    if (precision === "year") {
+      var y = s.match(/^(\d{4})/);
+      return y ? y[1] : s;
+    }
+    var full = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (full) return PQC_MONTHS[parseInt(full[2], 10) - 1] + " " + parseInt(full[3], 10) + ", " + full[1];
+    var month = s.match(/^(\d{4})-(\d{2})$/);
+    if (month) return PQC_MONTHS[parseInt(month[2], 10) - 1] + " " + month[1];
+    return s;
+  }
+  function pqcPack() {
+    if (!pqcCache || pqcCache.touchErr || !pqcCache.touch || !STATE.model || !STATE.model.system) return null;
+    var sys = (pqcCache.touch.systems || {})[STATE.model.system.id] || null;
+    return {
+      touch: pqcCache.touch,
+      timeline: pqcCache.timeline,
+      timeErr: !!pqcCache.timeErr,
+      sys: sys,
+      tagged: !!(sys && sys.tagged),
+      rows: sys && sys.tagged ? (sys.touchpoints || []) : [],
+      layers: pqcCache.touch.layers || []
+    };
+  }
+  function pqcDiagramOn() {
+    return !!(STATE.pqcOn && STATE.view !== "list" && !scopedOn() && pqcPack() && pqcPack().tagged);
+  }
+  function pqcRowById(id) {
+    var found = null;
+    var pack = pqcPack();
+    if (!pack) return null;
+    pack.rows.forEach(function (tp) { if (tp.id === id) found = tp; });
+    return found;
+  }
+  function pqcTableRank(p) {
+    if (p === "gap") return 0;
+    if (p === "P1") return 1;
+    if (p === "P2") return 2;
+    if (p === "P3") return 3;
+    return 9;
+  }
+  function pqcChipRank(p) {
+    if (p === "P1") return 0;
+    if (p === "P2") return 1;
+    if (p === "P3") return 2;
+    return 9;
+  }
+  function pqcSorted(rows) {
+    return rows.map(function (tp, i) { return { tp: tp, i: i }; }).sort(function (a, b) {
+      return pqcTableRank(a.tp.priority) - pqcTableRank(b.tp.priority) || a.i - b.i;
+    }).map(function (x) { return x.tp; });
+  }
+  function pqcVisible(rows) {
+    return rows.filter(function (tp) {
+      if (STATE.pqcFilter === "gaps" && tp.priority !== "gap") return false;
+      if ((STATE.pqcFilter === "P1" || STATE.pqcFilter === "P2" || STATE.pqcFilter === "P3") && tp.priority !== STATE.pqcFilter) return false;
+      if (STATE.pqcLayer && (tp.layers || []).indexOf(STATE.pqcLayer) < 0) return false;
+      return true;
+    });
+  }
+  function pqcCounts(rows) {
+    var c = { all: rows.length, P1: 0, P2: 0, P3: 0, gaps: 0, layers: { L1: 0, L2: 0, L3: 0, L4: 0, L5: 0 } };
+    rows.forEach(function (tp) {
+      if (tp.priority === "P1") c.P1++;
+      else if (tp.priority === "P2") c.P2++;
+      else if (tp.priority === "P3") c.P3++;
+      else if (tp.priority === "gap") c.gaps++;
+      (tp.layers || []).forEach(function (layer) { if (c.layers[layer] != null) c.layers[layer]++; });
+    });
+    return c;
+  }
+  function pqcIndexBy(rows, field) {
+    var map = {};
+    rows.forEach(function (tp) {
+      if (!tp.priority || tp.priority === "gap") return;
+      (tp[field] || []).forEach(function (id) {
+        var cur = map[id];
+        if (!cur || pqcChipRank(tp.priority) < pqcChipRank(cur.priority)) map[id] = tp;
+      });
+    });
+    return map;
+  }
+  function pqcIndexNodes() {
+    var pack = pqcPack();
+    return pack && pack.tagged ? pqcIndexBy(pack.rows, "node_ids") : {};
+  }
+  function pqcIndexLinks() {
+    var pack = pqcPack();
+    return pack && pack.tagged ? pqcIndexBy(pack.rows, "link_ids") : {};
+  }
+  function pqcHighlightNodeSet() {
+    var set = {};
+    if (!STATE.pqcHighlight || !pqcDiagramOn()) return set;
+    var tp = pqcRowById(STATE.pqcHighlight);
+    if (!tp) return set;
+    (tp.node_ids || []).forEach(function (id) { set[id] = true; });
+    return set;
+  }
+  function pqcHighlightLinkSet() {
+    var set = {};
+    if (!STATE.pqcHighlight || !pqcDiagramOn()) return set;
+    var tp = pqcRowById(STATE.pqcHighlight);
+    if (!tp) return set;
+    (tp.link_ids || []).forEach(function (id) { set[id] = true; });
+    return set;
+  }
+  function pqcKindWord(kind) {
+    if (kind === "signer_verifier") return "signer or verifier";
+    if (kind === "inventory") return "inventory";
+    if (kind === "store") return "store";
+    if (kind === "link") return "link";
+    return kind || "";
+  }
+  function pqcYearPhrase() {
+    if (!pqcCache || pqcCache.timeErr || !pqcCache.timeline || pqcCache.timeline.p1_secrecy_year == null || pqcCache.timeline.p1_secrecy_year === "") return "the first NIST date";
+    return String(pqcCache.timeline.p1_secrecy_year);
+  }
+  function pqcFillYear(text) {
+    return String(text == null ? "" : text).replace(/\{p1_secrecy_year\}/g, pqcYearPhrase());
+  }
+  function pqcLayerPhrase(codes) {
+    var pack = pqcPack();
+    var by = {};
+    ((pack && pack.layers) || []).forEach(function (l) { by[l.layer] = l.name; });
+    return (codes || []).map(function (c) { return by[c] || c; }).join(", ");
+  }
+  function pqcFactsKnown(tp) {
+    var f = tp.facts || {};
+    var n = 0;
+    ["secrecy_years", "current_algorithm", "replaceable_in_place", "inventory_owner"].forEach(function (k) {
+      if (f[k] != null && f[k] !== "") n++;
+    });
+    if ((f.target_standard != null && f.target_standard !== "") || (f.target_date != null && f.target_date !== "")) n++;
+    return n;
+  }
+  function pqcFactValue(tp, key) {
+    var v = (tp.facts || {})[key];
+    if (v == null || v === "") return "Unknown";
+    if (v === true) return "Yes";
+    if (v === false) return "No";
+    return String(v);
+  }
+  function pqcFact5(tp) {
+    if (!pqcCache || pqcCache.timeErr || !pqcCache.timeline) return "See NIST for the current date";
+    var names = [];
+    var sig = false, kem = false;
+    (tp.standard_ids || []).forEach(function (id) {
+      var found = null;
+      (pqcCache.timeline.standards || []).forEach(function (s) { if (s.id === id) found = s; });
+      if (!found) return;
+      names.push(found.name);
+      var use = String(found.use || "").toLowerCase();
+      if (use.indexOf("signature") >= 0) sig = true;
+      if (use.indexOf("key establishment") >= 0 || use.indexOf("key-encapsulation") >= 0 || use.indexOf("ml-kem") >= 0) kem = true;
+    });
+    if (!names.length) return "Unknown. See the NIST dates above.";
+    var kind = "Key establishment";
+    if (sig && !kem) kind = "signatures";
+    else if (sig && kem) kind = "Key establishment and signatures";
+    return names.join(", ") + " (" + kind + "). See the NIST dates above.";
+  }
+  function pqcNodeAria(tp) {
+    if (!tp || !tp.priority || tp.priority === "gap") return "";
+    var s = ". PQC " + tp.priority;
+    if (tp.provisional) s += ", provisional";
+    s += ", " + pqcKindWord(tp.kind);
+    if (tp.reading === "site") s += ", site reading";
+    return s;
+  }
+  function pqcSetStatus(text) {
+    var el = $("pqc-status");
+    if (el) el.textContent = text;
+  }
+  function pqcStatusLine(c) {
+    return "PQC lens on. " + c.all + " touchpoints. " + c.P1 + " are P1, " + c.P2 + " are P2, " + c.P3 + " are P3, " + c.gaps + " gap.";
+  }
+  function syncPqcVisibility() {
+    var scoped = scopedOn();
+    var btn = $("pqc-toggle");
+    if (btn) {
+      btn.hidden = !!scoped;
+      btn.setAttribute("aria-pressed", STATE.pqcOn ? "true" : "false");
+    }
+    var st = $("pqc-status");
+    if (st) st.hidden = !!scoped;
+    var wrap = $("pqc-wrap");
+    if (wrap) wrap.hidden = !STATE.pqcOn || !!scoped || !!overlayOpen;
+  }
+  function pqcReadHash() {
+    var out = [];
+    var raw = location.hash.charAt(0) === "#" ? location.hash.slice(1) : "";
+    (raw.match(/[^&]+/g) || []).forEach(function (kv) {
+      var i = kv.indexOf("=");
+      if (i <= 0) return;
+      out.push({ k: decodeURIComponent(kv.slice(0, i)), v: decodeURIComponent(kv.slice(i + 1)) });
+    });
+    return out;
+  }
+  function writePqcHash() {
+    var drop = { pqc: 1, pqcfilter: 1, pqclayer: 1 };
+    var list = pqcReadHash().filter(function (p) { return !drop[p.k]; });
+    if (STATE.pqcOn) {
+      list.push({ k: "pqc", v: "1" });
+      if (STATE.pqcFilter) list.push({ k: "pqcfilter", v: STATE.pqcFilter });
+      if (STATE.pqcLayer) list.push({ k: "pqclayer", v: STATE.pqcLayer });
+    }
+    var s = list.map(function (p) { return encodeURIComponent(p.k) + "=" + encodeURIComponent(p.v); }).join("&");
+    var next = s ? "#" + s : "";
+    if (location.hash === next || (!s && (location.hash === "" || location.hash === "#"))) return;
+    if (s) history.replaceState(null, "", "#" + s);
+    else history.replaceState(null, "", location.pathname + location.search);
+  }
+  function ensurePqc() {
+    if (pqcCache) return Promise.resolve(pqcCache);
+    if (pqcLoading) return pqcLoading;
+    function grab(url) {
+      return fetch(url).then(function (r) {
+        if (!r.ok) throw new Error("bad");
+        return r.json();
+      }).then(function (d) { return { data: d, err: false }; }, function () { return { data: null, err: true }; });
+    }
+    pqcLoading = Promise.all([grab(PQC_TOUCH_URL), grab(PQC_TIME_URL)]).then(function (pair) {
+      var touch = pair[0], time = pair[1];
+      var timeErr = time.err || !time.data || time.data.p1_secrecy_year == null || time.data.p1_secrecy_year === "" || !(time.data.entries && time.data.entries.length);
+      pqcCache = {
+        touch: touch.data,
+        touchErr: touch.err || !touch.data || !touch.data.systems,
+        timeline: time.data,
+        timeErr: timeErr
+      };
+      if (TM.setPqcTimeline) TM.setPqcTimeline(time.data, timeErr);
+      pqcApplySecretYears();
+      return pqcCache;
+    });
+    return pqcLoading;
+  }
+  function pqcApplySecretYears() {
+    if (!STATE.model || !TM.isScoped(STATE.model) || !TM.l2SecretYearsQuestion) return;
+    if (STATE.model.system.assessment_layer !== "L2") return;
+    var q = TM.l2SecretYearsQuestion();
+    (STATE.model.layer_results || []).forEach(function (row) {
+      if (row.lifecycle_stage === "store" || row.lifecycle_stage === "retain") row.question = q;
+    });
+  }
+  function pqcChipSVG(x, y, tp) {
+    var fill = tp.priority === "P1" ? "#b91c1c" : tp.priority === "P3" ? "#475569" : "#92400e";
+    var dash = tp.provisional ? ' stroke-dasharray="2.5 1.5"' : "";
+    var tx = tp.reading === "site" ? 11 : 15;
+    var h = '<g class="pqc-chip" aria-hidden="true" pointer-events="none" transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ')">';
+    h += '<rect width="30" height="17" rx="3" fill="' + fill + '" stroke="#ffffff" stroke-width="1.5"' + dash + "/>";
+    h += '<text x="' + tx + '" y="12.5" text-anchor="middle" font-size="11" font-weight="700" fill="#ffffff">' + esc(tp.priority) + "</text>";
+    if (tp.reading === "site") h += '<polygon points="23,4.5 26.5,8.5 23,12.5 19.5,8.5" fill="#ffffff"/>';
+    h += "</g>";
+    return h;
+  }
+  function pqcCurveD(p1, p2, cx, cy) {
+    return "M" + p1[0].toFixed(1) + "," + p1[1].toFixed(1) + " Q" + cx.toFixed(1) + "," + cy.toFixed(1) + " " + p2[0].toFixed(1) + "," + p2[1].toFixed(1);
+  }
+  function pqcHaloSVG(p1, p2, cx, cy, tp, relId, hiLinks) {
+    var tier = tp.priority === "P1" || tp.priority === "P3" ? tp.priority : "P2";
+    var wide = hiLinks[relId] ? 11 : 6;
+    return '<path class="pqc-halo pqc-halo-' + tier + '" d="' + pqcCurveD(p1, p2, cx, cy) + '" stroke-width="' + wide + '" fill="none" opacity="0.55" pointer-events="none"/>';
+  }
+  function pqcLinkChipSVG(p1, p2, cx, cy, tp) {
+    var mx = 0.25 * p1[0] + 0.5 * cx + 0.25 * p2[0];
+    var my = 0.25 * p1[1] + 0.5 * cy + 0.25 * p2[1];
+    return pqcChipSVG(mx + 8, my - 20, tp);
+  }
+  function pqcNodeMarks(L) {
+    if (!pqcDiagramOn()) return "";
+    var h = [];
+    var nodes = pqcIndexNodes();
+    Object.keys(nodes).forEach(function (id) {
+      var p = L.pos[id];
+      if (!p) return;
+      h.push(pqcChipSVG(p.x + NW - 30, p.y - 17, nodes[id]));
+    });
+    var gap = null;
+    pqcPack().rows.forEach(function (tp) { if (tp.priority === "gap") gap = tp; });
+    if (gap) {
+      var band = null;
+      L.bands.forEach(function (b) { if (b.id === "L1") band = b; });
+      if (band) {
+        h.push('<g aria-label="No crypto inventory">');
+        h.push('<rect x="6" y="' + (band.y + 48) + '" width="138" height="18" rx="3" fill="#fff7ed" stroke="#7c2d12" stroke-width="1" stroke-dasharray="2 1.5"/>');
+        h.push('<text x="10" y="' + (band.y + 61) + '" font-size="10" font-weight="700" fill="#7c2d12">No crypto inventory</text>');
+        h.push("</g>");
+      }
+    }
+    return h.join("");
+  }
+  function pqcAccountableHTML(tp) {
+    var h = [];
+    if (tp.accountable) h.push(esc(tp.accountable));
+    if (tp.accountable == null) h.push('<span class="pqc-badge pqc-unsourced">Unsourced</span>');
+    if (tp.accountable_placeholder) h.push('<span class="badge badge-placeholder">Placeholder</span>');
+    return h.join(" ");
+  }
+  function pqcTierBits(tp) {
+    if (tp.priority === "gap" || !PQC_TIER_NAME[tp.priority]) return '<span class="pqc-gap-label">Gap</span>';
+    var n = tp.priority === "P1" ? 3 : tp.priority === "P2" ? 2 : 1;
+    var pips = '<span class="pqc-pips" aria-hidden="true">';
+    for (var i = 0; i < n; i++) pips += '<i class="pqc-pip pqc-pip-' + tp.priority + '"></i>';
+    pips += "</span>";
+    return pips + '<span class="pqc-badge pqc-tier-' + tp.priority + '">' + tp.priority + "</span> " + esc(PQC_TIER_NAME[tp.priority]) + (tp.provisional ? ' <span class="pqc-prov">provisional</span>' : "");
+  }
+  function pqcTouchpointsFor(compId, rows) {
+    var relById = {};
+    (TM.active(STATE.model).relationships || []).forEach(function (r) { relById[r.id] = r; });
+    return rows.filter(function (tp) {
+      if ((tp.node_ids || []).indexOf(compId) >= 0) return true;
+      if ((tp.target_ids || []).indexOf(compId) >= 0) return true;
+      var hit = false;
+      (tp.link_ids || []).forEach(function (id) {
+        var r = relById[id];
+        if (r && (r.from === compId || r.to === compId)) hit = true;
+      });
+      return hit;
+    });
+  }
+  function pqcOpenComponent(tp) {
+    if (tp.kind === "link") {
+      var lid = (tp.link_ids && tp.link_ids[0]) || "";
+      var rel = null;
+      (TM.active(STATE.model).relationships || []).forEach(function (r) { if (r.id === lid) rel = r; });
+      if (rel) return rel.from;
+    }
+    if (tp.node_ids && tp.node_ids.length) return tp.node_ids[0];
+    var i;
+    for (i = 0; i < (tp.target_ids || []).length; i++) {
+      if (String(tp.target_ids[i]).indexOf("cmp.") === 0) return tp.target_ids[i];
+    }
+    return null;
+  }
+  function pqcDrawerHTML(compId) {
+    if (!STATE.pqcOn) return "";
+    var pack = pqcPack();
+    if (!pack || !pack.tagged) return "";
+    var rows = pqcSorted(pqcTouchpointsFor(compId, pack.rows));
+    if (!rows.length) return "";
+    var h = ['<section class="pqc-drawer" aria-label="PQC at this component"><h4>PQC at this component</h4>'];
+    rows.forEach(function (tp, idx) {
+      var open = STATE.pqcOpenTp ? STATE.pqcOpenTp === tp.id : idx === 0;
+      h.push("<details" + (open ? " open" : "") + ">");
+      h.push("<summary>" + esc(tp.name) + " " + pqcTierBits(tp) + "</summary>");
+      if (tp.reading === "site") {
+        h.push('<p><span class="pqc-badge pqc-site">Site reading (not CoSAI or NIST text)</span></p>');
+        h.push("<p>We read PQC on model weights, datasets, AI bills of materials and agent packages as a site reading. No source we opened says it is a requirement.</p>");
+      }
+      h.push('<table class="kv">');
+      h.push("<tr><th>Kind</th><td>" + esc(pqcKindWord(tp.kind)) + "</td></tr>");
+      h.push("<tr><th>Layer</th><td>" + esc(pqcLayerPhrase(tp.layers)) + "</td></tr>");
+      h.push("<tr><th>1. " + esc(PQC_FACT_LABELS[0]) + "</th><td>" + esc(pqcFactValue(tp, "secrecy_years")) + "</td></tr>");
+      h.push("<tr><th>2. " + esc(PQC_FACT_LABELS[1]) + "</th><td>" + esc(pqcFactValue(tp, "current_algorithm")) + "</td></tr>");
+      h.push("<tr><th>3. " + esc(PQC_FACT_LABELS[2]) + "</th><td>" + esc(pqcFactValue(tp, "replaceable_in_place")) + "</td></tr>");
+      h.push("<tr><th>4. " + esc(PQC_FACT_LABELS[3]) + "</th><td>" + esc(pqcFactValue(tp, "inventory_owner")) + "</td></tr>");
+      h.push("<tr><th>5. " + esc(PQC_FACT_LABELS[4]) + "</th><td>" + esc(pqcFact5(tp)) + "</td></tr>");
+      h.push("<tr><th>Accountable</th><td>" + pqcAccountableHTML(tp) + "</td></tr>");
+      h.push("</table>");
+      if (tp.accountable_note === "unsourced") h.push("<p>No source we opened names one accountable party for this. We leave the slot open instead of guessing.</p>");
+      if (tp.catalog_threat_id) h.push("<p>Catalog threat: " + esc(tp.catalog_threat_id) + "</p>");
+      h.push("<p>Unknown counts as a finding. Print the worksheet to fill it in.</p>");
+      h.push("</details>");
+    });
+    h.push("</section>");
+    return h.join("");
+  }
+  function pqcTimelineHTML() {
+    if (!pqcCache) return "";
+    if (pqcCache.timeErr || !pqcCache.timeline) {
+      return '<p class="pqc-timeline-fail">NIST dates did not load. Check the current NIST timeline: <a href="https://www.nist.gov/pqc">nist.gov/pqc</a>.</p>';
+    }
+    var t = pqcCache.timeline;
+    var asOf = pqcFormatDate(t.as_of);
+    var open = (t.entries || []).some(function (e) { return e.status === "subject to change"; });
+    function bits() {
+      var h = [];
+      h.push('<p class="pqc-timeline-entries">');
+      (t.entries || []).forEach(function (e, i) {
+        if (i) h.push(" ");
+        h.push(esc(e.label) + ": " + esc(pqcFormatDate(e.date, e.date_precision)));
+        if (e.status === "subject to change") h.push(' <span class="pqc-change">Subject to change</span>');
+      });
+      h.push("</p>");
+      h.push('<p class="pqc-timeline-note">' + esc(t.change_notice || "") + " " + esc(t.scope_note || "") + "</p>");
+      return h.join("");
+    }
+    var head = "NIST dates (as of " + asOf + ", from " + (t.source_line || "") + ")";
+    return '<div class="pqc-timeline-row"><p class="pqc-timeline-label">' + esc(head) + "</p>" + bits() + "</div>" +
+      '<details class="pqc-timeline-phone"' + (open ? " open" : "") + "><summary>NIST dates (as of " + esc(asOf) + ")</summary>" + bits() + "</details>";
+  }
+  function pqcSheetHTML() {
+    var sys = STATE.model && STATE.model.system ? STATE.model.system : { name: "", operating_model: "" };
+    var pack = pqcPack();
+    var asOf = pqcCache && pqcCache.timeline && !pqcCache.timeErr ? pqcFormatDate(pqcCache.timeline.as_of) : "";
+    var h = ["<h1>PQC touchpoint worksheet</h1>"];
+    h.push("<p>" + esc(sys.name || "") + "</p>");
+    h.push("<p>" + esc(sys.operating_model || "") + "</p>");
+    if (asOf) h.push("<p>as of " + esc(asOf) + "</p>");
+    var steps = (pqcCache && pqcCache.touch && pqcCache.touch.method_steps) || [];
+    if (steps.length) {
+      h.push("<ol>");
+      steps.forEach(function (step) { h.push("<li>" + esc(step) + "</li>"); });
+      h.push("</ol>");
+    }
+    if (!pack || !pack.tagged) {
+      h.push("<p>We have not tagged this example yet. Open Agentic Order to Cash to see a worked example.</p>");
+    } else {
+      h.push("<table><thead><tr><th>Touchpoint</th><th>Kind</th><th>Layer</th><th>Provisional tier</th>");
+      PQC_FACT_LABELS.forEach(function (label) { h.push("<th>" + esc(label) + "</th>"); });
+      h.push("<th>Accountable party</th><th>Catalog threat</th></tr></thead><tbody>");
+      pqcSorted(pack.rows).forEach(function (tp) {
+        var tier = tp.priority === "gap" ? "Gap" : (tp.priority + " " + (PQC_TIER_NAME[tp.priority] || ""));
+        if (tp.provisional) tier += " provisional";
+        h.push("<tr><td>" + esc(tp.name) + (tp.reading === "site" ? "<br>Site reading (not CoSAI or NIST text)" : "") + "</td>");
+        h.push("<td>" + esc(pqcKindWord(tp.kind)) + "</td><td>" + esc((tp.layers || []).join(", ")) + "</td><td>" + esc(tier) + "</td>");
+        for (var i = 0; i < 5; i++) h.push('<td><span class="pqc-blank"></span></td>');
+        h.push("<td>" + (tp.accountable ? esc(tp.accountable) : "Unsourced") + "</td>");
+        h.push("<td>" + esc(tp.catalog_threat_id || "") + "</td></tr>");
+      });
+      h.push("</tbody></table>");
+    }
+    h.push("<p>Prototype. Draft by the site. Not CoSAI or NIST text. Every owner is a placeholder.</p>");
+    return h.join("");
+  }
+  function pqcShowInGraph(tp, btn) {
+    if (STATE.view === "list") {
+      STATE.view = "graph";
+      var vt = $("view-toggle");
+      if (vt) { vt.setAttribute("aria-pressed", "false"); vt.textContent = "List view"; }
+      if ($("rel-filters")) $("rel-filters").hidden = scopedOn();
+      if ($("glossary")) $("glossary").hidden = false;
+    }
+    STATE.pqcHighlight = tp.id;
+    var tier = tp.priority === "gap" ? "Gap" : tp.priority;
+    pqcSetStatus("Showing " + tp.name + ". " + tier + (tp.provisional ? ", provisional." : "."));
+    renderGraph();
+    var target = null;
+    if (tp.node_ids && tp.node_ids[0]) target = doc.querySelector('#graph .node[data-id="' + tp.node_ids[0] + '"]');
+    if (!target && tp.link_ids && tp.link_ids[0]) target = doc.querySelector('#graph path.edge[data-rel="' + tp.link_ids[0] + '"]');
+    if (target && target.scrollIntoView) target.scrollIntoView({ block: "nearest", inline: "nearest" });
+    var clear = $("pqc-clear");
+    if (clear) clear.disabled = false;
+    if (btn && btn.focus) btn.focus();
+  }
+  function pqcClearHighlight() {
+    STATE.pqcHighlight = "";
+    renderGraph();
+    var clear = $("pqc-clear");
+    if (clear) {
+      clear.disabled = true;
+      clear.focus();
+    }
+  }
+  function renderPqcBody(focusId) {
+    var wrap = $("pqc-wrap");
+    if (!wrap) return;
+    if (!STATE.pqcOn) { wrap.innerHTML = ""; return; }
+    if (!pqcCache) {
+      wrap.innerHTML = '<p class="pqc-loading">Loading NIST dates</p>';
+      pqcSetStatus("Loading NIST dates");
+      return;
+    }
+    if (pqcCache.touchErr) {
+      var fail = ['<div class="pqc-head"><h2>PQC touchpoints</h2></div>'];
+      fail.push(pqcTimelineHTML());
+      fail.push("<p>PQC touchpoints did not load. Reload the page to try again.</p>");
+      wrap.innerHTML = fail.join("");
+      pqcSetStatus("PQC lens on.");
+      return;
+    }
+    var pack = pqcPack();
+    if (!pack || !pack.tagged) {
+      wrap.innerHTML = '<div class="pqc-head"><h2>PQC touchpoints (0)</h2><button type="button" id="pqc-print">Print worksheet</button></div>' +
+        pqcTimelineHTML() +
+        "<p>We have not tagged this example yet. Open Agentic Order to Cash to see a worked example.</p>";
+      pqcSetStatus(pqcStatusLine(pqcCounts([])));
+      pqcWireBody(focusId);
+      return;
+    }
+    var counts = pqcCounts(pack.rows);
+    var shown = pqcSorted(pqcVisible(pack.rows));
+    var h = [];
+    h.push('<div class="pqc-head"><h2>PQC touchpoints (' + shown.length + ')</h2><button type="button" id="pqc-print">Print worksheet</button></div>');
+    h.push("<p class=\"pqc-intro\">A touchpoint is a link, a store, or a signer or verifier. It is where cryptography protects data or proves who made something.</p>");
+    h.push(pqcTimelineHTML());
+    h.push('<div class="pqc-filters" role="group" aria-label="Layer">');
+    (pack.layers || []).forEach(function (layer) {
+      var n = counts.layers[layer.layer] || 0;
+      var pressed = STATE.pqcLayer === layer.layer;
+      h.push('<button type="button" id="pqc-layer-' + layer.layer + '" aria-pressed="' + (pressed ? "true" : "false") + '">' + esc(layer.name) + '<span class="pqc-sub">' + n + " touchpoint" + (n === 1 ? "" : "s") + "</span></button>");
+    });
+    h.push("</div>");
+    h.push('<div class="pqc-filters" role="group" aria-label="Priority">');
+    [["all", "All", counts.all, ""], ["P1", "P1", counts.P1, "P1"], ["P2", "P2", counts.P2, "P2"], ["P3", "P3", counts.P3, "P3"], ["gaps", "Gaps", counts.gaps, "gaps"]].forEach(function (item) {
+      var pressed = item[3] === "" ? !STATE.pqcFilter : STATE.pqcFilter === item[3];
+      h.push('<button type="button" id="pqc-pri-' + item[0] + '" aria-pressed="' + (pressed ? "true" : "false") + '">' + item[1] + " (" + item[2] + ")</button>");
+    });
+    h.push('<button type="button" id="pqc-clear"' + (STATE.pqcHighlight ? "" : " disabled") + ">Clear highlight</button>");
+    h.push("</div>");
+    h.push("<p class=\"pqc-legend\">P1 Act first. P2 Plan next. P3 Watch. Dashed outline: provisional, facts still unknown. Diamond: site reading, not CoSAI or NIST text. Unsourced: no source we opened names one accountable party.</p>");
+    h.push("<p class=\"pqc-note\">Provisional means we do not know the facts yet. Unknown counts as a finding.</p>");
+    var sysName = STATE.model.system.name || "";
+    h.push('<table class="results pqc-table"><caption>PQC touchpoints for ' + esc(sysName) + '</caption><thead><tr>');
+    ["Priority", "Touchpoint", "Why this tier", "Facts known", "Accountable", "Actions"].forEach(function (col) {
+      h.push('<th scope="col">' + col + "</th>");
+    });
+    h.push("</tr></thead><tbody>");
+    if (!shown.length) h.push('<tr><td data-label="Priority" colspan="6">No touchpoints match this filter.</td></tr>');
+    shown.forEach(function (tp) {
+      var meta = pqcKindWord(tp.kind) + ", " + (tp.layers || []).join(", ") + (tp.boundary ? ", " + tp.boundary : "");
+      h.push("<tr>");
+      h.push('<td data-label="Priority">' + pqcTierBits(tp) + "</td>");
+      h.push('<td data-label="Touchpoint"><div>' + esc(tp.name) + "</div>" + (tp.reading === "site" ? '<div><span class="pqc-badge pqc-site">Site reading (not CoSAI or NIST text)</span></div>' : "") + '<div class="muted pqc-meta">' + esc(meta) + "</div></td>");
+      h.push('<td data-label="Why this tier">' + esc(pqcFillYear(tp.why)) + "</td>");
+      h.push('<td data-label="Facts known">' + pqcFactsKnown(tp) + " of 5 known</td>");
+      h.push('<td data-label="Accountable">' + pqcAccountableHTML(tp) + "</td>");
+      if (tp.priority === "gap" || (!(tp.node_ids && tp.node_ids.length) && !(tp.link_ids && tp.link_ids.length))) {
+        h.push('<td data-label="Actions"></td>');
+      } else {
+        h.push('<td data-label="Actions"><div class="pqc-actions"><button type="button" id="pqc-show-' + esc(tp.id) + '" data-pqc-show="' + esc(tp.id) + '">Show in graph</button><button type="button" id="pqc-details-' + esc(tp.id) + '" data-pqc-details="' + esc(tp.id) + '">Details</button></div></td>');
+      }
+      h.push("</tr>");
+    });
+    h.push("</tbody></table>");
+    h.push("<details><summary>How to read this lens</summary><ol>");
+    (pack.touch.method_steps || []).forEach(function (step) { h.push("<li>" + esc(step) + "</li>"); });
+    h.push("</ol><ul class=\"pqc-rules\">");
+    var rules = pack.touch.priority_rules || {};
+    ["P1", "P2", "P3"].forEach(function (key) {
+      if (!rules[key]) return;
+      h.push("<li><b>" + esc(PQC_TIER_NAME[key]) + " (" + key + ").</b> " + esc(pqcFillYear(rules[key])) + "</li>");
+    });
+    h.push("</ul></details>");
+    h.push('<details><summary>What PQC means at each layer (L1 to L5)</summary><ul>');
+    (pack.layers || []).forEach(function (layer) {
+      h.push("<li><b>" + esc(layer.name) + "</b><div>" + esc(layer.touchpoints || "") + "</div>");
+      if (layer.accountable) h.push("<div>Accountable: " + esc(layer.accountable) + "</div>");
+      if (layer.reading === "site") h.push('<div><span class="pqc-badge pqc-site">Site reading (not CoSAI or NIST text)</span></div>');
+      if (layer.catalog_threats && layer.catalog_threats.length) h.push("<div>Catalog threats: " + esc(layer.catalog_threats.join(", ")) + "</div>");
+      if (layer.note) h.push('<div class="muted">' + esc(layer.note) + "</div>");
+      h.push("</li>");
+    });
+    h.push("</ul></details>");
+    wrap.innerHTML = h.join("");
+    pqcSetStatus(pqcStatusLine(counts));
+    pqcWireBody(focusId);
+  }
+  function pqcWireBody(focusId) {
+    var printBtn = $("pqc-print");
+    if (printBtn) printBtn.addEventListener("click", printPqcWorksheet);
+    var clear = $("pqc-clear");
+    if (clear) clear.addEventListener("click", pqcClearHighlight);
+    ["L1", "L2", "L3", "L4", "L5"].forEach(function (layer) {
+      var b = $("pqc-layer-" + layer);
+      if (!b) return;
+      b.addEventListener("click", function () {
+        STATE.pqcLayer = STATE.pqcLayer === layer ? "" : layer;
+        writePqcHash();
+        renderPqcBody("pqc-layer-" + layer);
+      });
+    });
+    [["all", ""], ["P1", "P1"], ["P2", "P2"], ["P3", "P3"], ["gaps", "gaps"]].forEach(function (item) {
+      var b = $("pqc-pri-" + item[0]);
+      if (!b) return;
+      b.addEventListener("click", function () {
+        if (item[1] === "" || STATE.pqcFilter === item[1]) STATE.pqcFilter = "";
+        else STATE.pqcFilter = item[1];
+        writePqcHash();
+        renderPqcBody("pqc-pri-" + item[0]);
+      });
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-pqc-show]"), function (b) {
+      b.addEventListener("click", function () {
+        var tp = pqcRowById(b.getAttribute("data-pqc-show"));
+        if (tp) pqcShowInGraph(tp, b);
+      });
+    });
+    Array.prototype.forEach.call(doc.querySelectorAll("[data-pqc-details]"), function (b) {
+      b.addEventListener("click", function () {
+        var tp = pqcRowById(b.getAttribute("data-pqc-details"));
+        if (!tp) return;
+        var id = pqcOpenComponent(tp);
+        if (!id) return;
+        STATE.pqcOpenTp = tp.id;
+        STATE.tab = "details";
+        selectComponent(id);
+      });
+    });
+    if (focusId) {
+      var el = $(focusId);
+      if (el && el.focus) el.focus();
+    }
+  }
+  function printPqcWorksheet() {
+    var sheet = $("pqc-sheet");
+    if (!sheet) return;
+    sheet.innerHTML = pqcSheetHTML();
+    sheet.setAttribute("aria-hidden", "false");
+    doc.body.classList.add("pqc-printing");
+    try { window.print(); }
+    catch (e) { endPqcPrint(); }
+  }
+  function endPqcPrint() {
+    doc.body.classList.remove("pqc-printing");
+    var sheet = $("pqc-sheet");
+    if (sheet) sheet.setAttribute("aria-hidden", "true");
+    var btn = $("pqc-print");
+    if (btn && btn.focus) btn.focus();
+  }
+  function onPqcToggle() {
+    var btn = $("pqc-toggle");
+    STATE.pqcOn = !STATE.pqcOn;
+    if (btn) btn.setAttribute("aria-pressed", STATE.pqcOn ? "true" : "false");
+    if (!STATE.pqcOn) {
+      STATE.pqcHighlight = "";
+      pqcSetStatus("PQC lens off.");
+    }
+    writePqcHash();
+    pqcDirty = true;
+    render();
+    if (btn && btn.focus) btn.focus();
+    if (STATE.pqcOn && !pqcCache) {
+      ensurePqc().then(function () {
+        pqcDirty = true;
+        render();
+        if (btn && btn.focus) btn.focus();
+      });
+    }
+  }
+
+
   function renderGraph() {
     if (scopedOn()) { renderScopedGraph(); return; }
     var graphWrap = $("graph-wrap");
@@ -24517,6 +25302,11 @@ if (typeof module !== "undefined") module.exports = TM;
     if (graphEl) graphEl.style.setProperty("--diagram-w", L.width + "px");
     var cas = currentCascade(), onPath = {};
     if (cas) cas.reached.forEach(function (n) { if (n.via) onPath[n.via.edge + "|" + n.via.from] = true; });
+    var pqcDraw = pqcDiagramOn();
+    var pqcLinks = pqcDraw ? pqcIndexLinks() : {};
+    var pqcNodes = pqcDraw ? pqcIndexNodes() : {};
+    var pqcHiNodes = pqcHighlightNodeSet();
+    var pqcHiLinks = pqcHighlightLinkSet();
     svg.push('<svg xmlns="http://www.w3.org/2000/svg" id="graph-svg" viewBox="0 0 ' + L.width + ' ' + L.height + '" preserveAspectRatio="xMinYMin meet" role="group" aria-label="Component graph by SRF layer">');
     svg.push("<defs>");
     Object.keys(REL_STYLE).forEach(function (t) {
@@ -24547,9 +25337,13 @@ if (typeof module !== "undefined") module.exports = TM;
       var cx = mx - (p2[1] - p1[1]) / len * bend, cy = my + (p2[0] - p1[0]) / len * bend;
       var hot = cas && (onPath[r.id + "|" + r.from] || onPath[r.id + "|" + r.to]);
       var st = REL_STYLE[r.unclassified ? "unclassified" : r.derived ? "derived" : rkey];
+      var pqcTp = pqcLinks[r.id];
+      var edgeOpacity = (pqcDraw && !pqcTp) ? 0.25 : (cas && !hot ? 0.25 : r.derived ? 0.6 : 0.85);
+      if (pqcTp) svg.push(pqcHaloSVG(p1, p2, cx, cy, pqcTp, r.id, pqcHiLinks));
       svg.push('<path class="edge' + (hot ? " hot" : "") + '" data-rel="' + esc(r.id) + '" d="M' + p1[0].toFixed(1) + "," + p1[1].toFixed(1) + " Q" + cx.toFixed(1) + "," + cy.toFixed(1) + " " + p2[0].toFixed(1) + "," + p2[1].toFixed(1) +
-        '" stroke="' + st.color + '" stroke-dasharray="' + st.dash + '" stroke-width="' + (hot ? 3 : r.derived ? 0.8 : r.cascade === "soft" ? 0.9 : 1.4) + '" fill="none" opacity="' + (cas && !hot ? 0.25 : r.derived ? 0.6 : 0.85) + '"' + (r.type ? ' marker-end="url(#arr-' + (r.derived ? "derived" : r.type) + ')"' : "") + "><title>" + esc((r.derived ? "derived " : "") + (r.unclassified ? "unclassified, needs review" + (r.type ? " (tentative " + r.type + ")" : "") : r.type) + (r.cascade ? " (" + r.cascade + ")" : "") + ": " + compName(r.from) + " \u2192 " + compName(r.to) + (bd === "crosses" ? ". Crosses the customer-provider boundary." : "") + (r.derived ? ". Derived from " + (r.derived_from || []).join(" + ") + "; the cascade uses that chain." : "")) + "</title></path>");
+        '" stroke="' + st.color + '" stroke-dasharray="' + st.dash + '" stroke-width="' + (hot ? 3 : r.derived ? 0.8 : r.cascade === "soft" ? 0.9 : 1.4) + '" fill="none" opacity="' + edgeOpacity + '"' + (r.type ? ' marker-end="url(#arr-' + (r.derived ? "derived" : r.type) + ')"' : "") + "><title>" + esc((r.derived ? "derived " : "") + (r.unclassified ? "unclassified, needs review" + (r.type ? " (tentative " + r.type + ")" : "") : r.type) + (r.cascade ? " (" + r.cascade + ")" : "") + ": " + compName(r.from) + " \u2192 " + compName(r.to) + (bd === "crosses" ? ". Crosses the customer-provider boundary." : "") + (r.derived ? ". Derived from " + (r.derived_from || []).join(" + ") + "; the cascade uses that chain." : "")) + "</title></path>");
       if (bd === "crosses") svg.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4" fill="#fff" stroke="' + st.color + '" stroke-width="1.5"><title>Crosses the customer-provider boundary</title></circle>');
+      if (pqcTp) svg.push(pqcLinkChipSVG(p1, p2, cx, cy, pqcTp));
     });
     var loweredIds = {}; if (cas) cas.lowered.forEach(function (c) { loweredIds[c.to] = true; });
     m.components.forEach(function (c) {
@@ -24574,8 +25368,10 @@ if (typeof module !== "undefined") module.exports = TM;
       if (gap) extra.push("ownership gap");
       if (controlGap) extra.push(TM.CONTROL_GAP_LINE);
       if (loweredIds[c.id]) extra.push("lowered by a control");
-      svg.push('<g class="node" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="' + esc(visible + (extra.length ? ". " + extra.join(". ") : "")) + '">');
+      var pqcAria = pqcNodes[c.id] ? pqcNodeAria(pqcNodes[c.id]) : "";
+      svg.push('<g class="node" data-id="' + esc(c.id) + '" tabindex="0" role="button" aria-label="' + esc(visible + (extra.length ? ". " + extra.join(". ") : "") + pqcAria) + '">');
       svg.push('<rect x="' + p.x + '" y="' + p.y + '" width="' + NW + '" height="' + NH + '" rx="6" fill="' + fill + '" stroke="' + (sel ? "#0f172a" : gap ? "#dc2626" : loweredIds[c.id] ? "#059669" : "#94a3b8") + '" stroke-width="' + (sel ? 3 : gap || loweredIds[c.id] ? 2 : 1) + '"' + (gap ? ' stroke-dasharray="4 2"' : "") + "/>");
+      if (pqcHiNodes[c.id]) svg.push('<rect x="' + (p.x - 3) + '" y="' + (p.y - 3) + '" width="' + (NW + 6) + '" height="' + (NH + 6) + '" rx="8" fill="none" stroke="#1d4ed8" stroke-width="3" pointer-events="none"/>');
       nameLines.forEach(function (line, i) { svg.push('<text x="' + (p.x + 6) + '" y="' + (p.y + 13 + i * 12) + '" class="nlabel">' + esc(line) + "</text> "); });
       svg.push('<text x="' + (p.x + 6) + '" y="' + (p.y + 40) + '" class="nowner">' + esc(ol) + "</text> ");
       svg.push('<text x="' + (p.x + 6) + '" y="' + (p.y + 52) + '" class="nstatus">' + esc(statusText) + "</text> ");
@@ -24583,12 +25379,13 @@ if (typeof module !== "undefined") module.exports = TM;
       if (stateText) svg.push('<text x="' + (p.x + NW - 4) + '" y="' + (p.y + 52) + '" class="nstate" text-anchor="end">' + esc(stateText) + "</text>");
       svg.push("</g>");
     });
+    if (pqcDraw) svg.push(pqcNodeMarks(L));
     svg.push("</svg>");
     if (STATE.view === "list") { $("graph").innerHTML = listHTML(m, cas); wireList(); return; }
     $("graph").innerHTML = svg.join("");
     Array.prototype.forEach.call($("graph").querySelectorAll(".node"), function (g) {
-      g.addEventListener("click", function () { selectComponent(g.getAttribute("data-id")); });
-      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectComponent(g.getAttribute("data-id")); } });
+      g.addEventListener("click", function () { STATE.pqcOpenTp = ""; if (STATE.pqcOn) STATE.tab = "details"; selectComponent(g.getAttribute("data-id")); });
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); STATE.pqcOpenTp = ""; if (STATE.pqcOn) STATE.tab = "details"; selectComponent(g.getAttribute("data-id")); } });
     });
   }
   /* List view: the same components as text, grouped L1 at the top down to L5. */
@@ -24612,7 +25409,7 @@ if (typeof module !== "undefined") module.exports = TM;
   }
   function wireList() {
     Array.prototype.forEach.call($("graph").querySelectorAll("[data-lv]"), function (b) {
-      b.addEventListener("click", function () { selectComponent(b.getAttribute("data-lv")); });
+      b.addEventListener("click", function () { STATE.pqcOpenTp = ""; if (STATE.pqcOn) STATE.tab = "details"; selectComponent(b.getAttribute("data-lv")); });
     });
   }
   var REL_TYPES_ORDER = { composition: 0, aggregation: 0, assignment: 1, realization: 1, serving: 2, access: 3, flow: 3, triggering: 4, influence: 4 };
@@ -24694,6 +25491,8 @@ if (typeof module !== "undefined") module.exports = TM;
     }
     var om = c.operating_model || m.system.operating_model, mv = TM.MATRIX[c.layer][om];
     var o = c.owner, h = [];
+    var pqcBlock = pqcDrawerHTML(c.id);
+    if (pqcBlock) h.push(pqcBlock);
     h.push("<h3>" + esc(c.name) + "</h3>");
     h.push('<table class="kv"><tr><th>ID</th><td>' + esc(c.id) + "</td></tr><tr><th>Layer</th><td>" + c.layer + " " + esc(TM.layerName(c.layer)) + "</td></tr>");
     h.push("<tr><th>Type</th><td>" + esc(c.type) + "</td></tr><tr><th>SRF component</th><td>" + esc(c.srf_component || "not set") + "</td></tr>");
@@ -24931,6 +25730,7 @@ if (typeof module !== "undefined") module.exports = TM;
     $("panel").innerHTML = tabs[STATE.tab]();
     $("gap-count").textContent = String(TM.gaps(STATE.model).filter(function (g) { return g.severity === "high" || g.severity === "medium"; }).length);
     wirePanel();
+    if (pqcDirty) { renderPqcBody(); pqcDirty = false; }
     settleFocus();
   }
   function wirePanel() {
@@ -25260,6 +26060,8 @@ if (typeof module !== "undefined") module.exports = TM;
       renderGraph();
       applyZoom();
     });
+    $("pqc-toggle").addEventListener("click", onPqcToggle);
+    window.addEventListener("afterprint", endPqcPrint);
     $("zoom-out").addEventListener("click", function () { stepZoom(-1); });
     $("zoom-in").addEventListener("click", function () { stepZoom(1); });
     $("zoom-fit").addEventListener("click", function () {
@@ -25342,6 +26144,11 @@ if (typeof module !== "undefined") module.exports = TM;
     var hp = {}; (location.hash.slice(1).match(/[^&]+/g) || []).forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) hp[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
     STATE.exampleId = exampleRecord(hp.example).id;
     $("example-pick").value = STATE.exampleId;
+    if (hp.pqc === "1") {
+      STATE.pqcOn = true;
+      if (hp.pqcfilter === "P1" || hp.pqcfilter === "P2" || hp.pqcfilter === "P3" || hp.pqcfilter === "gaps") STATE.pqcFilter = hp.pqcfilter;
+      if (hp.pqclayer === "L1" || hp.pqclayer === "L2" || hp.pqclayer === "L3" || hp.pqclayer === "L4" || hp.pqclayer === "L5") STATE.pqcLayer = hp.pqclayer;
+    }
     load(EXAMPLE());
     if (hp.mode === "controls") { STATE.mode = "controls"; $("mode").value = "controls"; }
     if (hp.snapshot) { STATE.model.system.snapshot_id = hp.snapshot; $("snap").value = hp.snapshot; }
@@ -25374,12 +26181,16 @@ if (typeof module !== "undefined") module.exports = TM;
       render();
     }
     syncHeader();
+    if (STATE.pqcOn) {
+      ensurePqc().then(function () { pqcDirty = true; render(); });
+    }
   }
   window.TM_UI = { load: load, selectComponent: selectComponent, selectThreat: selectThreat, render: render, state: STATE, EXAMPLE_CATALOG: EXAMPLE_CATALOG, EXAMPLE: EXAMPLE, columnCount: columnCount, openOverlay: openOverlay, closeOverlay: closeOverlay, setAssessment: setAssessment };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
 })();
 
 </script>
+<div id="pqc-sheet" aria-hidden="true"></div>
 <site-footer></site-footer>
 </body>
 </html>
