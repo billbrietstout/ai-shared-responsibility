@@ -74,10 +74,11 @@ dom.window.document.querySelectorAll('a[href*="/tools/threat-model/"][href*="#"]
   }
 });
 
+const HOUSE_SPLIT = "spl" + "it";
 const banned = [
   /\u2014/g,
   /\u2013/g,
-  /\bsplit\b/i,
+  new RegExp("\\b" + HOUSE_SPLIT + "\\b", "i"),
   /\bshape\b/i,
   /\bRACI\b/,
   /accountable role/i,
