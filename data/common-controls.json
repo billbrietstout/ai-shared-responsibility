@@ -40,7 +40,13 @@
       "mitre_atlas",
       "nist_csf_2",
       "nist_cyber_ai",
-      "gdpr"
+      "gdpr",
+      "soc2",
+      "iso_27001",
+      "pci_dss",
+      "aiuc_1",
+      "nist_800_53",
+      "nist_800_63"
     ]
   },
   "optional_fields": [
@@ -53,7 +59,7 @@
     "implementing_persona_note"
   ],
   "principles_note": "principles lists informative IDs from data/ai-agentic-principles.json and data/security-principles.json. They create no governed_by edges.",
-  "mapping_status_note": "EU AI Act Article 4 text checked against the consolidated text of July 27, 2026 (02024R1689), as recorded in data/moral-regulatory-hierarchy.json. EUR-Lex was not fetched. ISO standards are cited by number only. Do not substitute invented IDs. EU AI Act Articles 10, 12, 15, 26, and 72 on the L2 controls repeat citations already in the sector control files and were not checked again against the consolidated text. GDPR Article 5 and the ISO/IEC 42001 Annex A numbers come from the controls' source request and were not checked against the standards. The L1 controls' EU AI Act articles other than Article 4 (6, 17, 25, 26, 27, 43, 49, 72, 73, and Annex III), the NIST AI RMF subcategory wording on SRF-COM-L1-002 to 010 (taken from NIST AI 100-1 where the repository holds it), and the ISO/IEC 42001 clause and Annex A numbers on those controls come from the controls' source request and were not checked against the consolidated text or the standard. EU AI Act Articles 9, 13, 14, 15, and 86 on the L3 controls repeat citations already in the sector control files and were not checked again against the consolidated text. SRF-COM-L3-008 names EU AI Act Article 50 in its description only. The hierarchy has no Article 50 obligation record, so no obligation id was created and the citation stays unmatched. The ISO/IEC 42001 Annex A numbers on the L3 controls come from the source request and were not checked against the standard. EU AI Act Articles 12 and 15 on the L4 controls repeat citations already in the sector control files or in earlier common controls and were not checked again against the consolidated text. The ISO/IEC 42001 Annex A numbers on the L4 controls (A.4.5, A.6.2.4, A.6.2.5, and A.6.2.8) come from the source request and were not checked against the standard. The NIST AI RMF subcategory wording on the L4 controls repeats glosses already used in this file. EU AI Act Articles 9, 11, 13, 15, 43, 53, and 72 and Annex IV on the L5 controls repeat citations already in the sector control files or in earlier common controls and were not checked again against the consolidated text. Article 55 is not cited on these controls. The hierarchy has no Article 55 obligation record, so no obligation id was created. The ISO/IEC 42001 Annex A numbers on the L5 controls (A.6.2.4, A.6.2.7, A.8.2, and A.8.5) come from the source request and were not checked against the standard. ISO/IEC 42001 citations that say edition-level name the standard and not an annex control. The NIST AI RMF subcategory wording on the L5 controls repeats glosses already used in this file, except MANAGE 3.2, whose gloss is the first sentence of that subcategory in NIST AI 100-1.",
+  "mapping_status_note": "EU AI Act Article 4 text checked against the consolidated text of July 27, 2026 (02024R1689), as recorded in data/moral-regulatory-hierarchy.json. EUR-Lex was not fetched. ISO standards are cited by number only. Do not substitute invented IDs. EU AI Act Articles 10, 12, 15, 26, and 72 on the L2 controls repeat citations already in the sector control files and were not checked again against the consolidated text. GDPR Article 5 and the ISO/IEC 42001 Annex A numbers come from the controls' source request and were not checked against the standards. The L1 controls' EU AI Act articles other than Article 4 (6, 17, 25, 26, 27, 43, 49, 72, 73, and Annex III), the NIST AI RMF subcategory wording on SRF-COM-L1-002 to 010 (taken from NIST AI 100-1 where the repository holds it), and the ISO/IEC 42001 clause and Annex A numbers on those controls come from the controls' source request and were not checked against the consolidated text or the standard. EU AI Act Articles 9, 13, 14, 15, and 86 on the L3 controls repeat citations already in the sector control files and were not checked again against the consolidated text. SRF-COM-L3-008 names EU AI Act Article 50 in its description only. The hierarchy has no Article 50 obligation record, so no obligation id was created and the citation stays unmatched. The ISO/IEC 42001 Annex A numbers on the L3 controls come from the source request and were not checked against the standard. EU AI Act Articles 12 and 15 on the L4 controls repeat citations already in the sector control files or in earlier common controls and were not checked again against the consolidated text. The ISO/IEC 42001 Annex A numbers on the L4 controls (A.4.5, A.6.2.4, A.6.2.5, and A.6.2.8) come from the source request and were not checked against the standard. The NIST AI RMF subcategory wording on the L4 controls repeats glosses already used in this file. EU AI Act Articles 9, 11, 13, 15, 43, 53, and 72 and Annex IV on the L5 controls repeat citations already in the sector control files or in earlier common controls and were not checked again against the consolidated text. Article 55 is not cited on these controls. The hierarchy has no Article 55 obligation record, so no obligation id was created. The ISO/IEC 42001 Annex A numbers on the L5 controls (A.6.2.4, A.6.2.7, A.8.2, and A.8.5) come from the source request and were not checked against the standard. ISO/IEC 42001 citations that say edition-level name the standard and not an annex control. The NIST AI RMF subcategory wording on the L5 controls repeats glosses already used in this file, except MANAGE 3.2, whose gloss is the first sentence of that subcategory in NIST AI 100-1. SOC 2, ISO/IEC 27001, PCI DSS, and AIUC-1 values are criteria, clause, requirement, or Annex A IDs only; no standard text is reproduced. SOC 2 criteria, ISO/IEC 27001 clause and Annex A numbers, PCI DSS requirements, and NIST SP 800-53 Rev. 5 controls come from the Secure Controls Framework 2026.4 workbook (GitHub release 2026.4, published 2026-12-07), through SCF controls an SRF author chose by title for each common control, and were not checked against the standards themselves. NIST SP 800-53 IDs prefer the FedRAMP R5 Moderate column of that workbook and were checked against the SP 800-53 Rev. 5 corpus in nist-ai-rmf/sp800-53/. Where an AIUC-1 requirement links to a SOC 2 criterion in the AIUC-1 SOC 2 crosswalk, that criterion was added to soc2. AIUC-1 requirement IDs were chosen by title and by shared NIST AI RMF, ISO/IEC 42001, and CSA AICM IDs in the AIUC-1 crosswalks, and were checked against the October 2026 workbook, which has 50 active requirements; C011, C012, D002, E007, and E014 are retired and are not cited. ISO/IEC 27001 Annex A numbers follow the ISO/IEC 27002:2022 section numbers used by the SCF and were not checked against the paywalled standard. N/A on these six keys means no open-crosswalk ID was verified for that control; it is not a finding that the framework is silent. nist_800_63 cites NIST SP 800-63B-4 at volume level on SRF-COM-L4-001 only, as an analogy, because SP 800-63 covers people and its section IDs were not verified; every other control is N/A. Kantara Service Assessment Criteria are not used because recipients agree not to create derivative works.",
   "eu_ai_act_citation_format": "EU AI Act citations use the form 'Article N' with an optional short gloss in parentheses. 'N/A' means no EU AI Act nexus. 'TBD:' prefix marks an unverified mapping.",
   "controls": [
     {
@@ -85,7 +91,13 @@
         "nist_ai_rmf": "GOVERN 1.2 (trustworthy AI characteristics are integrated into policies)",
         "eu_ai_act": "Article 4 (AI literacy; requires providers and deployers to take measures to support AI literacy; sets no required level)",
         "iso_42001": "ISO/IEC 42001:2023, Clause 7.3",
-        "aicm": "GRC-09 (Acceptable Use of the AI Service)"
+        "aicm": "GRC-09 (Acceptable Use of the AI Service)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.1, CC5.3",
+        "iso_27001": "ISO/IEC 27001:2022, Clause 7.3",
+        "pci_dss": "PCI DSS v4.0.1, Requirement 12.6.3",
+        "aiuc_1": "AIUC-1 (October 2026), E010",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "aup_user_acknowledgment_currency",
@@ -127,7 +139,13 @@
         "nist_ai_rmf": "GOVERN 1.2 (trustworthy AI characteristics are integrated into policies); MANAGE 4.3 (incidents and errors are communicated to relevant AI actors, including affected communities)",
         "eu_ai_act": "Article 26 (deployer obligations; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.3.3 and A.9.4",
-        "aicm": "GRC-09 (Acceptable Use of the AI Service)"
+        "aicm": "GRC-09 (Acceptable Use of the AI Service)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.1, CC5.1, CC5.3, PI1.4",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), C004, E010",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_use_conformance_review_coverage",
@@ -168,7 +186,13 @@
         "nist_ai_rmf": "GOVERN 1.2 (trustworthy AI characteristics are integrated into policies); GOVERN 1.4 (the risk management process and its outcomes are set through transparent policies and procedures); GOVERN 1.5 (ongoing monitoring and periodic review of the risk management process are planned)",
         "eu_ai_act": "Article 26 (deployer obligations; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Clause 5.2 and Annex A, A.2.2 and A.2.4",
-        "aicm": "GRC-09 (Acceptable Use of the AI Service)"
+        "aicm": "GRC-09 (Acceptable Use of the AI Service)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.2, CC1.4, CC2.2, CC5.3",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.1, A.5.37; Clauses 5.2, 7.5.1, 7.5.2, 7.5.3",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 1.1.1, 2.1.1, 3.1.1, 4.1.1, 5.1.1, 6.1.1",
+        "aiuc_1": "AIUC-1 (October 2026), E010, E013, E017",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, AC-1, AT-1, AU-1, CA-1, CM-1, CP-1",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "aup_issued_versioned_and_reviewed",
@@ -209,7 +233,13 @@
         "nist_ai_rmf": "GOVERN 1.6 (mechanisms are in place to inventory AI systems); MAP 1.5 (organizational risk tolerances are determined and documented)",
         "eu_ai_act": "Article 6 (classification of high-risk AI systems; where in scope); Article 49 (registration; where in scope); Annex III (high-risk use cases; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Clause 6.1.2 and Annex A, A.4.2",
-        "aicm": "GRC-02 (Risk Management Program)"
+        "aicm": "GRC-02 (Risk Management Program)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.3, CC2.1, CC3.1, CC6.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.9",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 6.3.2, 9.5.1, 11.2, 11.2.2",
+        "aiuc_1": "AIUC-1 (October 2026), C001, E013",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CM-8",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_inventory_entry_completeness",
@@ -254,7 +284,13 @@
         "nist_ai_rmf": "GOVERN 2.1 (roles, responsibilities, and lines of communication for AI risk are documented); GOVERN 2.3 (executive leadership takes responsibility for decisions about AI risk)",
         "eu_ai_act": "Article 17 (quality management system; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Clauses 5.1, 5.3, and 9.3, and Annex A, A.3.2",
-        "aicm": "GRC-06 (Governance Responsibility Model); GRC-02 (Risk Management Program)"
+        "aicm": "GRC-06 (Governance Responsibility Model); GRC-02 (Risk Management Program)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.1, CC1.3, CC1.4, CC5.3",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.2; Clauses 5.1, 5.3",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 1.1.2, 2.1.2, 3.1.2, 4.1.2, 5.1.2, 6.1.2",
+        "aiuc_1": "AIUC-1 (October 2026), C001, E004",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, PL-9, PM-2, PM-6, PM-29",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "governance_body_executive_and_appetite_current",
@@ -301,7 +337,13 @@
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.10.2 and A.10.3",
         "owasp_llm": "LLM03: Supply Chain",
         "aicm": "STA-14 (Supply Chain Governance Review); STA-11 (Supply Chain Agreement Review)",
-        "cis": "CIS Control 15: Service Provider Management"
+        "cis": "CIS Control 15: Service Provider Management",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.1, CC2.3, CC9.1, CC9.2",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.19, A.5.20, A.5.21, A.5.22, A.8.30",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 8.2.3, 12.8, 12.8.1, 12.9, 12.9.1, 12.9.2",
+        "aiuc_1": "AIUC-1 (October 2026), E006, E009",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, SA-4, SA-9(1), SR-2, SR-2(1), SR-3(3)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_supplier_register_coverage",
@@ -343,7 +385,13 @@
         "nist_ai_rmf": "MAP 1.1 (the intended purpose, context of use, and prospective settings of the AI system are understood and documented); MAP 5.1 (the likelihood and magnitude of each identified impact are identified and documented)",
         "eu_ai_act": "Article 27 (fundamental rights impact assessment for deployers; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Clauses 6.1.4 and 8.4, and Annex A, A.5.2 to A.5.5",
-        "aicm": "GRC-10 (AI Impact Assessment)"
+        "aicm": "GRC-10 (AI Impact Assessment)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.3, CC3.2, CC5.2, PI1.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.33",
+        "pci_dss": "PCI DSS v4.0.1, Requirement A3.2.2",
+        "aiuc_1": "AIUC-1 (October 2026), C001, E012, E013",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, RA-8",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "impact_assessment_before_go_live_coverage",
@@ -385,7 +433,13 @@
         "nist_ai_rmf": "MANAGE 4.1 (post-deployment monitoring plans are implemented, including incident response and recovery); MANAGE 4.3 (incidents and errors are communicated to relevant AI actors, including affected communities)",
         "eu_ai_act": "Article 73 (reporting of serious incidents; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Clause 10.2 and Annex A, A.8.4",
-        "aicm": "LOG-13 (Failures and Anomalies Reporting)"
+        "aicm": "LOG-13 (Failures and Anomalies Reporting)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.2, CC2.3, CC7.3, CC7.4",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.24, A.6.8",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 10.7, 10.7.1, 10.7.2, 10.7.3, 12.10, A3.5",
+        "aiuc_1": "AIUC-1 (October 2026), E001, E002, E003",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, IR-6",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_incident_deadline_adherence",
@@ -425,7 +479,13 @@
       "mappings": {
         "nist_ai_rmf": "GOVERN 2.2 (personnel and partners receive AI risk management training for their duties)",
         "eu_ai_act": "Article 4 (AI literacy, as amended; consolidated text of July 27, 2026; requires providers and deployers to take measures to support AI literacy and sets no required level)",
-        "iso_42001": "ISO/IEC 42001:2023, Clauses 7.2 and 7.3, and Annex A, A.4.6"
+        "iso_42001": "ISO/IEC 42001:2023, Clauses 7.2 and 7.3, and Annex A, A.4.6",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.4, CC2.2, CC5.3",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.4, A.6.3; Clause 7.4",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 1.1.2, 8.3.8, 9.5.1, 12.6, 12.6.1, 12.6.3",
+        "aiuc_1": "N/A",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, AT-2, AT-3",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_role_training_currency",
@@ -466,7 +526,13 @@
         "nist_ai_rmf": "GOVERN 1.7 (processes are in place for decommissioning and phasing out AI systems safely); MANAGE 4.1 (post-deployment monitoring plans are implemented, including change management and decommissioning)",
         "eu_ai_act": "Article 43 (conformity assessment of substantially modified systems; where in scope); Article 72 (post-market monitoring; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Clause 6.3 and Annex A, A.6.2.6",
-        "aicm": "MDS-10 (Model Continuous Monitoring); GRC-01 (Governance Program Policy and Procedures)"
+        "aicm": "MDS-10 (Model Continuous Monitoring); GRC-01 (Governance Program Policy and Procedures)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.2, CC3.4, CC6.8, CC8.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.8.19, A.8.32; Clause 6.3",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 1.2.2, 6.5, 6.5.1, 6.5.2, 6.5.3, 12.4.2",
+        "aiuc_1": "AIUC-1 (October 2026), C008, E008, E013",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CM-3",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_lifecycle_control_coverage",
@@ -513,7 +579,13 @@
         "eu_ai_act": "Article 10 (data and data governance; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.7.3 and A.7.5",
         "owasp_llm": "LLM03: Supply Chain",
-        "aicm": "DSP-20 (Data Provenance and Transparency)"
+        "aicm": "DSP-20 (Data Provenance and Transparency)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), C1.1, C1.2, CC2.1, CC3.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.21",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), A001, A007",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, PM-22, SA-10(5), SI-18, SR-4, SR-4(1), SR-4(2)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "dataset_provenance_record_coverage",
@@ -560,7 +632,13 @@
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM02: Sensitive Information Disclosure",
         "aicm": "DSP-04 (Data Classification); DSP-03 (Data Inventory)",
-        "cis": "CIS Control 3: Data Protection"
+        "cis": "CIS Control 3: Data Protection",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), C1.1, CC1.2, CC2.1, CC6.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.9, A.5.12",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 9.4.2, A3.2.5",
+        "aiuc_1": "AIUC-1 (October 2026), A001, A006",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, PM-23, PM-24",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_accessible_store_label_coverage",
@@ -606,7 +684,13 @@
         "nist_ai_rmf": "MAP 2.3 (data collection and selection considerations are documented); MEASURE 2.11 (fairness and bias are evaluated and documented)",
         "eu_ai_act": "Article 10 (data and data governance, including examination for bias; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.7.4, A.7.6, and A.5.4",
-        "aicm": "DSP-24 (Data Differentiation and Relevance)"
+        "aicm": "DSP-24 (Data Differentiation and Relevance)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.1",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "N/A",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, PM-22, SI-18, SI-18(1)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "data_quality_and_bias_assessment_currency",
@@ -648,7 +732,13 @@
         "nist_ai_rmf": "MEASURE 2.4 (the deployed AI system is monitored for changes); MANAGE 4.1 (post-deployment monitoring plans are implemented)",
         "eu_ai_act": "Article 72 (post-market monitoring; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.6",
-        "aicm": "MDS-10 (Model Continuous Monitoring)"
+        "aicm": "MDS-10 (Model Continuous Monitoring)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.1, CC3.2, CC7.2, CC7.3",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), C008, E015",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "input_drift_score",
@@ -689,7 +779,13 @@
       "mappings": {
         "nist_ai_rmf": "MEASURE 2.8 (risks associated with transparency and accountability are examined and documented)",
         "eu_ai_act": "Article 12 (record-keeping; where in scope); Article 26 (deployer obligations, including log retention; where in scope)",
-        "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.8"
+        "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.8",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), C1.2, CC2.1, P4.2, PI1.5",
+        "iso_27001": "N/A",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 10.5, 10.5.1",
+        "aiuc_1": "AIUC-1 (October 2026), E015",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, AU-11",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_log_retention_compliance",
@@ -736,7 +832,13 @@
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "gdpr": "Article 5 (principles for processing personal data, including purpose limitation and data minimization; where in scope)",
         "owasp_llm": "LLM02: Sensitive Information Disclosure",
-        "aicm": "DSP-04 (Data Classification)"
+        "aicm": "DSP-04 (Data Classification)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC6.1, CC6.6, CC6.7, CC6.8",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.14, A.8.3, A.8.12, A.8.20, A.8.21",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 1.3.3, 1.4, 1.4.1, 1.4.2, 11.5.1, A3.2.6",
+        "aiuc_1": "AIUC-1 (October 2026), A001, A003, A005, A006",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, AC-4, SC-7, SI-4(18)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "data_boundary_verification_currency",
@@ -782,7 +884,13 @@
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity, including measures against data poisoning; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM04: Data and Model Poisoning",
-        "aicm": "DSP-21 (Data Poisoning Prevention & Detection)"
+        "aicm": "DSP-21 (Data Poisoning Prevention & Detection)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.3, CC4.1, CC4.2, CC6.6",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), B001, B002",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ingestion_poisoning_check_coverage",
@@ -830,7 +938,13 @@
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM08: Vector and Embedding Weaknesses",
-        "aicm": "AIS-14 (AI Cache Protection); DSP-23 (Data Integrity Check)"
+        "aicm": "AIS-14 (AI Cache Protection); DSP-23 (Data Integrity Check)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC5.2, CC6.1, CC6.3, CC6.7",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.8.24",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 3.3.2, 3.5, 8.3.2, 9.4",
+        "aiuc_1": "AIUC-1 (October 2026), A003, A005, B008",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, SC-13, SC-28, SC-28(1)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "runtime_store_protection_coverage",
@@ -879,7 +993,13 @@
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM01: Prompt Injection",
-        "aicm": "AIS-08 (Input Validation); AIS-15 (Prompt Differentiation)"
+        "aicm": "AIS-08 (Input Validation); AIS-15 (Prompt Differentiation)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.3, CC4.1, CC4.2, CC6.6",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), B001, B002, B005",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, SI-10(6)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "prompt_injection_defense_coverage",
@@ -925,7 +1045,13 @@
         "eu_ai_act": "Article 14 (human oversight; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM06: Excessive Agency",
-        "aicm": "AIS-11 (Agents Security Boundaries); IAM-19 (Agent Access Restriction)"
+        "aicm": "AIS-11 (Agents Security Boundaries); IAM-19 (Agent Access Restriction)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC5.1, CC6.1, CC6.3, P4.1",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), A003, B006, D003",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "agent_scope_and_tool_check_coverage",
@@ -971,7 +1097,13 @@
         "nist_ai_rmf": "GOVERN 3.2 (policies define human-AI configurations and oversight); MAP 3.5 (processes for human oversight are assessed)",
         "eu_ai_act": "Article 14 (human oversight; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.9.2",
-        "aicm": "GRC-15 (Human supervision)"
+        "aicm": "GRC-15 (Human supervision)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), PI1.1, PI1.3",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), C007, C009",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "high_impact_approval_coverage",
@@ -1016,7 +1148,13 @@
         "nist_ai_rmf": "MANAGE 2.4 (mechanisms are in place to disengage systems that deviate from intended use)",
         "eu_ai_act": "Article 14 (human oversight; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
-        "aicm": "GRC-15 (Human supervision)"
+        "aicm": "GRC-15 (Human supervision)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), PI1.1, PI1.3",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), C009",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "stop_test_coverage",
@@ -1062,7 +1200,13 @@
         "nist_ai_rmf": "MEASURE 2.9 (the AI model is explained, validated, and documented)",
         "eu_ai_act": "Article 13 (transparency and provision of information; where in scope); Article 86 (right to explanation of individual decision-making; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.8.2 and A.8.3",
-        "aicm": "GRC-15 (Human supervision)"
+        "aicm": "GRC-15 (Human supervision)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.2, CC2.3, CC6.1, PI1.1",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), C009, E016, E017",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "adverse_decision_notice_and_appeal_coverage",
@@ -1105,7 +1249,13 @@
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM05: Improper Output Handling",
-        "aicm": "AIS-09 (Output Validation); TVM-11 (Guardrails)"
+        "aicm": "AIS-09 (Output Validation); TVM-11 (Guardrails)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC5.1, CC6.8, PI1.4",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), C003, C004, C006",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, SI-15",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "output_filter_measurement_coverage",
@@ -1150,7 +1300,13 @@
         "eu_ai_act": "Article 9 (risk management system; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.4",
         "owasp_llm": "LLM01: Prompt Injection",
-        "aicm": "AIS-05 (Application Security Testing); MDS-06 (Adversarial Attack Analysis); TVM-06 (Penetration Testing)"
+        "aicm": "AIS-05 (Application Security Testing); MDS-06 (Adversarial Attack Analysis); TVM-06 (Penetration Testing)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.3, CC3.2, CC4.1, CC4.2",
+        "iso_27001": "N/A",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 11.4, 11.4.1, 11.4.2, 11.4.3, 11.4.4, 11.4.5",
+        "aiuc_1": "AIUC-1 (October 2026), B001, C002, C010, D004",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CA-8, CA-8(2)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "pre_deployment_test_coverage",
@@ -1193,7 +1349,13 @@
       "mappings": {
         "nist_ai_rmf": "MEASURE 2.8 (risks associated with transparency and accountability are examined and documented)",
         "eu_ai_act": "Unmatched (no obligation record for the transparency duty named in the control text; no obligation id is assigned)",
-        "iso_42001": "ISO/IEC 42001:2023, Annex A, A.8.2"
+        "iso_42001": "ISO/IEC 42001:2023, Annex A, A.8.2",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.2, CC2.3, CC6.1",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), E016, E017",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_disclosure_and_label_coverage",
@@ -1236,7 +1398,13 @@
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "cis": "CIS Control 6: Access Control Management",
-        "aicm": "IAM-14 (Strong Authentication); IAM-16 (Authorization Mechanisms)"
+        "aicm": "IAM-14 (Strong Authentication); IAM-16 (Authorization Mechanisms)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC5.1, CC5.2, CC6.1, CC6.6",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.15, A.5.17, A.5.18",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 7.1, 7.2, 7.2.1, 7.3, 7.3.1, 8.3.3",
+        "aiuc_1": "AIUC-1 (October 2026), B006, B007",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, IA-4, IA-4(4), IA-5, IA-5(1)",
+        "nist_800_63": "NIST SP 800-63B-4 (volume level; section IDs not verified)"
       },
       "threshold": {
         "metric": "model_endpoint_auth_coverage",
@@ -1283,7 +1451,13 @@
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "cis": "CIS Control 4: Secure Configuration of Enterprise Assets and Software",
-        "aicm": "TVM-11 (Guardrails)"
+        "aicm": "TVM-11 (Guardrails)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.2, CC3.4, CC7.1, CC8.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.8.3, A.8.9, A.8.12, A.8.19, A.8.32; Clause 6.3",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 1.2.2, 2.1, 2.2, 6.5, 6.5.1, 8.5",
+        "aiuc_1": "AIUC-1 (October 2026), C003, C004, C005",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CM-3, CM-9",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "guardrail_baseline_change_and_bypass_coverage",
@@ -1328,7 +1502,13 @@
         "eu_ai_act": "Article 12 (record-keeping; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.8",
         "cis": "CIS Control 8: Audit Log Management",
-        "aicm": "LOG-03 (Security Monitoring and Alerting); LOG-13 (Failures and Anomalies Reporting)"
+        "aicm": "LOG-03 (Security Monitoring and Alerting); LOG-13 (Failures and Anomalies Reporting)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.1, CC3.2, CC7.2, PI1.4",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.8.15, A.8.16",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 10.1, 10.4.3, 10.7, 10.7.1, 10.7.2, 10.7.3",
+        "aiuc_1": "AIUC-1 (October 2026), B002, C008, E015",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, AC-2(12), AU-2, AU-3, SI-4",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_request_log_and_alert_review_coverage",
@@ -1374,7 +1554,13 @@
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM02: Sensitive Information Disclosure",
         "cis": "CIS Control 3: Data Protection",
-        "aicm": "CEK-03 (Data Encryption, including in-use); LOG-10 (Encryption Monitoring and Reporting)"
+        "aicm": "CEK-03 (Data Encryption, including in-use); LOG-10 (Encryption Monitoring and Reporting)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), C1.1, CC5.2, CC6.1, CC6.7",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.14, A.8.24, A.8.26",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 4.2, 4.2.1, 8.3.2, A2.1, A2.1.1, A2.1.2",
+        "aiuc_1": "AIUC-1 (October 2026), B008, E005",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, IA-13(1), SC-8, SC-8(1), SC-13, SC-28, SC-28(1)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "ai_data_and_weight_encryption_coverage",
@@ -1418,7 +1604,13 @@
         "nist_ai_rmf": "MEASURE 2.7 (security and resilience are evaluated and documented)",
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.4.5",
-        "owasp_llm": "LLM10: Unbounded Consumption"
+        "owasp_llm": "LLM10: Unbounded Consumption",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), A1.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.8.6",
+        "pci_dss": "N/A",
+        "aiuc_1": "N/A",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, SC-5",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "serving_availability_capacity_and_failover_coverage",
@@ -1465,7 +1657,13 @@
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM03: Supply Chain; LLM04: Data and Model Poisoning",
-        "aicm": "MDS-08 (Model Integrity Checks); MDS-09 (Model Signing/Ownership Verification)"
+        "aicm": "MDS-08 (Model Integrity Checks); MDS-09 (Model Signing/Ownership Verification)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC5.2, CC6.1, CC6.8, CC7.1",
+        "iso_27001": "N/A",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 10.3.4, 10.4, 11.5, 11.5.2, 11.6.1",
+        "aiuc_1": "AIUC-1 (October 2026), B008",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CM-14, SA-9(7), SI-4(24), SI-7(15), SR-10, SR-11",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "signed_safe_artifact_load_coverage",
@@ -1509,7 +1707,13 @@
       "mappings": {
         "nist_ai_rmf": "MANAGE 2.4 (mechanisms are in place to disengage systems that deviate from intended use); MANAGE 4.1 (post-deployment monitoring plans are implemented, including change management and decommissioning)",
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
-        "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.5"
+        "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.5",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.2, CC3.4, CC6.8, CC8.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.8.19, A.8.32; Clause 6.3",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 1.2.2, 6.5, 6.5.1, 6.5.2, 6.5.3, 12.4.2",
+        "aiuc_1": "AIUC-1 (October 2026), C002, C008",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CM-2(3), CM-3",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "measured_rollback_time",
@@ -1553,7 +1757,13 @@
         "nist_ai_rmf": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)",
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
-        "owasp_llm": "LLM02: Sensitive Information Disclosure"
+        "owasp_llm": "LLM02: Sensitive Information Disclosure",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC5.2, CC6.1, CC6.6, CC6.7",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.14, A.5.23, A.8.3, A.8.20, A.8.22",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 1.3, 1.3.1, 1.3.2, 1.4.2, A1.1, A1.1.4",
+        "aiuc_1": "AIUC-1 (October 2026), A005, B004, B008",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, AC-4, AC-4(21)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "tenant_isolation_and_default_deny_egress_coverage",
@@ -1600,7 +1810,13 @@
         "eu_ai_act": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.4",
         "cis": "CIS Control 7: Continuous Vulnerability Management; CIS Control 18: Penetration Testing",
-        "aicm": "A&A-02 (Independent Assessments); TVM-06 (Penetration Testing); TVM-07 (Vulnerability Remediation Schedule); TVM-09 (Vulnerability Management Reporting)"
+        "aicm": "A&A-02 (Independent Assessments); TVM-06 (Penetration Testing); TVM-07 (Vulnerability Remediation Schedule); TVM-09 (Vulnerability Management Reporting)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC3.2, CC3.4, CC7.1, CC8.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.8.8",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 6.3, 6.3.1, 6.3.3, 11.3, 11.3.1, 11.3.2",
+        "aiuc_1": "AIUC-1 (October 2026), B001, B008, C010",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, PM-4, RA-5, SA-15(7), SC-18(1), SI-2, SI-3",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "platform_assessment_and_patch_coverage",
@@ -1646,7 +1862,13 @@
         "eu_ai_act": "Article 11 (technical documentation; where in scope); Article 13 (transparency and provision of information; where in scope); Article 53 (obligations of providers of general-purpose AI models; where in scope); Annex IV (technical documentation; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.7 and A.8.2",
         "owasp_llm": "LLM09: Misinformation",
-        "aicm": "MDS-03 (Model Documentation); MDS-04 (Model Documentation Requirements)"
+        "aicm": "MDS-03 (Model Documentation); MDS-04 (Model Documentation Requirements)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC1.3, CC2.3, CC4.1, CC5.3",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), E013, E017",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "model_card_coverage",
@@ -1691,7 +1913,13 @@
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM03: Supply Chain; LLM04: Data and Model Poisoning",
         "cis": "CIS Control 16: Application Software Security",
-        "aicm": "MDS-08 (Model Integrity Checks); MDS-09 (Model Signing/Ownership Verification)"
+        "aicm": "MDS-08 (Model Integrity Checks); MDS-09 (Model Signing/Ownership Verification)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC5.2, CC6.1, CC6.6, CC6.7",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.21",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), B008",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CM-14, SA-10(5), SI-7(15), SR-4, SR-4(1), SR-4(2)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "signed_release_and_ai_bill_of_materials_coverage",
@@ -1739,7 +1967,13 @@
         "iso_42001": "ISO/IEC 42001:2023 (edition-level)",
         "owasp_llm": "LLM03: Supply Chain; LLM04: Data and Model Poisoning",
         "cis": "CIS Control 7: Continuous Vulnerability Management",
-        "aicm": "TVM-07 (Vulnerability Remediation Schedule); TVM-09 (Vulnerability Management Reporting)"
+        "aicm": "TVM-07 (Vulnerability Remediation Schedule); TVM-09 (Vulnerability Management Reporting)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC3.2, CC3.4, CC4.2, CC8.1",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.8.8",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 6.3, 6.3.1, 6.3.3, 11.3, 11.3.1, 11.3.2",
+        "aiuc_1": "AIUC-1 (October 2026), B001, C008",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, PM-4, RA-5(11), SA-15(7), SC-18(1), SI-2, SI-3",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "vulnerability_notice_and_fix_coverage",
@@ -1786,7 +2020,13 @@
         "eu_ai_act": "Article 9 (risk management system; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope); Article 53 (obligations of providers of general-purpose AI models; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.4",
         "owasp_llm": "LLM01: Prompt Injection; LLM02: Sensitive Information Disclosure; LLM09: Misinformation",
-        "aicm": "MDS-06 (Adversarial Attack Analysis); MDS-07 (Model Hardening); GRC-10 (AI Impact Assessment); MDS-03 (Model Documentation)"
+        "aicm": "MDS-06 (Adversarial Attack Analysis); MDS-07 (Model Hardening); GRC-10 (AI Impact Assessment); MDS-03 (Model Documentation)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.3, CC3.2, CC4.1, CC4.2",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), B001, C002, C010, D004",
+        "nist_800_53": "N/A",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "prerelease_evaluation_and_baseline_coverage",
@@ -1831,7 +2071,13 @@
         "nist_ai_rmf": "MEASURE 2.4 (the deployed AI system is monitored for changes); MANAGE 4.1 (post-deployment monitoring plans are implemented, including change management and decommissioning); MANAGE 3.2 (pre-trained models used for development are monitored as part of regular monitoring and maintenance)",
         "eu_ai_act": "Article 13 (transparency and provision of information; where in scope); Article 43 (conformity assessment; where in scope); Article 72 (post-market monitoring; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.8.5",
-        "aicm": "MDS-10 (Model Continuous Monitoring); STA-11 (Supply Chain Agreement Review)"
+        "aicm": "MDS-10 (Model Continuous Monitoring); STA-11 (Supply Chain Agreement Review)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.1, CC2.2, CC3.2, CC8.1",
+        "iso_27001": "N/A",
+        "pci_dss": "N/A",
+        "aiuc_1": "AIUC-1 (October 2026), C008",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CM-9",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "deployer_notice_within_recorded_period",
@@ -1875,7 +2121,13 @@
         "nist_ai_rmf": "MEASURE 1.3 (independent assessors are involved in TEVV)",
         "eu_ai_act": "Article 43 (conformity assessment; where in scope)",
         "iso_42001": "ISO/IEC 42001:2023, Annex A, A.6.2.4",
-        "aicm": "A&A-02 (Independent Assessments); MDS-06 (Adversarial Attack Analysis)"
+        "aicm": "A&A-02 (Independent Assessments); MDS-06 (Adversarial Attack Analysis)",
+        "soc2": "SOC 2 TSC 2017 (revised points of focus 2022), CC2.3, CC4.1, PI1.3, PI1.4",
+        "iso_27001": "ISO/IEC 27001:2022, Annex A, A.5.35",
+        "pci_dss": "PCI DSS v4.0.1, Requirements 11.4.1, 11.4.2, 11.4.3, 11.4.5, 11.4.6",
+        "aiuc_1": "AIUC-1 (October 2026), C010, D004, E018",
+        "nist_800_53": "NIST SP 800-53 Rev. 5, CA-2(1), CA-7(1), CA-8(1)",
+        "nist_800_63": "N/A"
       },
       "threshold": {
         "metric": "independent_validation_coverage",
