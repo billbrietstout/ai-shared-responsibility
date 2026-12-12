@@ -12,7 +12,20 @@
 <link rel="preload" href="/assets/fonts/SourceSerif4Display-Semibold.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/shared/styles.css" />
 <style>
-  .pg-wrap { max-width: 65ch; margin-inline: auto; overflow-wrap: anywhere; }
+  .pg-wrap { width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+  .pg-prose,
+  .page-hero__lede,
+  .pg-label,
+  .pg-disclaimer,
+  .pg-hint,
+  .pg-callout p,
+  .pg-body section > p,
+  .pg-body section > ul:not(.pg-layers):not(.pg-learn),
+  .pg-body section > ol.pg-steps,
+  .pg-dates p,
+  .pg-dates li,
+  #pg-dates-defs,
+  #pg-dates-notes { max-width: min(68ch, 720px); }
   .pg-bc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--text-sm); color: var(--slate-600); margin-bottom: var(--sp-4); }
   .pg-bc a { color: var(--slate-700); text-decoration: none; }
   .pg-bc a:hover { color: var(--slate-900); text-decoration: underline; }
