@@ -12,11 +12,14 @@
 <link rel="preload" href="/assets/fonts/SourceSerif4Display-Semibold.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/shared/styles.css" />
 <style>
-  .pg-wrap { max-width: 65ch; margin-inline: auto; overflow-wrap: anywhere; }
+  .pg-wrap { max-width: min(75ch, 780px); margin-inline: auto; overflow-wrap: anywhere; }
   .pg-bc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--text-sm); color: var(--slate-600); margin-bottom: var(--sp-4); }
   .pg-bc a { color: var(--slate-700); text-decoration: none; }
   .pg-bc a:hover { color: var(--slate-900); text-decoration: underline; }
-  .pg-bc__sep { opacity: 0.5; }
+  .pg-bc__item { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+  .pg-bc__item::before { content: "›"; opacity: 0.5; }
+  .page-hero__lede p { margin: 0 0 var(--sp-3); }
+  .page-hero__lede p:last-child { margin-bottom: 0; }
   .pg-meta { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); font-size: var(--text-sm); color: var(--slate-600); margin: var(--sp-4) 0 0; }
   .pg-callout { margin: var(--sp-6) 0; padding: var(--sp-5); border: 1px solid var(--slate-200); border-radius: var(--radius-lg); background: var(--slate-50); }
   .pg-callout h2 { font-size: var(--text-lg); margin: 0 0 var(--sp-3); }
@@ -31,7 +34,7 @@
   .pg-body h2 { scroll-margin-top: 5rem; margin-top: var(--sp-10); }
   .pg-body h3 { scroll-margin-top: 5rem; }
   .pg-open { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); text-decoration: none; }
-  .pg-open--btn { justify-content: center; width: 100%; max-width: 42rem; }
+  .pg-open--btn { justify-content: center; width: auto; max-width: 42rem; }
   .pg-cue { font-weight: 400; font-size: var(--text-sm); }
   .pg-ext { flex-shrink: 0; }
   .pg-try { display: block; margin: var(--sp-4) 0; min-height: 44px; }
@@ -55,7 +58,8 @@
   .pg-steps > li { margin-bottom: var(--sp-6); }
   .pg-learn { list-style: none; padding: 0; }
   .pg-learn a { color: var(--cosai-blue); font-weight: 600; }
-  .pg-footer-cta { margin: var(--sp-10) 0 var(--sp-6); text-align: center; }
+  .pg-footer-cta { margin: var(--sp-10) 0 var(--sp-6); text-align: left; }
+  .pg-body > .pg-callout:first-child { margin-top: 0; }
   .pg-disclaimer { font-size: var(--text-sm); color: var(--slate-600); margin-top: var(--sp-8); }
   @media (max-width: 760px) {
     .btn.pg-open--btn, .pg-footer-cta .btn { width: 100%; }
@@ -102,7 +106,7 @@
 <site-nav current="tools"></site-nav>
 <header class="page-hero" data-llm="summary">
   <div class="page-hero__inner pg-wrap">
-    <nav class="pg-bc" aria-label="Breadcrumb"><a href="/">Home</a><span class="pg-bc__sep" aria-hidden="true">›</span><a href="/tools/">Tools</a><span class="pg-bc__sep" aria-hidden="true">›</span><a href="/tools/threat-model/">Layer-by-layer threat model</a><span class="pg-bc__sep" aria-hidden="true">›</span><span aria-current="page">PQC guide</span></nav>
+    <nav class="pg-bc" aria-label="Breadcrumb"><a href="/">Home</a><span class="pg-bc__item"><a href="/tools/">Tools</a></span><span class="pg-bc__item"><a href="/tools/threat-model/">Layer-by-layer threat model</a></span><span class="pg-bc__item"><span aria-current="page">PQC guide</span></span></nav>
     <span class="page-hero__eyebrow">Guide</span>
     <h1 class="page-hero__title">Post-quantum cryptography (PQC) for AI systems, in plain words</h1>
     <div class="page-hero__lede">
@@ -110,6 +114,10 @@
       <p>This guide takes about 7 minutes. You do not need to know PQC, agentic AI, or enterprise architecture. It walks you through the PQC lens in my layer-by-layer threat model for AI systems security, using one worked example.</p>
     </div>
     <p class="pg-meta"><span>About 7 minutes</span><span>Last checked: <time class="pg-checked" datetime="2026-12-11">December 11, 2026</time></span></p>
+  </div>
+</header>
+<main id="main" class="page-body">
+  <article class="pg-wrap pg-body" data-llm="tools-threat-model-pqc-guide">
     <div class="pg-callout">
       <h2>Read here. Click there.</h2>
       <p>Open the threat model in a second tab or window. Put the two side by side. This guide tells you what to click and what you should see.</p>
@@ -126,10 +134,6 @@
         <li><a href="#next">5. What to do next</a></li>
       </ol>
     </nav>
-  </div>
-</header>
-<main id="main" class="page-body">
-  <article class="pg-wrap pg-body" data-llm="tools-threat-model-pqc-guide">
 
     <section id="what-is-pqc" data-llm="what-is-pqc">
       <h2>What PQC is and why it matters now</h2>
