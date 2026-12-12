@@ -126,6 +126,51 @@
       .tool-card:hover .tool-card__arrow {
         color: var(--cosai-blue);
       }
+      .tool-card-shell {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid var(--slate-200);
+        border-radius: var(--radius-lg);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        transition: box-shadow 0.12s, border-color 0.12s;
+      }
+      .tool-card-shell:hover {
+        box-shadow: var(--shadow-md);
+        border-color: var(--cosai-blue-soft);
+      }
+      .tool-card-shell .tool-card {
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+        flex: 1;
+      }
+      .tool-card-shell .tool-card:hover {
+        box-shadow: none;
+        border-color: transparent;
+      }
+      .tool-card__guide-link {
+        margin: 0;
+        padding: 0 var(--sp-5) var(--sp-4);
+        border-top: 1px solid var(--slate-100);
+      }
+      .tool-card__guide-link a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--cosai-blue);
+        text-decoration: none;
+      }
+      .tool-card__guide-link a:hover {
+        text-decoration: underline;
+      }
+      .tool-card__guide-link a:focus-visible {
+        outline: 2px solid var(--cosai-blue);
+        outline-offset: 2px;
+        border-radius: var(--radius-sm);
+      }
       @media (max-width: 580px) {
         .tool-grid { grid-template-columns: 1fr; }
       }
@@ -352,32 +397,35 @@
             </div>
           </a>
 
-          <a class="tool-card" href="/tools/threat-model/">
-            <div class="tool-card__body">
-              <div class="tool-card__icon tool-card__icon--slate">
-                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                  <rect x="3" y="3" width="14" height="3" rx="1"/>
-                  <rect x="3" y="8.5" width="14" height="3" rx="1"/>
-                  <rect x="3" y="14" width="14" height="3" rx="1"/>
-                </svg>
+          <div class="tool-card-shell">
+            <a class="tool-card" href="/tools/threat-model/">
+              <div class="tool-card__body">
+                <div class="tool-card__icon tool-card__icon--slate">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <rect x="3" y="3" width="14" height="3" rx="1"/>
+                    <rect x="3" y="8.5" width="14" height="3" rx="1"/>
+                    <rect x="3" y="14" width="14" height="3" rx="1"/>
+                  </svg>
+                </div>
+                <div class="tool-card__name">Layer-by-layer threat model</div>
+                <p class="tool-card__desc">
+                  Draw one AI system across the five SRF layers. Pick a component
+                  to see its owner, the controls on it, and how a failure spreads.
+                  Eleven worked examples. Prototype: every owner is a placeholder,
+                  and every obligation is unverified.
+                </p>
               </div>
-              <div class="tool-card__name">Layer-by-layer threat model</div>
-              <p class="tool-card__desc">
-                Draw one AI system across the five SRF layers. Pick a component
-                to see its owner, the controls on it, and how a failure spreads.
-                Eleven worked examples. Prototype: every owner is a placeholder,
-                and every obligation is unverified.
-              </p>
-            </div>
-            <div class="tool-card__footer">
-              <div class="tool-card__tags">
-                <span class="tool-card__tag">Threat model</span>
-                <span class="tool-card__tag">L1 to L5</span>
-                <span class="tool-card__tag">Prototype</span>
+              <div class="tool-card__footer">
+                <div class="tool-card__tags">
+                  <span class="tool-card__tag">Threat model</span>
+                  <span class="tool-card__tag">L1 to L5</span>
+                  <span class="tool-card__tag">Prototype</span>
+                </div>
+                <svg class="tool-card__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
               </div>
-              <svg class="tool-card__arrow" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
-            </div>
-          </a>
+            </a>
+            <p class="tool-card__guide-link"><a href="/tools/threat-model/pqc-guide/">Plain-language PQC guide for AI systems</a></p>
+          </div>
 
           <a class="tool-card" href="/tools/relationship-map/">
             <div class="tool-card__body">

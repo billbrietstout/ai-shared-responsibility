@@ -12,12 +12,25 @@
 <link rel="preload" href="/assets/fonts/SourceSerif4Display-Semibold.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="/shared/styles.css" />
 <style>
-  .pg-wrap { max-width: min(75ch, 780px); margin-inline: auto; overflow-wrap: anywhere; }
+  .pg-wrap { width: 100%; box-sizing: border-box; overflow-wrap: anywhere; }
+  .pg-prose,
+  .page-hero__lede,
+  .pg-label,
+  .pg-disclaimer,
+  .pg-hint,
+  .pg-callout p,
+  .pg-body section > p,
+  .pg-body section > ul:not(.pg-layers):not(.pg-learn),
+  .pg-body section > ol.pg-steps,
+  .pg-dates p,
+  .pg-dates li,
+  #pg-dates-defs,
+  #pg-dates-notes { max-width: min(75ch, 780px); }
   .pg-bc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--text-sm); color: var(--slate-600); margin-bottom: var(--sp-4); }
   .pg-bc a { color: var(--slate-700); text-decoration: none; }
   .pg-bc a:hover { color: var(--slate-900); text-decoration: underline; }
   .pg-bc__item { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
-  .pg-bc__item::before { content: "›"; opacity: 0.5; }
+  .pg-bc__sep { opacity: 0.5; }
   .page-hero__lede p { margin: 0 0 var(--sp-3); }
   .page-hero__lede p:last-child { margin-bottom: 0; }
   .pg-meta { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); font-size: var(--text-sm); color: var(--slate-600); margin: var(--sp-4) 0 0; }
@@ -106,7 +119,7 @@
 <site-nav current="tools"></site-nav>
 <header class="page-hero" data-llm="summary">
   <div class="page-hero__inner pg-wrap">
-    <nav class="pg-bc" aria-label="Breadcrumb"><a href="/">Home</a><span class="pg-bc__item"><a href="/tools/">Tools</a></span><span class="pg-bc__item"><a href="/tools/threat-model/">Layer-by-layer threat model</a></span><span class="pg-bc__item"><span aria-current="page">PQC guide</span></span></nav>
+    <nav class="pg-bc" aria-label="Breadcrumb"><a href="/">Home</a><span class="pg-bc__item"><span class="pg-bc__sep" aria-hidden="true">›</span><a href="/tools/">Tools</a></span><span class="pg-bc__item"><span class="pg-bc__sep" aria-hidden="true">›</span><a href="/tools/threat-model/">Layer-by-layer threat model</a></span><span class="pg-bc__item"><span class="pg-bc__sep" aria-hidden="true">›</span><span aria-current="page">PQC guide</span></span></nav>
     <span class="page-hero__eyebrow">Guide</span>
     <h1 class="page-hero__title">Post-quantum cryptography (PQC) for AI systems, in plain words</h1>
     <div class="page-hero__lede">
