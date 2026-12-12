@@ -587,7 +587,8 @@ COMMON_LIFECYCLE = ("design", "validate", "operate", "change", "retire")
 COMMON_MODELS = ("AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS")
 COMMON_REQUIRED_KEYS = ("nist_ai_rmf", "eu_ai_act", "iso_42001")
 COMMON_OPTIONAL_KEYS = ("finos_aigf", "aicm", "owasp_llm", "cis", "mitre_atlas",
-                        "nist_csf_2", "nist_cyber_ai", "gdpr")
+                        "nist_csf_2", "nist_cyber_ai", "gdpr",
+                        "soc2", "iso_27001", "pci_dss", "aiuc_1", "nist_800_53", "nist_800_63")
 COMMON_KEYS = set(COMMON_REQUIRED_KEYS) | set(COMMON_OPTIONAL_KEYS)
 COMMON_FIELDS_REQUIRED = ("id", "layer", "component", "title", "description",
                           "accountable_persona", "accountable_by_model",

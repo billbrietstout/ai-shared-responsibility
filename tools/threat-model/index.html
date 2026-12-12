@@ -296,6 +296,9 @@
   .pqc-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
   .pqc-head h2 { font-size:16px; margin:0; }
   .pqc-intro, .pqc-legend, .pqc-note { margin:8px 0; max-width:78ch; }
+  .pqc-guide-link { display:flex; align-items:center; min-height:44px; margin:8px 0; max-width:78ch; }
+  .pqc-guide-link a { display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px; min-height:44px; color:var(--link); }
+  .pqc-guide-link span { font-size:12px; font-weight:400; }
   .pqc-timeline-row, .pqc-timeline-phone { margin:8px 0; }
   .pqc-timeline-phone { display:none; }
   .pqc-timeline-label, .pqc-timeline-entries, .pqc-timeline-note { margin:0 0 4px; }
@@ -25146,6 +25149,7 @@ if (typeof module !== "undefined") module.exports = TM;
     var h = [];
     h.push('<div class="pqc-head"><h2>PQC touchpoints (' + shown.length + ')</h2><button type="button" id="pqc-print">Print worksheet</button></div>');
     h.push("<p class=\"pqc-intro\">A touchpoint is a link, a store, or a signer or verifier. It is where cryptography protects data or proves who made something.</p>");
+    h.push("<p class=\"pqc-guide-link\">New to PQC? <a href=\"/tools/threat-model/pqc-guide/\" target=\"_blank\" rel=\"noopener noreferrer\">Read the plain-language guide <span>(opens in a new tab)</span></a></p>");
     h.push(pqcTimelineHTML());
     h.push('<div class="pqc-filters" role="group" aria-label="Layer">');
     (pack.layers || []).forEach(function (layer) {
@@ -25186,7 +25190,7 @@ if (typeof module !== "undefined") module.exports = TM;
       h.push("</tr>");
     });
     h.push("</tbody></table>");
-    h.push("<details><summary>How to read this lens</summary><ol>");
+    h.push("<details><summary>How to read this lens</summary><p class=\"pqc-guide-link\">Want the plain-language walkthrough? <a href=\"/tools/threat-model/pqc-guide/\" target=\"_blank\" rel=\"noopener noreferrer\">Read the guide <span>(opens in a new tab)</span></a></p><ol>");
     (pack.touch.method_steps || []).forEach(function (step) { h.push("<li>" + esc(step) + "</li>"); });
     h.push("</ol><ul class=\"pqc-rules\">");
     var rules = pack.touch.priority_rules || {};

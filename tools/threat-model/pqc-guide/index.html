@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PQC for AI systems, in plain words | AI Shared Responsibility</title>
+<meta name="description" content="A 7-minute guide to post-quantum cryptography (PQC) for AI systems. Walk through the PQC lens in the layer-by-layer threat model, step by step." />
+<meta name="color-scheme" content="light dark" />
+<link rel="preload" href="/assets/fonts/PublicSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/SourceSerif4-Semibold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="/assets/fonts/SourceSerif4Display-Semibold.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/shared/styles.css" />
+<style>
+  .pg-wrap { max-width: 65ch; margin-inline: auto; overflow-wrap: anywhere; }
+  .pg-bc { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--text-sm); color: var(--slate-600); margin-bottom: var(--sp-4); }
+  .pg-bc a { color: var(--slate-700); text-decoration: none; }
+  .pg-bc a:hover { color: var(--slate-900); text-decoration: underline; }
+  .pg-bc__sep { opacity: 0.5; }
+  .pg-meta { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); font-size: var(--text-sm); color: var(--slate-600); margin: var(--sp-4) 0 0; }
+  .pg-callout { margin: var(--sp-6) 0; padding: var(--sp-5); border: 1px solid var(--slate-200); border-radius: var(--radius-lg); background: var(--slate-50); }
+  .pg-callout h2 { font-size: var(--text-lg); margin: 0 0 var(--sp-3); }
+  .pg-callout p { margin: 0 0 var(--sp-3); }
+  .pg-callout p:last-child { margin-bottom: 0; }
+  .pg-hint { font-size: var(--text-sm); color: var(--slate-600); margin-top: var(--sp-3); }
+  .pg-label { font-size: var(--text-sm); color: var(--slate-600); margin: var(--sp-5) 0; line-height: var(--leading-normal); }
+  .pg-toc { margin: var(--sp-6) 0 var(--sp-8); padding: 0; list-style: none; border-top: 1px solid var(--slate-200); }
+  .pg-toc li { border-bottom: 1px solid var(--slate-200); }
+  .pg-toc a { display: flex; align-items: center; min-height: 44px; padding: var(--sp-2) 0; text-decoration: none; color: var(--cosai-blue); font-weight: 600; }
+  .pg-toc a:hover { text-decoration: underline; }
+  .pg-body h2 { scroll-margin-top: 5rem; margin-top: var(--sp-10); }
+  .pg-body h3 { scroll-margin-top: 5rem; }
+  .pg-open { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); text-decoration: none; }
+  .pg-open--btn { justify-content: center; width: 100%; max-width: 42rem; }
+  .pg-cue { font-weight: 400; font-size: var(--text-sm); }
+  .pg-ext { flex-shrink: 0; }
+  .pg-try { display: block; margin: var(--sp-4) 0; min-height: 44px; }
+  .pg-try a.pg-open { min-height: 44px; align-items: center; }
+  .pg-layers { list-style: none; padding: 0; margin: var(--sp-5) 0; }
+  .pg-layer { padding: var(--sp-4); border-radius: var(--radius); border: 1px solid; margin-bottom: var(--sp-3); }
+  .pg-layer--L1 { background: var(--l1-bg); border-color: var(--l1-border); color: var(--l1-text); }
+  .pg-layer--L2 { background: var(--l2-bg); border-color: var(--l2-border); color: var(--l2-text); }
+  .pg-layer--L3 { background: var(--l3-bg); border-color: var(--l3-border); color: var(--l3-text); }
+  .pg-layer--L4 { background: var(--l4-bg); border-color: var(--l4-border); color: var(--l4-text); }
+  .pg-layer--L5 { background: var(--l5-bg); border-color: var(--l5-border); color: var(--l5-text); }
+  .pg-dates { min-height: 11rem; margin: var(--sp-5) 0; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--slate-200); border-radius: var(--radius-lg); background: var(--paper); }
+  .pg-dates__loading { color: var(--slate-600); margin: 0; }
+  .pg-dates ul { margin: var(--sp-3) 0; padding-left: 1.2em; }
+  .pg-dates li { margin-bottom: var(--sp-2); }
+  .pg-badge { display: inline-block; margin-left: var(--sp-2); font-size: var(--text-xs); font-weight: 700; padding: 1px 6px; border-radius: 4px; color: var(--status-warn); background: var(--status-warn-bg); border: 1px solid var(--status-warn); }
+  .pg-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin: var(--sp-5) 0; border: 1px solid var(--slate-200); }
+  .pg-table th, .pg-table td { padding: var(--sp-3); border-bottom: 1px solid var(--slate-100); text-align: left; vertical-align: top; }
+  .pg-table th { background: var(--slate-50); font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.04em; }
+  .pg-steps { margin: 0; padding-left: 1.2em; }
+  .pg-steps > li { margin-bottom: var(--sp-6); }
+  .pg-learn { list-style: none; padding: 0; }
+  .pg-learn a { color: var(--cosai-blue); font-weight: 600; }
+  .pg-footer-cta { margin: var(--sp-10) 0 var(--sp-6); text-align: center; }
+  .pg-disclaimer { font-size: var(--text-sm); color: var(--slate-600); margin-top: var(--sp-8); }
+  @media (max-width: 760px) {
+    .btn.pg-open--btn, .pg-footer-cta .btn { width: 100%; }
+    .pg-learn a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+  }
+  @media (max-width: 640px) {
+    .pg-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+    .pg-table tr { display: block; margin-bottom: var(--sp-4); border: 1px solid var(--slate-200); border-radius: var(--radius); padding: var(--sp-3); }
+    .pg-table td { display: block; border: none; padding: var(--sp-2) 0; }
+    .pg-table td::before { content: attr(data-label); font-weight: 700; display: block; font-size: var(--text-xs); text-transform: uppercase; color: var(--slate-600); margin-bottom: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    .pg-toc, .pg-callout, .pg-footer-cta, .btn, .pg-try { display: none !important; }
+    .pg-try a.pg-open::after { content: " (" attr(href) ")"; font-size: var(--text-xs); font-weight: 400; }
+  }
+</style>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="PQC for AI systems, in plain words | AI Shared Responsibility" />
+    <meta property="og:description" content="A 7-minute guide to post-quantum cryptography (PQC) for AI systems. Walk through the PQC lens in the layer-by-layer threat model, step by step." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/threat-model/pqc-guide/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
+    <!-- llm:meta -->
+    <meta name="llm:type" content="tool" />
+    <meta name="llm:canonical-id" content="srf.page.tools-threat-model-pqc-guide" />
+    <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.layer.L1, srf.layer.L2, srf.layer.L3, srf.layer.L4, srf.layer.L5" />
+    <!-- /llm:meta -->
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<script type="module" src="/shared/components.js"></script>
+<site-nav current="tools"></site-nav>
+<header class="page-hero" data-llm="summary">
+  <div class="page-hero__inner pg-wrap">
+    <nav class="pg-bc" aria-label="Breadcrumb"><a href="/">Home</a><span class="pg-bc__sep" aria-hidden="true">›</span><a href="/tools/">Tools</a><span class="pg-bc__sep" aria-hidden="true">›</span><a href="/tools/threat-model/">Layer-by-layer threat model</a><span class="pg-bc__sep" aria-hidden="true">›</span><span aria-current="page">PQC guide</span></nav>
+    <span class="page-hero__eyebrow">Guide</span>
+    <h1 class="page-hero__title">Post-quantum cryptography (PQC) for AI systems, in plain words</h1>
+    <div class="page-hero__lede">
+      <p>Quantum computers may one day break the locks that protect much of today's data. PQC is the new set of locks built to hold up against them.</p>
+      <p>This guide takes about 7 minutes. You do not need to know PQC, agentic AI, or enterprise architecture. It walks you through the PQC lens in my layer-by-layer threat model for AI systems security, using one worked example.</p>
+    </div>
+    <p class="pg-meta"><span>About 7 minutes</span><span>Last checked: <time class="pg-checked" datetime="2026-12-11">December 11, 2026</time></span></p>
+    <div class="pg-callout">
+      <h2>Read here. Click there.</h2>
+      <p>Open the threat model in a second tab or window. Put the two side by side. This guide tells you what to click and what you should see.</p>
+      <a class="btn btn--primary pg-open pg-open--btn" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">Open the threat model with the PQC lens on <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      <p class="pg-hint">Already have it open? Switch to that tab. On a phone, switch between the two tabs.</p>
+    </div>
+    <p class="pg-label">I wrote this guide. It is not CoSAI or NIST text. I name the source whenever I say what NIST or another group says. The threat model is a prototype, and every owner in it is a placeholder.</p>
+    <nav aria-label="In this guide">
+      <ol class="pg-toc">
+        <li><a href="#what-is-pqc">1. What PQC is and why it matters now</a></li>
+        <li><a href="#agentic-systems">2. How an agentic AI system is put together</a></li>
+        <li><a href="#where-encryption-lives">3. Where encryption lives in the diagram</a></li>
+        <li><a href="#walkthrough">4. Walk through the PQC lens, step by step</a></li>
+        <li><a href="#next">5. What to do next</a></li>
+      </ol>
+    </nav>
+  </div>
+</header>
+<main id="main" class="page-body">
+  <article class="pg-wrap pg-body" data-llm="tools-threat-model-pqc-guide">
+
+    <section id="what-is-pqc" data-llm="what-is-pqc">
+      <h2>What PQC is and why it matters now</h2>
+      <p>Cryptography does two jobs. Encryption keeps data private. A digital signature proves who sent or signed something. Two kinds of cryptography are used for these jobs.</p>
+      <ul>
+        <li><strong>Shared-key encryption</strong> uses one secret key to lock and unlock. AES is a common example. NIST says these methods hold up better against quantum computers, and it does not expect to need to transition away from AES and other approved methods with at least 128 bits of strength.</li>
+        <li><strong>Public-key cryptography</strong> uses a pair of keys, one public and one private. It lets two sides agree on a secret key (key establishment). It also lets you sign things so others can check who made them. RSA and elliptic curve methods are common examples.</li>
+      </ul>
+      <p>NIST says a big enough quantum computer could break today's public-key methods. It also says to start moving now, even if that computer is a decade away.</p>
+      <h3>Harvest now, decrypt later (steal now, decrypt later)</h3>
+      <p>Someone can copy your encrypted data today. They cannot read it yet. They keep it and wait. When quantum computers are ready, they unlock it. NIST calls this "harvest now, decrypt later." The NSA says adversaries are already collecting encrypted information to decrypt once they can.</p>
+      <p>Ask one question about each piece of data: how long must it stay secret? Add the years the move to new locks will take. If a quantum computer could arrive sooner than that total, the data is at risk. Here is an example with made-up numbers, not NIST's. Data must stay secret for 10 years, and the move takes 5 years. That is 15 years of protection. If a quantum computer could arrive in 12 years, the data is already at risk. NIST says earlier moves to new cryptography took 10 to 20 years.</p>
+      <h3>The new locks</h3>
+      <p>NIST has published standards for PQC. One is for agreeing on secret keys. Two are for signatures.</p>
+      <ul>
+        <li><strong>Key establishment</strong> means two sides agree on a secret key. FIPS 203 covers it. SP 800-227 adds advice, including hybrid setups. A hybrid setup combines an older method with a post-quantum one, or two post-quantum methods. It is typically designed to stay secure if at least one of them holds. <span id="pg-standards-kem">Published dates load from the NIST timeline data.</span></li>
+        <li><strong>Signatures</strong> prove who made something. FIPS 204 and FIPS 205 cover them. <span id="pg-standards-sig">Published dates load from the NIST timeline data.</span></li>
+      </ul>
+      <h3>NIST dates</h3>
+      <p>Two sets of dates matter. The federal government set earlier deadlines for its most sensitive systems (Executive Order 14412 and OMB Memorandum M-26-15, as NIST IR 8547 reports them). NIST's own timeline says to deprecate quantum-vulnerable public-key methods after <span id="pg-dep-phr">NIST's deprecation date</span> and disallow them after <span id="pg-dis-phr">NIST's disallowance date</span>. If the data does not load, the text says "after NIST's deprecation date" and "after NIST's disallowance date". This box reads the dates from the same data file the tool uses, so the two pages always agree.</p>
+      <div id="pg-dates-box" class="pg-dates" aria-live="polite">
+        <p class="pg-dates__loading" id="pg-dates-loading">Loading NIST dates</p>
+        <div id="pg-dates-loaded" hidden>
+          <p id="pg-dates-head"></p>
+          <ul id="pg-dates-list"></ul>
+          <p id="pg-dates-defs">"Deprecated" means you may still use a method, but it carries some security risk. The data owner must examine this risk and decide whether to keep using it. "Disallowed" means it is no longer allowed for that purpose.</p>
+          <p id="pg-dates-notes"></p>
+        </div>
+        <p id="pg-dates-fail" hidden>NIST dates did not load. Check the current NIST timeline: <a href="https://www.nist.gov/pqc">nist.gov/pqc</a>.</p>
+      </div>
+    </section>
+
+    <section id="agentic-systems" data-llm="agentic-systems">
+      <h2>How an agentic AI system is put together</h2>
+      <p>An agentic AI system does work on its own. It plans steps, calls tools, and acts. My example is an order-to-cash process. It takes an order, checks credit, sets the price, ships the goods, sends the bill, and collects the money. One orchestration agent runs it, with five helper agents. The agents use a reasoning model from an outside model provider.</p>
+      <p>The CoSAI Shared Responsibility Framework (SRF) v1.0 has five layers. The layer names are SRF's. The one-line descriptions and examples are mine, not SRF text. A <strong>component</strong> is one thing someone owns or buys, such as an agent, a database, or a model. A <strong>layer</strong> is where it sits.</p>
+      <ul class="pg-layers">
+        <li class="pg-layer pg-layer--L1"><strong>L1 AI Business &amp; Usage.</strong> Governance, strategy, and compliance: who may use AI, for what, and under what rules. Example: the order-to-cash steps and credit limits.</li>
+        <li class="pg-layer pg-layer--L2"><strong>L2 AI Information.</strong> The data the system reads and keeps. Example: customer records, the ledger, inbound order emails and EDI files (a general description: computer-to-computer order files), and a credit bureau feed.</li>
+        <li class="pg-layer pg-layer--L3"><strong>L3 AI Application.</strong> The agents and software that do the work. Example: the agents, and a policy service that enforces the hard rules outside the model.</li>
+        <li class="pg-layer pg-layer--L4"><strong>L4 AI Platform.</strong> What the agents run on and talk through. Example: the agent runtime, the model gateway, and the warehouse edge host.</li>
+        <li class="pg-layer pg-layer--L5"><strong>L5 AI Model Provider.</strong> The model itself, from the company that supplies it. Example: the reasoning model and a smaller fallback model.</li>
+      </ul>
+      <p>Who owns each component depends on the operating model, which says how responsibility for each layer is shared between you and your provider. The names are AI-SaaS (AI-enabled software as a service), AI-PaaS (AI platform as a service), Agent-PaaS (agentic platform as a service), and IaaS (infrastructure as a service). The example assumes Agent-PaaS. Your own system may use a different operating model, and that changes who owns each component.</p>
+      <p class="pg-try"><strong>Try it:</strong> <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">See the five layers in the diagram <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
+    </section>
+
+    <section id="where-encryption-lives" data-llm="where-encryption-lives">
+      <h2>Where encryption lives in the diagram</h2>
+      <p>The PQC lens looks for three kinds of places. It calls each one a <strong>touchpoint</strong>. A touchpoint is where cryptography protects data or proves who made something.</p>
+      <ol>
+        <li><strong>Stored data (a store).</strong> Data in a database, a file, or a mailbox. Encryption keeps it unreadable if someone copies it. In the diagram, it is a box.</li>
+        <li><strong>Data on the move (a link).</strong> Data that travels between two components. In the diagram, it is a line. A line that crosses between you and your provider gets extra attention. That is the customer-provider boundary.</li>
+        <li><strong>Signing and checking (a signer or verifier).</strong> One side signs a file to prove who made it. Another side checks the signature before it trusts the file. Model files, device software releases, and agent identities work this way. NSA says firmware signatures and hardware roots of trust may be difficult to update over a device's life (Dec 2, 2026).</li>
+      </ol>
+      <p>Signatures need extra care. A signature must stay checkable as long as the file is in use. If a device cannot be updated to check a new kind of signature, you cannot swap the lock. So the lens treats "cannot be replaced in place" as the top concern. NIST CSWP 39-upd1 describes <strong>crypto agility</strong> as the ability to adopt new cryptographic methods and stop using weak ones without disrupting the running system. In the lens, "replaceable in place" is my shorthand for that.</p>
+      <p>Examples from the worked example:</p>
+      <table class="pg-table">
+        <thead><tr><th scope="col">Kind</th><th scope="col">Touchpoint</th><th scope="col">Layer</th></tr></thead>
+        <tbody>
+          <tr><td data-label="Kind">Store</td><td data-label="Touchpoint">Customer master (bank details) and order ledger</td><td data-label="Layer">L2</td></tr>
+          <tr><td data-label="Kind">Store</td><td data-label="Touchpoint">Inbound order documents (PO email, EDI)</td><td data-label="Layer">L2</td></tr>
+          <tr><td data-label="Kind">Link</td><td data-label="Touchpoint">Prompts and business context, orchestrator to LLM gateway</td><td data-label="Layer">L3, L4</td></tr>
+          <tr><td data-label="Kind">Link</td><td data-label="Touchpoint">Credit bureau feed to credit scoring</td><td data-label="Layer">L2, L3</td></tr>
+          <tr><td data-label="Kind">Signer or verifier</td><td data-label="Touchpoint">Reasoning and fallback model weights (site reading)</td><td data-label="Layer">L5</td></tr>
+          <tr><td data-label="Kind">Signer or verifier</td><td data-label="Touchpoint">Pick and ship release to the warehouse edge host</td><td data-label="Layer">L3, L4</td></tr>
+          <tr><td data-label="Kind">Gap</td><td data-label="Touchpoint">Cryptographic inventory</td><td data-label="Layer">L1</td></tr>
+        </tbody>
+      </table>
+      <h3>Why Layer 1 shows "No crypto inventory"</h3>
+      <p>A cryptographic inventory is a list of where your systems use cryptography and which algorithms and key lengths they use. NIST CSWP 39-upd1 says to take this inventory. It also says the plan should name "a responsible official to lead the effort and monitor the progress." It does not say who must own the inventory. The lens shows the organization at L1 as the place for that slot. That mapping is my reading, not NIST text. You cannot move to new locks if you do not know where the old ones are. The lens finds no such list in the example, so it shows a gap at L1. A gap counts as a finding.</p>
+      <p class="pg-try"><strong>Try it:</strong>
+        <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqclayer=L2" target="_blank" rel="noopener noreferrer">Show only the L2 stores <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+        <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqclayer=L5" target="_blank" rel="noopener noreferrer">Show only the L5 model signing <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+        <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqcfilter=gaps" target="_blank" rel="noopener noreferrer">Show the gap <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </p>
+    </section>
+
+    <section id="walkthrough" data-llm="walkthrough">
+      <h2>Walk through the PQC lens, step by step</h2>
+      <p>Keep the tool open next to this guide. Each step says what to click and what you should see.</p>
+      <ol class="pg-steps">
+        <li>
+          <h3>Step 1. Turn on the lens</h3>
+          <p>Find the <strong>PQC lens</strong> button, next to <strong>List view</strong>. Press it. The status line says "PQC lens on" and counts the touchpoints. <span id="pg-step1-count">In the example, counts load from the touchpoint data.</span></p>
+          <p class="pg-try"><a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">Open the lens <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
+        </li>
+        <li>
+          <h3>Step 2. Check the NIST dates</h3>
+          <p>A strip of NIST dates shows under "PQC touchpoints." It matches the box in section 1. In my reading, for organizations other than federal ones, these dates are planning anchors, not legal deadlines. Federal contractors may be bound by contract.</p>
+        </li>
+        <li>
+          <h3>Step 3. Read the three tiers</h3>
+          <p>Every touchpoint gets a tier.</p>
+          <ul>
+            <li><strong>Act first (P1).</strong> <span id="pg-rule-p1">A link or store that crosses the customer-provider boundary and holds data that must stay secret past the first NIST date; or a signer or verifier that cannot be replaced in place.</span></li>
+            <li><strong>Plan next (P2).</strong> <span id="pg-rule-p2">The algorithm is unknown, or it cannot be replaced without redesign.</span></li>
+            <li><strong>Watch (P3).</strong> <span id="pg-rule-p3">Short-lived protection on a touchpoint that is replaceable in place.</span></li>
+          </ul>
+          <p class="pg-try"><a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqcfilter=P2" target="_blank" rel="noopener noreferrer">Show only Plan next (P2) <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
+        </li>
+        <li>
+          <h3>Step 4. Look at the five facts</h3>
+          <p>Each touchpoint asks five questions:</p>
+          <ol>
+            <li>Years it must stay secret (or verifiable)</li>
+            <li>Algorithm today</li>
+            <li>Can you replace it in place? (crypto agility)</li>
+            <li>Who lists it in the inventory? (my question, from the lens)</li>
+            <li>Target standard and date</li>
+          </ol>
+          <p>Most answers in the example are still "Unknown." A dashed outline marks a <strong>provisional</strong> touchpoint, where I do not know the facts yet. Unknown counts as a finding. It tells you what to ask your teams and vendors.</p>
+        </li>
+        <li>
+          <h3>Step 5. Know why you see "Placeholder," "Unsourced," and "Site reading"</h3>
+          <ul>
+            <li><strong>Unsourced.</strong> The tool says: "No source we opened names one accountable party for this. We leave the slot open instead of guessing."</li>
+            <li><strong>Placeholder.</strong> The owner, where one is shown, is a stand-in, not a real person or team.</li>
+            <li><strong>Site reading (not CoSAI or NIST text).</strong> The tool says: "We read PQC on model weights, datasets, AI bills of materials and agent packages as a site reading. No source we opened says it is a requirement."</li>
+          </ul>
+          <p>I show these flags because every claim on this site needs a source. A blank slot beats an invented owner or rule.</p>
+        </li>
+        <li>
+          <h3>Step 6. Pair it with Ownership</h3>
+          <p>Open <strong>Options</strong> and tick the box that starts with "Ownership." It colors each component by owner. Red means no owner, or two or more owners. The lens adds small tier chips and a halo on links, and it never changes those colors. So one picture shows owners and PQC together.</p>
+          <p class="pg-try"><a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;owners=1" target="_blank" rel="noopener noreferrer">Open with the Ownership box on <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
+        </li>
+        <li>
+          <h3>Step 7. Click a component</h3>
+          <p>Click a component in the diagram, such as the reasoning model. A side panel opens. Its first block, "PQC at this component," lists the touchpoint, the five facts, the accountable party, and the catalog threat. A catalog threat is a named risk already in this site's threat catalog. You can also press <strong>Show in graph</strong> or <strong>Details</strong> on a table row. Press Escape to close the panel. If you see ROCA on the page, it means Risk, Obligation, Control, Accountable. You do not need it here.</p>
+        </li>
+        <li>
+          <h3>Step 8. Focus and print the worksheet</h3>
+          <p>Use the layer buttons (L1 to L5) and the tier buttons (All, P1, P2, P3, Gaps) to focus. Each press updates the web address, so you can share the view. Then press <strong>Print worksheet</strong>. You get a one-page landscape sheet with a blank box for each of the five facts, for every touchpoint. Bring your architects, security team, and vendors, and fill it in together. Write "Unknown" where nobody knows. Then ask each vendor on a "provider side" row for its list.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section id="next" data-llm="next">
+      <h2>What to do next</h2>
+      <p class="pg-try"><strong>Try it live:</strong> <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">Open the threat model with the PQC lens on <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
+      <p><strong>Three questions for your own systems</strong> (My view, not CoSAI text):</p>
+      <ol>
+        <li>Which data must stay secret the longest?</li>
+        <li>Where does that data cross between you and a provider?</li>
+        <li>Who keeps your list of where you use cryptography?</li>
+      </ol>
+      <p><strong>Learn more</strong></p>
+      <ul class="pg-learn">
+        <li><a href="/agentic-ai-security/#post-quantum-cryptography">Post-quantum cryptography and cryptographic agility, in the AI security synthesis</a></li>
+        <li><a href="/framework/">The Shared Responsibility Framework</a></li>
+        <li><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf">CoSAI Shared Responsibility Framework v1.0</a></li>
+        <li><a href="https://www.nist.gov/pqc">NIST post-quantum cryptography project</a></li>
+        <li><a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">NIST statement on the implications of recent research</a></li>
+        <li><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547, Transition to Post-Quantum Cryptography Standards</a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a></li>
+        <li><a href="https://www.nsa.gov/Press-Room/Press-Rleases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA advises immediate transition to post-quantum cryptography</a></li>
+        <li><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/09/Addendum-MCP-and-PQC.pdf">CoSAI addendum: Post-Quantum Cryptography Considerations for MCP</a></li>
+      </ul>
+      <div class="pg-footer-cta">
+        <a class="btn btn--primary pg-open pg-open--btn" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">Open the threat model with the PQC lens on <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+      </div>
+      <p class="pg-disclaimer">This site is independent. It is not affiliated with or endorsed by OASIS or CoSAI.</p>
+    </section>
+  </article>
+</main>
+<site-footer></site-footer>
+<script>
+(function () {
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  function fmtDate(value, precision) {
+    var s = String(value || "");
+    if (precision === "year") {
+      var y = s.match(/^(\d{4})/);
+      return y ? y[1] : s;
+    }
+    var full = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (full) return MONTHS[parseInt(full[2], 10) - 1] + " " + parseInt(full[3], 10) + ", " + full[1];
+    var month = s.match(/^(\d{4})-(\d{2})$/);
+    if (month) return MONTHS[parseInt(month[2], 10) - 1] + " " + month[1];
+    return s;
+  }
+  function fmtAsOf(value) {
+    return fmtDate(value);
+  }
+  function yearPhrase(year) {
+    if (year == null || year === "") return "the first NIST date";
+    return String(year);
+  }
+  function fillRule(el, text, year) {
+    if (!el) return;
+    el.textContent = String(text || "").replace(/\{p1_secrecy_year\}/g, yearPhrase(year));
+  }
+  function badgeHtml(entry) {
+    if (entry.id !== "deprecation" && entry.id !== "disallowed") return "";
+    if (entry.status !== "subject to change") return "";
+    return ' <span class="pg-badge">Subject to change</span>';
+  }
+  function loadTimeline(t) {
+    var dep = (t.entries || []).filter(function (e) { return e.id === "deprecation"; })[0];
+    var dis = (t.entries || []).filter(function (e) { return e.id === "disallowed"; })[0];
+  var depEl = document.getElementById("pg-dep-phr");
+    var disEl = document.getElementById("pg-dis-phr");
+    if (dep && depEl) depEl.textContent = fmtDate(dep.date, dep.date_precision);
+    if (dis && disEl) disEl.textContent = fmtDate(dis.date, dis.date_precision);
+    var head = document.getElementById("pg-dates-head");
+    if (head) head.textContent = "NIST dates (as of " + fmtAsOf(t.as_of) + ", from " + (t.source_line || "") + ")";
+    var list = document.getElementById("pg-dates-list");
+    if (list) {
+      list.textContent = "";
+      (t.entries || []).forEach(function (e) {
+        var li = document.createElement("li");
+        var line = e.label + ", for " + (e.scope || e.applies_to || "") + ": " + fmtDate(e.date, e.date_precision);
+        li.textContent = line;
+        if (badgeHtml(e)) {
+          var span = document.createElement("span");
+          span.className = "pg-badge";
+          span.textContent = "Subject to change";
+          li.appendChild(document.createTextNode(" "));
+          li.appendChild(span);
+        }
+        list.appendChild(li);
+      });
+    }
+    var notes = document.getElementById("pg-dates-notes");
+    if (notes) notes.textContent = ((t.change_notice || "") + " " + (t.scope_note || "")).trim();
+    var kem = document.getElementById("pg-standards-kem");
+    var sig = document.getElementById("pg-standards-sig");
+    var std = t.standards || [];
+    function stdDates(ids) {
+      return ids.map(function (id) {
+        var row = std.filter(function (s) { return s.id === id; })[0];
+        return row ? row.name + " (" + fmtDate(row.date) + ")" : "";
+      }).filter(Boolean).join(", ");
+    }
+    if (kem) kem.textContent = stdDates(["fips-203", "sp-800-227"]) || "See the NIST timeline data.";
+    if (sig) sig.textContent = stdDates(["fips-204", "fips-205"]) || "See the NIST timeline data.";
+    document.getElementById("pg-dates-loading").hidden = true;
+    document.getElementById("pg-dates-loaded").hidden = false;
+  }
+  function loadTouch(tp, year) {
+    var rules = tp.priority_rules || {};
+    fillRule(document.getElementById("pg-rule-p1"), rules.P1, year);
+    fillRule(document.getElementById("pg-rule-p2"), rules.P2, year);
+    fillRule(document.getElementById("pg-rule-p3"), rules.P3, year);
+    var rows = (tp.systems && tp.systems["sys.o2c-agentic"] && tp.systems["sys.o2c-agentic"].touchpoints) || [];
+    var c = { all: rows.length, P1: 0, P2: 0, P3: 0, gaps: 0 };
+    rows.forEach(function (row) {
+      if (row.priority === "P1") c.P1++;
+      else if (row.priority === "P2") c.P2++;
+      else if (row.priority === "P3") c.P3++;
+      else if (row.priority === "gap") c.gaps++;
+    });
+    var el = document.getElementById("pg-step1-count");
+    if (el) el.textContent = "In the example it counts " + c.all + " touchpoints: " + c.P1 + " are P1, " + c.P2 + " are P2, " + c.P3 + " are P3, and " + c.gaps + " gap.";
+  }
+  function failTimeline() {
+    document.getElementById("pg-dates-loading").hidden = true;
+    document.getElementById("pg-dates-fail").hidden = false;
+  }
+  function fetchJson(url) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 4000);
+    return fetch(url, { signal: ctrl.signal }).then(function (res) {
+      clearTimeout(timer);
+      if (!res.ok) throw new Error("bad status");
+      return res.json();
+    }).catch(function () {
+      clearTimeout(timer);
+      throw new Error("fetch failed");
+    });
+  }
+  Promise.allSettled([
+    fetchJson("/data/pqc-timeline.json"),
+    fetchJson("/data/pqc-touchpoints.json")
+  ]).then(function (results) {
+    var tl = results[0].status === "fulfilled" ? results[0].value : null;
+    var tp = results[1].status === "fulfilled" ? results[1].value : null;
+    if (tl) loadTimeline(tl);
+    else failTimeline();
+    if (tp) loadTouch(tp, tl && tl.p1_secrecy_year != null ? tl.p1_secrecy_year : null);
+  });
+})();
+</script>
+</body>
+</html>
