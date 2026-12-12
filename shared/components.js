@@ -164,7 +164,7 @@ class SiteFooter extends HTMLElement {
       <footer class="footer">
         <div class="footer__inner">
           <span>
-            &copy; ${year} <a href="https://www.linkedin.com/in/billstout/">Bill Stout</a>. Site built with Claude Fable 5.
+            &copy; ${year} <a href="https://www.linkedin.com/in/billstout/">Bill Stout</a>. Site built with AI assistance.
             Content licensed
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>;
             code
