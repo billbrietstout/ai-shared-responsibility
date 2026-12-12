@@ -54,12 +54,18 @@
   .pg-steps { margin: 0; padding-left: 1.2em; }
   .pg-steps > li { margin-bottom: var(--sp-6); }
   .pg-learn { list-style: none; padding: 0; }
-  .pg-learn li { min-height: 44px; display: flex; align-items: center; }
   .pg-learn a { color: var(--cosai-blue); font-weight: 600; }
   .pg-footer-cta { margin: var(--sp-10) 0 var(--sp-6); text-align: center; }
   .pg-disclaimer { font-size: var(--text-sm); color: var(--slate-600); margin-top: var(--sp-8); }
   @media (max-width: 760px) {
     .btn.pg-open--btn, .pg-footer-cta .btn { width: 100%; }
+    .pg-learn a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
   }
   @media (max-width: 640px) {
     .pg-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
@@ -279,7 +285,9 @@
         <li><a href="https://www.nist.gov/pqc">NIST post-quantum cryptography project</a></li>
         <li><a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">NIST statement on the implications of recent research</a></li>
         <li><a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547, Transition to Post-Quantum Cryptography Standards</a></li>
-        <li><a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a>, <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>, <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a></li>
+        <li><a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a></li>
         <li><a href="https://www.nsa.gov/Press-Room/Press-Rleases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA advises immediate transition to post-quantum cryptography</a></li>
         <li><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/09/Addendum-MCP-and-PQC.pdf">CoSAI addendum: Post-Quantum Cryptography Considerations for MCP</a></li>
       </ul>
