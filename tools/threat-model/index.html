@@ -296,7 +296,8 @@
   .pqc-head { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
   .pqc-head h2 { font-size:16px; margin:0; }
   .pqc-intro, .pqc-legend, .pqc-note { margin:8px 0; max-width:78ch; }
-  .pqc-guide-link { display:flex; align-items:center; min-height:44px; margin:8px 0; max-width:78ch; }
+  .tm-hero-guide { margin:4px 0 3px; max-width:none; }
+  .pqc-guide-link { display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-height:44px; margin:8px 0; max-width:78ch; }
   .pqc-guide-link a { display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px; min-height:44px; color:var(--link); }
   .pqc-guide-link span { font-size:12px; font-weight:400; }
   .pqc-timeline-row, .pqc-timeline-phone { margin:8px 0; }
@@ -395,6 +396,7 @@
     <span class="page-hero__eyebrow"><a href="/tools/">Tools</a> / Layer-by-layer threat model</span>
     <h1 class="page-hero__title">SRF layer-by-layer threat model <span class="muted" style="font-weight:400">(<span id="sys-name"></span>)</span></h1>
     <p class="page-hero__lede">Draw who owns what at each layer, then see how a failure in one layer reaches the others.</p>
+    <p class="pqc-guide-link tm-hero-guide"><a href="/tools/threat-model/pqc-guide/" target="_blank" rel="noopener noreferrer">Plain-language PQC guide <span>(opens in a new tab)</span></a></p>
     <div class="callout callout--warn draft" role="note">Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.</div>
   </div>
 </header>
