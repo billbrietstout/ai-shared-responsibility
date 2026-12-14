@@ -15,8 +15,10 @@
 
   // ─── 1. config / state ───────────────────────────────────────────────────
   const LEVEL_ORDER = ['PRINCIPLE', 'POLICY', 'STANDARD', 'GUIDELINE', 'BASELINE'];
+  const SETTINGS_VERSION = 2;
 
   let DATA = null;
+  let libraryOpener = null;
   let STORAGE_KEY = null;
   let templateById = new Map();
   let levelMeta = new Map();
@@ -50,7 +52,7 @@
       collapsed: [...LEVEL_ORDER],
       libraryFilter: 'ALL',
       deleteConfirm: null,
-      autoCascade: false,
+      autoCascade: true,
     };
   }
 
@@ -91,8 +93,6 @@
   }
 
   function applyCopy() {
-    const titleEl = document.querySelector('[data-title]');
-    if (titleEl) titleEl.textContent = DATA.meta.title;
     const subEl = document.querySelector('[data-subtitle]');
     if (subEl) subEl.textContent = DATA.meta.subtitle;
     const badgeEl = document.querySelector('[data-badge]');
@@ -191,6 +191,26 @@
 
     document.getElementById('btn-close-library').addEventListener('click', closeLibrary);
     document.getElementById('library-overlay').addEventListener('click', closeLibrary);
+
+    document.getElementById('library-drawer').addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const drawer = e.currentTarget;
+      const f = [
+        ...drawer.querySelectorAll(
+          'button:not([disabled]), a[href], input, [tabindex]:not([tabindex="-1"])'
+        ),
+      ];
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
 
     document.getElementById('btn-close-custom').addEventListener('click', closeCustomModal);
     document.getElementById('btn-cancel-custom').addEventListener('click', closeCustomModal);
@@ -489,14 +509,32 @@
     renderTiers();
   }
 
-  function openLibrary() {
+  function openLibrary(e) {
+    libraryOpener = (e && e.currentTarget) || document.activeElement;
     document.getElementById('library-drawer').hidden = false;
     document.getElementById('library-overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.inert = true;
+    const navEl = document.querySelector('site-nav');
+    if (navEl) navEl.inert = true;
+    const status = document.getElementById('library-status');
+    if (status) status.textContent = '';
     renderLibrary();
+    document.getElementById('btn-close-library').focus();
   }
   function closeLibrary() {
     document.getElementById('library-drawer').hidden = true;
     document.getElementById('library-overlay').hidden = true;
+    document.body.style.overflow = '';
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.inert = false;
+    const navEl = document.querySelector('site-nav');
+    if (navEl) navEl.inert = false;
+    const status = document.getElementById('library-status');
+    if (status) status.textContent = '';
+    if (libraryOpener && document.contains(libraryOpener)) libraryOpener.focus();
+    libraryOpener = null;
   }
   function openCustomModal() {
     document.getElementById('cust-title').value = '';
@@ -532,7 +570,16 @@
     saveToStorage();
     renderAll();
     const target = created.find((e) => e.templateId === templateId) || created[created.length - 1];
-    setTimeout(() => scrollToEntry(target.id, true), 50);
+    const status = document.getElementById('library-status');
+    if (status) {
+      status.textContent =
+        created.length === 1
+          ? 'Added "' + created[0].title + '" to your pyramid.'
+          : 'Added ' + created.length + ' entries to your pyramid.';
+    }
+    if (document.getElementById('library-drawer').hidden) {
+      setTimeout(() => scrollToEntry(target.id, true), 50);
+    }
   }
 
   function entryFromTemplate(t) {
@@ -659,6 +706,7 @@
         STORAGE_KEY,
         JSON.stringify({
           version: DATA.meta.version,
+          settingsVersion: SETTINGS_VERSION,
           entries: state.entries,
           collapsed: state.collapsed,
           autoCascade: state.autoCascade,
@@ -678,7 +726,14 @@
       if (!obj || !Array.isArray(obj.entries)) return;
       state.entries = obj.entries.filter(isValidEntry);
       if (Array.isArray(obj.collapsed)) state.collapsed = obj.collapsed.slice();
-      state.autoCascade = obj.autoCascade === true;
+      const storedSettingsVersion =
+        typeof obj.settingsVersion === 'number' ? obj.settingsVersion : 0;
+      if (storedSettingsVersion < SETTINGS_VERSION) {
+        state.autoCascade = true;
+        saveToStorage();
+      } else {
+        state.autoCascade = obj.autoCascade === true;
+      }
     } catch (e) {
       console.warn('policy-pyramid: storage parse failed', e);
     }
