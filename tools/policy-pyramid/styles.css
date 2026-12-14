@@ -53,6 +53,11 @@ body {
 }
 .header-home:hover { color: var(--slate-900); text-decoration: underline; }
 
+@media (max-width: 600px) {
+  .header-inner { flex-wrap: wrap; }
+  .header-home { white-space: nowrap; margin-left: auto; }
+}
+
 .boot-error {
   max-width: var(--max-w-wide);
   margin: 16px auto;
@@ -176,6 +181,7 @@ body {
   transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.1s;
   white-space: nowrap;
 }
+.nav__start { white-space: normal; }
 .btn--ghost {
   background: var(--surface);
   color: var(--slate-700);
@@ -546,7 +552,7 @@ body {
   position: fixed;
   inset: 0;
   background: rgba(15, 31, 61, 0.35);
-  z-index: 60;
+  z-index: 110;
 }
 .drawer {
   position: fixed;
@@ -555,7 +561,7 @@ body {
   bottom: 0;
   width: min(440px, 92vw);
   background: var(--surface);
-  z-index: 70;
+  z-index: 120;
   display: flex;
   flex-direction: column;
   box-shadow: -8px 0 24px rgba(15, 31, 61, 0.18);
@@ -564,13 +570,24 @@ body {
   padding: 14px 18px;
   border-bottom: 1px solid var(--slate-200);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 4px 8px;
 }
 .drawer__title {
   font-size: 1rem;
   font-weight: 700;
   color: var(--slate-900);
+}
+.drawer__status {
+  flex: 1 1 100%;
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--dm-fg-15803d);
+  line-height: 1.35;
+  min-height: 1.35em;
 }
 .drawer__close,
 .modal__close {
@@ -589,7 +606,9 @@ body {
 .drawer__filters {
   display: flex;
   gap: 4px;
-  overflow-x: auto;
+  flex-wrap: wrap;
+  overflow-x: visible;
+  row-gap: 6px;
   padding: 8px 18px;
   border-bottom: 1px solid var(--slate-200);
 }
@@ -703,7 +722,15 @@ body {
   border-radius: 999px;
   border: 1px solid;
 }
-.lib-card__parent-inactive { border-style: dashed; opacity: 0.55; }
+.lib-card__parent-inactive {
+  border-style: dashed;
+  opacity: 1;
+}
+.lib-card__parent-inactive.rel-chip {
+  color: var(--slate-700);
+  border-color: var(--slate-400);
+  background: var(--slate-100);
+}
 
 /* ─── Modal ───────────────────────────────────────────────────────────── */
 .modal {
@@ -718,7 +745,7 @@ body {
   background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: 0 24px 48px rgba(15, 31, 61, 0.28);
-  z-index: 70;
+  z-index: 120;
   overflow: hidden;
 }
 .modal__head {
@@ -807,4 +834,16 @@ body {
 
 /* State bar gains a second row of buttons after JS; reserve that height. */
 .state-bar { min-height: 106px; }
+
+@media (max-width: 760px) {
+  .drawer__close,
+  .modal__close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .drawer__filter,
+  .drawer .btn--sm {
+    min-height: 44px;
+  }
+}
 
