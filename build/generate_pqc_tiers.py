@@ -822,8 +822,14 @@ def check_ids(doc, expected, baseline):
         errors.append("touchpoint or system ids do not match tests/pqc-tier-expected.json")
     if baseline is not None:
         base_systems, base_points = id_sets(baseline)
-        if systems != base_systems or points != base_points:
-            errors.append("touchpoint or system ids changed from the baseline revision")
+        if systems != base_systems:
+            errors.append("system ids changed from the baseline revision")
+        removed = base_points - points
+        if removed:
+            errors.append(
+                "touchpoint ids removed from the baseline revision: "
+                + ", ".join(sorted(sid + "/" + tid for sid, tid in removed))
+            )
     return errors
 
 
