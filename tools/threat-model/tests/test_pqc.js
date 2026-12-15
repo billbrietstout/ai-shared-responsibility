@@ -113,9 +113,13 @@ test("site reading, unsourced note, and the rel.f17 tier", () => {
     if (tp.accountable == null) assert.strictEqual(tp.accountable_note, "unsourced", tp.id);
   });
   const f17 = rows.filter((tp) => tp.id === "tp.f17")[0];
-  assert.strictEqual(f17.priority, "P2");
+  assert.strictEqual(f17.priority, "P1");
   assert.strictEqual(f17.provisional, true);
-  assert.strictEqual(f17.why, "P1 if firmware verification cannot be replaced in place, else P2");
+  assert.strictEqual(f17.why, "P1 because this signer or verifier cannot be replaced in place.");
+  assert.strictEqual(f17.tier_basis, "example_assumption");
+  assert.strictEqual(f17.facts.replaceable_in_place, false);
+  assert.strictEqual(f17.facts_basis.replaceable_in_place.basis, "example_assumption");
+  assert.strictEqual(f17.facts_basis.replaceable_in_place.label, "Example assumption (site reading, not CoSAI or NIST text)");
 });
 
 test("remaining examples: ids, row counts, and touchpoint rules", () => {
@@ -224,7 +228,7 @@ test("#pqc=1 turns the lens on, and the toggle updates the hash without history 
   assert.strictEqual(btn.getAttribute("aria-pressed"), "true");
   assert.ok(w.location.hash.indexOf("pqc=1") >= 0, w.location.hash);
   assert.strictEqual(w.history.length, before);
-  await until(() => w.document.getElementById("pqc-status").textContent.indexOf("10 are P2") >= 0, "toggle status");
+  await until(() => w.document.getElementById("pqc-status").textContent.indexOf("4 are P1, 4 are P2, 2 are P3, 1 gap") >= 0, "toggle status");
   assert.strictEqual(calls.length, 2);
   const again = w.history.length;
   btn.click();
@@ -241,20 +245,21 @@ test("O2C rows, inbound reason, model site reading, and the data-driven question
   const { w } = openPage("");
   await ready(w);
   w.document.getElementById("pqc-toggle").click();
-  await until(() => w.document.getElementById("pqc-wrap").textContent.indexOf("Inbound PO email") >= 0, "rows");
+  await until(() => w.document.getElementById("pqc-wrap").textContent.indexOf("Inbound order documents") >= 0, "rows");
   const body = w.document.getElementById("pqc-wrap").textContent;
-  assert.ok(body.indexOf("Inbound PO email and EDI retention and encryption algorithm unknown; P1 if secrecy passes the first NIST date.") >= 0);
+  assert.ok(body.indexOf("facts still unknown") < 0, "legend still says facts are unknown");
+  assert.ok(body.indexOf("P2 because the secrecy period passes " + timeline.p1_secrecy_year + " and this does not cross the customer-provider boundary.") >= 0);
   const inboundRow = Array.prototype.filter.call(w.document.querySelectorAll("#pqc-wrap tbody tr"), function (tr) {
     return tr.textContent.indexOf("Inbound order documents") >= 0;
   })[0];
   assert.ok(inboundRow, "inbound docs row");
   assert.ok(inboundRow.textContent.indexOf("Unsourced") >= 0);
   assert.ok(inboundRow.textContent.indexOf("customer-owned placeholder") < 0);
-  assert.ok(body.indexOf("P1 if firmware verification cannot be replaced in place, else P2") >= 0);
+  assert.ok(body.indexOf("P1 because this signer or verifier cannot be replaced in place.") >= 0);
   assert.ok(body.indexOf("Plan next") >= 0);
   assert.ok(body.indexOf("Site reading (not CoSAI or NIST text)") >= 0);
   assert.ok(body.indexOf("Key establishment") >= 0);
-  assert.ok(body.indexOf("Algorithm unknown; P1 if secrecy passes " + timeline.p1_secrecy_year) >= 0);
+  assert.ok(body.indexOf("P1 because this link crosses the customer-provider boundary and the secrecy period passes " + timeline.p1_secrecy_year) >= 0);
   const dep = String(timeline.entries.filter((e) => e.id === "deprecation")[0].date).slice(0, 4);
   const dis = String(timeline.entries.filter((e) => e.id === "disallowed")[0].date).slice(0, 4);
   const q = w.TM.scopedModel("L2", "Agent-PaaS").layer_results.filter((r) => r.lifecycle_stage === "store")[0].question;
@@ -267,6 +272,7 @@ test("O2C rows, inbound reason, model site reading, and the data-driven question
   assert.ok(panel.indexOf("No source we opened names one accountable party for this.") >= 0);
   assert.ok(panel.indexOf("Years it must stay secret (or verifiable)") >= 0);
   assert.ok(panel.indexOf("Can you replace it in place? (crypto agility)") >= 0);
+  assert.ok(panel.indexOf("3: Example assumption (site reading, not CoSAI or NIST text)") >= 0, "example fact is missing its label");
   assert.ok(panel.indexOf("Target standard and date") >= 0);
   assert.ok(panel.indexOf("FIPS 204, FIPS 205 (signatures). See the NIST dates above.") >= 0);
 });

@@ -137,6 +137,17 @@ jobs:
         working-directory: tools/threat-model
         run: python3 tests/test_schema_export.py
 
+      - name: PQC touchpoint schema, labels, and tier counts
+        run: |
+          git fetch --depth=1 origin develop
+          python3 build/generate_pqc_tiers.py --check --baseline-rev origin/develop
+
+      - name: PQC lens data and render tests
+        working-directory: tools/threat-model
+        run: |
+          node tests/test_pqc.js
+          node tests/test_pqc_guide.js
+
   relationship-map:
     runs-on: ubuntu-latest
     steps:
