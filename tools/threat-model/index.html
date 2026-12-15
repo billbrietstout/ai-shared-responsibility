@@ -24794,21 +24794,35 @@ if (typeof module !== "undefined") module.exports = TM;
     ((pack && pack.layers) || []).forEach(function (l) { by[l.layer] = l.name; });
     return (codes || []).map(function (c) { return by[c] || c; }).join(", ");
   }
+  function pqcFactConfirmed(tp, key) {
+    var v = (tp.facts || {})[key];
+    if (v == null || v === "") return false;
+    var b = (tp.facts_basis || {})[key];
+    return !!(b && (b.basis === "cited_source" || b.basis === "owner_confirmed"));
+  }
   function pqcFactsKnown(tp) {
-    var f = tp.facts || {};
     var n = 0;
     ["secrecy_years", "current_algorithm", "replaceable_in_place", "inventory_owner"].forEach(function (k) {
-      if (f[k] != null && f[k] !== "") n++;
+      if (pqcFactConfirmed(tp, k)) n++;
     });
-    if ((f.target_standard != null && f.target_standard !== "") || (f.target_date != null && f.target_date !== "")) n++;
+    if (pqcFactConfirmed(tp, "target_standard") || pqcFactConfirmed(tp, "target_date")) n++;
     return n;
+  }
+  function pqcFactLabel(tp, key) {
+    var b = (tp.facts_basis || {})[key];
+    if (!b || !b.label || b.basis === "unknown") return "";
+    return b.label;
   }
   function pqcFactValue(tp, key) {
     var v = (tp.facts || {})[key];
-    if (v == null || v === "") return "Unknown";
-    if (v === true) return "Yes";
-    if (v === false) return "No";
-    return String(v);
+    var shown;
+    if (v == null || v === "") shown = "Unknown";
+    else if (v === true) shown = "Yes";
+    else if (v === false) shown = "No";
+    else shown = String(v);
+    var label = pqcFactLabel(tp, key);
+    if (label && shown !== "Unknown") return shown + ": " + label;
+    return shown;
   }
   function pqcFact5(tp) {
     if (!pqcCache || pqcCache.timeErr || !pqcCache.timeline) return "See NIST for the current date";
@@ -25029,7 +25043,7 @@ if (typeof module !== "undefined") module.exports = TM;
       h.push("</table>");
       if (tp.accountable_note === "unsourced") h.push("<p>No source we opened names one accountable party for this. We leave the slot open instead of guessing.</p>");
       if (tp.catalog_threat_id) h.push("<p>Catalog threat: " + esc(tp.catalog_threat_id) + "</p>");
-      h.push("<p>Unknown counts as a finding. Print the worksheet to fill it in.</p>");
+      h.push("<p>A filled fact shows its label next to the value. Unknown counts as a finding. Print the worksheet to fill it in.</p>");
       h.push("</details>");
     });
     h.push("</section>");
@@ -25169,8 +25183,8 @@ if (typeof module !== "undefined") module.exports = TM;
     });
     h.push('<button type="button" id="pqc-clear"' + (STATE.pqcHighlight ? "" : " disabled") + ">Clear highlight</button>");
     h.push("</div>");
-    h.push("<p class=\"pqc-legend\">P1 Act first. P2 Plan next. P3 Watch. Dashed outline: provisional, facts still unknown. Diamond: site reading, not CoSAI or NIST text. Unsourced: no source we opened names one accountable party.</p>");
-    h.push("<p class=\"pqc-note\">Provisional means we do not know the facts yet. Unknown counts as a finding.</p>");
+    h.push("<p class=\"pqc-legend\">P1 Act first. P2 Plan next. P3 Watch. Dashed outline: provisional. A filled fact is labeled as an example assumption or as an inference, or the fact is unknown. Diamond: site reading, not CoSAI or NIST text. Unsourced: no source we opened names one accountable party.</p>");
+    h.push("<p class=\"pqc-note\">Provisional means the tier is not confirmed by a cited source or by the owner. Unknown counts as a finding.</p>");
     var sysName = STATE.model.system.name || "";
     h.push('<table class="results pqc-table"><caption>PQC touchpoints for ' + esc(sysName) + '</caption><thead><tr>');
     ["Priority", "Touchpoint", "Why this tier", "Facts known", "Accountable", "Actions"].forEach(function (col) {
