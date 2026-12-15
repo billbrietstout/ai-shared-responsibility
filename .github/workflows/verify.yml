@@ -27,6 +27,12 @@ jobs:
       - name: Structural check (generator --check)
         run: python3 build/generate_knowledge_layer.py --check
 
+      - name: Threat ID source blocks
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 scripts/test_threat_sources.py
+          python3 scripts/test_threat_link_check.py
+
       - name: NIST SP 2400-101 page freshness
         run: python3 build/render_nist_sp2400_101.py --check
 
@@ -55,6 +61,11 @@ jobs:
 
       - name: /sources/ mobile overflow (375px)
         run: node scripts/test_sources_overflow.js
+
+      - name: Red team PDF threat links
+        run: |
+          python3 -m pip install pypdf
+          node scripts/test_redteam_pdf_links.js
 
       - name: Attack inventory
         run: python3 build/verify_attack_inventory.py

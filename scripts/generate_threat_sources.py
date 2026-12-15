@@ -1,0 +1,281 @@
+#!/usr/bin/env python3
+"""Add a source block to every record in data/threats.json.
+
+The block is derived from fields that are already on the record. This script
+copies ai_exchange, dsgai, or a cited source_url into source.url. It never
+builds a URL from a threat id.
+
+Usage:
+    python3 scripts/generate_threat_sources.py
+    python3 scripts/generate_threat_sources.py --check
+"""
+
+import hashlib
+import json
+import sys
+import urllib.parse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+THREATS_PATH = ROOT / "data" / "threats.json"
+
+RETRIEVED = "2026-12-14"
+LIVING = "n/a (living site)"
+DSGAI_VERSION = "v1.0"
+DSGAI_AUTHORITY = "OWASP GenAI Data Security Initiative"
+
+# Verified landing pages, keyed by the URL already stored on the record.
+# The prefix is where that URL landed on 2026-12-14. Archive addresses are
+# the snapshots captured for the pages that have one.
+AI_EXCHANGE_PREFIX = {
+    "https://owaspai.org/go/directpromptinjection/": "https://owaspai.org/docs/2_threats_through_use/",
+    "https://owaspai.org/go/indirectpromptinjection/": "https://owaspai.org/docs/2_threats_through_use/",
+    "https://owaspai.org/go/evasion/": "https://owaspai.org/docs/2_threats_through_use/",
+    "https://owaspai.org/go/runtimemodelpoison/": "https://owaspai.org/docs/4_runtime_application_security_threats/",
+    "https://owaspai.org/go/devmodelpoison/": "https://owaspai.org/docs/3_development_time_threats/",
+    "https://owaspai.org/go/datapoison/": "https://owaspai.org/docs/3_development_time_threats/",
+    "https://owaspai.org/go/supplymodelpoison/": "https://owaspai.org/docs/3_development_time_threats/",
+    "https://owaspai.org/go/disclosureinoutput/": "https://owaspai.org/docs/2_threats_through_use/",
+    "https://owaspai.org/go/modelinversionandmembership/": "https://owaspai.org/docs/2_threats_through_use/",
+    "https://owaspai.org/go/devdataleak/": "https://owaspai.org/docs/3_development_time_threats/",
+    "https://owaspai.org/go/modelexfiltration/": "https://owaspai.org/docs/2_threats_through_use/",
+    "https://owaspai.org/go/runtimemodelleak/": "https://owaspai.org/docs/4_runtime_application_security_threats/",
+    "https://owaspai.org/go/devmodelleak/": "https://owaspai.org/docs/3_development_time_threats/",
+    "https://owaspai.org/go/airesourceexhaustion/": "https://owaspai.org/docs/2_threats_through_use/",
+    "https://owaspai.org/go/inputdataleak/": "https://owaspai.org/docs/4_runtime_application_security_threats/",
+    "https://owaspai.org/go/outputcontainsconventionalinjection/": "https://owaspai.org/docs/4_runtime_application_security_threats/",
+}
+
+DSGAI_URL = "https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/"
+DSGAI_ARCHIVE = (
+    "http://web.archive.org/web/20260919082424/"
+    "https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/"
+)
+
+NSA_URL = (
+    "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/"
+    "Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+)
+NSA_ARCHIVE = (
+    "http://web.archive.org/web/20261212082130/"
+    "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/"
+    "Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+)
+NIST_URL = "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+NIST_ARCHIVE = (
+    "http://web.archive.org/web/20261212090137/"
+    "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+)
+
+# Cited pages a researcher confirmed on 2026-12-14. Keyed by the stored URL.
+CITED = {
+    NSA_URL: {
+        "authority": "NSA",
+        "title": "NSA press release, December 2, 2026",
+        "archive_url": NSA_ARCHIVE,
+        "archive_captured": "2026-12-12",
+        "expected_final_prefix": NSA_URL,
+    },
+    NIST_URL: {
+        "authority": "NIST",
+        "title": "NIST statement, December 3, 2026",
+        "archive_url": NIST_ARCHIVE,
+        "archive_captured": "2026-12-12",
+        "expected_final_prefix": NIST_URL,
+    },
+}
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    raise SystemExit(1)
+
+
+def http_url(value):
+    return isinstance(value, str) and value.startswith("https://")
+
+
+def last_path_segment(url):
+    path = urllib.parse.urlsplit(url).path
+    if path.endswith("/"):
+        path = path[:-1]
+    segment = ""
+    for char in path:
+        if char == "/":
+            segment = ""
+        else:
+            segment += char
+    return segment
+
+
+def blank_source():
+    return {
+        "authority": None,
+        "authority_kind": None,
+        "external_id": None,
+        "catalog_version": None,
+        "url": None,
+        "url_kind": None,
+        "link_mode": None,
+        "retrieved": None,
+        "expected_final_prefix": None,
+        "archive_url": None,
+        "archive_captured": None,
+        "title": None,
+    }
+
+
+def fill(base, **updates):
+    out = dict(base)
+    out.update(updates)
+    return out
+
+
+def dsgai_publisher_id(record_id):
+    if (
+        len(record_id) == 7
+        and record_id.startswith("dsgai")
+        and record_id[5:].isdigit()
+    ):
+        return record_id.upper()
+    fail(f"{record_id}: DSGAI row id is not dsgai plus two digits")
+
+
+def build_source(record, catalog):
+    """Return the source block. URL values are copied, never composed."""
+    base = blank_source()
+    ai_url = record.get("ai_exchange")
+    dsgai_url = record.get("dsgai")
+    cited_url = record.get("source_url")
+
+    if http_url(ai_url):
+        prefix = AI_EXCHANGE_PREFIX.get(ai_url)
+        if not prefix:
+            fail(f"{record.get('id')}: no verified landing prefix for {ai_url}")
+        slug = last_path_segment(ai_url)
+        if slug != record.get("id"):
+            fail(f"{record.get('id')}: permalink segment {slug} does not match the id")
+        authority = ((catalog.get("owasp_ai_exchange") or {}).get("name")) or ""
+        if not authority:
+            fail("sources.owasp_ai_exchange.name is missing")
+        return fill(
+            base,
+            authority=authority,
+            authority_kind="external-catalog",
+            external_id=slug,
+            catalog_version=LIVING,
+            url=ai_url,
+            url_kind="publisher-permalink",
+            link_mode="link",
+            retrieved=RETRIEVED,
+            expected_final_prefix=prefix,
+            title=record.get("name"),
+        )
+
+    if http_url(dsgai_url):
+        if dsgai_url != DSGAI_URL:
+            fail(f"{record.get('id')}: DSGAI URL is not the shared landing page")
+        title = ((catalog.get("owasp_dsgai") or {}).get("name")) or ""
+        if not title:
+            fail("sources.owasp_dsgai.name is missing")
+        return fill(
+            base,
+            authority=DSGAI_AUTHORITY,
+            authority_kind="external-catalog",
+            external_id=dsgai_publisher_id(record.get("id") or ""),
+            catalog_version=DSGAI_VERSION,
+            url=dsgai_url,
+            url_kind="publisher-landing-page",
+            link_mode="link",
+            retrieved=RETRIEVED,
+            expected_final_prefix=DSGAI_URL,
+            archive_url=DSGAI_ARCHIVE,
+            archive_captured="2026-09-19",
+            title=title,
+        )
+
+    cited = CITED.get(cited_url) if http_url(cited_url) else None
+    if cited:
+        return fill(
+            base,
+            authority=cited["authority"],
+            authority_kind="srf-label",
+            url=cited_url,
+            url_kind="cited-source",
+            link_mode="link-labelled",
+            retrieved=RETRIEVED,
+            expected_final_prefix=cited["expected_final_prefix"],
+            archive_url=cited["archive_url"],
+            archive_captured=cited["archive_captured"],
+            title=cited["title"],
+        )
+
+    return fill(
+        base,
+        authority="aisharedresponsibility.com",
+        authority_kind="srf-label",
+        url_kind="none",
+        link_mode="unlinked-labelled",
+    )
+
+
+def place_source(record, source):
+    """Insert source after the URL fields. Leave every other field as it is."""
+    anchor = None
+    for key in ("source_url", "dsgai", "ai_exchange", "name"):
+        if key in record:
+            anchor = key
+            break
+    if anchor is None:
+        fail(f"{record.get('id')}: no field to place source after")
+    out = {}
+    for key, value in record.items():
+        if key == "source":
+            continue
+        out[key] = value
+        if key == anchor:
+            out["source"] = source
+    return out
+
+
+def apply(data):
+    convention = data.get("id_convention")
+    catalog = data.get("sources") or {}
+    threats = []
+    for record in data.get("threats") or []:
+        source = build_source(record, catalog)
+        threats.append(place_source(record, source))
+    data["threats"] = threats
+    if data.get("id_convention") != convention:
+        fail("id_convention changed while building source blocks")
+    return data
+
+
+def dumps(data):
+    return json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+
+
+def main():
+    check = "--check" in sys.argv
+    raw = THREATS_PATH.read_text(encoding="utf-8")
+    data = json.loads(raw)
+    apply(data)
+    text = dumps(data)
+    if check:
+        if text != raw:
+            fail("data/threats.json source blocks are out of date. Run scripts/generate_threat_sources.py")
+        print("CHECK OK")
+        return
+    THREATS_PATH.write_text(text, encoding="utf-8")
+    digest = hashlib.sha256(data["id_convention"].encode("utf-8")).hexdigest()
+    modes = {}
+    for record in data["threats"]:
+        mode = record["source"]["link_mode"]
+        modes[mode] = modes.get(mode, 0) + 1
+    print(f"Wrote {THREATS_PATH}")
+    print(f"records={len(data['threats'])} modes={modes}")
+    print(f"id_convention_sha256={digest}")
+
+
+if __name__ == "__main__":
+    main()

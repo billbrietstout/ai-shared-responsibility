@@ -553,6 +553,33 @@
   /* ---------- PDF ---------- */
   function runExportPDF(jsPDF) {
     var doc = new jsPDF({ unit: "pt", format: "letter" });
+    var Links = window.SrfPdfThreatLinks;
+    if (Links) {
+      doc.setProperties({
+        title: state.system || "Red team scoping record",
+        subject: Links.LEGEND_LINE,
+        keywords: "threat ID, original source, Shared Responsibility Framework",
+        creator: "AI Shared Responsibility red team scoping tool"
+      });
+    }
+    var sourceEntries = [];
+    var sourceNumberByUrl = {};
+    function registerSource(threat) {
+      if (!Links) return null;
+      var url = Links.linkUrl(threat);
+      if (!url) return null;
+      if (sourceNumberByUrl[url]) return sourceNumberByUrl[url];
+      var n = sourceEntries.length + 1;
+      sourceNumberByUrl[url] = n;
+      var source = threat.source || {};
+      sourceEntries.push({
+        n: n,
+        url: url,
+        publisher: source.authority || "",
+        title: source.title || ""
+      });
+      return n;
+    }
     var M = 54, W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), y = M;
     var navy = [15, 31, 61], slate = [71, 85, 105], warnRed = [185, 28, 28];
     var LH = 12, LH_SM = 11, SECTION = 14;
@@ -613,12 +640,6 @@
 
       var headerLine = layerLabel(layer) + " · " + tier.label;
       var headerLines = doc.splitTextToSize(headerLine, W - M * 2 - 28);
-      var threatRowCount = 0;
-      if (threats.length) {
-        threats.forEach(function (t) {
-          threatRowCount += doc.splitTextToSize(t.name + " (" + t.id + ")", W - M * 2 - 14).length;
-        });
-      }
       var ownerLines = doc.splitTextToSize(owner, W - M * 2);
       var authLines = ls.authRef
         ? doc.splitTextToSize("Authorization reference: " + ls.authRef, W - M * 2)
@@ -632,7 +653,7 @@
       if (authLines.length) blockH += authLines.length * LH_SM + 2;
       if (fedLines.length) blockH += fedLines.length * LH_SM + 4;
       if (warnLines.length) blockH += warnLines.length * LH_SM + 4;
-      if (threats.length) blockH += SECTION + threatRowCount * LH_SM + 4;
+      if (threats.length) blockH += SECTION + 4;
       blockH += 10;
       ensureSpace(blockH);
 
@@ -664,15 +685,28 @@
         setF(8, "bold", slate);
         text("Threats from the crosswalk (in scope to test):", M, y);
         y += SECTION;
-        setF(8, "normal", navy);
-        threats.forEach(function (t) {
-          var parts = doc.splitTextToSize(t.name + " (" + t.id + ")", W - M * 2 - 14);
-          ensureSpace(parts.length * LH_SM);
-          parts.forEach(function (line, idx) {
-            text((idx === 0 ? "• " : "  ") + line, M + 8, y);
-            y += LH_SM;
+        if (!Links) {
+          setF(8, "normal", navy);
+          threats.forEach(function (t) {
+            var parts = doc.splitTextToSize(t.name + " (" + t.id + ")", W - M * 2 - 14);
+            ensureSpace(parts.length * LH_SM);
+            parts.forEach(function (line, idx) {
+              text((idx === 0 ? "• " : "  ") + line, M + 8, y);
+              y += LH_SM;
+            });
           });
-        });
+        } else {
+          threats.forEach(function (t) {
+            var number = registerSource(t);
+            y = Links.drawThreat(doc, t, M + 8, y, W - M * 2 - 14, LH_SM, number, function (yy, needed) {
+              if (yy + needed > contentBottom()) {
+                doc.addPage();
+                return M;
+              }
+              return yy;
+            });
+          });
+        }
         y += 2;
       }
 
@@ -720,6 +754,17 @@
       text("No in-scope layers are marked for testing.", M, y);
       y += SECTION;
     } else {
+      var showThreatLegend = Links && inScope.some(function (layer) {
+        return relevantThreats(layer.id).length > 0;
+      });
+      if (showThreatLegend) {
+        setF(8, "normal", navy);
+        writeWrapped(doc.splitTextToSize(Links.LEGEND_LINE, W - M * 2), M, LH_SM);
+        y += 2;
+        setF(8, "normal", slate);
+        writeWrapped(doc.splitTextToSize(Links.LEGEND_ACRONYMS, W - M * 2), M, LH_SM);
+        y += 6;
+      }
       inScope.forEach(function (layer) { renderScopeLayer(layer, true); });
     }
     y += 4;
@@ -785,6 +830,19 @@
     var bl = doc.splitTextToSize(bannerText, W - M * 2);
     y += 8;
     writeWrapped(bl, M, LH);
+
+    if (Links && sourceEntries.length) {
+      y += 8;
+      sectionHeading("Sources", LH * 2);
+      setF(8, "normal", navy);
+      sourceEntries.forEach(function (entry) {
+        var line = entry.n + ". " + entry.url + " " + entry.publisher;
+        if (entry.title) line += ". " + entry.title;
+        line += ".";
+        writeWrapped(doc.splitTextToSize(line, W - M * 2), M, LH_SM);
+        y += 2;
+      });
+    }
 
     var totalPages = doc.getNumberOfPages();
     for (var pi = 1; pi <= totalPages; pi++) {

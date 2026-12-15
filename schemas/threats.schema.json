@@ -17,9 +17,10 @@
     "threat": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["id", "related_controls", "obligations"],
+      "required": ["id", "related_controls", "obligations", "source"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
+        "source": { "$ref": "#/$defs/threatSource" },
         "related_controls": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
@@ -29,6 +30,88 @@
           "items": { "$ref": "#/$defs/obligationLink" }
         }
       }
+    },
+    "threatSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where the threat id's authority lives. url is copied from ai_exchange, dsgai, or a cited source_url. It is never built from the id. link is an official catalog page. link-labelled is a site label whose cited page was confirmed. unlinked-labelled is a site draft id with no official source page.",
+      "required": [
+        "authority",
+        "authority_kind",
+        "external_id",
+        "catalog_version",
+        "url",
+        "url_kind",
+        "link_mode",
+        "retrieved",
+        "expected_final_prefix",
+        "archive_url",
+        "archive_captured",
+        "title"
+      ],
+      "properties": {
+        "authority": { "type": "string", "minLength": 1 },
+        "authority_kind": { "type": "string", "enum": ["external-catalog", "srf-label"] },
+        "external_id": { "type": ["string", "null"] },
+        "catalog_version": { "type": ["string", "null"] },
+        "url": { "type": ["string", "null"] },
+        "url_kind": {
+          "type": "string",
+          "enum": ["publisher-permalink", "publisher-landing-page", "cited-source", "none"]
+        },
+        "link_mode": { "type": "string", "enum": ["link", "link-labelled", "unlinked-labelled"] },
+        "retrieved": { "type": ["string", "null"] },
+        "expected_final_prefix": { "type": ["string", "null"] },
+        "archive_url": { "type": ["string", "null"] },
+        "archive_captured": { "type": ["string", "null"] },
+        "title": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "authority_kind": { "const": "external-catalog" } },
+            "required": ["authority_kind"]
+          },
+          "then": {
+            "properties": { "link_mode": { "const": "link" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "authority_kind": { "const": "srf-label" } },
+            "required": ["authority_kind"]
+          },
+          "then": {
+            "properties": { "link_mode": { "enum": ["link-labelled", "unlinked-labelled"] } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "link_mode": { "enum": ["link", "link-labelled"] } },
+            "required": ["link_mode"]
+          },
+          "then": {
+            "required": ["url", "retrieved", "expected_final_prefix"],
+            "properties": {
+              "url": { "type": "string", "pattern": "^https://\\S+$" },
+              "retrieved": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+              "expected_final_prefix": { "type": "string", "minLength": 8 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "link_mode": { "const": "unlinked-labelled" } },
+            "required": ["link_mode"]
+          },
+          "then": {
+            "properties": {
+              "url": { "type": "null" },
+              "url_kind": { "const": "none" }
+            }
+          }
+        }
+      ]
     },
     "obligationLink": {
       "type": "object",

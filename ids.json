@@ -16,7 +16,7 @@
     "srf.control": "A control, srf.control.<vertical>.<control-id> or srf.control.common.<control-id> for a sector-neutral control",
     "ext.framework": "An external standard or regulation",
     "ext.requirement": "A concrete requirement inside an external instrument",
-    "ext.threat": "A catalog risk from threats.json. The definition belongs to the external source."
+    "ext.threat": "A risk record from threats.json. An external catalog id cites the publisher. A site label is not an external catalog id. Its name is a label for the sourced risk."
   },
   "count": 743,
   "ids": [
@@ -1810,7 +1810,8 @@
       "name": "Low AI literacy",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.airesourceexhaustion",
@@ -1824,14 +1825,16 @@
       "name": "Cryptographic algorithm weakened faster than planned",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.bypassedhumanreview",
       "name": "High-impact AI application action without human review or appeal",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.datapoison",
@@ -1992,42 +1995,48 @@
       "name": "Long-lived AI assets exposed to harvest now, decrypt later",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.highriskuse",
       "name": "Prohibited or unclassified high-risk use",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.incompletemodelqms",
       "name": "AI Model Provider quality management system incomplete",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.incompleteplatformqms",
       "name": "AI platform quality management system incomplete",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.incompletetechdoc",
       "name": "Incomplete technical documentation for AI information",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.incompletevendorai",
       "name": "Procured AI application lacks required documentation package",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.indirectpromptinjection",
@@ -2048,49 +2057,56 @@
       "name": "Insufficient audit records for AI information systems",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.inventorygap",
       "name": "Gaps in the AI inventory and ownership",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.irreplaceablesignatures",
       "name": "Signatures and trust roots that cannot be replaced in place",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.misleadingclaims",
       "name": "Misleading AI claims to customers",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.missingato",
       "name": "AI information service used without authorization to operate",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.missinginforecords",
       "name": "Missing logs and records for AI data processing",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.missingoversight",
       "name": "Missing human oversight",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.modelexfiltration",
@@ -2111,42 +2127,48 @@
       "name": "No impact assessment before deployment",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.noncompliantmodelrelease",
       "name": "High-risk model offered without provider compliance duties",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.nopremarketconformity",
       "name": "High-risk AI application lacks conformity assessment",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.opaquefederalmodelacq",
       "name": "Federal acquisition of AI models lacks required transparency",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.openplatformfacility",
       "name": "AI platform hosting area without facility access controls",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.outofpurpose",
       "name": "Use outside the intended purpose",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.outputcontainsconventionalinjection",
@@ -2160,14 +2182,16 @@
       "name": "Over-reliance and automation bias",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.privacylessacquisition",
       "name": "Federal AI acquisition without privacy safeguards",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.runtimemodelleak",
@@ -2188,14 +2212,16 @@
       "name": "Deployed AI application not improved after incidents or feedback",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.staleplatformassessment",
       "name": "AI platform security controls not periodically assessed",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.supplymodelpoison",
@@ -2209,161 +2235,184 @@
       "name": "Unclear accountability",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.uncontestable",
       "name": "Decisions people cannot contest or get explained",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.undefinednotifyingauthority",
       "name": "Model conformity assessment without a competent notifying authority",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.undeployedtesting",
       "name": "AI application deployed without required testing",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unencryptedcui",
       "name": "Controlled information not cryptographically protected",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unlabeledsyntheticout",
       "name": "Synthetic AI output not labeled or watermarked",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unlawfuldataprocessing",
       "name": "Personal data in AI pipelines processed without applicable principles",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unlawfultrainingdata",
       "name": "Training data without lawful basis or provider security assessment",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unmappedaidata",
       "name": "AI data benefits, costs, and dependencies not mapped",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unmeasuredaidata",
       "name": "AI information performance and quality not measured",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unmeasuredmodelrisk",
       "name": "AI model risk and impact not measured",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unpatchedappvulns",
       "name": "Known vulnerabilities in the AI application not remediated",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unprotectedplatformtraffic",
       "name": "AI platform traffic and keys not cryptographically protected",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unqualifiedclinicalmodel",
       "name": "Clinical predictive model without required qualification",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unregisteredclinicalplatform",
       "name": "Clinical AI platform interoperability capabilities not registered",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unremediatedplatformflaws",
       "name": "Known vulnerabilities on the AI platform not remediated",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unreportedincidents",
       "name": "Incidents not reported or monitored after deployment",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unscaledaipolicy",
       "name": "AI risk policies not scaled to systems and processes",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.unscreenedmodelpersonnel",
       "name": "AI Model Provider personnel without required screening",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.untrustworthyclinicalsources",
       "name": "Clinical decision support built on untrustworthy source configuration",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.weakappaccess",
       "name": "AI application access not limited to authorized users",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.weakplatformaccountability",
       "name": "AI platform security accountability not enforced",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "ext.threat.weakplatformmfa",
       "name": "Privileged access to the AI platform without multifactor authentication",
       "type": "concept",
       "subtype": "risk",
-      "url": "https://airisk.mit.edu/risks"
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
     },
     {
       "id": "srf.concept.accountability",
