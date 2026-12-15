@@ -24794,13 +24794,18 @@ if (typeof module !== "undefined") module.exports = TM;
     ((pack && pack.layers) || []).forEach(function (l) { by[l.layer] = l.name; });
     return (codes || []).map(function (c) { return by[c] || c; }).join(", ");
   }
+  function pqcFactConfirmed(tp, key) {
+    var v = (tp.facts || {})[key];
+    if (v == null || v === "") return false;
+    var b = (tp.facts_basis || {})[key];
+    return !!(b && (b.basis === "cited_source" || b.basis === "owner_confirmed"));
+  }
   function pqcFactsKnown(tp) {
-    var f = tp.facts || {};
     var n = 0;
     ["secrecy_years", "current_algorithm", "replaceable_in_place", "inventory_owner"].forEach(function (k) {
-      if (f[k] != null && f[k] !== "") n++;
+      if (pqcFactConfirmed(tp, k)) n++;
     });
-    if ((f.target_standard != null && f.target_standard !== "") || (f.target_date != null && f.target_date !== "")) n++;
+    if (pqcFactConfirmed(tp, "target_standard") || pqcFactConfirmed(tp, "target_date")) n++;
     return n;
   }
   function pqcFactLabel(tp, key) {
