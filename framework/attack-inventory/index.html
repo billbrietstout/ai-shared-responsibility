@@ -6,7 +6,7 @@
     <title>Attack inventory · AI Shared Responsibility</title>
     <meta
       name="description"
-      content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk."
+      content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin />
@@ -323,6 +323,115 @@
         }
         #inventory a.layer-pill { min-height: 44px; }
       }
+
+      .page-jump {
+        max-width: 912px;
+        margin: 0 auto var(--sp-5);
+        padding-inline: var(--page-pad);
+      }
+      .page-jump__label {
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--slate-600);
+        margin: 0 0 var(--sp-2);
+      }
+      .page-jump ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--sp-2) var(--sp-4);
+      }
+      .page-jump a { font-size: var(--text-sm); }
+
+      #threat-ids,
+      .threat-layer,
+      .threat-entry { scroll-margin-top: 7.5rem; }
+      .threat-jump {
+        margin: var(--sp-4) 0 var(--sp-5);
+        font-size: var(--text-sm);
+        line-height: var(--leading-normal);
+      }
+      .threat-layer { margin-top: var(--sp-5); }
+      .threat-layer__title {
+        font-size: var(--text-lg);
+        margin: 0 0 var(--sp-3);
+        color: var(--slate-900);
+      }
+      .threat-entry {
+        border-top: 1px solid var(--slate-200);
+        padding: var(--sp-4) var(--sp-3);
+      }
+      .threat-entry:target {
+        background: var(--cosai-blue-light);
+        outline: 3px solid var(--cosai-blue);
+        outline-offset: 2px;
+      }
+      .threat-entry:target h3,
+      .threat-entry:target .threat-badge,
+      .threat-entry:target .threat-badge__note,
+      .threat-entry:target dt,
+      .threat-entry:target dd {
+        color: var(--slate-900);
+      }
+      .threat-entry h3 {
+        margin: 0 0 var(--sp-2);
+        font-size: var(--text-lg);
+        color: var(--slate-900);
+      }
+      .threat-entry__id { margin: 0 0 var(--sp-2); }
+      .threat-entry code { font-family: var(--font-mono); font-size: 0.92em; }
+      .threat-badge {
+        margin: 0;
+        font-weight: 700;
+        font-size: var(--text-sm);
+        color: var(--slate-800);
+      }
+      .threat-badge__note {
+        margin: var(--sp-1) 0 var(--sp-3);
+        font-size: var(--text-sm);
+        color: var(--slate-700);
+        max-width: 68ch;
+      }
+      .threat-entry dl {
+        display: grid;
+        grid-template-columns: 11rem 1fr;
+        gap: var(--sp-2) var(--sp-4);
+        margin: 0 0 var(--sp-3);
+      }
+      .threat-entry dt {
+        font-weight: 700;
+        font-size: var(--text-sm);
+        color: var(--slate-800);
+      }
+      .threat-entry dd {
+        margin: 0;
+        font-size: var(--text-sm);
+        color: var(--slate-800);
+      }
+      .threat-entry h4 {
+        font-size: var(--text-sm);
+        margin: var(--sp-3) 0 var(--sp-1);
+        color: var(--slate-900);
+      }
+      .threat-mit {
+        font-size: var(--text-xs);
+        margin: 0;
+        max-width: 72ch;
+      }
+      .threat-related {
+        margin: 0;
+        padding-left: var(--sp-5);
+        font-size: var(--text-sm);
+      }
+      @media (max-width: 760px) {
+        .threat-entry dl { grid-template-columns: minmax(0, 1fr); }
+        .threat-entry dd, .threat-entry__id code { overflow-wrap: anywhere; }
+        .threat-jump a { display: inline-block; min-height: 44px; padding: 12px 6px; }
+      }
     </style>
 
     <script type="application/ld+json">
@@ -352,12 +461,12 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Attack inventory · AI Shared Responsibility" />
-    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk." />
+    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources." />
     <meta property="og:url" content="https://aisharedresponsibility.com/framework/attack-inventory/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk." />
+    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources." />
     <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="reference" />
@@ -378,13 +487,15 @@
           This is a checked reference list of <span data-attack-count>58</span> published attack classes against AI models, LLM applications, agents, and the business processes agents run. Search it, or filter by scope and topic.
         </p>
         <p class="page-hero__lede">
-          Each class describes a failure mode: who loses what, under what condition. Each class also cites one or more ids from MITRE ATLAS (techniques and case studies), MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, or CVE. Each id was checked against a pinned catalog version or its source record on 1 or 2 October 2026, and the ATLAS ids were checked again against v2026.11 on December 10, 2026.
+          Each class describes a failure mode: who loses what, under what condition. Each class also cites one or more ids from MITRE ATLAS (techniques and case studies), MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, or CVE. Each id was checked against a pinned catalog version or its source record.
         </p>
         <p class="page-hero__lede">
           The inventory itself does not say who is accountable. 45 classes link to the SRF threat crosswalk, which names the accountable persona, and 13 have no crosswalk row yet. Seven business-process classes also link to vertical profile controls.
         </p>
         <p class="page-hero__checked">
-          Last checked 1 to 2 October 2026, with the ATLAS pin rechecked on December 10, 2026 · version 0.6.1 · <a href="/changelog/">Changelog</a>
+          <!-- provenance:start -->
+          Version 0.6.1, updated December 10, 2026. Catalog pins were retrieved on October 1, 2026 and December 10, 2026. <a href="/data/attack-inventory.json">Changelog, versions, and check methods are in the data file</a>.
+          <!-- provenance:end -->
         </p>
         <p class="page-hero__cta">
           <a class="btn btn--primary" href="#inventory"><span>Browse the <span data-attack-count>58</span> attack classes ↓</span></a>
@@ -393,6 +504,19 @@
     </header>
 
     <main id="main" class="page-body" data-llm="attack-inventory">
+
+      <nav class="page-jump" aria-label="On this page">
+        <p class="page-jump__label">On this page</p>
+        <ul>
+          <li><a href="#inventory">Inventory</a></li>
+          <li><a href="#threat-ids">Threat IDs used in this site's tools</a></li>
+          <li><a href="#catalogs">Catalog versions</a></li>
+          <li><a href="#use">Cite checked ids</a></li>
+          <li><a href="#splits">Version history</a></li>
+          <li><a href="#limits">What this version cannot answer</a></li>
+          <li><a href="#related">Related pages</a></li>
+        </ul>
+      </nav>
 
       <section class="section section--alt" id="inventory" data-llm="inventory">
         <div class="section__inner">
@@ -412,7 +536,7 @@
             <p class="section__body">This list needs JavaScript. The same data is at <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>.</p>
           </noscript>
 
-          <a class="skip-link" href="#catalogs">Skip the table</a>
+          <a class="skip-link" href="#threat-ids">Skip the table</a>
           <div class="filters" role="search">
             <label>Scope
               <select id="f-scope">
@@ -457,6 +581,1944 @@
         </div>
       </section>
 
+
+      <section class="section" data-llm="threat-ids">
+        <div class="section__inner">
+          <span class="section__label">Threat identifiers</span>
+          <h2 class="section__title" id="threat-ids">Threat IDs used in this site's tools</h2>
+          <!-- threat-entries:start -->
+          <p class="section__body">ID means identifier. AI means artificial intelligence. One rationale on this page uses APIs for application programming interfaces. Draft entries cite a related row in the Massachusetts Institute of Technology (MIT) AI Risk Repository. That row is not a definition of the identifier. Original-source entries name the Open Worldwide Application Security Project (OWASP), including OWASP generative artificial intelligence data security (DSGAI), the National Security Agency (NSA), or the National Institute of Standards and Technology (NIST).</p>
+          <p class="section__body">This section lists the 80 threat IDs that the Red Team Scoping tool uses. 34 come from published catalogs and link to their original source. 46 are site draft IDs, which this site created and which have no official source. Entries show only what the site's data records: name, impact, attack surface and layer. No written definitions exist yet for draft IDs.</p>
+          <nav class="threat-jump" aria-label="Threat identifiers by layer">
+          <a href="#threat-layer-l1">L1 (12)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l2">L2 (20)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l3">L3 (16)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l4">L4 (17)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l5">L5 (15)</a>
+          </nav>
+          <div class="threat-layer" id="threat-layer-l1">
+          <h3 class="threat-layer__title">L1 AI Business &amp; Usage (12)</h3>
+          <article class="threat-entry" id="ailiteracy">
+          <h3 class="threat-entry__name">Low AI literacy</h3>
+          <p class="threat-entry__id"><code>ailiteracy</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Staff ability to use AI within policy</dd>
+          <dt>Attack surface</dt>
+          <dd>Workforce, before and during AI use</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1</dd>
+          <dt>Why this layer</dt>
+          <dd>Staff who build, run, or use an AI system do not have the training their role needs before they use it. EU AI Act Article 4 places that measure on providers and deployers. The duty sits at L1 with AI System Governance. The MIT domain taxonomy has no literacy subdomain. The nearest subdomain is 5.1 Overreliance and unsafe use. SRF-COM-L1-001 cites Article 4, and the act it measures is policy acknowledgment, so it is not linked. The linked control is SRF-COM-L1-009. GOVERN 3.1 asks for a diverse team, so it is not linked here.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 5 Human-computer interaction; subdomain 5.1 Overreliance and unsafe use. Causal: Entity Human, Intent Unintentional, Timing Other. Domain fit: nearest. No published subdomain is named AI literacy. Timing is Other because the training duty applies before first use and continues after deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="dsgai03">
+          <h3 class="threat-entry__name">Shadow AI &amp; Unsanctioned Data Flows</h3>
+          <p class="threat-entry__id"><code>dsgai03</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, unsanctioned AI services</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L2</dd>
+          <dt>Why this layer</dt>
+          <dd>Employees and business units send sensitive data to AI services outside inventory and policy. Acceptable-use and inventory live at the business layer. The data layer owns the classification that says which stores may leave; it cannot see a flow the business never authorized.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI03</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="highriskuse">
+          <h3 class="threat-entry__name">Prohibited or unclassified high-risk use</h3>
+          <p class="threat-entry__id"><code>highriskuse</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Legal use class</dd>
+          <dt>Attack surface</dt>
+          <dd>Deployment decision</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The organization runs a use the law prohibits, or it does not record that a use is high-risk or high-impact, so the duties that follow that class never start. That decision sits at L1. The public-sector controls designate high-impact use and stop a use that misses the required practices. They do not apply on IaaS, so that model has no control for this risk. SRF-COM-L1-004 records a legal risk class on the inventory, and the inventory row already links that control. Article 6, Article 49, and Annex III are named citations on this row. A proposed CSV, not approved and not in repo data, names Article 5(1)(ba), 5(1)(bb), 5(1a)(a)(ii), and 5(1a)(b). Those paragraphs apply from 2026-12-02 and are not in force. Their links address generating or manipulating child sexual abuse material or non-consensual intimate images, and a deployer using the system for that purpose. The links are proposed, not verified repo data.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 5 Human-computer interaction; subdomain 5.1 Overreliance and unsafe use. Causal: Entity Human, Intent Other, Timing Other. Domain fit: partial. The subdomain text covers inappropriate use in critical situations. It does not list prohibited practices or a missed high-risk class. Intent is Other because a prohibited use can be deliberate and a missed class can be an omission. Timing is Other because the class is set before deployment and the use continues after. Checked against https://airisk.mit.edu/risks on 2026-11-21.</a></p>
+          </article>
+          <article class="threat-entry" id="inventorygap">
+          <h3 class="threat-entry__name">Gaps in the AI inventory and ownership</h3>
+          <p class="threat-entry__id"><code>inventorygap</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Inventory completeness</dd>
+          <dt>Attack surface</dt>
+          <dd>Governance records, production AI systems</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1</dd>
+          <dt>Why this layer</dt>
+          <dd>The organization cannot name the AI systems it runs, or cannot name the owner of each one. That record sits at L1. SRF-COM-L1-004 requires an inventory entry with an owner and a risk tier before production. dsgai03 is the related case of a system that is in use and not in that inventory. Classification of a use as high-risk is a separate row.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Socioeconomic &amp; Environmental; subdomain 6.5 Governance failure. Causal: Entity Human, Intent Unintentional, Timing Other. Domain fit: partial. The subdomain text is inadequate governance that cannot manage AI risks. This row is a missing inventory and a missing owner. The repository page has no inventory subdomain. Timing is Other because the gap can exist before deployment and after. Checked against https://airisk.mit.edu/risks on 2026-11-21.</a></p>
+          </article>
+          <article class="threat-entry" id="misleadingclaims">
+          <h3 class="threat-entry__name">Misleading AI claims to customers</h3>
+          <p class="threat-entry__id"><code>misleadingclaims</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Customer understanding of system limits</dd>
+          <dt>Attack surface</dt>
+          <dd>Customer communications about an AI system</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The organization tells a customer the AI system can do something the system cannot do, or it hides a limit that would change the customer's decision to use it. The claim is an L1 business act. A model card, where one exists, sits at L5 with the AI Model Provider. This row keeps AI System Governance accountable for the claim the organization makes. Principle 1.3 states a disclosure duty. It does not state this harm, and no control cites it, so the link is a named citation. No current control measures the claim, so each operating model is a gap.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 3 Misinformation; subdomain 3.1 False or misleading information. Causal: Entity Human, Intent Intentional, Timing Other. Domain fit: partial. The subdomain text is AI systems that generate or spread incorrect or deceptive information. This row is a human claim to a customer about the system. Timing is Other because the claim can be made before deployment and while the system is in use.</a></p>
+          </article>
+          <article class="threat-entry" id="missingoversight">
+          <h3 class="threat-entry__name">Missing human oversight</h3>
+          <p class="threat-entry__id"><code>missingoversight</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Human control of high-impact actions</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, high-impact AI actions</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>The organization lets an AI system take a high-impact action with no person required to approve it. The decision to require that person sits at L1. The runtime approval gate is SRF-COM-L3-003, owned by the application developer, so it does not close this L1 cell. The linked L1 control is finance SRF-L1-DEV-004, and it applies only on Agent-PaaS. Principle 1.4(b) states undue harm and the override, so that link is official text. Principle 1.2 states the oversight safeguard and names a different harm, so that link is a named citation.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 5 Human-computer interaction; subdomain 5.2 Loss of human agency and autonomy. Causal: Entity Human, Intent Other, Timing Other. Domain fit: the subdomain text is humans delegating key decisions to AI, or AI decisions that diminish human control. Intent and timing are Other because the row covers both an expected removal of a person and an unexpected one, and the omission can be set before deployment and show up after.</a></p>
+          </article>
+          <article class="threat-entry" id="noimpactassessment">
+          <h3 class="threat-entry__name">No impact assessment before deployment</h3>
+          <p class="threat-entry__id"><code>noimpactassessment</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Harm to affected people</dd>
+          <dt>Attack surface</dt>
+          <dd>Before production use</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1</dd>
+          <dt>Why this layer</dt>
+          <dd>The organization puts an AI system into production without a recorded assessment of who it affects and what harm it can cause. That gate sits at L1. SRF-COM-L1-007 requires the assessment before go-live and before a major change. The GDPR, Canadian, and health-IT assessment duties are named citations because no related control cites those records.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Socioeconomic &amp; Environmental; subdomain 6.5 Governance failure. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment. Domain fit: partial. The subdomain text is governance that does not keep pace with AI. This row is a missing assessment before deployment. Checked against https://airisk.mit.edu/risks on 2026-11-21.</a></p>
+          </article>
+          <article class="threat-entry" id="outofpurpose">
+          <h3 class="threat-entry__name">Use outside the intended purpose</h3>
+          <p class="threat-entry__id"><code>outofpurpose</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Use-boundary integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, approved AI systems</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1</dd>
+          <dt>Why this layer</dt>
+          <dd>A person uses an AI system for a purpose the organization did not allow, or for a purpose the provider did not intend. That choice sits at L1. SRF-COM-L1-002 requires use within the acceptable use policy, and SRF-COM-L1-003 issues that policy. The finance acknowledgment control measures the signature, so it is not linked. Principle 1.2(b) states the harm of uses outside the intended purpose, so that link is official text. dsgai03 is the related case of a system the organization does not know about. This row is use of a known system outside its purpose.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 5 Human-computer interaction; subdomain 5.1 Overreliance and unsafe use. Causal: Entity Human, Intent Other, Timing Post-deployment. Domain fit: the subdomain text includes harm from inappropriate use. Intent is Other because the row covers both a deliberate off-purpose use and an accidental one, and the causal taxonomy uses Other when intent is not fixed as one of the two.</a></p>
+          </article>
+          <article class="threat-entry" id="overreliance">
+          <h3 class="threat-entry__name">Over-reliance and automation bias</h3>
+          <p class="threat-entry__id"><code>overreliance</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Decision integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, human use of AI output</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>A person treats model output as enough for a decision that person still has to make. That decision sits at L1, AI Business &amp; Usage. The application at L3 shows the output. SRF-COM-L1-002 requires a check before reliance, and AI System Users own that control in every operating model. GOVERN 4.1 calls for a critical-thinking practice in AI use. That link is a named citation: the control does not cite GOVERN 4.1, and the subcategory states a duty rather than the harm.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 5 Human-computer interaction; subdomain 5.1 Overreliance and unsafe use. Causal: Entity Human, Intent Unintentional, Timing Post-deployment. Domain fit: the subdomain text covers users trusting or relying on AI systems.</a></p>
+          </article>
+          <article class="threat-entry" id="unclearaccountability">
+          <h3 class="threat-entry__name">Unclear accountability</h3>
+          <p class="threat-entry__id"><code>unclearaccountability</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Named ownership of AI risk</dd>
+          <dt>Attack surface</dt>
+          <dd>Governance records</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1</dd>
+          <dt>Why this layer</dt>
+          <dd>No named person owns AI risk for the organization, or the governance body that should name that person is not in place. That assignment sits at L1. Principle 1.5 states the duty to be accountable. The text does not state the harm of a missing name, so the link is a named citation. The public-sector control names the Chief AI Officer and the agency board. A national governance statute is not the same duty, and it is not linked.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.4 Lack of transparency or interpretability. Causal: Entity Human, Intent Unintentional, Timing Other. Domain fit: partial. The subdomain text includes difficulty holding actors accountable. It is mainly about explaining model decisions. Timing is Other because a missing name can be left unset before deployment and can persist after.</a></p>
+          </article>
+          <article class="threat-entry" id="uncontestable">
+          <h3 class="threat-entry__name">Decisions people cannot contest or get explained</h3>
+          <p class="threat-entry__id"><code>uncontestable</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Ability to challenge a decision</dd>
+          <dt>Attack surface</dt>
+          <dd>Decision issued to a person</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>A person subject to a decision an AI system informs cannot get a plain explanation of the system's role, or a way to challenge the decision. That duty sits at L1. The insurance appeal-process control covers AI-SaaS, AI-PaaS, and Agent-PaaS, and it cites Article 86. IaaS has no control that measures this duty, so that model is a gap. SRF-COM-L3-005 states the same duty and is owned by the application developer, so it does not close the L1 cell.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.4 Lack of transparency or interpretability. Causal: Entity Human, Intent Unintentional, Timing Post-deployment. Domain fit: partial. The subdomain text is the difficulty of explaining a decision. This row adds the missing explanation and the missing way to challenge the decision. Checked against https://airisk.mit.edu/risks on 2026-11-21.</a></p>
+          </article>
+          <article class="threat-entry" id="unreportedincidents">
+          <h3 class="threat-entry__name">Incidents not reported or monitored after deployment</h3>
+          <p class="threat-entry__id"><code>unreportedincidents</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Detection of harm after deployment</dd>
+          <dt>Attack surface</dt>
+          <dd>Production use</dd>
+          <dt>Primary layer</dt>
+          <dd>L1</dd>
+          <dt>Affected layers</dt>
+          <dd>L1</dd>
+          <dt>Why this layer</dt>
+          <dd>After deployment, serious incidents and errors are not detected, recorded, or reported to the people who have to act. That procedure sits at L1. SRF-COM-L1-008 is the incident procedure. SRF-COM-L1-010 requires the post-deployment monitoring plan, and Article 72 is linked through that plan. Article 43 is cited on the same control for modified high-risk systems and is not linked, because it is a conformity procedure. The CMMC and SP 800-171 incident requirements stay on this row as named citations. The defense control that cites them is not listed here, because a later pass can draw that control from the citation.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.3 Lack of capability or robustness. Causal: Entity Human, Intent Unintentional, Timing Post-deployment. Domain fit: partial. The subdomain text is a system that fails in use. This row is the missing report and the missing monitoring of that failure. Checked against https://airisk.mit.edu/risks on 2026-11-21.</a></p>
+          </article>
+          </div>
+          <div class="threat-layer" id="threat-layer-l2">
+          <h3 class="threat-layer__title">L2 AI Information (20)</h3>
+          <article class="threat-entry" id="datapoison">
+          <h3 class="threat-entry__name">Data poisoning of train or fine-tune data</h3>
+          <p class="threat-entry__id"><code>datapoison</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Development, engineering environment</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The manipulated asset is data. The data layer owns provenance, quality baselines, and integrity verification before that data reaches training or augmentation.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>datapoison</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/datapoison/">https://owaspai.org/go/datapoison/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="devdataleak">
+          <h3 class="threat-entry__name">Development-time data leak</h3>
+          <p class="threat-entry__id"><code>devdataleak</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Training data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Development, engineering environment</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2</dd>
+          <dt>Why this layer</dt>
+          <dd>Training data is stolen from the engineering environment that holds it. The data layer owns classification, handling, and protection of that data wherever it rests.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>devdataleak</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/devdataleak/">https://owaspai.org/go/devdataleak/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai05">
+          <h3 class="threat-entry__name">Data Integrity &amp; Validation Failures</h3>
+          <p class="threat-entry__id"><code>dsgai05</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Development and runtime, data pipelines</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2</dd>
+          <dt>Why this layer</dt>
+          <dd>Tampered or malformed records pass ingestion, transformation, or retrieval because nobody checks integrity. That is a data-layer duty. It is distinct from adversarial poisoning: the failure is missing validation, not a named poisoner.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI05</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai09">
+          <h3 class="threat-entry__name">Multimodal Capture &amp; Cross-Channel Data Leakage</h3>
+          <p class="threat-entry__id"><code>dsgai09</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, image audio video and metadata channels</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>Sensitive content leaves through images, audio, video, OCR, or embedded metadata that text-only filters never see. Classification and handling rules for those modalities sit with the data owner. The application must treat non-text channels as in-scope for the same rules.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI09</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai10">
+          <h3 class="threat-entry__name">Synthetic Data, Anonymization &amp; Transformation Pitfalls</h3>
+          <p class="threat-entry__id"><code>dsgai10</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Training data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Development, synthetic and de-identified datasets</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>A dataset labelled synthetic or de-identified still supports re-identification, attribute disclosure, or membership inference. The data owner who authorized that transformation owns the residual disclosure risk. The model layer inherits it if training proceeds on the transformed set.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI10</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai19">
+          <h3 class="threat-entry__name">Human-in-the-Loop &amp; Labeler Overexposure</h3>
+          <p class="threat-entry__id"><code>dsgai19</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Development, annotation and review platforms</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L2</dd>
+          <dt>Why this layer</dt>
+          <dd>Annotators, reviewers, and RLHF labelers see raw sensitive records beyond the task, and the data persists in the labelling platform. The data owner who released that set for labelling owns minimization, access, and deletion. L1 owns whether that labour is in-house or a vendor.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI19</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai21">
+          <h3 class="threat-entry__name">Disinformation &amp; Integrity Attacks via Data Poisoning</h3>
+          <p class="threat-entry__id"><code>dsgai21</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, retrieval corpora and trusted feeds</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>Adversarial content is inserted into a trusted retrieval source at runtime (RAG corpus, web search, third-party feed) so the model repeats it. The data owner of that corpus owns integrity. This is distinct from training-time data poisoning, which the AI Exchange already names as datapoison.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI21</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="harvestnowdecryptlater">
+          <h3 class="threat-entry__name">Long-lived AI assets exposed to harvest now, decrypt later</h3>
+          <p class="threat-entry__id"><code>harvestnowdecryptlater</code></p>
+          <p class="threat-badge">Site label, source cited</p>
+          <p class="threat-badge__note">This site wrote the label. The threat it describes comes from the source cited below.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Confidentiality of AI information that must stay secret for years</dd>
+          <dt>Attack surface</dt>
+          <dd>Encrypted AI assets that an adversary can collect now and decrypt later</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>The NSA press release of December 2, 2026 says adversaries are already collecting encrypted information to decrypt once the capabilities become available. NIST IR 8547 (October 2026) names the same harvest now, decrypt later threat for data that stays sensitive for years. This row is that case for long-lived AI information at L2 AI Information. It links the existing L2 data controls and the common encryption control. None of them names harvest now, decrypt later.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>NSA</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          <h4>Related threats</h4>
+          <ul class="threat-related">
+          <li><a href="/framework/attack-inventory/#unencryptedcui">Controlled information not cryptographically protected</a> (<code>unencryptedcui</code>)</li>
+          </ul>
+          </article>
+          <article class="threat-entry" id="incompletetechdoc">
+          <h3 class="threat-entry__name">Incomplete technical documentation for AI information</h3>
+          <p class="threat-entry__id"><code>incompletetechdoc</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Regulatory and safety traceability</dd>
+          <dt>Attack surface</dt>
+          <dd>Documentation for datasets, logs, and models</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>Article 11 requires technical documentation before an AI system is placed on the market. Dataset and processing descriptions sit at the AI Information layer. Model and application sections sit at other layers. This row is the missing or incomplete information record that blocks traceability.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment. Checked against https://airisk.mit.edu/risks on 2026-11-21.</a></p>
+          </article>
+          <article class="threat-entry" id="insufficientauditlogs">
+          <h3 class="threat-entry__name">Insufficient audit records for AI information systems</h3>
+          <p class="threat-entry__id"><code>insufficientauditlogs</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Undetected misuse of AI data stores</dd>
+          <dt>Attack surface</dt>
+          <dd>Audit and accountability logging for AI data access</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>NIST SP 800-171 requirement 3.3.1 requires audit records. AI training stores and retrieval indexes need the same traceability as other CUI systems.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 2 Privacy and confidentiality; subdomain 2.1 Unauthorized disclosure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="missingato">
+          <h3 class="threat-entry__name">AI information service used without authorization to operate</h3>
+          <p class="threat-entry__id"><code>missingato</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unauthorized production use of AI data planes</dd>
+          <dt>Attack surface</dt>
+          <dd>Agency authorization before a data or model service enters production</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>OMB M-25-22 section 4(e)(i) ties authorization to operate to risk acceptance. An AI database or embedding service should not run in production without that sign-off.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="missinginforecords">
+          <h3 class="threat-entry__name">Missing logs and records for AI data processing</h3>
+          <p class="threat-entry__id"><code>missinginforecords</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Forensics and accountability for data use</dd>
+          <dt>Attack surface</dt>
+          <dd>Retention of prompts, outputs, and data transformations</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Article 12 requires automatic logging for certain high-risk systems. Those records are information assets. When logs are missing, investigators cannot reconstruct which data an AI application used.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.4 Lack of transparency or interpretability. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="privacylessacquisition">
+          <h3 class="threat-entry__name">Federal AI acquisition without privacy safeguards</h3>
+          <p class="threat-entry__id"><code>privacylessacquisition</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Privacy exposure in procured AI data services</dd>
+          <dt>Attack surface</dt>
+          <dd>Solicitations and contracts for AI data or models</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2</dd>
+          <dt>Why this layer</dt>
+          <dd>OMB M-25-22 section 3(c) requires privacy protections in AI acquisition. Those protections must appear before the agency accepts data or model services.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unencryptedcui">
+          <h3 class="threat-entry__name">Controlled information not cryptographically protected</h3>
+          <p class="threat-entry__id"><code>unencryptedcui</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Confidentiality of AI information in transit and at rest</dd>
+          <dt>Attack surface</dt>
+          <dd>Network paths and stores that carry training or inference data</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>CMMC SC.L2-3.13.1 requires cryptographic mechanisms to protect CUI. AI fine-tune sets, embeddings, and retrieved documents can carry CUI. The control point is the information layer where those assets are stored or moved.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 2 Privacy and confidentiality; subdomain 2.1 Unauthorized disclosure. Partial fit. Causal: Entity AI system, Intent Unintentional, Timing Other.</a></p>
+          </article>
+          <article class="threat-entry" id="unlawfuldataprocessing">
+          <h3 class="threat-entry__name">Personal data in AI pipelines processed without applicable principles</h3>
+          <p class="threat-entry__id"><code>unlawfuldataprocessing</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Privacy and lawful processing</dd>
+          <dt>Attack surface</dt>
+          <dd>Ingestion, retention, and use of personal data for AI</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>GDPR Article 5 sets processing principles. AI training, retrieval, and logging can each process personal data at the information layer. When principles are not applied, the failure is an information-handling act.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 2 Privacy and confidentiality; subdomain 2.2 Unlawful or unfair processing. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Other.</a></p>
+          </article>
+          <article class="threat-entry" id="unlawfultrainingdata">
+          <h3 class="threat-entry__name">Training data without lawful basis or provider security assessment</h3>
+          <p class="threat-entry__id"><code>unlawfultrainingdata</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Regulatory exposure from training corpora</dd>
+          <dt>Attack surface</dt>
+          <dd>Collection and curation of generative AI training data</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>China's interim measures require lawful training data and a provider security assessment. No current control cites that obligation. Each operating model stays a gap until a control is approved.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 4 Legal and regulatory compliance; subdomain 4.2 Non-compliance with laws. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unmappedaidata">
+          <h3 class="threat-entry__name">AI data benefits, costs, and dependencies not mapped</h3>
+          <p class="threat-entry__id"><code>unmappedaidata</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unknown dependencies in AI information supply</dd>
+          <dt>Attack surface</dt>
+          <dd>Planning for datasets, third-party feeds, and data sharing</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2</dd>
+          <dt>Why this layer</dt>
+          <dd>MAP 3.2 and MAP 5.2 ask teams to map benefits, costs, and dependencies of AI systems. For information-layer assets, that map must name datasets, feeds, and sharing arrangements.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unmeasuredaidata">
+          <h3 class="threat-entry__name">AI information performance and quality not measured</h3>
+          <p class="threat-entry__id"><code>unmeasuredaidata</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Undetected drift in data quality and model inputs</dd>
+          <dt>Attack surface</dt>
+          <dd>Monitoring of datasets, embeddings, and retrieval corpora</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>NIST AI RMF MEASURE functions require tracking performance and risk of AI components. When nobody measures data quality or retrieval performance, bad information reaches the application without a signal.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.3 Lack of capability or robustness. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unscaledaipolicy">
+          <h3 class="threat-entry__name">AI risk policies not scaled to systems and processes</h3>
+          <p class="threat-entry__id"><code>unscaledaipolicy</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Inconsistent protection of AI information</dd>
+          <dt>Attack surface</dt>
+          <dd>Governance of data handling across AI programs</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>GOVERN 1.3 scales policies to risk, and MANAGE 4.2 sustains value after deployment. When policies do not reach data-handling teams, information controls stay generic.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Other.</a></p>
+          </article>
+          <article class="threat-entry" id="untrustworthyclinicalsources">
+          <h3 class="threat-entry__name">Clinical decision support built on untrustworthy source configuration</h3>
+          <p class="threat-entry__id"><code>untrustworthyclinicalsources</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Patient harm from bad clinical AI information</dd>
+          <dt>Attack surface</dt>
+          <dd>Configuration of clinical knowledge sources and attributes</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>ONC HTI-1 baseline (b)(11) clauses require trustworthy decision support configuration, source attributes, and rules for who may change them. The failure is bad information configuration before the application shows an answer.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 3 Misinformation; subdomain 3.1 False or misleading information. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          </div>
+          <div class="threat-layer" id="threat-layer-l3">
+          <h3 class="threat-layer__title">L3 AI Application (16)</h3>
+          <article class="threat-entry" id="bypassedhumanreview">
+          <h3 class="threat-entry__name">High-impact AI application action without human review or appeal</h3>
+          <p class="threat-entry__id"><code>bypassedhumanreview</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Harmful or unfair automated decisions</dd>
+          <dt>Attack surface</dt>
+          <dd>Human review, fail-safe, and appeal for AI application outputs</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L1</dd>
+          <dt>Why this layer</dt>
+          <dd>OMB M-25-21 requires human oversight and appeal paths for certain agency AI. GOVERN 4.2 and MANAGE 3.2 require human review procedures in the AI RMF. The application layer must implement those paths before an action takes effect.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 5 Human-computer interaction; subdomain 5.2 Loss of human agency and autonomy. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="directpromptinjection">
+          <h3 class="threat-entry__name">Direct prompt injection</h3>
+          <p class="threat-entry__id"><code>directpromptinjection</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, model use</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The attacker's input crosses the trust boundary at the application layer, which owns input mediation. The manipulated behavior manifests at the model layer, but the control point is L3.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>directpromptinjection</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/directpromptinjection/">https://owaspai.org/go/directpromptinjection/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai06">
+          <h3 class="threat-entry__name">Tool, Plugin &amp; Agent Data Exchange Risks</h3>
+          <p class="threat-entry__id"><code>dsgai06</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Any asset, CIA</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, tool and plugin exchange</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Context moves between tools, plugins, and agents with over-broad permissions or unfiltered payloads. The application and orchestration layer decides which tools exist and what they may see. The platform enforces the token and network boundary those tools cross.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI06</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai12">
+          <h3 class="threat-entry__name">Unsafe Natural-Language Data Gateways</h3>
+          <p class="threat-entry__id"><code>dsgai12</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Any asset, CIA</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, natural-language to query translation</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3</dd>
+          <dt>Why this layer</dt>
+          <dd>A prompt becomes a SQL, GraphQL, or vector query without a scope check. The application that translates language into data access is the control point. This is not generic prompt injection against model behaviour; it is injection into a data gateway the application chose to expose.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI12</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai15">
+          <h3 class="threat-entry__name">Over-Broad Context Windows &amp; Prompt Over-Sharing</h3>
+          <p class="threat-entry__id"><code>dsgai15</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, prompt and retrieval assembly</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>System prompts, retrieved chunks, tool outputs, and accumulated agent state put data the caller is not authorized to see into one context window. The application assembles that window. The data layer owns the classification that should have blocked the extra chunks from retrieval.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI15</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai16">
+          <h3 class="threat-entry__name">Endpoint &amp; Browser Assistant Overreach</h3>
+          <p class="threat-entry__id"><code>dsgai16</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, browser IDE and OS assistants</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>A browser, IDE, or OS assistant reads screen content, local files, or DOM data beyond the current task, often outside enterprise DLP. The assistant is an application. Acceptable-use policy at L1 decides whether that assistant may run at all.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI16</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="incompletevendorai">
+          <h3 class="threat-entry__name">Procured AI application lacks required documentation package</h3>
+          <p class="threat-entry__id"><code>incompletevendorai</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unknown behavior of third-party AI components</dd>
+          <dt>Attack surface</dt>
+          <dd>Contract documentation for AI applications</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L2</dd>
+          <dt>Why this layer</dt>
+          <dd>OMB M-25-22 section 3(d)(v) requires documentation for procured AI. Without it, the agency cannot trace what the application does with data or models.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="indirectpromptinjection">
+          <h3 class="threat-entry__name">Indirect prompt injection</h3>
+          <p class="threat-entry__id"><code>indirectpromptinjection</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, model use</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The payload arrives inside retrieved or referenced content rather than the user's own prompt, so the data layer supplies the attack path and the application layer owns mediation of what reaches the model. The AI Exchange names this the key threat in most agentic AI systems.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>indirectpromptinjection</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/indirectpromptinjection/">https://owaspai.org/go/indirectpromptinjection/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="inputdataleak">
+          <h3 class="threat-entry__name">Input data leak</h3>
+          <p class="threat-entry__id"><code>inputdataleak</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model input data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, all IT</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Prompts and other model inputs leak from wherever they are handled or stored at runtime. The application layer decides what goes into prompts and how long input persists; the platform layer protects input in transit and at rest.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>inputdataleak</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/inputdataleak/">https://owaspai.org/go/inputdataleak/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="nopremarketconformity">
+          <h3 class="threat-entry__name">High-risk AI application lacks conformity assessment</h3>
+          <p class="threat-entry__id"><code>nopremarketconformity</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unauthorized placement of high-risk AI</dd>
+          <dt>Attack surface</dt>
+          <dd>Pre-market assessment of AI applications</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>Articles 43 and Annexes VI and VII set conformity assessment before a high-risk system is placed on the market. Article 52 sets the conformity procedure. Article 47 covers the EU declaration. These duties attach to the application that is offered or deployed.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 4 Legal and regulatory compliance; subdomain 4.2 Non-compliance with laws. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="outputcontainsconventionalinjection">
+          <h3 class="threat-entry__name">Output contains conventional injection</h3>
+          <p class="threat-entry__id"><code>outputcontainsconventionalinjection</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Any asset, CIA</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, all IT</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3</dd>
+          <dt>Why this layer</dt>
+          <dd>Model output carrying injection payloads only becomes an exploit when downstream code consumes it unescaped. Output encoding and handling are application-layer duties.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>outputcontainsconventionalinjection</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/outputcontainsconventionalinjection/">https://owaspai.org/go/outputcontainsconventionalinjection/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="stagnantimprovement">
+          <h3 class="threat-entry__name">Deployed AI application not improved after incidents or feedback</h3>
+          <p class="threat-entry__id"><code>stagnantimprovement</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Repeated harm from the same application failure</dd>
+          <dt>Attack surface</dt>
+          <dd>Post-deployment updates to AI application behavior</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L1</dd>
+          <dt>Why this layer</dt>
+          <dd>MANAGE 2.2, GOVERN 1.4, and GOVERN 6.2 require continual improvement and feedback use. When teams do not change the application after incidents, the same harm recurs.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.3 Lack of capability or robustness. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="undeployedtesting">
+          <h3 class="threat-entry__name">AI application deployed without required testing</h3>
+          <p class="threat-entry__id"><code>undeployedtesting</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unknown failures in production AI behavior</dd>
+          <dt>Attack surface</dt>
+          <dd>Pre-deployment testing and validation of AI applications</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3</dd>
+          <dt>Why this layer</dt>
+          <dd>OMB M-25-22 section 4(d)(i) requires testing proposals before award. MAP 2.1, MAP 3.4, and MEASURE 2.9 require task and context testing. The failure is shipping an application without those tests.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.3 Lack of capability or robustness. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unlabeledsyntheticout">
+          <h3 class="threat-entry__name">Synthetic AI output not labeled or watermarked</h3>
+          <p class="threat-entry__id"><code>unlabeledsyntheticout</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Users cannot distinguish synthetic content</dd>
+          <dt>Attack surface</dt>
+          <dd>Application output labeling for generative AI</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>China's interim measures require labeling synthetic content. The application shows the output. No current control cites that obligation. Each operating model stays a gap until a control is approved.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 3 Misinformation; subdomain 3.2 Fake or deceptive content. Partial fit. Causal: Entity AI system, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unpatchedappvulns">
+          <h3 class="threat-entry__name">Known vulnerabilities in the AI application not remediated</h3>
+          <p class="threat-entry__id"><code>unpatchedappvulns</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Exploitation of application weaknesses</dd>
+          <dt>Attack surface</dt>
+          <dd>Vulnerability scanning and patching of AI application components</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>CMMC RA.L2-3.11.2 and NIST SP 800-171 3.11.2 require scanning and timely remediation. AI plugins, orchestrators, and agent runtimes are in scope.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 1 Human safety, security, and wellbeing; subdomain 1.3 Cyberattacks. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="weakappaccess">
+          <h3 class="threat-entry__name">AI application access not limited to authorized users</h3>
+          <p class="threat-entry__id"><code>weakappaccess</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unauthorized use of AI application functions</dd>
+          <dt>Attack surface</dt>
+          <dd>Identification and authentication for AI application users and agents</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3</dd>
+          <dt>Why this layer</dt>
+          <dd>NIST SP 800-171 3.1.1 limits system access to authorized users. Agent tools and admin consoles need the same enforcement.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 1 Human safety, security, and wellbeing; subdomain 1.3 Cyberattacks. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          </div>
+          <div class="threat-layer" id="threat-layer-l4">
+          <h3 class="threat-layer__title">L4 AI Platform (17)</h3>
+          <article class="threat-entry" id="airesourceexhaustion">
+          <h3 class="threat-entry__name">AI resource exhaustion</h3>
+          <p class="threat-entry__id"><code>airesourceexhaustion</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior availability</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, model use</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Availability of the serving infrastructure is a platform property. Rate limiting at the application boundary reduces exposure; capacity and isolation live at L4.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>airesourceexhaustion</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/airesourceexhaustion/">https://owaspai.org/go/airesourceexhaustion/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="algorithmweakenedearly">
+          <h3 class="threat-entry__name">Cryptographic algorithm weakened faster than planned</h3>
+          <p class="threat-entry__id"><code>algorithmweakenedearly</code></p>
+          <p class="threat-badge">Site label, source cited</p>
+          <p class="threat-badge__note">This site wrote the label. The threat it describes comes from the source cited below.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>A classical algorithm stays in use after it is weaker than the migration plan assumed</dd>
+          <dt>Attack surface</dt>
+          <dd>Platform cryptography for sessions, keys, and other long-lived protections</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4</dd>
+          <dt>Why this layer</dt>
+          <dd>The NSA press release of December 2, 2026 places recent discoveries that affect cryptographic systems now in use alongside quantum computing. The NIST statement of December 3, 2026 says NIST assessed research results reported by Anthropic, remains confident in the post-quantum standards, and asks organizations to aggressively accelerate the planned transition. This row is the case where a classical algorithm becomes weak sooner than the migration plan assumed. NIST says it is re-evaluating how long quantum-vulnerable algorithms will stay adequate. The NSA and NIST releases do not say which algorithms the recent research affects. It sits at L4 AI Platform, where platform traffic and keys are protected, and it shares the encryption control already linked from unprotectedplatformtraffic.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>NIST</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security">https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          <h4>Related threats</h4>
+          <ul class="threat-related">
+          <li><a href="/framework/attack-inventory/#unprotectedplatformtraffic">AI platform traffic and keys not cryptographically protected</a> (<code>unprotectedplatformtraffic</code>)</li>
+          </ul>
+          </article>
+          <article class="threat-entry" id="dsgai02">
+          <h3 class="threat-entry__name">Agent Identity &amp; Credential Exposure</h3>
+          <p class="threat-entry__id"><code>dsgai02</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, agent identity and credentials</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Over-scoped tokens and leaked agent credentials open the data plane. The platform that issues, stores, and rotates those credentials is the control point; application tool-calling can shrink blast radius but cannot substitute for platform IAM.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI02</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai11">
+          <h3 class="threat-entry__name">Cross-Context &amp; Multi-User Conversation Bleed</h3>
+          <p class="threat-entry__id"><code>dsgai11</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, session cache and multi-tenant memory</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Session, tenant, or user data appears in another context because caches, memory stores, or isolation boundaries are mis-scoped. Isolation of those stores is a platform property. The data layer owns which tenants' data may share a store at all.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI11</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai13">
+          <h3 class="threat-entry__name">Vector Store Platform Data Security</h3>
+          <p class="threat-entry__id"><code>dsgai13</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, vector store and embedding platform</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Weak authentication, missing tenant isolation, embedding inversion, or unaudited admin paths on the vector store. The store is platform infrastructure. The data owner still classifies what may be embedded into it.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI13</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai14">
+          <h3 class="threat-entry__name">Excessive Telemetry &amp; Monitoring Leakage</h3>
+          <p class="threat-entry__id"><code>dsgai14</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, logs traces and debug pipelines</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Prompts, responses, and tool payloads land in observability stacks outside the AI security boundary. The platform that emits and ships those signals owns default retention and redaction. The data owner sets which classification levels may appear in logs at all.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI14</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="dsgai17">
+          <h3 class="threat-entry__name">Data Availability &amp; Resilience Failures in AI Pipelines</h3>
+          <p class="threat-entry__id"><code>dsgai17</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior availability</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, retrieval and embedding pipelines</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Index corruption, embedding-store outages, or cascading degradation take a data-bearing pipeline offline. Serving capacity for the model is a different threat (AI resource exhaustion). Availability of the retrieval and feature stores is a platform property; the data owner owns rebuild and integrity of the corpus after an outage.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP GenAI Data Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>DSGAI17</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.0</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/">https://genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="incompleteplatformqms">
+          <h3 class="threat-entry__name">AI platform quality management system incomplete</h3>
+          <p class="threat-entry__id"><code>incompleteplatformqms</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Platform changes ship without documented compliance controls</dd>
+          <dt>Attack surface</dt>
+          <dd>Quality management for AI platform releases and monitoring</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4, L1</dd>
+          <dt>Why this layer</dt>
+          <dd>EU AI Act Article 17 requires a documented quality management system for high-risk AI providers. Platform operators that host regulated models must maintain those policies for inference and change control.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="openplatformfacility">
+          <h3 class="threat-entry__name">AI platform hosting area without facility access controls</h3>
+          <p class="threat-entry__id"><code>openplatformfacility</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Physical access to systems that run clinical AI platforms</dd>
+          <dt>Attack surface</dt>
+          <dd>Facility security for servers and equipment that host AI platforms</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4</dd>
+          <dt>Why this layer</dt>
+          <dd>An on-premise or colocated AI inference stack is a facility that must limit who can reach the hardware. This row does not link HIPAA 164.310(a)(2)(i), which covers facility access for contingency operations rather than general facility access, and no existing control specifically covers contingency operations.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 2 Privacy and confidentiality; subdomain 2.1 Unauthorized disclosure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Other.</a></p>
+          </article>
+          <article class="threat-entry" id="runtimemodelleak">
+          <h3 class="threat-entry__name">Direct runtime model leak</h3>
+          <p class="threat-entry__id"><code>runtimemodelleak</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, break into deployed model</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The model file is stolen by breaking into the serving environment. The platform operator owns preventing and detecting that intrusion.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>runtimemodelleak</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/runtimemodelleak/">https://owaspai.org/go/runtimemodelleak/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="runtimemodelpoison">
+          <h3 class="threat-entry__name">Model poisoning runtime (reprogramming)</h3>
+          <p class="threat-entry__id"><code>runtimemodelpoison</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, break into deployed model</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The attack requires breaking into the serving environment. Whoever runs the platform that hosts the deployed model owns preventing and detecting that break-in.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>runtimemodelpoison</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/runtimemodelpoison/">https://owaspai.org/go/runtimemodelpoison/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="staleplatformassessment">
+          <h3 class="threat-entry__name">AI platform security controls not periodically assessed</h3>
+          <p class="threat-entry__id"><code>staleplatformassessment</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unknown effectiveness of platform protections</dd>
+          <dt>Attack surface</dt>
+          <dd>Security control assessment for inference and orchestration infrastructure</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4</dd>
+          <dt>Why this layer</dt>
+          <dd>CMMC CA.L2-3.12.1 and NIST SP 800-171 3.12.1 require periodic assessment of security controls. AI serving clusters and API gateways are organizational systems in scope.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.3 Lack of capability or robustness. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unprotectedplatformtraffic">
+          <h3 class="threat-entry__name">AI platform traffic and keys not cryptographically protected</h3>
+          <p class="threat-entry__id"><code>unprotectedplatformtraffic</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Exposure of model calls and tenant data in transit</dd>
+          <dt>Attack surface</dt>
+          <dd>Encryption of platform sessions and cryptographic key management</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4</dd>
+          <dt>Why this layer</dt>
+          <dd>CMMC SC.L2-3.13.8 and SC.L2-3.13.10 and NIST SP 800-171 3.13.8 require protecting confidentiality and keys during transmission. Inference APIs and control planes that move prompts and outputs must meet those duties.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 2 Privacy and confidentiality; subdomain 2.1 Unauthorized disclosure. Partial fit. Causal: Entity AI system, Intent Unintentional, Timing Other.</a></p>
+          </article>
+          <article class="threat-entry" id="unregisteredclinicalplatform">
+          <h3 class="threat-entry__name">Clinical AI platform interoperability capabilities not registered</h3>
+          <p class="threat-entry__id"><code>unregisteredclinicalplatform</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Opaque clinical AI interfaces in production</dd>
+          <dt>Attack surface</dt>
+          <dd>Registration and testing of clinical platform APIs</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>ONC HTI-1 requires registered interoperability functions and standardized test methods. AI platforms that expose clinical decision interfaces must publish those capabilities before use.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.4 Lack of transparency or interpretability. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unremediatedplatformflaws">
+          <h3 class="threat-entry__name">Known vulnerabilities on the AI platform not remediated</h3>
+          <p class="threat-entry__id"><code>unremediatedplatformflaws</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Exploitation of serving and gateway weaknesses</dd>
+          <dt>Attack surface</dt>
+          <dd>Vulnerability remediation on AI platform runtimes</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4</dd>
+          <dt>Why this layer</dt>
+          <dd>CMMC RA.L2-3.11.3 requires remediating vulnerabilities in accordance with risk assessments. Unpatched inference gateways and orchestration nodes leave the platform open to known flaws.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 1 Human safety, security, and wellbeing; subdomain 1.3 Cyberattacks. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="weakplatformaccountability">
+          <h3 class="threat-entry__name">AI platform security accountability not enforced</h3>
+          <p class="threat-entry__id"><code>weakplatformaccountability</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unclear ownership when platform controls fail</dd>
+          <dt>Attack surface</dt>
+          <dd>Assignment and documentation of security roles on AI platform systems</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4</dd>
+          <dt>Why this layer</dt>
+          <dd>CMMC AC.L2-3.1.6 requires defining and documenting security roles. On an AI platform, those assignments must name who owns inference, orchestration, and tenant isolation.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Other.</a></p>
+          </article>
+          <article class="threat-entry" id="weakplatformmfa">
+          <h3 class="threat-entry__name">Privileged access to the AI platform without multifactor authentication</h3>
+          <p class="threat-entry__id"><code>weakplatformmfa</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Compromise of inference and orchestration administration</dd>
+          <dt>Attack surface</dt>
+          <dd>Administrative and network access to AI platform components</dd>
+          <dt>Primary layer</dt>
+          <dd>L4</dd>
+          <dt>Affected layers</dt>
+          <dd>L4</dd>
+          <dt>Why this layer</dt>
+          <dd>CMMC IA.L2-3.5.3 and NIST SP 800-171 3.5.3 require multifactor authentication for privileged and network access. Platform consoles that change models, routes, or tenants need the same enforcement.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 1 Human safety, security, and wellbeing; subdomain 1.3 Cyberattacks. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          </div>
+          <div class="threat-layer" id="threat-layer-l5">
+          <h3 class="threat-layer__title">L5 AI Model Provider (15)</h3>
+          <article class="threat-entry" id="devmodelleak">
+          <h3 class="threat-entry__name">Direct development-time model leak</h3>
+          <p class="threat-entry__id"><code>devmodelleak</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Development, engineering environment</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The model is stolen from the environment where it is built. Whoever operates the training environment owns protecting the artifacts inside it.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>devmodelleak</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/devmodelleak/">https://owaspai.org/go/devmodelleak/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="devmodelpoison">
+          <h3 class="threat-entry__name">Direct development-environment model poisoning</h3>
+          <p class="threat-entry__id"><code>devmodelpoison</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Development, engineering environment</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The attack tampers with the model inside the environment where it is trained or fine-tuned. Whoever operates that environment owns its security.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>devmodelpoison</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/devmodelpoison/">https://owaspai.org/go/devmodelpoison/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="disclosureinoutput">
+          <h3 class="threat-entry__name">Disclosure in output</h3>
+          <p class="threat-entry__id"><code>disclosureinoutput</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Training data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, model use</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>Sensitive training data escapes through model output. The model layer owns what the model memorized. The application layer owns output filtering as a compensating control.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>disclosureinoutput</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/disclosureinoutput/">https://owaspai.org/go/disclosureinoutput/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="evasion">
+          <h3 class="threat-entry__name">Evasion</h3>
+          <p class="threat-entry__id"><code>evasion</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, model use</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>Adversarial examples exploit model robustness, a property of the model itself. Input handling at L3 can reduce exposure but cannot fix a non-robust model.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>evasion</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/evasion/">https://owaspai.org/go/evasion/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="incompletemodelqms">
+          <h3 class="threat-entry__name">AI Model Provider quality management system incomplete</h3>
+          <p class="threat-entry__id"><code>incompletemodelqms</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model updates ship without documented quality controls</dd>
+          <dt>Attack surface</dt>
+          <dd>Quality management for model training, evaluation, and release</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>EU AI Act Article 17 requires provider quality management. For the AI Model Provider layer, that system must cover data management, risk management, and post-market monitoring for the model lifecycle.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="irreplaceablesignatures">
+          <h3 class="threat-entry__name">Signatures and trust roots that cannot be replaced in place</h3>
+          <p class="threat-entry__id"><code>irreplaceablesignatures</code></p>
+          <p class="threat-badge">Site label, source cited</p>
+          <p class="threat-badge__note">This site wrote the label. The threat it describes comes from the source cited below.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Trust in model artifacts and firmware whose signer cannot be replaced after release</dd>
+          <dt>Attack surface</dt>
+          <dd>Model artifact signatures, firmware validation, and hardware roots of trust</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>The NSA press release of December 2, 2026 says to prioritize quantum-resistant firmware signatures and hardware roots of trust, which may be difficult or impossible to update after acquisition. NIST IR 8547 (October 2026) says that when signature verification code cannot be updated after manufacture, the device should require quantum-resistant signatures if it may still be in use after a cryptanalytically relevant quantum computer exists. This row sits at L5 AI Model Provider because signing the released artifact is that provider's component. It links the common control for signing weights at release. That link means the control cites the requirement. It does not mean the requirement names an irreplaceable signer. Firmware validation and hardware roots of trust sit at L4 AI Platform. No linked control covers them yet.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>NSA</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="modelexfiltration">
+          <h3 class="threat-entry__name">Model exfiltration (input-output harvesting)</h3>
+          <p class="threat-entry__id"><code>modelexfiltration</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, model use</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L4, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The model is replicated by harvesting inputs and outputs through normal use. The model owner holds the asset at risk; rate limiting and access control at the application and platform layers are the practical defenses.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>modelexfiltration</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/modelexfiltration/">https://owaspai.org/go/modelexfiltration/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="modelinversionandmembership">
+          <h3 class="threat-entry__name">Model inversion and membership inference</h3>
+          <p class="threat-entry__id"><code>modelinversionandmembership</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Training data confidentiality</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime, model use</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>The attack reconstructs training data or infers membership through normal inference. Resistance to it is a property of the model and its training regime.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>modelinversionandmembership</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/modelinversionandmembership/">https://owaspai.org/go/modelinversionandmembership/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="noncompliantmodelrelease">
+          <h3 class="threat-entry__name">High-risk model offered without provider compliance duties</h3>
+          <p class="threat-entry__id"><code>noncompliantmodelrelease</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unauthorized placement of a high-risk model</dd>
+          <dt>Attack surface</dt>
+          <dd>Pre-market compliance package for models from the AI Model Provider</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5, L1</dd>
+          <dt>Why this layer</dt>
+          <dd>EU AI Act Article 16 lists provider obligations before a high-risk system is placed on the market. The AI Model Provider must keep documentation, logging, conformity, and corrective-action duties current.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 4 Legal and regulatory compliance; subdomain 4.2 Non-compliance with laws. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="opaquefederalmodelacq">
+          <h3 class="threat-entry__name">Federal acquisition of AI models lacks required transparency</h3>
+          <p class="threat-entry__id"><code>opaquefederalmodelacq</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Agencies buy models without mandated disclosures</dd>
+          <dt>Attack surface</dt>
+          <dd>Solicitations and vendor documentation for federal AI models</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5, L1</dd>
+          <dt>Why this layer</dt>
+          <dd>OMB M-25-22 Sections 4(c) and 4(d)(iii) require transparency in solicitations, testing plans, and monitoring for high-impact AI. Those duties reach model artifacts the vendor supplies.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Organizational and institutional risks; subdomain 6.5 Governance failure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="supplymodelpoison">
+          <h3 class="threat-entry__name">Supply-chain model poisoning</h3>
+          <p class="threat-entry__id"><code>supplymodelpoison</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Model behavior integrity</dd>
+          <dt>Attack surface</dt>
+          <dd>Development, supply chain</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>A poisoned model arrives through the model supply chain. The party that produces or selects the model owns provenance verification at each handoff.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP AI Exchange</dd>
+          <dt>External identifier</dt>
+          <dd><code>supplymodelpoison</code></dd>
+          <dt>Catalog version</dt>
+          <dd>n/a (living site)</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://owaspai.org/go/supplymodelpoison/">https://owaspai.org/go/supplymodelpoison/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 14, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="undefinednotifyingauthority">
+          <h3 class="threat-entry__name">Model conformity assessment without a competent notifying authority</h3>
+          <p class="threat-entry__id"><code>undefinednotifyingauthority</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Invalid or unrecognized model conformity pathway</dd>
+          <dt>Attack surface</dt>
+          <dd>Designation and oversight of notifying authorities for model assessment</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5, L1</dd>
+          <dt>Why this layer</dt>
+          <dd>EU AI Act Article 28 requires Member States to designate notifying authorities for conformity assessment bodies. A model provider that relies on third-party assessment needs a valid authority chain. This row does not link Article 28, because no existing control mapping cites it as notifying authorities. Article 16 and Article 25 do not fit this harm.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 4 Legal and regulatory compliance; subdomain 4.2 Non-compliance with laws. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unmeasuredmodelrisk">
+          <h3 class="threat-entry__name">AI model risk and impact not measured</h3>
+          <p class="threat-entry__id"><code>unmeasuredmodelrisk</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unknown harm from deployed model behavior</dd>
+          <dt>Attack surface</dt>
+          <dd>Measurement of model performance, bias, and impact metrics</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5</dd>
+          <dt>Why this layer</dt>
+          <dd>NIST AI RMF MEASURE 1.1 requires appropriate methods to measure AI risks and impacts. When the AI Model Provider does not measure, customers adopt models without quantified risk.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 7 AI system safety, failures, and limitations; subdomain 7.3 Lack of capability or robustness. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unqualifiedclinicalmodel">
+          <h3 class="threat-entry__name">Clinical predictive model without required qualification</h3>
+          <p class="threat-entry__id"><code>unqualifiedclinicalmodel</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Patient harm from unqualified clinical models</dd>
+          <dt>Attack surface</dt>
+          <dd>Source attributes and qualification for predictive decision support models</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>ONC HTI-1 170.315(b)(11)(i) requires predictive decision support interventions to include source attributes and qualification. The AI Model Provider must document those attributes on the model it supplies.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 3 Misinformation; subdomain 3.1 False or misleading information. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Post-deployment.</a></p>
+          </article>
+          <article class="threat-entry" id="unscreenedmodelpersonnel">
+          <h3 class="threat-entry__name">AI Model Provider personnel without required screening</h3>
+          <p class="threat-entry__id"><code>unscreenedmodelpersonnel</code></p>
+          <p class="threat-badge">Site draft ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Insider risk to model weights and training pipelines</dd>
+          <dt>Attack surface</dt>
+          <dd>Personnel screening before access to model development systems</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L5</dd>
+          <dt>Why this layer</dt>
+          <dd>CMMC PS.L2-3.9.1 and PS.L2-3.9.2 and NIST SP 800-171 3.9.1 require screening individuals before access and after adverse events. Model labs and artifact stores are in scope.</dd>
+          </dl>
+          <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
+          <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 2 Privacy and confidentiality; subdomain 2.1 Unauthorized disclosure. Partial fit. Causal: Entity Human, Intent Unintentional, Timing Pre-deployment.</a></p>
+          </article>
+          </div>
+          <!-- threat-entries:end -->
+        </div>
+      </section>
+
       <section class="section" id="catalogs" data-llm="catalogs">
         <div class="section__inner">
           <span class="section__label">Pins</span>
@@ -480,14 +2542,22 @@
                 </tr>
               </thead>
               <tbody id="cat-body">
-                <tr><td colspan="4" class="inv__none">Catalog pins load from the same file.</td></tr>
+                <!-- catalog-rows:start -->
+                <tr><td><a href="https://github.com/mitre-atlas/atlas-data/blob/v2026.11/dist/v6/ATLAS-2026.11.yaml">MITRE ATLAS</a></td><td>v2026.11</td><td>2026-11-27</td><td><span class="mono">sha256 e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce</span></td></tr>
+                <tr><td><a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM Applications</a></td><td>2025</td><td>2024-11</td><td><span class="mono">page retrieved 2026-10-01</span></td></tr>
+                <tr><td><a href="https://genai.owasp.org/download/45674/?tmstv=1739819891">OWASP Agentic AI - Threats and Mitigations</a></td><td>1.1</td><td>2025-12</td><td><span class="mono">sha256 65e3bd59f99c411b055c6caf2bac96ab361dff8c010e4bef532a593ce10345ff</span></td></tr>
+                <tr><td><a href="https://github.com/GenAI-Security-Project/GenAI-Data-Security-Initiative/blob/b9525a58ec74ef34713f03676bd3bb354c9be426/datasets/_shared/dsgai_taxonomy.json">OWASP GenAI Data Security Risks and Mitigations</a></td><td>1.0</td><td>2026</td><td><span class="mono">sha256 0e0366209cab6f6b91abe60311813a28f169132de636e79b505eeb44429d6598</span></td></tr>
+                <tr><td><a href="https://github.com/finos/ai-governance-framework/tree/v2/docs/_risks">FINOS AI Governance Framework, risk catalogue</a></td><td>v2</td><td>2025-10-20</td><td><span class="mono">commit 71dc7e4793eebd70247dd7cf0b3b0eeab70f5b3b</span></td></tr>
+                <tr><td><a href="https://github.com/mitre-attack/attack-stix-data/blob/6cda5ad8462c79e14fbb872f4e09059b18e0cfc4/enterprise-attack/enterprise-attack-19.2.json">MITRE ATT&amp;CK Enterprise</a></td><td>19.2</td><td>2026-08-05</td><td><span class="mono">sha256 dc1639caa5501d720e280cf1cbd8fbe009884a0c9b3e6e9ed9d0c25166c3d8f4</span></td></tr>
+                <tr><td><a href="https://cwe-api.mitre.org/api/v1/cwe/version">Common Weakness Enumeration</a></td><td>4.20</td><td>2026-04-30</td><td><span class="mono">page retrieved 2026-10-01</span></td></tr>
+                <!-- catalog-rows:end -->
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <section class="section" data-llm="use">
+      <section class="section" id="use" data-llm="use">
         <div class="section__inner">
           <span class="section__label">Use</span>
           <h2 class="section__title">Cite checked ids instead of recalled ones</h2>
@@ -520,74 +2590,15 @@
         </div>
       </section>
 
-      <section class="section section--alt" data-llm="findings">
-        <div class="section__inner">
-          <span class="section__label">Seed check</span>
-          <h2 class="section__title">What checking the seed table changed</h2>
-          <p class="section__body">
-            31 entries came from the attack table of a claims-test run against
-            a draft paper, where every catalog and paper id
-            had been filled from memory. Checking them against their sources
-            changed refs on 11 entries.
-          </p>
-          <ul class="findings">
-            <li>All 14 arXiv ids in the seed table resolve, and each first author matches the table.</li>
-            <li>All 13 ATLAS ids in the seed table exist at v2026.08 and keep their names in v2026.09. Six seed rows cited a parent technique or a looser fit where ATLAS has a narrower one; zero-click exfiltration, for example, now maps to <code>AML.T0077</code> LLM Response Rendering. Sandbox escape had no ATLAS id and now maps to <code>AML.T0105</code> Escape to Host.</li>
-            <li>ATLAS case study <code>AML.CS0059</code> tags the EchoLeak injection step as <code>AML.T0051.002</code> Triggered. The seed table tagged it <code>.001</code> Indirect. EchoLeak now sits under zero-click exfiltration.</li>
-            <li>MCP tool poisoning had only a blog post. ATLAS case study <code>AML.CS0054</code> cites that post and gives it a stable id; <code>AML.T0109</code> and CVE-2025-54136 cover tool definitions that change after approval.</li>
-            <li>Injection carried by telemetry into LLM-assisted triage was mapped by analogy, with no paper. Three 2026 arXiv papers show log fields acting as attacker-controlled content that an LLM triage tool reads. That is the data-channel case <code>AML.T0051.001</code> Indirect covers, so the ref is now graded exact.</li>
-            <li>The OWASP Agentic AI Threats PDF now served is v1.1 (December 2025). It adds T16 and T17; the seed's T1, T3, T7, T8, T9, T10, and T11 keep their titles.</li>
-          </ul>
-        </div>
-      </section>
-
-      <section class="section" id="business-process" data-llm="business-process">
-        <div class="section__inner">
-          <span class="section__label">Business process</span>
-          <h2 class="section__title">What the process classes in 0.2.0 found</h2>
-          <p class="section__body">
-            Version 0.2.0 adds eight classes in which an AI system or agent
-            moves money, changes a vendor or beneficiary record, or passes an
-            approval step: payment diversion, invoice or purchase order
-            alteration, approval gate bypass, master data change, workflow rule
-            injection, false status reporting, partner agent hijack, and
-            deepfake approver impersonation.
-          </p>
-          <ul class="findings">
-            <li>Two of the eight have an exact catalog entry. Approval gate bypass matches FINOS <code>AIR-SEC-024</code> Agent Action Authorization Bypass and <code>CWE-841</code> Improper Enforcement of Behavioral Workflow. Deepfake approver impersonation matches <code>AML.T0052.001</code> Deepfake-Assisted Phishing. For the other six, closest is the best grade available.</li>
-            <li>ATLAS v2026.08 names the harm (<code>AML.T0048.000</code> Financial Harm) and the tool step (<code>AML.T0053</code> AI Agent Tool Invocation). It has no technique for changing a business process. ATT&amp;CK <code>T1565</code> Data Manipulation and its three sub-techniques say the adversary may aim to affect a business process, so ATT&amp;CK Enterprise 19.2 is now pinned for those refs.</li>
-            <li>ATT&amp;CK 19.x revoked <code>T1656</code> Impersonation and moved it to <code>T1684.001</code>. ATLAS v2026.08 <code>AML.T0073</code> Impersonation linked to <code>T1656</code>. v2026.11 links it to <code>T1684.001</code>.</li>
-            <li>Three process classes have no row in <a href="/data/threats.json">/data/threats.json</a>: approval gate bypass, false status reporting, and deepfake approver impersonation. That file keys rows by OWASP AI Exchange or DSGAI ids and has no L1 row for approvals. Approval gate bypass reaches L1 through <code>vertical_controls</code> instead: finance <code>SRF-L1-DEV-004</code> requires a named human business owner for each process an agent acts in. No vertical control checks who an approver is, so the deepfake class has none.</li>
-            <li>Vendor master data and invoices are L2 records, so those two classes cross-walk to DSGAI05 Data Integrity &amp; Validation Failures. The decision to accept a changed record still belongs to the L1 process owner.</li>
-          </ul>
-        </div>
-      </section>
-
       <section class="section" id="splits" data-llm="splits">
         <div class="section__inner">
-          <span class="section__label">Versions 0.3.0 to 0.6.0</span>
-          <h2 class="section__title">How the new classes differ from their neighbors</h2>
+          <span class="section__label">Versions</span>
+          <h2 class="section__title">Version history</h2>
           <p class="section__body">
-            Versions 0.3.0 to 0.6.0 add thirteen classes. Eight come from
-            failure modes that the AITBM use-case pages describe, two (0.5.0)
-            fill gaps in the telemetry entries, and three (0.6.0) come from a
-            review of a streaming-media attack inventory. Where a class sits
-            next to an existing entry, I kept the two apart when a defender
-            has to check something different.
+            Version history is the <code>changelog</code> array in
+            <a href="/data/attack-inventory.json">/data/attack-inventory.json</a>.
+            Each item records the version, the date, the entry id, and the change.
           </p>
-          <ul class="findings">
-            <li>MCP tool poisoning covers a tool definition that a connected server serves, or changes after approval. Agent skill poisoning covers a package of instructions and code that a user installs from a registry, where install counts and look-alike names decide what gets installed. ATLAS uses <code>AML.T0110.000</code> for both, so a claims-test run may select both entries for one claim. <code>AML.CS0049</code> moved from MCP tool poisoning to skill poisoning.</li>
-            <li>Indirect prompt injection covers content an agent reads while it works on a task. A coding agent's rules or configuration file loads when the project opens and applies to every later task; CVE-2026-12957 ran commands from project configuration before the developer typed anything. Both entries cross-walk to the same <code>threats.json</code> row, because one application team decides what the agent accepts as instructions.</li>
-            <li>Agent config credential exposure is about secrets stored in readable files. An exposed control interface hands over the agent's tools even when no secret is stored in plain text. <code>AML.CS0048</code> shows both on the same hosts. In v2026.08 that case study records the entry point as <code>AML.T0049</code> Exploit Public-Facing Application. v2026.11 records the same step as <code>AML.T0132</code> Misconfigured or Publicly Exposed AI Services, and the ref follows that step.</li>
-            <li>Agent session smuggling and the malicious LLM API router have no neighboring entry. DSGAI06 names inter-agent context smuggling, but ATLAS v2026.08 has no technique for a victim agent that receives hidden turns. The router class rests on one measurement paper, cites no incident, and has no <code>threats.json</code> row.</li>
-            <li>Encoded input guardrail evasion covers a classifier that sees an encoded form and misjudges it. In the multi-agent covert channel (0.4.0) the monitor's tokenizer deletes the hidden characters before the monitor reads anything, so a better monitor prompt cannot help; the cited report measured 0% recovery even when the monitor held the decoding key. The fix sits before the monitor: strip tag, private-use, and format characters from the text it checks.</li>
-            <li>Computer-use action on a stale screen (0.4.0) is separate from indirect prompt injection because the agent decides correctly and the screen changes before the click. The defender's check is a fresh look at the screen just before each action, which prompt-injection filters do not perform.</li>
-            <li>Feedback-loop poisoning (0.5.0) differs from training data poisoning, which assumes access to training data. Here the attacker uses only the prompts and rating buttons any user has, and the provider's own tuning pipeline carries the result into the next model. ATLAS <code>AML.T0020</code> names manipulated feedback processes, and <code>AML.CS0009</code> (Tay, 2016) is the incident.</li>
-            <li>Control sequences in model output (0.5.0) sit next to telemetry-borne injection into LLM triage. That entry needs a model to read the logs; here a terminal or log viewer acts on escape codes with no model involved, so the fix is encoding control characters before output reaches the terminal or log file.</li>
-            <li>Adversarial perturbation of media input (0.6.0) differs from encoded input guardrail evasion and adversarial suffix jailbreaks, which both work on text. Media preprocessing that hides content from a model reviewer (0.6.0) differs from adversarial perturbation because the attacker changes nothing the model reads: the hidden content sits in frames the sampler skips, in animation frames after the first, or in an audio channel that playback drops. Robustness testing finds the first class; comparing what the model received with what a viewer gets finds the second.</li>
-            <li>Untrusted media decoded inside a model server (0.6.0) is a classical parser weakness that multimodal serving reopens: the server fetches and decodes caller media before any model runs, often on a route with no authentication. CVE-2026-22778 and its advisory show that path reaching code execution on a server running a video model.</li>
-            <li>Replay of encrypted reasoning blocks (0.4.0) sits next to model extraction and cross-tenant leakage. The provider must bind each block to the user, session, and model that produced it; the customer decides whether agent logs that hold blocks get published.</li>
-          </ul>
         </div>
       </section>
 
@@ -598,7 +2609,7 @@
           <ul class="findings">
             <li>An AI agent ran every check in this version. <code>reviewed_by</code> is null on all 58 entries until a person confirms them.</li>
             <li>A verified paper ref means the arXiv id resolves and the title and first author match. Abstracts were read for the three telemetry-triage papers, AgentDojo, and Agent Security Bench. The Agents of Chaos cases cited for display-name spoofing and false self-reports were not reread.</li>
-            <li>Twelve classes have no exact catalog entry. Three predate 0.2.0: deceptive agent self-report (OWASP Agentic T7 is the closest), observability-plane evasion (<code>AML.T0081</code> covers a disabled setting, not a starved guardrail), and the token-length side channel. ATLAS v2026.11 now lists the token-length side channel as case study <code>AML.CS0080</code> and technique <code>AML.T0150</code> Analyze AI Side Channels. Replay of encrypted reasoning blocks has only closest refs, because <code>CWE-294</code> assumes captured network traffic and the blocks came from published logs. Media preprocessing that hides content has only closest refs: <code>AML.T0015</code> describes crafted adversarial data, and <code>CWE-436</code> names two readers of one input without naming a model. Untrusted media decoded in a model server has six closest refs, each covering either the code execution or the memory exhaustion. The other six are business-process classes; the section above names them.</li>
+            <li>Twelve classes have no exact catalog entry. Three predate 0.2.0: deceptive agent self-report (OWASP Agentic T7 is the closest), observability-plane evasion (<code>AML.T0081</code> covers a disabled setting, not a starved guardrail), and the token-length side channel. ATLAS v2026.11 now lists the token-length side channel as case study <code>AML.CS0080</code> and technique <code>AML.T0150</code> Analyze AI Side Channels. Replay of encrypted reasoning blocks has only closest refs, because <code>CWE-294</code> assumes captured network traffic and the blocks came from published logs. Media preprocessing that hides content has only closest refs: <code>AML.T0015</code> describes crafted adversarial data, and <code>CWE-436</code> names two readers of one input without naming a model. Untrusted media decoded in a model server has six closest refs, each covering either the code execution or the memory exhaustion. The other six are business-process classes; the data file names them.</li>
             <li>Thirteen classes have no row in <a href="/data/threats.json">/data/threats.json</a>, so the inventory cannot name an SRF layer or accountable persona for them from that file: Agent memory poisoning, Hallucinated package names, Sandbox or test-environment escape, Deceptive agent self-report, Repudiation and log tampering, Observability-plane evasion, Approval fatigue, Token-length side channel on streamed responses, Approval gate bypass by an agent, False process status reporting by an agent, Deepfake impersonation of a payment approver, Malicious LLM API router, and Computer-use action on a stale screen. The file does have L1 rows keyed by short slugs (overreliance, outofpurpose, inventorygap, missingoversight, ailiteracy, unclearaccountability, misleadingclaims, highriskuse, noimpactassessment, uncontestable, and unreportedincidents), and none of those rows is one of these thirteen classes.</li>
             <li><code>vertical_controls</code> is filled on seven of the eight business-process classes. The deepfake approver class has none.</li>
             <li>Bank payment-system intrusions with no AI step, such as the 2016 Bangladesh Bank theft, have no entry. The US Department of Justice page that would anchor that case returned a bot-check page with no text on 1 October 2026, so it could not be verified.</li>
@@ -613,40 +2624,6 @@
             <li>Agent session smuggling has only a proof of concept; Unit 42 reports no use in the wild.</li>
             <li>Twenty incident refs are URLs to news, vendor, or researcher reports with no CVE or case-study id, so each needs a fresh fetch at every review. The macOS.Gaslight ref shows an implant aimed at an LLM triage tool, but its authors did not test an LLM, so it shows intent and not a working bypass.</li>
           </ul>
-        </div>
-      </section>
-
-      <section class="section" id="maintain" data-llm="maintain">
-        <div class="section__inner">
-          <span class="section__label">Maintain</span>
-          <h2 class="section__title">Change, verify, export</h2>
-          <p class="section__body">
-            Edit the JSON, bump <code>inventory_version</code> (patch for a ref
-            fix, minor for a new entry, major for a removed field or changed id),
-            and add one changelog line naming the id and the reason. Then run the
-            verifier. It fails on a dangling id, a ref whose catalog version
-            differs from the pin, a vertical control id missing from
-            <a href="/ids.json">/ids.json</a>, a verified ref with no check date
-            or method, or an em dash in any text field. It warns when a newer catalog
-            release has been seen or a URL ref is more than 180 days old.
-          </p>
-          <pre class="cmd" tabindex="0" role="region" aria-label="Command to verify the attack inventory"><code>python3 build/verify_attack_inventory.py</code></pre>
-          <p class="section__body">
-            A claims-test run reads the whole file unless it is given an
-            export. To limit a run to the draft's topics, export them and attach
-            the result. Rows are numbered ATT-01 upward after the filter; draft
-            overlap stays null for the run to judge.
-          </p>
-          <pre class="cmd" tabindex="0" role="region" aria-label="Commands to export attack classes"><code>python3 build/export_attack_inventory.py --topics telemetry,MCP --format md
-python3 build/export_attack_inventory.py --scope agentic --out attacks.json
-python3 build/export_attack_inventory.py --topics payment,approval --vertical finance</code></pre>
-          <p class="section__body">
-            Recheck the inventory when ATLAS or ATT&amp;CK Enterprise publishes a
-            release, when FINOS tags a new AI Governance Framework version, when
-            OWASP revises the LLM Top 10 or the Agentic AI Threats document, when
-            a CoSAI WS2 draft cites a new incident, or when a claims-test run
-            finds a class missing here.
-          </p>
         </div>
       </section>
 
@@ -746,9 +2723,12 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
         return e.srf_crosswalk.map((id) => {
           const t = threats[id];
           if (!t) return "<span class=\"inv__xw\">" + esc(id) + "</span>";
+          const path = t.site_entry && t.site_entry.path;
+          if (!path) return "<span class=\"inv__xw\">" + esc(t.srf_layer) + " " + esc(t.name) + "</span>";
           const layer = esc(t.srf_layer.toLowerCase());
           return "<span class=\"inv__xw\"><a class=\"layer-pill layer-pill--" + layer +
-            "\" href=\"/tools/layer-matrix/\"><span class=\"layer-pill__dot\"></span>" + esc(t.srf_layer) +
+            "\" href=\"" + esc(path) + "\" aria-label=\"" + esc(t.srf_layer) + ", " + esc(t.id) + ": threat entry\">" +
+            "<span class=\"layer-pill__dot\"></span>" + esc(t.srf_layer) +
             "</a> " + esc(t.name) + "</span>";
         }).join("") + vertical;
       }
@@ -848,6 +2828,11 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
           const revealFromUrl = () => {
             const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
             if (hash.startsWith("atk-") && openRow(hash)) return;
+            const target = hash && document.getElementById(hash);
+            if (target && !target.closest("#inv-body")) {
+              target.scrollIntoView({ block: "start" });
+              return;
+            }
             const q = fText.value.trim();
             if (!q) return;
             const rows = body.querySelectorAll("tr[id]");
@@ -882,14 +2867,6 @@ python3 build/export_attack_inventory.py --topics payment,approval --vertical fi
           window.addEventListener("hashchange", revealFromUrl);
           draw();
 
-          document.getElementById("cat-body").innerHTML = Object.entries(inv.catalogs).map(([key, c]) => {
-            const pin = c.content_sha256 ? "sha256 " + c.content_sha256 : c.source_commit ? "commit " + c.source_commit : "page retrieved " + c.retrieved_on;
-            const newer = c.newer_release_seen ? "<br />Newer release seen: " + esc(c.newer_release_seen.version) + ", " +
-              esc(c.newer_release_seen.cited_ids_changed) + " cited ids changed." : "";
-            return "<tr><td><a href=\"" + esc(c.source_url) + "\">" + esc(c.name) + "</a></td>" +
-              "<td>" + esc(c.version) + "</td><td>" + esc(c.released) + "</td>" +
-              "<td><span class=\"mono\">" + esc(pin) + "</span>" + newer + "</td></tr>";
-          }).join("");
           const catScroll = document.querySelector("#catalogs .table-scroll");
           const catHint = document.getElementById("cat-scroll-hint");
           const syncCatHint = () => {

@@ -107,10 +107,22 @@ def main():
         {"id": "dsgai02", "source": {"link_mode": "link", "url": PERMALINK, "expected_final_prefix": PREFIX}},
         {"id": "harvestnowdecryptlater", "source": {"link_mode": "link-labelled", "url": NSA, "expected_final_prefix": NSA}},
         {"id": "overreliance", "source": {"link_mode": "unlinked-labelled", "url": None}},
+        {
+            "id": "missingoversight",
+            "source": {"link_mode": "site-entry-labelled", "url": None},
+            "site_entry": {
+                "path": "/framework/attack-inventory/#missingoversight",
+                "kind": "attack-inventory-anchor",
+            },
+        },
     ]
     report = checker.build_report(threats, transport, CONFIG, "2026-12-15T00:00:00Z")
     check("shared URLs are checked once", calls.count(PERMALINK) == 1)
-    check("unlinked rows are not requested", report["summary"]["skipped_unlinked"] == 1)
+    check("unlinked and site-entry rows are not requested", report["summary"]["skipped_unlinked"] == 2)
+    check(
+        "a site anchor is not fetched",
+        all("aisharedresponsibility.com" not in call for call in calls),
+    )
     check("warnings do not fail the report", report["result"] == "warn" and checker.exit_code(report) == 0)
     check("a failure exits nonzero", checker.exit_code({"result": "fail"}) == 1)
 
