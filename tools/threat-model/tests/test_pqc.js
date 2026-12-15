@@ -41,6 +41,44 @@ function idsOf(list, key) {
   return out;
 }
 
+const NEW_SYSTEMS = [
+  { systemId: "sys.case-agentic", exampleFile: "example-case.json", rowCount: 11 },
+  { systemId: "sys.case-ai-saas", exampleFile: "example-case-saas.json", rowCount: 14 },
+  { systemId: "sys.h2r-agentic", exampleFile: "example-h2r.json", rowCount: 11 },
+  { systemId: "sys.i2r-agentic", exampleFile: "example-i2r.json", rowCount: 11 },
+  { systemId: "sys.l2o-agentic", exampleFile: "example-l2o.json", rowCount: 11 },
+  { systemId: "sys.p2f-agentic", exampleFile: "example-p2f.json", rowCount: 11 },
+  { systemId: "sys.p2p-agentic", exampleFile: "example-p2p.json", rowCount: 11 },
+  { systemId: "sys.q2a-saas", exampleFile: "example-q2a.json", rowCount: 14 },
+  { systemId: "sys.r2f-agentic", exampleFile: "example-r2f.json", rowCount: 11 },
+  { systemId: "sys.r2r-agentic", exampleFile: "example-r2r.json", rowCount: 11 },
+];
+
+function assertTouchpointIdsExist(example, rows, label) {
+  const comps = idsOf(example.components, "id");
+  const rels = idsOf(example.relationships, "id");
+  rows.forEach((tp) => {
+    (tp.target_ids || []).forEach((id) => {
+      assert.ok(comps[id] || rels[id], label + " " + tp.id + " target " + id);
+    });
+    (tp.node_ids || []).forEach((id) => assert.ok(comps[id], label + " " + tp.id + " node " + id));
+    (tp.link_ids || []).forEach((id) => assert.ok(rels[id], label + " " + tp.id + " link " + id));
+  });
+}
+
+function assertSystemTouchpointRules(rows, label) {
+  const gaps = rows.filter((tp) => tp.priority === "gap");
+  assert.strictEqual(gaps.length, 1, label + " gap count");
+  assert.strictEqual(gaps[0].id, "tp.inventory", label);
+  const seen = {};
+  rows.forEach((tp) => {
+    assert.ok(!seen[tp.id], label + " duplicate " + tp.id);
+    seen[tp.id] = true;
+    if (tp.accountable == null) assert.strictEqual(tp.accountable_note, "unsourced", label + " " + tp.id);
+    if (tp.reading === "site") assert.strictEqual(tp.id, "tp.models", label + " " + tp.id);
+  });
+}
+
 test("both JSON files parse and O2C ids exist", () => {
   assert.strictEqual(touch.pqc_touchpoints_version, "0.1.0-draft");
   assert.strictEqual(timeline.pqc_timeline_version, "0.1.0-draft");
@@ -78,6 +116,31 @@ test("site reading, unsourced note, and the rel.f17 tier", () => {
   assert.strictEqual(f17.priority, "P2");
   assert.strictEqual(f17.provisional, true);
   assert.strictEqual(f17.why, "P1 if firmware verification cannot be replaced in place, else P2");
+});
+
+test("remaining examples: ids, row counts, and touchpoint rules", () => {
+  NEW_SYSTEMS.forEach(({ systemId, exampleFile, rowCount }) => {
+    const ex = JSON.parse(fs.readFileSync(path.join(DIR, exampleFile), "utf8"));
+    const rows = touch.systems[systemId].touchpoints;
+    assert.strictEqual(rows.length, rowCount, systemId);
+    assertTouchpointIdsExist(ex, rows, systemId);
+    assertSystemTouchpointRules(rows, systemId);
+  });
+});
+
+test("pqc-touchpoints.json has no em dash or en dash", () => {
+  const raw = fs.readFileSync(path.join(ROOT, "data", "pqc-touchpoints.json"), "utf8");
+  assert.ok(raw.indexOf("\u2014") < 0, "em dash");
+  assert.ok(raw.indexOf("\u2013") < 0, "en dash");
+});
+
+test("federal timeline rows omit status; deprecation and disallowed keep it", () => {
+  const byId = {};
+  timeline.entries.forEach((e) => { byId[e.id] = e; });
+  assert.strictEqual(byId["federal-key-establishment"].status, undefined);
+  assert.strictEqual(byId["federal-signatures"].status, undefined);
+  assert.strictEqual(byId.deprecation.status, "subject to change");
+  assert.strictEqual(byId.disallowed.status, "subject to change");
 });
 
 test("index.html has no hard-coded NIST year", () => {
