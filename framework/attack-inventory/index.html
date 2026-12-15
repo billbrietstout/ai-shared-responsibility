@@ -588,7 +588,7 @@
           <h2 class="section__title" id="threat-ids">Threat IDs used in this site's tools</h2>
           <!-- threat-entries:start -->
           <p class="section__body">ID means identifier. AI means artificial intelligence. One rationale on this page uses APIs for application programming interfaces. Draft entries cite a related row in the Massachusetts Institute of Technology (MIT) AI Risk Repository. That row is not a definition of the identifier. Original-source entries name the Open Worldwide Application Security Project (OWASP), including OWASP generative artificial intelligence data security (DSGAI), the National Security Agency (NSA), or the National Institute of Standards and Technology (NIST).</p>
-          <p class="section__body">This section lists the 80 threat IDs that the Red Team Scoping tool uses. 34 come from published catalogs and link to their original source. 46 are site draft IDs, which this site created and which have no official source. Entries show only what the site's data records: name, impact, attack surface and layer. No written definitions exist yet for draft IDs.</p>
+          <p class="section__body">This section lists the 80 threat IDs that the Red Team Scoping tool uses. 31 come from published catalogs and link to their original source. 3 are site labels for threats described in a cited source (NSA or NIST). 46 are site draft IDs, which this site created and which have no official source.</p>
           <nav class="threat-jump" aria-label="Threat identifiers by layer">
           <a href="#threat-layer-l1">L1 (12)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l2">L2 (20)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l3">L3 (16)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l4">L4 (17)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l5">L5 (15)</a>
           </nav>
@@ -662,6 +662,7 @@
           </dl>
           <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
           <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 5 Human-computer interaction; subdomain 5.1 Overreliance and unsafe use. Causal: Entity Human, Intent Other, Timing Other. Domain fit: partial. The subdomain text covers inappropriate use in critical situations. It does not list prohibited practices or a missed high-risk class. Intent is Other because a prohibited use can be deliberate and a missed class can be an omission. Timing is Other because the class is set before deployment and the use continues after. Checked against https://airisk.mit.edu/risks on 2026-11-21.</a></p>
+          <p>Related risks: <a href="/framework/attack-inventory/#inventorygap"><code>inventorygap</code></a></p>
           </article>
           <article class="threat-entry" id="inventorygap">
           <h3 class="threat-entry__name">Gaps in the AI inventory and ownership</h3>
@@ -682,6 +683,7 @@
           </dl>
           <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
           <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 6 Socioeconomic &amp; Environmental; subdomain 6.5 Governance failure. Causal: Entity Human, Intent Unintentional, Timing Other. Domain fit: partial. The subdomain text is inadequate governance that cannot manage AI risks. This row is a missing inventory and a missing owner. The repository page has no inventory subdomain. Timing is Other because the gap can exist before deployment and after. Checked against https://airisk.mit.edu/risks on 2026-11-21.</a></p>
+          <p>Related risks: <a href="/framework/attack-inventory/#dsgai03"><code>dsgai03</code></a></p>
           </article>
           <article class="threat-entry" id="misleadingclaims">
           <h3 class="threat-entry__name">Misleading AI claims to customers</h3>
@@ -762,6 +764,7 @@
           </dl>
           <h4>Related entry in another taxonomy (not a definition of this ID)</h4>
           <p class="threat-mit"><a href="https://airisk.mit.edu/risks">MIT AI Risk Repository: Domain 5 Human-computer interaction; subdomain 5.1 Overreliance and unsafe use. Causal: Entity Human, Intent Other, Timing Post-deployment. Domain fit: the subdomain text includes harm from inappropriate use. Intent is Other because the row covers both a deliberate off-purpose use and an accidental one, and the causal taxonomy uses Other when intent is not fixed as one of the two.</a></p>
+          <p>Related risks: <a href="/framework/attack-inventory/#dsgai03"><code>dsgai03</code></a></p>
           </article>
           <article class="threat-entry" id="overreliance">
           <h3 class="threat-entry__name">Over-reliance and automation bias</h3>

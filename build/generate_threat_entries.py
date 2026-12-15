@@ -162,7 +162,67 @@ def related_threats(record, by_id):
     return "<h4>Related threats</h4>\n<ul class=\"threat-related\">\n" + "\n".join(items) + "\n</ul>"
 
 
-def entry_html(record, by_id):
+def related_risks_line(record, by_id, page_ids):
+    related = record.get("related_risks") or []
+    if not related:
+        return ""
+    parts = []
+    for risk_id in related:
+        other = by_id.get(risk_id)
+        entry = (other or {}).get("site_entry") or {}
+        path = entry.get("path")
+        if risk_id in page_ids and other and path:
+            parts.append(
+                '<a href="' + esc(path, True) + '"><code>' + esc(risk_id) + "</code></a>"
+            )
+        else:
+            parts.append("<code>" + esc(risk_id) + "</code>")
+    return "<p>Related risks: " + ", ".join(parts) + "</p>"
+
+
+def threat_provenance_counts(threats):
+    modes = {}
+    for record in threats:
+        mode = record["source"]["link_mode"]
+        modes[mode] = modes.get(mode, 0) + 1
+    total = len(threats)
+    catalog = modes.get("link", 0)
+    site_label = modes.get("link-labelled", 0)
+    site_draft = modes.get("site-entry-labelled", 0)
+    if catalog + site_label + site_draft != total:
+        fail(f"intro counts do not cover every record: {modes}")
+    return total, catalog, site_label, site_draft
+
+
+def threat_ids_intro(total, catalog, site_label, site_draft):
+    if catalog == 1:
+        catalog_clause = "1 comes from published catalogs and links to its original source"
+    else:
+        catalog_clause = (
+            f"{catalog} come from published catalogs and link to their original source"
+        )
+    if site_label == 1:
+        label_clause = "1 is a site label for a threat described in a cited source (NSA or NIST)"
+    else:
+        label_clause = (
+            f"{site_label} are site labels for threats described in a cited source (NSA or NIST)"
+        )
+    if site_draft == 1:
+        draft_clause = (
+            "1 is a site draft ID, which this site created and which has no official source"
+        )
+    else:
+        draft_clause = (
+            f"{site_draft} are site draft IDs, which this site created and which have no "
+            "official source"
+        )
+    return (
+        f"This section lists the {total} threat IDs that the Red Team Scoping tool uses. "
+        f"{catalog_clause}. {label_clause}. {draft_clause}."
+    )
+
+
+def entry_html(record, by_id, page_ids):
     mode = record["source"]["link_mode"]
     pairs = [
         ("Impact", esc(record.get("impact") or "")),
@@ -189,6 +249,9 @@ def entry_html(record, by_id):
         parts.append(original_source(record))
     else:
         fail(f"{record['id']}: no page treatment for link_mode {mode}")
+    risks = related_risks_line(record, by_id, page_ids)
+    if risks:
+        parts.append(risks)
     related = related_threats(record, by_id)
     if related:
         parts.append(related)
@@ -203,27 +266,15 @@ def render(data):
         if record["id"] in by_id:
             fail(f"duplicate threat id {record['id']}")
         by_id[record["id"]] = record
-    modes = {}
+    page_ids = set(by_id)
     grouped = {layer: [] for layer, _name in LAYERS}
     for record in threats:
-        mode = record["source"]["link_mode"]
-        modes[mode] = modes.get(mode, 0) + 1
         layer = record.get("srf_layer")
         if layer not in grouped:
             fail(f"{record['id']}: srf_layer {layer} is outside L1 to L5")
         grouped[layer].append(record)
-    total = len(threats)
-    drafts = modes.get("site-entry-labelled", 0)
-    linked = modes.get("link", 0) + modes.get("link-labelled", 0)
-    if drafts + linked != total:
-        fail(f"intro counts do not cover every record: {modes}")
-    intro = (
-        f"This section lists the {total} threat IDs that the Red Team Scoping tool uses. "
-        f"{linked} come from published catalogs and link to their original source. "
-        f"{drafts} are site draft IDs, which this site created and which have no official source. "
-        "Entries show only what the site's data records: name, impact, attack surface and layer. "
-        "No written definitions exist yet for draft IDs."
-    )
+    total, catalog, site_label, site_draft = threat_provenance_counts(threats)
+    intro = threat_ids_intro(total, catalog, site_label, site_draft)
     lines = [
         f'<p class="section__body">{esc(SPELLING)}</p>',
         f'<p class="section__body">{esc(intro)}</p>',
@@ -244,7 +295,7 @@ def render(data):
             f'<h3 class="threat-layer__title">{esc(name)} ({len(records)})</h3>'
         )
         for record in records:
-            lines.append(entry_html(record, by_id))
+            lines.append(entry_html(record, by_id, page_ids))
         lines.append("</div>")
     return "\n".join(lines)
 
