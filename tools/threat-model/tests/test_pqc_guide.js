@@ -102,8 +102,9 @@ assert.ok(fieldText("guide.three_dates").indexOf(asOf) >= 0);
 assert.strictEqual(fieldText("timeline.entries.deprecation.date"), fmtDate(timeline.entries.filter((e) => e.id === "deprecation")[0].date, "year"));
 assert.strictEqual(fieldText("timeline.entries.disallowed.date"), fmtDate(timeline.entries.filter((e) => e.id === "disallowed")[0].date, "year"));
 const FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const parts = review.last_checked.split("-");
-const reviewText = FULL[parseInt(parts[1], 10) - 1] + " " + parseInt(parts[2], 10) + ", " + parts[0];
+const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(review.last_checked);
+assert.ok(dateMatch, review.last_checked);
+const reviewText = FULL[parseInt(dateMatch[2], 10) - 1] + " " + parseInt(dateMatch[3], 10) + ", " + dateMatch[1];
 assert.strictEqual(fieldText("review.last_checked"), reviewText);
 assert.notStrictEqual(review.last_checked, timeline.as_of);
 

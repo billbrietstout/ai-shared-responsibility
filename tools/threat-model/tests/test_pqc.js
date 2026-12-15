@@ -341,7 +341,7 @@ test("guide Try it links open the row counts the data predicts", async () => {
     if (seen[hash]) continue;
     seen[hash] = true;
     const params = {};
-    hash.slice(1).split("&").forEach((kv) => {
+    (hash.slice(1).match(/[^&]+/g) || []).forEach((kv) => {
       const i = kv.indexOf("=");
       params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
     });
