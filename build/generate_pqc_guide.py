@@ -15,10 +15,9 @@ timeline as_of. Where that input lives in the canonical data is a proposal
 for the Data Architect (spec item 2). This file is the single input until
 then. It is not a schema field.
 
-priority_rules.P2 and priority_rules.P3 in data/pqc-touchpoints.json are not
-edited here. The spec sends that data text to the Data Architect. The guide
-uses the wording Bill adopted on Dec 15, with the year filled from
-timeline.p1_secrecy_year. priority_rules.P1 is still read from the data.
+priority_rules.P1, P2, and P3 are read from data/pqc-touchpoints.json.
+The year is filled from timeline.p1_secrecy_year. The six-step order stays
+in this generator and in the guide. It is not a data field.
 
 The script does not classify touchpoints and does not change tier logic.
 """
@@ -41,19 +40,9 @@ FULL_MONTHS = [
     "July", "August", "September", "October", "November", "December",
 ]
 
-# Approved guide wording (spec items 8, 9, 12, 16, 18, 19). The year and the
-# counts are filled from the data. The P2 and P3 sentences are the guide text.
-# The same sentences in priority_rules are a Data Architect change, not this one.
-P2_TEMPLATE = (
-    "It is not P1, and one of these is true: the algorithm, the years it must stay secret (or verifiable), "
-    "or whether it can be replaced in place is not recorded in the example; or it cannot be replaced in place "
-    "without a redesign; or the years it must stay secret (or verifiable) run past the end of {p1_secrecy_year}."
-)
-P3_TEMPLATE = (
-    "It is not P1 or P2. The algorithm, the years it must stay secret (or verifiable) and whether it can be "
-    "replaced in place are recorded in the example, it can be replaced in place, and those years do not last "
-    "past the end of {p1_secrecy_year}."
-)
+# Approved guide wording (spec items 12, 16, 18, 19). The year and the counts
+# are filled from the data. P2 and P3 are read from priority_rules. The
+# six-step order stays here, in the guide only.
 TIER_ORDER_TEMPLATE = (
     "The lens tests each touchpoint in this order. The first test that applies sets the tier. "
     "The tests use the values recorded in the example, whether or not a source or an owner confirmed them. "
@@ -221,9 +210,12 @@ def build_fields(touch, timeline, last_checked):
             + "; the guide's three-dates sentence says a build check requires them to match"
         )
     rules = touch.get("priority_rules") or {}
-    p1 = rules.get("P1") or ""
-    if "{p1_secrecy_year}" not in p1:
-        raise SystemExit("priority_rules.P1 no longer contains {p1_secrecy_year}")
+    for key in ("P1", "P2", "P3"):
+        if "{p1_secrecy_year}" not in (rules.get(key) or ""):
+            raise SystemExit("priority_rules." + key + " no longer contains {p1_secrecy_year}")
+    p1 = rules["P1"]
+    p2 = rules["P2"]
+    p3 = rules["P3"]
     as_of_text = fmt_date(as_of)
     entries = {row["id"]: row for row in timeline.get("entries") or []}
     for required in ("federal-key-establishment", "federal-signatures", "deprecation", "disallowed"):
@@ -238,8 +230,8 @@ def build_fields(touch, timeline, last_checked):
             all=step["all"], P1=step["P1"], P2=step["P2"], P3=step["P3"], gap=step["gap"]
         )),
         "priority_rules.P1": text_field(fill_year(p1, year)),
-        "guide.priority_rules.P2": text_field(fill_year(P2_TEMPLATE, year)),
-        "guide.priority_rules.P3": text_field(fill_year(P3_TEMPLATE, year)),
+        "priority_rules.P2": text_field(fill_year(p2, year)),
+        "priority_rules.P3": text_field(fill_year(p3, year)),
         "guide.tier_order": text_field(fill_year(TIER_ORDER_TEMPLATE, year)),
         "guide.lifetimes": text_field(LIFETIMES_TEMPLATE.format(inferred_count=counts["inferred_count"])),
         "guide.provisional": text_field(PROVISIONAL_TEMPLATE.format(

@@ -93,8 +93,8 @@ assert.ok(fieldText("guide.provisional").indexOf("In the " + exampleCount + " ex
 assert.ok(fieldText("guide.provisional").indexOf("The count leaves out the gap rows, which have no tier.") >= 0);
 assert.ok(fieldText("guide.lifetimes").indexOf("In " + inferredCount + " touchpoints I used a cited retention period as the years, which is my reading.") >= 0);
 assert.strictEqual(fieldText("priority_rules.P1"), String(touch.priority_rules.P1).replace(/\{p1_secrecy_year\}/g, year));
-assert.ok(fieldText("guide.priority_rules.P2").indexOf("run past the end of " + year) >= 0);
-assert.ok(fieldText("guide.priority_rules.P3").indexOf("do not last past the end of " + year) >= 0);
+assert.strictEqual(fieldText("priority_rules.P2"), String(touch.priority_rules.P2).replace(/\{p1_secrecy_year\}/g, year));
+assert.strictEqual(fieldText("priority_rules.P3"), String(touch.priority_rules.P3).replace(/\{p1_secrecy_year\}/g, year));
 assert.ok(fieldText("guide.tier_order").indexOf("run past the end of " + year) >= 0);
 const asOf = fmtDate(timeline.as_of);
 assert.strictEqual(touch.tier_rules.secrecy_reference_date, timeline.as_of);

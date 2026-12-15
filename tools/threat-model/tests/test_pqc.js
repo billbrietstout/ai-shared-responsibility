@@ -211,6 +211,21 @@ test("data files are not requested before the first toggle", async () => {
   assert.ok(w.document.getElementById("pqc-wrap").hidden);
 });
 
+test("How to read this lens shows priority_rules with the year filled", async () => {
+  const { w } = openPage("#pqc=1");
+  await ready(w);
+  await until(() => w.document.querySelectorAll(".pqc-rules li").length === 3, "rules");
+  const items = [];
+  w.document.querySelectorAll(".pqc-rules li").forEach((li) => items.push(li.textContent));
+  const filledYear = String(timeline.p1_secrecy_year);
+  function filled(text) {
+    return String(text).replace(/\{p1_secrecy_year\}/g, filledYear);
+  }
+  assert.ok(items[0].indexOf(filled(touch.priority_rules.P1)) >= 0, items[0]);
+  assert.ok(items[1].indexOf(filled(touch.priority_rules.P2)) >= 0, items[1]);
+  assert.ok(items[2].indexOf(filled(touch.priority_rules.P3)) >= 0, items[2]);
+});
+
 test("#pqc=1 turns the lens on, and the toggle updates the hash without history growth", async () => {
   const hashed = openPage("#pqc=1");
   await ready(hashed.w);

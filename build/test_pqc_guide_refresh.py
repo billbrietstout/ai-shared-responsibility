@@ -2,10 +2,8 @@
 """Acceptance checks for the PQC guide refresh.
 
 Prints one row per criterion. Exits 0 when every check is pass or the
-known expected failure (criterion 26). Criterion 3 is a recorded fail:
-the guide uses the adopted wording, and the data and tool text stay with
-the Data Architect and the tool owner. That fail does not stop the script,
-because this PR is not allowed to make those edits. Any other fail exits 1.
+known expected failure (criterion 26). Any other fail exits 1.
+Criterion 3 is narrowed to P2 and P3. The six-step order stays in the guide.
 """
 
 import datetime as dt
@@ -84,8 +82,8 @@ static_sentences = [
 ]
 missing = [s for s in static_sentences if s not in html]
 generated_ok = (
-    fields["guide.priority_rules.P2"]["text"] in html
-    and fields["guide.priority_rules.P3"]["text"] in html
+    fields["priority_rules.P2"]["text"] in html
+    and fields["priority_rules.P3"]["text"] in html
     and fields["guide.tier_order"]["text"] in html
     and fields["guide.lifetimes"]["text"] in html
     and fields["guide.provisional"]["text"] in html
@@ -97,18 +95,53 @@ if missing or not generated_ok:
 else:
     add(1, "pass", "Static sentences and generated tier, count, lifetime, and date sentences match the spec after values are filled.")
 
-# Criterion 3. Guide wording is the adopted text. Data and tool still have the short P2 and P3 sentences.
+# Criterion 3, narrowed to P2 and P3. The six-step order stays in the guide only.
+DECIDED_P2 = (
+    "It is not P1, and one of these is true: the algorithm, the years it must stay secret (or verifiable), "
+    "or whether it can be replaced in place is not recorded in the example; or it cannot be replaced in place "
+    "without a redesign; or the years it must stay secret (or verifiable) run past the end of {p1_secrecy_year}."
+)
+DECIDED_P3 = (
+    "It is not P1 or P2. The algorithm, the years it must stay secret (or verifiable) and whether it can be "
+    "replaced in place are recorded in the example, it can be replaced in place, and those years do not last "
+    "past the end of {p1_secrecy_year}."
+)
 data_p2 = touch["priority_rules"]["P2"]
 data_p3 = touch["priority_rules"]["P3"]
-guide_p2 = fields["guide.priority_rules.P2"]["text"]
-guide_p3 = fields["guide.priority_rules.P3"]["text"]
+guide_p2 = fields["priority_rules.P2"]["text"]
+guide_p3 = fields["priority_rules.P3"]["text"]
 tool = read(TOOL)
-tool_reads_rules = "pack.touch.priority_rules" in tool and "pqcFillYear(rules[key])" in tool
-same = guide_p2 == guide_mod.fill_year(data_p2, year) and guide_p3 == guide_mod.fill_year(data_p3, year)
-if same and "The lens tests each touchpoint in this order" in tool:
-    add(3, "pass", "P2, P3, and the six-step order match in the data, the guide, and the tool.")
+tool_reads_rules = (
+    "pack.touch.priority_rules" in tool
+    and "pqcFillYear(rules[key])" in tool
+    and '["P1", "P2", "P3"].forEach' in tool
+)
+same = (
+    data_p2 == DECIDED_P2
+    and data_p3 == DECIDED_P3
+    and guide_p2 == guide_mod.fill_year(data_p2, year)
+    and guide_p3 == guide_mod.fill_year(data_p3, year)
+)
+order_in_guide = "The lens tests each touchpoint in this order" in html
+order_not_in_tool = "The lens tests each touchpoint in this order" not in tool
+p2_word = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+p2_word_path = p2_word.name
+p2_changed = json.loads(read(TOUCH))
+p2_changed["priority_rules"]["P2"] = data_p2.replace("redesign", "rework", 1)
+json.dump(p2_changed, p2_word)
+p2_word.close()
+try:
+    p2_drift = subprocess.run(
+        [sys.executable, "build/generate_pqc_guide.py", "--check", "--touch", p2_word_path],
+        cwd=ROOT, capture_output=True, text=True,
+    )
+    p2_word_fails = p2_drift.returncode != 0 and "priority_rules.P2" in p2_drift.stdout
+finally:
+    os.unlink(p2_word_path)
+if same and tool_reads_rules and order_in_guide and order_not_in_tool and p2_word_fails:
+    add(3, "pass", "Narrowed to P2 and P3. The data strings equal the decided text, the guide markers priority_rules.P2 and priority_rules.P3 match them with the year filled, and a P2 word change without a rebuild makes --check fail. The tool still renders pqcFillYear(rules[key]) for P1, P2, and P3. The six-step order stays in the guide only. The Data Architect re-checks the two strings.")
 else:
-    add(3, "fail", "Guide P2, P3, and the six-step order match the spec. data/pqc-touchpoints.json priority_rules.P2 and P3, and the tool's How to read this lens, still use the previous sentences. The spec sends that data text to the Data Architect and the tool sentence to the tool owner. This PR does not edit them. Tool still renders priority_rules: " + str(tool_reads_rules) + ".")
+    add(3, "fail", "same=" + str(same) + " tool_reads_rules=" + str(tool_reads_rules) + " order_guide=" + str(order_in_guide) + " order_tool_absent=" + str(order_not_in_tool) + " p2_word_fails=" + str(p2_word_fails))
 
 # Counts.
 step = counts["step"]
@@ -135,7 +168,7 @@ else:
 
 # Year rule is executed by test_pqc_guide.js. Recorded after that run if present; checked here for the marker contract.
 marked = html.count("data-pqc-field=")
-if marked == len(fields) and "2030" in fields["guide.priority_rules.P2"]["text"]:
+if marked == len(fields) and "2030" in fields["priority_rules.P2"]["text"]:
     add(6, "pass", "Marked generated elements: " + str(marked) + ". Year agreement, the 2030 mutation, test_pqc.js, and generate_pqc_tiers.py --check are run with the suite.")
 else:
     add(6, "fail", "marker count " + str(marked) + " fields " + str(len(fields)))
@@ -178,13 +211,28 @@ else:
         add(10, "pass", "Guide HTML has no HIPAA, Hire to Retire, or 50 years. Item 10 and item 23 are not in this PR.")
 
 tier_diff = git_diff(["build/generate_pqc_tiers.py"])
-data_diff = git_diff(["data/pqc-touchpoints.json", "data/pqc-timeline.json", "schemas/pqc-touchpoints.schema.json"])
 tier_text = tier_diff.decode("utf-8", "replace")
 logic_untouched = "def classify" not in tier_text and "REQUIRED_BY_KIND" not in tier_text and "def secrecy_passes" not in tier_text
-if logic_untouched and data_diff == b"" and "PAGE_FILES" in tier_text:
-    add(11, "pass", "git diff against origin/develop: no change to classify(), tier gates, touchpoint facts, timeline data, or the schema. generate_pqc_tiers.py changes only the page list in check_urls.")
+base_touch = json.loads(subprocess.check_output(["git", "show", "origin/develop:data/pqc-touchpoints.json"], cwd=ROOT))
+
+def without_p2_p3(doc):
+    copy = json.loads(json.dumps(doc))
+    copy["priority_rules"]["P2"] = ""
+    copy["priority_rules"]["P3"] = ""
+    return copy
+
+rules_only = (
+    without_p2_p3(base_touch) == without_p2_p3(touch)
+    and touch["priority_rules"]["P1"] == base_touch["priority_rules"]["P1"]
+    and touch["priority_rules"]["P2"] == DECIDED_P2
+    and touch["priority_rules"]["P3"] == DECIDED_P3
+)
+schema_same = git_diff(["schemas/pqc-touchpoints.schema.json"]) == b""
+timeline_same = git_diff(["data/pqc-timeline.json"]) == b""
+if logic_untouched and rules_only and schema_same and timeline_same and "PAGE_FILES" in tier_text:
+    add(11, "pass", "git diff against origin/develop: no change to classify(), tier gates, touchpoint facts, timeline data, or the schema. The only data text change is priority_rules.P2 and priority_rules.P3. generate_pqc_tiers.py changes only the page list in check_urls.")
 else:
-    add(11, "fail", "tier or data diff is not limited to check_urls")
+    add(11, "fail", "tier or data diff is not limited to check_urls and the two priority strings")
 
 # Criterion 12: edit a canonical value, do not rebuild, and --check must fail. Restore after.
 original_timeline = read(TIMELINE).encode("utf-8")
@@ -225,7 +273,6 @@ if "A provisional tier is an assessment I computed from example values. It is no
 else:
     add(15, "fail", "provisional limit sentence missing")
 
-base_touch = json.loads(subprocess.check_output(["git", "show", "origin/develop:data/pqc-touchpoints.json"], cwd=ROOT))
 def snapshot(doc):
     rows = []
     for sid, system in doc["systems"].items():
@@ -300,9 +347,8 @@ else:
     add(21, "fail", "accountability sentence check failed")
 
 item23 = "Executive Order 14412 currently requires these dates" in html
-timeline_same = git_diff(["data/pqc-timeline.json"]) == b""
-if (not item23) and timeline_same and data_diff == b"":
-    add(22, "pass", "D1, D2, and D3 are not in this diff. Timeline data, schema, and touchpoint data are unchanged. Item 23 is not in the guide.")
+if (not item23) and timeline_same and schema_same and rules_only:
+    add(22, "pass", "D1, D2, and D3 are not in this diff. Timeline data and the schema are unchanged. Touchpoint data changes only priority_rules.P2 and priority_rules.P3. Item 23 is not in the guide. The Data Architect re-checks the two strings.")
 else:
     add(22, "fail", "data proposal or item 23 leaked into the guide refresh")
 
@@ -429,7 +475,7 @@ else:
 # 28. Essential content is in the HTML, not filled by the removed script.
 essential = [
     fields["systems.sys.o2c-agentic.step1_count"]["text"],
-    fields["guide.priority_rules.P2"]["text"],
+    fields["priority_rules.P2"]["text"],
     fields["timeline.dates_head"]["text"],
     fields["guide.provisional"]["text"],
 ]
@@ -547,7 +593,7 @@ bad = []
 for n in order:
     status, evidence = by_num[n]
     print("| " + str(n) + " | " + status + " | " + evidence + " |")
-    if status == "fail" and n != 3:
+    if status == "fail":
         bad.append(n)
     if status not in ("pass", "fail", "expected-failure"):
         bad.append(n)
