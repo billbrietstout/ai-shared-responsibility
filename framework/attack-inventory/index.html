@@ -428,7 +428,9 @@
         font-size: var(--text-sm);
       }
       @media (max-width: 760px) {
-        .threat-entry dl { grid-template-columns: 1fr; }
+        .threat-entry dl { grid-template-columns: minmax(0, 1fr); }
+        .threat-entry dd, .threat-entry__id code { overflow-wrap: anywhere; }
+        .threat-jump a { display: inline-block; min-height: 44px; padding: 12px 6px; }
       }
     </style>
 
@@ -2725,7 +2727,7 @@
           if (!path) return "<span class=\"inv__xw\">" + esc(t.srf_layer) + " " + esc(t.name) + "</span>";
           const layer = esc(t.srf_layer.toLowerCase());
           return "<span class=\"inv__xw\"><a class=\"layer-pill layer-pill--" + layer +
-            "\" href=\"" + esc(path) + "\" aria-label=\"" + esc(t.id) + ": threat entry\">" +
+            "\" href=\"" + esc(path) + "\" aria-label=\"" + esc(t.srf_layer) + ", " + esc(t.id) + ": threat entry\">" +
             "<span class=\"layer-pill__dot\"></span>" + esc(t.srf_layer) +
             "</a> " + esc(t.name) + "</span>";
         }).join("") + vertical;
