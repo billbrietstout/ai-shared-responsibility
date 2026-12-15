@@ -148,7 +148,7 @@
               </div>
               <div class="field">
                 <label class="field__label" for="f-vertical">Industry context <span class="field__hint">(optional)</span></label>
-                <select id="f-vertical" class="field__input">
+                <select id="f-vertical" class="field__input" aria-describedby="vertical-hint">
                   <option value="">General / not sector-specific</option>
                   <option value="finance">Financial services</option>
                   <option value="healthcare">Healthcare</option>
@@ -160,6 +160,10 @@
               </div>
             </div>
             <p id="model-desc" class="model-desc"></p>
+            <p id="vertical-hint" class="vertical-hint">
+              For a specific industry, the list shows threats tied to that industry's controls plus cross-industry ones.
+              Threats that are not tied to a control stay on the list. General keeps every threat.
+            </p>
             <div class="field-row field-row--autonomy">
               <div class="field field--autonomy">
                 <label class="field__label" for="f-autonomy">Agent autonomy</label>
@@ -188,8 +192,8 @@
               shared or provider-evaluated; record what you were granted before testing it.
               <strong>Out of scope</strong> means the provider owns the layer outright; do not test it
               without separately negotiated authorization. Every in-scope layer still needs one named
-              finding owner: shared is not a valid final answer. Threat chips below come from the list
-              of known AI threats.
+              finding owner: shared is not a valid final answer. Threat chips below follow the industry
+              you chose.
             </p>
             <div id="layers"></div>
           </fieldset>

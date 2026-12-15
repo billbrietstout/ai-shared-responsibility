@@ -143,10 +143,59 @@
     return !(ls.authRef && ls.authRef.trim());
   }
 
+  /* A control id is srf.control.<vertical>.<id>. The vertical is the third segment. */
+  var CONTROL_VERTICALS = {
+    finance: true,
+    healthcare: true,
+    insurance: true,
+    defense: true,
+    "public-sector": true,
+    manufacturing: true,
+    common: true
+  };
+
+  var INDUSTRY_LABELS = {
+    finance: "Financial services",
+    healthcare: "Healthcare",
+    insurance: "Insurance",
+    "public-sector": "Public sector",
+    defense: "Defense / DoD",
+    manufacturing: "Manufacturing"
+  };
+
+  function controlVertical(controlId) {
+    if (typeof controlId !== "string") return "";
+    var parts = controlId.split(".");
+    if (parts.length < 4 || parts[0] !== "srf" || parts[1] !== "control") return "";
+    return parts[2];
+  }
+
+  /* Empty, General, or an industry with no vertical in the control ids keeps every threat. */
+  function activeIndustryVertical() {
+    var v = state && state.vertical ? String(state.vertical) : "";
+    if (!v || v === "common" || !CONTROL_VERTICALS[v]) return "";
+    return v;
+  }
+
+  function threatMatchesIndustry(threat) {
+    var vertical = activeIndustryVertical();
+    if (!vertical) return true;
+    var controls = threat && threat.related_controls;
+    if (!controls || !controls.length) return true;
+    for (var i = 0; i < controls.length; i++) {
+      var found = controlVertical(controls[i]);
+      if (found === vertical || found === "common") return true;
+    }
+    return false;
+  }
+
+  /* Shared threat list for the cards, the preview, and the PDF.
+     Pass a layer id to keep threats that affect that layer. */
   function relevantThreats(layerId) {
     if (!DATA.threats) return [];
     return DATA.threats.filter(function (t) {
-      return (t.affected_layers || []).indexOf(layerId) !== -1;
+      if (layerId && (t.affected_layers || []).indexOf(layerId) === -1) return false;
+      return threatMatchesIndustry(t);
     });
   }
 
@@ -396,6 +445,7 @@
       table.appendChild(row);
     });
     r.appendChild(table);
+    appendRecordThreats(r);
 
     if (state.gaps) {
       var g = el("div", "rec-block");
@@ -435,9 +485,31 @@
   }
 
   function verticalLabel(v) {
-    var map = { finance: "Financial services", healthcare: "Healthcare", insurance: "Insurance",
-      "public-sector": "Public sector", defense: "Defense / DoD", manufacturing: "Manufacturing" };
-    return map[v] || v;
+    return INDUSTRY_LABELS[v] || v;
+  }
+
+  function appendRecordThreats(root) {
+    var threats = relevantThreats();
+    var vertical = activeIndustryVertical();
+    var block = el("div", "rec-block");
+    block.appendChild(el("div", "rec-block__h", "Threats on this record"));
+    var noun = threats.length === 1 ? " threat" : " threats";
+    var summary = vertical
+      ? threats.length + noun + " for " + verticalLabel(vertical) + "."
+      : threats.length + noun + ". General keeps every threat.";
+    block.appendChild(el("p", "rec-block__p", summary));
+    if (!threats.length) {
+      root.appendChild(block);
+      return;
+    }
+    var list = el("ul", "rec-threats");
+    list.tabIndex = 0;
+    list.setAttribute("aria-label", "Threats on this record");
+    threats.forEach(function (t) {
+      list.appendChild(el("li", null, t.name + " (" + t.id + ")"));
+    });
+    block.appendChild(list);
+    root.appendChild(block);
   }
 
   /* ---------- field wiring ---------- */
@@ -483,7 +555,7 @@
     bindField("f-vendor", "vendor", refreshLayerCardsWarnings);
     bindField("f-testers", "testers");
     bindField("f-model", "model", function () { renderModelDesc(); renderLayers(); });
-    bindField("f-vertical", "vertical");
+    bindField("f-vertical", "vertical", renderLayers);
     bindField("f-autonomy", "autonomy");
     bindField("f-window", "window");
     bindField("f-evidence-notes", "evidenceNotes");
