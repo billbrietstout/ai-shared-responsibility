@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/pqc-touchpoints.schema.json",
+  "title": "PQC touchpoints",
+  "description": "Post-quantum cryptography touchpoints. Facts carry a basis. Priority is computed from those facts by build/generate_pqc_tiers.py. Example assumptions are site readings.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pqc_touchpoints_version",
+    "note",
+    "method_steps",
+    "priority_rules",
+    "tier_rules",
+    "deployment_models",
+    "sources",
+    "layers",
+    "systems"
+  ],
+  "properties": {
+    "pqc_touchpoints_version": { "type": "string", "minLength": 1 },
+    "note": { "type": "string", "minLength": 1 },
+    "method_steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "priority_rules": { "$ref": "#/$defs/priorityRules" },
+    "tier_rules": { "$ref": "#/$defs/tierRules" },
+    "deployment_models": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/deploymentModel" }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/layer" }
+    },
+    "systems": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/system" }
+    }
+  },
+  "$defs": {
+    "priorityRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["P1", "P2", "P3"],
+      "properties": {
+        "P1": { "type": "string", "minLength": 1 },
+        "P2": { "type": "string", "minLength": 1 },
+        "P3": { "type": "string", "minLength": 1 }
+      }
+    },
+    "tierRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "p1_secrecy_year_ref",
+        "crossing_trigger",
+        "short_lived_max_years_ref",
+        "secrecy_reference_date"
+      ],
+      "properties": {
+        "version": { "type": "string", "minLength": 1 },
+        "p1_secrecy_year_ref": { "type": "string", "minLength": 1 },
+        "crossing_trigger": { "type": "boolean" },
+        "short_lived_max_years_ref": { "type": "string", "minLength": 1 },
+        "secrecy_reference_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      }
+    },
+    "deploymentModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "text", "current_algorithm", "replaceable_in_place", "basis", "label"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 },
+        "current_algorithm": { "type": "string", "minLength": 1 },
+        "replaceable_in_place": { "type": "boolean" },
+        "basis": { "type": "string", "enum": ["example_assumption", "cited_source", "owner_confirmed", "vendor_evidence_pending"] },
+        "label": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "basis": { "const": "example_assumption" } },
+            "required": ["basis"]
+          },
+          "then": {
+            "properties": {
+              "label": { "const": "Example assumption (site reading, not CoSAI or NIST text)" }
+            }
+          }
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "citation"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Z]+-[0-9]+$" },
+        "citation": { "type": "string", "minLength": 1 }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "name", "touchpoints", "catalog_threats", "accountable", "accountable_note", "reading", "note"],
+      "properties": {
+        "layer": { "type": "string", "enum": ["L1", "L2", "L3", "L4", "L5"] },
+        "name": { "type": "string", "minLength": 1 },
+        "touchpoints": { "type": "string" },
+        "catalog_threats": { "type": "array", "items": { "type": "string" } },
+        "accountable": { "type": ["string", "null"] },
+        "accountable_note": { "type": ["string", "null"] },
+        "reading": { "type": ["string", "null"], "enum": ["site", null] },
+        "note": { "type": ["string", "null"] }
+      }
+    },
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tagged", "touchpoints"],
+      "properties": {
+        "tagged": { "type": "boolean" },
+        "touchpoints": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/touchpoint" }
+        }
+      }
+    },
+    "touchpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "component_type",
+        "target_ids",
+        "node_ids",
+        "link_ids",
+        "layers",
+        "boundary",
+        "deployment_model",
+        "priority",
+        "provisional",
+        "why",
+        "tier_basis",
+        "facts",
+        "facts_basis",
+        "standard_ids",
+        "reading",
+        "accountable",
+        "accountable_note",
+        "accountable_placeholder",
+        "catalog_threat_id"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "kind": { "type": "string", "enum": ["link", "store", "signer_verifier", "inventory"] },
+        "component_type": { "type": ["string", "null"] },
+        "target_ids": { "type": "array", "items": { "type": "string" } },
+        "node_ids": { "type": "array", "items": { "type": "string" } },
+        "link_ids": { "type": "array", "items": { "type": "string" } },
+        "layers": { "type": "array", "items": { "type": "string", "enum": ["L1", "L2", "L3", "L4", "L5"] } },
+        "boundary": {
+          "type": "string",
+          "enum": [
+            "at rest",
+            "provider side",
+            "crosses (customer to provider)",
+            "internal (customer side)",
+            "internal (provider side)",
+            "crosses (provider to customer)",
+            "organization"
+          ]
+        },
+        "deployment_model": { "type": ["string", "null"] },
+        "priority": { "type": "string", "enum": ["P1", "P2", "P3", "gap"] },
+        "provisional": { "type": "boolean" },
+        "why": { "type": "string", "minLength": 1 },
+        "tier_basis": {
+          "type": ["string", "null"],
+          "enum": [
+            "unknown",
+            "example_assumption",
+            "cited_source",
+            "inferred_from_retention",
+            "owner_confirmed",
+            "vendor_evidence_pending",
+            null
+          ]
+        },
+        "facts": { "$ref": "#/$defs/facts" },
+        "facts_basis": { "$ref": "#/$defs/factsBasis" },
+        "standard_ids": { "type": "array", "items": { "type": "string" } },
+        "reading": { "type": ["string", "null"], "enum": ["site", null] },
+        "accountable": { "type": ["string", "null"] },
+        "accountable_note": { "type": ["string", "null"] },
+        "accountable_placeholder": { "type": "boolean" },
+        "catalog_threat_id": { "type": ["string", "null"] }
+      }
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "secrecy_years": { "type": ["number", "null"] },
+        "current_algorithm": { "type": ["string", "null"] },
+        "replaceable_in_place": { "type": ["boolean", "null"] },
+        "inventory_owner": { "type": ["string", "null"] },
+        "target_standard": { "type": ["string", "null"] },
+        "target_date": { "type": ["string", "null"] }
+      }
+    },
+    "factsBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "secrecy_years": { "$ref": "#/$defs/secrecyBasis" },
+        "current_algorithm": { "$ref": "#/$defs/otherBasis" },
+        "replaceable_in_place": { "$ref": "#/$defs/otherBasis" },
+        "inventory_owner": { "$ref": "#/$defs/otherBasis" },
+        "target_standard": { "$ref": "#/$defs/otherBasis" },
+        "target_date": { "$ref": "#/$defs/otherBasis" }
+      }
+    },
+    "flag": {
+      "type": "string",
+      "enum": [
+        "california_specific",
+        "partly_verified",
+        "statute_of_limitations",
+        "statute_of_limitations_floor",
+        "auditor_workpaper_inference",
+        "no_citation",
+        "signer_lifetime",
+        "confidentiality_period",
+        "conditional_covered_entity"
+      ]
+    },
+    "secrecyBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "label", "source_refs", "as_of", "flags"],
+      "properties": {
+        "basis": {
+          "type": "string",
+          "enum": [
+            "unknown",
+            "example_assumption",
+            "cited_source",
+            "inferred_from_retention",
+            "owner_confirmed",
+            "vendor_evidence_pending"
+          ]
+        },
+        "label": { "type": "string" },
+        "source_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "as_of": { "type": ["string", "null"] },
+        "flags": { "type": "array", "items": { "$ref": "#/$defs/flag" } }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/exampleBasisRule" },
+        { "$ref": "#/$defs/inferredBasisRule" },
+        { "$ref": "#/$defs/citedBasisRule" }
+      ]
+    },
+    "otherBasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "label", "source_refs", "as_of", "flags"],
+      "properties": {
+        "basis": {
+          "type": "string",
+          "enum": [
+            "unknown",
+            "example_assumption",
+            "cited_source",
+            "owner_confirmed",
+            "vendor_evidence_pending"
+          ]
+        },
+        "label": { "type": "string" },
+        "source_refs": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "as_of": { "type": ["string", "null"] },
+        "flags": { "type": "array", "items": { "$ref": "#/$defs/flag" } }
+      },
+      "allOf": [
+        { "$ref": "#/$defs/exampleBasisRule" },
+        { "$ref": "#/$defs/citedBasisRule" }
+      ]
+    },
+    "exampleBasisRule": {
+      "if": {
+        "properties": { "basis": { "const": "example_assumption" } },
+        "required": ["basis"]
+      },
+      "then": {
+        "properties": {
+          "label": { "const": "Example assumption (site reading, not CoSAI or NIST text)" }
+        }
+      }
+    },
+    "inferredBasisRule": {
+      "if": {
+        "properties": { "basis": { "const": "inferred_from_retention" } },
+        "required": ["basis"]
+      },
+      "then": {
+        "properties": {
+          "label": { "const": "Secrecy years inferred from cited retention period (site reading, not CoSAI or NIST text)" },
+          "source_refs": { "minItems": 1 }
+        }
+      }
+    },
+    "citedBasisRule": {
+      "if": {
+        "properties": { "basis": { "const": "cited_source" } },
+        "required": ["basis"]
+      },
+      "then": {
+        "properties": {
+          "source_refs": { "minItems": 1 },
+          "label": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

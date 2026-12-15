@@ -72,9 +72,12 @@ def main():
     check("id_convention was not edited", sha(data["id_convention"]) == ID_CONVENTION_SHA)
     check("id_convention documents the ailiteracy slug", "ailiteracy" in data["id_convention"])
 
-    stripped = [{k: v for k, v in t.items() if k != "source"} for t in threats]
+    stripped = [
+        {k: v for k, v in t.items() if k not in ("source", "site_entry")}
+        for t in threats
+    ]
     record_blob = json.dumps(stripped, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    check("no threat field other than source changed", sha(record_blob) == RECORDS_WITHOUT_SOURCE_SHA)
+    check("no threat field other than source and site_entry changed", sha(record_blob) == RECORDS_WITHOUT_SOURCE_SHA)
     meta = {k: v for k, v in data.items() if k != "threats"}
     meta_blob = json.dumps(meta, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     check("catalog header was not edited", sha(meta_blob) == META_SHA)
@@ -83,10 +86,10 @@ def main():
     for record in threats:
         mode = record["source"]["link_mode"]
         modes[mode] = modes.get(mode, 0) + 1
-    check("31 official links, 3 labelled links, 46 unlinked drafts", modes == {
+    check("31 official links, 3 labelled links, 46 site draft entries", modes == {
         "link": 31,
         "link-labelled": 3,
-        "unlinked-labelled": 46,
+        "site-entry-labelled": 46,
     })
 
     copied = True
@@ -131,10 +134,19 @@ def main():
     )
     draft = by_id["overreliance"]
     check(
-        "draft rows keep the MIT field and do not link it",
+        "draft rows keep the MIT field and do not put it in source.url",
         draft["source_url"] == "https://airisk.mit.edu/risks"
         and draft["source"]["url"] is None
-        and draft["source"]["link_mode"] == "unlinked-labelled",
+        and draft["source"]["url_kind"] == "none"
+        and draft["source"]["link_mode"] == "site-entry-labelled",
+    )
+    check(
+        "every site_entry path is the stored anchor",
+        all(
+            record["site_entry"]["kind"] == "attack-inventory-anchor"
+            and record["site_entry"]["path"] == "/framework/attack-inventory/#" + record["id"]
+            for record in threats
+        ),
     )
     check(
         "AI Exchange url is the permalink field",

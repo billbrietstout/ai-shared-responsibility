@@ -145,6 +145,8 @@ def build_report(threats, transport, config, checked_at):
     for record in threats:
         source = record.get("source") if isinstance(record.get("source"), dict) else {}
         mode = source.get("link_mode")
+        # site-entry-labelled anchors are on this site. A server cannot
+        # verify a fragment, so this check skips them with the unlinked rows.
         if mode not in ("link", "link-labelled"):
             skipped += 1
             continue
