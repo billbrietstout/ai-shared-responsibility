@@ -224,7 +224,7 @@ FINAL_SECRECY = {
     "r2f": (3, "example_assumption", [], ["no_citation"]),
 }
 SOURCES = [
-    {"id": "EXP-3", "citation": "31 CFR 501.601, retention rule"},
+    {"id": "EXP-3", "citation": "31 CFR 501.601"},
     {"id": "AUD-1", "citation": "17 CFR 210.2-06(a)"},
     {"id": "AUD-2", "citation": "PCAOB AS 1215.14"},
     {"id": "TAX-4", "citation": "IRS, How long should I keep records? (Publication 583 topic page)"},
@@ -232,9 +232,9 @@ SOURCES = [
     {"id": "SAF-2", "citation": "29 CFR 1910.1020(d)(1)(i)"},
     {"id": "SAF-3", "citation": "29 CFR 1910.1020(d)(1)(ii)"},
     {"id": "CA-4", "citation": "Cal. Code Regs. tit. 8, 3204(d)(1)(A)"},
-    {"id": "HLT-2", "citation": "45 CFR 160.103, PHI protected until 50 years after death"},
-    {"id": "CA-3", "citation": "Cal. Code Regs. tit. 2, 11013(c), California-specific, partly verified"},
-    {"id": "PRV-3", "citation": "Cal. Code Regs. tit. 11, 7101(a), California-specific"},
+    {"id": "HLT-2", "citation": "45 CFR 160.103 (definition of protected health information, paragraph (2)(iii) and (2)(iv))"},
+    {"id": "CA-3", "citation": "Cal. Code Regs. tit. 2, 11013(c)"},
+    {"id": "PRV-3", "citation": "Cal. Code Regs. tit. 11, 7101(a)"},
 ]
 TOP_ORDER = (
     "pqc_touchpoints_version",
