@@ -44,7 +44,7 @@ function idsOf(list, key) {
 const NEW_SYSTEMS = [
   { systemId: "sys.case-agentic", exampleFile: "example-case.json", rowCount: 11 },
   { systemId: "sys.case-ai-saas", exampleFile: "example-case-saas.json", rowCount: 14 },
-  { systemId: "sys.h2r-agentic", exampleFile: "example-h2r.json", rowCount: 11 },
+  { systemId: "sys.h2r-agentic", exampleFile: "example-h2r.json", rowCount: 12 },
   { systemId: "sys.i2r-agentic", exampleFile: "example-i2r.json", rowCount: 11 },
   { systemId: "sys.l2o-agentic", exampleFile: "example-l2o.json", rowCount: 11 },
   { systemId: "sys.p2f-agentic", exampleFile: "example-p2f.json", rowCount: 11 },
@@ -298,15 +298,21 @@ test("a cited source counts as known and an inference does not", async () => {
   });
   assert.ok(heads.indexOf("Facts known") >= 0, heads.join("|"));
   const rows = Array.prototype.slice.call(w.document.querySelectorAll("#pqc-wrap tbody tr"));
-  assert.strictEqual(rows.length, 11);
+  assert.strictEqual(rows.length, 12);
+  const healthPlan = rows.filter(function (tr) {
+    return tr.textContent.indexOf("Group health plan") >= 0;
+  })[0];
+  assert.ok(healthPlan, "group health plan row");
+  const healthPlanKnown = healthPlan.querySelector('td[data-label="Facts known"]').textContent;
+  assert.strictEqual(healthPlanKnown, "1 of 5 known");
   const stores = rows.filter(function (tr) {
     return tr.textContent.indexOf("Employee master data") >= 0;
   })[0];
   assert.ok(stores, "employee master row");
   const storesKnown = stores.querySelector('td[data-label="Facts known"]').textContent;
-  assert.strictEqual(storesKnown, "1 of 5 known");
+  assert.strictEqual(storesKnown, "0 of 5 known");
   rows.forEach(function (tr) {
-    if (tr === stores) return;
+    if (tr === healthPlan || tr === stores) return;
     assert.strictEqual(tr.querySelector('td[data-label="Facts known"]').textContent, "0 of 5 known");
   });
 });
