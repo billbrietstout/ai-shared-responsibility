@@ -794,7 +794,14 @@ def check_against_file(stored, rebuilt):
 
 
 def check_ids(doc, expected, baseline):
+    """Compare ids to the expected file and, optionally, a baseline revision.
+
+    Returns (errors, info_lines). Removals from the baseline are errors that
+    name each id. Additions since the baseline are allowed when the expected
+    file already lists them (exact-match check above).
+    """
     errors = []
+    info = []
     systems, points = id_sets(doc)
     expected_systems = set(expected["system_ids"])
     expected_points = set()
@@ -805,9 +812,18 @@ def check_ids(doc, expected, baseline):
         errors.append("touchpoint or system ids do not match tests/pqc-tier-expected.json")
     if baseline is not None:
         base_systems, base_points = id_sets(baseline)
-        if systems != base_systems or points != base_points:
-            errors.append("touchpoint or system ids changed from the baseline revision")
-    return errors
+        for sid in sorted(base_systems - systems):
+            errors.append("system id removed from baseline: " + sid)
+        for sid, tid in sorted(base_points - points):
+            errors.append("touchpoint id removed from baseline: " + sid + " " + tid)
+        added = []
+        for sid in sorted(systems - base_systems):
+            added.append("system " + sid)
+        for sid, tid in sorted(points - base_points):
+            added.append("touchpoint " + sid + "/" + tid)
+        if added:
+            info.append("ids added since baseline: " + ", ".join(added))
+    return errors, info
 
 
 def check_urls(expected):
@@ -885,7 +901,10 @@ def main():
             baseline = load_baseline(args.baseline_rev) if args.baseline_rev else None
             if args.baseline_rev and baseline is None:
                 errors.append("baseline revision not available: " + args.baseline_rev)
-            errors.extend(check_ids(public_doc(rebuilt), expected, baseline))
+            id_errors, id_info = check_ids(public_doc(rebuilt), expected, baseline)
+            errors.extend(id_errors)
+            for line in id_info:
+                print(line)
         else:
             errors.append("missing " + EXPECTED_PATH)
         return report(errors, summary)
