@@ -7399,6 +7399,16 @@ URL: https://aisharedresponsibility.com/tools/ir-playbooks/
 
 Day-2 incident response playbooks for when an AI accountability boundary fails. Covers a common first-fifteen-minutes triage and seven scenario playbooks: (1) prompt injection leading to data exfiltration (L3), (2) model or training-data poisoning (L5/L2), (3) autonomous agent took a harmful or unauthorized action (L3/L4), (4) sensitive data leaked through prompts, logs, or output (L2/L4), (5) harmful, infringing, or non-compliant output (L1/L3), (6) sub-processor or model supply-chain breach (L5/L4), and (7) silent model change broke a control (L5). Each playbook resolves who leads the response per operating model (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS) from the SRF responsibility matrix, then lists triage steps, what to demand from the vendor, and what evidence to preserve. The vendor asks align with the contract clauses on the vendor risk page. Machine-readable as /export/playbooks.json.
 
+### Layer-by-layer threat model
+URL: https://aisharedresponsibility.com/tools/threat-model/
+
+Prototype for one AI system across L1 to L5. Holistic shows each component's owner, the controls on it, and how a failure spreads, using its worked examples. Scoped assesses L2 AI Information or L5 AI Model Provider on its own, and those results feed the holistic view. L3 and L4 already have a mature threat-modeling practice. Every owner is a placeholder and every obligation is unverified. Not part of CoSAI SRF v1.0. Separate from the threat model prompt pack.
+
+### PQC guide for the threat model
+URL: https://aisharedresponsibility.com/tools/threat-model/pqc-guide/
+
+Plain-language walkthrough of post-quantum cryptography for AI systems security, paired with the PQC lens in the layer-by-layer threat model and its worked examples. P1, P2 and P3 are the site's own migration priorities, not NIST classes. A tier is marked provisional when the years, the algorithm or whether it can be replaced in place is not recorded, or is not confirmed by a cited source or the owner. The tiers in the current examples are computed from example values.
+
 ### Red Team Scoping Tool
 URL: https://aisharedresponsibility.com/tools/redteam-scope/
 

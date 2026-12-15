@@ -10,8 +10,8 @@
   ],
   "priority_rules": {
     "P1": "A link or store that crosses the customer-provider boundary and holds data that must stay secret past {p1_secrecy_year}; or a signer or verifier that cannot be replaced in place.",
-    "P2": "The algorithm is unknown, or it cannot be replaced without redesign.",
-    "P3": "Short-lived protection on a touchpoint that is replaceable in place."
+    "P2": "It is not P1, and one of these is true: the algorithm, the years it must stay secret (or verifiable), or whether it can be replaced in place is not recorded in the example; or it cannot be replaced in place without a redesign; or the years it must stay secret (or verifiable) run past the end of {p1_secrecy_year}.",
+    "P3": "It is not P1 or P2. The algorithm, the years it must stay secret (or verifiable) and whether it can be replaced in place are recorded in the example, it can be replaced in place, and those years do not last past the end of {p1_secrecy_year}."
   },
   "tier_rules": {
     "version": "1",
