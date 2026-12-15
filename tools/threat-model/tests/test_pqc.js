@@ -211,6 +211,21 @@ test("data files are not requested before the first toggle", async () => {
   assert.ok(w.document.getElementById("pqc-wrap").hidden);
 });
 
+test("How to read this lens shows priority_rules with the year filled", async () => {
+  const { w } = openPage("#pqc=1");
+  await ready(w);
+  await until(() => w.document.querySelectorAll(".pqc-rules li").length === 3, "rules");
+  const items = [];
+  w.document.querySelectorAll(".pqc-rules li").forEach((li) => items.push(li.textContent));
+  const filledYear = String(timeline.p1_secrecy_year);
+  function filled(text) {
+    return String(text).replace(/\{p1_secrecy_year\}/g, filledYear);
+  }
+  assert.ok(items[0].indexOf(filled(touch.priority_rules.P1)) >= 0, items[0]);
+  assert.ok(items[1].indexOf(filled(touch.priority_rules.P2)) >= 0, items[1]);
+  assert.ok(items[2].indexOf(filled(touch.priority_rules.P3)) >= 0, items[2]);
+});
+
 test("#pqc=1 turns the lens on, and the toggle updates the hash without history growth", async () => {
   const hashed = openPage("#pqc=1");
   await ready(hashed.w);
@@ -309,6 +324,89 @@ test("a cited source counts as known and an inference does not", async () => {
     if (tr === stores) return;
     assert.strictEqual(tr.querySelector('td[data-label="Facts known"]').textContent, "0 of 5 known");
   });
+});
+
+test("guide Try it links open the row counts the data predicts", async () => {
+  const guide = fs.readFileSync(path.join(DIR, "pqc-guide", "index.html"), "utf8");
+  const EXAMPLE_FILE = {
+    o2c: "example-o2c.json",
+    q2a: "example-q2a.json",
+    p2p: "example-p2p.json",
+  };
+  function rowsFor(exampleId) {
+    const ex = JSON.parse(fs.readFileSync(path.join(DIR, EXAMPLE_FILE[exampleId]), "utf8"));
+    return touch.systems[ex.system.id].touchpoints;
+  }
+  function predict(rows, layer, filter) {
+    return rows.filter((tp) => {
+      if (filter === "gaps" && tp.priority !== "gap") return false;
+      if ((filter === "P1" || filter === "P2" || filter === "P3") && tp.priority !== filter) return false;
+      if (layer && (tp.layers || []).indexOf(layer) < 0) return false;
+      return true;
+    }).length;
+  }
+  const hrefs = [];
+  const linkRe = /href="(\/tools\/threat-model\/#[^"]+)"/g;
+  let match;
+  while ((match = linkRe.exec(guide))) hrefs.push(match[1].replace(/&amp;/g, "&"));
+  assert.ok(hrefs.length >= 8, "try it links");
+  const seen = {};
+  for (const href of hrefs) {
+    const hash = href.slice(href.indexOf("#"));
+    if (seen[hash]) continue;
+    seen[hash] = true;
+    const params = {};
+    (hash.slice(1).match(/[^&]+/g) || []).forEach((kv) => {
+      const i = kv.indexOf("=");
+      params[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1));
+    });
+    Object.keys(params).forEach((k) => {
+      assert.ok(["example", "pqc", "pqclayer", "pqcfilter", "owners"].indexOf(k) >= 0, k);
+    });
+    const { w } = openPage(hash);
+    await ready(w);
+    await until(() => w.document.querySelectorAll("#pqc-wrap tbody tr").length > 0, hash);
+    const shown = w.document.querySelectorAll("#pqc-wrap tbody tr").length;
+    const expected = predict(rowsFor(params.example || "o2c"), params.pqclayer || "", params.pqcfilter || "");
+    assert.strictEqual(shown, expected, hash);
+    if (params.owners === "1") {
+      assert.strictEqual(w.document.getElementById("owner-ov").checked, true);
+    }
+    assert.strictEqual(w.document.getElementById("example-pick").value, params.example || "o2c");
+  }
+  const o2cRows = rowsFor("o2c");
+  assert.strictEqual(predict(o2cRows, "L2", ""), 3);
+  assert.strictEqual(predict(o2cRows, "L5", ""), 2);
+  assert.strictEqual(predict(o2cRows, "", "gaps"), 1);
+  assert.strictEqual(predict(o2cRows, "", "P2"), 4);
+  assert.ok(guide.indexOf("#example=q2a&amp;pqc=1") >= 0);
+  assert.ok(guide.indexOf("#example=p2p&amp;pqc=1") >= 0);
+});
+
+test("worksheet lists every touchpoint for a 14-row example", async () => {
+  const { w } = openPage("#example=q2a&pqc=1");
+  await ready(w);
+  await until(() => w.document.querySelectorAll("#pqc-wrap tbody tr").length === 14, "q2a rows");
+  w.document.getElementById("pqc-print").click();
+  assert.strictEqual(w.__printed, 1);
+  const sheet = w.document.getElementById("pqc-sheet");
+  assert.ok(w.document.body.classList.contains("pqc-printing"));
+  const names = touch.systems["sys.q2a-saas"].touchpoints.map((tp) => tp.name);
+  names.forEach((name) => {
+    assert.ok(sheet.textContent.indexOf(name) >= 0, name);
+  });
+  assert.strictEqual(sheet.querySelectorAll("tbody tr").length, 14);
+  const heads = Array.prototype.map.call(sheet.querySelectorAll("th"), (th) => th.textContent);
+  ["Touchpoint", "Kind", "Layer", "Provisional tier", "Years it must stay secret (or verifiable)", "Algorithm today", "Accountable party", "Catalog threat"].forEach((label) => {
+    assert.ok(heads.indexOf(label) >= 0, label);
+  });
+  assert.strictEqual(sheet.querySelectorAll(".pqc-blank").length, 14 * 5);
+  assert.ok(sheet.textContent.indexOf("Not CoSAI or NIST text") >= 0);
+  assert.ok(sheet.textContent.indexOf("Every owner is a placeholder.") >= 0);
+  const css = w.document.querySelector("style").textContent;
+  assert.ok(css.indexOf("#pqc-sheet tr { break-inside: avoid; }") >= 0);
+  assert.ok(css.indexOf("#pqc-sheet thead { display: table-header-group; }") >= 0);
+  assert.ok(css.indexOf("@page { size: letter landscape;") >= 0);
 });
 
 started = true;
