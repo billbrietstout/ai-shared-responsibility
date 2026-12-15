@@ -1,6 +1,7 @@
 /* Threat ID links for the red team scoping PDF.
-   Link text is the id as stored. The name stays plain. A site draft id is
-   not a link. The URL is source.url exactly. This file never builds a URL. */
+   Link text is the id as stored. The name stays plain. A site draft id
+   links to the stored site_entry.path on this site. Every other link is
+   source.url exactly. This file never builds a URL from an id. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -14,9 +15,13 @@
   var ALLOWED_HOSTS = ["owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov"];
 
   var LEGEND_LINE = "Linked IDs open the original source. Full addresses are listed under Sources at the end.";
-  var LEGEND_ACRONYMS = "Shared Responsibility Framework (SRF). Site draft ID: an ID that aisharedresponsibility.com created for its draft of the SRF; it has no official source. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.";
+  var LEGEND_ACRONYMS = "Shared Responsibility Framework (SRF). Site draft ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.";
   var TAG_DRAFT = "(site draft ID, no official source)";
   var TAG_LABELLED = "(site label, source cited)";
+  var SITE_ORIGIN = "https://aisharedresponsibility.com";
+  var SITE_ENTRY_PATH = /^\/framework\/attack-inventory\/#([a-z][a-z0-9]*)$/;
+  var SITE_SOURCE_KEY = "site-draft-entries";
+  var SITE_SOURCES_LINE = "Site entries for draft IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each draft ID opens its own entry).";
 
   function channel(c) {
     var s = c / 255;
@@ -47,7 +52,19 @@
     return false;
   }
 
+  function siteEntryUrl(threat) {
+    var source = threat && threat.source;
+    var entry = threat && threat.site_entry;
+    if (!source || source.link_mode !== "site-entry-labelled") return null;
+    if (!entry || entry.kind !== "attack-inventory-anchor" || typeof entry.path !== "string") return null;
+    var match = SITE_ENTRY_PATH.exec(entry.path);
+    if (!match || match[1] !== String(threat.id || "")) return null;
+    return SITE_ORIGIN + entry.path;
+  }
+
   function linkUrl(threat) {
+    var site = siteEntryUrl(threat);
+    if (site) return site;
     var source = threat && threat.source;
     if (!source) return null;
     if (source.link_mode !== "link" && source.link_mode !== "link-labelled") return null;
@@ -55,10 +72,16 @@
     return source.url;
   }
 
+  function sourceKey(threat) {
+    var source = threat && threat.source;
+    if (source && source.link_mode === "site-entry-labelled") return SITE_SOURCE_KEY;
+    return linkUrl(threat);
+  }
+
   function tagText(threat) {
     var source = threat && threat.source;
     if (!source) return "";
-    if (source.link_mode === "unlinked-labelled") return TAG_DRAFT;
+    if (source.link_mode === "unlinked-labelled" || source.link_mode === "site-entry-labelled") return TAG_DRAFT;
     if (source.link_mode === "link-labelled") return TAG_LABELLED;
     return "";
   }
@@ -226,7 +249,12 @@
     LEGEND_ACRONYMS: LEGEND_ACRONYMS,
     TAG_DRAFT: TAG_DRAFT,
     TAG_LABELLED: TAG_LABELLED,
+    SITE_ORIGIN: SITE_ORIGIN,
+    SITE_SOURCE_KEY: SITE_SOURCE_KEY,
+    SITE_SOURCES_LINE: SITE_SOURCES_LINE,
     contrastOnWhite: contrastOnWhite,
+    siteEntryUrl: siteEntryUrl,
+    sourceKey: sourceKey,
     hostAllowed: hostAllowed,
     linkUrl: linkUrl,
     tagText: tagText,

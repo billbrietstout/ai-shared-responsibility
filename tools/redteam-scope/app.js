@@ -568,9 +568,12 @@
       if (!Links) return null;
       var url = Links.linkUrl(threat);
       if (!url) return null;
-      if (sourceNumberByUrl[url]) return sourceNumberByUrl[url];
+      var key = Links.sourceKey(threat);
+      if (!key) return null;
+      if (sourceNumberByUrl[key]) return sourceNumberByUrl[key];
+      if (key === Links.SITE_SOURCE_KEY) return null;
       var n = sourceEntries.length + 1;
-      sourceNumberByUrl[url] = n;
+      sourceNumberByUrl[key] = n;
       var source = threat.source || {};
       sourceEntries.push({
         n: n,
@@ -579,6 +582,28 @@
         title: source.title || ""
       });
       return n;
+    }
+    function prepareSources(layers) {
+      if (!Links) return;
+      var sawDraft = false;
+      layers.forEach(function (layer) {
+        relevantThreats(layer.id).forEach(function (threat) {
+          if ((threat.source || {}).link_mode === "site-entry-labelled") {
+            sawDraft = true;
+            return;
+          }
+          registerSource(threat);
+        });
+      });
+      if (sawDraft && !sourceNumberByUrl[Links.SITE_SOURCE_KEY]) {
+        var n = sourceEntries.length + 1;
+        sourceNumberByUrl[Links.SITE_SOURCE_KEY] = n;
+        sourceEntries.push({
+          n: n,
+          shared: true,
+          line: Links.SITE_SOURCES_LINE
+        });
+      }
     }
     var M = 54, W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), y = M;
     var navy = [15, 31, 61], slate = [71, 85, 105], warnRed = [185, 28, 28];
@@ -757,6 +782,7 @@
       var showThreatLegend = Links && inScope.some(function (layer) {
         return relevantThreats(layer.id).length > 0;
       });
+      prepareSources(inScope);
       if (showThreatLegend) {
         setF(8, "normal", navy);
         writeWrapped(doc.splitTextToSize(Links.LEGEND_LINE, W - M * 2), M, LH_SM);
@@ -836,9 +862,9 @@
       sectionHeading("Sources", LH * 2);
       setF(8, "normal", navy);
       sourceEntries.forEach(function (entry) {
-        var line = entry.n + ". " + entry.url + " " + entry.publisher;
-        if (entry.title) line += ". " + entry.title;
-        line += ".";
+        var line = entry.shared
+          ? entry.n + ". " + entry.line
+          : entry.n + ". " + entry.url + " " + entry.publisher + (entry.title ? ". " + entry.title : "") + ".";
         writeWrapped(doc.splitTextToSize(line, W - M * 2), M, LH_SM);
         y += 2;
       });

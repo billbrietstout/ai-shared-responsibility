@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Add a source block to every record in data/threats.json.
+"""Add a source block and a site_entry anchor to every record in data/threats.json.
 
-The block is derived from fields that are already on the record. This script
-copies ai_exchange, dsgai, or a cited source_url into source.url. It never
-builds a URL from a threat id.
+The source block is derived from fields that are already on the record. This
+script copies ai_exchange, dsgai, or a cited source_url into source.url. It
+never builds a source URL from a threat id. site_entry.path is the stored
+page anchor. Readers use that stored path.
 
 Usage:
     python3 scripts/generate_threat_sources.py
@@ -215,12 +216,32 @@ def build_source(record, catalog):
         authority="aisharedresponsibility.com",
         authority_kind="srf-label",
         url_kind="none",
-        link_mode="unlinked-labelled",
+        link_mode="site-entry-labelled",
     )
 
 
+SITE_ENTRY_KIND = "attack-inventory-anchor"
+SITE_ENTRY_PREFIX = "/framework/attack-inventory/#"
+
+
+def site_entry_for(record_id):
+    """Store the page anchor. Callers read path. They do not build one."""
+    if (
+        not isinstance(record_id, str)
+        or len(record_id) < 2
+        or not record_id[0].isalpha()
+        or not record_id.isalnum()
+        or record_id != record_id.lower()
+    ):
+        fail(f"{record_id}: site entry path requires a lowercase id")
+    return {
+        "path": SITE_ENTRY_PREFIX + record_id,
+        "kind": SITE_ENTRY_KIND,
+    }
+
+
 def place_source(record, source):
-    """Insert source after the URL fields. Leave every other field as it is."""
+    """Insert source and site_entry after the URL fields. Leave every other field as it is."""
     anchor = None
     for key in ("source_url", "dsgai", "ai_exchange", "name"):
         if key in record:
@@ -228,13 +249,15 @@ def place_source(record, source):
             break
     if anchor is None:
         fail(f"{record.get('id')}: no field to place source after")
+    entry = site_entry_for(record.get("id") or "")
     out = {}
     for key, value in record.items():
-        if key == "source":
+        if key in ("source", "site_entry"):
             continue
         out[key] = value
         if key == anchor:
             out["source"] = source
+            out["site_entry"] = entry
     return out
 
 

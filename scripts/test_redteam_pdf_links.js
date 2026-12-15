@@ -25,8 +25,8 @@ const modes = {};
 threats.forEach((t) => {
   modes[t.source.link_mode] = (modes[t.source.link_mode] || 0) + 1;
 });
-check("31 official links, 3 labelled links, 46 unlinked drafts",
-  modes.link === 31 && modes["link-labelled"] === 3 && modes["unlinked-labelled"] === 46,
+check("31 official links, 3 labelled links, 46 site draft entries",
+  modes.link === 31 && modes["link-labelled"] === 3 && modes["site-entry-labelled"] === 46,
   JSON.stringify(modes));
 
 check("link blue contrast is at least 4.5:1", Links.contrastOnWhite(Links.LINK_RGB) >= 4.5,
@@ -34,7 +34,9 @@ check("link blue contrast is at least 4.5:1", Links.contrastOnWhite(Links.LINK_R
 check("legend line matches the signed wording",
   Links.LEGEND_LINE === "Linked IDs open the original source. Full addresses are listed under Sources at the end.");
 check("acronym legend matches the signed wording",
-  Links.LEGEND_ACRONYMS === "Shared Responsibility Framework (SRF). Site draft ID: an ID that aisharedresponsibility.com created for its draft of the SRF; it has no official source. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.");
+  Links.LEGEND_ACRONYMS === "Shared Responsibility Framework (SRF). Site draft ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.");
+check("shared sources line matches the signed wording",
+  Links.SITE_SOURCES_LINE === "Site entries for draft IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each draft ID opens its own entry).");
 check("draft tag matches the signed wording", Links.TAG_DRAFT === "(site draft ID, no official source)");
 check("labelled tag matches the signed wording", Links.TAG_LABELLED === "(site label, source cited)");
 
@@ -48,19 +50,37 @@ check("the page loads the link module before the app",
 let copied = true;
 let allow = true;
 const urls = new Set();
+const siteKeys = new Set();
 threats.forEach((t) => {
   const got = Links.linkUrl(t);
   if (t.source.link_mode === "link" || t.source.link_mode === "link-labelled") {
     if (got !== t.source.url) copied = false;
     if (got) urls.add(got);
+  } else if (t.source.link_mode === "site-entry-labelled") {
+    const expected = "https://aisharedresponsibility.com" + t.site_entry.path;
+    if (got !== expected) copied = false;
+    if (Links.sourceKey(t) !== Links.SITE_SOURCE_KEY) copied = false;
+    siteKeys.add(Links.sourceKey(t));
+    if (got) urls.add(got);
   } else if (got !== null) {
     copied = false;
   }
-  if (got && !Links.hostAllowed(got)) allow = false;
+  if (got && t.source.link_mode !== "site-entry-labelled" && !Links.hostAllowed(got)) allow = false;
 });
-check("the linker returns source.url exactly", copied);
-check("19 distinct linked URLs", urls.size === 19, String(urls.size));
+check("the linker returns the stored target", copied);
+check("19 original URLs plus 46 site anchors", urls.size === 65, String(urls.size));
+check("draft ids share one sources key", siteKeys.size === 1);
 check("linked hosts are allowlisted", allow);
+check("a site-entry path outside the attack inventory is not a link", Links.linkUrl({
+  id: "overreliance",
+  source: { link_mode: "site-entry-labelled" },
+  site_entry: { kind: "attack-inventory-anchor", path: "/tools/redteam-scope/#overreliance" }
+}) === null);
+check("a site-entry fragment that does not match the id is not a link", Links.linkUrl({
+  id: "overreliance",
+  source: { link_mode: "site-entry-labelled" },
+  site_entry: { kind: "attack-inventory-anchor", path: "/framework/attack-inventory/#other" }
+}) === null);
 check("a missing source block is not a link", Links.linkUrl({ id: "directpromptinjection", name: "Direct prompt injection" }) === null);
 check("a site host is not linked", Links.linkUrl({
   id: "x",
@@ -84,6 +104,14 @@ tagLine.forEach((line) => line.forEach((p) => tagBits.push(p)));
 check("the site-label tag is outside the link",
   tagBits.filter((p) => !p.url).map((p) => p.text).join("").indexOf(Links.TAG_LABELLED) !== -1 &&
   tagBits.filter((p) => p.url).map((p) => p.text).join("") === "harvestnowdecryptlater");
+const draft = threats.find((t) => t.id === "overreliance");
+const draftBits = [];
+Links.layoutThreat(draft, measure, 400, 7).forEach((line) => line.forEach((p) => draftBits.push(p)));
+check("the draft tag is outside the link",
+  draftBits.filter((p) => !p.url).map((p) => p.text).join("").indexOf(Links.TAG_DRAFT) !== -1 &&
+  draftBits.filter((p) => p.url).map((p) => p.text).join("") === "overreliance");
+check("the draft link is the stored site entry",
+  draftBits.filter((p) => p.url).every((p) => p.url === "https://aisharedresponsibility.com" + draft.site_entry.path));
 
 const doc = new jsPDF({ unit: "pt", format: "letter" });
 doc.setFont("helvetica", "normal");
