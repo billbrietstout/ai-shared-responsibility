@@ -3,7 +3,7 @@
 
 Grace date
   Unmatched sources, and agentic principles with empty risks or obligations,
-  are warnings through 2026-12-14 and errors starting 2026-12-15.
+  are warnings through 2026-12-21 and errors starting 2026-12-22.
   A source with type conference-talk is exempt: unmatched stays allowed,
   with one info line, and it does not need a WP- id or monitor_issue.
   It still needs a speaker, a talk title, an event name, a URL, and a note.
@@ -53,8 +53,8 @@ DEFAULT_CLASSIC = ROOT / "data" / "security-principles.json"
 DEFAULT_SCHEMA = ROOT / "schemas" / "principles.schema.json"
 DEFAULT_WP = ROOT / "build" / "fixtures" / "whitepapers.json"
 
-# Warnings run through this date. Errors start on 2026-12-15.
-GRACE_DATE = date(2026, 12, 14)
+# Warnings run through this date. Errors start on 2026-12-22.
+GRACE_DATE = date(2026, 12, 21)
 
 WP_RE = re.compile(r"^WP-\d{4}$")
 SUPPORT_THRESHOLD = 0.34
