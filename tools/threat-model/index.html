@@ -275,6 +275,8 @@
     table.results tr { border:1px solid var(--line); border-radius:8px; margin:0 0 8px; padding:4px 0; }
     table.results td { display:grid; grid-template-columns:7.6em 1fr; gap:4px 8px; border:0; }
     table.results td::before { content:attr(data-label); font-weight:700; color:#475569; }
+    table.pqc-table caption { display:block; width:100%; box-sizing:border-box; overflow-wrap:normal; text-align:left; }
+    table.pqc-table td > * { grid-column: 2; }
   }
   #graph-wrap.expanded #pqc-wrap { display:none; }
   #pqc-toggle { min-height:44px; }
