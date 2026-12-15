@@ -229,24 +229,8 @@ rules_only = (
 )
 schema_same = git_diff(["schemas/pqc-touchpoints.schema.json"]) == b""
 timeline_same = git_diff(["data/pqc-timeline.json"]) == b""
-touch_same = git_diff(["data/pqc-touchpoints.json"]) == b""
-guide_tier_only = (
-    logic_untouched and rules_only and schema_same and timeline_same and "PAGE_FILES" in tier_text
-)
-baseline_ids_only = (
-    logic_untouched
-    and schema_same
-    and timeline_same
-    and touch_same
-    and "removed from baseline" in tier_text
-    and "ids added since baseline" in tier_text
-)
-if tier_diff == b"" and touch_same and schema_same and timeline_same:
-    add(11, "pass", "generate_pqc_tiers.py matches origin/develop. Touchpoint data, timeline, and schema are unchanged.")
-elif guide_tier_only:
+if logic_untouched and rules_only and schema_same and timeline_same and "PAGE_FILES" in tier_text:
     add(11, "pass", "git diff against origin/develop: no change to classify(), tier gates, touchpoint facts, timeline data, or the schema. The only data text change is priority_rules.P2 and priority_rules.P3. generate_pqc_tiers.py changes only the page list in check_urls.")
-elif baseline_ids_only:
-    add(11, "pass", "git diff against origin/develop: generate_pqc_tiers.py changes only check_ids baseline comparison (removal errors and added-id info). Touchpoint data, timeline, schema, and classify() are unchanged.")
 else:
     add(11, "fail", "tier or data diff is not limited to check_urls and the two priority strings")
 
