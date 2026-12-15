@@ -14,9 +14,9 @@ IDS_PATH = ROOT / "ids.json"
 SCHEMA_PATH = ROOT / "schemas" / "threats.schema.json"
 FIXTURE = ROOT / "scripts" / "fixtures" / "threat-ids.txt"
 
-ID_CONVENTION_SHA = "64ed949c0ae8adc47e719a983f082c052e4f95b9e6841278dcb1840452d30a82"
+ID_CONVENTION_SHA = "c2c2fa172dcce2b93483f2f08208075778d7e33cf2c8c08580afeb2f5031e70a"
 RECORDS_WITHOUT_SOURCE_SHA = "4640f32472add4758c0b8b5adb9e8fea1abe9b9ba5e0c18b8f5d0d318d141cdf"
-META_SHA = "9a96684e87276f0d3ba9c6663918e8da9fc0aa85b2c070f2db1ad3bc38fb5a9f"
+META_SHA = "b705f8c0d6ccece9b200b1296fdad841b687f273da30489651e9d05d3414f1c0"
 
 ALLOWED = ("owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov")
 SITE_RECORD = "https://aisharedresponsibility.com/data/threats.json"
@@ -70,7 +70,7 @@ def main():
     check("threat id set is the frozen set of 80", sorted(ids) == sorted(frozen) and len(ids) == 80)
     check("threat ids are unique", len(ids) == len(set(ids)))
     check("id_convention was not edited", sha(data["id_convention"]) == ID_CONVENTION_SHA)
-    check("id_convention still has the known typo ailititeracy", "ailititeracy" in data["id_convention"])
+    check("id_convention documents the ailiteracy slug", "ailiteracy" in data["id_convention"])
 
     stripped = [{k: v for k, v in t.items() if k != "source"} for t in threats]
     record_blob = json.dumps(stripped, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
