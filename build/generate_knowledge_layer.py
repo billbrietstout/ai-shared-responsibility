@@ -637,21 +637,35 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
                     props["obligation_fallback"] = target not in matched_ext
                 add_edge(nid, "governed_by", target, **props)
 
-    # Risk records are the threats.json rows. Definitions stay with the
-    # external catalog. This graph adds the control, the obligation link,
-    # and the risk owner per SRF model. Obligation links are read from
-    # threats[].obligations; they are not inferred again here.
+    # Risk records are the threats.json rows. An external catalog id cites
+    # the publisher page on source.url. A site label is not an external
+    # catalog id, so its registry URL is this file. The PDF reads source.url
+    # for the cited page and does not use the registry URL. Obligation links
+    # are read from threats[].obligations; they are not inferred again here.
     if threats:
         dsgai_url = ((threats.get("sources") or {}).get("owasp_dsgai") or {}).get("url")
+        site_record = f"{SITE}/data/threats.json"
+        label_note = (
+            "This slug is not an external catalog id. "
+            "Its name is an SRF label for the sourced risk."
+        )
         for t in threats.get("threats", []):
             tid = f"ext.threat.{t['id']}"
-            url = t.get("source_url")
-            if not (isinstance(url, str) and url.startswith("http")):
-                url = t.get("ai_exchange")
-            if not (isinstance(url, str) and url.startswith("http")):
-                url = dsgai_url or f"{SITE}/data/threats.json"
+            source = t.get("source") if isinstance(t.get("source"), dict) else {}
+            if source.get("authority_kind") == "srf-label":
+                url = site_record
+            elif isinstance(source.get("url"), str) and source["url"].startswith("http"):
+                url = source["url"]
+            else:
+                url = t.get("source_url")
+                if not (isinstance(url, str) and url.startswith("http")):
+                    url = t.get("ai_exchange")
+                if not (isinstance(url, str) and url.startswith("http")):
+                    url = dsgai_url or site_record
             add_node(tid, t["name"], "concept", url, subtype="risk")
             nodes[tid]["srf_layer"] = t.get("srf_layer")
+            if source.get("authority_kind") == "srf-label":
+                nodes[tid]["definition_note"] = label_note
             for cid in t.get("related_controls") or []:
                 if cid in nodes:
                     add_edge(tid, "mitigated_by", cid)
@@ -766,13 +780,16 @@ def build_aliases(common):
 def build_ids(nodes, terms, aliases=None):
     entries = []
     for nid, node in nodes.items():
-        entries.append({
+        entry = {
             "id": nid,
             "name": node["label"],
             "type": node["type"],
             "subtype": node.get("subtype"),
             "url": node["url"],
-        })
+        }
+        if node.get("definition_note"):
+            entry["definition_note"] = node["definition_note"]
+        entries.append(entry)
     entries.sort(key=lambda e: e["id"])
 
     # glossary anchor -> canonical id cross reference
@@ -807,8 +824,11 @@ def build_ids(nodes, terms, aliases=None):
             "srf.control": "A control, srf.control.<vertical>.<control-id> or srf.control.common.<control-id> for a sector-neutral control",
             "ext.framework": "An external standard or regulation",
             "ext.requirement": "A concrete requirement inside an external instrument",
-            "ext.threat": "A catalog risk from threats.json. The definition belongs to the external source.",
-            "ext.threat": "A catalog risk from threats.json. The definition belongs to the external source.",
+            "ext.threat": (
+                "A risk record from threats.json. An external catalog id cites "
+                "the publisher. A site label is not an external catalog id. "
+                "Its name is a label for the sourced risk."
+            ),
         },
         "count": len(entries),
         "ids": entries,
@@ -852,6 +872,8 @@ def build_exports(terms, nodes, edges, layers, personas, matrix):
     for n in nodes.values():
         row = {"id": n["id"], "label": n["label"], "type": n["type"],
                "subtype": n.get("subtype"), "url": n["url"]}
+        if n.get("definition_note"):
+            row["definition_note"] = n["definition_note"]
         # Instrument kind rides on the framework node. Keep it on the pack
         # so a consumer does not have to reopen ontology/nodes.json.
         if "source_kind" in n:
