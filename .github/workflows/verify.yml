@@ -97,6 +97,7 @@ jobs:
           python3 build/inject_chunk_markers.py
           python3 build/sync_llms_full.py
           python3 build/inject_social_metadata.py
+          python3 build/generate_pqc_guide.py
           if ! git diff --quiet; then
             echo "::error::Generated artifacts or page markers are out of date. Run the build/ scripts locally and commit the result."
             git --no-pager diff --stat
@@ -146,6 +147,11 @@ jobs:
         run: |
           git fetch --depth=1 origin develop
           python3 build/generate_pqc_tiers.py --check --baseline-rev origin/develop
+
+      - name: PQC guide static generation
+        run: |
+          python3 build/generate_pqc_guide.py --check
+          python3 build/test_pqc_guide_refresh.py
 
       - name: PQC lens data and render tests
         working-directory: tools/threat-model

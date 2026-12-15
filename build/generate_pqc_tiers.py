@@ -102,9 +102,11 @@ BASIS_STRENGTH = {
     "owner_confirmed": 5,
 }
 ALLOWED_SOURCE_PHRASES = (LBL_EXAMPLE, LBL_INFER, LBL_CITED, "Not CoSAI or NIST text")
+# The guide no longer fetches this file. build/generate_pqc_guide.py writes
+# its facts into static HTML and --check fails when that page drifts.
+# The tool page still has to request the file.
 PAGE_FILES = (
     "tools/threat-model/index.html",
-    "tools/threat-model/pqc-guide/index.html",
 )
 
 # Section 2 deployment models. Every value is an example assumption.
