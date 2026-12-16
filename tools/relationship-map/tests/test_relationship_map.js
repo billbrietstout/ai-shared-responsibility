@@ -3310,7 +3310,7 @@ async function testLegacyAccountabilityCaptions(browser, base) {
   check("persona-less mapped chain has no page error", mapped.__errors.length === 0, mapped.__errors.join("; "));
   await mapped.close();
 
-  const unmapped = await openThreatFixture(browser, base, "?risk=agenticunmapped");
+  const unmapped = await openThreatFixture(browser, base, "?risk=agentict2");
   const unmappedCaps = await unmapped.evaluate(() => {
     const note = document.querySelector('[data-caption="no-control-mapped"]');
     const legacyNote = document.querySelector('[data-caption="legacy-summary"]');

@@ -5,8 +5,8 @@
   "srf_version": "1.0",
   "updated": "2026-09-02",
   "counts": {
-    "concepts": 743,
-    "relationships": 7157,
+    "concepts": 750,
+    "relationships": 7237,
     "definitions": 36
   },
   "concepts": [
@@ -5208,6 +5208,55 @@
       "subtype": "risk",
       "url": "https://aisharedresponsibility.com/data/threats.json",
       "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
+    },
+    {
+      "id": "ext.threat.agentict1",
+      "label": "Memory Poisoning",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict3",
+      "label": "Privilege Compromise",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict7",
+      "label": "Misaligned & Deceptive Behaviors",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict8",
+      "label": "Repudiation & Untraceability",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict10",
+      "label": "Overwhelming Human in the Loop",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict11",
+      "label": "Unexpected RCE and Code Attacks",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict17",
+      "label": "Supply Chain Compromise",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
     },
     {
       "id": "srf.concept.project-tapestry",
@@ -51500,6 +51549,1086 @@
       "operating_model": "IaaS",
       "status": "legacy-derived-summary",
       "authoritative": false
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L2-008"
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "mitigated_by",
+      "target": "srf.control.finance.SRF-L2-MON-003"
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "mitigated_by",
+      "target": "srf.control.healthcare.SRF-L2-PMS-003"
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-001"
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-10",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.finance.SRF-L2-MON-003",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 9 (Risk management system); Article 10 (Data and data governance)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-15",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L2-008",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L3-001",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-9",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.finance.SRF-L2-MON-003",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 9 (Risk management system); Article 10 (Data and data governance)"
+          },
+          {
+            "control": "srf.control.healthcare.SRF-L2-PMS-003",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 9 (Risk management for agentic AI)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.hipaa-security-rule.164-312",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.healthcare.SRF-L2-PMS-003",
+            "mapping_key": "hipaa",
+            "citation": "45 CFR §164.312(c)(1): Integrity controls"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict1",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-7",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L2-008",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L3-001",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.finance.SRF-L2-MON-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.healthcare.SRF-L2-PMS-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-002"
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "mitigated_by",
+      "target": "srf.control.defense.SRF-L3-OPS-006"
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "mitigated_by",
+      "target": "srf.control.finance.SRF-L3-DEV-003"
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L4-001"
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "mitigated_by",
+      "target": "srf.control.finance.SRF-L1-DEV-004"
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.cmmc-2-0.access-control",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L3-OPS-006",
+            "mapping_key": "cmmc_2_0",
+            "citation": "AC.L2-3.1.1 (limit system access to authorized users, processes, and devices); AC.L2-3.1.2 (limit system access to permitted transactions and functions)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-14",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.finance.SRF-L1-DEV-004",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (Human oversight)"
+          },
+          {
+            "control": "srf.control.finance.SRF-L3-DEV-003",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (Human oversight); Article 9 (Risk management system)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-15",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L4-001",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-9",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.finance.SRF-L3-DEV-003",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (Human oversight); Article 9 (Risk management system)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-1-3",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.finance.SRF-L1-DEV-004",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 1.3 (level of risk management activity is set by risk tolerance); GOVERN 3.2 (policies define human-AI configurations and oversight)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-3-2",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.finance.SRF-L1-DEV-004",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 1.3 (level of risk management activity is set by risk tolerance); GOVERN 3.2 (policies define human-AI configurations and oversight)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.manage-1-3",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L3-OPS-006",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MANAGE 1.3"
+          },
+          {
+            "control": "srf.control.finance.SRF-L3-DEV-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MANAGE 1.3 (responses to high-priority AI risks are developed); MEASURE 2.7 (security and resilience are evaluated)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-7",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L4-001",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.finance.SRF-L3-DEV-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MANAGE 1.3 (responses to high-priority AI risks are developed); MEASURE 2.7 (security and resilience are evaluated)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict3",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-sp-800-171.3-1-1",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L3-OPS-006",
+            "mapping_key": "nist_800_171",
+            "citation": "3.1.1"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-002"
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-003"
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-004"
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-007"
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L4-002"
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-14",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L3-003",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L3-004",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-15",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L3-007",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 9 (risk management system; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L4-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-9",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-007",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 9 (risk management system; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-3-2",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L3-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MAP 3.5 (processes for human oversight are assessed)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.manage-2-4",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-004",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MANAGE 2.4 (mechanisms are in place to disengage systems that deviate from intended use)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.map-2-3",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-007",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.1 (approaches for evaluating AI system trustworthiness are established); MEASURE 2.7 (security and resilience are evaluated and documented); MAP 2.3 (scientific integrity and TEVV considerations are identified and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.map-3-5",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MAP 3.5 (processes for human oversight are assessed)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-1",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-007",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.1 (approaches for evaluating AI system trustworthiness are established); MEASURE 2.7 (security and resilience are evaluated and documented); MAP 2.3 (scientific integrity and TEVV considerations are identified and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-7",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L3-007",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.1 (approaches for evaluating AI system trustworthiness are established); MEASURE 2.7 (security and resilience are evaluated and documented); MAP 2.3 (scientific integrity and TEVV considerations are identified and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict7",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-6",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L4-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.6 (safety risks are evaluated and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L2-005"
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L4-003"
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "mitigated_by",
+      "target": "srf.control.insurance.SRF-L4-MON-002"
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "mitigated_by",
+      "target": "srf.control.manufacturing.SRF-L2-OPS-007"
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "mitigated_by",
+      "target": "srf.control.defense.SRF-L4-OPS-005"
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.cmmc-2-0.accountability",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L4-OPS-005",
+            "mapping_key": "cmmc_2_0",
+            "citation": "AU.L2-3.3.1 (create and retain system audit logs and records); AU.L2-3.3.2 (trace actions to individual users)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-12",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L2-005",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 12 (record-keeping; where in scope); Article 26 (deployer obligations, including log retention; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L4-003",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 12 (record-keeping; where in scope)"
+          },
+          {
+            "control": "srf.control.insurance.SRF-L4-MON-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 12 (record-keeping, automatically generated logs for high-risk AI systems)"
+          },
+          {
+            "control": "srf.control.manufacturing.SRF-L2-OPS-007",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 12 (record-keeping); Article 26 (deployer logging obligations)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-26",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L2-005",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 12 (record-keeping; where in scope); Article 26 (deployer obligations, including log retention; where in scope)"
+          },
+          {
+            "control": "srf.control.manufacturing.SRF-L2-OPS-007",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 12 (record-keeping); Article 26 (deployer logging obligations)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-4",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L4-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.4 (the deployed AI system is monitored for changes); MEASURE 2.8 (risks associated with transparency and accountability are examined and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-8",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L2-005",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.8 (risks associated with transparency and accountability are examined and documented)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L4-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.4 (the deployed AI system is monitored for changes); MEASURE 2.8 (risks associated with transparency and accountability are examined and documented)"
+          },
+          {
+            "control": "srf.control.insurance.SRF-L4-MON-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.8 (transparency and accountability are examined and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict8",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-sp-800-171.3-3-1",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.defense.SRF-L4-OPS-005",
+            "mapping_key": "nist_800_171",
+            "citation": "3.3.1"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict10",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-003"
+    },
+    {
+      "source": "ext.threat.agentict10",
+      "rel": "mitigated_by",
+      "target": "srf.control.healthcare.SRF-L3-DEV-001"
+    },
+    {
+      "source": "ext.threat.agentict10",
+      "rel": "mitigated_by",
+      "target": "srf.control.finance.SRF-L1-DEV-004"
+    },
+    {
+      "source": "ext.threat.agentict10",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-14",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-003",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope)"
+          },
+          {
+            "control": "srf.control.finance.SRF-L1-DEV-004",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (Human oversight)"
+          },
+          {
+            "control": "srf.control.healthcare.SRF-L3-DEV-001",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (Human oversight); Article 14(4)(e) (Intervention capability)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict10",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-1-3",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.finance.SRF-L1-DEV-004",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 1.3 (level of risk management activity is set by risk tolerance); GOVERN 3.2 (policies define human-AI configurations and oversight)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict10",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-3-2",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MAP 3.5 (processes for human oversight are assessed)"
+          },
+          {
+            "control": "srf.control.finance.SRF-L1-DEV-004",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 1.3 (level of risk management activity is set by risk tolerance); GOVERN 3.2 (policies define human-AI configurations and oversight)"
+          },
+          {
+            "control": "srf.control.healthcare.SRF-L3-DEV-001",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MAP 3.5 (processes for human oversight are assessed)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict10",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.map-3-5",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-003",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MAP 3.5 (processes for human oversight are assessed)"
+          },
+          {
+            "control": "srf.control.healthcare.SRF-L3-DEV-001",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MAP 3.5 (processes for human oversight are assessed)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict10",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.onc-hti-1.b11",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.healthcare.SRF-L3-DEV-001",
+            "mapping_key": "onc_hti1",
+            "citation": "§170.315(b)(11): DSI transparency and clinician review"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-002"
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L3-006"
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L4-008"
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-14",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-15",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 14 (human oversight; where in scope); Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L3-006",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L4-008",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-3-2",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-10",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L4-008",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-6",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-006",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.6 (safety risks are evaluated and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict11",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-7",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L3-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 3.2 (policies define human-AI configurations and oversight); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L4-008",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented); MEASURE 2.10 (privacy risk is examined and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L5-002"
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L4-006"
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "mitigated_by",
+      "target": "srf.control.common.SRF-COM-L1-006"
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "mitigated_by",
+      "target": "srf.control.manufacturing.SRF-L4-DES-008"
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "mitigated_by",
+      "target": "srf.control.healthcare.SRF-L5-DEV-002"
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-15",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L4-006",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L5-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 15 (accuracy, robustness, and cybersecurity; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-25",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L1-006",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 25 (responsibilities along the AI value chain; where in scope)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.eu-ai-act.art-11",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.healthcare.SRF-L5-DEV-002",
+            "mapping_key": "eu_ai_act",
+            "citation": "Article 11 (Technical documentation)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-6-1",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L1-006",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); GOVERN 6.2 (contingency processes cover failures or incidents in third-party AI systems); MAP 4.1 (legal risks of AI components, including third-party data and software, are mapped)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L5-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.govern-6-2",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L1-006",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); GOVERN 6.2 (contingency processes cover failures or incidents in third-party AI systems); MAP 4.1 (legal risks of AI components, including third-party data and software, are mapped)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.manage-3-1",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.healthcare.SRF-L5-DEV-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MAP 4.1 (legal and technology risks of third-party components are mapped); MANAGE 3.1 (AI risks from third-party resources are monitored)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.map-4-1",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L1-006",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); GOVERN 6.2 (contingency processes cover failures or incidents in third-party AI systems); MAP 4.1 (legal risks of AI components, including third-party data and software, are mapped)"
+          },
+          {
+            "control": "srf.control.healthcare.SRF-L5-DEV-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MAP 4.1 (legal and technology risks of third-party components are mapped); MANAGE 3.1 (AI risks from third-party resources are monitored)"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.map-5-2",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.manufacturing.SRF-L4-DES-008",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MAP 5.2"
+          }
+        ]
+      }
+    },
+    {
+      "source": "ext.threat.agentict17",
+      "rel": "triggers_obligation",
+      "target": "ext.requirement.nist-ai-rmf.measure-2-7",
+      "basis": "derived_via_control",
+      "obligation_source": {
+        "controls": [
+          {
+            "control": "srf.control.common.SRF-COM-L4-006",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "MEASURE 2.7 (security and resilience are evaluated and documented)"
+          },
+          {
+            "control": "srf.control.common.SRF-COM-L5-002",
+            "mapping_key": "nist_ai_rmf",
+            "citation": "GOVERN 6.1 (policies address AI risks associated with third-party entities); MEASURE 2.7 (security and resilience are evaluated and documented)"
+          }
+        ]
+      }
     },
     {
       "source": "srf.concept.project-tapestry",

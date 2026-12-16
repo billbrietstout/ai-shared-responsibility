@@ -15,10 +15,19 @@ SCHEMA_PATH = ROOT / "schemas" / "threats.schema.json"
 FIXTURE = ROOT / "scripts" / "fixtures" / "threat-ids.txt"
 
 ID_CONVENTION_SHA = "c2c2fa172dcce2b93483f2f08208075778d7e33cf2c8c08580afeb2f5031e70a"
-# Locked after B0 added accountability_status and the legacy header.
-# Ids, URLs, and accountability values stay inside this hash.
-RECORDS_WITHOUT_SOURCE_SHA = "915ac9df92d578b55f0cb0234f7b10f6a3a2be18a50127fc061d2f509806a61c"
-META_SHA = "03d5993c11cad38026d0eea873b13530cf07217ea02d51f2ffcabe9c5fc91c51"
+# Full pre-existing records, in file order, from develop before the seven Agentic rows.
+BASELINE_EIGHTY_SHA = "e0706dbaabe8eba553b2872f59263c203afa21e08b303ee0864691697ce6bca9"
+# Header without threats, count, and layer_counts. The Agentic source family is removed before hashing.
+BASELINE_HEADER_SHA = "90b2f16d8c9d3f0f5cba8b2c3def5d71cefc0334fdad5f7fa3ae384eba163d61"
+AGENTIC_IDS = (
+    "agentict1",
+    "agentict3",
+    "agentict7",
+    "agentict8",
+    "agentict10",
+    "agentict11",
+    "agentict17",
+)
 
 ALLOWED = ("owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov")
 SITE_RECORD = "https://aisharedresponsibility.com/data/threats.json"
@@ -69,38 +78,55 @@ def main():
     threats = data["threats"]
     ids = [t["id"] for t in threats]
     frozen = [line for line in FIXTURE.read_text(encoding="utf-8").splitlines() if line]
-    check("threat id set is the frozen set of 80", sorted(ids) == sorted(frozen) and len(ids) == 80)
+    frozen_set = set(frozen)
+    extra = sorted(set(ids) - frozen_set)
     check("threat ids are unique", len(ids) == len(set(ids)))
+    check("count matches the rows", data.get("count") == len(threats))
+    check("frozen threat ids are still present", frozen_set <= set(ids) and len(frozen) == len(frozen_set))
+    check("the only added threat ids are the seven Agentic rows", extra == sorted(AGENTIC_IDS))
     check("id_convention was not edited", sha(data["id_convention"]) == ID_CONVENTION_SHA)
     check("id_convention documents the ailiteracy slug", "ailiteracy" in data["id_convention"])
 
-    stripped = [
-        {k: v for k, v in t.items() if k not in ("source", "site_entry")}
-        for t in threats
-    ]
-    record_blob = json.dumps(stripped, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    check("threat records other than source and site_entry match the locked set", sha(record_blob) == RECORDS_WITHOUT_SOURCE_SHA)
-    meta = {k: v for k, v in data.items() if k != "threats"}
-    meta_blob = json.dumps(meta, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    check("catalog header matches the locked header", sha(meta_blob) == META_SHA)
+    baseline = [t for t in threats if t["id"] in frozen_set]
+    record_blob = json.dumps(baseline, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    check(
+        "the pre-existing threat records match the develop baseline",
+        len(baseline) == len(frozen) and sha(record_blob) == BASELINE_EIGHTY_SHA,
+    )
+    header = {k: v for k, v in data.items() if k not in ("threats", "count", "layer_counts")}
+    sources = dict(header.get("sources") or {})
+    sources.pop("owasp_agentic_threats", None)
+    header["sources"] = sources
+    meta_blob = json.dumps(header, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    check(
+        "catalog header other than counts and the Agentic family is unchanged",
+        sha(meta_blob) == BASELINE_HEADER_SHA,
+    )
 
-    modes = {}
+    frozen_modes = {}
+    new_modes = {}
     for record in threats:
         mode = record["source"]["link_mode"]
-        modes[mode] = modes.get(mode, 0) + 1
-    check("31 official links, 3 labelled links, 46 site draft entries", modes == {
-        "link": 31,
-        "link-labelled": 3,
-        "site-entry-labelled": 46,
-    })
+        bucket = frozen_modes if record["id"] in frozen_set else new_modes
+        bucket[mode] = bucket.get(mode, 0) + 1
+    check(
+        "pre-existing rows keep 31 catalog links, 3 labelled links, and 46 site entries",
+        frozen_modes == {"link": 31, "link-labelled": 3, "site-entry-labelled": 46},
+    )
+    check("the added rows are external catalog links", new_modes == {"link": len(extra)})
 
+    agentic_url = ((data.get("sources") or {}).get("owasp_agentic_threats") or {}).get("url")
     copied = True
     allow = True
     site_labels = 0
     for record in threats:
         source = record["source"]
         url = source["url"]
-        if url is not None and url not in (record.get("ai_exchange"), record.get("dsgai"), record.get("source_url")):
+        copied_from_row = url in (record.get("ai_exchange"), record.get("dsgai"), record.get("source_url"))
+        copied_from_agentic = (
+            source.get("authority") == "OWASP Agentic Security Initiative" and url == agentic_url
+        )
+        if url is not None and not copied_from_row and not copied_from_agentic:
             copied = False
         if url is not None and not host_ok(url):
             allow = False
@@ -108,9 +134,10 @@ def main():
             site_labels += 1
             if source["link_mode"] == "link":
                 copied = False
-    check("source.url is copied from an existing field", copied)
+    expected_labels = sum(1 for record in threats if record["source"]["authority_kind"] == "srf-label")
+    check("source.url is copied from an existing field or the Agentic catalog", copied)
     check("every linked URL is on an allowlisted host", allow)
-    check("49 site-label rows are not an unlabelled link", site_labels == 49)
+    check("site-label rows are not an unlabelled link", site_labels == expected_labels)
 
     by_id = {t["id"]: t for t in threats}
     for tid in ("harvestnowdecryptlater", "irreplaceablesignatures"):
@@ -211,22 +238,59 @@ def main():
         any(True for _ in validator.iter_errors(forbidden)),
     )
 
+    def agentic_mutation(mutate):
+        copy = json.loads(json.dumps(data))
+        row = next(record for record in copy["threats"] if record["id"] == "agentict1")
+        mutate(row)
+        return any(True for _ in validator.iter_errors(copy))
+
+    check(
+        "Agentic external_id T99 fails the schema",
+        agentic_mutation(lambda row: row["source"].__setitem__("external_id", "T99")),
+    )
+    check(
+        "an Agentic id that does not match its external_id fails the schema",
+        agentic_mutation(lambda row: row["source"].__setitem__("external_id", "T3")),
+    )
+    check(
+        "Agentic catalog_version v9.9 fails the schema",
+        agentic_mutation(lambda row: row["source"].__setitem__("catalog_version", "v9.9")),
+    )
+    check(
+        "deferred Agentic id agentict5 fails the schema",
+        agentic_mutation(lambda row: (
+            row.__setitem__("id", "agentict5"),
+            row["source"].__setitem__("external_id", "T5"),
+            row["site_entry"].__setitem__("path", "/framework/attack-inventory/#agentict5"),
+        )),
+    )
+
     ids_doc = json.loads(IDS_PATH.read_text(encoding="utf-8"))
     rows = [row for row in ids_doc["ids"] if row["id"].startswith("ext.threat.")]
-    check("ids.json still has the same 80 ext.threat ids", {row["id"][len("ext.threat."):] for row in rows} == set(ids))
+    check("ids.json ext.threat ids match the threat rows", {row["id"][len("ext.threat."):] for row in rows} == set(ids))
     namespace = ids_doc["namespaces"]["ext.threat"]
     check(
         "ext.threat wording does not claim every definition is external",
         "not an external catalog id" in namespace and "belongs to the external source" not in namespace,
     )
+    label_ids = {t["id"] for t in threats if t["source"]["authority_kind"] == "srf-label"}
     site_rows = [row for row in rows if row["url"] == SITE_RECORD]
-    check("49 site-label registry rows point at the site record", len(site_rows) == 49)
+    site_ids = {row["id"][len("ext.threat."):] for row in site_rows}
+    check("site-label registry rows point at the site record", site_ids == label_ids)
     check(
-        "those 49 rows say the slug is not an external catalog id",
+        "those site-label rows say the slug is not an external catalog id",
         all(row.get("definition_note") == LABEL_NOTE for row in site_rows),
     )
     check("registry has no MIT or NSA URL on a site label", all("airisk.mit.edu" not in row["url"] and "nsa.gov" not in row["url"] for row in site_rows))
-    check("31 external catalog rows keep a publisher URL", len(rows) - len(site_rows) == 31)
+    external_rows = [row for row in rows if row["id"][len("ext.threat."):] not in label_ids]
+    check(
+        "external catalog rows keep a publisher URL",
+        len(external_rows) == len(ids) - len(label_ids)
+        and all(
+            isinstance(row.get("url"), str) and row["url"].startswith("https://") and row["url"] != SITE_RECORD
+            for row in external_rows
+        ),
+    )
 
     proc = subprocess.run(
         [sys.executable, str(ROOT / "scripts" / "generate_threat_sources.py"), "--check"],

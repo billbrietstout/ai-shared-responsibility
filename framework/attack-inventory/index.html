@@ -6,7 +6,7 @@
     <title>Attack inventory · AI Shared Responsibility</title>
     <meta
       name="description"
-      content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources."
+      content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin />
@@ -461,12 +461,12 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Attack inventory · AI Shared Responsibility" />
-    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources." />
+    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources." />
     <meta property="og:url" content="https://aisharedresponsibility.com/framework/attack-inventory/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources." />
+    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources." />
     <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="reference" />
@@ -587,18 +587,18 @@
           <span class="section__label">Threat identifiers</span>
           <h2 class="section__title" id="threat-ids">Threat IDs used in this site's tools</h2>
           <!-- threat-entries:start -->
-          <p class="section__body">ID means identifier. AI means artificial intelligence. One rationale on this page uses APIs for application programming interfaces. Draft entries cite a related row in the Massachusetts Institute of Technology (MIT) AI Risk Repository. That row is not a definition of the identifier. Original-source entries name the Open Worldwide Application Security Project (OWASP), including OWASP generative artificial intelligence data security (DSGAI), the National Security Agency (NSA), or the National Institute of Standards and Technology (NIST).</p>
-          <p class="section__body">This section lists the 80 threat IDs that the Red Team Scoping tool uses. 31 come from published catalogs and link to their original source. 3 are site labels for threats described in a cited source (NSA or NIST). 46 are site draft IDs, which this site created and which have no official source.</p>
+          <p class="section__body">ID means identifier. AI means artificial intelligence. One rationale on this page uses APIs for application programming interfaces. Site ID entries cite a related row in the Massachusetts Institute of Technology (MIT) AI Risk Repository. That row is not a definition of the identifier. Original-source entries name the Open Worldwide Application Security Project (OWASP), including OWASP generative artificial intelligence data security (DSGAI), the National Security Agency (NSA), or the National Institute of Standards and Technology (NIST).</p>
+          <p class="section__body">This section lists the 87 threat IDs that the Red Team Scoping tool uses. 38 come from published catalogs and link to their original source. 3 are site labels for threats described in a cited source (NSA or NIST). 46 are site IDs, which this site created and which have no official source.</p>
           <nav class="threat-jump" aria-label="Threat identifiers by layer">
-          <a href="#threat-layer-l1">L1 (12)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l2">L2 (20)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l3">L3 (16)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l4">L4 (17)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l5">L5 (15)</a>
+          <a href="#threat-layer-l1">L1 (12)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l2">L2 (22)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l3">L3 (20)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l4">L4 (17)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l5">L5 (16)</a>
           </nav>
           <div class="threat-layer" id="threat-layer-l1">
           <h3 class="threat-layer__title">L1 AI Business &amp; Usage (12)</h3>
           <article class="threat-entry" id="ailiteracy">
           <h3 class="threat-entry__name">Low AI literacy</h3>
           <p class="threat-entry__id"><code>ailiteracy</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Staff ability to use AI within policy</dd>
@@ -646,8 +646,8 @@
           <article class="threat-entry" id="highriskuse">
           <h3 class="threat-entry__name">Prohibited or unclassified high-risk use</h3>
           <p class="threat-entry__id"><code>highriskuse</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Legal use class</dd>
@@ -667,8 +667,8 @@
           <article class="threat-entry" id="inventorygap">
           <h3 class="threat-entry__name">Gaps in the AI inventory and ownership</h3>
           <p class="threat-entry__id"><code>inventorygap</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Inventory completeness</dd>
@@ -688,8 +688,8 @@
           <article class="threat-entry" id="misleadingclaims">
           <h3 class="threat-entry__name">Misleading AI claims to customers</h3>
           <p class="threat-entry__id"><code>misleadingclaims</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Customer understanding of system limits</dd>
@@ -708,8 +708,8 @@
           <article class="threat-entry" id="missingoversight">
           <h3 class="threat-entry__name">Missing human oversight</h3>
           <p class="threat-entry__id"><code>missingoversight</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Human control of high-impact actions</dd>
@@ -728,8 +728,8 @@
           <article class="threat-entry" id="noimpactassessment">
           <h3 class="threat-entry__name">No impact assessment before deployment</h3>
           <p class="threat-entry__id"><code>noimpactassessment</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Harm to affected people</dd>
@@ -748,8 +748,8 @@
           <article class="threat-entry" id="outofpurpose">
           <h3 class="threat-entry__name">Use outside the intended purpose</h3>
           <p class="threat-entry__id"><code>outofpurpose</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Use-boundary integrity</dd>
@@ -769,8 +769,8 @@
           <article class="threat-entry" id="overreliance">
           <h3 class="threat-entry__name">Over-reliance and automation bias</h3>
           <p class="threat-entry__id"><code>overreliance</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Decision integrity</dd>
@@ -789,8 +789,8 @@
           <article class="threat-entry" id="unclearaccountability">
           <h3 class="threat-entry__name">Unclear accountability</h3>
           <p class="threat-entry__id"><code>unclearaccountability</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Named ownership of AI risk</dd>
@@ -809,8 +809,8 @@
           <article class="threat-entry" id="uncontestable">
           <h3 class="threat-entry__name">Decisions people cannot contest or get explained</h3>
           <p class="threat-entry__id"><code>uncontestable</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Ability to challenge a decision</dd>
@@ -829,8 +829,8 @@
           <article class="threat-entry" id="unreportedincidents">
           <h3 class="threat-entry__name">Incidents not reported or monitored after deployment</h3>
           <p class="threat-entry__id"><code>unreportedincidents</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Detection of harm after deployment</dd>
@@ -848,7 +848,65 @@
           </article>
           </div>
           <div class="threat-layer" id="threat-layer-l2">
-          <h3 class="threat-layer__title">L2 AI Information (20)</h3>
+          <h3 class="threat-layer__title">L2 AI Information (22)</h3>
+          <article class="threat-entry" id="agentict1">
+          <h3 class="threat-entry__name">Memory Poisoning</h3>
+          <p class="threat-entry__id"><code>agentict1</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The asset attacked is stored agent memory. The v1.1 taxonomy says Memory Poisoning "exploits AI agents' reliance on short-term and long-term memory, allowing attackers to corrupt stored information" (printed p. 23). The SRF layer definitions place master data management at L2 AI Information, and the common control for runtime protection of agent memory sits at L2 (component Master Data Management). The effect, "altered decision-making and unauthorized operations", shows in the agent's actions at L3 AI Application, so L3 is an affected layer.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T1</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="agentict8">
+          <h3 class="threat-entry__name">Repudiation &amp; Untraceability</h3>
+          <p class="threat-entry__id"><code>agentict8</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The threat concerns records of agent actions. The taxonomy says it occurs when agents operate "without sufficient logging, traceability, or forensic documentation, making it difficult to audit decisions" (printed p. 23). The common control for AI decision and interaction log retention sits at L2 AI Information, and the existing rows "Missing logs and records for AI data processing" and "Insufficient audit records for AI information systems" are placed at L2. The platform also writes audit logs ("log each AI request and each AI action", common SRF-COM-L4-003) at L4 AI Platform, so L4 is an affected layer.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T8</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
           <article class="threat-entry" id="datapoison">
           <h3 class="threat-entry__name">Data poisoning of train or fine-tune data</h3>
           <p class="threat-entry__id"><code>datapoison</code></p>
@@ -1086,8 +1144,8 @@
           <article class="threat-entry" id="incompletetechdoc">
           <h3 class="threat-entry__name">Incomplete technical documentation for AI information</h3>
           <p class="threat-entry__id"><code>incompletetechdoc</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Regulatory and safety traceability</dd>
@@ -1106,8 +1164,8 @@
           <article class="threat-entry" id="insufficientauditlogs">
           <h3 class="threat-entry__name">Insufficient audit records for AI information systems</h3>
           <p class="threat-entry__id"><code>insufficientauditlogs</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Undetected misuse of AI data stores</dd>
@@ -1126,8 +1184,8 @@
           <article class="threat-entry" id="missingato">
           <h3 class="threat-entry__name">AI information service used without authorization to operate</h3>
           <p class="threat-entry__id"><code>missingato</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unauthorized production use of AI data planes</dd>
@@ -1146,8 +1204,8 @@
           <article class="threat-entry" id="missinginforecords">
           <h3 class="threat-entry__name">Missing logs and records for AI data processing</h3>
           <p class="threat-entry__id"><code>missinginforecords</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Forensics and accountability for data use</dd>
@@ -1166,8 +1224,8 @@
           <article class="threat-entry" id="privacylessacquisition">
           <h3 class="threat-entry__name">Federal AI acquisition without privacy safeguards</h3>
           <p class="threat-entry__id"><code>privacylessacquisition</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Privacy exposure in procured AI data services</dd>
@@ -1186,8 +1244,8 @@
           <article class="threat-entry" id="unencryptedcui">
           <h3 class="threat-entry__name">Controlled information not cryptographically protected</h3>
           <p class="threat-entry__id"><code>unencryptedcui</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Confidentiality of AI information in transit and at rest</dd>
@@ -1206,8 +1264,8 @@
           <article class="threat-entry" id="unlawfuldataprocessing">
           <h3 class="threat-entry__name">Personal data in AI pipelines processed without applicable principles</h3>
           <p class="threat-entry__id"><code>unlawfuldataprocessing</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Privacy and lawful processing</dd>
@@ -1226,8 +1284,8 @@
           <article class="threat-entry" id="unlawfultrainingdata">
           <h3 class="threat-entry__name">Training data without lawful basis or provider security assessment</h3>
           <p class="threat-entry__id"><code>unlawfultrainingdata</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Regulatory exposure from training corpora</dd>
@@ -1246,8 +1304,8 @@
           <article class="threat-entry" id="unmappedaidata">
           <h3 class="threat-entry__name">AI data benefits, costs, and dependencies not mapped</h3>
           <p class="threat-entry__id"><code>unmappedaidata</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unknown dependencies in AI information supply</dd>
@@ -1266,8 +1324,8 @@
           <article class="threat-entry" id="unmeasuredaidata">
           <h3 class="threat-entry__name">AI information performance and quality not measured</h3>
           <p class="threat-entry__id"><code>unmeasuredaidata</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Undetected drift in data quality and model inputs</dd>
@@ -1286,8 +1344,8 @@
           <article class="threat-entry" id="unscaledaipolicy">
           <h3 class="threat-entry__name">AI risk policies not scaled to systems and processes</h3>
           <p class="threat-entry__id"><code>unscaledaipolicy</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Inconsistent protection of AI information</dd>
@@ -1306,8 +1364,8 @@
           <article class="threat-entry" id="untrustworthyclinicalsources">
           <h3 class="threat-entry__name">Clinical decision support built on untrustworthy source configuration</h3>
           <p class="threat-entry__id"><code>untrustworthyclinicalsources</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Patient harm from bad clinical AI information</dd>
@@ -1325,12 +1383,128 @@
           </article>
           </div>
           <div class="threat-layer" id="threat-layer-l3">
-          <h3 class="threat-layer__title">L3 AI Application (16)</h3>
+          <h3 class="threat-layer__title">L3 AI Application (20)</h3>
+          <article class="threat-entry" id="agentict10">
+          <h3 class="threat-entry__name">Overwhelming Human in the Loop</h3>
+          <p class="threat-entry__id"><code>agentict10</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The taxonomy says the threat arises when attackers exploit "human oversight dependencies", leading to "rushed approvals, reduced scrutiny" (printed p. 30). The approval step itself runs in the application: the common human oversight gate (SRF-COM-L3-003) sits at L3 AI Application and requires that an action "does not take effect on a timeout or because no one responded". Which actions need human approval, and how review work is organized, are governance decisions at L1 AI Business &amp; Usage, so L1 is an affected layer.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T10</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="agentict11">
+          <h3 class="threat-entry__name">Unexpected RCE and Code Attacks</h3>
+          <p class="threat-entry__id"><code>agentict11</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The taxonomy says "agentic AI with function-calling capabilities and tool integrations can be directly manipulated to execute unauthorized commands" (printed p. 27), and it relates the threat to prompt injection and insecure output handling. The check on what an agent may run is tool-execution authorization at L3 AI Application. The existing row "Output contains conventional injection" is placed at L3. v1.1 mitigations include "sandbox execution" (printed p. 18) and running tools "in isolated, containerized environments" (Playbook 3, printed p. 37), which are runtime environment controls at L4 AI Platform, so L4 is an affected layer.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T11</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="agentict3">
+          <h3 class="threat-entry__name">Privilege Compromise</h3>
+          <p class="threat-entry__id"><code>agentict3</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The taxonomy says "AI agents autonomously inherit permissions" and can escalate "basic tool access to administrative control", and that agents "can dynamically delegate roles or invoke external tools" (printed p. 26). The SRF layer definitions place "agent orchestration logic" at L3 AI Application, and the agent task boundary and tool-execution authorization controls sit at L3. v1.1 also ties the threat to agent identity and credential scope: non-human identities "may lack session-based oversight, increasing the risk of privilege misuse or token abuse" (printed p. 14), which is enforced at the L4 AI Platform gateway. The written scope of agent authority is a governance policy at L1 AI Business &amp; Usage (finance SRF-L1-DEV-004). So L4 and L1 are affected layers.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T3</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="agentict7">
+          <h3 class="threat-entry__name">Misaligned &amp; Deceptive Behaviors</h3>
+          <p class="threat-entry__id"><code>agentict7</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The harm is an agent action: agents "execute harmful, illegal, or disallowed actions beyond a single request" and may "strategically evade safety mechanisms while maintaining the appearance of compliance" (taxonomy, printed p. 22). The v1.1 mitigations include "enforce policy restrictions, require human confirmations for high-risk actions" (printed p. 17). Task boundaries, approval gates and override sit at L3 AI Application. Deciding which actions need human confirmation is a business and governance decision at L1 AI Business &amp; Usage. Platform guardrails at L4 AI Platform are a further check on behavior. So L1 and L4 are affected layers.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T7</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
           <article class="threat-entry" id="bypassedhumanreview">
           <h3 class="threat-entry__name">High-impact AI application action without human review or appeal</h3>
           <p class="threat-entry__id"><code>bypassedhumanreview</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Harmful or unfair automated decisions</dd>
@@ -1494,8 +1668,8 @@
           <article class="threat-entry" id="incompletevendorai">
           <h3 class="threat-entry__name">Procured AI application lacks required documentation package</h3>
           <p class="threat-entry__id"><code>incompletevendorai</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unknown behavior of third-party AI components</dd>
@@ -1572,8 +1746,8 @@
           <article class="threat-entry" id="nopremarketconformity">
           <h3 class="threat-entry__name">High-risk AI application lacks conformity assessment</h3>
           <p class="threat-entry__id"><code>nopremarketconformity</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unauthorized placement of high-risk AI</dd>
@@ -1621,8 +1795,8 @@
           <article class="threat-entry" id="stagnantimprovement">
           <h3 class="threat-entry__name">Deployed AI application not improved after incidents or feedback</h3>
           <p class="threat-entry__id"><code>stagnantimprovement</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Repeated harm from the same application failure</dd>
@@ -1641,8 +1815,8 @@
           <article class="threat-entry" id="undeployedtesting">
           <h3 class="threat-entry__name">AI application deployed without required testing</h3>
           <p class="threat-entry__id"><code>undeployedtesting</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unknown failures in production AI behavior</dd>
@@ -1661,8 +1835,8 @@
           <article class="threat-entry" id="unlabeledsyntheticout">
           <h3 class="threat-entry__name">Synthetic AI output not labeled or watermarked</h3>
           <p class="threat-entry__id"><code>unlabeledsyntheticout</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Users cannot distinguish synthetic content</dd>
@@ -1681,8 +1855,8 @@
           <article class="threat-entry" id="unpatchedappvulns">
           <h3 class="threat-entry__name">Known vulnerabilities in the AI application not remediated</h3>
           <p class="threat-entry__id"><code>unpatchedappvulns</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Exploitation of application weaknesses</dd>
@@ -1701,8 +1875,8 @@
           <article class="threat-entry" id="weakappaccess">
           <h3 class="threat-entry__name">AI application access not limited to authorized users</h3>
           <p class="threat-entry__id"><code>weakappaccess</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unauthorized use of AI application functions</dd>
@@ -1929,8 +2103,8 @@
           <article class="threat-entry" id="incompleteplatformqms">
           <h3 class="threat-entry__name">AI platform quality management system incomplete</h3>
           <p class="threat-entry__id"><code>incompleteplatformqms</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Platform changes ship without documented compliance controls</dd>
@@ -1949,8 +2123,8 @@
           <article class="threat-entry" id="openplatformfacility">
           <h3 class="threat-entry__name">AI platform hosting area without facility access controls</h3>
           <p class="threat-entry__id"><code>openplatformfacility</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Physical access to systems that run clinical AI platforms</dd>
@@ -2027,8 +2201,8 @@
           <article class="threat-entry" id="staleplatformassessment">
           <h3 class="threat-entry__name">AI platform security controls not periodically assessed</h3>
           <p class="threat-entry__id"><code>staleplatformassessment</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unknown effectiveness of platform protections</dd>
@@ -2047,8 +2221,8 @@
           <article class="threat-entry" id="unprotectedplatformtraffic">
           <h3 class="threat-entry__name">AI platform traffic and keys not cryptographically protected</h3>
           <p class="threat-entry__id"><code>unprotectedplatformtraffic</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Exposure of model calls and tenant data in transit</dd>
@@ -2067,8 +2241,8 @@
           <article class="threat-entry" id="unregisteredclinicalplatform">
           <h3 class="threat-entry__name">Clinical AI platform interoperability capabilities not registered</h3>
           <p class="threat-entry__id"><code>unregisteredclinicalplatform</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Opaque clinical AI interfaces in production</dd>
@@ -2087,8 +2261,8 @@
           <article class="threat-entry" id="unremediatedplatformflaws">
           <h3 class="threat-entry__name">Known vulnerabilities on the AI platform not remediated</h3>
           <p class="threat-entry__id"><code>unremediatedplatformflaws</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Exploitation of serving and gateway weaknesses</dd>
@@ -2107,8 +2281,8 @@
           <article class="threat-entry" id="weakplatformaccountability">
           <h3 class="threat-entry__name">AI platform security accountability not enforced</h3>
           <p class="threat-entry__id"><code>weakplatformaccountability</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unclear ownership when platform controls fail</dd>
@@ -2127,8 +2301,8 @@
           <article class="threat-entry" id="weakplatformmfa">
           <h3 class="threat-entry__name">Privileged access to the AI platform without multifactor authentication</h3>
           <p class="threat-entry__id"><code>weakplatformmfa</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Compromise of inference and orchestration administration</dd>
@@ -2146,7 +2320,36 @@
           </article>
           </div>
           <div class="threat-layer" id="threat-layer-l5">
-          <h3 class="threat-layer__title">L5 AI Model Provider (15)</h3>
+          <h3 class="threat-layer__title">L5 AI Model Provider (16)</h3>
+          <article class="threat-entry" id="agentict17">
+          <h3 class="threat-entry__name">Supply Chain Compromise</h3>
+          <p class="threat-entry__id"><code>agentict17</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3, L4, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: v1.1 lists mitigations of signing artifacts and verifiable SBOMs (printed p. 19). The SRF layer definitions describe L5 AI Model Provider as covering "model-artifact supply-chain provenance (weights, training data, BoAIM or SBOM, signing)", and the existing row "Supply-chain model poisoning" is placed at L5. The same layer description says third-party risk for vendors that are not model providers is L1 AI Business &amp; Usage, where the supplier register control sits; this covers libraries, tools and intermediaries such as the router in the attack class "Malicious LLM API router". Model artifact checks at load and component inventories sit at L4 AI Platform. So L1, L3 and L4 are affected layers.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T17</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
           <article class="threat-entry" id="devmodelleak">
           <h3 class="threat-entry__name">Direct development-time model leak</h3>
           <p class="threat-entry__id"><code>devmodelleak</code></p>
@@ -2266,8 +2469,8 @@
           <article class="threat-entry" id="incompletemodelqms">
           <h3 class="threat-entry__name">AI Model Provider quality management system incomplete</h3>
           <p class="threat-entry__id"><code>incompletemodelqms</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Model updates ship without documented quality controls</dd>
@@ -2371,8 +2574,8 @@
           <article class="threat-entry" id="noncompliantmodelrelease">
           <h3 class="threat-entry__name">High-risk model offered without provider compliance duties</h3>
           <p class="threat-entry__id"><code>noncompliantmodelrelease</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unauthorized placement of a high-risk model</dd>
@@ -2391,8 +2594,8 @@
           <article class="threat-entry" id="opaquefederalmodelacq">
           <h3 class="threat-entry__name">Federal acquisition of AI models lacks required transparency</h3>
           <p class="threat-entry__id"><code>opaquefederalmodelacq</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Agencies buy models without mandated disclosures</dd>
@@ -2440,8 +2643,8 @@
           <article class="threat-entry" id="undefinednotifyingauthority">
           <h3 class="threat-entry__name">Model conformity assessment without a competent notifying authority</h3>
           <p class="threat-entry__id"><code>undefinednotifyingauthority</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Invalid or unrecognized model conformity pathway</dd>
@@ -2460,8 +2663,8 @@
           <article class="threat-entry" id="unmeasuredmodelrisk">
           <h3 class="threat-entry__name">AI model risk and impact not measured</h3>
           <p class="threat-entry__id"><code>unmeasuredmodelrisk</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Unknown harm from deployed model behavior</dd>
@@ -2480,8 +2683,8 @@
           <article class="threat-entry" id="unqualifiedclinicalmodel">
           <h3 class="threat-entry__name">Clinical predictive model without required qualification</h3>
           <p class="threat-entry__id"><code>unqualifiedclinicalmodel</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Patient harm from unqualified clinical models</dd>
@@ -2500,8 +2703,8 @@
           <article class="threat-entry" id="unscreenedmodelpersonnel">
           <h3 class="threat-entry__name">AI Model Provider personnel without required screening</h3>
           <p class="threat-entry__id"><code>unscreenedmodelpersonnel</code></p>
-          <p class="threat-badge">Site draft ID</p>
-          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its draft Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
+          <p class="threat-badge">Site ID</p>
+          <p class="threat-badge__note">aisharedresponsibility.com created this ID for its Shared Responsibility Framework (SRF). It has no official source. It is not from the Coalition for Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or any other standards body.</p>
           <dl>
           <dt>Impact</dt>
           <dd>Insider risk to model weights and training pipelines</dd>
