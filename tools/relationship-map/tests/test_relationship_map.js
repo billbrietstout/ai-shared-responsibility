@@ -2655,7 +2655,7 @@ async function testPersonaRisks(browser, base) {
     await page.evaluate(() => { document.querySelectorAll('.chain-more[data-more-column="risk"]').forEach((b) => b.click()); });
     await sleep(200);
     const shown = await page.$$eval('#chain-board .chain-col[data-column="risk"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
-    const ownerNamed = threats.filter((t) => Object.values(t.accountability || {}).some((cell) => cell.accountable_persona === id)).map((t) => "risk:" + t.id);
+    const ownerNamed = threats.filter((t) => t.accountability_status === "legacy-derived-summary" && Object.values(t.accountability || {}).some((cell) => cell.accountable_persona === id)).map((t) => "risk:" + t.id);
     check(id + " chain keeps every risk that names it as owner (" + ownerNamed.length + ") and shows " + shown.length, ownerNamed.every((r) => shown.indexOf(r) !== -1), JSON.stringify(ownerNamed.filter((r) => shown.indexOf(r) === -1)));
     if (id === "ai-system-users") {
       check("AI System Users chain shows the risks linked to DEV-003 and SRF-COM-L1-001", linked.every((r) => shown.indexOf(r) !== -1) && shown.length >= linked.length, JSON.stringify({ linked: linked, shown: shown }));
@@ -3232,6 +3232,195 @@ async function testControlScopeFilter(browser, base) {
   await page.close();
 }
 
+function personaLessThreatsBody() {
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "threats.json"), "utf8"));
+  const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "persona-less-agentic-threats.json"), "utf8"));
+  doc.threats = doc.threats.concat(fixture.threats);
+  return JSON.stringify(doc);
+}
+
+async function openThreatFixture(browser, base, query) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 900 });
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.setRequestInterception(true);
+  const body = personaLessThreatsBody();
+  page.on("request", (req) => {
+    if (req.url().split("?")[0].endsWith("/data/threats.json")) {
+      req.respond({ status: 200, contentType: "application/json", body: body });
+    } else {
+      req.continue();
+    }
+  });
+  await page.goto(base + "/tools/relationship-map/index.html" + query, { waitUntil: "load" });
+  await page.waitForSelector('#map-status[data-ready="true"]', { timeout: 60000 });
+  page.__errors = errors;
+  return page;
+}
+
+async function shootViewport(page, file) {
+  if (!ARTIFACTS) return;
+  await page.screenshot({ path: path.join(ARTIFACTS, file), fullPage: false });
+}
+
+async function testLegacyAccountabilityCaptions(browser, base) {
+  console.log("\n## Legacy summary caption and persona-less caption");
+  const legacy = await openPage(browser, base, 1280, 900, "?risk=directpromptinjection");
+  const legacyCaps = await legacy.evaluate(() => {
+    const legacyNote = document.querySelector('[data-caption="legacy-summary"]');
+    const mapping = document.querySelector('[data-caption="site-mapping"]');
+    return {
+      legacy: legacyNote ? legacyNote.textContent : "",
+      mapping: mapping ? mapping.textContent : "",
+      errors: 0
+    };
+  });
+  check("legacy threat caption says legacy summary, not authoritative", legacyCaps.legacy.indexOf("legacy summary, not authoritative") !== -1, legacyCaps.legacy);
+  check("control persona caption says site mapping, informative", legacyCaps.mapping === "site mapping, informative", legacyCaps.mapping);
+  check("the two captions are different", legacyCaps.legacy !== legacyCaps.mapping && legacyCaps.mapping.indexOf("legacy summary") === -1, JSON.stringify(legacyCaps));
+  await legacy.evaluate(() => {
+    const el = document.querySelector('[data-caption="legacy-summary"]');
+    if (el) el.scrollIntoView({ block: "center" });
+  });
+  await sleep(200);
+  await shootViewport(legacy, "legacy-summary-caption-1280.png");
+  check("legacy chain has no page error", legacy.__errors.length === 0, legacy.__errors.join("; "));
+  await legacy.close();
+
+  const mapped = await openThreatFixture(browser, base, "?risk=agentict1");
+  const mappedCaps = await mapped.evaluate(() => {
+    const legacyNote = document.querySelector('[data-caption="legacy-summary"]');
+    const mapping = document.querySelector('[data-caption="site-mapping"]');
+    return {
+      legacy: legacyNote ? legacyNote.textContent : "",
+      mapping: mapping ? mapping.textContent : "",
+      title: (document.querySelector('#chain-board .chain-col[data-column="risk"] .chain-card__title') || {}).textContent || ""
+    };
+  });
+  check("persona-less row with a control shows Memory Poisoning", mappedCaps.title === "Memory Poisoning", mappedCaps.title);
+  check("persona-less row does not show the legacy summary caption", mappedCaps.legacy === "", mappedCaps.legacy);
+  check("persona-less row captions the control persona as site mapping, informative", mappedCaps.mapping === "site mapping, informative", mappedCaps.mapping);
+  await mapped.evaluate(() => {
+    const el = document.querySelector('[data-caption="site-mapping"]');
+    if (el) el.scrollIntoView({ block: "center" });
+  });
+  await sleep(200);
+  await shootViewport(mapped, "persona-less-site-mapping-caption-1280.png");
+  check("persona-less mapped chain has no page error", mapped.__errors.length === 0, mapped.__errors.join("; "));
+  await mapped.close();
+
+  const unmapped = await openThreatFixture(browser, base, "?risk=agenticunmapped");
+  const unmappedCaps = await unmapped.evaluate(() => {
+    const note = document.querySelector('[data-caption="no-control-mapped"]');
+    const legacyNote = document.querySelector('[data-caption="legacy-summary"]');
+    return {
+      note: note ? note.textContent : "",
+      legacy: legacyNote ? legacyNote.textContent : ""
+    };
+  });
+  check("persona-less row with no control says no control mapped yet", unmappedCaps.note === "no control mapped yet", unmappedCaps.note);
+  check("unmapped persona-less row has no legacy summary caption", unmappedCaps.legacy === "", unmappedCaps.legacy);
+  await unmapped.evaluate(() => {
+    const el = document.querySelector('[data-caption="no-control-mapped"]');
+    if (el) el.scrollIntoView({ block: "center" });
+  });
+  await sleep(200);
+  await shootViewport(unmapped, "persona-less-no-control-caption-1280.png");
+  check("persona-less unmapped chain has no page error", unmapped.__errors.length === 0, unmapped.__errors.join("; "));
+  await unmapped.close();
+}
+
+async function testDetailsPanelAccountabilityFixes(browser, base) {
+  console.log("\n## Details panel accountability wording");
+  const queries = [
+    "?persona=application-developer",
+    "?type=risk&node=directpromptinjection",
+    "?type=persona&node=application-developer&view=list"
+  ];
+  for (const query of queries) {
+    const page = await openPage(browser, base, 1280, 900, query);
+    await sleep(200);
+    const text = await page.$eval("#details-chain", (el) => el.innerText);
+    check("details panel has no undefined text for " + query, text.indexOf("undefined") === -1, text.slice(0, 200));
+    await page.close();
+  }
+
+  const persona = await openPage(browser, base, 1280, 900, "?persona=application-developer");
+  const legacyPanel = await persona.evaluate(() => {
+    const panel = document.getElementById("details-chain").innerText;
+    const noteCount = (panel.match(/Legacy summary, not authoritative\./g) || []).length;
+    const riskLines = panel.split("\n").filter((line) => /^Risk owner in /.test(line));
+    const legacyInRiskLines = riskLines.filter((line) => /legacy summary, not authoritative/i.test(line)).length;
+    return { panel, noteCount, riskLines: riskLines.length, legacyInRiskLines };
+  });
+  check("persona start shows the legacy summary note once in the details panel", legacyPanel.noteCount === 1, String(legacyPanel.noteCount));
+  check("no Risk owner line repeats the legacy summary caption", legacyPanel.legacyInRiskLines === 0, String(legacyPanel.legacyInRiskLines));
+  await persona.evaluate(() => {
+    const el = document.querySelector(".details");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(persona, "details-panel-persona-application-developer-1280.png");
+  await persona.close();
+
+  const risk = await openPage(browser, base, 1280, 900, "?type=risk&node=directpromptinjection");
+  await risk.evaluate(() => {
+    const btn = document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+    if (btn) btn.click();
+  });
+  await sleep(300);
+  const controlFocus = await risk.evaluate(() => {
+    const related = document.getElementById("details-related");
+    const block = related ? related.parentElement.innerText : "";
+    return {
+      kind: document.getElementById("details-kind").textContent,
+      related: block,
+      namedOn: /is named on \d+ control/.test(block)
+    };
+  });
+  check("control focus keeps the details kind Control", controlFocus.kind === "Control", controlFocus.kind);
+  check("control focus with no accountable controlCount shows no named-on count sentence in related", !controlFocus.namedOn, controlFocus.related.slice(0, 240));
+  await risk.evaluate(() => {
+    const el = document.querySelector(".details");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(risk, "details-panel-control-focus-1280.png");
+  check("details panel fix pages have no page error", risk.__errors.length === 0, risk.__errors.join("; "));
+  await risk.close();
+}
+
+async function testPersonaStartLegacyCaption(browser, base) {
+  console.log("\n## Persona start does not repeat the legacy summary");
+  const page = await openPage(browser, base, 1280, 900, "?persona=application-developer");
+  const measured = await page.evaluate(() => {
+    const col = document.querySelector('#chain-board .chain-col[data-column="accountable"]');
+    const body = col ? col.querySelector(".chain-col__body") : null;
+    const notes = Array.from(document.querySelectorAll('#chain-board [data-caption="legacy-summary"]'));
+    const cells = body ? Array.from(body.children) : [];
+    return {
+      heading: document.querySelector("#chain-heading") ? document.querySelector("#chain-heading").textContent : "",
+      noteCount: notes.length,
+      repeatingCells: cells.filter((el) => (el.textContent || "").indexOf("legacy summary, not authoritative") !== -1).length,
+      bodyHeight: body ? body.getBoundingClientRect().height : -1,
+      errors: 0
+    };
+  });
+  check("persona start opens Application Developer", measured.heading.indexOf("Application Developer") !== -1, measured.heading);
+  check("persona start renders no legacy summary caption", measured.noteCount === 0, String(measured.noteCount));
+  check("no Accountable cell repeats the legacy note", measured.repeatingCells === 0, String(measured.repeatingCells));
+  check("Accountable column body stays under 400 px at 1280", measured.bodyHeight > 0 && measured.bodyHeight < 400, String(measured.bodyHeight));
+  await page.evaluate(() => {
+    const el = document.querySelector("#chain-heading") || document.querySelector("#chain-board");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(page, "persona-start-fixed-1280.png");
+  check("persona start has no page error", page.__errors.length === 0, page.__errors.join("; "));
+  await page.close();
+}
+
 async function main() {
   const server = await serve();
   const base = "http://127.0.0.1:" + server.address().port;
@@ -3277,6 +3466,9 @@ async function main() {
       ["phoneSheet", () => testPhoneSheet(browser, base)],
       ["deepLinkRefresh", () => testDeepLinkRefresh(browser, base)],
       ["urlState", () => testUrlState(browser, base)],
+      ["legacyAccountabilityCaptions", () => testLegacyAccountabilityCaptions(browser, base)],
+      ["detailsPanelAccountabilityFixes", () => testDetailsPanelAccountabilityFixes(browser, base)],
+      ["personaStartLegacyCaption", () => testPersonaStartLegacyCaption(browser, base)],
       ["legacyModeLinks", () => testLegacyModeLinks(browser, base)],
       ["copyChain", () => testCopyChain(browser, base)],
       ["chainBadgesCopySymptom", () => testChainBadgesCopySymptom(browser, base)],

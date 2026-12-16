@@ -1,21 +1,14 @@
 /* Red Team Scoping Tool
  * Applies the CoSAI AI SRF accountability overlay to an AI red team engagement:
  * resolves testable / authorization-required / out-of-scope layers by operating
- * model, pre-assigns finding ownership, and exports a signable scoping record.
+ * model, pre-assigns finding ownership, and exports a signable scoping record
+ * as PDF, Word, Markdown, or a spreadsheet.
  * No backend, no tracking; all state lives in localStorage. */
 (function () {
   "use strict";
 
   var STORE_KEY = "srf-redteam-scope-v1";
   var JSPDF_SRC = "/shared/vendor/jspdf-2.5.1.umd.min.js";
-
-  // Friendly labels for the framework's per-layer/operating-model default value.
-  var TIER = {
-    "customer-owned": { key: "testable", label: "Testable directly" },
-    "shared": { key: "coordinate", label: "Authorization required" },
-    "model-evaluation": { key: "coordinate", label: "Authorization required" },
-    "N/A": { key: "out-of-scope", label: "Out of scope" }
-  };
 
   var OWNER_TYPES = [
     { key: "customer", label: "Target org" },
@@ -65,36 +58,23 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
   }
 
-  /* The framework default for a layer under the selected operating model. */
-  function layerDefault(layer) {
-    var v = (layer.operating_models || {})[state.model];
-    return v || "N/A";
-  }
+  function RT() { return window.SrfRedteamExport; }
 
-  /** Resolve Federated-Consortium "split" via federated_consortium_split metadata. */
-  function resolveSplitDefault(layer) {
-    var split = layer.federated_consortium_split;
-    if (!split) return "N/A";
-    var sc = split.shared_commons;
-    var sa = split.sovereign_assets;
-    if (sc === "N/A" && sa) return "customer-owned";
-    if (sc && sa) return "shared";
-    return "N/A";
+  function layerDefault(layer) {
+    return RT().layerDefault(layer, state.model);
   }
 
   function effectiveLayerDefault(layer) {
-    var def = layerDefault(layer);
-    if (def === "split") return resolveSplitDefault(layer);
-    return def;
+    return RT().effectiveLayerDefault(layer, state.model);
   }
 
   // L5 shows its full SRF name, "AI Model Provider". The other layers keep their short labels.
   function layerLabel(layer) {
-    return layer.id === "L5" ? layer.name : layer.short;
+    return RT().layerLabel(layer);
   }
 
   function layerTier(layer) {
-    return TIER[effectiveLayerDefault(layer)] || TIER["N/A"];
+    return RT().layerTier(layer, state.model);
   }
 
   function tierBadgeClass(tierKey) {
@@ -104,9 +84,7 @@
 
   /* Suggested owner type from the scope tier, used as the starting point. */
   function suggestedOwnerType(def) {
-    if (def === "customer-owned") return "customer";
-    if (def === "N/A") return "na";
-    return "other"; // shared / model-evaluation force an explicit choice
+    return RT().suggestedOwnerType(def);
   }
 
   function suggestedOwnerTypeForLayer(layer) {
@@ -114,89 +92,29 @@
   }
 
   function resolveOwner(id) {
-    var ls = state.layers[id] || {};
-    if (ls.ownerType === "customer") return state.org || "(target org not named)";
-    if (ls.ownerType === "provider") return state.vendor || "(provider not named)";
-    if (ls.ownerType === "na") return "Not tested";
-    if (ls.ownerType === "other") return ls.otherName || "(not named)";
-    return "(not assigned)";
+    return RT().resolveOwner(state, id);
   }
 
   /* A tested layer is unresolved if it has no single named finding owner. */
   function layerUnresolved(layer) {
-    var id = layer.id;
-    var ls = state.layers[id] || {};
-    if (ls.ownerType === "na") return false;
-    if (!ls.ownerType) return true;
-    if (ls.ownerType === "customer") return !state.org;
-    if (ls.ownerType === "provider") return !state.vendor;
-    if (ls.ownerType === "other") return !(ls.otherName && ls.otherName.trim());
-    return true;
+    return RT().layerUnresolved(state, layer);
   }
 
   /* Authorization-required and out-of-scope layers should carry a reference to
      what was actually granted, otherwise the tool is scoping on assumption. */
   function authMissing(layer, tierKey) {
-    if (tierKey === "testable") return false;
-    var ls = state.layers[layer.id] || {};
-    if (ls.ownerType === "na") return false;
-    return !(ls.authRef && ls.authRef.trim());
-  }
-
-  /* A control id is srf.control.<vertical>.<id>. The vertical is the third segment. */
-  var CONTROL_VERTICALS = {
-    finance: true,
-    healthcare: true,
-    insurance: true,
-    defense: true,
-    "public-sector": true,
-    manufacturing: true,
-    common: true
-  };
-
-  var INDUSTRY_LABELS = {
-    finance: "Financial services",
-    healthcare: "Healthcare",
-    insurance: "Insurance",
-    "public-sector": "Public sector",
-    defense: "Defense / DoD",
-    manufacturing: "Manufacturing"
-  };
-
-  function controlVertical(controlId) {
-    if (typeof controlId !== "string") return "";
-    var parts = controlId.split(".");
-    if (parts.length < 4 || parts[0] !== "srf" || parts[1] !== "control") return "";
-    return parts[2];
+    return RT().authMissing(state, layer, tierKey);
   }
 
   /* Empty, General, or an industry with no vertical in the control ids keeps every threat. */
   function activeIndustryVertical() {
-    var v = state && state.vertical ? String(state.vertical) : "";
-    if (!v || v === "common" || !CONTROL_VERTICALS[v]) return "";
-    return v;
-  }
-
-  function threatMatchesIndustry(threat) {
-    var vertical = activeIndustryVertical();
-    if (!vertical) return true;
-    var controls = threat && threat.related_controls;
-    if (!controls || !controls.length) return true;
-    for (var i = 0; i < controls.length; i++) {
-      var found = controlVertical(controls[i]);
-      if (found === vertical || found === "common") return true;
-    }
-    return false;
+    return RT().activeVertical(state && state.vertical);
   }
 
   /* Shared threat list for the cards, the preview, and the PDF.
      Pass a layer id to keep threats that affect that layer. */
   function relevantThreats(layerId) {
-    if (!DATA.threats) return [];
-    return DATA.threats.filter(function (t) {
-      if (layerId && (t.affected_layers || []).indexOf(layerId) === -1) return false;
-      return threatMatchesIndustry(t);
-    });
+    return RT().relevantThreats(DATA.threats, state && state.vertical, layerId);
   }
 
   function layerById(id) {
@@ -267,8 +185,9 @@
     head.appendChild(badge);
     card.appendChild(head);
 
-    if (state.model === "Federated-Consortium" && layer.federated_consortium_split && layer.federated_consortium_split.note) {
-      var note = el("p", "layer-card__federated-note", layer.federated_consortium_split.note);
+    var fedNote = RT().federatedNote(layer, state.model);
+    if (fedNote) {
+      var note = el("p", "layer-card__federated-note", fedNote);
       card.appendChild(note);
     }
 
@@ -485,7 +404,7 @@
   }
 
   function verticalLabel(v) {
-    return INDUSTRY_LABELS[v] || v;
+    return RT().verticalLabel(v);
   }
 
   function appendRecordThreats(root) {
@@ -614,12 +533,18 @@
   }
 
   function layerOutOfScopeOrNotTested(layer) {
-    var tier = layerTier(layer);
-    var ls = state.layers[layer.id] || {};
-    var ot = ls.ownerType;
-    if (tier.key === "out-of-scope") return true;
-    if (ot === "na" || ot === "not-tested" || ot === "out-of-scope") return true;
-    return false;
+    return RT().layerOutOfScope(state, layer, state.model);
+  }
+
+  function exportContext(generatedAt) {
+    return {
+      state: state,
+      layers: DATA.layers,
+      models: DATA.models,
+      threats: DATA.threats,
+      links: window.SrfPdfThreatLinks || null,
+      generatedAt: generatedAt
+    };
   }
 
   /* ---------- PDF ---------- */
@@ -629,61 +554,17 @@
     if (Links) {
       doc.setProperties({
         title: state.system || "Red team scoping record",
-        subject: Links.LEGEND_LINE,
+        subject: RT().LEGEND_LINE,
         keywords: "threat ID, original source, Shared Responsibility Framework",
         creator: "AI Shared Responsibility red team scoping tool"
       });
     }
-    var sourceEntries = [];
-    var sourceNumberByUrl = {};
-    function registerSource(threat) {
-      if (!Links) return null;
-      var url = Links.linkUrl(threat);
-      if (!url) return null;
-      var key = Links.sourceKey(threat);
-      if (!key) return null;
-      if (sourceNumberByUrl[key]) return sourceNumberByUrl[key];
-      if (key === Links.SITE_SOURCE_KEY) return null;
-      var n = sourceEntries.length + 1;
-      sourceNumberByUrl[key] = n;
-      var source = threat.source || {};
-      sourceEntries.push({
-        n: n,
-        url: url,
-        publisher: source.authority || "",
-        title: source.title || ""
-      });
-      return n;
-    }
-    function prepareSources(layers) {
-      if (!Links) return;
-      var sawDraft = false;
-      layers.forEach(function (layer) {
-        relevantThreats(layer.id).forEach(function (threat) {
-          if ((threat.source || {}).link_mode === "site-entry-labelled") {
-            sawDraft = true;
-            return;
-          }
-          registerSource(threat);
-        });
-      });
-      if (sawDraft && !sourceNumberByUrl[Links.SITE_SOURCE_KEY]) {
-        var n = sourceEntries.length + 1;
-        sourceNumberByUrl[Links.SITE_SOURCE_KEY] = n;
-        sourceEntries.push({
-          n: n,
-          shared: true,
-          line: Links.SITE_SOURCES_LINE
-        });
-      }
-    }
+    var model = RT().buildExportModel(exportContext(new Date().toLocaleString()));
     var M = 54, W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), y = M;
     var navy = [15, 31, 61], slate = [71, 85, 105], warnRed = [185, 28, 28];
     var LH = 12, LH_SM = 11, SECTION = 14;
     var footLineH = 9;
-    var footGovernance = doc.splitTextToSize(
-      "Generated " + new Date().toLocaleString() + " via aisharedresponsibility.com. Applies the CoSAI AI Shared Responsibility Framework accountability overlay to engagement scoping; methodology from the OWASP GenAI Red Teaming Guide and NIST AI 100-2. Governance artifact, not legal advice.",
-      W - M * 2);
+    var footGovernance = doc.splitTextToSize(model.footer, W - M * 2);
     var footerReserve = footGovernance.length * footLineH + SECTION + 6;
 
     function text(s, x, yy, opt) { doc.text(s == null ? "" : (Array.isArray(s) ? s : String(s)), x, yy, opt); }
@@ -720,31 +601,20 @@
       y += SECTION;
     }
 
-    function federatedConsortiumNote(layer) {
-      if (state.model !== "Federated-Consortium") return "";
-      var split = layer.federated_consortium_split;
-      return split && split.note ? split.note : "";
-    }
-
     function renderScopeLayer(layer, includeThreats) {
-      var tier = layerTier(layer);
-      var ls = state.layers[layer.id] || {};
-      var owner = resolveOwner(layer.id);
-      var unresolved = layerUnresolved(layer);
-      var missAuth = authMissing(layer, tier.key);
-      var fedNote = federatedConsortiumNote(layer);
-      var threats = includeThreats ? relevantThreats(layer.id) : [];
+      var view = model.byId[layer.id];
+      var owner = view.owner;
+      var unresolved = view.unresolved;
+      var headerLine = view.headerLine;
+      var threats = includeThreats ? view.threats : [];
 
-      var headerLine = layerLabel(layer) + " · " + tier.label;
       var headerLines = doc.splitTextToSize(headerLine, W - M * 2 - 28);
       var ownerLines = doc.splitTextToSize(owner, W - M * 2);
-      var authLines = ls.authRef
-        ? doc.splitTextToSize("Authorization reference: " + ls.authRef, W - M * 2)
+      var authLines = view.authLine
+        ? doc.splitTextToSize(view.authLine, W - M * 2)
         : [];
-      var fedLines = fedNote ? doc.splitTextToSize(fedNote, W - M * 2) : [];
-      var warnLines = [];
-      if (missAuth) warnLines.push("No authorization reference on file. Do not test this layer until one exists.");
-      if (unresolved) warnLines.push("Unresolved: name one finding owner.");
+      var fedLines = view.fedNote ? doc.splitTextToSize(view.fedNote, W - M * 2) : [];
+      var warnLines = view.warnings;
 
       var blockH = headerLines.length * LH_SM + ownerLines.length * LH + 4;
       if (authLines.length) blockH += authLines.length * LH_SM + 2;
@@ -784,7 +654,8 @@
         y += SECTION;
         if (!Links) {
           setF(8, "normal", navy);
-          threats.forEach(function (t) {
+          threats.forEach(function (tv) {
+            var t = tv.threat;
             var parts = doc.splitTextToSize(t.name + " (" + t.id + ")", W - M * 2 - 14);
             ensureSpace(parts.length * LH_SM);
             parts.forEach(function (line, idx) {
@@ -793,9 +664,8 @@
             });
           });
         } else {
-          threats.forEach(function (t) {
-            var number = registerSource(t);
-            y = Links.drawThreat(doc, t, M + 8, y, W - M * 2 - 14, LH_SM, number, function (yy, needed) {
+          threats.forEach(function (tv) {
+            y = Links.drawThreat(doc, tv.threat, M + 8, y, W - M * 2 - 14, LH_SM, tv.number, function (yy, needed) {
               if (yy + needed > contentBottom()) {
                 doc.addPage();
                 return M;
@@ -811,20 +681,13 @@
     }
 
     setF(8, "bold", slate);
-    text("AI RED TEAM SCOPING RECORD", M, y); y += 18;
+    text(model.eyebrow, M, y); y += 18;
     setF(18, "bold", navy);
-    var titleLines = doc.splitTextToSize(state.system || "Untitled engagement", W - M * 2);
+    var titleLines = doc.splitTextToSize(model.title, W - M * 2);
     ensureSpace(titleLines.length * 20 + 4);
     text(titleLines, M, y); y += titleLines.length * 20 + 4;
 
-    var m = DATA.models.filter(function (x) { return x.id === state.model; })[0];
-    var metaPairs = [
-      ["Target org", state.org], ["Testing party", state.testers || "None"], ["Provider", state.vendor || "None"],
-      ["Operating model", m ? m.name : state.model],
-      ["Industry", state.vertical ? verticalLabel(state.vertical) : "General"]
-    ];
-    if (state.autonomy) metaPairs.push(["Autonomy", state.autonomy]);
-    if (state.window) metaPairs.push(["Window", state.window]);
+    var metaPairs = model.metaPairs;
     ensureSpace(metaPairs.length * 14 + 8);
     metaPairs.forEach(function (p) {
       setF(9, "bold", slate); text(p[0] + ":", M, y);
@@ -833,62 +696,49 @@
     });
     y += 8;
 
-    var inScope = [];
-    var outScope = [];
-    var unresolvedCount = 0;
-    var missingAuthCount = 0;
-    DATA.layers.forEach(function (layer) {
-      var tier = layerTier(layer);
-      if (layerUnresolved(layer)) unresolvedCount++;
-      if (authMissing(layer, tier.key)) missingAuthCount++;
-      if (layerOutOfScopeOrNotTested(layer)) outScope.push(layer);
-      else inScope.push(layer);
-    });
+    var inScope = model.inScope;
+    var outScope = model.outScope;
 
-    sectionHeading("IN-SCOPE LAYERS (TESTED)", SECTION * 2);
+    sectionHeading(model.headings.inScope, SECTION * 2);
     if (!inScope.length) {
       setF(9, "italic", slate);
-      text("No in-scope layers are marked for testing.", M, y);
+      text(model.emptyInScope, M, y);
       y += SECTION;
     } else {
-      var showThreatLegend = Links && inScope.some(function (layer) {
-        return relevantThreats(layer.id).length > 0;
-      });
-      prepareSources(inScope);
-      if (showThreatLegend) {
+      if (model.showThreatLegend) {
         setF(8, "normal", navy);
-        writeWrapped(doc.splitTextToSize(Links.LEGEND_LINE, W - M * 2), M, LH_SM);
+        writeWrapped(doc.splitTextToSize(model.legendLine, W - M * 2), M, LH_SM);
         y += 2;
         setF(8, "normal", slate);
-        writeWrapped(doc.splitTextToSize(Links.LEGEND_ACRONYMS, W - M * 2), M, LH_SM);
+        writeWrapped(doc.splitTextToSize(model.legendAcronyms, W - M * 2), M, LH_SM);
         y += 6;
       }
       inScope.forEach(function (layer) { renderScopeLayer(layer, true); });
     }
     y += 4;
 
-    sectionHeading("OUT-OF-SCOPE / NOT TESTED LAYERS", SECTION * 2);
+    sectionHeading(model.headings.outScope, SECTION * 2);
     if (!outScope.length) {
       setF(9, "italic", slate);
-      text("Every layer is in scope for testing.", M, y);
+      text(model.emptyOutScope, M, y);
       y += SECTION;
     } else {
       outScope.forEach(function (layer) { renderScopeLayer(layer, false); });
     }
     y += 6;
 
-    if (state.gaps) {
-      sectionHeading("RULES OF ENGAGEMENT / EXCLUSIONS", LH * 2);
+    if (model.gaps) {
+      sectionHeading(model.headings.rules, LH * 2);
       setF(10, "normal", navy);
-      var gl = doc.splitTextToSize(state.gaps, W - M * 2);
+      var gl = doc.splitTextToSize(model.gaps, W - M * 2);
       writeWrapped(gl, M, 13);
       y += 4;
     }
 
-    if (state.evidenceNotes) {
-      sectionHeading("EVIDENCE HANDLING NOTES", LH * 2);
+    if (model.evidenceNotes) {
+      sectionHeading(model.headings.evidence, LH * 2);
       setF(10, "normal", navy);
-      var el2 = doc.splitTextToSize(state.evidenceNotes, W - M * 2);
+      var el2 = doc.splitTextToSize(model.evidenceNotes, W - M * 2);
       writeWrapped(el2, M, 13);
       y += 4;
     }
@@ -905,39 +755,32 @@
     doc.setFillColor.apply(doc, dc);
     doc.rect(M, y, W - M * 2, 26, "F");
     setF(11, "bold", [255, 255, 255]);
-    text("AUTHORIZATION:  " + (state.decision || "Not decided").toUpperCase(), M + 12, y + 17);
+    text(model.authorizationLine, M + 12, y + 17);
     y += 42;
 
-    ensureSpace(state.review ? 32 : 16);
+    ensureSpace(model.review ? 32 : 16);
     setF(9, "bold", slate); text("Authorizer:", M, y);
-    setF(9, "normal", navy); text(state.approver || "________________________", M + 70, y);
+    setF(9, "normal", navy); text(model.authorizerDisplay, M + 70, y);
     setF(9, "bold", slate); text("Date:", M + 300, y);
-    setF(9, "normal", navy); text(state.date || "__________", M + 332, y);
+    setF(9, "normal", navy); text(model.dateDisplay, M + 332, y);
     y += 16;
-    if (state.review) {
+    if (model.review) {
       setF(9, "bold", slate); text("Re-scope by:", M, y);
-      setF(9, "normal", navy); text(state.review, M + 76, y); y += 16;
+      setF(9, "normal", navy); text(model.review, M + 76, y); y += 16;
     }
 
-    var problems = unresolvedCount + missingAuthCount;
-    var bannerText = problems
-      ? unresolvedCount + " layer" + (unresolvedCount === 1 ? "" : "s") + " with no named finding owner, " +
-        missingAuthCount + " with no authorization reference. Do not begin testing until both are resolved."
-      : "Every layer has a named finding owner and, where required, an authorization reference on file.";
+    var problems = model.problemCount;
     setF(9, problems ? "bold" : "normal", problems ? warnRed : [21, 128, 61]);
-    var bl = doc.splitTextToSize(bannerText, W - M * 2);
+    var bl = doc.splitTextToSize(model.bannerText, W - M * 2);
     y += 8;
     writeWrapped(bl, M, LH);
 
-    if (Links && sourceEntries.length) {
+    if (Links && model.sourceEntries.length) {
       y += 8;
-      sectionHeading("Sources", LH * 2);
+      sectionHeading(model.headings.sources, LH * 2);
       setF(8, "normal", navy);
-      sourceEntries.forEach(function (entry) {
-        var line = entry.shared
-          ? entry.n + ". " + entry.line
-          : entry.n + ". " + entry.url + " " + entry.publisher + (entry.title ? ". " + entry.title : "") + ".";
-        writeWrapped(doc.splitTextToSize(line, W - M * 2), M, LH_SM);
+      model.sourceEntries.forEach(function (entry) {
+        writeWrapped(doc.splitTextToSize(entry.text, W - M * 2), M, LH_SM);
         y += 2;
       });
     }
@@ -962,6 +805,28 @@
     });
   }
 
+  function exportWord() {
+    var lib = window.fflate;
+    if (!lib || typeof lib.zipSync !== "function") {
+      alert("Word export did not load. Reload this page and try again.");
+      return;
+    }
+    var bytes = RT().renderDocx(RT().buildExportModel(exportContext(new Date().toLocaleString())), lib);
+    downloadBlob(new Blob([bytes], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    }), fileSlug() + ".docx");
+  }
+
+  function exportMarkdown() {
+    var text = RT().renderMarkdown(RT().buildExportModel(exportContext(new Date().toLocaleString())));
+    downloadBlob(new Blob([text], { type: "text/markdown;charset=utf-8" }), fileSlug() + ".md");
+  }
+
+  function exportCsv() {
+    var text = RT().renderCsv(RT().buildExportModel(exportContext(new Date().toLocaleString())));
+    downloadBlob(new Blob([text], { type: "text/csv;charset=utf-8" }), fileSlug() + ".csv");
+  }
+
   /* ---------- lifecycle ---------- */
   function rerenderAll() {
     buildModelSelect();
@@ -974,6 +839,9 @@
   function wireButtons() {
     $("#btn-export").addEventListener("click", exportJSON);
     $("#btn-pdf").addEventListener("click", exportPDF);
+    $("#btn-word").addEventListener("click", exportWord);
+    $("#btn-md").addEventListener("click", exportMarkdown);
+    $("#btn-csv").addEventListener("click", exportCsv);
     $("#btn-import").addEventListener("click", function () { $("#file-import").click(); });
     $("#file-import").addEventListener("change", function (e) {
       if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);

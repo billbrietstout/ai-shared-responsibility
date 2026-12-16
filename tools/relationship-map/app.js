@@ -976,6 +976,25 @@
     return (catalog && catalog.personaName && catalog.personaName[id]) || id;
   }
 
+  var LEGACY_ACCOUNTABILITY_STATUS = "legacy-derived-summary";
+  var LEGACY_SUMMARY_CAPTION = "legacy summary, not authoritative";
+  var SITE_MAPPING_CAPTION = "site mapping, informative";
+
+  /* A threat persona is read only when the row carries the legacy status.
+     A missing accountability key returns null and does not throw. */
+  function legacyAccountability(threat) {
+    if (!threat || threat.accountability_status !== LEGACY_ACCOUNTABILITY_STATUS) return null;
+    var acc = threat.accountability;
+    if (!acc || typeof acc !== "object" || Array.isArray(acc)) return null;
+    return acc;
+  }
+
+  function legacyCell(threat, modelId) {
+    var acc = legacyAccountability(threat);
+    if (!acc) return {};
+    return acc[modelId] || {};
+  }
+
   function modelName(id) {
     return modelShort[id] || id;
   }
@@ -1134,7 +1153,7 @@
       if (!threat) return;
       MODEL_ORDER.forEach(function (modelId) {
         if (!hasModel(modelId)) return;
-        var cell = (threat.accountability || {})[modelId] || {};
+        var cell = legacyCell(threat, modelId);
         if (cell.accountable_persona !== personaId) return;
         var party = cell.accountable_party || "";
         var label = ACCOUNTABILITY_PARTY_LABEL[party] || party || "accountable";
@@ -1236,17 +1255,19 @@
   }
 
   function riskCard(threat) {
+    var summary = legacyAccountability(threat);
     var owners = [];
     MODEL_ORDER.forEach(function (modelId) {
       if (!hasModel(modelId)) return;
-      var cell = (threat.accountability || {})[modelId] || {};
+      var cell = summary ? (summary[modelId] || {}) : {};
       owners.push({
         model: modelId,
         label: modelName(modelId),
         personaId: cell.accountable_persona || "",
         name: cell.accountable_persona ? personaLabel(cell.accountable_persona) : "",
         gap: !!cell.no_linked_control_in_model,
-        sharedContext: ((cell.responsibility || {}).customer === "shared" || (cell.responsibility || {}).provider === "shared")
+        sharedContext: ((cell.responsibility || {}).customer === "shared" || (cell.responsibility || {}).provider === "shared"),
+        legacy: !!summary && !!cell.accountable_persona
       });
     });
     var source = riskSource(threat);
@@ -1261,7 +1282,8 @@
       attackSurface: threat.attack_surface || "",
       mappings: mappingLines(threat),
       attacks: (catalog.attacksByThreat && catalog.attacksByThreat[threat.id]) || [],
-      owners: owners
+      owners: owners,
+      personaLess: !summary
     };
   }
 
@@ -1442,6 +1464,10 @@
   }
 
   function pushControlGaps(chain, threat, controlCount) {
+    if (!legacyAccountability(threat)) {
+      if (!controlCount) chain.columnNotes.accountable = "no control mapped yet";
+      return;
+    }
     function gapFor(modelId) {
       var label = modelName(modelId);
       chain.gaps.push({
@@ -1451,13 +1477,13 @@
     }
     if (!isAllModels()) {
       selectedModels.forEach(function (modelId) {
-        var row = ((threat || {}).accountability || {})[modelId] || {};
+        var row = legacyCell(threat, modelId);
         if (!controlCount || row.no_linked_control_in_model) gapFor(modelId);
       });
       return;
     }
     MODEL_ORDER.forEach(function (modelId) {
-      var row = ((threat || {}).accountability || {})[modelId] || {};
+      var row = legacyCell(threat, modelId);
       if (row.no_linked_control_in_model) gapFor(modelId);
     });
   }
@@ -1657,7 +1683,7 @@
       var threat = catalog.threats[threatId];
       var named = MODEL_ORDER.some(function (modelId) {
         if (!hasModel(modelId)) return false;
-        return ((threat.accountability || {})[modelId] || {}).accountable_persona === id;
+        return legacyCell(threat, modelId).accountable_persona === id;
       });
       var linked = nodes.some(function (node) {
         var direct = (threat.related_controls || []).indexOf(node.attrs.fullId) !== -1;
@@ -2141,7 +2167,7 @@
       var threat = catalog && catalog.threats && catalog.threats[ref];
       if (!threat) return;
       activeModelIds().forEach(function (modelId) {
-        var pid = ((threat.accountability || {})[modelId] || {}).accountable_persona;
+        var pid = legacyCell(threat, modelId).accountable_persona;
         if (pid) activePersonaRefs[pid] = true;
       });
     });
@@ -2793,6 +2819,21 @@
       var boxes = controlPack ? controlPack.boxes : column[1];
       var collapsible = boxes.length > COLUMN_LIMIT;
       var shownItems = collapsible && !expandedColumns[column[2]] ? boxes.slice(0, COLUMN_LIMIT) : boxes;
+      if (column[2] === "accountable" && chain.startKind === "risk") {
+        var legacyBits = [];
+        (chain.risks || []).forEach(function (risk) {
+          (risk.owners || []).forEach(function (owner) {
+            if (!owner.legacy || !owner.name) return;
+            legacyBits.push(owner.label + ": " + owner.name);
+          });
+        });
+        if (legacyBits.length) {
+          var legacyNote = makeEl("p", "chain-card__meta chain-caption chain-caption--legacy");
+          legacyNote.setAttribute("data-caption", "legacy-summary");
+          legacyNote.textContent = legacyBits.join("; ") + ". " + LEGACY_SUMMARY_CAPTION;
+          colBody.appendChild(legacyNote);
+        }
+      }
       shownItems.forEach(function (item) {
         var pressed = chainFocus === item.id;
         var button = cardButton(item.id, pressed);
@@ -2842,6 +2883,11 @@
             button.appendChild(makeEl("span", "chain-card__meta", "Control to persona. No source citation recorded yet. The control's source record names this persona."));
           }
         }
+        if (column[2] === "accountable") {
+          var mappingCaption = makeEl("span", "chain-card__meta chain-caption chain-caption--mapping", SITE_MAPPING_CAPTION);
+          mappingCaption.setAttribute("data-caption", "site-mapping");
+          button.appendChild(mappingCaption);
+        }
         appendCardBadges(button, item, column[2], chain);
         if (chain.startKind === "persona" && column[2] === "accountable" && item.id === "accountable:persona:" + personaPick) {
           var roleLine = personaModelRoles(personaPick, chain);
@@ -2870,7 +2916,12 @@
         colBody.appendChild(sectorMore);
       }
       if (!column[1].length && chain.columnNotes && chain.columnNotes[column[2]]) {
-        colBody.appendChild(makeEl("p", "chain-card__meta", chain.columnNotes[column[2]]));
+        var columnNote = makeEl("p", "chain-card__meta chain-caption");
+        columnNote.textContent = chain.columnNotes[column[2]];
+        if (chain.columnNotes[column[2]] === "no control mapped yet") {
+          columnNote.setAttribute("data-caption", "no-control-mapped");
+        }
+        colBody.appendChild(columnNote);
       }
       chain.gaps.forEach(function (gap) {
         if (gap.column !== column[2]) return;
@@ -2976,7 +3027,7 @@
       var owners = chain.risks[0].owners.filter(function (owner) { return owner.name; }).map(function (owner) {
         return owner.label + ": " + owner.name;
       });
-      lines.push(owners.length ? "No persona is recorded on a control. The risk record names " + owners.join("; ") + " as context." : "No accountable persona is recorded.");
+      lines.push(owners.length ? "No persona is recorded on a control. The risk record names " + owners.join("; ") + " as context. " + LEGACY_SUMMARY_CAPTION + "." : "No accountable persona is recorded.");
     } else {
       lines.push("No accountable persona is recorded.");
     }
@@ -3102,7 +3153,7 @@
         } else {
           row.appendChild(document.createTextNode(line.label + ": "));
           row.appendChild(makeLink("/personas/#" + line.personaId, line.name));
-          row.appendChild(document.createTextNode(". Named on " + unit(count, "control", "controls") + " in this chain."));
+          row.appendChild(document.createTextNode(". Named on " + unit(count, "control", "controls") + " in this chain. " + SITE_MAPPING_CAPTION + "."));
         }
         account.appendChild(row);
         if (!line.missing && line.personaId && !layersShown[line.personaId] && graph.hasNode("persona:" + line.personaId)) {
@@ -3112,11 +3163,20 @@
         }
       });
       if (chain.personaCards.length) {
-        appendSentence(account, "Control to persona. No source citation recorded yet. Each persona comes from controls that name it as accountable.");
+        appendSentence(account, "Control to persona. No source citation recorded yet. Each persona comes from controls that name it as accountable. " + SITE_MAPPING_CAPTION + ".");
       }
     }
     if (!chain.personaCards.length) {
       appendSentence(account, "No accountable persona is recorded for the selected operating model.");
+    }
+    var legacyRiskOwners = false;
+    chain.risks.forEach(function (item) {
+      item.owners.forEach(function (owner) {
+        if (owner.legacy) legacyRiskOwners = true;
+      });
+    });
+    if (legacyRiskOwners) {
+      appendSentence(account, "Legacy summary, not authoritative.");
     }
     chain.risks.forEach(function (item) {
       item.owners.forEach(function (owner) {
@@ -3151,7 +3211,10 @@
     } else if (focus.kind === "obligation") {
       addRelated(focus.item, "obligation");
     } else if (focus.kind === "accountable") {
-      appendSentence(related, focus.item.name + " is named on " + unit(focus.item.controlCount || 1, "control", "controls") + " in this chain.");
+      var accountableName = focus.item.name || focus.item.controlName;
+      if (accountableName && focus.item.controlCount != null) {
+        appendSentence(related, accountableName + " is named on " + unit(focus.item.controlCount, "control", "controls") + " in this chain.");
+      }
     }
     if (!relatedList.childNodes.length) {
       var emptyText = chain.startKind === "control" ? "No risk record names this control."
@@ -5854,7 +5917,7 @@
     Object.keys(catalog.threats).forEach(function (id) {
       var threat = catalog.threats[id];
       MODEL_ORDER.forEach(function (modelId) {
-        var cell = (threat.accountability || {})[modelId] || {};
+        var cell = legacyCell(threat, modelId);
         if (!cell.no_linked_control_in_model) return;
         confirmed.push(threat.name + " in " + modelId + " still names " + (personaLabel(cell.accountable_persona) || "a persona") + ". No linked control is recorded for that model.");
       });
@@ -5922,7 +5985,7 @@
       });
     });
     Object.keys(catalog.threats).forEach(function (id) {
-      var acc = catalog.threats[id].accountability || {};
+      var acc = legacyAccountability(catalog.threats[id]) || {};
       Object.keys(acc).forEach(function (modelId) {
         if (badOwner((acc[modelId] || {}).accountable_persona)) multi.push(catalog.threats[id].name + " in " + modelId);
       });

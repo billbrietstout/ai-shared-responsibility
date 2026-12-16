@@ -34,10 +34,14 @@ check("link blue contrast is at least 4.5:1", Links.contrastOnWhite(Links.LINK_R
 check("legend line matches the signed wording",
   Links.LEGEND_LINE === "Linked IDs open the original source. Full addresses are listed under Sources at the end.");
 check("acronym legend matches the signed wording",
-  Links.LEGEND_ACRONYMS === "Shared Responsibility Framework (SRF). Site draft ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.");
+  Links.LEGEND_ACRONYMS === "Shared Responsibility Framework (SRF). Site ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.");
+check("acronym legend has no draft wording",
+  !/\bdraft\b/i.test(Links.LEGEND_ACRONYMS));
 check("shared sources line matches the signed wording",
-  Links.SITE_SOURCES_LINE === "Site entries for draft IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each draft ID opens its own entry).");
-check("draft tag matches the signed wording", Links.TAG_DRAFT === "(site draft ID, no official source)");
+  Links.SITE_SOURCES_LINE === "Site entries for site IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each site ID opens its own entry).");
+check("shared sources line has no draft wording",
+  !/\bdraft\b/i.test(Links.SITE_SOURCES_LINE));
+check("draft tag is not exported from the link module", Links.TAG_DRAFT === undefined);
 check("labelled tag matches the signed wording", Links.TAG_LABELLED === "(site label, source cited)");
 
 const appJs = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "utf8");
@@ -107,8 +111,9 @@ check("the site-label tag is outside the link",
 const draft = threats.find((t) => t.id === "overreliance");
 const draftBits = [];
 Links.layoutThreat(draft, measure, 400, 7).forEach((line) => line.forEach((p) => draftBits.push(p)));
-check("the draft tag is outside the link",
-  draftBits.filter((p) => !p.url).map((p) => p.text).join("").indexOf(Links.TAG_DRAFT) !== -1 &&
+check("no draft wording is printed for a site-entry threat",
+  !/\bdraft\b/i.test(draftBits.filter((p) => !p.url).map((p) => p.text).join("")));
+check("the draft id is still linked",
   draftBits.filter((p) => p.url).map((p) => p.text).join("") === "overreliance");
 check("the draft link is the stored site entry",
   draftBits.filter((p) => p.url).every((p) => p.url === "https://aisharedresponsibility.com" + draft.site_entry.path));
@@ -176,6 +181,34 @@ function serve() {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
 }
 
+async function personaLessScope(browser, base) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.setRequestInterception(true);
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "data/threats.json"), "utf8"));
+  const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/persona-less-agentic-threats.json"), "utf8"));
+  doc.threats = doc.threats.concat(fixture.threats);
+  const body = JSON.stringify(doc);
+  page.on("request", (req) => {
+    if (req.url().split("?")[0].endsWith("/data/threats.json")) {
+      req.respond({ status: 200, contentType: "application/json", body: body });
+    } else {
+      req.continue();
+    }
+  });
+  await page.goto(base + "/tools/redteam-scope/", { waitUntil: "load", timeout: 60000 });
+  await page.waitForFunction(() => {
+    const list = document.querySelector(".rec-threats");
+    return list
+      && list.textContent.indexOf("Memory Poisoning") !== -1
+      && list.textContent.indexOf("Persona-less row with no control mapped yet") !== -1;
+  }, { timeout: 30000 });
+  check("red team scoping renders persona-less threats without a page error", errors.length === 0, errors.join("; "));
+  await page.close();
+}
+
 async function samplePdf() {
   const puppeteer = require(PUPPETEER);
   const chrome = [
@@ -238,6 +271,7 @@ async function samplePdf() {
       };
     });
     const base = "http://127.0.0.1:" + server.address().port;
+    await personaLessScope(browser, base);
     await page.goto(base + "/tools/redteam-scope/", { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(() => {
       const sel = document.querySelector("#f-model");

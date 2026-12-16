@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-21",
+  "generated": "2026-12-10",
   "oscal_catalog": {
     "source": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
     "title": "Electronic (OSCAL) Version of NIST SP 800-53 Rev 5.2.0 Controls and SP 800-53A Rev 5.2.0 Assessment Procedures",
@@ -5128,6 +5128,14 @@
       "srf_layer": "L5",
       "operating_model": "AI-PaaS",
       "accountable_persona": "model-provider",
+      "gap_class": "no_linked_control_in_model"
+    },
+    {
+      "threat_id": "algorithmweakenedearly",
+      "name": "Cryptographic algorithm weakened faster than planned",
+      "srf_layer": "L4",
+      "operating_model": "Agent-PaaS",
+      "accountable_persona": "ai-platform-provider",
       "gap_class": "no_linked_control_in_model"
     }
   ],
