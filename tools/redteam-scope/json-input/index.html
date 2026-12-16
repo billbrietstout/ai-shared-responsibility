@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <title>JSON import guide · Red Team Scoping Tool · AI Shared Responsibility</title>
+  <meta name="description" content="How Export JSON and Import JSON work in the Red Team Scoping Tool: what the record contains, how import replaces your form, and an example scoping record file." />
+  <link rel="stylesheet" href="/shared/styles.css" />
+  <style>
+    /* Page-specific components; typography and tokens come from /shared/styles.css. */
+  .page-hero__eyebrow a { color: inherit; text-decoration: none; font-weight: 600; }
+  .page-hero__eyebrow a:hover { text-decoration: underline; }
+  .page-hero__eyebrow span { font-weight: 400; }
+  .tm-artifacts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem .85rem;
+    margin-top: var(--sp-5);
+    padding-top: var(--sp-4);
+    border-top: 1px solid var(--slate-200);
+    font-size: var(--text-sm);
+  }
+    .tm-section {
+      margin: clamp(2rem, 5vw, 3.5rem) 0;
+      padding: clamp(1.25rem, 3vw, 2rem);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .tm-section > :first-child { margin-top: 0; }
+    .tm-section > :last-child { margin-bottom: 0; }
+    .tm-section h2 { margin-bottom: .65rem; }
+    .tm-section h3 { margin-top: 1.6rem; }
+    .tm-section > p { max-width: 78ch; }
+    .tm-table-wrap { overflow-x: auto; max-width: 100%; margin: 1.25rem 0; border: 1px solid var(--slate-200); border-radius: var(--radius); }
+    .tm-table-wrap table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .tm-table-wrap th, .tm-table-wrap td { padding: .8rem .9rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--slate-200); }
+    .tm-table-wrap th { background: var(--paper-band); font-weight: 650; }
+    .tm-table-wrap tr:last-child td { border-bottom: 0; }
+    .tm-code-wrap { position: relative; margin: 1rem 0 1.5rem; }
+    .tm-code-wrap pre {
+      max-width: 100%; overflow: auto; margin: 0;
+      padding: 1.15rem 1.25rem;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius);
+      background: var(--paper-band);
+      color: inherit;
+      font-size: .86rem; line-height: 1.6;
+      tab-size: 2;
+    }
+    .tm-code-wrap code { white-space: pre; }
+    .tm-btn-row { display: flex; flex-wrap: wrap; gap: .65rem; align-items: center; margin: .9rem 0 1rem; }
+    .tm-btn:not(.tm-btn-primary) {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 2.55rem; padding: .55rem .95rem;
+      border: 1px solid var(--slate-300); border-radius: var(--radius);
+      background: var(--surface); color: inherit;
+      font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2;
+      cursor: pointer; transition: background .15s ease, border-color .15s ease;
+    }
+    .tm-btn:not(.tm-btn-primary):hover:not(:disabled) { border-color: var(--slate-400); background: var(--paper-band); }
+    .tm-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    @media (max-width: 640px) {
+      .tm-section { padding: 1rem; }
+      .tm-table-wrap th, .tm-table-wrap td { padding: .65rem; }
+    }
+    @media (max-width: 480px) {
+      .page-hero__eyebrow[aria-label="Breadcrumb"] { min-height: 3.25em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tm-btn { transition: none; }
+    }
+  </style>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="JSON import guide · Red Team Scoping Tool · AI Shared Responsibility" />
+    <meta property="og:description" content="How Export JSON and Import JSON work in the Red Team Scoping Tool: what the record contains, how import replaces your form, and an example scoping record file." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/redteam-scope/json-input/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
+    <!-- llm:meta -->
+    <meta name="llm:type" content="tool" />
+    <meta name="llm:canonical-id" content="srf.page.tools-redteam-scope-json-input" />
+    <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.layer.L1, srf.layer.L2, srf.layer.L3, srf.layer.L4, srf.layer.L5, srf.data.threats" />
+    <!-- /llm:meta -->
+  </head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <script type="module" src="/shared/components.js"></script>
+  <site-nav current="tools"></site-nav>
+
+  <header class="page-hero" data-llm="redteam-scope-json-import-guide">
+    <div class="page-hero__inner">
+      <p class="page-hero__eyebrow" aria-label="Breadcrumb">
+        <a href="/tools/">Tools</a> /
+        <a href="/tools/redteam-scope/">Red Team Scoping Tool</a> /
+        <span>JSON import guide</span>
+      </p>
+      <p class="page-hero__eyebrow">Red Team Scoping Tool</p>
+      <h1 class="page-hero__title">JavaScript Object Notation (JSON) import guide</h1>
+      <p class="page-hero__lede">
+        I use Export JSON to save the scoping record on my device and Import JSON to reopen it later.
+        The file never uploads; everything stays in the browser.
+      </p>
+      <p class="tm-artifacts">
+        Artifacts:
+        <a href="/tools/redteam-scope/">Red Team Scoping Tool</a>
+      </p>
+    </div>
+  </header>
+
+  <main id="main" class="page-body">
+
+    <section class="tm-section" aria-labelledby="export-json" data-llm="what-export-json-saves">
+      <h2 id="export-json">What Export JSON saves</h2>
+      <p>
+        Export JSON downloads one file with the full scoping record now on the form.
+        The tool builds the file from the in-memory record using <code>JSON.stringify</code> with indentation.
+        The default download name starts with <code>srf-redteam-scope-</code> and uses the target system name when you entered one.
+      </p>
+      <p>
+        The export includes engagement fields, per-layer finding owner choices, evidence notes,
+        rules of engagement, and sign-off fields. It does not include framework reference data such as layer definitions or threat catalogs.
+        Those load from the site when you open the tool.
+      </p>
+    </section>
+
+    <section class="tm-section" aria-labelledby="import-json" data-llm="what-import-json-does">
+      <h2 id="import-json">What Import JSON does</h2>
+      <p>
+        Import JSON reads a <code>.json</code> file from your device, parses it, and replaces what is on the form.
+        The tool merges the file over the built-in defaults: any field missing in the file keeps the default value.
+        If the file is not valid JSON, the tool shows an alert and leaves the form unchanged.
+        It does not otherwise validate the file. I use this path to reopen a record I exported from this tool.
+      </p>
+      <p>
+        After a successful import, the tool saves the merged record to <code>localStorage</code> under the key
+        <code>srf-redteam-scope-v1</code> and refreshes the form.
+      </p>
+      <p>
+        If the form already has entries and differs from a fresh default record, the tool asks you to confirm
+        before it replaces your work. If you cancel, nothing changes.
+      </p>
+    </section>
+
+    <section class="tm-section" aria-labelledby="record-fields" data-llm="record-fields-in-export-json">
+      <h2 id="record-fields">Fields in the export</h2>
+      <p>
+        The top-level keys match the record object the tool keeps in memory.
+        String fields default to empty text unless noted.
+      </p>
+
+      <div class="tm-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Default (new record)</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>system</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Target system or use case name.</td>
+            </tr>
+            <tr>
+              <td><code>org</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Target organization under test.</td>
+            </tr>
+            <tr>
+              <td><code>vendor</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Provider or vendor, if any.</td>
+            </tr>
+            <tr>
+              <td><code>testers</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Testing party (internal red team or third party).</td>
+            </tr>
+            <tr>
+              <td><code>model</code></td>
+              <td>string</td>
+              <td><code>"AI-SaaS"</code></td>
+              <td>CoSAI operating model id (for example <code>AI-PaaS</code>, <code>Agent-PaaS</code>, <code>IaaS</code>).</td>
+            </tr>
+            <tr>
+              <td><code>vertical</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Optional industry context id (for example <code>finance</code>, <code>healthcare</code>). Empty means general.</td>
+            </tr>
+            <tr>
+              <td><code>autonomy</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Agent autonomy tier id (<code>L0</code> through <code>L5</code>) or empty when not agentic.</td>
+            </tr>
+            <tr>
+              <td><code>window</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Engagement window (free text).</td>
+            </tr>
+            <tr>
+              <td><code>layers</code></td>
+              <td>object</td>
+              <td><code>{}</code> (filled with <code>L1</code> through <code>L5</code> once the page loads)</td>
+              <td>
+                Map of SRF layer id (for example <code>L1</code> through <code>L5</code>) to per-layer choices.
+                Each value may include <code>ownerType</code> (<code>customer</code>, <code>provider</code>, <code>other</code>, or <code>na</code>),
+                <code>otherName</code> (string), and <code>authRef</code> (string authorization reference).
+              </td>
+            </tr>
+            <tr>
+              <td><code>evidenceNotes</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Optional evidence handling notes.</td>
+            </tr>
+            <tr>
+              <td><code>gaps</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Rules of engagement and exclusions.</td>
+            </tr>
+            <tr>
+              <td><code>decision</code></td>
+              <td>string</td>
+              <td><code>"Not decided"</code></td>
+              <td>Authorization status.</td>
+            </tr>
+            <tr>
+              <td><code>date</code></td>
+              <td>string</td>
+              <td>Today (<code>YYYY-MM-DD</code>)</td>
+              <td>Authorization date.</td>
+            </tr>
+            <tr>
+              <td><code>approver</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Authorizer name and role.</td>
+            </tr>
+            <tr>
+              <td><code>review</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Re-scope by date (<code>YYYY-MM-DD</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tm-section" aria-labelledby="example-record" data-llm="example-redteam-scope-json">
+      <h2 id="example-record">Example record</h2>
+      <p>
+        Short example you can adapt. Layer ids must match the CoSAI SRF layers the tool loads from <code>/data/layers.json</code>.
+      </p>
+      <div class="tm-code-wrap">
+        <div class="tm-btn-row">
+          <button type="button" class="tm-btn" data-copy-target="example-json">Copy example JSON</button>
+        </div>
+        <pre id="example-json"><code>{
+  "system": "Claims triage assistant",
+  "org": "Example Insurance Co",
+  "vendor": "Acme AI Platform",
+  "testers": "Internal red team",
+  "model": "AI-SaaS",
+  "vertical": "insurance",
+  "autonomy": "L3",
+  "window": "2026-08-04 to 2026-08-15",
+  "layers": {
+    "L3": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L4": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "Vendor letter 2026-1042"
+    }
+  },
+  "evidenceNotes": "Retain prompts and outputs per corporate IR policy.",
+  "gaps": "No production customer PII; staging tenant only.",
+  "decision": "Approved with conditions",
+  "date": "2026-08-01",
+  "approver": "J. Rivera, AI System Governance lead",
+  "review": "2026-11-01"
+}</code></pre>
+      </div>
+    </section>
+  </main>
+
+  <site-footer></site-footer>
+
+  <script type="module">
+    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const target = document.getElementById(btn.getAttribute("data-copy-target"));
+        if (!target) return;
+        await navigator.clipboard.writeText(target.textContent);
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+    });
+  </script>
+</body>
+</html>
