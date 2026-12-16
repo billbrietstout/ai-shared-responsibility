@@ -1,0 +1,57 @@
+{
+  "description": "Persona-less Agentic-style rows for consumer guards. These rows are not part of data/threats.json.",
+  "threats": [
+    {
+      "id": "agentict1",
+      "name": "Memory Poisoning",
+      "srf_layer": "L3",
+      "affected_layers": ["L1", "L2", "L3", "L4", "L5"],
+      "source": {
+        "authority": "OWASP Agentic Security Initiative",
+        "authority_kind": "external-catalog",
+        "external_id": "T1",
+        "catalog_version": "v1.1",
+        "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/",
+        "url_kind": "publisher-landing-page",
+        "link_mode": "link",
+        "retrieved": "2026-12-15",
+        "expected_final_prefix": "https://genai.owasp.org/",
+        "archive_url": null,
+        "archive_captured": null,
+        "title": "Memory Poisoning"
+      },
+      "site_entry": {
+        "path": "/framework/attack-inventory/#agentict1",
+        "kind": "attack-inventory-anchor"
+      },
+      "related_controls": ["srf.control.common.SRF-COM-L3-001"],
+      "obligations": []
+    },
+    {
+      "id": "agenticunmapped",
+      "name": "Persona-less row with no control mapped yet",
+      "srf_layer": "L3",
+      "affected_layers": ["L1", "L2", "L3", "L4", "L5"],
+      "source": {
+        "authority": "OWASP Agentic Security Initiative",
+        "authority_kind": "external-catalog",
+        "external_id": "T11",
+        "catalog_version": "v1.1",
+        "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/",
+        "url_kind": "publisher-landing-page",
+        "link_mode": "link",
+        "retrieved": "2026-12-15",
+        "expected_final_prefix": "https://genai.owasp.org/",
+        "archive_url": null,
+        "archive_captured": null,
+        "title": "Persona-less row with no control mapped yet"
+      },
+      "site_entry": {
+        "path": "/framework/attack-inventory/#agenticunmapped",
+        "kind": "attack-inventory-anchor"
+      },
+      "related_controls": [],
+      "obligations": []
+    }
+  ]
+}

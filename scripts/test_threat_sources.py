@@ -15,8 +15,10 @@ SCHEMA_PATH = ROOT / "schemas" / "threats.schema.json"
 FIXTURE = ROOT / "scripts" / "fixtures" / "threat-ids.txt"
 
 ID_CONVENTION_SHA = "c2c2fa172dcce2b93483f2f08208075778d7e33cf2c8c08580afeb2f5031e70a"
-RECORDS_WITHOUT_SOURCE_SHA = "4640f32472add4758c0b8b5adb9e8fea1abe9b9ba5e0c18b8f5d0d318d141cdf"
-META_SHA = "b705f8c0d6ccece9b200b1296fdad841b687f273da30489651e9d05d3414f1c0"
+# Locked after B0 added accountability_status and the legacy header.
+# Ids, URLs, and accountability values stay inside this hash.
+RECORDS_WITHOUT_SOURCE_SHA = "915ac9df92d578b55f0cb0234f7b10f6a3a2be18a50127fc061d2f509806a61c"
+META_SHA = "03d5993c11cad38026d0eea873b13530cf07217ea02d51f2ffcabe9c5fc91c51"
 
 ALLOWED = ("owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov")
 SITE_RECORD = "https://aisharedresponsibility.com/data/threats.json"
@@ -77,10 +79,10 @@ def main():
         for t in threats
     ]
     record_blob = json.dumps(stripped, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    check("no threat field other than source and site_entry changed", sha(record_blob) == RECORDS_WITHOUT_SOURCE_SHA)
+    check("threat records other than source and site_entry match the locked set", sha(record_blob) == RECORDS_WITHOUT_SOURCE_SHA)
     meta = {k: v for k, v in data.items() if k != "threats"}
     meta_blob = json.dumps(meta, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-    check("catalog header was not edited", sha(meta_blob) == META_SHA)
+    check("catalog header matches the locked header", sha(meta_blob) == META_SHA)
 
     modes = {}
     for record in threats:
@@ -180,6 +182,33 @@ def main():
     check(
         "a site label cannot use an unlabelled link",
         any(True for _ in validator.iter_errors(labelled_as_plain)),
+    )
+    missing_status = json.loads(json.dumps(data))
+    missing_status["threats"][0].pop("accountability_status")
+    check(
+        "accountability without the legacy status fails the schema",
+        any(True for _ in validator.iter_errors(missing_status)),
+    )
+    status_only = json.loads(json.dumps(data))
+    status_only["threats"][0].pop("accountability")
+    check(
+        "the legacy status without accountability fails the schema",
+        any(True for _ in validator.iter_errors(status_only)),
+    )
+    fixture = json.loads((ROOT / "tests" / "fixtures" / "persona-less-agentic-threats.json").read_text(encoding="utf-8"))
+    persona_less = {"threats": fixture["threats"]}
+    persona_errors = sorted(validator.iter_errors(persona_less), key=lambda err: list(err.path))
+    check(
+        "a persona-less Agentic fixture validates",
+        not persona_errors,
+        "; ".join(err.message for err in persona_errors[:3]),
+    )
+    forbidden = json.loads(json.dumps(persona_less))
+    forbidden["threats"][0]["accountability_status"] = "legacy-derived-summary"
+    forbidden["threats"][0]["accountability"] = {"AI-SaaS": {"accountable_persona": "application-developer"}}
+    check(
+        "an Agentic authority row cannot carry accountability",
+        any(True for _ in validator.iter_errors(forbidden)),
     )
 
     ids_doc = json.loads(IDS_PATH.read_text(encoding="utf-8"))

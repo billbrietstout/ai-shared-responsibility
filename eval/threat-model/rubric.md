@@ -145,8 +145,10 @@ If `threats[].srf` is present:
 - `persona` in `data/personas.json` (core or declared specialization)
 - `layer` in L1-L5
 - `party` is customer or provider
-- If `copied_from_threats_json` is true, persona must match
-  `threats.json` accountability for the named operating model
+- If `copied_from_threats_json` is true and the row carries
+  `accountability_status` `legacy-derived-summary`, persona must match that
+  legacy summary for the named operating model. A row with no `accountability`
+  object is not a failure. Do not read a persona when the status is absent.
 - `layer_coverage` states expected, considered, and remaining L1 to L5 layers
 - Track C requires completed Track B, non-empty `vertical_ids`, and injected
   source rows

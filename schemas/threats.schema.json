@@ -11,6 +11,18 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/threat" }
+    },
+    "legacy_accountability": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "File-level status for the pre-existing threat-level accountability objects. The summary is retained for compatibility. It is non-authoritative. Retirement or migration is tracked as B-F1.",
+      "required": ["status", "authoritative", "reference_path", "tracked_as"],
+      "properties": {
+        "status": { "const": "legacy-derived-summary" },
+        "authoritative": { "const": false },
+        "reference_path": { "type": "string", "minLength": 1 },
+        "tracked_as": { "const": "B-F1" }
+      }
     }
   },
   "$defs": {
@@ -29,8 +41,63 @@
         "obligations": {
           "type": "array",
           "items": { "$ref": "#/$defs/obligationLink" }
+        },
+        "accountability_status": {
+          "description": "Legacy derived summary marker. A sibling of accountability, not a key inside it. The only value, legacy-derived-summary, means a pre-existing threat-level accountability representation retained for compatibility. It is non-authoritative and its consistency with linked control mappings has not yet been fully verified. It is not SRF accountability for an activity.",
+          "const": "legacy-derived-summary"
+        },
+        "accountability": {
+          "type": "object",
+          "description": "Legacy derived summary: a pre-existing threat-level accountability representation retained for compatibility. It is non-authoritative. It is not SRF accountability for an activity. A reader must see accountability_status legacy-derived-summary before using these values. The site persona mapping on each linked control is informative and does not independently establish SRF accountability for an activity.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "accountable_persona": { "type": "string" },
+              "accountable_party": { "type": "string" },
+              "responsibility": { "type": "object" },
+              "note": { "type": "string" }
+            }
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["accountability"] },
+          "then": {
+            "required": ["accountability_status"],
+            "properties": {
+              "accountability_status": { "const": "legacy-derived-summary" }
+            }
+          }
+        },
+        {
+          "if": { "required": ["accountability_status"] },
+          "then": { "required": ["accountability"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "type": "object",
+                "properties": {
+                  "authority": { "const": "OWASP Agentic Security Initiative" }
+                },
+                "required": ["authority"]
+              }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                { "required": ["accountability"] },
+                { "required": ["accountability_status"] }
+              ]
+            }
+          }
+        }
+      ]
     },
     "threatSource": {
       "type": "object",

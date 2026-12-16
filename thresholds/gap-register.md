@@ -1,6 +1,6 @@
 # OSCAL Parameter Gap Register: AI SRF Threshold Controls vs NIST SP 800-53 rev 5
 
-Generated 2026-11-21 by `generate-gap-register.py` against Electronic (OSCAL) Version of NIST SP 800-53 Rev 5.2.0 Controls and SP 800-53A Rev 5.2.0 Assessment Procedures, catalog version 5.2.0 (OSCAL 1.2.3).
+Generated 2026-12-10 by `generate-gap-register.py` against Electronic (OSCAL) Version of NIST SP 800-53 Rev 5.2.0 Controls and SP 800-53A Rev 5.2.0 Assessment Procedures, catalog version 5.2.0 (OSCAL 1.2.3).
 
 ## Purpose
 
@@ -132,7 +132,7 @@ Unbound thresholds by layer: L1: 10; L2: 8; L3: 10; L4: 9; L5: 8.
 
 ## Risks with no linked control in an operating model
 
-A risk cell sets `no_linked_control_in_model` when none of its related controls names an accountable persona in that operating model. The cell still names one persona. The gap is the missing control.
+A risk cell sets `no_linked_control_in_model` when none of its related controls names a persona in that operating model. The cell still names one persona. That persona is a legacy derived summary. It is not SRF accountability for an activity. The gap is the missing control.
 
 | Risk | Name | Layer | Operating model | Accountable persona |
 | --- | --- | --- | --- | --- |
@@ -191,8 +191,9 @@ A risk cell sets `no_linked_control_in_model` when none of its related controls 
 | `opaquefederalmodelacq` | Federal acquisition of AI models lacks required transparency | L5 | Agent-PaaS | `ai-system-governance` |
 | `opaquefederalmodelacq` | Federal acquisition of AI models lacks required transparency | L5 | IaaS | `ai-system-governance` |
 | `unqualifiedclinicalmodel` | Clinical predictive model without required qualification | L5 | AI-PaaS | `model-provider` |
+| `algorithmweakenedearly` | Cryptographic algorithm weakened faster than planned | L4 | Agent-PaaS | `ai-platform-provider` |
 
-55 cells. Class: `no_linked_control_in_model`.
+56 cells. Class: `no_linked_control_in_model`.
 
 ## Summary finding
 
