@@ -124,9 +124,9 @@
     <h1 class="page-hero__title">Post-quantum cryptography (PQC) for AI systems, in plain words</h1>
     <div class="page-hero__lede">
       <p>Quantum computers may one day break the locks that protect much of today's data. PQC is the new set of locks built to hold up against them.</p>
-      <p>This guide takes about 7 minutes. You do not need to know PQC, agentic AI, or enterprise architecture. It walks you through the PQC lens in my layer-by-layer threat model for AI systems security, using one worked example.</p>
+      <p>This guide takes about 7 minutes. You do not need to know PQC, agentic AI, or enterprise architecture. It walks you through the PQC lens in my layer-by-layer threat model for AI systems security, using one worked example, order to cash. The tool has <span data-pqc-field="counts.example_count">11</span> examples, and you can open any of them with the lens on.</p>
     </div>
-    <p class="pg-meta"><span>About 7 minutes</span><span>Last checked: <time class="pg-checked" datetime="2026-12-11">December 11, 2026</time></span></p>
+    <p class="pg-meta"><span>About 7 minutes</span><span>Last checked: <time class="pg-checked" datetime="2026-12-15" data-pqc-field="review.last_checked">December 15, 2026</time></span></p>
   </div>
 </header>
 <main id="main" class="page-body">
@@ -162,20 +162,21 @@
       <h3>The new locks</h3>
       <p>NIST has published standards for PQC. One is for agreeing on secret keys. Two are for signatures.</p>
       <ul>
-        <li><strong>Key establishment</strong> means two sides agree on a secret key. <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> covers it. <a href="https://csrc.nist.gov/pubs/sp/800/227/final">SP 800-227</a> adds advice, including hybrid setups. A hybrid setup combines an older method with a post-quantum one, or two post-quantum methods. It is typically designed to stay secure if at least one of them holds. <span id="pg-standards-kem">Published dates load from the NIST timeline data.</span></li>
-        <li><strong>Signatures</strong> prove who made something. <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> and <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> cover them. <span id="pg-standards-sig">Published dates load from the NIST timeline data.</span></li>
+        <li><strong>Key establishment</strong> means two sides agree on a secret key. <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> covers it. <a href="https://csrc.nist.gov/pubs/sp/800/227/final">SP 800-227</a> adds advice, including hybrid setups. A hybrid setup combines an older method with a post-quantum one, or two post-quantum methods. It is typically designed to stay secure if at least one of them holds. <span id="pg-standards-kem" data-pqc-field="timeline.standards.kem">FIPS 203 (Aug 13, 2024), SP 800-227 (Sep 2025)</span></li>
+        <li><strong>Signatures</strong> prove who made something. <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> and <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> cover them. <span id="pg-standards-sig" data-pqc-field="timeline.standards.sig">FIPS 204 (Aug 13, 2024), FIPS 205 (Aug 13, 2024)</span></li>
       </ul>
       <h3>NIST dates</h3>
-      <p>Two sets of dates matter. The federal government set earlier deadlines for its most sensitive systems (<a href="https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks">Executive Order 14412</a> and <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB Memorandum M-26-15</a>, as <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a> reports them). NIST's own timeline says to deprecate quantum-vulnerable public-key methods after <span id="pg-dep-phr">NIST's deprecation date</span> and disallow them after <span id="pg-dis-phr">NIST's disallowance date</span>. If the data does not load, the text says "after NIST's deprecation date" and "after NIST's disallowance date". This box reads the dates from the same data file the tool uses, so the two pages always agree.</p>
-      <div id="pg-dates-box" class="pg-dates" aria-live="polite">
-        <p class="pg-dates__loading" id="pg-dates-loading">Loading NIST dates</p>
-        <div id="pg-dates-loaded" hidden>
-          <p id="pg-dates-head"></p>
-          <ul id="pg-dates-list"></ul>
-          <p id="pg-dates-defs">"Deprecated" means you may still use a method, but it carries some security risk. The data owner must examine this risk and decide whether to keep using it. "Disallowed" means it is no longer allowed for that purpose.</p>
-          <p id="pg-dates-notes"></p>
-        </div>
-        <p id="pg-dates-fail" hidden>NIST dates did not load. Check the current NIST timeline: <a href="https://www.nist.gov/pqc">nist.gov/pqc</a>.</p>
+      <p>Two sets of dates matter. The federal government set earlier deadlines for its most sensitive systems (<a href="https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks">Executive Order 14412</a> currently requires these dates, for federal high value assets and high impact systems, excluding national security systems. <a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB Memorandum M-26-15</a> and <a href="https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf">NIST IR 8547</a> support them). NIST's own timeline says to deprecate quantum-vulnerable public-key methods after <span id="pg-dep-phr" data-pqc-field="timeline.entries.deprecation.date">2030</span> and disallow them after <span id="pg-dis-phr" data-pqc-field="timeline.entries.disallowed.date">2035</span>. These dates are written into this page from the same data file the tool uses, so the two pages agree.</p>
+      <div id="pg-dates-box" class="pg-dates">
+        <p id="pg-dates-head" data-pqc-field="timeline.dates_head">NIST dates (as of Dec 11, 2026, from NIST IR 8547 and later NIST statements)</p>
+        <ul id="pg-dates-list">
+          <li data-pqc-field="timeline.entries.federal-key-establishment">Key establishment, for federal high value assets and high impact systems, excluding national security systems: Dec 31, 2030</li>
+          <li data-pqc-field="timeline.entries.federal-signatures">Signatures, for federal high value assets and high impact systems, excluding national security systems: Dec 31, 2031</li>
+          <li data-pqc-field="timeline.entries.deprecation">Deprecation, for general rule: 2030 <span class="pg-badge">Subject to change</span></li>
+          <li data-pqc-field="timeline.entries.disallowed">Disallowed, for NIST standards and guidelines: 2035 <span class="pg-badge">Subject to change</span></li>
+        </ul>
+        <p id="pg-dates-defs">"Deprecated" means you may still use a method, but it carries some security risk. The data owner must examine this risk and decide whether to keep using it. "Disallowed" means it is no longer allowed for that purpose.</p>
+        <p id="pg-dates-notes" data-pqc-field="timeline.notes">NIST statement, Dec 3, 2026: NIST will soon release a revised and more aggressive deprecation timeline. Treat NIST's 2030 deprecation date and 2035 disallow date as subject to change. The two federal dates come from Executive Order 14412 and OMB M-26-15, not from NIST's deprecation timeline. For other organizations these dates are planning anchors, not legal deadlines.</p>
       </div>
     </section>
 
@@ -217,10 +218,10 @@
         </tbody>
       </table>
       <h3>Why Layer 1 shows "No crypto inventory"</h3>
-      <p>A cryptographic inventory is a list of where your systems use cryptography and which algorithms and key lengths they use. <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">NIST CSWP 39-upd1</a> says to take this inventory. It also says the plan should name "a responsible official to lead the effort and monitor the progress." It does not say who must own the inventory. The lens shows the organization at L1 as the place for that slot. That mapping is my reading, not NIST text. You cannot move to new locks if you do not know where the old ones are. The lens finds no such list in the example, so it shows a gap at L1. A gap counts as a finding.</p>
+      <p>A cryptographic inventory is a list of where your systems use cryptography and which algorithms and key lengths they use. <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">NIST CSWP 39-upd1</a> says to take this inventory. It also says the plan should name "a responsible official to lead the effort and monitor the progress." It does not say who must own the inventory. The lens shows the organization at L1 as the place for that slot. That mapping is my reading, not NIST text. You cannot move to new locks if you do not know where the old ones are. None of the examples records a cryptographic inventory, so the lens shows a gap at L1 in each one. The gap shows what the example does not include. It is not a finding about a real organization. In your own system, ask whether the list exists.</p>
       <p class="pg-try"><strong>Try it:</strong>
-        <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqclayer=L2" target="_blank" rel="noopener noreferrer">Show only the L2 stores <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
-        <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqclayer=L5" target="_blank" rel="noopener noreferrer">Show only the L5 model signing <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+        <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqclayer=L2" target="_blank" rel="noopener noreferrer">Show the L2 touchpoints (stores and the credit bureau feed) <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
+        <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqclayer=L5" target="_blank" rel="noopener noreferrer">Show the L5 touchpoints (model signing and the gateway link to the models) <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
         <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqcfilter=gaps" target="_blank" rel="noopener noreferrer">Show the gap <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
       </p>
     </section>
@@ -231,21 +232,24 @@
       <ol class="pg-steps">
         <li>
           <h3>Step 1. Turn on the lens</h3>
-          <p>Find the <strong>PQC lens</strong> button, next to <strong>List view</strong>. Press it. The status line says "PQC lens on" and counts the touchpoints. <span id="pg-step1-count">In the example, counts load from the touchpoint data.</span></p>
+          <p>Find the <strong>PQC lens</strong> button, next to <strong>List view</strong>. Press it. The status line says "PQC lens on" and counts the touchpoints. <span id="pg-step1-count" data-pqc-field="systems.sys.o2c-agentic.step1_count">In the order-to-cash example it counts 11 touchpoints: 4 are P1, 4 are P2, 2 are P3, and 1 gap.</span></p>
           <p class="pg-try"><a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">Open the lens <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
         </li>
         <li>
           <h3>Step 2. Check the NIST dates</h3>
           <p>A strip of NIST dates shows under "PQC touchpoints." It matches the box in section 1. In my reading, for organizations other than federal ones, these dates are planning anchors, not legal deadlines. Federal contractors may be bound by contract.</p>
+          <p id="pg-three-dates" data-pqc-field="guide.three_dates">Three dates appear here and they mean different things. 'Last checked' is the day I last compared this guide with the tool and its data. 'NIST dates as of' is the date of the NIST timeline data the tool loads. The secrecy reference date is the day the tool counts secrecy years from when it sets a tier. Today the last two are the same day, Dec 11, 2026, because a build check requires it. The first can be a different day.</p>
         </li>
         <li>
           <h3>Step 3. Read the three tiers</h3>
-          <p>Every touchpoint gets a tier.</p>
+          <p>Every link, store, and signer or verifier gets a tier. The gap row is not a tier. The lens shows it as a gap.</p>
+          <p>P1, P2 and P3 are my own migration priorities for this tool. They are not NIST classes and they are not a complete risk rating. They say which touchpoints I would look at first when planning a move to post-quantum cryptography.</p>
           <ul>
-            <li><strong>Act first (P1).</strong> <span id="pg-rule-p1">A link or store that crosses the customer-provider boundary and holds data that must stay secret past the first NIST date; or a signer or verifier that cannot be replaced in place.</span></li>
-            <li><strong>Plan next (P2).</strong> <span id="pg-rule-p2">The algorithm is unknown, or it cannot be replaced without redesign.</span></li>
-            <li><strong>Watch (P3).</strong> <span id="pg-rule-p3">Short-lived protection on a touchpoint that is replaceable in place.</span></li>
+            <li><strong>Act first (P1).</strong> <span id="pg-rule-p1" data-pqc-field="priority_rules.P1">A link or store that crosses the customer-provider boundary and holds data that must stay secret past 2030; or a signer or verifier that cannot be replaced in place.</span> A limit of the current examples: every store in them is recorded as at rest, so none of them is P1. That follows from how the examples are recorded. The rule lets a store be P1 if an example records it as crossing the customer-provider boundary. This does not mean stored data is safe. The lens does not measure the risk to stored data or the keys that protect it.</li>
+            <li><strong>Plan next (P2).</strong> <span id="pg-rule-p2" data-pqc-field="priority_rules.P2">It is not P1, and one of these is true: the algorithm, the years it must stay secret (or verifiable), or whether it can be replaced in place is not recorded in the example; or it cannot be replaced in place without a redesign; or the years it must stay secret (or verifiable) run past the end of 2030.</span></li>
+            <li><strong>Watch (P3).</strong> <span id="pg-rule-p3" data-pqc-field="priority_rules.P3">It is not P1 or P2. The algorithm, the years it must stay secret (or verifiable) and whether it can be replaced in place are recorded in the example, it can be replaced in place, and those years do not last past the end of 2030.</span></li>
           </ul>
+          <p id="pg-tier-order" data-pqc-field="guide.tier_order">The lens tests each touchpoint in this order. The first test that applies sets the tier. The tests use the values recorded in the example, whether or not a source or an owner confirmed them. Confirmation only decides whether a tier is provisional. 1. A signer or verifier that cannot be replaced in place is P1. 2. A link or store that crosses the customer-provider boundary and whose years run past the end of 2030 is P1. 3. If the algorithm, the years it must stay secret (or verifiable), or whether it can be replaced in place is not recorded, it is P2. 4. If it cannot be replaced in place without a redesign, it is P2. 5. If those years do not last past the end of 2030, it is P3. 6. If none of the above applies, its years run past the end of 2030 and it is not P1, so it is P2.</p>
           <p class="pg-try"><a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqcfilter=P2" target="_blank" rel="noopener noreferrer">Show only Plan next (P2) <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
         </li>
         <li>
@@ -258,7 +262,19 @@
             <li>Who lists it in the inventory? (my question, from the lens)</li>
             <li>Target standard and date</li>
           </ol>
-          <p>In the example, the years, the algorithm, and whether you can replace it in place are filled for most touchpoints. Each filled fact carries a label. An example assumption is a site reading. An inference sets the secrecy years equal to a cited retention period. Who lists the touchpoint in the inventory, and the target standard and date, are still "Unknown." A dashed outline marks a <strong>provisional</strong> touchpoint. Provisional means the tier is not confirmed by a cited source or by the owner. Unknown counts as a finding. It tells you what to ask your teams and vendors.</p>
+          <p id="pg-lifetimes" data-pqc-field="guide.lifetimes">The first question holds one number, and it can mean different things. Confidentiality lifetime: how long the data must stay secret. Retention period: how long a rule or policy says you must keep a record; it can differ from how long the data must stay secret. In 50 touchpoints I used a cited retention period as the years, which is my reading. Cryptographic protection lifetime: how long the algorithm and key keep the data safe; the tool does not record it. For a signer or verifier, the data uses the same field for how long it must stay verifiable. The data does not define this more precisely, and the example values are site assumptions.</p>
+          <p>In the example, the years, the algorithm, and whether you can replace it in place are filled for most touchpoints. Each filled fact carries a label. An example assumption is a site reading. An inference sets the secrecy years equal to a cited retention period.</p>
+          <ul id="pg-evidence-terms">
+            <li><strong>Filled (recorded):</strong> the example has a value; the tiers use it.</li>
+            <li><strong>Confirmed:</strong> the value's basis is a cited source or owner confirmation; the tool calls these "known" and counts only them in "Facts known".</li>
+            <li><strong>Assumed:</strong> the basis is example assumption: a value set for the example with no cited source; it is not confirmed.</li>
+            <li><strong>Inferred:</strong> the basis is inferred from retention: the years come from a cited retention period by my reading, so the rule is cited but the years are not confirmed. Today this applies only to the years.</li>
+            <li><strong>Unknown:</strong> the example records no value.</li>
+          </ul>
+          <p>A filled fact that is assumed or inferred does not count as known, so most touchpoints show 0 of 5 known. The tiers still use the filled value.</p>
+          <p>The example does not record an inventory owner, target standard or target date, so this fact counts as unknown. The standards named in the side panel are references: they say which NIST standards cover this kind of touchpoint. They are not a target I or anyone chose. The inventory owner keeps the list of cryptography in use. The accountable party decides and answers for the migration. One person or team can hold both roles; the tool does not require them to differ.</p>
+          <p>A dashed outline marks a <strong>provisional</strong> touchpoint. <span id="pg-provisional" data-pqc-field="guide.provisional">Provisional means at least one of the three facts that decide the tier (the years, the algorithm, and whether you can replace it in place) is not confirmed by a cited source or by the owner. A provisional tier is an assessment I computed from example values. It is not confirmed for any real system. In the 11 examples, 116 of 116 touchpoints are provisional. The count leaves out the gap rows, which have no tier.</span></p>
+          <p>Unknown means the example does not record that fact. In your own system, an unknown is something to ask your teams and vendors.</p>
         </li>
         <li>
           <h3>Step 5. Know why you see "Placeholder," "Unsourced," and "Site reading"</h3>
@@ -288,6 +304,7 @@
     <section id="next" data-llm="next">
       <h2>What to do next</h2>
       <p class="pg-try"><strong>Try it live:</strong> <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">Open the threat model with the PQC lens on <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
+      <p class="pg-try"><strong>Try another example:</strong> <a class="pg-open" href="/tools/threat-model/#example=q2a&amp;pqc=1" target="_blank" rel="noopener noreferrer">Question to Answer, AI-SaaS, L5 not applicable <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a> <a class="pg-open" href="/tools/threat-model/#example=p2p&amp;pqc=1" target="_blank" rel="noopener noreferrer">Procure to Pay <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
       <p><strong>Three questions for your own systems</strong> (My view, not CoSAI text):</p>
       <ol>
         <li>Which data must stay secret the longest?</li>
@@ -309,7 +326,7 @@
         <li><a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">NIST CSWP 39-upd1</a></li>
         <li><a href="https://www.federalregister.gov/documents/2026/06/25/2026-12909/securing-the-nation-against-advanced-cryptographic-attacks">Executive Order 14412</a></li>
         <li><a href="https://www.whitehouse.gov/wp-content/uploads/2026/06/M-26-15-Execution-of-the-Migration-to-Post-Quantum-Cryptography.pdf">OMB Memorandum M-26-15</a></li>
-        <li><a href="https://www.nsa.gov/Press-Room/Press-Rleases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA advises immediate transition to post-quantum cryptography</a></li>
+        <li><a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA advises immediate transition to post-quantum cryptography</a></li>
         <li><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/09/Addendum-MCP-and-PQC.pdf">CoSAI addendum: Post-Quantum Cryptography Considerations for MCP</a></li>
       </ul>
       <div class="pg-footer-cta">
@@ -320,122 +337,5 @@
   </article>
 </main>
 <site-footer></site-footer>
-<script>
-(function () {
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  function fmtDate(value, precision) {
-    var s = String(value || "");
-    if (precision === "year") {
-      var y = s.match(/^(\d{4})/);
-      return y ? y[1] : s;
-    }
-    var full = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (full) return MONTHS[parseInt(full[2], 10) - 1] + " " + parseInt(full[3], 10) + ", " + full[1];
-    var month = s.match(/^(\d{4})-(\d{2})$/);
-    if (month) return MONTHS[parseInt(month[2], 10) - 1] + " " + month[1];
-    return s;
-  }
-  function fmtAsOf(value) {
-    return fmtDate(value);
-  }
-  function yearPhrase(year) {
-    if (year == null || year === "") return "the first NIST date";
-    return String(year);
-  }
-  function fillRule(el, text, year) {
-    if (!el) return;
-    el.textContent = String(text || "").replace(/\{p1_secrecy_year\}/g, yearPhrase(year));
-  }
-  function badgeHtml(entry) {
-    if (entry.id !== "deprecation" && entry.id !== "disallowed") return "";
-    if (entry.status !== "subject to change") return "";
-    return ' <span class="pg-badge">Subject to change</span>';
-  }
-  function loadTimeline(t) {
-    var dep = (t.entries || []).filter(function (e) { return e.id === "deprecation"; })[0];
-    var dis = (t.entries || []).filter(function (e) { return e.id === "disallowed"; })[0];
-  var depEl = document.getElementById("pg-dep-phr");
-    var disEl = document.getElementById("pg-dis-phr");
-    if (dep && depEl) depEl.textContent = fmtDate(dep.date, dep.date_precision);
-    if (dis && disEl) disEl.textContent = fmtDate(dis.date, dis.date_precision);
-    var head = document.getElementById("pg-dates-head");
-    if (head) head.textContent = "NIST dates (as of " + fmtAsOf(t.as_of) + ", from " + (t.source_line || "") + ")";
-    var list = document.getElementById("pg-dates-list");
-    if (list) {
-      list.textContent = "";
-      (t.entries || []).forEach(function (e) {
-        var li = document.createElement("li");
-        var line = e.label + ", for " + (e.scope || e.applies_to || "") + ": " + fmtDate(e.date, e.date_precision);
-        li.textContent = line;
-        if (badgeHtml(e)) {
-          var span = document.createElement("span");
-          span.className = "pg-badge";
-          span.textContent = "Subject to change";
-          li.appendChild(document.createTextNode(" "));
-          li.appendChild(span);
-        }
-        list.appendChild(li);
-      });
-    }
-    var notes = document.getElementById("pg-dates-notes");
-    if (notes) notes.textContent = ((t.change_notice || "") + " " + (t.scope_note || "")).trim();
-    var kem = document.getElementById("pg-standards-kem");
-    var sig = document.getElementById("pg-standards-sig");
-    var std = t.standards || [];
-    function stdDates(ids) {
-      return ids.map(function (id) {
-        var row = std.filter(function (s) { return s.id === id; })[0];
-        return row ? row.name + " (" + fmtDate(row.date) + ")" : "";
-      }).filter(Boolean).join(", ");
-    }
-    if (kem) kem.textContent = stdDates(["fips-203", "sp-800-227"]) || "See the NIST timeline data.";
-    if (sig) sig.textContent = stdDates(["fips-204", "fips-205"]) || "See the NIST timeline data.";
-    document.getElementById("pg-dates-loading").hidden = true;
-    document.getElementById("pg-dates-loaded").hidden = false;
-  }
-  function loadTouch(tp, year) {
-    var rules = tp.priority_rules || {};
-    fillRule(document.getElementById("pg-rule-p1"), rules.P1, year);
-    fillRule(document.getElementById("pg-rule-p2"), rules.P2, year);
-    fillRule(document.getElementById("pg-rule-p3"), rules.P3, year);
-    var rows = (tp.systems && tp.systems["sys.o2c-agentic"] && tp.systems["sys.o2c-agentic"].touchpoints) || [];
-    var c = { all: rows.length, P1: 0, P2: 0, P3: 0, gaps: 0 };
-    rows.forEach(function (row) {
-      if (row.priority === "P1") c.P1++;
-      else if (row.priority === "P2") c.P2++;
-      else if (row.priority === "P3") c.P3++;
-      else if (row.priority === "gap") c.gaps++;
-    });
-    var el = document.getElementById("pg-step1-count");
-    if (el) el.textContent = "In the example it counts " + c.all + " touchpoints: " + c.P1 + " are P1, " + c.P2 + " are P2, " + c.P3 + " are P3, and " + c.gaps + " gap.";
-  }
-  function failTimeline() {
-    document.getElementById("pg-dates-loading").hidden = true;
-    document.getElementById("pg-dates-fail").hidden = false;
-  }
-  function fetchJson(url) {
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 4000);
-    return fetch(url, { signal: ctrl.signal }).then(function (res) {
-      clearTimeout(timer);
-      if (!res.ok) throw new Error("bad status");
-      return res.json();
-    }).catch(function () {
-      clearTimeout(timer);
-      throw new Error("fetch failed");
-    });
-  }
-  Promise.allSettled([
-    fetchJson("/data/pqc-timeline.json"),
-    fetchJson("/data/pqc-touchpoints.json")
-  ]).then(function (results) {
-    var tl = results[0].status === "fulfilled" ? results[0].value : null;
-    var tp = results[1].status === "fulfilled" ? results[1].value : null;
-    if (tl) loadTimeline(tl);
-    else failTimeline();
-    if (tp) loadTouch(tp, tl && tl.p1_secrecy_year != null ? tl.p1_secrecy_year : null);
-  });
-})();
-</script>
 </body>
 </html>
