@@ -66,6 +66,9 @@
       .tm-section { padding: 1rem; }
       .tm-table-wrap th, .tm-table-wrap td { padding: .65rem; }
     }
+    @media (max-width: 480px) {
+      .page-hero__eyebrow[aria-label="Breadcrumb"] { min-height: 2.6em; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .tm-btn { transition: none; }
     }
@@ -215,7 +218,7 @@
             <tr>
               <td><code>layers</code></td>
               <td>object</td>
-              <td><code>{}</code></td>
+              <td><code>{}</code> (filled with <code>L1</code> through <code>L5</code> once the page loads)</td>
               <td>
                 Map of SRF layer id (for example <code>L1</code> through <code>L5</code>) to per-layer choices.
                 Each value may include <code>ownerType</code> (<code>customer</code>, <code>provider</code>, <code>other</code>, or <code>na</code>),
@@ -256,7 +259,7 @@
               <td><code>review</code></td>
               <td>string</td>
               <td><code>""</code></td>
-              <td>Review cadence or next review date (free text).</td>
+              <td>Re-scope by date (<code>YYYY-MM-DD</code>).</td>
             </tr>
           </tbody>
         </table>
