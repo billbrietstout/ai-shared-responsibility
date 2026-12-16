@@ -552,7 +552,7 @@ consistent = (
     and "computed from example values" in pqc_full
     and "computed from example values" in html
     and "This site is independent. It is not affiliated with or endorsed by OASIS or CoSAI." in html
-    and "I wrote this guide. It is not CoSAI or NIST text." in html
+    and "I wrote this guide. I cite the source whenever I describe guidance or requirements from NIST or another organization." in html
     and "its worked examples" in pqc_full
     and "its worked examples" in guide_entry
 )
