@@ -1,0 +1,470 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("fs");
+const http = require("http");
+const path = require("path");
+const { execFileSync } = require("child_process");
+
+const ROOT = path.resolve(__dirname, "..");
+const Export = require(path.join(ROOT, "tools/redteam-scope/export-record.js"));
+const Links = require(path.join(ROOT, "tools/redteam-scope/pdf-threat-links.js"));
+const fflate = require(path.join(ROOT, "tools/redteam-scope/vendor/fflate-0.8.4.umd.js"));
+const PUPPETEER = path.join(ROOT, "tools/relationship-map/tests/node_modules/puppeteer-core");
+
+let failed = 0;
+function check(name, cond, detail) {
+  if (cond) console.log("PASS " + name);
+  else {
+    failed += 1;
+    console.log("FAIL " + name + (detail ? " " + detail : ""));
+  }
+}
+
+const layers = JSON.parse(fs.readFileSync(path.join(ROOT, "data/layers.json"), "utf8")).layers;
+const models = JSON.parse(fs.readFileSync(path.join(ROOT, "data/matrix.json"), "utf8")).models;
+const threats = JSON.parse(fs.readFileSync(path.join(ROOT, "data/threats.json"), "utf8")).threats;
+const DRAFT = "(site draft ID, no official source)";
+
+function fixtureState() {
+  return {
+    system: "Link check sample",
+    org: "Sample org",
+    vendor: "Sample provider",
+    testers: "Sample team",
+    model: "AI-SaaS",
+    vertical: "",
+    autonomy: "L2",
+    window: "2026-08-04 to 2026-08-15",
+    layers: {
+      L1: { ownerType: "customer", otherName: "", authRef: "" },
+      L2: { ownerType: "customer", otherName: "", authRef: "Grant, \"A-1\"\nsecond line" },
+      L3: { ownerType: "other", otherName: "Alex, Owner", authRef: "" },
+      L4: { ownerType: "provider", otherName: "", authRef: "" },
+      L5: { ownerType: "na", otherName: "", authRef: "" }
+    },
+    evidenceNotes: "Keep the prompt log.",
+    gaps: "No production data.",
+    decision: "Approved with conditions",
+    date: "2026-12-15",
+    approver: "Sample authorizer",
+    review: "2026-12-31"
+  };
+}
+
+function context(state, generatedAt) {
+  return {
+    state: state,
+    layers: layers,
+    models: models,
+    threats: threats,
+    links: Links,
+    generatedAt: generatedAt || "STAMP"
+  };
+}
+
+function parseCsv(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const rows = [];
+  let row = [];
+  let field = "";
+  let i = 0;
+  let quoted = false;
+  while (i < text.length) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i += 2;
+          continue;
+        }
+        quoted = false;
+        i += 1;
+        continue;
+      }
+      field += c;
+      i += 1;
+      continue;
+    }
+    if (c === '"') {
+      quoted = true;
+      i += 1;
+      continue;
+    }
+    if (c === ",") {
+      row.push(field);
+      field = "";
+      i += 1;
+      continue;
+    }
+    if (c === "\r") {
+      i += 1;
+      continue;
+    }
+    if (c === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+      i += 1;
+      continue;
+    }
+    field += c;
+    i += 1;
+  }
+  if (field.length || row.length) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function squash(value) {
+  return String(value).replace(/\s+/g, "");
+}
+
+function missingInOrder(haystack, needles) {
+  const hay = squash(haystack);
+  let at = 0;
+  for (const needle of needles) {
+    const sn = squash(needle);
+    const found = hay.indexOf(sn, at);
+    if (found < 0) return needle;
+    at = found + sn.length;
+  }
+  return "";
+}
+
+function docxParts(bytes) {
+  const unzipped = fflate.unzipSync(bytes);
+  const xml = fflate.strFromU8(unzipped["word/document.xml"]);
+  const rels = fflate.strFromU8(unzipped["word/_rels/document.xml.rels"]);
+  const plain = xml
+    .replace(/<w:br\/>/g, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"');
+  return { xml: xml, rels: rels, plain: plain, names: Object.keys(unzipped) };
+}
+
+function anchorsFor(model) {
+  const out = [model.eyebrow, model.title];
+  model.metaPairs.forEach(function (pair) { out.push(pair[0]); out.push(pair[1]); });
+  out.push(model.headings.inScope);
+  if (model.showThreatLegend) out.push(model.legendLine);
+  model.inScopeViews.forEach(function (view) {
+    out.push(view.id);
+    out.push(view.headerLine);
+    out.push(view.owner);
+    if (view.authLine) out.push(view.authLine.split("\n")[0]);
+    view.warnings.forEach(function (warning) { out.push(warning); });
+    if (view.threats.length) {
+      out.push(model.headings.threats);
+      view.threats.forEach(function (tv) { out.push(tv.id); });
+    }
+  });
+  out.push(model.headings.outScope);
+  model.outScopeViews.forEach(function (view) {
+    out.push(view.id);
+    out.push(view.owner);
+  });
+  if (model.gaps) out.push(model.headings.rules);
+  if (model.evidenceNotes) out.push(model.headings.evidence);
+  out.push(model.authorizationLine);
+  out.push("Authorizer:");
+  out.push(model.authorizerDisplay);
+  out.push("Date:");
+  out.push(model.dateDisplay);
+  if (model.review) {
+    out.push("Re-scope by:");
+    out.push(model.review);
+  }
+  out.push(model.bannerText);
+  if (model.sourceEntries.length) {
+    out.push(model.headings.sources);
+    model.sourceEntries.forEach(function (entry) { out.push(entry.text); });
+  }
+  return out;
+}
+
+const quoted = "say \"hello\",\nplease";
+const encoded = Export.csvField(quoted);
+check("csv field quotes comma, quote, and newline", encoded.charAt(0) === '"' && encoded.indexOf('""') !== -1 && encoded.indexOf("\n") !== -1);
+check("csv field round-trips", parseCsv(encoded + "\r\n")[0][0] === quoted, JSON.stringify(parseCsv(encoded + "\r\n")));
+
+const state = fixtureState();
+const model = Export.buildExportModel(context(state));
+const markdown = Export.renderMarkdown(model);
+const csv = Export.renderCsv(model);
+const docx = Export.renderDocx(model, fflate);
+const parts = docxParts(docx);
+const parsed = parseCsv(csv);
+const header = parsed[0];
+const byLayer = {};
+parsed.slice(1).forEach(function (row) { byLayer[row[0]] = row; });
+const col = {};
+header.forEach(function (name, index) { col[name] = index; });
+
+check("csv starts with a UTF-8 BOM", csv.charCodeAt(0) === 0xFEFF);
+check("csv uses CRLF", csv.indexOf("\r\n") !== -1 && csv.indexOf("\n") === csv.indexOf("\r\n") + 1);
+check("csv columns are the scope fields plus threat ids and links",
+  header.join("|") === Export.CSV_COLUMNS.join("|"), header.join("|"));
+check("csv has one data row per scope layer", parsed.length === 1 + model.rows.length, String(parsed.length));
+check("csv row order follows the record", model.rows.every(function (row, index) {
+  return parsed[index + 1][0] === row.Layer;
+}));
+check("csv keeps a comma and quotes in the finding owner", byLayer.L3[col["Finding owner"]] === "Alex, Owner");
+check("csv keeps a comma, quotes, and a newline in the authorization reference",
+  byLayer.L2[col["Authorization reference"]] === "Grant, \"A-1\"\nsecond line");
+check("out-of-scope row has no threat ids", byLayer.L5[col["Threat IDs"]] === "" && byLayer.L5[col["Threat links"]] === "");
+check("in-scope threat links include the attack inventory anchor",
+  byLayer.L1[col["Threat links"]].indexOf("https://aisharedresponsibility.com/framework/attack-inventory/#overreliance") !== -1);
+
+const l1 = model.inScopeViews.filter(function (view) { return view.id === "L1"; })[0];
+const over = l1.threats.filter(function (tv) { return tv.id === "overreliance"; })[0];
+check("draft tag is omitted from the threat view", over && over.tag === "" && over.url.indexOf("#overreliance") !== -1);
+const labelled = model.inScopeViews.some(function (view) {
+  return view.threats.some(function (tv) { return tv.tag === Links.TAG_LABELLED; });
+});
+check("site-label tag is still included", labelled);
+
+const orderMiss = missingInOrder(markdown, anchorsFor(model).filter(function (item) {
+  return item && item !== DRAFT;
+}));
+check("markdown follows the record order", !orderMiss, orderMiss);
+
+check("markdown has no draft-ID tag", markdown.indexOf(DRAFT) === -1);
+check("csv has no draft-ID tag", csv.indexOf(DRAFT) === -1);
+check("docx has no draft-ID tag", (parts.xml + parts.rels + parts.plain).indexOf(DRAFT) === -1);
+check("docx plain text follows the record order", !missingInOrder(parts.plain, anchorsFor(model)), missingInOrder(parts.plain, anchorsFor(model)));
+check("docx links the attack inventory anchor", parts.rels.indexOf("https://aisharedresponsibility.com/framework/attack-inventory/#overreliance") !== -1);
+check("docx package has the Word parts",
+  ["[Content_Types].xml", "word/document.xml", "word/styles.xml", "word/_rels/document.xml.rels"].every(function (name) {
+    return parts.names.indexOf(name) !== -1;
+  }));
+
+const fedState = fixtureState();
+fedState.model = "Federated-Consortium";
+const fedNote = layers[0].federated_consortium_split.note;
+const fedMd = Export.renderMarkdown(Export.buildExportModel(context(fedState)));
+check("federated note is included for that operating model", fedMd.indexOf(fedNote) !== -1);
+
+let netUsed = false;
+const originalFetch = global.fetch;
+global.fetch = function () { netUsed = true; return Promise.reject(new Error("fetch")); };
+const OriginalXHR = global.XMLHttpRequest;
+global.XMLHttpRequest = function () { netUsed = true; };
+Export.renderMarkdown(model);
+Export.renderCsv(model);
+Export.renderDocx(model, fflate);
+global.fetch = originalFetch;
+if (OriginalXHR) global.XMLHttpRequest = OriginalXHR;
+else delete global.XMLHttpRequest;
+check("node render does not call fetch or XMLHttpRequest", netUsed === false);
+
+const indexHtml = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/index.html"), "utf8");
+check("page offers the three download buttons",
+  indexHtml.indexOf(">Download Word<") !== -1 &&
+  indexHtml.indexOf(">Download Markdown<") !== -1 &&
+  indexHtml.indexOf(">Download spreadsheet (CSV)<") !== -1);
+check("page loads the zip library and the shared record locally",
+  indexHtml.indexOf('src="vendor/fflate-0.8.4.umd.js"') !== -1 &&
+  indexHtml.indexOf('src="export-record.js"') !== -1 &&
+  indexHtml.indexOf('src="pdf-threat-links.js"') < indexHtml.indexOf('src="export-record.js"') &&
+  indexHtml.indexOf('src="export-record.js"') < indexHtml.indexOf('src="app.js"'));
+check("button markup does not point at a network host",
+  indexHtml.indexOf("cdn.") === -1 && indexHtml.indexOf("unpkg") === -1 && indexHtml.indexOf("jsdelivr") === -1);
+
+function serve() {
+  const types = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "application/javascript",
+    ".css": "text/css",
+    ".json": "application/json",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".woff2": "font/woff2",
+    ".ico": "image/x-icon"
+  };
+  const server = http.createServer((req, res) => {
+    const p = decodeURIComponent(req.url.split("?")[0]);
+    const file = path.join(ROOT, p.endsWith("/") ? p + "index.html" : p);
+    if (!file.startsWith(ROOT)) {
+      res.writeHead(403);
+      return res.end();
+    }
+    fs.readFile(file, (err, data) => {
+      if (err) {
+        res.writeHead(404);
+        return res.end("not found");
+      }
+      res.writeHead(200, { "Content-Type": types[path.extname(file)] || "application/octet-stream" });
+      res.end(data);
+    });
+  });
+  return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
+}
+
+function chromePath() {
+  return [
+    process.env.CHROME_PATH,
+    "/usr/bin/google-chrome",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/chromium",
+    "/usr/bin/chromium-browser"
+  ].filter(Boolean).find((p) => fs.existsSync(p));
+}
+
+async function browserDownloads() {
+  const chrome = chromePath();
+  if (!chrome) {
+    check("Chrome is available for download checks", false, "set CHROME_PATH");
+    return;
+  }
+  const puppeteer = require(PUPPETEER);
+  const server = await serve();
+  const browser = await puppeteer.launch({
+    executablePath: chrome,
+    headless: true,
+    args: ["--no-sandbox", "--disable-setuid-sandbox"]
+  });
+  const slug = "srf-redteam-scope-link-check-sample";
+  try {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 900 });
+    const seen = [];
+    let watch = false;
+    page.on("request", (req) => {
+      if (watch) seen.push(req.url());
+    });
+    await page.evaluateOnNewDocument((saved) => {
+      localStorage.setItem("srf-redteam-scope-v1", JSON.stringify(saved));
+    }, state);
+    const base = "http://127.0.0.1:" + server.address().port;
+    await page.goto(base + "/tools/redteam-scope/", { waitUntil: "networkidle0", timeout: 60000 });
+    await page.waitForFunction(() => {
+      const word = document.querySelector("#btn-word");
+      const md = document.querySelector("#btn-md");
+      const csv = document.querySelector("#btn-csv");
+      return word && md && csv && window.SrfRedteamExport && window.fflate;
+    }, { timeout: 30000 });
+    await page.evaluate(() => {
+      window.__downloads = {};
+      window.__netCalls = [];
+      const origFetch = window.fetch;
+      window.fetch = function () {
+        window.__netCalls.push("fetch");
+        return origFetch.apply(this, arguments);
+      };
+      const origOpen = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function () {
+        window.__netCalls.push("xhr");
+        return origOpen.apply(this, arguments);
+      };
+      const origCreate = URL.createObjectURL.bind(URL);
+      let lastBlob = null;
+      URL.createObjectURL = function (blob) {
+        lastBlob = blob;
+        return origCreate(blob);
+      };
+      const origClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () {
+        const name = this.download || "";
+        const blob = lastBlob;
+        if (name && blob) {
+          const pending = blob.arrayBuffer().then((buf) => {
+            const bytes = new Uint8Array(buf);
+            let binary = "";
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+              binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            window.__downloads[name] = btoa(binary);
+          });
+          window.__downloadPending = pending;
+        }
+        return origClick.apply(this, arguments);
+      };
+    });
+    watch = true;
+    for (const id of ["#btn-word", "#btn-md", "#btn-csv"]) {
+      await page.click(id);
+      await page.waitForFunction(() => window.__downloadPending, { timeout: 10000 }).catch(() => {});
+      await page.evaluate(() => window.__downloadPending || null);
+    }
+    await page.waitForFunction((names) => names.every((name) => window.__downloads[name]), { timeout: 30000 }, [
+      slug + ".docx",
+      slug + ".md",
+      slug + ".csv"
+    ]);
+    watch = false;
+    const packed = await page.evaluate((names) => {
+      const out = { net: window.__netCalls.slice() };
+      names.forEach((name) => { out[name] = window.__downloads[name]; });
+      return out;
+    }, [slug + ".docx", slug + ".md", slug + ".csv"]);
+    check("tool download makes no fetch or XHR calls", packed.net.length === 0, packed.net.join(" "));
+    check("tool download makes no browser requests", seen.length === 0, seen.join(" "));
+
+    const gotMd = Buffer.from(packed[slug + ".md"], "base64").toString("utf8");
+    const gotCsv = Buffer.from(packed[slug + ".csv"], "base64").toString("utf8");
+    const gotDocx = Buffer.from(packed[slug + ".docx"], "base64");
+    function stamp(value) {
+      return value.replace(/Generated .*? via aisharedresponsibility\.com/g, "Generated STAMP via aisharedresponsibility.com");
+    }
+    check("downloaded markdown matches the shared record", stamp(gotMd) === stamp(markdown));
+    check("downloaded csv matches the shared record", gotCsv === csv);
+    const gotPlain = docxParts(gotDocx).plain;
+    check("downloaded Word text matches the shared record", stamp(gotPlain) === stamp(parts.plain));
+    check("downloaded files omit the draft-ID tag",
+      gotMd.indexOf(DRAFT) === -1 && gotCsv.indexOf(DRAFT) === -1 && gotPlain.indexOf(DRAFT) === -1);
+
+    await page.evaluate(() => {
+      window.__pdfBase64 = "";
+      const orig = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = function (blob) {
+        if (blob && blob.type === "application/pdf") {
+          blob.arrayBuffer().then((buf) => {
+            const bytes = new Uint8Array(buf);
+            let binary = "";
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+              binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+            }
+            window.__pdfBase64 = btoa(binary);
+          });
+        }
+        return orig(blob);
+      };
+    });
+    await page.click("#btn-pdf");
+    await page.waitForFunction(() => window.__pdfBase64, { timeout: 60000 });
+    const pdfB64 = await page.evaluate(() => window.__pdfBase64);
+    const pdfPath = path.join("/tmp", "redteam-scope-export-fixture.pdf");
+    fs.writeFileSync(pdfPath, Buffer.from(pdfB64, "base64"));
+    const pdfText = execFileSync("python3", ["-c",
+      "from pypdf import PdfReader\n" +
+      "print('\\n'.join((p.extract_text() or '') for p in PdfReader(" + JSON.stringify(pdfPath) + ").pages))\n"
+    ], { encoding: "utf8" });
+    const pdfMiss = missingInOrder(pdfText, anchorsFor(model));
+    check("PDF text follows the same fields and order", !pdfMiss, pdfMiss);
+    check("downloaded markdown matches that PDF order", !missingInOrder(gotMd, anchorsFor(model)));
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+browserDownloads().then(() => {
+  if (failed) {
+    console.log(failed + " failed");
+    process.exit(1);
+  }
+  console.log("All export checks passed");
+}).catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
