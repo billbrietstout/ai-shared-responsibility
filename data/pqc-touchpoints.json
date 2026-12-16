@@ -10,8 +10,8 @@
   ],
   "priority_rules": {
     "P1": "A link or store that crosses the customer-provider boundary and holds data that must stay secret past {p1_secrecy_year}; or a signer or verifier that cannot be replaced in place.",
-    "P2": "The algorithm is unknown, or it cannot be replaced without redesign.",
-    "P3": "Short-lived protection on a touchpoint that is replaceable in place."
+    "P2": "It is not P1, and one of these is true: the algorithm, the years it must stay secret (or verifiable), or whether it can be replaced in place is not recorded in the example; or it cannot be replaced in place without a redesign; or the years it must stay secret (or verifiable) run past the end of {p1_secrecy_year}.",
+    "P3": "It is not P1 or P2. The algorithm, the years it must stay secret (or verifiable) and whether it can be replaced in place are recorded in the example, it can be replaced in place, and those years do not last past the end of {p1_secrecy_year}."
   },
   "tier_rules": {
     "version": "1",
@@ -121,7 +121,7 @@
     },
     {
       "id": "HLT-2",
-      "citation": "45 CFR 160.103 (definition of protected health information, paragraph (2)(iii) and (2)(iv))"
+      "citation": "45 CFR 160.103 (definitions of covered entity, group health plan and protected health information, including paragraph (2)(iv)); 45 CFR 164.502(f)."
     },
     {
       "id": "CA-3",
@@ -3682,6 +3682,91 @@
           "priority": "P2",
           "provisional": true,
           "why": "P2 because the secrecy period passes {p1_secrecy_year} and this does not cross the customer-provider boundary.",
+          "tier_basis": "example_assumption",
+          "facts": {
+            "secrecy_years": 7,
+            "current_algorithm": "AES-256 data encryption; key wrapping by key management service",
+            "replaceable_in_place": true,
+            "inventory_owner": null,
+            "target_standard": null,
+            "target_date": null
+          },
+          "facts_basis": {
+            "secrecy_years": {
+              "basis": "example_assumption",
+              "label": "Example assumption (site reading, not CoSAI or NIST text)",
+              "source_refs": [],
+              "as_of": "2026-12-14",
+              "flags": [
+                "no_citation"
+              ]
+            },
+            "current_algorithm": {
+              "basis": "example_assumption",
+              "label": "Example assumption (site reading, not CoSAI or NIST text)",
+              "source_refs": [],
+              "as_of": "2026-12-14",
+              "flags": []
+            },
+            "replaceable_in_place": {
+              "basis": "example_assumption",
+              "label": "Example assumption (site reading, not CoSAI or NIST text)",
+              "source_refs": [],
+              "as_of": "2026-12-14",
+              "flags": []
+            },
+            "inventory_owner": {
+              "basis": "unknown",
+              "label": "",
+              "source_refs": [],
+              "as_of": null,
+              "flags": []
+            },
+            "target_standard": {
+              "basis": "unknown",
+              "label": "",
+              "source_refs": [],
+              "as_of": null,
+              "flags": []
+            },
+            "target_date": {
+              "basis": "unknown",
+              "label": "",
+              "source_refs": [],
+              "as_of": null,
+              "flags": []
+            }
+          },
+          "standard_ids": [
+            "fips-203",
+            "sp-800-227"
+          ],
+          "reading": null,
+          "accountable": null,
+          "accountable_note": "unsourced",
+          "accountable_placeholder": true,
+          "catalog_threat_id": "harvestnowdecryptlater"
+        },
+        {
+          "id": "tp.health-plan-records",
+          "name": "Group health plan enrollment, eligibility and claims records",
+          "kind": "store",
+          "component_type": "data_store",
+          "target_ids": [
+            "cmp.group-health-plan-records"
+          ],
+          "node_ids": [
+            "cmp.group-health-plan-records"
+          ],
+          "link_ids": [],
+          "layers": [
+            "L2"
+          ],
+          "boundary": "at rest",
+          "deployment_model": "kms-storage",
+          "priority": "P2",
+          "provisional": true,
+          "why": "P2 because the secrecy period passes {p1_secrecy_year} and this does not cross the customer-provider boundary.",
           "tier_basis": "cited_source",
           "facts": {
             "secrecy_years": 50,
@@ -3694,7 +3779,7 @@
           "facts_basis": {
             "secrecy_years": {
               "basis": "cited_source",
-              "label": "Cited confidentiality period (HIPAA PHI; site reading of applicability, not CoSAI or NIST text)",
+              "label": "Cited HIPAA duration, site reading for the tier. 50 years counts from death; it is a ceiling on the HIPAA duty (45 CFR 164.502(f)), not a cryptographic protection lifetime or a secrecy floor. The tier uses it as a planning value. Site reading, not CoSAI, NIST or legal text.",
               "source_refs": [
                 "HLT-2"
               ],
@@ -3745,8 +3830,8 @@
             "sp-800-227"
           ],
           "reading": null,
-          "accountable": null,
-          "accountable_note": "unsourced",
+          "accountable": "The group health plan, as a covered entity (45 CFR 160.103; 45 CFR 164.502(f))",
+          "accountable_note": null,
           "accountable_placeholder": true,
           "catalog_threat_id": "harvestnowdecryptlater"
         },

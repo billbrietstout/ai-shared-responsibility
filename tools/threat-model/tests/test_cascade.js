@@ -478,7 +478,7 @@ const EXAMPLE_SPEC = {
     loweredSteps: ["cmp.step-invoice-match", "cmp.step-payment"]
   },
   h2r: {
-    overlay: "employment", overlayThreats: 2, overlayObls: 3, reachedWorst: 21,
+    overlay: "employment", overlayThreats: 2, overlayObls: 3, reachedWorst: 22,
     agents: ["cmp.agent-sourcing", "cmp.agent-screening", "cmp.agent-offer", "cmp.agent-onboarding", "cmp.agent-offboarding"],
     offPathStep: "cmp.step-background", offPathComp: "cmp.background-check",
     process: "cmp.h2r-process", logic: "cmp.h2r-logic",

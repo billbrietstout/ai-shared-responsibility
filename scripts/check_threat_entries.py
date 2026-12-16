@@ -13,6 +13,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "build"))
+from generate_threat_entries import threat_ids_intro, threat_provenance_counts  # noqa: E402
+
 THREATS_PATH = ROOT / "data" / "threats.json"
 PAGE_PATH = ROOT / "framework" / "attack-inventory" / "index.html"
 START = "<!-- threat-entries:start -->"
@@ -130,6 +133,35 @@ def main():
     check("each draft entry shows the site draft label and the MIT heading", drafts_ok)
     check("each site-label entry shows its badge and original source", labels_ok)
     check("catalog entries show original source and not the draft label", sources_ok)
+
+    counts = threat_provenance_counts(threats)
+    expected_intro = threat_ids_intro(*counts)
+    intro_match = re.search(
+        r'<p class="section__body">([^<]+)</p>\s*<p class="section__body">([^<]+)</p>',
+        region,
+    )
+    page_intro = intro_match.group(2).strip() if intro_match else ""
+    check(
+        "threat-id intro counts match data/threats.json",
+        page_intro == expected_intro,
+        f"expected: {expected_intro!r}",
+    )
+
+    with_related = [record for record in threats if record.get("related_risks")]
+    check("exactly three threat records have related_risks", len(with_related) == 3)
+    related_ok = True
+    for record in with_related:
+        body = found.get(record["id"], "")
+        for risk_id in record["related_risks"]:
+            other = by_id.get(risk_id)
+            path = ((other or {}).get("site_entry") or {}).get("path")
+            if risk_id in ids and path:
+                needle = f'href="{path}"><code>{risk_id}</code></a>'
+            else:
+                needle = f"<code>{risk_id}</code>"
+            if needle not in body or "Related risks:" not in body:
+                related_ok = False
+    check("related_risks lines match data for the three records", related_ok)
 
     proc = subprocess.run(
         [sys.executable, str(ROOT / "build" / "generate_threat_entries.py"), "--check"],

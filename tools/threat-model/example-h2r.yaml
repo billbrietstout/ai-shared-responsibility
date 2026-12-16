@@ -228,6 +228,18 @@ components:
     placeholder: true
     record_status: placeholder
   srf_component: Master Data Management
+- id: cmp.group-health-plan-records
+  name: Group health plan records store
+  layer: L2
+  type: data_store
+  owner:
+    status: assigned
+    name: Group health plan privacy official (placeholder)
+    persona_id: srf.role.data-provider
+    party: customer
+    placeholder: true
+    record_status: placeholder
+  srf_component: Master Data Management
 - id: cmp.inbound-apps
   name: Inbound applications and resumes
   layer: L2
@@ -658,6 +670,13 @@ relationships:
   cascade: soft
   access_mode: readwrite
   carries: termination and access-revocation records
+- id: rel.x6
+  from: cmp.agent-onboarding
+  to: cmp.group-health-plan-records
+  type: access
+  cascade: soft
+  access_mode: write
+  carries: enrollment and disenrollment records
 - id: rel.f1
   from: cmp.inbound-apps
   to: cmp.agent-screening
