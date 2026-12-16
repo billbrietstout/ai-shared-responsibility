@@ -426,7 +426,7 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
     data_catalog = [
         {
             "id": "srf.data.threats",
-            "label": "Threat-to-accountability crosswalk",
+            "label": "Threat crosswalk: layers, controls, obligations; legacy accountability summary",
             "url": f"{SITE}/data/threats.json",
             "srf_layers": ["L1", "L2", "L3", "L4", "L5"],
         },
@@ -677,13 +677,19 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
                     add_edge(tid, "triggers_obligation", req_nid,
                              basis=link.get("basis"),
                              obligation_source=link.get("source"))
-            for model, cell in (t.get("accountability") or {}).items():
-                if model not in OPMODEL_SLUG or model == "Federated-Consortium":
-                    continue
-                persona = (cell or {}).get("accountable_persona")
-                if persona:
-                    add_edge(tid, "risk_owner", role_id(persona),
-                             operating_model=model)
+            # Emit risk_owner only for a labelled legacy summary. The edge
+            # name stays risk_owner. status and authoritative say the value
+            # is a retained summary, not SRF accountability for an activity.
+            if t.get("accountability_status") == "legacy-derived-summary":
+                for model, cell in (t.get("accountability") or {}).items():
+                    if model not in OPMODEL_SLUG or model == "Federated-Consortium":
+                        continue
+                    persona = (cell or {}).get("accountable_persona")
+                    if persona:
+                        add_edge(tid, "risk_owner", role_id(persona),
+                                 operating_model=model,
+                                 status="legacy-derived-summary",
+                                 authoritative=False)
 
     # Project Tapestry accountability controls. These are not an industry
     # vertical: they describe one deployment topology, the Federated-Consortium

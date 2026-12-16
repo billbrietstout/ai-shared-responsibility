@@ -1289,11 +1289,21 @@ def srf_checks(matrix: dict, personas: set[str], threats_json: dict | None, oper
             if not gold_row:
                 issues.append(f"{t.get('id')}: slug {slug} missing from threats.json")
             elif join.get("copied_from_threats_json") and operating_model:
-                acct = (gold_row.get("accountability") or {}).get(operating_model) or {}
-                if srf.get("persona") != acct.get("accountable_persona"):
-                    issues.append(f"{t.get('id')}: joined persona does not match threats.json")
-                else:
+                # Read a persona only when the row is a labelled legacy summary.
+                # A missing accountability key is not a failure.
+                acc = gold_row.get("accountability")
+                if not isinstance(acc, dict):
                     join_ok += 1
+                elif gold_row.get("accountability_status") != "legacy-derived-summary":
+                    issues.append(
+                        f"{t.get('id')}: accountability present without legacy-derived-summary status"
+                    )
+                else:
+                    acct = acc.get(operating_model) or {}
+                    if srf.get("persona") != acct.get("accountable_persona"):
+                        issues.append(f"{t.get('id')}: joined persona does not match threats.json")
+                    else:
+                        join_ok += 1
             else:
                 join_ok += 1
     return {
