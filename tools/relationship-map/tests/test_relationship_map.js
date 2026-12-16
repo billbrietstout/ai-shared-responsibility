@@ -3331,6 +3331,36 @@ async function testLegacyAccountabilityCaptions(browser, base) {
   await unmapped.close();
 }
 
+async function testPersonaStartLegacyCaption(browser, base) {
+  console.log("\n## Persona start does not repeat the legacy summary");
+  const page = await openPage(browser, base, 1280, 900, "?persona=application-developer");
+  const measured = await page.evaluate(() => {
+    const col = document.querySelector('#chain-board .chain-col[data-column="accountable"]');
+    const body = col ? col.querySelector(".chain-col__body") : null;
+    const notes = Array.from(document.querySelectorAll('#chain-board [data-caption="legacy-summary"]'));
+    const cells = body ? Array.from(body.children) : [];
+    return {
+      heading: document.querySelector("#chain-heading") ? document.querySelector("#chain-heading").textContent : "",
+      noteCount: notes.length,
+      repeatingCells: cells.filter((el) => (el.textContent || "").indexOf("legacy summary, not authoritative") !== -1).length,
+      bodyHeight: body ? body.getBoundingClientRect().height : -1,
+      errors: 0
+    };
+  });
+  check("persona start opens Application Developer", measured.heading.indexOf("Application Developer") !== -1, measured.heading);
+  check("persona start renders no legacy summary caption", measured.noteCount === 0, String(measured.noteCount));
+  check("no Accountable cell repeats the legacy note", measured.repeatingCells === 0, String(measured.repeatingCells));
+  check("Accountable column body stays under 400 px at 1280", measured.bodyHeight > 0 && measured.bodyHeight < 400, String(measured.bodyHeight));
+  await page.evaluate(() => {
+    const el = document.querySelector("#chain-heading") || document.querySelector("#chain-board");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(page, "persona-start-fixed-1280.png");
+  check("persona start has no page error", page.__errors.length === 0, page.__errors.join("; "));
+  await page.close();
+}
+
 async function main() {
   const server = await serve();
   const base = "http://127.0.0.1:" + server.address().port;
@@ -3377,6 +3407,7 @@ async function main() {
       ["deepLinkRefresh", () => testDeepLinkRefresh(browser, base)],
       ["urlState", () => testUrlState(browser, base)],
       ["legacyAccountabilityCaptions", () => testLegacyAccountabilityCaptions(browser, base)],
+      ["personaStartLegacyCaption", () => testPersonaStartLegacyCaption(browser, base)],
       ["legacyModeLinks", () => testLegacyModeLinks(browser, base)],
       ["copyChain", () => testCopyChain(browser, base)],
       ["chainBadgesCopySymptom", () => testChainBadgesCopySymptom(browser, base)],

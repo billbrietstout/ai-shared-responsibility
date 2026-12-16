@@ -2819,7 +2819,7 @@
       var boxes = controlPack ? controlPack.boxes : column[1];
       var collapsible = boxes.length > COLUMN_LIMIT;
       var shownItems = collapsible && !expandedColumns[column[2]] ? boxes.slice(0, COLUMN_LIMIT) : boxes;
-      if (column[2] === "accountable") {
+      if (column[2] === "accountable" && chain.startKind === "risk") {
         var legacyBits = [];
         (chain.risks || []).forEach(function (risk) {
           (risk.owners || []).forEach(function (owner) {
