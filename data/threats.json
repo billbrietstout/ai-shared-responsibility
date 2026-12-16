@@ -1,10 +1,16 @@
 {
-  "$schema_version": "0.2",
+  "$schema_version": "0.3",
   "srf_version": "1.0",
   "updated": "2026-12-10",
-  "description": "Threat-to-accountability crosswalk for the CoSAI AI Shared Responsibility Framework. Maps each named AI security threat to the SRF layer where it lands and the accountable persona per operating model. The SRF does not define threats, attack techniques, or severity. Every threat definition here belongs to its external source. This file adds who must authorize the mitigating activity, who owns each finding, and who signs the residual risk. Threat catalogs do not carry those answers. obligations[] is a risk-to-obligation link. A derived_via_control link is stored only when a related control's citation matches a current obligation. That basis means the link was reached through the control, and the source lists the control id and the citation. basis official_text means the cited provision's wording covers the risk. The source then names the URL, the article and paragraph, and a short excerpt. A named_citation link is derived. The requirement states a duty that addresses the risk. The text does not state the harm, and the link does not run through a control. No link is stored without one of those bases. Eleven draft L1 rows and nineteen draft L2 and L3 rows add business, information, and application risks. Fifteen draft L4 and L5 rows add platform and AI Model Provider risks. L1-tagged requirements that state one of those risks are linked on the row. Their definitions are cited to the MIT AI Risk Repository and to OECD/LEGAL/0449 and the OECD AI Incidents Monitor. The draft rows are for review and are not a claim that the catalog is closed.",
+  "description": "Threat crosswalk for the CoSAI AI Shared Responsibility Framework. Maps each named AI security threat to the SRF layer where it lands, with related control ids and obligation links. Where a row has an accountability object, that object is a legacy derived summary: a pre-existing threat-level representation retained for compatibility. It is non-authoritative and its consistency with linked control mappings has not yet been fully verified. It is not SRF accountability for an activity. The SRF does not define threats, attack techniques, or severity. Every threat definition here belongs to its external source. Threat catalogs do not name an accountable party for the threat. obligations[] is a risk-to-obligation link. A derived_via_control link is stored only when a related control's citation matches a current obligation. That basis means the link was reached through the control, and the source lists the control id and the citation. basis official_text means the cited provision's wording covers the risk. The source then names the URL, the article and paragraph, and a short excerpt. A named_citation link is derived. The requirement states a duty that addresses the risk. The text does not state the harm, and the link does not run through a control. No link is stored without one of those bases. Eleven draft L1 rows and nineteen draft L2 and L3 rows add business, information, and application risks. Fifteen draft L4 and L5 rows add platform and AI Model Provider risks. L1-tagged requirements that state one of those risks are linked on the row. Their definitions are cited to the MIT AI Risk Repository and to OECD/LEGAL/0449 and the OECD AI Incidents Monitor. The draft rows are for review and are not a claim that the catalog is closed.",
   "id_convention": "AI Exchange entries are keyed by the OWASP AI Exchange permalink slug (the stable identifier in owaspai.org/go/<slug>/ URLs). Entries that exist only in the OWASP GenAI Data Security Risks taxonomy are keyed dsgaiNN (lowercase), matching the published DSGAI identifier. Threat names for AI Exchange rows are taken verbatim from the AI Exchange AI security matrix; names for DSGAI-only rows are taken verbatim from the DSGAI 2026 taxonomy. impact and attack_surface for DSGAI-only rows are derived from the published DSGAI summary, because that taxonomy does not use the AI Exchange field names. Mappings reference external IDs exactly as published by each source; a null mapping means no defensible one-to-one mapping exists, not that none was looked for. This file cites DSGAI identifiers; it does not copy DSGAI mitigation text. Control references use canonical srf.control.<vertical>.<control-id> IDs from /ids.json. DSGAI07 (governance, lifecycle, and classification as an enabling condition) and DSGAI08 (regulatory non-compliance as an outcome) have no rows: they are not attack techniques. Classification and provenance duties already sit on the Data Provider persona at L2. Draft L1 business and usage rows are keyed by a short slug (overreliance, outofpurpose, inventorygap, missingoversight, ailiteracy, unclearaccountability, misleadingclaims, highriskuse, noimpactassessment, uncontestable, unreportedincidents). Draft L2 and L3 rows add slugs such as incompletetechdoc, missinginforecords, nopremarketconformity, and unlabeledsyntheticout. Draft L4 and L5 rows add slugs such as weakplatformmfa, incompleteplatformqms, unscreenedmodelpersonnel, and opaquefederalmodelacq. Those slugs are not external catalog ids. Their names are SRF labels for the sourced risk. The MIT and OECD fields cite the published taxonomy labels and the retrieved monitor pages. Post-quantum rows use the slugs harvestnowdecryptlater, irreplaceablesignatures, and algorithmweakenedearly. Those slugs are not external catalog ids.",
-  "accountability_convention": "One accountable persona per threat per operating model. The responsibility object quotes the customer and provider cell values verbatim from /data/matrix.json for the threat's primary SRF layer. Where the matrix says shared, this file still names a single accountable lead and records the counterparty obligation in the note, because shared is not a valid final answer.",
+  "accountability_convention": "Legacy derived summary: a pre-existing threat-level accountability representation retained for compatibility. It is non-authoritative and its consistency with linked control mappings has not yet been fully verified. The responsibility object quotes the customer and provider cell values verbatim from /data/matrix.json for the threat's primary SRF layer. Where the matrix says shared, this file still names a single accountable lead and records the counterparty obligation in the note, because shared is not a valid final answer.",
+  "legacy_accountability": {
+    "status": "legacy-derived-summary",
+    "authoritative": false,
+    "reference_path": "`related_controls` on each row, followed by the existing site-defined persona mapping on each control record. This mapping is informative and does not independently establish SRF accountability for an activity.",
+    "tracked_as": "B-F1"
+  },
   "verification": {
     "date": "2026-08-27",
     "method": "AI Exchange slugs and matrix rows verified against owaspai.org (AI security matrix, permalink set). ATLAS technique IDs verified against atlas.mitre.org technique pages and the MISP galaxy mirror of ATLAS attack patterns. LLM Top 10 2025 IDs verified against genai.owasp.org. BIML IDs verified against the BIML-LLM24 report text, which uses the bracket convention [LLMtop10:n:name]. DSGAI identifiers and names verified against the OWASP GenAI Data Security Risks & Mitigations 2026 taxonomy (DSGAI01 to DSGAI21) as published at genai.owasp.org/resource/owasp-genai-data-security-risks-mitigations-2026/ and in datasets/_shared/dsgai_taxonomy.json of the OWASP GenAI Data Security Initiative repository. New DSGAI-only rows use only ATLAS and LLM IDs already present in this file or on the 2025 LLM Top 10 list; invented IDs are not used.",
@@ -147,6 +153,7 @@
           "note": "The customer owns the full application stack and all injection defenses."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM01:2025 Prompt Injection",
         "mitre_atlas": "AML.T0051 LLM Prompt Injection",
@@ -430,6 +437,7 @@
           "note": "The customer owns the retrieval pipeline and all mediation."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM01:2025 Prompt Injection",
         "mitre_atlas": "AML.T0051 LLM Prompt Injection",
@@ -744,6 +752,7 @@
           "note": "The customer trains or hosts its own model and owns its robustness."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": "AML.T0015 Evade AI Model; AML.T0043 Craft Adversarial Data",
@@ -961,6 +970,7 @@
           "note": "The customer runs the serving stack and owns its integrity. The infrastructure provider retains obligations for the physical and virtual infrastructure underneath it."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning",
         "mitre_atlas": "AML.T0149 Manipulate AI Model at Runtime; AML.T0018 Manipulate AI Model Artifact",
@@ -1190,6 +1200,7 @@
           "note": "The customer operates the training environment and owns its security."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning",
         "mitre_atlas": "AML.T0147 Poison AI Model",
@@ -1430,6 +1441,7 @@
           "note": "The customer owns the entire data pipeline."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning",
         "mitre_atlas": "AML.T0020 Training Data Poisoning",
@@ -1716,6 +1728,7 @@
           "note": "The customer selects and imports models and owns verifying their provenance."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM03:2025 Supply Chain",
         "mitre_atlas": "AML.T0010.003 Supply Chain Compromise: Model Repository",
@@ -1977,6 +1990,7 @@
           "note": "The customer owns training data selection, memorization risk, and output filtering."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure",
         "mitre_atlas": "AML.T0137.003 Training Data Information from AI Models: Extract Memorized Data",
@@ -2199,6 +2213,7 @@
           "note": "The customer owns the model and its privacy properties."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure",
         "mitre_atlas": "AML.T0137.000 Training Data Information from AI Models: Infer Membership; AML.T0137.002 Training Data Information from AI Models: Invert AI Model",
@@ -2413,6 +2428,7 @@
           "note": "The customer owns data protection across its whole environment."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": "AML.T0025 Exfiltration via Cyber Means",
@@ -2600,6 +2616,7 @@
           }
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM10:2025 Unbounded Consumption",
         "mitre_atlas": "AML.T0005.001 Replicate AI Model Behavior: Replicate Behavior from Model Outputs; AML.T0144 Recover AI Model Internals",
@@ -2756,6 +2773,7 @@
           "note": "The customer runs the serving stack and owns its security. The infrastructure provider retains obligations for the infrastructure underneath it."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": "AML.T0025 Exfiltration via Cyber Means",
@@ -2996,6 +3014,7 @@
           }
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": "AML.T0025 Exfiltration via Cyber Means",
@@ -3126,6 +3145,7 @@
           "note": "The customer owns serving capacity and limits. The infrastructure provider retains obligations for underlying infrastructure availability."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM10:2025 Unbounded Consumption",
         "mitre_atlas": "AML.T0029 Denial of AI Service",
@@ -3325,6 +3345,7 @@
           }
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM07:2025 System Prompt Leakage (system prompt subset of input leakage)",
         "mitre_atlas": "AML.T0085.003 Data from AI Services: System Instructions (system prompt subset of input leakage)",
@@ -3495,6 +3516,7 @@
           "note": "The customer owns output handling end to end."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": "LLM05:2025 Improper Output Handling",
         "mitre_atlas": null,
@@ -3722,6 +3744,7 @@
           "note": "The customer runs the identity stack for its agents. The infrastructure provider retains obligations for the IAM substrate it operates."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI02 Agent Identity & Credential Exposure",
         "owasp_llm_top10": null,
@@ -3899,6 +3922,7 @@
           "note": "The customer owns the full tool inventory and egress policy."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI03 Shadow AI & Unsanctioned Data Flows",
         "owasp_llm_top10": null,
@@ -4189,6 +4213,7 @@
           "note": "The customer owns validation at every hop in its pipeline."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI05 Data Integrity & Validation Failures",
         "owasp_llm_top10": null,
@@ -4447,6 +4472,7 @@
           "note": "The customer owns every tool boundary."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI06 Tool, Plugin & Agent Data Exchange Risks",
         "owasp_llm_top10": "LLM06:2025 Excessive Agency (tool and plugin permission scope)",
@@ -4667,6 +4693,7 @@
           "note": "The customer owns multimodal handling end to end."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI09 Multimodal Capture & Cross-Channel Data Leakage",
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure (non-text channels)",
@@ -4905,6 +4932,7 @@
           "note": "The customer owns every transformation claim and the tests that back it."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI10 Synthetic Data, Anonymization & Transformation Pitfalls",
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure (re-identification of transformed data)",
@@ -5214,6 +5242,7 @@
           "note": "The customer owns session and tenant isolation in the stack it runs. The infrastructure provider retains isolation obligations for the shared hardware underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI11 Cross-Context & Multi-User Conversation Bleed",
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant bleed)",
@@ -5459,6 +5488,7 @@
           "note": "The customer owns every query gateway."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI12 Unsafe Natural-Language Data Gateways",
         "owasp_llm_top10": "LLM01:2025 Prompt Injection (natural-language to query translation)",
@@ -5718,6 +5748,7 @@
           }
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI13 Vector Store Platform Data Security",
         "owasp_llm_top10": "LLM08:2025 Vector and Embedding Weaknesses",
@@ -5913,6 +5944,7 @@
           "note": "The customer owns every collector and sink. The infrastructure provider retains obligations for logs it collects on the hypervisor or control plane."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI14 Excessive Telemetry & Monitoring Leakage",
         "owasp_llm_top10": null,
@@ -6140,6 +6172,7 @@
           "note": "The customer owns prompt assembly and retrieval scope end to end."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI15 Over-Broad Context Windows & Prompt Over-Sharing",
         "owasp_llm_top10": "LLM02:2025 Sensitive Information Disclosure (over-broad context as a disclosure path)",
@@ -6361,6 +6394,7 @@
           "note": "The customer owns every endpoint assistant and its capture policy."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI16 Endpoint & Browser Assistant Overreach",
         "owasp_llm_top10": null,
@@ -6661,6 +6695,7 @@
           "note": "The customer owns pipeline availability. The infrastructure provider retains obligations for the compute and storage underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI17 Data Availability & Resilience Failures in AI Pipelines",
         "owasp_llm_top10": null,
@@ -6895,6 +6930,7 @@
           "note": "The customer owns every labelling workflow and the vendor contracts behind it."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI19 Human-in-the-Loop & Labeler Overexposure",
         "owasp_llm_top10": null,
@@ -7186,6 +7222,7 @@
           "note": "The customer owns every retrieval source."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_dsgai": "DSGAI21 Disinformation & Integrity Attacks via Data Poisoning",
         "owasp_llm_top10": "LLM04:2025 Data and Model Poisoning (runtime retrieval corpus)",
@@ -7463,6 +7500,7 @@
           "note": "Accountable persona is ai-system-users, the owner of srf.control.common.SRF-COM-L1-002 in this model. The customer owns L1 in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -7557,6 +7595,7 @@
           "note": "Accountable persona is ai-system-users, the owner of srf.control.common.SRF-COM-L1-002 in this model. The customer owns L1 in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -7673,6 +7712,7 @@
           "note": "Accountable persona is ai-system-governance, the owner of srf.control.common.SRF-COM-L1-004 in this model. The customer owns L1 in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -7803,6 +7843,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -7932,6 +7973,7 @@
           "note": "Accountable persona is ai-system-governance, the owner of srf.control.common.SRF-COM-L1-009 in this model. The customer owns L1 in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -8056,6 +8098,7 @@
           "note": "Accountable persona is ai-system-governance, the owner of srf.control.common.SRF-COM-L1-005 in this model. The customer owns L1 in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -8253,6 +8296,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -8347,6 +8391,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -8534,6 +8579,7 @@
           "note": "Accountable persona is ai-system-governance, the owner of srf.control.common.SRF-COM-L1-007 in this model. The customer owns L1 in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -8700,6 +8746,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -8847,6 +8894,7 @@
           "note": "Accountable persona is ai-system-governance, the owner of srf.control.common.SRF-COM-L1-008 in this model. The customer owns L1 in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9055,6 +9103,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9153,6 +9202,7 @@
           "note": "The customer owns the entire information layer in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9257,6 +9307,7 @@
           "note": "The customer owns the entire information layer in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9355,6 +9406,7 @@
           "note": "The customer owns the entire information layer in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9459,6 +9511,7 @@
           "note": "The customer owns the entire information layer in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9584,6 +9637,7 @@
           "note": "The customer owns the entire information layer in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9696,6 +9750,7 @@
           "note": "The customer owns governance records for the full stack."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9808,6 +9863,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -9908,6 +9964,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -10007,6 +10064,7 @@
           "note": "The customer owns the entire information layer in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -10139,6 +10197,7 @@
           "note": "The customer owns the entire information layer in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -10247,6 +10306,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -10341,6 +10401,7 @@
           "note": "The customer owns the full application stack."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -10492,6 +10553,7 @@
           "note": "The customer owns the full application stack."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -10605,6 +10667,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -10703,6 +10766,7 @@
           "note": "The customer owns the full application stack."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -10868,6 +10932,7 @@
           "note": "The customer owns the full application stack."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11032,6 +11097,7 @@
           "note": "The customer owns the full application stack."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11171,6 +11237,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11273,6 +11340,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11366,6 +11434,7 @@
           "note": "The customer runs the AI platform stack. The infrastructure provider retains obligations for physical and virtual resources underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11463,6 +11532,7 @@
           "note": "The customer runs the AI platform stack. The infrastructure provider retains obligations for physical and virtual resources underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11581,6 +11651,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11692,6 +11763,7 @@
           "note": "The customer runs the AI platform stack. The infrastructure provider retains obligations for physical and virtual resources underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11790,6 +11862,7 @@
           "note": "The customer runs the AI platform stack. The infrastructure provider retains obligations for physical and virtual resources underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -11917,6 +11990,7 @@
           "note": "The customer runs the AI platform stack. The infrastructure provider retains obligations for physical and virtual resources underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12018,6 +12092,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12101,6 +12176,7 @@
           "note": "The customer runs the AI platform stack. The infrastructure provider retains obligations for physical and virtual resources underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12215,6 +12291,7 @@
           "note": "The customer procures or builds models it runs. Third-party model vendors remain subject to contract terms the customer enforces."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12342,6 +12419,7 @@
           "note": "The customer procures or builds models it runs. Third-party model vendors remain subject to contract terms the customer enforces."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12440,6 +12518,7 @@
           "note": "The customer procures or builds models it runs. Third-party model vendors remain subject to contract terms the customer enforces."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12548,6 +12627,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12629,6 +12709,7 @@
           "note": "The customer procures or builds models it runs. Third-party model vendors remain subject to contract terms the customer enforces."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12729,6 +12810,7 @@
           "no_linked_control_in_model": true
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12883,6 +12965,7 @@
           "note": "The customer procures or builds models it runs. Third-party model vendors remain subject to contract terms the customer enforces."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -12981,6 +13064,7 @@
           "note": "The customer owns the entire information layer in this operating model."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -13128,6 +13212,7 @@
           "note": "The customer procures or builds models it runs. Third-party model vendors remain subject to contract terms the customer enforces."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,
@@ -13252,6 +13337,7 @@
           "note": "The customer runs the AI platform stack. The infrastructure provider retains obligations for physical and virtual resources underneath."
         }
       },
+      "accountability_status": "legacy-derived-summary",
       "mappings": {
         "owasp_llm_top10": null,
         "mitre_atlas": null,

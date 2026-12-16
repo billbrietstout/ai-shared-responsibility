@@ -262,6 +262,10 @@ def main():
     ap.add_argument("--catalog", help="path to a local copy of the 800-53 rev5 OSCAL catalog JSON")
     args = ap.parse_args()
 
+    if not persona_less_coverage_ok():
+        sys.exit("persona-less fixture produced a coverage gap or could not be read")
+    print("persona-less coverage fixture: pass")
+
     controls = load_threshold_controls()
 
     # All bindings must agree on one source URI for this register
@@ -389,19 +393,24 @@ def render_common_section(w, vd):
 SRF_MODELS = ("AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS")
 
 
-def load_control_coverage_gaps():
+def coverage_gaps_from_doc(doc):
     """Risk cells whose related controls do not name an owner in that model.
 
-    The flag is no_linked_control_in_model on data/threats.json. The cell still
-    names one accountable persona. The gap is the missing control.
+    The flag is no_linked_control_in_model on a legacy derived summary. The
+    named persona is that summary. It is not SRF accountability for an
+    activity. A row with no accountability object is skipped. A missing key
+    does not raise.
     """
-    path = HERE.parent / "data" / "threats.json"
-    doc = json.loads(path.read_text())
     gaps = []
     for threat in doc.get("threats", []):
+        if threat.get("accountability_status") != "legacy-derived-summary":
+            continue
+        acc = threat.get("accountability")
+        if not isinstance(acc, dict):
+            continue
         for model in SRF_MODELS:
-            cell = (threat.get("accountability") or {}).get(model) or {}
-            if not cell.get("no_linked_control_in_model"):
+            cell = acc.get(model) or {}
+            if not isinstance(cell, dict) or not cell.get("no_linked_control_in_model"):
                 continue
             gaps.append({
                 "threat_id": threat["id"],
@@ -414,12 +423,30 @@ def load_control_coverage_gaps():
     return gaps
 
 
+def load_control_coverage_gaps():
+    """Load coverage gaps from data/threats.json."""
+    path = HERE.parent / "data" / "threats.json"
+    doc = json.loads(path.read_text())
+    return coverage_gaps_from_doc(doc)
+
+
+def persona_less_coverage_ok(fixture_path=None):
+    """True when a persona-less fixture adds no coverage gap and does not raise."""
+    path = pathlib.Path(fixture_path) if fixture_path else (
+        HERE.parent / "tests" / "fixtures" / "persona-less-agentic-threats.json"
+    )
+    doc = json.loads(path.read_text())
+    gaps = coverage_gaps_from_doc(doc)
+    return gaps == []
+
+
 def render_coverage_section(w, gaps):
     w("## Risks with no linked control in an operating model")
     w("")
     w("A risk cell sets `no_linked_control_in_model` when none of its related "
-      "controls names an accountable persona in that operating model. The cell "
-      "still names one persona. The gap is the missing control.")
+      "controls names a persona in that operating model. The cell still names "
+      "one persona. That persona is a legacy derived summary. It is not SRF "
+      "accountability for an activity. The gap is the missing control.")
     w("")
     if not gaps:
         w("No risk cell sets `no_linked_control_in_model`.")
