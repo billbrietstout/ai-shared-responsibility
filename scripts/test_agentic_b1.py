@@ -45,8 +45,9 @@ PRIMARY = {
     "agentict11": ("L3", ["L3", "L4"]),
     "agentict17": ("L5", ["L1", "L3", "L4", "L5"]),
 }
-# develop articles for the pre-existing ids, before this build.
-BASELINE_ARTICLES_SHA = "561ab8962f5559e058ff770280d60a10dfcf9ad920c11021eb8cb13690f18991"
+# The 80 pre-existing articles after the authorized Site ID wording.
+# Restoring "Site draft ID" and "draft Shared Responsibility" matches develop 5ecba05.
+BASELINE_ARTICLES_SHA = "e1e85b78f3fc0d4bdc06986cfde3e3f49e9312b10124d1f16bfcf89c180cd325"
 DELIBERATION = (
     "Alternative for the Data Architect",
     "pending Bill",
@@ -261,6 +262,10 @@ def main():
         for phrase in DELIBERATION:
             if phrase in rationale or phrase in visible:
                 rationale_hits.append(record_id + ":" + phrase)
+        if "`" in rationale or "`" in visible:
+            rationale_hits.append(record_id + ":backtick")
+        if "data/" in rationale or "data/" in visible:
+            rationale_hits.append(record_id + ":data/")
     check("AC-B1-13 published layer rationales have no internal deliberation", not rationale_hits, " ".join(rationale_hits[:4]))
 
     published = []

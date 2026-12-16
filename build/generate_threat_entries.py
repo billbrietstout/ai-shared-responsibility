@@ -31,9 +31,9 @@ LAYERS = (
     ("L5", "L5 AI Model Provider"),
 )
 
-DRAFT_BADGE = "Site draft ID"
+DRAFT_BADGE = "Site ID"
 DRAFT_SENTENCE = (
-    "aisharedresponsibility.com created this ID for its draft Shared Responsibility "
+    "aisharedresponsibility.com created this ID for its Shared Responsibility "
     "Framework (SRF). It has no official source. It is not from the Coalition for "
     "Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or "
     "any other standards body."
@@ -48,7 +48,7 @@ NOT_RECORDED = "Not recorded"
 SPELLING = (
     "ID means identifier. AI means artificial intelligence. "
     "One rationale on this page uses APIs for application programming interfaces. "
-    "Draft entries cite a related row in the Massachusetts Institute of Technology (MIT) "
+    "Site ID entries cite a related row in the Massachusetts Institute of Technology (MIT) "
     "AI Risk Repository. That row is not a definition of the identifier. "
     "Original-source entries name the Open Worldwide Application Security Project (OWASP), "
     "including OWASP generative artificial intelligence data security (DSGAI), "
@@ -219,11 +219,11 @@ def threat_ids_intro(total, catalog, site_label, site_draft):
         )
     if site_draft == 1:
         draft_clause = (
-            "1 is a site draft ID, which this site created and which has no official source"
+            "1 is a site ID, which this site created and which has no official source"
         )
     else:
         draft_clause = (
-            f"{site_draft} are site draft IDs, which this site created and which have no "
+            f"{site_draft} are site IDs, which this site created and which have no "
             "official source"
         )
     return (

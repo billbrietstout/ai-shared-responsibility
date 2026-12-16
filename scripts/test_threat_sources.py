@@ -238,6 +238,33 @@ def main():
         any(True for _ in validator.iter_errors(forbidden)),
     )
 
+    def agentic_mutation(mutate):
+        copy = json.loads(json.dumps(data))
+        row = next(record for record in copy["threats"] if record["id"] == "agentict1")
+        mutate(row)
+        return any(True for _ in validator.iter_errors(copy))
+
+    check(
+        "Agentic external_id T99 fails the schema",
+        agentic_mutation(lambda row: row["source"].__setitem__("external_id", "T99")),
+    )
+    check(
+        "an Agentic id that does not match its external_id fails the schema",
+        agentic_mutation(lambda row: row["source"].__setitem__("external_id", "T3")),
+    )
+    check(
+        "Agentic catalog_version v9.9 fails the schema",
+        agentic_mutation(lambda row: row["source"].__setitem__("catalog_version", "v9.9")),
+    )
+    check(
+        "deferred Agentic id agentict5 fails the schema",
+        agentic_mutation(lambda row: (
+            row.__setitem__("id", "agentict5"),
+            row["source"].__setitem__("external_id", "T5"),
+            row["site_entry"].__setitem__("path", "/framework/attack-inventory/#agentict5"),
+        )),
+    )
+
     ids_doc = json.loads(IDS_PATH.read_text(encoding="utf-8"))
     rows = [row for row in ids_doc["ids"] if row["id"].startswith("ext.threat.")]
     check("ids.json ext.threat ids match the threat rows", {row["id"][len("ext.threat."):] for row in rows} == set(ids))

@@ -13459,7 +13459,7 @@
         "L2",
         "L3"
       ],
-      "layer_rationale": "Site interpretation: The asset attacked is stored agent memory. The v1.1 taxonomy says Memory Poisoning \"exploits AI agents' reliance on short-term and long-term memory, allowing attackers to corrupt stored information\" (printed p. 23). `data/layers.json` places master data management at L2 AI Information, and the common control for runtime protection of agent memory sits at L2 (component Master Data Management). The effect, \"altered decision-making and unauthorized operations\", shows in the agent's actions at L3 AI Application, so L3 is an affected layer.",
+      "layer_rationale": "Site interpretation: The asset attacked is stored agent memory. The v1.1 taxonomy says Memory Poisoning \"exploits AI agents' reliance on short-term and long-term memory, allowing attackers to corrupt stored information\" (printed p. 23). The SRF layer definitions place master data management at L2 AI Information, and the common control for runtime protection of agent memory sits at L2 (component Master Data Management). The effect, \"altered decision-making and unauthorized operations\", shows in the agent's actions at L3 AI Application, so L3 is an affected layer.",
       "related_controls": [
         "srf.control.common.SRF-COM-L2-008",
         "srf.control.finance.SRF-L2-MON-003",
@@ -13586,7 +13586,7 @@
         "L3",
         "L4"
       ],
-      "layer_rationale": "Site interpretation: The taxonomy says \"AI agents autonomously inherit permissions\" and can escalate \"basic tool access to administrative control\", and that agents \"can dynamically delegate roles or invoke external tools\" (printed p. 26). `data/layers.json` places \"agent orchestration logic\" at L3 AI Application, and the agent task boundary and tool-execution authorization controls sit at L3. v1.1 also ties the threat to agent identity and credential scope: non-human identities \"may lack session-based oversight, increasing the risk of privilege misuse or token abuse\" (printed p. 14), which is enforced at the L4 AI Platform gateway. The written scope of agent authority is a governance policy at L1 AI Business & Usage (finance SRF-L1-DEV-004). So L4 and L1 are affected layers.",
+      "layer_rationale": "Site interpretation: The taxonomy says \"AI agents autonomously inherit permissions\" and can escalate \"basic tool access to administrative control\", and that agents \"can dynamically delegate roles or invoke external tools\" (printed p. 26). The SRF layer definitions place \"agent orchestration logic\" at L3 AI Application, and the agent task boundary and tool-execution authorization controls sit at L3. v1.1 also ties the threat to agent identity and credential scope: non-human identities \"may lack session-based oversight, increasing the risk of privilege misuse or token abuse\" (printed p. 14), which is enforced at the L4 AI Platform gateway. The written scope of agent authority is a governance policy at L1 AI Business & Usage (finance SRF-L1-DEV-004). So L4 and L1 are affected layers.",
       "related_controls": [
         "srf.control.common.SRF-COM-L3-002",
         "srf.control.defense.SRF-L3-OPS-006",
@@ -13973,7 +13973,7 @@
         "L2",
         "L4"
       ],
-      "layer_rationale": "Site interpretation: The threat concerns records of agent actions. The taxonomy says it occurs when agents operate \"without sufficient logging, traceability, or forensic documentation, making it difficult to audit decisions\" (printed p. 23). The common control for AI decision and interaction log retention sits at L2 AI Information, and the existing rows `missinginforecords` and `insufficientauditlogs` are placed at L2. The platform also writes audit logs (\"log each AI request and each AI action\", common SRF-COM-L4-003) at L4 AI Platform, so L4 is an affected layer.",
+      "layer_rationale": "Site interpretation: The threat concerns records of agent actions. The taxonomy says it occurs when agents operate \"without sufficient logging, traceability, or forensic documentation, making it difficult to audit decisions\" (printed p. 23). The common control for AI decision and interaction log retention sits at L2 AI Information, and the existing rows \"Missing logs and records for AI data processing\" and \"Insufficient audit records for AI information systems\" are placed at L2. The platform also writes audit logs (\"log each AI request and each AI action\", common SRF-COM-L4-003) at L4 AI Platform, so L4 is an affected layer.",
       "related_controls": [
         "srf.control.common.SRF-COM-L2-005",
         "srf.control.common.SRF-COM-L4-003",
@@ -14243,7 +14243,7 @@
         "L3",
         "L4"
       ],
-      "layer_rationale": "Site interpretation: The taxonomy says \"agentic AI with function-calling capabilities and tool integrations can be directly manipulated to execute unauthorized commands\" (printed p. 27), and it relates the threat to prompt injection and insecure output handling. The check on what an agent may run is tool-execution authorization at L3 AI Application. The existing row `outputcontainsconventionalinjection` is placed at L3. v1.1 mitigations include \"sandbox execution\" (printed p. 18) and running tools \"in isolated, containerized environments\" (Playbook 3, printed p. 37), which are runtime environment controls at L4 AI Platform, so L4 is an affected layer.",
+      "layer_rationale": "Site interpretation: The taxonomy says \"agentic AI with function-calling capabilities and tool integrations can be directly manipulated to execute unauthorized commands\" (printed p. 27), and it relates the threat to prompt injection and insecure output handling. The check on what an agent may run is tool-execution authorization at L3 AI Application. The existing row \"Output contains conventional injection\" is placed at L3. v1.1 mitigations include \"sandbox execution\" (printed p. 18) and running tools \"in isolated, containerized environments\" (Playbook 3, printed p. 37), which are runtime environment controls at L4 AI Platform, so L4 is an affected layer.",
       "related_controls": [
         "srf.control.common.SRF-COM-L3-002",
         "srf.control.common.SRF-COM-L3-006",
@@ -14373,7 +14373,7 @@
         "L4",
         "L5"
       ],
-      "layer_rationale": "Site interpretation: v1.1 lists mitigations of signing artifacts and verifiable SBOMs (printed p. 19). `data/layers.json` describes L5 AI Model Provider as covering \"model-artifact supply-chain provenance (weights, training data, BoAIM or SBOM, signing)\", and the existing row `supplymodelpoison` is placed at L5. The same layer description says third-party risk for vendors that are not model providers is L1 AI Business & Usage, where the supplier register control sits; this covers libraries, tools and intermediaries such as the router in `atk-malicious-llm-api-router`. Model artifact checks at load and component inventories sit at L4 AI Platform. So L1, L3 and L4 are affected layers.",
+      "layer_rationale": "Site interpretation: v1.1 lists mitigations of signing artifacts and verifiable SBOMs (printed p. 19). The SRF layer definitions describe L5 AI Model Provider as covering \"model-artifact supply-chain provenance (weights, training data, BoAIM or SBOM, signing)\", and the existing row \"Supply-chain model poisoning\" is placed at L5. The same layer description says third-party risk for vendors that are not model providers is L1 AI Business & Usage, where the supplier register control sits; this covers libraries, tools and intermediaries such as the router in the attack class \"Malicious LLM API router\". Model artifact checks at load and component inventories sit at L4 AI Platform. So L1, L3 and L4 are affected layers.",
       "related_controls": [
         "srf.control.common.SRF-COM-L5-002",
         "srf.control.common.SRF-COM-L4-006",
