@@ -15,18 +15,17 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parents[1]
 LEGEND_LINE = "Linked IDs open the original source. Full addresses are listed under Sources at the end."
 LEGEND_ACRONYMS = (
-    "Shared Responsibility Framework (SRF). Site draft ID (no official source): the ID "
+    "Shared Responsibility Framework (SRF). Site ID (no official source): the ID "
     "links to this site's own entry for it, not to a standards body. "
     "Site label, source cited: an ID that this site named, based on the cited public source. "
     "OWASP GenAI Data Security (DSGAI) links open the catalog's main page."
 )
 SHARED_SOURCES = (
-    "Site entries for draft IDs (not official sources): "
+    "Site entries for site IDs (not official sources): "
     "https://aisharedresponsibility.com/framework/attack-inventory/ "
-    "(each draft ID opens its own entry)."
+    "(each site ID opens its own entry)."
 )
 SITE_ORIGIN = "https://aisharedresponsibility.com"
-TAG_DRAFT = "(site draft ID, no official source)"
 TAG_LABELLED = "(site label, source cited)"
 
 failed = 0
@@ -125,33 +124,28 @@ def main():
     )
     check("legend line is in the PDF", flat(LEGEND_LINE) in packed)
     check("acronym legend is in the PDF", flat(LEGEND_ACRONYMS) in packed)
+    check("the word draft is absent from PDF text", "draft" not in text.lower())
     check("Sources section lists a printed URL", "1. https://" in text)
     missing = [record["id"] for record in threats if record["id"] not in packed]
     check("all 80 ids are printed", not missing, " ".join(missing[:8]))
-    check("draft tag is printed", flat(TAG_DRAFT) in packed)
     check("labelled tag is printed", flat(TAG_LABELLED) in packed)
     shared_at = packed.find(flat(SHARED_SOURCES))
-    check("the shared draft sources entry is printed once", packed.count(flat(SHARED_SOURCES)) == 1)
+    check("the shared site sources entry is printed once", packed.count(flat(SHARED_SOURCES)) == 1)
     tail = packed[shared_at + len(flat(SHARED_SOURCES)):] if shared_at >= 0 else packed
     check(
-        "the shared draft sources entry is listed last",
+        "the shared site sources entry is listed last",
         shared_at >= 0 and all(host not in tail for host in ("owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov")),
     )
 
     layers = {"L1", "L2", "L3", "L4", "L5"}
-    draft_listings = 0
+    site_listings = 0
     labelled_listings = 0
     for record in threats:
         shown = sum(1 for layer in record.get("affected_layers") or [] if layer in layers)
         if record["source"]["link_mode"] == "site-entry-labelled":
-            draft_listings += shown
+            site_listings += shown
         elif record["source"]["link_mode"] == "link-labelled":
             labelled_listings += shown
-    check(
-        "draft tag count matches in-scope listings",
-        packed.count(flat(TAG_DRAFT)) == draft_listings,
-        f"pdf {packed.count(flat(TAG_DRAFT))} listings {draft_listings}",
-    )
     check(
         "labelled tag count matches in-scope listings",
         packed.count(flat(TAG_LABELLED)) == labelled_listings,
@@ -159,7 +153,7 @@ def main():
     )
     print(
         f"annotations={len(urls)} unique_urls={len(set(urls))} "
-        f"draft_listings={draft_listings} labelled_listings={labelled_listings}"
+        f"site_listings={site_listings} labelled_listings={labelled_listings}"
     )
 
     if artifacts and link_page is not None:

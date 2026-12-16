@@ -15,13 +15,12 @@
   var ALLOWED_HOSTS = ["owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov"];
 
   var LEGEND_LINE = "Linked IDs open the original source. Full addresses are listed under Sources at the end.";
-  var LEGEND_ACRONYMS = "Shared Responsibility Framework (SRF). Site draft ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.";
-  var TAG_DRAFT = "(site draft ID, no official source)";
+  var LEGEND_ACRONYMS = "Shared Responsibility Framework (SRF). Site ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.";
   var TAG_LABELLED = "(site label, source cited)";
   var SITE_ORIGIN = "https://aisharedresponsibility.com";
   var SITE_ENTRY_PATH = /^\/framework\/attack-inventory\/#([a-z][a-z0-9]*)$/;
   var SITE_SOURCE_KEY = "site-draft-entries";
-  var SITE_SOURCES_LINE = "Site entries for draft IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each draft ID opens its own entry).";
+  var SITE_SOURCES_LINE = "Site entries for site IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each site ID opens its own entry).";
 
   function channel(c) {
     var s = c / 255;
@@ -81,7 +80,6 @@
   function tagText(threat) {
     var source = threat && threat.source;
     if (!source) return "";
-    if (source.link_mode === "unlinked-labelled" || source.link_mode === "site-entry-labelled") return TAG_DRAFT;
     if (source.link_mode === "link-labelled") return TAG_LABELLED;
     return "";
   }
@@ -247,7 +245,6 @@
     NAME_RGB: NAME_RGB,
     LEGEND_LINE: LEGEND_LINE,
     LEGEND_ACRONYMS: LEGEND_ACRONYMS,
-    TAG_DRAFT: TAG_DRAFT,
     TAG_LABELLED: TAG_LABELLED,
     SITE_ORIGIN: SITE_ORIGIN,
     SITE_SOURCE_KEY: SITE_SOURCE_KEY,
