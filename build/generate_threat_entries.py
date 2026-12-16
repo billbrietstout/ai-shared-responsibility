@@ -31,9 +31,9 @@ LAYERS = (
     ("L5", "L5 AI Model Provider"),
 )
 
-DRAFT_BADGE = "Site draft ID"
+DRAFT_BADGE = "Site ID"
 DRAFT_SENTENCE = (
-    "aisharedresponsibility.com created this ID for its draft Shared Responsibility "
+    "aisharedresponsibility.com created this ID for its Shared Responsibility "
     "Framework (SRF). It has no official source. It is not from the Coalition for "
     "Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or "
     "any other standards body."
@@ -43,10 +43,12 @@ LABEL_SENTENCE = (
     "This site wrote the label. The threat it describes comes from the source cited below."
 )
 MIT_HEADING = "Related entry in another taxonomy (not a definition of this ID)"
+# Template wording only. It is not stored on a threat record.
+NOT_RECORDED = "Not recorded"
 SPELLING = (
     "ID means identifier. AI means artificial intelligence. "
     "One rationale on this page uses APIs for application programming interfaces. "
-    "Draft entries cite a related row in the Massachusetts Institute of Technology (MIT) "
+    "Site ID entries cite a related row in the Massachusetts Institute of Technology (MIT) "
     "AI Risk Repository. That row is not a definition of the identifier. "
     "Original-source entries name the Open Worldwide Application Security Project (OWASP), "
     "including OWASP generative artificial intelligence data security (DSGAI), "
@@ -61,6 +63,14 @@ def fail(message):
 
 def esc(value, quote=False):
     return html.escape("" if value is None else str(value), quote=quote)
+
+
+def recorded_value(value):
+    """Use NOT_RECORDED when Impact or Attack surface was not supplied."""
+    text = "" if value is None else str(value)
+    if text.strip() == "":
+        return NOT_RECORDED
+    return text
 
 
 def month_name(number):
@@ -209,11 +219,11 @@ def threat_ids_intro(total, catalog, site_label, site_draft):
         )
     if site_draft == 1:
         draft_clause = (
-            "1 is a site draft ID, which this site created and which has no official source"
+            "1 is a site ID, which this site created and which has no official source"
         )
     else:
         draft_clause = (
-            f"{site_draft} are site draft IDs, which this site created and which have no "
+            f"{site_draft} are site IDs, which this site created and which have no "
             "official source"
         )
     return (
@@ -225,8 +235,8 @@ def threat_ids_intro(total, catalog, site_label, site_draft):
 def entry_html(record, by_id, page_ids):
     mode = record["source"]["link_mode"]
     pairs = [
-        ("Impact", esc(record.get("impact") or "")),
-        ("Attack surface", esc(record.get("attack_surface") or "")),
+        ("Impact", esc(recorded_value(record.get("impact")))),
+        ("Attack surface", esc(recorded_value(record.get("attack_surface")))),
         ("Primary layer", esc(record.get("srf_layer") or "")),
         ("Affected layers", esc(", ".join(record.get("affected_layers") or []))),
     ]

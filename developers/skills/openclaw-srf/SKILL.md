@@ -108,7 +108,7 @@ required human override tier (T1-T5) alongside the accountability call.
   claims, or the `srf.*` canonical ID from `ids.json` when precision matters.
 - Note plainly when material is a companion-site extension: six industry
   vertical schemas, Federated-Consortium / Tapestry, and related proposed
-  asks are not CoSAI SRF v1.0. Do not present them as CoSAI-ratified.
+  asks are independently proposed companion-site extensions. Do not present them as CoSAI-ratified.
 - If the framework does not resolve a question, say so. Do not invent an
   accountability assignment the data does not support.
 

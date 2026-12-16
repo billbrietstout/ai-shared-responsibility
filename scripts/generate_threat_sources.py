@@ -2,9 +2,11 @@
 """Add a source block and a site_entry anchor to every record in data/threats.json.
 
 The source block is derived from fields that are already on the record. This
-script copies ai_exchange, dsgai, or a cited source_url into source.url. It
-never builds a source URL from a threat id. site_entry.path is the stored
-page anchor. Readers use that stored path.
+script copies ai_exchange, dsgai, or a cited source_url into source.url. An
+OWASP Agentic row is keyed from sources.owasp_agentic_threats and keeps the
+external authority, external id, catalog version, and publisher URL. The
+script never builds a source URL from a threat id. site_entry.path is the
+stored page anchor. Readers use that stored path.
 
 Usage:
     python3 scripts/generate_threat_sources.py
@@ -24,6 +26,9 @@ RETRIEVED = "2026-12-14"
 LIVING = "n/a (living site)"
 DSGAI_VERSION = "v1.0"
 DSGAI_AUTHORITY = "OWASP GenAI Data Security Initiative"
+AGENTIC_SOURCE_KEY = "owasp_agentic_threats"
+AGENTIC_AUTHORITY = "OWASP Agentic Security Initiative"
+AGENTIC_RETRIEVED = "2026-12-15"
 
 # Verified landing pages, keyed by the URL already stored on the record.
 # The prefix is where that URL landed on 2026-12-14. Archive addresses are
@@ -142,6 +147,59 @@ def dsgai_publisher_id(record_id):
     fail(f"{record_id}: DSGAI row id is not dsgai plus two digits")
 
 
+def agentic_catalog_hit(record, catalog):
+    """Return (family, external_id) when the row id is in the Agentic index."""
+    family = catalog.get(AGENTIC_SOURCE_KEY) if isinstance(catalog, dict) else None
+    index = family.get("artifact_threat_index") if isinstance(family, dict) else None
+    record_id = record.get("id") if isinstance(record.get("id"), str) else ""
+    matched = None
+    if isinstance(index, dict):
+        for external_id in index:
+            if isinstance(external_id, str) and record_id == "agentic" + external_id.lower():
+                matched = external_id
+                break
+    existing = record.get("source") if isinstance(record.get("source"), dict) else {}
+    if existing.get("authority") == AGENTIC_AUTHORITY and matched is None:
+        fail(
+            f"{record_id}: {AGENTIC_AUTHORITY} is not in "
+            f"sources.{AGENTIC_SOURCE_KEY}.artifact_threat_index"
+        )
+    if matched and not isinstance(family, dict):
+        fail(f"{record_id}: sources.{AGENTIC_SOURCE_KEY} is missing")
+    if matched is None:
+        return None
+    return family, matched
+
+
+def build_agentic_source(record, catalog):
+    """Keep the external catalog block. Do not relabel the row as a site draft."""
+    hit = agentic_catalog_hit(record, catalog)
+    if hit is None:
+        return None
+    family, external_id = hit
+    url = family.get("url") or ""
+    if not http_url(url):
+        fail(f"{record.get('id')}: sources.{AGENTIC_SOURCE_KEY}.url is missing")
+    title = family.get("name") or ""
+    version = family.get("version") or ""
+    if not isinstance(title, str) or not title or not isinstance(version, str) or not version:
+        fail(f"{record.get('id')}: sources.{AGENTIC_SOURCE_KEY} name or version is missing")
+    catalog_version = version if version.startswith("v") else "v" + version
+    return fill(
+        blank_source(),
+        authority=AGENTIC_AUTHORITY,
+        authority_kind="external-catalog",
+        external_id=external_id,
+        catalog_version=catalog_version,
+        url=url,
+        url_kind="publisher-landing-page",
+        link_mode="link",
+        retrieved=AGENTIC_RETRIEVED,
+        expected_final_prefix=url,
+        title=title,
+    )
+
+
 def build_source(record, catalog):
     """Return the source block. URL values are copied, never composed."""
     base = blank_source()
@@ -210,6 +268,10 @@ def build_source(record, catalog):
             archive_captured=cited["archive_captured"],
             title=cited["title"],
         )
+
+    agentic = build_agentic_source(record, catalog)
+    if agentic is not None:
+        return agentic
 
     return fill(
         base,

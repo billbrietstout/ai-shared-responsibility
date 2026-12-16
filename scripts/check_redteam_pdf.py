@@ -2,8 +2,9 @@
 """Check a red team scoping PDF against data/threats.json.
 
 Every link annotation URL must be a stored source.url or, for a site draft
-id, the site origin plus the stored site_entry.path. Counts follow the
-catalog: 31 official links, 3 labelled links, 46 site-entry draft ids.
+id, the site origin plus the stored site_entry.path. Mode counts are read
+from the catalog. The three labelled links and the site-entry rows stay
+the pre-existing populations. Official links are the rest of the rows.
 """
 
 import json
@@ -61,9 +62,15 @@ def main():
         elif mode == "site-entry-labelled":
             site_urls.add(SITE_ORIGIN + record["site_entry"]["path"])
     allowed_urls = linked_urls | site_urls
+    labelled = sum(1 for record in threats if record["source"]["link_mode"] == "link-labelled")
+    site_entries = sum(1 for record in threats if record["source"]["link_mode"] == "site-entry-labelled")
+    links = len(threats) - labelled - site_entries
     check(
-        "catalog counts are 31 link, 3 link-labelled, 46 site-entry-labelled",
-        by_mode == {"link": 31, "link-labelled": 3, "site-entry-labelled": 46},
+        "catalog mode counts cover every row",
+        labelled == 3
+        and site_entries == 46
+        and by_mode == {"link": links, "link-labelled": labelled, "site-entry-labelled": site_entries},
+        str(by_mode),
     )
 
     reader = PdfReader(str(pdf_path))
@@ -127,7 +134,7 @@ def main():
     check("the word draft is absent from PDF text", "draft" not in text.lower())
     check("Sources section lists a printed URL", "1. https://" in text)
     missing = [record["id"] for record in threats if record["id"] not in packed]
-    check("all 80 ids are printed", not missing, " ".join(missing[:8]))
+    check("every threat id is printed", not missing and len(threats) == data.get("count"), " ".join(missing[:8]))
     check("labelled tag is printed", flat(TAG_LABELLED) in packed)
     shared_at = packed.find(flat(SHARED_SOURCES))
     check("the shared site sources entry is printed once", packed.count(flat(SHARED_SOURCES)) == 1)

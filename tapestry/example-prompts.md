@@ -8,7 +8,7 @@ These prompts assume `main` has published the Federated-Consortium extension (`d
 **Join conventions:** [https://aisharedresponsibility.com/developers/schema/](https://aisharedresponsibility.com/developers/schema/)  
 **Join hints index:** [https://aisharedresponsibility.com/data/index.json](https://aisharedresponsibility.com/data/index.json) (`join_hints`)
 
-Provenance note: Federated-Consortium, TAP-SRF controls, and the two Tapestry personas are `proposed-extension`. They are not CoSAI-ratified.
+Provenance note: Federated-Consortium, TAP-SRF controls, and the two Tapestry personas are `proposed-extension`.
 
 ---
 

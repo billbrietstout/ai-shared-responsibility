@@ -18,7 +18,7 @@
     "ext.requirement": "A concrete requirement inside an external instrument",
     "ext.threat": "A risk record from threats.json. An external catalog id cites the publisher. A site label is not an external catalog id. Its name is a label for the sourced risk."
   },
-  "count": 743,
+  "count": 750,
   "ids": [
     {
       "id": "ext.framework.ai-safe2",
@@ -1317,10 +1317,10 @@
     },
     {
       "id": "ext.requirement.nist-ai-rmf.measure-2-6",
-      "name": "MEASURE 2.6: AI system privacy risk measurement",
+      "name": "MEASURE 2.6: AI system safety risk measurement",
       "type": "concept",
       "subtype": "requirement",
-      "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+      "url": "https://airc.nist.gov/airmf-resources/airmf/5-sec-core/"
     },
     {
       "id": "ext.requirement.nist-ai-rmf.measure-2-7",
@@ -1804,6 +1804,55 @@
       "type": "concept",
       "subtype": "requirement",
       "url": "https://www.gov.uk/government/publications/ai-regulation-a-pro-innovation-approach"
+    },
+    {
+      "id": "ext.threat.agentict1",
+      "name": "Memory Poisoning",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict10",
+      "name": "Overwhelming Human in the Loop",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict11",
+      "name": "Unexpected RCE and Code Attacks",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict17",
+      "name": "Supply Chain Compromise",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict3",
+      "name": "Privilege Compromise",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict7",
+      "name": "Misaligned & Deceptive Behaviors",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
+    },
+    {
+      "id": "ext.threat.agentict8",
+      "name": "Repudiation & Untraceability",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/"
     },
     {
       "id": "ext.threat.ailiteracy",

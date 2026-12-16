@@ -23,11 +23,12 @@ END = "<!-- threat-entries:end -->"
 PREFIX = "/framework/attack-inventory/#"
 
 DRAFT_SENTENCE = (
-    "aisharedresponsibility.com created this ID for its draft Shared Responsibility "
+    "aisharedresponsibility.com created this ID for its Shared Responsibility "
     "Framework (SRF). It has no official source. It is not from the Coalition for "
     "Secure AI (CoSAI), the Open Worldwide Application Security Project (OWASP) or "
     "any other standards body."
 )
+SITE_ID_BADGE = "Site ID"
 LABEL_SENTENCE = (
     "This site wrote the label. The threat it describes comes from the source cited below."
 )
@@ -57,7 +58,11 @@ def main():
     by_id = {record["id"]: record for record in threats}
 
     ids = [record["id"] for record in threats]
-    check("80 threat ids", len(ids) == 80 and len(set(ids)) == 80)
+    check(
+        "threat id count matches the file",
+        data.get("count") == len(ids) == len(set(ids)),
+        str(data.get("count")),
+    )
 
     page_ids = re.findall(r'\sid="([^"]*)"', page)
     counts = {}
@@ -76,7 +81,7 @@ def main():
     ]
     check(
         "every id with no ai_exchange or dsgai has one anchor",
-        len(no_catalog) == 49 and all(counts.get(value) == 1 for value in no_catalog),
+        len(no_catalog) == sum(1 for r in threats if not r.get("ai_exchange") and not r.get("dsgai")) and all(counts.get(v) == 1 for v in no_catalog),
         str(len(no_catalog)),
     )
 
@@ -97,7 +102,7 @@ def main():
         and (record.get("site_entry") or {}).get("kind") == "attack-inventory-anchor"
         for record in threats
     )
-    check("site_entry.path equals the stored anchor for 80 ids", paths_ok)
+    check("site_entry.path equals the stored anchor for every id", paths_ok)
 
     articles = re.findall(
         r'<article class="threat-entry" id="([^"]+)">(.*?)</article>',
@@ -105,7 +110,7 @@ def main():
         re.S,
     )
     found = {article_id: body for article_id, body in articles}
-    check("80 article entries", len(found) == 80 and set(found) == set(ids))
+    check("article entries match the threat ids", len(found) == len(ids) and set(found) == set(ids))
 
     headings_ok = True
     drafts_ok = True
@@ -119,7 +124,7 @@ def main():
         mode = record["source"]["link_mode"]
         visible = text_of(body)
         if mode == "site-entry-labelled":
-            if DRAFT_SENTENCE not in visible or MIT_HEADING not in visible:
+            if DRAFT_SENTENCE not in visible or MIT_HEADING not in visible or SITE_ID_BADGE not in visible:
                 drafts_ok = False
             if "Original source" in visible:
                 sources_ok = False
@@ -180,6 +185,17 @@ def main():
         "generate_attack_inventory_static.py --check matches the file",
         static.returncode == 0,
         static.stderr.strip(),
+    )
+
+    visible_page = re.sub(r"<script\b[^>]*>.*?</script>", " ", page, flags=re.S | re.I)
+    visible_page = re.sub(r"<style\b[^>]*>.*?</style>", " ", visible_page, flags=re.S | re.I)
+    visible_page = re.sub(r"<!--.*?-->", " ", visible_page, flags=re.S)
+    visible_page = html.unescape(re.sub(r"<[^>]+>", " ", visible_page))
+    draft_hit = re.search(r"draft", visible_page, re.I)
+    check(
+        "rendered page text has no reader-visible draft",
+        draft_hit is None,
+        visible_page[max(0, draft_hit.start() - 40):draft_hit.end() + 40].replace("\n", " ") if draft_hit else "",
     )
 
     print("FAIL " + str(failed) if failed else "All threat entry checks passed")

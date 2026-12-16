@@ -137,7 +137,7 @@
       <a class="btn btn--primary pg-open pg-open--btn" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">Open the threat model with the PQC lens on <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
       <p class="pg-hint">Already have it open? Switch to that tab. On a phone, switch between the two tabs.</p>
     </div>
-    <p class="pg-label">I wrote this guide. It is not CoSAI or NIST text. I name the source whenever I say what NIST or another group says. The threat model is a prototype, and every owner in it is a placeholder.</p>
+    <p class="pg-label">I wrote this guide. I cite the source whenever I describe guidance or requirements from NIST or another organization. The threat model is a prototype, and every owner in it is a placeholder.</p>
     <nav aria-label="In this guide">
       <ol class="pg-toc">
         <li><a href="#what-is-pqc">1. What PQC is and why it matters now</a></li>
@@ -218,7 +218,7 @@
         </tbody>
       </table>
       <h3>Why Layer 1 shows "No crypto inventory"</h3>
-      <p>A cryptographic inventory is a list of where your systems use cryptography and which algorithms and key lengths they use. <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">NIST CSWP 39-upd1</a> says to take this inventory. It also says the plan should name "a responsible official to lead the effort and monitor the progress." It does not say who must own the inventory. The lens shows the organization at L1 as the place for that slot. That mapping is my reading, not NIST text. You cannot move to new locks if you do not know where the old ones are. None of the examples records a cryptographic inventory, so the lens shows a gap at L1 in each one. The gap shows what the example does not include. It is not a finding about a real organization. In your own system, ask whether the list exists.</p>
+      <p>A cryptographic inventory is a list of where your systems use cryptography and which algorithms and key lengths they use. <a href="https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final">NIST CSWP 39-upd1</a> says to take this inventory. It also says the plan should name "a responsible official to lead the effort and monitor the progress." It does not say who must own the inventory. The lens shows the organization at L1 as the place for that slot. That mapping is my reading. You cannot move to new locks if you do not know where the old ones are. None of the examples records a cryptographic inventory, so the lens shows a gap at L1 in each one. The gap shows what the example does not include. It is not a finding about a real organization. In your own system, ask whether the list exists.</p>
       <p class="pg-try"><strong>Try it:</strong>
         <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqclayer=L2" target="_blank" rel="noopener noreferrer">Show the L2 touchpoints (stores and the credit bureau feed) <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
         <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1&amp;pqclayer=L5" target="_blank" rel="noopener noreferrer">Show the L5 touchpoints (model signing and the gateway link to the models) <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>
@@ -281,7 +281,7 @@
           <ul>
             <li><strong>Unsourced.</strong> The tool says: "No source we opened names one accountable party for this. We leave the slot open instead of guessing."</li>
             <li><strong>Placeholder.</strong> The owner, where one is shown, is a stand-in, not a real person or team.</li>
-            <li><strong>Site reading (not CoSAI or NIST text).</strong> The tool says: "We read PQC on model weights, datasets, AI bills of materials and agent packages as a site reading. No source we opened says it is a requirement."</li>
+            <li><strong>Site interpretation.</strong> The tool says: "We read PQC on model weights, datasets, AI bills of materials and agent packages as a site reading. No source we opened says it is a requirement."</li>
           </ul>
           <p>I show these flags because every claim on this site needs a source. A blank slot beats an invented owner or rule.</p>
         </li>
@@ -305,7 +305,7 @@
       <h2>What to do next</h2>
       <p class="pg-try"><strong>Try it live:</strong> <a class="pg-open" href="/tools/threat-model/#example=o2c&amp;pqc=1" target="_blank" rel="noopener noreferrer">Open the threat model with the PQC lens on <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
       <p class="pg-try"><strong>Try another example:</strong> <a class="pg-open" href="/tools/threat-model/#example=q2a&amp;pqc=1" target="_blank" rel="noopener noreferrer">Question to Answer, AI-SaaS, L5 not applicable <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a> <a class="pg-open" href="/tools/threat-model/#example=p2p&amp;pqc=1" target="_blank" rel="noopener noreferrer">Procure to Pay <span class="pg-cue">(opens in a new tab)</span><svg class="pg-ext" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a></p>
-      <p><strong>Three questions for your own systems</strong> (My view, not CoSAI text):</p>
+      <p><strong>Three questions for your own systems</strong> (my analysis):</p>
       <ol>
         <li>Which data must stay secret the longest?</li>
         <li>Where does that data cross between you and a provider?</li>

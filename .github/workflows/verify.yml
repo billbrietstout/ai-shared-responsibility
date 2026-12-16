@@ -31,6 +31,7 @@ jobs:
         run: |
           python3 -m pip install "jsonschema>=4.0"
           python3 scripts/test_threat_sources.py
+          python3 scripts/test_agentic_b1.py
           python3 scripts/test_threat_link_check.py
 
       - name: NIST SP 2400-101 page freshness
@@ -50,6 +51,9 @@ jobs:
 
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
+
+      - name: Claims-test page matches build_page.py
+        run: python3 assess/claims-test/build_page.py --check
 
       - uses: actions/setup-node@v7
         with:
