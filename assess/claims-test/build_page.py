@@ -268,7 +268,7 @@ def main() -> None:
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Draft claims test · AI Shared Responsibility</title>
+    <title>Claims test · AI Shared Responsibility</title>
     <meta
       name="description"
       content="Non-interactive prompt pack that scores draft AI security whitepaper claims on risk, obligation, control, and one accountable party, then emits Google Docs or GitHub suggestion packets."
@@ -518,7 +518,7 @@ def main() -> None:
 
     <header class="page-hero" data-llm="summary">
       <div class="page-hero__inner">
-        <span class="page-hero__eyebrow"><a href="/assess/">Assess</a> / Draft claims test / Pack v{esc(version)}</span>
+        <span class="page-hero__eyebrow"><a href="/assess/">Assess</a> / Claims test / Pack v{esc(version)}</span>
         <h1 class="page-hero__title">Test draft paper claims</h1>
         <p class="page-hero__lede">
           Paste a draft once. The pack does five jobs in order:
@@ -531,7 +531,7 @@ def main() -> None:
           <li>Include Google Docs or GitHub suggestion packets.</li>
         </ol>
         <p class="page-hero__lede">
-          Editorial: Independently proposed; not part of CoSAI SRF v1.0.
+          Editorial: Independently proposed companion method.
           Templates:
           <a href="/assess/claims-test/prompts.json">prompts.json</a>.
           Schema:
@@ -658,7 +658,7 @@ def main() -> None:
           <p>
             Use this after Track B inputs are in the first message, plus
             <code>vertical_source_rows</code>. Vertical schemas are
-            independently proposed and not CoSAI-ratified.
+            independently proposed extensions.
           </p>
 {shortcut_paste("shortcut-text-c", shortcut_text_c(pack), label="Copy shortcut", aria_label="Copy Track C one-chat shortcut")}
         </details>

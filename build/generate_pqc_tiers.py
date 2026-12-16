@@ -33,13 +33,13 @@ TIMELINE_PATH = os.path.join(ROOT, "data", "pqc-timeline.json")
 SCHEMA_PATH = os.path.join(ROOT, "schemas", "pqc-touchpoints.schema.json")
 EXPECTED_PATH = os.path.join(ROOT, "tests", "pqc-tier-expected.json")
 
-LBL_EXAMPLE = "Example assumption (site reading, not CoSAI or NIST text)"
-LBL_INFER = "Secrecy years inferred from cited retention period (site reading, not CoSAI or NIST text)"
+LBL_EXAMPLE = "Example assumption (site interpretation)"
+LBL_INFER = "Secrecy years inferred from cited retention period (site interpretation)"
 LBL_CITED = (
     "Cited HIPAA duration, site reading for the tier. 50 years counts from death; "
     "it is a ceiling on the HIPAA duty (45 CFR 164.502(f)), not a cryptographic protection "
     "lifetime or a secrecy floor. The tier uses it as a planning value. "
-    "Site reading, not CoSAI, NIST or legal text."
+    "Site interpretation."
 )
 FACT_AS_OF = "2026-12-14"
 DATA_URL = "/data/pqc-touchpoints.json"

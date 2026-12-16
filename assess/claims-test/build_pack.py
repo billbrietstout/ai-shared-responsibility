@@ -69,7 +69,7 @@ KNOWN_TOPICS_PROSE = (
 
 SHARED_RULES = f"""You are assessing a draft AI security whitepaper. You extract claims, bind each claim to risk, obligation, control, and one accountable party, then emit channel-native edit suggestions.
 
-This pack is independently proposed companion method. It is not part of CoSAI SRF v1.0 and is not CoSAI-endorsed.
+This pack is an independently proposed companion method for assessing AI security claims.
 
 Run mode:
 - If the operator asked to run the claims-test chain, or named this pack chain, this is a chain run. Execute every required Track A step internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B/C when those inputs are present, then C-qa, C-suggest, and C-report. C-attacks is required. Empty dimension_profile.topics does not skip it. The conversation reply is C-export-md: report.markdown only. That markdown must include a heading Published attack classes with ATT-xx rows. Do not replace that table with a short list of draft-only failure modes. Do not print intermediate JSON, prompt-id headings, or a JSON export. Emit C-export-json only when the first message asks for JSON. If C-intake cannot find an anchorable draft_body, reply with a short prose halt note and no JSON. Do not ask a question. Do not request continue. Do not request a field listed in operator_initial_inputs.
@@ -1185,7 +1185,7 @@ Return JSON:
 {
   "vertical_context": {
     "status": "complete|incomplete|not_applicable",
-    "caveat": "independently proposed; not CoSAI SRF v1.0",
+    "caveat": "independently proposed companion method",
     "joins": [{"roca_id": "ROCA-01", "obligation_id": "", "control_candidate_id": "", "matched": false}]
   }
 }
