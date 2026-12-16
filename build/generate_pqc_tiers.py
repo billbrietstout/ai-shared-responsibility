@@ -9,7 +9,7 @@ script writes from the approved example and retention table.
   python3 build/generate_pqc_tiers.py --check   # fail if the file disagrees
 
 The write path refuses to emit a file unless the tier counts match the
-approved result (P1 32, P2 31, P3 53, gap 11). It does not adjust facts to
+approved result (P1 32, P2 32, P3 53, gap 11). It does not adjust facts to
 force those counts.
 
 Signer lifetime stays in secrecy_years. protection_lifetime_years is not
@@ -35,19 +35,24 @@ EXPECTED_PATH = os.path.join(ROOT, "tests", "pqc-tier-expected.json")
 
 LBL_EXAMPLE = "Example assumption (site reading, not CoSAI or NIST text)"
 LBL_INFER = "Secrecy years inferred from cited retention period (site reading, not CoSAI or NIST text)"
-LBL_CITED = "Cited confidentiality period (HIPAA PHI; site reading of applicability, not CoSAI or NIST text)"
+LBL_CITED = (
+    "Cited HIPAA duration, site reading for the tier. 50 years counts from death; "
+    "it is a ceiling on the HIPAA duty (45 CFR 164.502(f)), not a cryptographic protection "
+    "lifetime or a secrecy floor. The tier uses it as a planning value. "
+    "Site reading, not CoSAI, NIST or legal text."
+)
 FACT_AS_OF = "2026-12-14"
 DATA_URL = "/data/pqc-touchpoints.json"
 P1_YEAR_REF = "pqc-timeline.p1_secrecy_year"
 SHORT_LIVED_REF = "derived from secrecy_reference_date and pqc-timeline.p1_secrecy_year"
 
 # Approved spec 07 result. The write path stops if the computation disagrees.
-REQUIRED_TOTAL = {"P1": 32, "P2": 31, "P3": 53, "gap": 11}
+REQUIRED_TOTAL = {"P1": 32, "P2": 32, "P3": 53, "gap": 11}
 REQUIRED_PER_SYSTEM = {
     "sys.o2c-agentic": {"P1": 4, "P2": 4, "P3": 2, "gap": 1},
     "sys.case-agentic": {"P1": 1, "P2": 1, "P3": 8, "gap": 1},
     "sys.case-ai-saas": {"P1": 1, "P2": 1, "P3": 11, "gap": 1},
-    "sys.h2r-agentic": {"P1": 4, "P2": 3, "P3": 3, "gap": 1},
+    "sys.h2r-agentic": {"P1": 4, "P2": 4, "P3": 3, "gap": 1},
     "sys.i2r-agentic": {"P1": 4, "P2": 4, "P3": 2, "gap": 1},
     "sys.l2o-agentic": {"P1": 4, "P2": 4, "P3": 2, "gap": 1},
     "sys.p2f-agentic": {"P1": 4, "P2": 4, "P3": 2, "gap": 1},
@@ -63,16 +68,16 @@ REQUIRED_BY_KIND = {
     "link:P3": 22,
     "signer_verifier:P1": 11,
     "signer_verifier:P3": 22,
-    "store:P2": 13,
+    "store:P2": 14,
     "store:P3": 9,
 }
 REQUIRED_SECRECY_BASIS = {
     "cited_source": 1,
     "inferred_from_retention": 50,
-    "example_assumption": 54,
+    "example_assumption": 55,
 }
 REQUIRED_FLAGS = {
-    "no_citation": 54,
+    "no_citation": 55,
     "signer_lifetime": 22,
     "california_specific": 20,
     "partly_verified": 1,
@@ -82,9 +87,9 @@ REQUIRED_FLAGS = {
     "statute_of_limitations_floor": 6,
 }
 REQUIRED_FILLED = {
-    "secrecy_years": 105,
-    "current_algorithm": 116,
-    "replaceable_in_place": 116,
+    "secrecy_years": 106,
+    "current_algorithm": 117,
+    "replaceable_in_place": 117,
     "inventory_owner": 0,
     "target_standard": 0,
     "target_date": 0,
@@ -171,6 +176,7 @@ BY_ID = {
     "tp.x-q2a-log": "tls-proxy",
     "tp.f14-f15": "mesh-sidecar",
     "tp.stores": "kms-storage",
+    "tp.health-plan-records": "kms-storage",
     "tp.inbound-docs": "mail-queue",
     "tp.inbound-channels": "mail-queue",
     "tp.inbound-apps": "mail-queue",
@@ -234,7 +240,13 @@ SOURCES = [
     {"id": "SAF-2", "citation": "29 CFR 1910.1020(d)(1)(i)"},
     {"id": "SAF-3", "citation": "29 CFR 1910.1020(d)(1)(ii)"},
     {"id": "CA-4", "citation": "Cal. Code Regs. tit. 8, 3204(d)(1)(A)"},
-    {"id": "HLT-2", "citation": "45 CFR 160.103 (definition of protected health information, paragraph (2)(iii) and (2)(iv))"},
+    {
+        "id": "HLT-2",
+        "citation": (
+            "45 CFR 160.103 (definitions of covered entity, group health plan and protected health "
+            "information, including paragraph (2)(iv)); 45 CFR 164.502(f)."
+        ),
+    },
     {"id": "CA-3", "citation": "Cal. Code Regs. tit. 2, 11013(c)"},
     {"id": "PRV-3", "citation": "Cal. Code Regs. tit. 11, 7101(a)"},
 ]
@@ -375,6 +387,13 @@ def secrecy_for(tp, sid):
             "flags": ["no_citation", "signer_lifetime"],
         }
     if proc == "h2r" and tid == "tp.stores":
+        return {
+            "years": 7,
+            "basis": "example_assumption",
+            "source_refs": [],
+            "flags": ["no_citation"],
+        }
+    if proc == "h2r" and tid == "tp.health-plan-records":
         return {
             "years": 50,
             "basis": "cited_source",
