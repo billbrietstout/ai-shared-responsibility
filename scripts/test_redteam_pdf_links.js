@@ -178,6 +178,34 @@ function serve() {
   return new Promise((resolve) => server.listen(0, "127.0.0.1", () => resolve(server)));
 }
 
+async function personaLessScope(browser, base) {
+  const page = await browser.newPage();
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(String(err)));
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.setRequestInterception(true);
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "data/threats.json"), "utf8"));
+  const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/persona-less-agentic-threats.json"), "utf8"));
+  doc.threats = doc.threats.concat(fixture.threats);
+  const body = JSON.stringify(doc);
+  page.on("request", (req) => {
+    if (req.url().split("?")[0].endsWith("/data/threats.json")) {
+      req.respond({ status: 200, contentType: "application/json", body: body });
+    } else {
+      req.continue();
+    }
+  });
+  await page.goto(base + "/tools/redteam-scope/", { waitUntil: "load", timeout: 60000 });
+  await page.waitForFunction(() => {
+    const list = document.querySelector(".rec-threats");
+    return list
+      && list.textContent.indexOf("Memory Poisoning") !== -1
+      && list.textContent.indexOf("Persona-less row with no control mapped yet") !== -1;
+  }, { timeout: 30000 });
+  check("red team scoping renders persona-less threats without a page error", errors.length === 0, errors.join("; "));
+  await page.close();
+}
+
 async function samplePdf() {
   const puppeteer = require(PUPPETEER);
   const chrome = [
@@ -240,6 +268,7 @@ async function samplePdf() {
       };
     });
     const base = "http://127.0.0.1:" + server.address().port;
+    await personaLessScope(browser, base);
     await page.goto(base + "/tools/redteam-scope/", { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(() => {
       const sel = document.querySelector("#f-model");

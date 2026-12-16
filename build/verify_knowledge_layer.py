@@ -482,6 +482,60 @@ for vertical in CONTROL_SOURCES:
         controls_by_full[full] = c
 allowed_derived = derived_control_rows(ROOT)
 SRF_MODEL_IDS = ("AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS")
+LEGACY_STATUS = "legacy-derived-summary"
+
+def legacy_owner_problems(t, edge_rows, controls_lookup, check_edges=True):
+    """Owner checks for one threat row.
+
+    A row with no accountability object produces no no-owner failure.
+    A row with accountability must carry accountability_status
+    legacy-derived-summary before its persona is read. The owner-mismatch
+    rules for those legacy rows are unchanged.
+    """
+    problems = []
+    acc = t.get("accountability")
+    has_acc = isinstance(acc, dict)
+    status = t.get("accountability_status")
+    if status is not None and not has_acc:
+        problems.append(f"{t.get('id')}:status-without-accountability")
+        return problems
+    if not has_acc:
+        return problems
+    if status != LEGACY_STATUS:
+        problems.append(f"{t.get('id')}:accountability-without-status")
+        return problems
+    tid = f"ext.threat.{t['id']}"
+    for model in SRF_MODEL_IDS:
+        cell = (acc.get(model) or {}) if isinstance(acc.get(model), dict) else {}
+        persona = cell.get("accountable_persona")
+        if not persona:
+            problems.append(f"{t['id']}:no-owner:{model}")
+            continue
+        if check_edges:
+            owner_edge = next((e for e in edge_rows
+                               if e["rel"] == "risk_owner"
+                               and e["source"] == tid
+                               and e["target"] == f"srf.role.{persona}"
+                               and e.get("operating_model") == model), None)
+            if owner_edge is None:
+                problems.append(f"{t['id']}:missing-risk-owner:{model}")
+            elif (owner_edge.get("status") != LEGACY_STATUS
+                  or owner_edge.get("authoritative") is not False):
+                problems.append(f"{t['id']}:risk-owner-unlabelled:{model}")
+        linked_owners = []
+        for cid in t.get("related_controls") or []:
+            owners = (controls_lookup.get(cid) or {}).get("accountable_by_model") or {}
+            if model in owners:
+                linked_owners.append(owners[model])
+        if linked_owners:
+            if cell.get("no_linked_control_in_model"):
+                problems.append(f"{t['id']}:gap-flag-but-controls:{model}")
+            if persona not in linked_owners:
+                problems.append(f"{t['id']}:owner-mismatch:{model}")
+        elif not cell.get("no_linked_control_in_model"):
+            problems.append(f"{t['id']}:unmarked-gap:{model}")
+    return problems
+
 bad_threat = []
 link_basis = {}
 for t in threat_doc["threats"]:
@@ -513,36 +567,56 @@ for t in threat_doc["threats"]:
                      and e["target"] == f"ext.requirement.{rid}"), None)
         if edge is None or edge.get("basis") != link["basis"]:
             bad_threat.append(f"{t['id']}:missing-edge:{rid}")
-    for model in SRF_MODEL_IDS:
-        cell = (t.get("accountability") or {}).get(model) or {}
-        persona = cell.get("accountable_persona")
-        if not persona:
-            bad_threat.append(f"{t['id']}:no-owner:{model}")
-            continue
-        owner_edge = next((e for e in edges["edges"]
-                           if e["rel"] == "risk_owner"
-                           and e["source"] == tid
-                           and e["target"] == f"srf.role.{persona}"
-                           and e.get("operating_model") == model), None)
-        if owner_edge is None:
-            bad_threat.append(f"{t['id']}:missing-risk-owner:{model}")
-        linked_owners = []
-        for cid in t.get("related_controls") or []:
-            owners = (controls_by_full.get(cid) or {}).get("accountable_by_model") or {}
-            if model in owners:
-                linked_owners.append(owners[model])
-        if linked_owners:
-            if cell.get("no_linked_control_in_model"):
-                bad_threat.append(f"{t['id']}:gap-flag-but-controls:{model}")
-            if persona not in linked_owners:
-                bad_threat.append(f"{t['id']}:owner-mismatch:{model}")
-        elif not cell.get("no_linked_control_in_model"):
-            bad_threat.append(f"{t['id']}:unmarked-gap:{model}")
+    bad_threat.extend(legacy_owner_problems(t, edges["edges"], controls_by_full))
 check(not bad_threat,
       f"threat obligation links are traceable and wired "
       f"(bad: {bad_threat[:5]})")
 check(sum(link_basis.values()) > 0,
       f"obligation links present ({link_basis})")
+
+# Legacy-derived risk_owner edges only. Edges of the same rel from any other
+# source are not part of this population. The count is 80 rows times 4 models.
+legacy_ids = {
+    t["id"] for t in threat_doc["threats"]
+    if t.get("accountability_status") == LEGACY_STATUS and isinstance(t.get("accountability"), dict)
+}
+legacy_edges = [
+    e for e in edges["edges"]
+    if e.get("rel") == "risk_owner"
+    and str(e.get("source", "")).startswith("ext.threat.")
+    and e["source"][len("ext.threat."):] in legacy_ids
+]
+check(len(legacy_ids) == 80,
+      f"80 rows carry the legacy accountability status ({len(legacy_ids)})")
+check(len(legacy_edges) == 320,
+      f"legacy-derived risk_owner edges stay 320 ({len(legacy_edges)})")
+unlabelled = [
+    e["source"] for e in legacy_edges
+    if e.get("status") != LEGACY_STATUS or e.get("authoritative") is not False
+]
+check(not unlabelled,
+      f"every legacy-derived risk_owner edge has status and authoritative false "
+      f"(bad: {unlabelled[:5]})")
+
+fixture_path = os.path.join(ROOT, "tests", "fixtures", "persona-less-agentic-threats.json")
+fixture_doc = json.load(open(fixture_path, encoding="utf-8"))
+fixture_bad = []
+for row in fixture_doc.get("threats", []):
+    if "accountability" in row or "accountability_status" in row:
+        fixture_bad.append(row.get("id") + ":fixture-has-persona-key")
+    problems = legacy_owner_problems(row, [], {}, check_edges=False)
+    fixture_bad.extend(p for p in problems if "no-owner" in p or p)
+check(not fixture_bad,
+      f"persona-less Agentic fixture rows produce no no-owner failures "
+      f"(bad: {fixture_bad[:5]})")
+# A labelled legacy row still runs the owner checks. Edges are off here so
+# this assertion checks the summary itself. The loop above checks the edges.
+sample = next(t for t in threat_doc["threats"] if t["id"] == "directpromptinjection")
+sample_problems = legacy_owner_problems(sample, [], controls_by_full, check_edges=False)
+check(sample.get("accountability_status") == LEGACY_STATUS
+      and not any("no-owner" in p for p in sample_problems),
+      f"legacy row directpromptinjection still gets the owner checks and is not "
+      f"a no-owner failure ({sample_problems[:3]})")
 
 # Depth carries a verification promise. A full-depth entry was read against the
 # primary source, so it records last_verified and cannot sit at unverified; a
