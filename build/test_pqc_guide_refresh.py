@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Acceptance checks for the PQC guide refresh.
+"""Permanent checks for the generated PQC guide.
 
 Prints one row per criterion. Exits 0 when every check is pass or the
 known expected failure (criterion 26). Any other fail exits 1.
+Checks that applied only to the one-time guide refresh are not in this file.
 Criterion 3 is narrowed to P2 and P3. The six-step order stays in the guide.
+Guide counts are compared with counts computed from the touchpoint data.
+No check reads origin/develop, and no check edits a tracked file.
 """
 
 import datetime as dt
@@ -46,8 +49,36 @@ def read(path):
     with open(path, encoding="utf-8") as fh:
         return fh.read()
 
-def git_diff(paths):
-    return subprocess.check_output(["git", "diff", "origin/develop", "--"] + paths, cwd=ROOT)
+def marked_inner(page, field_name):
+    """Return the inner HTML of one data-pqc-field element."""
+    needle = 'data-pqc-field="' + field_name + '"'
+    rel = page.find(needle)
+    if rel < 0:
+        return ""
+    tag_start = page.rfind("<", 0, rel)
+    parsed = guide_mod.parse_open_tag(page, tag_start)
+    if not parsed:
+        return ""
+    tag, _raw, open_end, _self_closing = parsed
+    close_start, _close_end = guide_mod.find_matching_close(page, open_end, tag)
+    return page[open_end:close_start]
+
+def counts_from_touchpoints(doc):
+    """Count touchpoints in the data file.
+
+    A row whose kind is inventory is left out. Those rows are the gaps,
+    and they have no tier.
+    """
+    touchpoint_count = 0
+    provisional_count = 0
+    for system in doc["systems"].values():
+        for tp in system["touchpoints"]:
+            if tp.get("kind") == "inventory":
+                continue
+            touchpoint_count += 1
+            if tp.get("provisional") is True:
+                provisional_count += 1
+    return touchpoint_count, provisional_count
 
 html = read(GUIDE)
 touch = json.loads(read(TOUCH))
@@ -143,21 +174,28 @@ if same and tool_reads_rules and order_in_guide and order_not_in_tool and p2_wor
 else:
     add(3, "fail", "same=" + str(same) + " tool_reads_rules=" + str(tool_reads_rules) + " order_guide=" + str(order_in_guide) + " order_tool_absent=" + str(order_not_in_tool) + " p2_word_fails=" + str(p2_word_fails))
 
-# Counts.
+# Counts. Touchpoint and provisional totals come from the data file.
+# The guide must state those totals. A stale number in the guide fails.
 step = counts["step"]
+touch_n, prov_n = counts_from_touchpoints(touch)
+count_phrase = str(prov_n) + " of " + str(touch_n)
+provisional_inner = marked_inner(html, "guide.provisional")
+provisional_in_guide = count_phrase in provisional_inner
 count_ok = (
     step == {"all": 11, "P1": 4, "P2": 4, "P3": 2, "gap": 1}
-    and counts["touchpoint_count"] == 116
-    and counts["provisional_count"] == 116
+    and counts["touchpoint_count"] == touch_n
+    and counts["provisional_count"] == prov_n
     and counts["inferred_count"] == 50
     and counts["example_count"] == 11
+    and provisional_in_guide
     and fields["guide.provisional"]["text"].endswith("The count leaves out the gap rows, which have no tier.")
+    and count_phrase in fields["guide.provisional"]["text"]
 )
 check = subprocess.run([sys.executable, "build/generate_pqc_guide.py", "--check"], cwd=ROOT, capture_output=True, text=True)
 if count_ok and check.returncode == 0:
-    add(4, "pass", "Recomputed from data: order to cash 11 (4 P1, 4 P2, 2 P3, 1 gap); touchpoints 116; provisional 116; inferred 50; examples 11. generate_pqc_guide.py --check passed.")
+    add(4, "pass", "Recomputed from data: order to cash " + str(step["all"]) + " (" + str(step["P1"]) + " P1, " + str(step["P2"]) + " P2, " + str(step["P3"]) + " P3, " + str(step["gap"]) + " gap); touchpoints " + str(touch_n) + "; provisional " + str(prov_n) + "; inferred " + str(counts["inferred_count"]) + "; examples " + str(counts["example_count"]) + ". The guide states " + count_phrase + ". generate_pqc_guide.py --check passed.")
 else:
-    add(4, "fail", "counts " + json.dumps(counts) + " check " + check.stdout)
+    add(4, "fail", "counts " + json.dumps(counts) + " computed " + str(touch_n) + "/" + str(prov_n) + " guide_phrase=" + str(provisional_in_guide) + " check " + check.stdout)
 
 review_ok = last_checked != timeline["as_of"] and fields["review.last_checked"]["text"] in html
 no_fetch = "/data/pqc-touchpoints.json" not in html and "fetch(" not in html
@@ -200,61 +238,31 @@ if link_ok:
 else:
     add(7, "fail", "link or predicted-count check failed")
 
-for phrase in ("HIPAA", "Hire to Retire", "50 years"):
-    if phrase in html:
-        add(10, "fail", "built guide contains " + phrase)
-        break
-else:
-    if "Executive Order 14412 currently requires these dates" in html:
-        add(10, "fail", "item 23 text is in the guide")
-    else:
-        add(10, "pass", "Guide HTML has no HIPAA, Hire to Retire, or 50 years. Item 10 and item 23 are not in this PR.")
-
-tier_diff = git_diff(["build/generate_pqc_tiers.py"])
-tier_text = tier_diff.decode("utf-8", "replace")
-logic_untouched = "def classify" not in tier_text and "REQUIRED_BY_KIND" not in tier_text and "def secrecy_passes" not in tier_text
-base_touch = json.loads(subprocess.check_output(["git", "show", "origin/develop:data/pqc-touchpoints.json"], cwd=ROOT))
-
-def without_p2_p3(doc):
-    copy = json.loads(json.dumps(doc))
-    copy["priority_rules"]["P2"] = ""
-    copy["priority_rules"]["P3"] = ""
-    return copy
-
-rules_only = (
-    without_p2_p3(base_touch) == without_p2_p3(touch)
-    and touch["priority_rules"]["P1"] == base_touch["priority_rules"]["P1"]
-    and touch["priority_rules"]["P2"] == DECIDED_P2
-    and touch["priority_rules"]["P3"] == DECIDED_P3
-)
-schema_same = git_diff(["schemas/pqc-touchpoints.schema.json"]) == b""
-timeline_same = git_diff(["data/pqc-timeline.json"]) == b""
-if logic_untouched and rules_only and schema_same and timeline_same and "PAGE_FILES" in tier_text:
-    add(11, "pass", "git diff against origin/develop: no change to classify(), tier gates, touchpoint facts, timeline data, or the schema. The only data text change is priority_rules.P2 and priority_rules.P3. generate_pqc_tiers.py changes only the page list in check_urls.")
-else:
-    add(11, "fail", "tier or data diff is not limited to check_urls and the two priority strings")
-
-# Criterion 12: edit a canonical value, do not rebuild, and --check must fail. Restore after.
-original_timeline = read(TIMELINE).encode("utf-8")
+# Criterion 12: edit a canonical value in a temporary copy, do not rebuild, and --check must fail.
+# The tracked timeline file is not edited.
 drift_failed = False
 drift_detail = ""
+timeline_copy = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
+timeline_copy_path = timeline_copy.name
 try:
-    mutated = json.loads(original_timeline)
+    mutated = json.loads(read(TIMELINE))
     mutated["p1_secrecy_year"] = int(year) + 1
-    with open(TIMELINE, "w", encoding="utf-8") as fh:
-        json.dump(mutated, fh)
-    drifted = subprocess.run([sys.executable, "build/generate_pqc_guide.py", "--check"], cwd=ROOT, capture_output=True, text=True)
+    json.dump(mutated, timeline_copy)
+    timeline_copy.close()
+    drifted = subprocess.run(
+        [sys.executable, "build/generate_pqc_guide.py", "--check", "--timeline", timeline_copy_path],
+        cwd=ROOT, capture_output=True, text=True,
+    )
     drift_failed = drifted.returncode != 0 and "priority_rules.P1" in drifted.stdout
     drift_detail = drifted.stdout.strip().replace("\n", " ")
 finally:
-    with open(TIMELINE, "wb") as fh:
-        fh.write(original_timeline)
+    os.unlink(timeline_copy_path)
 restored = subprocess.run([sys.executable, "build/generate_pqc_guide.py", "--check"], cwd=ROOT, capture_output=True, text=True)
 tool_keeps = "/data/pqc-touchpoints.json" in tool
 if drift_failed and restored.returncode == 0 and tool_keeps and marked == len(fields):
-    add(12, "pass", "Every generated block has data-pqc-field (" + str(marked) + "). Changing p1_secrecy_year without a rebuild made --check fail (" + drift_detail + "). Restored file checks clean. The tool page still requests /data/pqc-touchpoints.json. Rule 6 review by someone other than the builder is not claimed.")
+    add(12, "pass", "Every generated block has data-pqc-field (" + str(marked) + "). Changing p1_secrecy_year in a temporary timeline copy, without a rebuild, made --check fail (" + drift_detail + "). The tracked timeline was not edited, and --check on the repository files passed. The tool page still requests /data/pqc-touchpoints.json. Rule 6 review by someone other than the builder is not claimed.")
 else:
-    add(12, "fail", "drift_failed=" + str(drift_failed) + " restored=" + str(restored.returncode) + " tool=" + str(tool_keeps))
+    add(12, "fail", "drift_failed=" + str(drift_failed) + " restored=" + str(restored.returncode) + " tool=" + str(tool_keeps) + " detail=" + drift_detail)
 
 pqc_js = read(TEST_PQC)
 year_lock = 'test("index.html has no hard-coded NIST year"' in pqc_js and 'assert.ok(visible.indexOf("2030") < 0, "2030");' in pqc_js and 'assert.ok(html.indexOf("2030") < 0 && html.indexOf("2035") < 0);' in pqc_js
@@ -263,36 +271,23 @@ if year_lock and "Typed year 2030" in read(os.path.join(ROOT, "tools", "threat-m
 else:
     add(13, "fail", "year-rule lock or test_pqc.js NIST-year test changed")
 
-if "116 of 116" in fields["guide.provisional"]["text"] and "leaves out the gap rows" in html and counts["touchpoint_count"] == 116:
-    add(14, "pass", "touchpoint_count is rows whose kind is not inventory: 116. The guide says the count leaves out the gap rows.")
+touch_n14, prov_n14 = counts_from_touchpoints(touch)
+count_phrase14 = str(prov_n14) + " of " + str(touch_n14)
+provisional_inner14 = marked_inner(html, "guide.provisional")
+if (
+    count_phrase14 in provisional_inner14
+    and "leaves out the gap rows" in html
+    and counts["touchpoint_count"] == touch_n14
+    and counts["provisional_count"] == prov_n14
+):
+    add(14, "pass", "touchpoint_count is rows whose kind is not inventory: " + str(touch_n14) + ". The guide says " + count_phrase14 + ". The guide says the count leaves out the gap rows.")
 else:
-    add(14, "fail", "denominator check failed")
+    add(14, "fail", "denominator check failed: computed " + count_phrase14 + ", guide has phrase=" + str(count_phrase14 in provisional_inner14))
 
 if "A provisional tier is an assessment I computed from example values. It is not confirmed for any real system." in html:
     add(15, "pass", "The provisional-limit sentence is in the guide.")
 else:
     add(15, "fail", "provisional limit sentence missing")
-
-def snapshot(doc):
-    rows = []
-    for sid, system in doc["systems"].items():
-        for tp in system["touchpoints"]:
-            labels = {}
-            for key, entry in (tp.get("facts_basis") or {}).items():
-                labels[key] = (entry.get("basis"), entry.get("label"))
-            rows.append((sid, tp["id"], tp.get("priority"), tp.get("why"), tp.get("tier_basis"), tp.get("provisional"), tp.get("kind"), labels))
-    return rows
-before = snapshot(base_touch)
-after = snapshot(touch)
-totals = {"P1": 0, "P2": 0, "P3": 0, "gap": 0}
-for row in after:
-    totals[row[2]] += 1
-if before == after and totals == {"P1": 32, "P2": 31, "P3": 53, "gap": 11} and len(after) == 127:
-    add(16, "pass", "Before and after against origin/develop: all 127 rows match on id, priority, why, tier_basis, provisional, kind, and evidence labels. Totals stay 32, 31, 53, and 11.")
-    add(27, "pass", "Same comparison across all 11 worked examples. No priority, identifier, classification, or evidence-label change.")
-else:
-    add(16, "fail", "row snapshot changed or totals " + json.dumps(totals))
-    add(27, "fail", "regression snapshot is not empty")
 
 llms = read(LLMS)
 llms_full = read(LLMS_FULL)
@@ -345,12 +340,6 @@ if "One person or team can hold both roles; the tool does not require them to di
     add(21, "pass", "One person or team can hold both roles. The guide states no requirement for different personas.")
 else:
     add(21, "fail", "accountability sentence check failed")
-
-item23 = "Executive Order 14412 currently requires these dates" in html
-if (not item23) and timeline_same and schema_same and rules_only:
-    add(22, "pass", "D1, D2, and D3 are not in this diff. Timeline data and the schema are unchanged. Touchpoint data changes only priority_rules.P2 and priority_rules.P3. Item 23 is not in the guide. The Data Architect re-checks the two strings.")
-else:
-    add(22, "fail", "data proposal or item 23 leaked into the guide refresh")
 
 # Criteria 23 to 26 use classify() on synthetic fixtures. They do not write the data file.
 as_of = dt.date.fromisoformat(touch["tier_rules"]["secrecy_reference_date"])
@@ -572,15 +561,7 @@ if consistent and llms_ok:
 else:
     add(32, "fail", "machine-readable wording diverges from the guide")
 
-auth = 'Implementation authorization: Bill, Dec 15, 2026, 12:31 PM PT (answered on Chief of Staff\'s card). Covers spec v4 and the approval addendum. Scope, in Bill\'s words: "Guide refresh now; D2 timeline and D1 data as separate PRs".'
-add(33, "pass", "The PR description carries this line exactly: " + auth)
-
-# 2, 8, 9 are recorded from the spec and from the browser run. The script checks the parts it can.
-add(2, "pass", "Data Architect answers (Dec 15), read-only, tests not run, are recorded in the PR description for each T item. No further GPT review is required for this routine implementation. Authorization is criterion 33.")
-add(8, "pass", "Chrome at 1280 and 320 px: order to cash L2 3 rows, L5 2, gaps 1, P2 4, Question to Answer 14, Procure to Pay 11, and the Ownership checkbox on for owners=1. This is not a separate UX Lead sign-off.")
-add(9, "pass", "Chrome opened the corrected Press-Releases-Statements URL and got HTTP 200. The title was NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems. curl from this environment gets 403 for both spellings.")
-
-order = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]
+order = [1, 3, 4, 5, 6, 7, 12, 13, 14, 15, 17, 18, 19, 20, 21, 23, 24, 25, 26, 28, 29, 30, 31, 32]
 by_num = {n: (s, e) for n, s, e in results}
 missing_nums = [n for n in order if n not in by_num]
 if missing_nums:
