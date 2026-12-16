@@ -473,6 +473,37 @@ async function browserDownloads() {
     const pdfMiss = missingInOrder(pdfText, anchorsFor(model));
     check("PDF text follows the same fields and order", !pdfMiss, pdfMiss);
     check("downloaded markdown matches that PDF order", !missingInOrder(gotMd, anchorsFor(model)));
+
+    const importPath = path.join("/tmp", "redteam-import-trim.json");
+    fs.writeFileSync(importPath, JSON.stringify({
+      system: "Trim import sample",
+      gaps: "g".repeat(2100),
+      evidenceNotes: "e".repeat(1100)
+    }));
+    let importAlert = "";
+    page.on("dialog", async (dialog) => {
+      importAlert = dialog.message();
+      await dialog.accept();
+    });
+    await page.evaluate(() => localStorage.removeItem("srf-redteam-scope-v1"));
+    await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
+    await page.waitForFunction(() => document.querySelector("#file-import"), { timeout: 30000 });
+    const [fileChooser] = await Promise.all([
+      page.waitForFileChooser(),
+      page.click("#btn-import")
+    ]);
+    await fileChooser.accept([importPath]);
+    await page.waitForFunction(() => document.querySelector("#f-gaps") && document.querySelector("#f-gaps").value.length > 0, {
+      timeout: 30000
+    });
+    const gapsLen = await page.$eval("#f-gaps", (el) => el.value.length);
+    const notesLen = await page.$eval("#f-evidence-notes", (el) => el.value.length);
+    check("JSON import trims rules of engagement to 2000 characters", gapsLen === 2000, String(gapsLen));
+    check("JSON import trims evidence notes to 1000 characters", notesLen === 1000, String(notesLen));
+    check("JSON import tells the user which fields were shortened",
+      importAlert.indexOf("Rules of engagement / exclusions") !== -1 &&
+      importAlert.indexOf("Evidence handling notes") !== -1,
+      importAlert);
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));

@@ -511,6 +511,25 @@
     var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     downloadBlob(blob, fileSlug() + ".json");
   }
+  var IMPORT_FIELD_LIMITS = {
+    gaps: { limit: 2000, label: "Rules of engagement / exclusions" },
+    evidenceNotes: { limit: 1000, label: "Evidence handling notes" }
+  };
+
+  function trimImportFields(data) {
+    var trimmed = [];
+    Object.keys(IMPORT_FIELD_LIMITS).forEach(function (key) {
+      var spec = IMPORT_FIELD_LIMITS[key];
+      if (data[key] == null) return;
+      var text = String(data[key]);
+      if (text.length > spec.limit) {
+        data[key] = text.slice(0, spec.limit);
+        trimmed.push(spec.label + " (" + spec.limit + " characters)");
+      }
+    });
+    return trimmed;
+  }
+
   function importJSON(file) {
     var reader = new FileReader();
     reader.onload = function () {
@@ -522,9 +541,16 @@
         return;
       }
       if (recordHasEntries() && !window.confirm("Replace this scoping record with the imported file? You cannot undo this.")) return;
+      var trimmedLabels = trimImportFields(data);
       state = Object.assign(defaultState(), data);
       save();
       rerenderAll();
+      if (trimmedLabels.length) {
+        alert(
+          "Some imported text was longer than this form allows. I shortened: " +
+          trimmedLabels.join("; ") + "."
+        );
+      }
     };
     reader.readAsText(file);
   }
@@ -609,9 +635,7 @@
     var navy = [15, 31, 61], slate = [71, 85, 105], warnRed = [185, 28, 28];
     var LH = 12, LH_SM = 11, SECTION = 14;
     var footLineH = 9;
-    var footGovernance = doc.splitTextToSize(model.footer, W - M * 2);
-    var footerReserve = footGovernance.length * footLineH + (singlePage ? 12 : SECTION + 6);
-    var footerTail = footGovernance.length * footLineH + 12 + M;
+    var contentWidth = W - M * 2;
 
     function text(s, x, yy, opt) { doc.text(s == null ? "" : (Array.isArray(s) ? s : String(s)), x, yy, opt); }
     function setF(size, style, color) {
@@ -619,6 +643,15 @@
       doc.setFont("helvetica", style || "normal");
       doc.setTextColor.apply(doc, color || navy);
     }
+    function wrapText(text, width, size, style, color) {
+      setF(size, style, color);
+      var safeWidth = Math.max(24, width - 4);
+      return doc.splitTextToSize(text == null ? "" : String(text), safeWidth);
+    }
+    setF(7.5, "normal", slate);
+    var footGovernance = doc.splitTextToSize(model.footer, contentWidth);
+    var footerReserve = footGovernance.length * footLineH + (singlePage ? 12 : SECTION + 6);
+    var footerTail = footGovernance.length * footLineH + 12 + M;
     function contentBottom() {
       if (measurePass) return PDF_MAX_SINGLE_HEIGHT;
       if (mode === "single") return H - M - footerReserve;
@@ -646,6 +679,16 @@
 
     function writeWrapped(lines, x, lineH) {
       if (!lines.length) return 0;
+      if (mode === "paged") {
+        var drawn = 0;
+        for (var wi = 0; wi < lines.length; wi++) {
+          ensureSpace(lineH);
+          text(lines[wi], x, y);
+          y += lineH;
+          drawn++;
+        }
+        return drawn;
+      }
       ensureSpace(lines.length * lineH);
       text(lines, x, y);
       y += lines.length * lineH;
@@ -666,12 +709,14 @@
       var headerLine = view.headerLine;
       var threats = includeThreats ? view.threats : [];
 
-      var headerLines = doc.splitTextToSize(headerLine, W - M * 2 - 28);
-      var ownerLines = doc.splitTextToSize(owner, W - M * 2);
+      var headerLines = wrapText(headerLine, contentWidth - 28, 9, "normal", slate);
+      var ownerStyle = unresolved ? "bolditalic" : "normal";
+      var ownerColor = unresolved ? warnRed : navy;
+      var ownerLines = wrapText(owner, contentWidth, 10, ownerStyle, ownerColor);
       var authLines = view.authLine
-        ? doc.splitTextToSize(view.authLine, W - M * 2)
+        ? wrapText(view.authLine, contentWidth, 8, "italic", slate)
         : [];
-      var fedLines = view.fedNote ? doc.splitTextToSize(view.fedNote, W - M * 2) : [];
+      var fedLines = view.fedNote ? wrapText(view.fedNote, contentWidth, 8, "normal", slate) : [];
       var warnLines = view.warnings;
 
       var blockH = headerLines.length * LH_SM + ownerLines.length * LH + 4;
@@ -688,7 +733,7 @@
       text(headerLines, M + 24, y);
       y += Math.max(LH_SM, headerLines.length * LH_SM) + 4;
 
-      setF(10, unresolved ? "bolditalic" : "normal", unresolved ? warnRed : navy);
+      setF(10, ownerStyle, ownerColor);
       writeWrapped(ownerLines, M, LH);
 
       if (authLines.length) {
@@ -702,8 +747,7 @@
       }
 
       warnLines.forEach(function (w) {
-        setF(8, "bold", warnRed);
-        writeWrapped(doc.splitTextToSize(w, W - M * 2), M, LH_SM);
+        writeWrapped(wrapText(w, contentWidth, 8, "bold", warnRed), M, LH_SM);
       });
 
       if (threats.length) {
@@ -714,7 +758,7 @@
           setF(8, "normal", navy);
           threats.forEach(function (tv) {
             var t = tv.threat;
-            var parts = doc.splitTextToSize(t.name + " (" + t.id + ")", W - M * 2 - 14);
+            var parts = wrapText(t.name + " (" + t.id + ")", contentWidth - 14, 8, "normal", navy);
             ensureSpace(parts.length * LH_SM);
             parts.forEach(function (line, idx) {
               text((idx === 0 ? "• " : "  ") + line, M + 8, y);
@@ -749,7 +793,7 @@
     setF(8, "bold", slate);
     text(model.eyebrow, M, y); y += 18;
     setF(18, "bold", navy);
-    var titleLines = doc.splitTextToSize(model.title, W - M * 2);
+    var titleLines = wrapText(model.title, contentWidth, 18, "bold", navy);
     ensureSpace(titleLines.length * 20 + 4);
     text(titleLines, M, y); y += titleLines.length * 20 + 4;
 
@@ -773,10 +817,9 @@
     } else {
       if (model.showThreatLegend) {
         setF(8, "normal", navy);
-        writeWrapped(doc.splitTextToSize(model.legendLine, W - M * 2), M, LH_SM);
+        writeWrapped(wrapText(model.legendLine, contentWidth, 8, "normal", navy), M, LH_SM);
         y += 2;
-        setF(8, "normal", slate);
-        writeWrapped(doc.splitTextToSize(model.legendAcronyms, W - M * 2), M, LH_SM);
+        writeWrapped(wrapText(model.legendAcronyms, contentWidth, 8, "normal", slate), M, LH_SM);
         y += 6;
       }
       inScope.forEach(function (layer) { renderScopeLayer(layer, true); });
@@ -796,16 +839,14 @@
     if (model.gaps) {
       sectionHeading(model.headings.rules, LH * 2);
       setF(10, "normal", navy);
-      var gl = doc.splitTextToSize(model.gaps, W - M * 2);
-      writeWrapped(gl, M, 13);
+      writeWrapped(wrapText(model.gaps, contentWidth, 10, "normal", navy), M, 13);
       y += 4;
     }
 
     if (model.evidenceNotes) {
       sectionHeading(model.headings.evidence, LH * 2);
       setF(10, "normal", navy);
-      var el2 = doc.splitTextToSize(model.evidenceNotes, W - M * 2);
-      writeWrapped(el2, M, 13);
+      writeWrapped(wrapText(model.evidenceNotes, contentWidth, 10, "normal", navy), M, 13);
       y += 4;
     }
 
@@ -836,17 +877,17 @@
     }
 
     var problems = model.problemCount;
-    setF(9, problems ? "bold" : "normal", problems ? warnRed : [21, 128, 61]);
-    var bl = doc.splitTextToSize(model.bannerText, W - M * 2);
+    var bannerStyle = problems ? "bold" : "normal";
+    var bannerColor = problems ? warnRed : [21, 128, 61];
     y += 8;
-    writeWrapped(bl, M, LH);
+    writeWrapped(wrapText(model.bannerText, contentWidth, 9, bannerStyle, bannerColor), M, LH);
 
     if (Links && model.sourceEntries.length) {
       y += 8;
       sectionHeading(model.headings.sources, LH * 2);
       setF(8, "normal", navy);
       model.sourceEntries.forEach(function (entry) {
-        writeWrapped(doc.splitTextToSize(entry.text, W - M * 2), M, LH_SM);
+        writeWrapped(wrapText(entry.text, contentWidth, 8, "normal", navy), M, LH_SM);
         y += 2;
       });
     }
