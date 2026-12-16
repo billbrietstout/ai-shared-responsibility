@@ -43,6 +43,8 @@ LABEL_SENTENCE = (
     "This site wrote the label. The threat it describes comes from the source cited below."
 )
 MIT_HEADING = "Related entry in another taxonomy (not a definition of this ID)"
+# Template wording only. It is not stored on a threat record.
+NOT_RECORDED = "Not recorded"
 SPELLING = (
     "ID means identifier. AI means artificial intelligence. "
     "One rationale on this page uses APIs for application programming interfaces. "
@@ -61,6 +63,14 @@ def fail(message):
 
 def esc(value, quote=False):
     return html.escape("" if value is None else str(value), quote=quote)
+
+
+def recorded_value(value):
+    """Use NOT_RECORDED when Impact or Attack surface was not supplied."""
+    text = "" if value is None else str(value)
+    if text.strip() == "":
+        return NOT_RECORDED
+    return text
 
 
 def month_name(number):
@@ -225,8 +235,8 @@ def threat_ids_intro(total, catalog, site_label, site_draft):
 def entry_html(record, by_id, page_ids):
     mode = record["source"]["link_mode"]
     pairs = [
-        ("Impact", esc(record.get("impact") or "")),
-        ("Attack surface", esc(record.get("attack_surface") or "")),
+        ("Impact", esc(recorded_value(record.get("impact")))),
+        ("Attack surface", esc(recorded_value(record.get("attack_surface")))),
         ("Primary layer", esc(record.get("srf_layer") or "")),
         ("Affected layers", esc(", ".join(record.get("affected_layers") or []))),
     ]

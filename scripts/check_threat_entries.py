@@ -57,7 +57,11 @@ def main():
     by_id = {record["id"]: record for record in threats}
 
     ids = [record["id"] for record in threats]
-    check("80 threat ids", len(ids) == 80 and len(set(ids)) == 80)
+    check(
+        "threat id count matches the file",
+        data.get("count") == len(ids) == len(set(ids)),
+        str(data.get("count")),
+    )
 
     page_ids = re.findall(r'\sid="([^"]*)"', page)
     counts = {}
@@ -76,7 +80,7 @@ def main():
     ]
     check(
         "every id with no ai_exchange or dsgai has one anchor",
-        len(no_catalog) == 49 and all(counts.get(value) == 1 for value in no_catalog),
+        bool(no_catalog) and all(counts.get(value) == 1 for value in no_catalog),
         str(len(no_catalog)),
     )
 
@@ -97,7 +101,7 @@ def main():
         and (record.get("site_entry") or {}).get("kind") == "attack-inventory-anchor"
         for record in threats
     )
-    check("site_entry.path equals the stored anchor for 80 ids", paths_ok)
+    check("site_entry.path equals the stored anchor for every id", paths_ok)
 
     articles = re.findall(
         r'<article class="threat-entry" id="([^"]+)">(.*?)</article>',
@@ -105,7 +109,7 @@ def main():
         re.S,
     )
     found = {article_id: body for article_id, body in articles}
-    check("80 article entries", len(found) == 80 and set(found) == set(ids))
+    check("article entries match the threat ids", len(found) == len(ids) and set(found) == set(ids))
 
     headings_ok = True
     drafts_ok = True

@@ -25,8 +25,9 @@ const modes = {};
 threats.forEach((t) => {
   modes[t.source.link_mode] = (modes[t.source.link_mode] || 0) + 1;
 });
-check("31 official links, 3 labelled links, 46 site draft entries",
-  modes.link === 31 && modes["link-labelled"] === 3 && modes["site-entry-labelled"] === 46,
+check("labelled and site-entry counts stay put and official links are the rest",
+  modes["link-labelled"] === 3 && modes["site-entry-labelled"] === 46 &&
+  modes.link === threats.length - 3 - 46,
   JSON.stringify(modes));
 
 check("link blue contrast is at least 4.5:1", Links.contrastOnWhite(Links.LINK_RGB) >= 4.5,
@@ -72,7 +73,15 @@ threats.forEach((t) => {
   if (got && t.source.link_mode !== "site-entry-labelled" && !Links.hostAllowed(got)) allow = false;
 });
 check("the linker returns the stored target", copied);
-check("19 original URLs plus 46 site anchors", urls.size === 65, String(urls.size));
+const publisherUrls = new Set();
+let siteAnchors = 0;
+threats.forEach((t) => {
+  if (t.source.link_mode === "site-entry-labelled") siteAnchors += 1;
+  else if (t.source.url) publisherUrls.add(t.source.url);
+});
+check("publisher URLs plus one anchor per site id",
+  urls.size === publisherUrls.size + siteAnchors,
+  String(urls.size) + " vs " + (publisherUrls.size + siteAnchors));
 check("draft ids share one sources key", siteKeys.size === 1);
 check("linked hosts are allowlisted", allow);
 check("a site-entry path outside the attack inventory is not a link", Links.linkUrl({

@@ -6,7 +6,7 @@
     <title>Attack inventory · AI Shared Responsibility</title>
     <meta
       name="description"
-      content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources."
+      content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin />
@@ -461,12 +461,12 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Attack inventory · AI Shared Responsibility" />
-    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources." />
+    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources." />
     <meta property="og:url" content="https://aisharedresponsibility.com/framework/attack-inventory/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 80 threat IDs used by the Red Team Scoping tool, with their sources." />
+    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources." />
     <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="reference" />
@@ -588,9 +588,9 @@
           <h2 class="section__title" id="threat-ids">Threat IDs used in this site's tools</h2>
           <!-- threat-entries:start -->
           <p class="section__body">ID means identifier. AI means artificial intelligence. One rationale on this page uses APIs for application programming interfaces. Draft entries cite a related row in the Massachusetts Institute of Technology (MIT) AI Risk Repository. That row is not a definition of the identifier. Original-source entries name the Open Worldwide Application Security Project (OWASP), including OWASP generative artificial intelligence data security (DSGAI), the National Security Agency (NSA), or the National Institute of Standards and Technology (NIST).</p>
-          <p class="section__body">This section lists the 80 threat IDs that the Red Team Scoping tool uses. 31 come from published catalogs and link to their original source. 3 are site labels for threats described in a cited source (NSA or NIST). 46 are site draft IDs, which this site created and which have no official source.</p>
+          <p class="section__body">This section lists the 87 threat IDs that the Red Team Scoping tool uses. 38 come from published catalogs and link to their original source. 3 are site labels for threats described in a cited source (NSA or NIST). 46 are site draft IDs, which this site created and which have no official source.</p>
           <nav class="threat-jump" aria-label="Threat identifiers by layer">
-          <a href="#threat-layer-l1">L1 (12)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l2">L2 (20)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l3">L3 (16)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l4">L4 (17)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l5">L5 (15)</a>
+          <a href="#threat-layer-l1">L1 (12)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l2">L2 (22)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l3">L3 (20)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l4">L4 (17)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l5">L5 (16)</a>
           </nav>
           <div class="threat-layer" id="threat-layer-l1">
           <h3 class="threat-layer__title">L1 AI Business &amp; Usage (12)</h3>
@@ -848,7 +848,65 @@
           </article>
           </div>
           <div class="threat-layer" id="threat-layer-l2">
-          <h3 class="threat-layer__title">L2 AI Information (20)</h3>
+          <h3 class="threat-layer__title">L2 AI Information (22)</h3>
+          <article class="threat-entry" id="agentict1">
+          <h3 class="threat-entry__name">Memory Poisoning</h3>
+          <p class="threat-entry__id"><code>agentict1</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The asset attacked is stored agent memory. The v1.1 taxonomy says Memory Poisoning "exploits AI agents' reliance on short-term and long-term memory, allowing attackers to corrupt stored information" (printed p. 23). `data/layers.json` places master data management at L2 AI Information, and the common control for runtime protection of agent memory sits at L2 (component Master Data Management). The effect, "altered decision-making and unauthorized operations", shows in the agent's actions at L3 AI Application, so L3 is an affected layer.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T1</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="agentict8">
+          <h3 class="threat-entry__name">Repudiation &amp; Untraceability</h3>
+          <p class="threat-entry__id"><code>agentict8</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L2</dd>
+          <dt>Affected layers</dt>
+          <dd>L2, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The threat concerns records of agent actions. The taxonomy says it occurs when agents operate "without sufficient logging, traceability, or forensic documentation, making it difficult to audit decisions" (printed p. 23). The common control for AI decision and interaction log retention sits at L2 AI Information, and the existing rows `missinginforecords` and `insufficientauditlogs` are placed at L2. The platform also writes audit logs ("log each AI request and each AI action", common SRF-COM-L4-003) at L4 AI Platform, so L4 is an affected layer.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T8</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
           <article class="threat-entry" id="datapoison">
           <h3 class="threat-entry__name">Data poisoning of train or fine-tune data</h3>
           <p class="threat-entry__id"><code>datapoison</code></p>
@@ -1325,7 +1383,123 @@
           </article>
           </div>
           <div class="threat-layer" id="threat-layer-l3">
-          <h3 class="threat-layer__title">L3 AI Application (16)</h3>
+          <h3 class="threat-layer__title">L3 AI Application (20)</h3>
+          <article class="threat-entry" id="agentict10">
+          <h3 class="threat-entry__name">Overwhelming Human in the Loop</h3>
+          <p class="threat-entry__id"><code>agentict10</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The taxonomy says the threat arises when attackers exploit "human oversight dependencies", leading to "rushed approvals, reduced scrutiny" (printed p. 30). The approval step itself runs in the application: the common human oversight gate (SRF-COM-L3-003) sits at L3 AI Application and requires that an action "does not take effect on a timeout or because no one responded". Which actions need human approval, and how review work is organized, are governance decisions at L1 AI Business &amp; Usage, so L1 is an affected layer.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T10</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="agentict11">
+          <h3 class="threat-entry__name">Unexpected RCE and Code Attacks</h3>
+          <p class="threat-entry__id"><code>agentict11</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The taxonomy says "agentic AI with function-calling capabilities and tool integrations can be directly manipulated to execute unauthorized commands" (printed p. 27), and it relates the threat to prompt injection and insecure output handling. The check on what an agent may run is tool-execution authorization at L3 AI Application. The existing row `outputcontainsconventionalinjection` is placed at L3. v1.1 mitigations include "sandbox execution" (printed p. 18) and running tools "in isolated, containerized environments" (Playbook 3, printed p. 37), which are runtime environment controls at L4 AI Platform, so L4 is an affected layer.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T11</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="agentict3">
+          <h3 class="threat-entry__name">Privilege Compromise</h3>
+          <p class="threat-entry__id"><code>agentict3</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The taxonomy says "AI agents autonomously inherit permissions" and can escalate "basic tool access to administrative control", and that agents "can dynamically delegate roles or invoke external tools" (printed p. 26). `data/layers.json` places "agent orchestration logic" at L3 AI Application, and the agent task boundary and tool-execution authorization controls sit at L3. v1.1 also ties the threat to agent identity and credential scope: non-human identities "may lack session-based oversight, increasing the risk of privilege misuse or token abuse" (printed p. 14), which is enforced at the L4 AI Platform gateway. The written scope of agent authority is a governance policy at L1 AI Business &amp; Usage (finance SRF-L1-DEV-004). So L4 and L1 are affected layers.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T3</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
+          <article class="threat-entry" id="agentict7">
+          <h3 class="threat-entry__name">Misaligned &amp; Deceptive Behaviors</h3>
+          <p class="threat-entry__id"><code>agentict7</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: The harm is an agent action: agents "execute harmful, illegal, or disallowed actions beyond a single request" and may "strategically evade safety mechanisms while maintaining the appearance of compliance" (taxonomy, printed p. 22). The v1.1 mitigations include "enforce policy restrictions, require human confirmations for high-risk actions" (printed p. 17). Task boundaries, approval gates and override sit at L3 AI Application. Deciding which actions need human confirmation is a business and governance decision at L1 AI Business &amp; Usage. Platform guardrails at L4 AI Platform are a further check on behavior. So L1 and L4 are affected layers.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T7</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
           <article class="threat-entry" id="bypassedhumanreview">
           <h3 class="threat-entry__name">High-impact AI application action without human review or appeal</h3>
           <p class="threat-entry__id"><code>bypassedhumanreview</code></p>
@@ -2146,7 +2320,36 @@
           </article>
           </div>
           <div class="threat-layer" id="threat-layer-l5">
-          <h3 class="threat-layer__title">L5 AI Model Provider (15)</h3>
+          <h3 class="threat-layer__title">L5 AI Model Provider (16)</h3>
+          <article class="threat-entry" id="agentict17">
+          <h3 class="threat-entry__name">Supply Chain Compromise</h3>
+          <p class="threat-entry__id"><code>agentict17</code></p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Not recorded</dd>
+          <dt>Attack surface</dt>
+          <dd>Not recorded</dd>
+          <dt>Primary layer</dt>
+          <dd>L5</dd>
+          <dt>Affected layers</dt>
+          <dd>L1, L3, L4, L5</dd>
+          <dt>Why this layer</dt>
+          <dd>Site interpretation: v1.1 lists mitigations of signing artifacts and verifiable SBOMs (printed p. 19). `data/layers.json` describes L5 AI Model Provider as covering "model-artifact supply-chain provenance (weights, training data, BoAIM or SBOM, signing)", and the existing row `supplymodelpoison` is placed at L5. The same layer description says third-party risk for vendors that are not model providers is L1 AI Business &amp; Usage, where the supplier register control sits; this covers libraries, tools and intermediaries such as the router in `atk-malicious-llm-api-router`. Model artifact checks at load and component inventories sit at L4 AI Platform. So L1, L3 and L4 are affected layers.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>OWASP Agentic Security Initiative</dd>
+          <dt>External identifier</dt>
+          <dd><code>T17</code></dd>
+          <dt>Catalog version</dt>
+          <dd>v1.1</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/">https://genai.owasp.org/resource/agentic-ai-threats-and-mitigations/</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 15, 2026</dd>
+          </dl>
+          </article>
           <article class="threat-entry" id="devmodelleak">
           <h3 class="threat-entry__name">Direct development-time model leak</h3>
           <p class="threat-entry__id"><code>devmodelleak</code></p>
