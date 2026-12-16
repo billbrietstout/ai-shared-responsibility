@@ -1,15 +1,45 @@
 #!/usr/bin/env python3
-"""Authoring helper: rebuild index.html from prompts.json. Not a site build step.
-The committed HTML is the page; re-run this after editing prompts.json."""
+"""Authoring helper: rebuild index.html from prompts.json.
+
+After writing index.html, run ``python3 build/inject_social_metadata.py`` so the
+Open Graph block stays in sync with the page title.
+
+Usage:
+    python3 assess/claims-test/build_page.py
+    python3 assess/claims-test/build_page.py --check
+"""
 from __future__ import annotations
 
+import argparse
 import html
 import json
+import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PACK = json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
 OUT = HERE / "index.html"
+
+SOCIAL_BLOCK_RE = re.compile(
+    r"\n[ \t]*<!-- social:meta -->.*?<!-- /social:meta -->\n?",
+    re.DOTALL,
+)
+
+# Theme tokens the committed page must keep (regression guard for dark mode).
+REQUIRED_STYLE_TOKENS = (
+    "var(--fill-navy)",
+    "var(--surface)",
+    "var(--dm-fg-047857)",
+    "var(--dm-bd-6ee7b7)",
+)
+
+
+def load_pack() -> dict:
+    return json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
+
+
+def strip_social_block(text: str) -> str:
+    return SOCIAL_BLOCK_RE.sub("\n", text)
 
 
 def esc(s: str) -> str:
@@ -201,7 +231,14 @@ def js_steps(pack: dict) -> str:
 
 
 def main() -> None:
-    pack = PACK
+    parser = argparse.ArgumentParser(description="Rebuild assess/claims-test/index.html from prompts.json.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="fail if index.html differs from generator output (ignoring social:meta) or lacks theme tokens",
+    )
+    args = parser.parse_args()
+    pack = load_pack()
     by_id = {p["id"]: p for p in pack["prompts"]}
     track_a_ids = [
         "C-intake",
@@ -277,7 +314,7 @@ def main() -> None:
     <link rel="stylesheet" href="/shared/styles.css" />
     <style>
       .prompt-block {{
-        background: var(--cosai-navy);
+        background: var(--fill-navy);
         border-radius: var(--radius-lg);
         overflow: hidden;
         margin-bottom: var(--sp-6);
@@ -323,7 +360,7 @@ def main() -> None:
         max-width: 720px;
         margin: 0 0 var(--sp-8);
         padding: var(--sp-3) var(--sp-4);
-        background: #fff;
+        background: var(--surface);
         border: 1px solid var(--slate-200);
         border-radius: var(--radius);
       }}
@@ -337,7 +374,7 @@ def main() -> None:
         font-size: var(--text-xs);
         font-weight: 600;
         color: #fff;
-        background: var(--cosai-navy);
+        background: var(--fill-navy);
         border: 0;
         border-radius: var(--radius);
         padding: 6px 12px;
@@ -349,14 +386,14 @@ def main() -> None:
         padding: var(--sp-5);
         border: 1px solid var(--slate-200);
         border-radius: var(--radius);
-        background: #fff;
+        background: var(--surface);
       }}
       .deliverable__title {{
         font-size: var(--text-xs);
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin: 0 0 var(--sp-3);
         line-height: var(--leading-normal);
       }}
@@ -399,22 +436,22 @@ def main() -> None:
         font-size: var(--text-xs);
         font-weight: 600;
         color: var(--slate-600);
-        background: #fff;
+        background: var(--surface);
         border: 1px solid var(--slate-200);
         border-radius: var(--radius);
         padding: 4px 10px;
         cursor: pointer;
       }}
       .shortcut-paste button.is-copied {{
-        color: #047857;
-        border-color: #6ee7b7;
+        color: var(--dm-fg-047857);
+        border-color: var(--dm-bd-6ee7b7);
       }}
       .shortcut-more {{
         margin: 0 0 var(--sp-5);
         padding: var(--sp-3) var(--sp-4);
         border: 1px dashed var(--slate-300);
         border-radius: var(--radius);
-        background: #fff;
+        background: var(--surface);
       }}
       .shortcut-more > summary {{
         cursor: pointer;
@@ -450,7 +487,7 @@ def main() -> None:
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin: var(--sp-10) 0 var(--sp-3);
         line-height: var(--leading-normal);
       }}
@@ -476,7 +513,7 @@ def main() -> None:
         font-size: var(--text-xs);
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         font-weight: 700;
         padding: var(--sp-2) var(--sp-3);
         border-bottom: 2px solid var(--slate-200);
@@ -942,6 +979,38 @@ def main() -> None:
   </body>
 </html>
 """
+    errors: list[str] = []
+    for tok in REQUIRED_STYLE_TOKENS:
+        if tok not in html_out:
+            errors.append(f"generator output missing required style token: {tok}")
+    if not OUT.is_file():
+        errors.append(f"missing committed page: {OUT}")
+    else:
+        committed = OUT.read_text(encoding="utf-8")
+        if strip_social_block(committed) != strip_social_block(html_out):
+            errors.append(
+                "assess/claims-test/index.html differs from build_page.py "
+                "(comparison excludes the social:meta block; re-run build_page.py and "
+                "build/inject_social_metadata.py)"
+            )
+        for tok in REQUIRED_STYLE_TOKENS:
+            if tok not in committed:
+                errors.append(f"committed index.html missing required style token: {tok}")
+
+    if args.check:
+        if errors:
+            print("FAILED")
+            for err in errors:
+                print(" -", err)
+            sys.exit(1)
+        print("ok")
+        return
+
+    if errors:
+        print("WARNING: committed page drift before write:")
+        for err in errors:
+            print(" -", err)
+
     OUT.write_text(html_out, encoding="utf-8")
     print(f"Wrote {OUT}")
 
