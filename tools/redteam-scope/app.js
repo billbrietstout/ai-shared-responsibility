@@ -575,24 +575,35 @@
   }
 
   /* ---------- PDF ---------- */
-  function runExportPDF(jsPDF) {
-    var doc = new jsPDF({ unit: "pt", format: "letter" });
-    var Links = window.SrfPdfThreatLinks;
-    if (Links) {
-      doc.setProperties({
-        title: state.system || "Red team scoping record",
-        subject: RT().LEGEND_LINE,
-        keywords: "threat ID, original source, Shared Responsibility Framework",
-        creator: "AI Shared Responsibility red team scoping tool"
-      });
-    }
-    var model = RT().buildExportModel(exportContext(new Date().toLocaleString()));
-    var M = 54, W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), y = M;
+  var PDF_LETTER_WIDTH = 612;
+  var PDF_MAX_SINGLE_HEIGHT = 14400;
+
+  function pdfDocProps(Links) {
+    if (!Links) return;
+    return {
+      title: state.system || "Red team scoping record",
+      subject: RT().LEGEND_LINE,
+      keywords: "threat ID, original source, Shared Responsibility Framework",
+      creator: "AI Shared Responsibility red team scoping tool"
+    };
+  }
+
+  function renderRedteamPdf(jsPDF, model, Links, singlePage) {
+    var overflow = false;
+    var M = 54;
+    var doc = singlePage
+      ? new jsPDF({ unit: "pt", format: [PDF_LETTER_WIDTH, PDF_MAX_SINGLE_HEIGHT] })
+      : new jsPDF({ unit: "pt", format: "letter" });
+    if (Links) doc.setProperties(pdfDocProps(Links));
+    var W = doc.internal.pageSize.getWidth();
+    var H = doc.internal.pageSize.getHeight();
+    var y = M;
     var navy = [15, 31, 61], slate = [71, 85, 105], warnRed = [185, 28, 28];
     var LH = 12, LH_SM = 11, SECTION = 14;
     var footLineH = 9;
     var footGovernance = doc.splitTextToSize(model.footer, W - M * 2);
-    var footerReserve = footGovernance.length * footLineH + SECTION + 6;
+    var footerReserve = footGovernance.length * footLineH + (singlePage ? 12 : SECTION + 6);
+    var footerTail = footGovernance.length * footLineH + 12 + M;
 
     function text(s, x, yy, opt) { doc.text(s == null ? "" : (Array.isArray(s) ? s : String(s)), x, yy, opt); }
     function setF(size, style, color) {
@@ -600,11 +611,18 @@
       doc.setFont("helvetica", style || "normal");
       doc.setTextColor.apply(doc, color || navy);
     }
-    function contentBottom() { return H - M - footerReserve; }
+    function contentBottom() {
+      return singlePage ? PDF_MAX_SINGLE_HEIGHT : H - M - footerReserve;
+    }
     function ensureSpace(needed) {
+      if (singlePage) {
+        if (y + needed + footerTail > PDF_MAX_SINGLE_HEIGHT) overflow = true;
+        return;
+      }
       if (y + needed > contentBottom()) {
         doc.addPage();
         y = M;
+        H = doc.internal.pageSize.getHeight();
       }
     }
     function drawRule(gapAfter) {
@@ -693,8 +711,13 @@
         } else {
           threats.forEach(function (tv) {
             y = Links.drawThreat(doc, tv.threat, M + 8, y, W - M * 2 - 14, LH_SM, tv.number, function (yy, needed) {
+              if (singlePage) {
+                if (yy + needed + footerTail > PDF_MAX_SINGLE_HEIGHT) overflow = true;
+                return yy;
+              }
               if (yy + needed > contentBottom()) {
                 doc.addPage();
+                H = doc.internal.pageSize.getHeight();
                 return M;
               }
               return yy;
@@ -812,17 +835,37 @@
       });
     }
 
+    if (singlePage) {
+      if (overflow) return null;
+      var finalH = y + footerReserve + M;
+      doc.internal.pageSize.setHeight(finalH);
+      H = finalH;
+      var singleFootY = H - M - (footGovernance.length - 1) * footLineH;
+      setF(7.5, "normal", slate);
+      for (var fi = 0; fi < footGovernance.length; fi++) {
+        text(footGovernance[fi], M, singleFootY + fi * footLineH);
+      }
+      return doc;
+    }
+
     var totalPages = doc.getNumberOfPages();
     for (var pi = 1; pi <= totalPages; pi++) {
       doc.setPage(pi);
       var footStartY = H - M - (footGovernance.length - 1) * footLineH;
       setF(7.5, "normal", slate);
       text("Page " + pi + " of " + totalPages, W - M, footStartY - 12, { align: "right" });
-      for (var fi = 0; fi < footGovernance.length; fi++) {
-        text(footGovernance[fi], M, footStartY + fi * footLineH);
+      for (var fj = 0; fj < footGovernance.length; fj++) {
+        text(footGovernance[fj], M, footStartY + fj * footLineH);
       }
     }
+    return doc;
+  }
 
+  function runExportPDF(jsPDF) {
+    var Links = window.SrfPdfThreatLinks;
+    var model = RT().buildExportModel(exportContext(new Date().toLocaleString()));
+    var doc = renderRedteamPdf(jsPDF, model, Links, true);
+    if (!doc) doc = renderRedteamPdf(jsPDF, model, Links, false);
     doc.save(fileSlug() + ".pdf");
   }
 

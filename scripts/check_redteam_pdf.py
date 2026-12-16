@@ -74,6 +74,7 @@ def main():
     )
 
     reader = PdfReader(str(pdf_path))
+    check("PDF is a single page", len(reader.pages) == 1, str(len(reader.pages)))
     urls = []
     widths = []
     pages_text = []
@@ -132,6 +133,10 @@ def main():
     check("legend line is in the PDF", flat(LEGEND_LINE) in packed)
     check("acronym legend is in the PDF", flat(LEGEND_ACRONYMS) in packed)
     check("the word draft is absent from PDF text", "draft" not in text.lower())
+    check(
+        "PDF has no page-of footer",
+        not any(" of " in line and line.strip().lower().startswith("page ") for line in text.splitlines()),
+    )
     check("Sources section lists a printed URL", "1. https://" in text)
     missing = [record["id"] for record in threats if record["id"] not in packed]
     check("every threat id is printed", not missing and len(threats) == data.get("count"), " ".join(missing[:8]))
