@@ -66,8 +66,8 @@ jobs:
       - name: /sources/ mobile overflow (375px)
         run: node scripts/test_sources_overflow.js
 
-      - name: Home and /framework/ UX presentation (320px and markup)
-        run: node scripts/test_ux_three_fixes.js
+      - name: Page hero padding (12px / 8px)
+        run: node scripts/test_page_hero_padding.js
 
       - name: Red team PDF threat links
         run: |
