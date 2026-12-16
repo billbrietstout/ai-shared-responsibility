@@ -30,7 +30,7 @@ site wins. Prefer live `record_count` values over any count written here.
 
 One file per industry vertical. Each record maps a control to an SRF layer, an
 accountable persona, applicable operating models, and regulatory mappings.
-Vertical schemas are companion-site extensions, not CoSAI-ratified.
+Vertical schemas are independently proposed companion-site extensions.
 
 | Vertical | URL |
 | --- | --- |

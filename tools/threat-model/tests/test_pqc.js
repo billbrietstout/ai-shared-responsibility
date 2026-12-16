@@ -119,7 +119,7 @@ test("site reading, unsourced note, and the rel.f17 tier", () => {
   assert.strictEqual(f17.tier_basis, "example_assumption");
   assert.strictEqual(f17.facts.replaceable_in_place, false);
   assert.strictEqual(f17.facts_basis.replaceable_in_place.basis, "example_assumption");
-  assert.strictEqual(f17.facts_basis.replaceable_in_place.label, "Example assumption (site reading, not CoSAI or NIST text)");
+  assert.strictEqual(f17.facts_basis.replaceable_in_place.label, "Example assumption (site interpretation)");
 });
 
 test("remaining examples: ids, row counts, and touchpoint rules", () => {
@@ -272,7 +272,7 @@ test("O2C rows, inbound reason, model site reading, and the data-driven question
   assert.ok(inboundRow.textContent.indexOf("customer-owned placeholder") < 0);
   assert.ok(body.indexOf("P1 because this signer or verifier cannot be replaced in place.") >= 0);
   assert.ok(body.indexOf("Plan next") >= 0);
-  assert.ok(body.indexOf("Site reading (not CoSAI or NIST text)") >= 0);
+  assert.ok(body.indexOf("Site interpretation") >= 0);
   assert.ok(body.indexOf("Key establishment") >= 0);
   assert.ok(body.indexOf("P1 because this link crosses the customer-provider boundary and the secrecy period passes " + timeline.p1_secrecy_year) >= 0);
   const dep = String(timeline.entries.filter((e) => e.id === "deprecation")[0].date).slice(0, 4);
@@ -287,7 +287,7 @@ test("O2C rows, inbound reason, model site reading, and the data-driven question
   assert.ok(panel.indexOf("No source we opened names one accountable party for this.") >= 0);
   assert.ok(panel.indexOf("Years it must stay secret (or verifiable)") >= 0);
   assert.ok(panel.indexOf("Can you replace it in place? (crypto agility)") >= 0);
-  assert.ok(panel.indexOf("3: Example assumption (site reading, not CoSAI or NIST text)") >= 0, "example fact is missing its label");
+  assert.ok(panel.indexOf("3: Example assumption (site interpretation)") >= 0, "example fact is missing its label");
   assert.ok(panel.indexOf("Target standard and date") >= 0);
   assert.ok(panel.indexOf("FIPS 204, FIPS 205 (signatures). See the NIST dates above.") >= 0);
   const known = Array.prototype.map.call(w.document.querySelectorAll('#pqc-wrap td[data-label="Facts known"]'), function (td) {
@@ -407,7 +407,7 @@ test("worksheet lists every touchpoint for a 14-row example", async () => {
     assert.ok(heads.indexOf(label) >= 0, label);
   });
   assert.strictEqual(sheet.querySelectorAll(".pqc-blank").length, 14 * 5);
-  assert.ok(sheet.textContent.indexOf("Not CoSAI or NIST text") >= 0);
+  assert.ok(sheet.textContent.indexOf("Prototype. Every owner is a placeholder.") >= 0);
   assert.ok(sheet.textContent.indexOf("Every owner is a placeholder.") >= 0);
   const css = w.document.querySelector("style").textContent;
   assert.ok(css.indexOf("#pqc-sheet tr { break-inside: avoid; }") >= 0);

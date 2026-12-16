@@ -25052,7 +25052,7 @@ if (typeof module !== "undefined") module.exports = TM;
       h.push("<details" + (open ? " open" : "") + ">");
       h.push("<summary>" + esc(tp.name) + " " + pqcTierBits(tp) + "</summary>");
       if (tp.reading === "site") {
-        h.push('<p><span class="pqc-badge pqc-site">Site reading (not CoSAI or NIST text)</span></p>');
+        h.push('<p><span class="pqc-badge pqc-site">Site interpretation</span></p>');
         h.push("<p>We read PQC on model weights, datasets, AI bills of materials and agent packages as a site reading. No source we opened says it is a requirement.</p>");
       }
       h.push('<table class="kv">');
@@ -25120,7 +25120,7 @@ if (typeof module !== "undefined") module.exports = TM;
       pqcSorted(pack.rows).forEach(function (tp) {
         var tier = tp.priority === "gap" ? "Gap" : (tp.priority + " " + (PQC_TIER_NAME[tp.priority] || ""));
         if (tp.provisional) tier += " provisional";
-        h.push("<tr><td>" + esc(tp.name) + (tp.reading === "site" ? "<br>Site reading (not CoSAI or NIST text)" : "") + "</td>");
+        h.push("<tr><td>" + esc(tp.name) + (tp.reading === "site" ? "<br>Site interpretation" : "") + "</td>");
         h.push("<td>" + esc(pqcKindWord(tp.kind)) + "</td><td>" + esc((tp.layers || []).join(", ")) + "</td><td>" + esc(tier) + "</td>");
         for (var i = 0; i < 5; i++) h.push('<td><span class="pqc-blank"></span></td>');
         h.push("<td>" + (tp.accountable ? esc(tp.accountable) : "Unsourced") + "</td>");
@@ -25128,7 +25128,7 @@ if (typeof module !== "undefined") module.exports = TM;
       });
       h.push("</tbody></table>");
     }
-    h.push("<p>Prototype. Draft by the site. Not CoSAI or NIST text. Every owner is a placeholder.</p>");
+    h.push("<p>Prototype. Every owner is a placeholder.</p>");
     return h.join("");
   }
   function pqcShowInGraph(tp, btn) {
@@ -25207,7 +25207,7 @@ if (typeof module !== "undefined") module.exports = TM;
     });
     h.push('<button type="button" id="pqc-clear"' + (STATE.pqcHighlight ? "" : " disabled") + ">Clear highlight</button>");
     h.push("</div>");
-    h.push("<p class=\"pqc-legend\">P1 Act first. P2 Plan next. P3 Watch. Dashed outline: provisional. A filled fact is labeled as an example assumption or as an inference, or the fact is unknown. Diamond: site reading, not CoSAI or NIST text. Unsourced: no source we opened names one accountable party.</p>");
+    h.push("<p class=\"pqc-legend\">P1 Act first. P2 Plan next. P3 Watch. Dashed outline: provisional. A filled fact is labeled as an example assumption or as an inference, or the fact is unknown. Diamond: site reading. Unsourced: no source we opened names one accountable party.</p>");
     h.push("<p class=\"pqc-note\">Provisional means the tier is not confirmed by a cited source or by the owner. Unknown counts as a finding.</p>");
     var sysName = STATE.model.system.name || "";
     h.push('<table class="results pqc-table"><caption>PQC touchpoints for ' + esc(sysName) + '</caption><thead><tr>');
@@ -25220,7 +25220,7 @@ if (typeof module !== "undefined") module.exports = TM;
       var meta = pqcKindWord(tp.kind) + ", " + (tp.layers || []).join(", ") + (tp.boundary ? ", " + tp.boundary : "");
       h.push("<tr>");
       h.push('<td data-label="Priority">' + pqcTierBits(tp) + "</td>");
-      h.push('<td data-label="Touchpoint"><div>' + esc(tp.name) + "</div>" + (tp.reading === "site" ? '<div><span class="pqc-badge pqc-site">Site reading (not CoSAI or NIST text)</span></div>' : "") + '<div class="muted pqc-meta">' + esc(meta) + "</div></td>");
+      h.push('<td data-label="Touchpoint"><div>' + esc(tp.name) + "</div>" + (tp.reading === "site" ? '<div><span class="pqc-badge pqc-site">Site interpretation</span></div>' : "") + '<div class="muted pqc-meta">' + esc(meta) + "</div></td>");
       h.push('<td data-label="Why this tier">' + esc(pqcFillYear(tp.why)) + "</td>");
       h.push('<td data-label="Facts known">' + pqcFactsKnown(tp) + " of 5 known</td>");
       h.push('<td data-label="Accountable">' + pqcAccountableHTML(tp) + "</td>");
@@ -25245,7 +25245,7 @@ if (typeof module !== "undefined") module.exports = TM;
     (pack.layers || []).forEach(function (layer) {
       h.push("<li><b>" + esc(layer.name) + "</b><div>" + esc(layer.touchpoints || "") + "</div>");
       if (layer.accountable) h.push("<div>Accountable: " + esc(layer.accountable) + "</div>");
-      if (layer.reading === "site") h.push('<div><span class="pqc-badge pqc-site">Site reading (not CoSAI or NIST text)</span></div>');
+      if (layer.reading === "site") h.push('<div><span class="pqc-badge pqc-site">Site interpretation</span></div>');
       if (layer.catalog_threats && layer.catalog_threats.length) h.push("<div>Catalog threats: " + esc(layer.catalog_threats.join(", ")) + "</div>");
       if (layer.note) h.push('<div class="muted">' + esc(layer.note) + "</div>");
       h.push("</li>");
