@@ -80,9 +80,12 @@ def main():
     pages_text = []
     link_page = None
     sources_page = None
+    bad_link_rects = []
     for index, page in enumerate(reader.pages):
         text = page.extract_text() or ""
         pages_text.append(text)
+        page_h = float(page.mediabox.height)
+        page_w = float(page.mediabox.width)
         if link_page is None and "/Annots" in page:
             link_page = index
         if sources_page is None and text.strip().splitlines() and any(
@@ -102,6 +105,16 @@ def main():
             rect = obj.get("/Rect")
             if rect is not None:
                 widths.append(abs(float(rect[2]) - float(rect[0])))
+                x0, y0, x1, y1 = (float(rect[0]), float(rect[1]), float(rect[2]), float(rect[3]))
+                x_lo, x_hi = min(x0, x1), max(x0, x1)
+                y_lo, y_hi = min(y0, y1), max(y0, y1)
+                if not (0 <= x_lo < x_hi <= page_w and 0 <= y_lo < y_hi <= page_h):
+                    bad_link_rects.append((index, [x_lo, y_lo, x_hi, y_hi], page_w, page_h))
+    check(
+        "link annotation rectangles lie inside the page MediaBox",
+        not bad_link_rects,
+        str(bad_link_rects[:2]),
+    )
 
     text = "\n".join(pages_text)
     packed = flat(text)

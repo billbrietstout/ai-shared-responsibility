@@ -588,13 +588,21 @@
     };
   }
 
-  function renderRedteamPdf(jsPDF, model, Links, singlePage) {
+  function renderRedteamPdf(jsPDF, model, Links, layout) {
+    var mode = layout.mode;
+    var measurePass = mode === "measure";
+    var singlePage = mode === "measure" || mode === "single";
     var overflow = false;
     var M = 54;
-    var doc = singlePage
-      ? new jsPDF({ unit: "pt", format: [PDF_LETTER_WIDTH, PDF_MAX_SINGLE_HEIGHT] })
-      : new jsPDF({ unit: "pt", format: "letter" });
-    if (Links) doc.setProperties(pdfDocProps(Links));
+    var doc;
+    if (measurePass) {
+      doc = new jsPDF({ unit: "pt", format: [PDF_LETTER_WIDTH, PDF_MAX_SINGLE_HEIGHT] });
+    } else if (mode === "single") {
+      doc = new jsPDF({ unit: "pt", format: [PDF_LETTER_WIDTH, layout.pageHeight] });
+    } else {
+      doc = new jsPDF({ unit: "pt", format: "letter" });
+    }
+    if (Links && !measurePass) doc.setProperties(pdfDocProps(Links));
     var W = doc.internal.pageSize.getWidth();
     var H = doc.internal.pageSize.getHeight();
     var y = M;
@@ -612,11 +620,16 @@
       doc.setTextColor.apply(doc, color || navy);
     }
     function contentBottom() {
-      return singlePage ? PDF_MAX_SINGLE_HEIGHT : H - M - footerReserve;
+      if (measurePass) return PDF_MAX_SINGLE_HEIGHT;
+      if (mode === "single") return H - M - footerReserve;
+      return H - M - footerReserve;
     }
     function ensureSpace(needed) {
-      if (singlePage) {
+      if (measurePass) {
         if (y + needed + footerTail > PDF_MAX_SINGLE_HEIGHT) overflow = true;
+        return;
+      }
+      if (mode === "single") {
         return;
       }
       if (y + needed > contentBottom()) {
@@ -711,8 +724,11 @@
         } else {
           threats.forEach(function (tv) {
             y = Links.drawThreat(doc, tv.threat, M + 8, y, W - M * 2 - 14, LH_SM, tv.number, function (yy, needed) {
-              if (singlePage) {
+              if (measurePass) {
                 if (yy + needed + footerTail > PDF_MAX_SINGLE_HEIGHT) overflow = true;
+                return yy;
+              }
+              if (mode === "single") {
                 return yy;
               }
               if (yy + needed > contentBottom()) {
@@ -835,11 +851,14 @@
       });
     }
 
-    if (singlePage) {
-      if (overflow) return null;
-      var finalH = y + footerReserve + M;
-      doc.internal.pageSize.setHeight(finalH);
-      H = finalH;
+    if (measurePass) {
+      var measuredH = Math.ceil(y + footerReserve + M);
+      if (overflow || measuredH > PDF_MAX_SINGLE_HEIGHT) return { overflow: true };
+      return { overflow: false, finalH: measuredH };
+    }
+
+    if (mode === "single") {
+      H = doc.internal.pageSize.getHeight();
       var singleFootY = H - M - (footGovernance.length - 1) * footLineH;
       setF(7.5, "normal", slate);
       for (var fi = 0; fi < footGovernance.length; fi++) {
@@ -864,8 +883,13 @@
   function runExportPDF(jsPDF) {
     var Links = window.SrfPdfThreatLinks;
     var model = RT().buildExportModel(exportContext(new Date().toLocaleString()));
-    var doc = renderRedteamPdf(jsPDF, model, Links, true);
-    if (!doc) doc = renderRedteamPdf(jsPDF, model, Links, false);
+    var measured = renderRedteamPdf(jsPDF, model, Links, { mode: "measure" });
+    var doc;
+    if (measured.overflow) {
+      doc = renderRedteamPdf(jsPDF, model, Links, { mode: "paged" });
+    } else {
+      doc = renderRedteamPdf(jsPDF, model, Links, { mode: "single", pageHeight: measured.finalH });
+    }
     doc.save(fileSlug() + ".pdf");
   }
 
