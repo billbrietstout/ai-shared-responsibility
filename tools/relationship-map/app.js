@@ -3169,10 +3169,18 @@
     if (!chain.personaCards.length) {
       appendSentence(account, "No accountable persona is recorded for the selected operating model.");
     }
+    var legacyRiskOwners = false;
+    chain.risks.forEach(function (item) {
+      item.owners.forEach(function (owner) {
+        if (owner.legacy) legacyRiskOwners = true;
+      });
+    });
+    if (legacyRiskOwners) {
+      appendSentence(account, "Legacy summary, not authoritative.");
+    }
     chain.risks.forEach(function (item) {
       item.owners.forEach(function (owner) {
         var sentence = "Risk owner in " + owner.label + ": " + (owner.name || "none recorded") + ". ";
-        if (owner.legacy) sentence += LEGACY_SUMMARY_CAPTION + ". ";
         sentence += owner.gap
           ? "Confirmed coverage gap. No linked control is recorded for this risk in this operating model."
           : "This is context. The accountable persona above is the one on the control.";
@@ -3203,7 +3211,10 @@
     } else if (focus.kind === "obligation") {
       addRelated(focus.item, "obligation");
     } else if (focus.kind === "accountable") {
-      appendSentence(related, focus.item.name + " is named on " + unit(focus.item.controlCount || 1, "control", "controls") + " in this chain.");
+      var accountableName = focus.item.name || focus.item.controlName;
+      if (accountableName && focus.item.controlCount != null) {
+        appendSentence(related, accountableName + " is named on " + unit(focus.item.controlCount, "control", "controls") + " in this chain.");
+      }
     }
     if (!relatedList.childNodes.length) {
       var emptyText = chain.startKind === "control" ? "No risk record names this control."
