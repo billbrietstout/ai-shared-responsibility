@@ -3331,6 +3331,66 @@ async function testLegacyAccountabilityCaptions(browser, base) {
   await unmapped.close();
 }
 
+async function testDetailsPanelAccountabilityFixes(browser, base) {
+  console.log("\n## Details panel accountability wording");
+  const queries = [
+    "?persona=application-developer",
+    "?type=risk&node=directpromptinjection",
+    "?type=persona&node=application-developer&view=list"
+  ];
+  for (const query of queries) {
+    const page = await openPage(browser, base, 1280, 900, query);
+    await sleep(200);
+    const text = await page.$eval("#details-chain", (el) => el.innerText);
+    check("details panel has no undefined text for " + query, text.indexOf("undefined") === -1, text.slice(0, 200));
+    await page.close();
+  }
+
+  const persona = await openPage(browser, base, 1280, 900, "?persona=application-developer");
+  const legacyPanel = await persona.evaluate(() => {
+    const panel = document.getElementById("details-chain").innerText;
+    const noteCount = (panel.match(/Legacy summary, not authoritative\./g) || []).length;
+    const riskLines = panel.split("\n").filter((line) => /^Risk owner in /.test(line));
+    const legacyInRiskLines = riskLines.filter((line) => /legacy summary, not authoritative/i.test(line)).length;
+    return { panel, noteCount, riskLines: riskLines.length, legacyInRiskLines };
+  });
+  check("persona start shows the legacy summary note once in the details panel", legacyPanel.noteCount === 1, String(legacyPanel.noteCount));
+  check("no Risk owner line repeats the legacy summary caption", legacyPanel.legacyInRiskLines === 0, String(legacyPanel.legacyInRiskLines));
+  await persona.evaluate(() => {
+    const el = document.querySelector(".details");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(persona, "details-panel-persona-application-developer-1280.png");
+  await persona.close();
+
+  const risk = await openPage(browser, base, 1280, 900, "?type=risk&node=directpromptinjection");
+  await risk.evaluate(() => {
+    const btn = document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+    if (btn) btn.click();
+  });
+  await sleep(300);
+  const controlFocus = await risk.evaluate(() => {
+    const related = document.getElementById("details-related");
+    const block = related ? related.parentElement.innerText : "";
+    return {
+      kind: document.getElementById("details-kind").textContent,
+      related: block,
+      namedOn: /is named on \d+ control/.test(block)
+    };
+  });
+  check("control focus keeps the details kind Control", controlFocus.kind === "Control", controlFocus.kind);
+  check("control focus with no accountable controlCount shows no named-on count sentence in related", !controlFocus.namedOn, controlFocus.related.slice(0, 240));
+  await risk.evaluate(() => {
+    const el = document.querySelector(".details");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(risk, "details-panel-control-focus-1280.png");
+  check("details panel fix pages have no page error", risk.__errors.length === 0, risk.__errors.join("; "));
+  await risk.close();
+}
+
 async function testPersonaStartLegacyCaption(browser, base) {
   console.log("\n## Persona start does not repeat the legacy summary");
   const page = await openPage(browser, base, 1280, 900, "?persona=application-developer");
@@ -3407,6 +3467,7 @@ async function main() {
       ["deepLinkRefresh", () => testDeepLinkRefresh(browser, base)],
       ["urlState", () => testUrlState(browser, base)],
       ["legacyAccountabilityCaptions", () => testLegacyAccountabilityCaptions(browser, base)],
+      ["detailsPanelAccountabilityFixes", () => testDetailsPanelAccountabilityFixes(browser, base)],
       ["personaStartLegacyCaption", () => testPersonaStartLegacyCaption(browser, base)],
       ["legacyModeLinks", () => testLegacyModeLinks(browser, base)],
       ["copyChain", () => testCopyChain(browser, base)],
