@@ -1,6 +1,6 @@
 /* Shared Red Team scoping record for PDF, Word, Markdown, and CSV.
    The PDF drawer and the other downloads read this model, so the fields
-   stay in one order. Word, Markdown, and CSV omit the draft-ID tag. */
+   stay in one order. The legend and Sources lines live here. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -9,6 +9,9 @@
   "use strict";
 
   var DRAFT_TAG = "(site draft ID, no official source)";
+  var LEGEND_LINE = "Linked IDs open the original source. Full addresses are listed under Sources at the end.";
+  var LEGEND_ACRONYMS = "Shared Responsibility Framework (SRF). Site ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.";
+  var SITE_SOURCES_LINE = "Site entries for site IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each site ID opens its own entry).";
   var CSV_COLUMNS = [
     "Layer",
     "Layer name",
@@ -232,7 +235,7 @@
         sourceEntries.push({
           n: n,
           shared: true,
-          line: links.SITE_SOURCES_LINE
+          line: SITE_SOURCES_LINE
         });
       }
     }
@@ -399,8 +402,8 @@
       blocks.push({ type: "paragraph", text: EMPTY_IN });
     } else {
       if (showThreatLegend) {
-        blocks.push({ type: "paragraph", text: links.LEGEND_LINE });
-        blocks.push({ type: "paragraph", text: links.LEGEND_ACRONYMS });
+        blocks.push({ type: "paragraph", text: LEGEND_LINE });
+        blocks.push({ type: "paragraph", text: LEGEND_ACRONYMS });
       }
       inScopeViews.forEach(function (view) { pushLayerBlocks(blocks, view); });
     }
@@ -442,8 +445,8 @@
       outScopeViews: outScopeViews,
       byId: byId,
       showThreatLegend: showThreatLegend,
-      legendLine: links ? links.LEGEND_LINE : "",
-      legendAcronyms: links ? links.LEGEND_ACRONYMS : "",
+      legendLine: LEGEND_LINE,
+      legendAcronyms: LEGEND_ACRONYMS,
       sourceEntries: sources.sourceEntries,
       unresolvedCount: unresolvedCount,
       missingAuthCount: missingAuthCount,
@@ -686,6 +689,9 @@
 
   return {
     DRAFT_TAG: DRAFT_TAG,
+    LEGEND_LINE: LEGEND_LINE,
+    LEGEND_ACRONYMS: LEGEND_ACRONYMS,
+    SITE_SOURCES_LINE: SITE_SOURCES_LINE,
     CSV_COLUMNS: CSV_COLUMNS,
     HEADINGS: HEADINGS,
     layerDefault: layerDefault,

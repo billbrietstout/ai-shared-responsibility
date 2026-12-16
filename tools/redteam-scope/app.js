@@ -554,7 +554,7 @@
     if (Links) {
       doc.setProperties({
         title: state.system || "Red team scoping record",
-        subject: Links.LEGEND_LINE,
+        subject: RT().LEGEND_LINE,
         keywords: "threat ID, original source, Shared Responsibility Framework",
         creator: "AI Shared Responsibility red team scoping tool"
       });

@@ -239,6 +239,19 @@ check("markdown follows the record order", !orderMiss, orderMiss);
 check("markdown has no draft-ID tag", markdown.indexOf(DRAFT) === -1);
 check("csv has no draft-ID tag", csv.indexOf(DRAFT) === -1);
 check("docx has no draft-ID tag", (parts.xml + parts.rels + parts.plain).indexOf(DRAFT) === -1);
+function noDraftWord(text) {
+  return !/\bdraft\b/i.test(text);
+}
+check("legend matches the PDF wording",
+  model.legendLine === Links.LEGEND_LINE && model.legendAcronyms === Links.LEGEND_ACRONYMS &&
+  Export.LEGEND_ACRONYMS === Links.LEGEND_ACRONYMS && Export.SITE_SOURCES_LINE === Links.SITE_SOURCES_LINE);
+check("markdown has no draft wording", noDraftWord(markdown));
+check("csv has no draft wording", noDraftWord(csv));
+check("docx text has no draft wording", noDraftWord(parts.plain));
+check("markdown includes the site ID legend and sources line",
+  markdown.indexOf(Export.LEGEND_ACRONYMS) !== -1 && markdown.indexOf(Export.SITE_SOURCES_LINE) !== -1);
+check("docx text includes the site ID legend and sources line",
+  parts.plain.indexOf(Export.LEGEND_ACRONYMS) !== -1 && parts.plain.indexOf(Export.SITE_SOURCES_LINE) !== -1);
 check("docx plain text follows the record order", !missingInOrder(parts.plain, anchorsFor(model)), missingInOrder(parts.plain, anchorsFor(model)));
 check("docx links the attack inventory anchor", parts.rels.indexOf("https://aisharedresponsibility.com/framework/attack-inventory/#overreliance") !== -1);
 check("docx package has the Word parts",
@@ -421,6 +434,8 @@ async function browserDownloads() {
     check("downloaded Word text matches the shared record", stamp(gotPlain) === stamp(parts.plain));
     check("downloaded files omit the draft-ID tag",
       gotMd.indexOf(DRAFT) === -1 && gotCsv.indexOf(DRAFT) === -1 && gotPlain.indexOf(DRAFT) === -1);
+    check("downloaded Word, Markdown, and CSV have no draft wording",
+      noDraftWord(gotMd) && noDraftWord(gotCsv) && noDraftWord(gotPlain));
 
     await page.evaluate(() => {
       window.__pdfBase64 = "";
