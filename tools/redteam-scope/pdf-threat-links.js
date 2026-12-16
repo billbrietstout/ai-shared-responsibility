@@ -81,7 +81,6 @@
   function tagText(threat) {
     var source = threat && threat.source;
     if (!source) return "";
-    if (source.link_mode === "unlinked-labelled" || source.link_mode === "site-entry-labelled") return TAG_DRAFT;
     if (source.link_mode === "link-labelled") return TAG_LABELLED;
     return "";
   }
@@ -247,7 +246,6 @@
     NAME_RGB: NAME_RGB,
     LEGEND_LINE: LEGEND_LINE,
     LEGEND_ACRONYMS: LEGEND_ACRONYMS,
-    TAG_DRAFT: TAG_DRAFT,
     TAG_LABELLED: TAG_LABELLED,
     SITE_ORIGIN: SITE_ORIGIN,
     SITE_SOURCE_KEY: SITE_SOURCE_KEY,
