@@ -219,6 +219,8 @@
         display: inline-flex;
         align-items: center;
         gap: var(--sp-2);
+        max-width: 100%;
+        box-sizing: border-box;
         background: var(--fill-blue);
         color: #fff;
         font-size: var(--text-sm);
@@ -227,6 +229,8 @@
         padding: var(--sp-3) var(--sp-5);
         border-radius: var(--radius);
         border: 1px solid var(--cosai-blue);
+        white-space: normal;
+        text-align: center;
       }
       .hero__primary:hover {
         background: var(--fill-blue-hover);
@@ -612,6 +616,9 @@
         display: flex;
         flex-direction: column;
         border-top: 1px solid var(--slate-200);
+        list-style: none;
+        margin: 0;
+        padding: 0;
       }
       .layer-row {
         display: flex;
@@ -756,8 +763,12 @@
         .tool-list a { grid-template-columns: 1fr; }
         .first-path li { grid-template-columns: 1fr; gap: var(--sp-1); }
         .first-path li::before { margin-bottom: var(--sp-1); }
-        .layer-row__content { grid-template-columns: 120px 1fr; }
+        .layer-row__content {
+          grid-template-columns: minmax(0, 1fr);
+          gap: var(--sp-2);
+        }
         .layer-row__desc { display: none; }
+        .layer-row__owner { white-space: normal; justify-self: start; }
         .diff-header { flex-direction: column; align-items: flex-start; }
         .layers__header { flex-direction: column; align-items: flex-start; }
         .layers__header p { text-align: left; }
@@ -1132,8 +1143,9 @@
             <h2 id="layers-heading">Five layers. One accountable party per activity.</h2>
             <p>Governance requirements cascade from L1 downward. Exactly one accountable party must own each activity; that party can change with the operating model. Where a matrix cell is shared, <a href="/tools/decision-record/">create a Decision Record</a> that names the persona. That name is the attestation.</p>
           </div>
-          <div class="layer-stack" role="list">
-            <a class="layer-row layer-row--l1" href="/framework/#L1" role="listitem">
+          <ul class="layer-stack">
+            <li>
+              <a class="layer-row layer-row--l1" href="/framework/#L1">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1143,8 +1155,10 @@
                 <div class="layer-row__desc">Governance, strategy, regulatory compliance, risk appetite</div>
                 <span class="layer-row__owner">Business leaders</span>
               </div>
-            </a>
-            <a class="layer-row layer-row--l2" href="/framework/#L2" role="listitem">
+              </a>
+            </li>
+            <li>
+              <a class="layer-row layer-row--l2" href="/framework/#L2">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1154,8 +1168,10 @@
                 <div class="layer-row__desc">Data ownership, quality, privacy, training data provenance</div>
                 <span class="layer-row__owner">Data owners</span>
               </div>
-            </a>
-            <a class="layer-row layer-row--l3" href="/framework/#L3" role="listitem">
+              </a>
+            </li>
+            <li>
+              <a class="layer-row layer-row--l3" href="/framework/#L3">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1165,8 +1181,10 @@
                 <div class="layer-row__desc">Prompts, guardrails, RAG pipelines, agent orchestration</div>
                 <span class="layer-row__owner">App / agent developers</span>
               </div>
-            </a>
-            <a class="layer-row layer-row--l4" href="/framework/#L4" role="listitem">
+              </a>
+            </li>
+            <li>
+              <a class="layer-row layer-row--l4" href="/framework/#L4">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1176,8 +1194,10 @@
                 <div class="layer-row__desc">Compute, APIs, model serving, runtime security, LLM routers</div>
                 <span class="layer-row__owner">Platform providers</span>
               </div>
-            </a>
-            <a class="layer-row layer-row--l5" href="/framework/#L5" role="listitem">
+              </a>
+            </li>
+            <li>
+              <a class="layer-row layer-row--l5" href="/framework/#L5">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1187,8 +1207,9 @@
                 <div class="layer-row__desc">Foundation models, training, core safety, model supply chain</div>
                 <span class="layer-row__owner">Model providers</span>
               </div>
-            </a>
-          </div>
+              </a>
+            </li>
+          </ul>
           <p class="layers__footnote">
             Accountability shifts by operating model. In AI-SaaS, the provider owns L3–L5.
             In IaaS, you own nearly the entire enforcement path.
