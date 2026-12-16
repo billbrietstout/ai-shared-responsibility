@@ -297,6 +297,11 @@ async function samplePdf() {
     const pdfPath = process.env.REDTEAM_PDF || "/tmp/redteam-scope-sample.pdf";
     fs.writeFileSync(pdfPath, Buffer.from(b64, "base64"));
     console.log("wrote " + pdfPath + " " + fs.statSync(pdfPath).size + " bytes");
+    const samplePages = Number(execFileSync("python3", ["-c",
+      "from pypdf import PdfReader\n" +
+      "print(len(PdfReader(" + JSON.stringify(pdfPath) + ").pages))\n"
+    ], { encoding: "utf8" }).trim());
+    check("sample PDF export is a single page", samplePages === 1, String(samplePages));
     const args = [
       path.join(ROOT, "scripts/check_redteam_pdf.py"),
       pdfPath,

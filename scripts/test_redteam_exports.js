@@ -460,10 +460,16 @@ async function browserDownloads() {
     const pdfB64 = await page.evaluate(() => window.__pdfBase64);
     const pdfPath = path.join("/tmp", "redteam-scope-export-fixture.pdf");
     fs.writeFileSync(pdfPath, Buffer.from(pdfB64, "base64"));
+    const pdfPageCount = Number(execFileSync("python3", ["-c",
+      "from pypdf import PdfReader\n" +
+      "print(len(PdfReader(" + JSON.stringify(pdfPath) + ").pages))\n"
+    ], { encoding: "utf8" }).trim());
+    check("downloaded PDF is a single page", pdfPageCount === 1, String(pdfPageCount));
     const pdfText = execFileSync("python3", ["-c",
       "from pypdf import PdfReader\n" +
       "print('\\n'.join((p.extract_text() or '') for p in PdfReader(" + JSON.stringify(pdfPath) + ").pages))\n"
     ], { encoding: "utf8" });
+    check("downloaded PDF has no page-of footer", !/Page\s+\d+\s+of\s+\d+/i.test(pdfText));
     const pdfMiss = missingInOrder(pdfText, anchorsFor(model));
     check("PDF text follows the same fields and order", !pdfMiss, pdfMiss);
     check("downloaded markdown matches that PDF order", !missingInOrder(gotMd, anchorsFor(model)));
