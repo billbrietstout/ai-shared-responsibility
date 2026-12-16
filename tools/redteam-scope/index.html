@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="styles.css" />
     <script defer src="pdf-threat-links.js"></script>
+    <script defer src="vendor/fflate-0.8.4.umd.js"></script>
+    <script defer src="export-record.js"></script>
     <script defer src="app.js"></script>
 
     <script type="application/ld+json">
@@ -92,6 +94,9 @@
         <button id="btn-import" class="btn btn--ghost" type="button">Import JSON</button>
         <input id="file-import" type="file" accept="application/json,.json" hidden />
         <button id="btn-pdf" class="btn btn--primary" type="button">Download PDF</button>
+        <button id="btn-word" class="btn btn--ghost" type="button">Download Word</button>
+        <button id="btn-md" class="btn btn--ghost" type="button">Download Markdown</button>
+        <button id="btn-csv" class="btn btn--ghost" type="button">Download spreadsheet (CSV)</button>
         <button id="btn-reset" class="btn btn--ghost" type="button">Reset</button>
       </div>
 

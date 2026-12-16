@@ -174,6 +174,7 @@ This repository is dual-licensed by component. See [`NOTICE`](NOTICE) for full a
 | `shared/vendor/jspdf-2.5.1.umd.min.js` | MIT (jsPDF, © James Hall and contributors) |
 | `shared/vendor/graphology-0.26.0.umd.min.js` | MIT (Graphology, © Guillaume Plique) |
 | `shared/vendor/sigma-4.0.6.min.js` | MIT (Sigma.js, © Alexis Jacomy, Guillaume Plique, and Benoît Simard) |
+| `tools/redteam-scope/vendor/fflate-0.8.4.umd.js` | MIT (fflate, © Arjun Barrett) |
 
 The CoSAI AI Shared Responsibility Framework content referenced and displayed by this site (the five layers, eight personas, four operating models, and accountability rules) is a publication of the [Coalition for Secure AI (CoSAI)](https://www.coalitionforsecureai.org/), a project of OASIS Open. Framework text, layer definitions, and persona descriptions are reproduced here for educational and reference purposes consistent with CoSAI's open publication goals; source and version attribution is retained in the `source` field of the relevant `data/*.json` files.
 

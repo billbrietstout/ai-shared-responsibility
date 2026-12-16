@@ -67,6 +67,9 @@ jobs:
           python3 -m pip install pypdf
           node scripts/test_redteam_pdf_links.js
 
+      - name: Red team Word, Markdown, and CSV exports
+        run: node scripts/test_redteam_exports.js
+
       - name: Attack inventory
         run: python3 build/verify_attack_inventory.py
 
