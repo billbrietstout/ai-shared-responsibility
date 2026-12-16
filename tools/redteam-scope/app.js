@@ -485,6 +485,27 @@
     bindField("f-review", "review");
   }
 
+  function recordHasEntries() {
+    var d = defaultState();
+    var keys = ["system", "org", "vendor", "testers", "autonomy", "window", "evidenceNotes", "gaps", "approver", "review"];
+    for (var i = 0; i < keys.length; i++) {
+      if (state[keys[i]] && String(state[keys[i]]).trim()) return true;
+    }
+    if (state.model && state.model !== d.model) return true;
+    if (state.vertical && String(state.vertical).trim()) return true;
+    if (state.decision && state.decision !== d.decision) return true;
+    if (state.date && state.date !== d.date) return true;
+    if (!DATA.layers) return false;
+    for (var n = 0; n < DATA.layers.length; n++) {
+      var layer = DATA.layers[n];
+      var ls = state.layers[layer.id];
+      if (!ls) continue;
+      if ((ls.otherName && String(ls.otherName).trim()) || (ls.authRef && String(ls.authRef).trim())) return true;
+      if (ls.ownerType && ls.ownerType !== suggestedOwnerTypeForLayer(layer)) return true;
+    }
+    return false;
+  }
+
   /* ---------- export / import ---------- */
   function exportJSON() {
     var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -493,11 +514,17 @@
   function importJSON(file) {
     var reader = new FileReader();
     reader.onload = function () {
+      var data;
       try {
-        state = Object.assign(defaultState(), JSON.parse(reader.result));
-        save();
-        rerenderAll();
-      } catch (e) { alert("That file is not a valid Red Team Scoping Record JSON export."); }
+        data = JSON.parse(reader.result);
+      } catch (e) {
+        alert("That file is not a valid Red Team Scoping Record JSON export.");
+        return;
+      }
+      if (recordHasEntries() && !window.confirm("Replace this scoping record with the imported file? You cannot undo this.")) return;
+      state = Object.assign(defaultState(), data);
+      save();
+      rerenderAll();
     };
     reader.readAsText(file);
   }
