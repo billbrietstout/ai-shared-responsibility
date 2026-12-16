@@ -128,7 +128,7 @@ def main():
     check("Sources section lists a printed URL", "1. https://" in text)
     missing = [record["id"] for record in threats if record["id"] not in packed]
     check("all 80 ids are printed", not missing, " ".join(missing[:8]))
-    check("draft tag is printed", flat(TAG_DRAFT) in packed)
+    check("draft tag is absent from the PDF", flat(TAG_DRAFT) not in packed)
     check("labelled tag is printed", flat(TAG_LABELLED) in packed)
     shared_at = packed.find(flat(SHARED_SOURCES))
     check("the shared draft sources entry is printed once", packed.count(flat(SHARED_SOURCES)) == 1)
@@ -148,9 +148,9 @@ def main():
         elif record["source"]["link_mode"] == "link-labelled":
             labelled_listings += shown
     check(
-        "draft tag count matches in-scope listings",
-        packed.count(flat(TAG_DRAFT)) == draft_listings,
-        f"pdf {packed.count(flat(TAG_DRAFT))} listings {draft_listings}",
+        "draft tag is absent from every in-scope listing",
+        packed.count(flat(TAG_DRAFT)) == 0,
+        f"pdf {packed.count(flat(TAG_DRAFT))} occurrences",
     )
     check(
         "labelled tag count matches in-scope listings",

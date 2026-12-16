@@ -37,7 +37,8 @@ check("acronym legend matches the signed wording",
   Links.LEGEND_ACRONYMS === "Shared Responsibility Framework (SRF). Site draft ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.");
 check("shared sources line matches the signed wording",
   Links.SITE_SOURCES_LINE === "Site entries for draft IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each draft ID opens its own entry).");
-check("draft tag matches the signed wording", Links.TAG_DRAFT === "(site draft ID, no official source)");
+const DRAFT_TAG = "(site draft ID, no official source)";
+check("draft tag is not exported from the link module", Links.TAG_DRAFT === undefined);
 check("labelled tag matches the signed wording", Links.TAG_LABELLED === "(site label, source cited)");
 
 const appJs = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "utf8");
@@ -107,8 +108,9 @@ check("the site-label tag is outside the link",
 const draft = threats.find((t) => t.id === "overreliance");
 const draftBits = [];
 Links.layoutThreat(draft, measure, 400, 7).forEach((line) => line.forEach((p) => draftBits.push(p)));
-check("the draft tag is outside the link",
-  draftBits.filter((p) => !p.url).map((p) => p.text).join("").indexOf(Links.TAG_DRAFT) !== -1 &&
+check("the draft tag is not printed for a site-entry threat",
+  draftBits.filter((p) => !p.url).map((p) => p.text).join("").indexOf(DRAFT_TAG) === -1);
+check("the draft id is still linked",
   draftBits.filter((p) => p.url).map((p) => p.text).join("") === "overreliance");
 check("the draft link is the stored site entry",
   draftBits.filter((p) => p.url).every((p) => p.url === "https://aisharedresponsibility.com" + draft.site_entry.path));
