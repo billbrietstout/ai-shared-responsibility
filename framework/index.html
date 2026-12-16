@@ -154,6 +154,10 @@
         -webkit-overflow-scrolling: touch;
         margin-top: var(--sp-6);
       }
+      .relation-table-wrap:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
       .relation-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin-top: 0; }
       .relation-table th {
         text-align: left; font-size: var(--text-xs); font-weight: 700;
@@ -747,7 +751,7 @@
             The SRF answers <em>who</em> is accountable. Other frameworks define what to achieve, how to manage, and which obligations apply.
             <a href="/compare/" style="margin-left: 6px;">Full comparison →</a>
           </p>
-          <div class="relation-table-wrap">
+          <div class="relation-table-wrap" tabindex="0" role="region" aria-label="Relationship to other frameworks table, scrolls sideways">
           <table class="relation-table">
               <caption>Relationship to other frameworks</caption>
 
@@ -781,7 +785,7 @@
             Each row names a framework people already use and the part of the SRF it supports.
             Sources marked secondary rest on a summary, not the official text.
           </p>
-          <div class="relation-table-wrap">
+          <div class="relation-table-wrap" tabindex="0" role="region" aria-label="Prior art table, scrolls sideways">
           <table class="relation-table">
             <caption>Prior art and the SRF part each supports</caption>
             <thead><tr><th scope="col">Prior art</th><th scope="col">What it supports in the SRF</th><th scope="col">Source check</th></tr></thead>

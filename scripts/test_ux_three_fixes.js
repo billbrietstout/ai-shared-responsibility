@@ -47,6 +47,34 @@ function staticChecks() {
   } else {
     console.log("ok   framework dark cascade-box text colors");
   }
+  const wrapAttrs = fw.match(
+    /class="relation-table-wrap"[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label="[^"]+"/g
+  );
+  if (!wrapAttrs || wrapAttrs.length !== 2) {
+    console.error("FAIL framework relation-table-wrap keyboard region attrs (expected 2)");
+    failed += 1;
+  } else {
+    console.log("ok   framework relation-table-wrap tabindex role region");
+  }
+  const labels = [...fw.matchAll(/class="relation-table-wrap"[^>]*aria-label="([^"]+)"/g)].map(
+    (m) => m[1]
+  );
+  if (
+    labels.length !== 2 ||
+    labels[0] === labels[1] ||
+    !labels.every((l) => /scrolls sideways/i.test(l))
+  ) {
+    console.error("FAIL framework relation-table-wrap distinct aria-labels");
+    failed += 1;
+  } else {
+    console.log("ok   framework relation-table-wrap distinct aria-labels");
+  }
+  if (!/\.relation-table-wrap:focus-visible\s*\{[^}]*box-shadow:\s*var\(--focus-ring\)/.test(fw)) {
+    console.error("FAIL framework .relation-table-wrap:focus-visible outline");
+    failed += 1;
+  } else {
+    console.log("ok   framework relation-table-wrap :focus-visible style");
+  }
   return failed;
 }
 
