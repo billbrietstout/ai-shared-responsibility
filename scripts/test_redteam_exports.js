@@ -493,9 +493,10 @@ async function browserDownloads() {
       page.click("#btn-import")
     ]);
     await fileChooser.accept([importPath]);
-    await page.waitForFunction(() => document.querySelector("#f-gaps") && document.querySelector("#f-gaps").value.length > 0, {
-      timeout: 30000
-    });
+    await page.waitForFunction(() => {
+      const system = document.querySelector("#f-system");
+      return system && system.value === "Trim import sample";
+    }, { timeout: 30000 });
     const gapsLen = await page.$eval("#f-gaps", (el) => el.value.length);
     const notesLen = await page.$eval("#f-evidence-notes", (el) => el.value.length);
     check("JSON import trims rules of engagement to 2000 characters", gapsLen === 2000, String(gapsLen));
