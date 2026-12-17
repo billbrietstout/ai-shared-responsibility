@@ -218,18 +218,26 @@ async function personaLessScope(browser, base) {
   await page.close();
 }
 
-function pdfMarginCheck(pdfPath, caseLabel) {
+function pdfMarginCheck(pdfPath, caseLabel, signoff) {
+  const mode = signoff ? "--meta-signoff-margin" : "--text-margin";
+  const passTag = signoff ? "PASS meta signoff margin" : "PASS text margin";
   const out = execFileSync("python3", [
     path.join(ROOT, "scripts/check_redteam_pdf.py"),
-    "--text-margin",
+    mode,
     pdfPath,
     "#347 " + caseLabel + " PDF text stays within right margin"
   ], { encoding: "utf8" });
   const match = out.match(/max_right_x=([\d.]+)/);
   const maxX = match ? Number(match[1]) : NaN;
-  const passed = out.includes("PASS text margin");
+  const authMatch = out.match(/max_authorizer_x=([\d.]+)/);
+  const authMaxX = authMatch ? Number(authMatch[1]) : NaN;
+  const passed = out.includes(passTag);
   check("#347 " + caseLabel + " PDF right margin", passed, "max_x=" + maxX + " " + out.trim());
-  return maxX;
+  return signoff ? { maxX, authMaxX } : maxX;
+}
+
+function longMetaField(prefix) {
+  return (prefix + " ").repeat(14).trim();
 }
 
 function installPdfCaptureScript() {
@@ -329,6 +337,23 @@ function pdf347States() {
       date: "2026-12-15",
       approver: "Consortium lead",
       review: ""
+    },
+    longMeta: {
+      system: "Long summary metadata and sign-off wrap sample",
+      org: longMetaField("Target organization program office"),
+      vendor: longMetaField("Managed service provider entity"),
+      testers: longMetaField("External red team contractor"),
+      model: "AI-SaaS",
+      vertical: "healthcare",
+      autonomy: "L2 assisted oversight",
+      window: longMetaField("Engagement window with holidays"),
+      layers: customerLayers,
+      evidenceNotes: "",
+      gaps: "",
+      decision: "Approved",
+      date: longMetaField("2026-12-15 authorization date"),
+      approver: longMetaField("Authorizer name and role"),
+      review: longMetaField("Re-scope review milestone")
     }
   };
 }
@@ -336,6 +361,7 @@ function pdf347States() {
 async function pdf347MarginCases(browser, base) {
   const cases = pdf347States();
   const maxEdges = {};
+  let longMetaEdges = null;
   for (const name of Object.keys(cases)) {
     const casePage = await browser.newPage();
     await casePage.setViewport({ width: 1280, height: 900 });
@@ -349,10 +375,19 @@ async function pdf347MarginCases(browser, base) {
     const bytes = await clickExportPdf(casePage);
     const pdfPath = path.join("/tmp", "redteam-347-" + name + ".pdf");
     fs.writeFileSync(pdfPath, bytes);
-    maxEdges[name] = pdfMarginCheck(pdfPath, name);
+    const signoff = name === "longMeta";
+    const edge = pdfMarginCheck(pdfPath, name, signoff);
+    maxEdges[name] = signoff ? edge.maxX : edge;
+    if (signoff) longMetaEdges = edge;
     await casePage.close();
   }
   console.log("347 max right-edge x values: " + JSON.stringify(maxEdges));
+  if (longMetaEdges) {
+    console.log(
+      "longMeta authorizer max x=" + longMetaEdges.authMaxX +
+      " (Date column starts at 354 pt)"
+    );
+  }
 }
 
 async function pdfPagedOverflowCase(browser, base) {

@@ -798,11 +798,16 @@
     text(titleLines, M, y); y += titleLines.length * 20 + 4;
 
     var metaPairs = model.metaPairs;
-    ensureSpace(metaPairs.length * 14 + 8);
     metaPairs.forEach(function (p) {
+      var valLines = wrapText(p[1] || "None", contentWidth - 96, 9, "normal", navy);
+      var rowH = Math.max(14, valLines.length * LH + 2);
+      ensureSpace(rowH);
       setF(9, "bold", slate); text(p[0] + ":", M, y);
-      setF(9, "normal", navy); text(p[1] || "None", M + 96, y);
-      y += 14;
+      setF(9, "normal", navy);
+      for (var mi = 0; mi < valLines.length; mi++) {
+        text(valLines[mi], M + 96, y + mi * LH);
+      }
+      y += rowH;
     });
     y += 8;
 
@@ -865,15 +870,32 @@
     text(model.authorizationLine, M + 12, y + 17);
     y += 42;
 
-    ensureSpace(model.review ? 32 : 16);
+    var authLines = wrapText(model.authorizerDisplay, 220, 9, "normal", navy);
+    var dateLines = wrapText(model.dateDisplay, contentWidth - 332, 9, "normal", navy);
+    var signLines = Math.max(authLines.length, dateLines.length);
+    var signH = Math.max(16, signLines * LH + 4);
+    ensureSpace(signH);
     setF(9, "bold", slate); text("Authorizer:", M, y);
-    setF(9, "normal", navy); text(model.authorizerDisplay, M + 70, y);
+    setF(9, "normal", navy);
+    for (var ai = 0; ai < authLines.length; ai++) {
+      text(authLines[ai], M + 70, y + ai * LH);
+    }
     setF(9, "bold", slate); text("Date:", M + 300, y);
-    setF(9, "normal", navy); text(model.dateDisplay, M + 332, y);
-    y += 16;
+    setF(9, "normal", navy);
+    for (var di = 0; di < dateLines.length; di++) {
+      text(dateLines[di], M + 332, y + di * LH);
+    }
+    y += signH;
     if (model.review) {
+      var revLines = wrapText(model.review, contentWidth - 76, 9, "normal", navy);
+      var revH = Math.max(16, revLines.length * LH + 4);
+      ensureSpace(revH);
       setF(9, "bold", slate); text("Re-scope by:", M, y);
-      setF(9, "normal", navy); text(model.review, M + 76, y); y += 16;
+      setF(9, "normal", navy);
+      for (var ri = 0; ri < revLines.length; ri++) {
+        text(revLines[ri], M + 76, y + ri * LH);
+      }
+      y += revH;
     }
 
     var problems = model.problemCount;
