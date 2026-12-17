@@ -29,6 +29,7 @@ SHARED_SOURCES = (
 SITE_ORIGIN = "https://aisharedresponsibility.com"
 TAG_LABELLED = "(site label, source cited)"
 PDF_RIGHT_MARGIN_X = 558.0
+AUTHORIZER_DATE_COLUMN_X = 354.0
 LETTER_WIDTH = 612.0
 LETTER_HEIGHT = 792.0
 LETTER_MARGIN = 54.0
@@ -85,6 +86,81 @@ def max_text_right_edge(pdf_path):
     if not spans:
         return 0.0
     return max(span["x1"] for span in spans)
+
+
+def max_authorizer_value_right(pdf_path):
+    """Rightmost edge of authorizer value text on the sign-off row band."""
+    spans = _text_spans(pdf_path)
+    label_x_cut = LETTER_MARGIN + 20
+    auth_value_x0 = LETTER_MARGIN + 68
+    auth_value_x_hi = AUTHORIZER_DATE_COLUMN_X - 2
+
+    auth_page = None
+    auth_y0 = None
+    for span in spans:
+        if span["text"].strip() == "Authorizer:" and span["x0"] < label_x_cut:
+            auth_y0 = span["y0"]
+            auth_page = span["page"]
+            break
+    if auth_y0 is None:
+        return 0.0
+
+    page_spans = [s for s in spans if s["page"] == auth_page]
+
+    rescope_y0 = None
+    for span in page_spans:
+        if span["text"].strip() == "Re-scope by:" and span["x0"] < label_x_cut:
+            rescope_y0 = span["y0"]
+            break
+
+    if rescope_y0 is not None and rescope_y0 > auth_y0:
+        next_y0 = rescope_y0
+    else:
+        next_y0 = auth_y0 + 200
+        for span in page_spans:
+            if span["x0"] >= label_x_cut:
+                continue
+            if span["y0"] <= auth_y0 + 1:
+                continue
+            label = span["text"].strip()
+            if not label.endswith(":"):
+                continue
+            if span["y0"] < next_y0:
+                next_y0 = span["y0"]
+
+    best = 0.0
+    for span in page_spans:
+        if span["y0"] < auth_y0 - 2 or span["y0"] >= next_y0 - 2:
+            continue
+        if span["x0"] < auth_value_x0 or span["x0"] >= auth_value_x_hi:
+            continue
+        if span["text"].strip() == "Authorizer:":
+            continue
+        best = max(best, span["x1"])
+    return best
+
+
+def check_meta_signoff_margin(
+    pdf_path,
+    right_limit=PDF_RIGHT_MARGIN_X,
+    authorizer_limit=AUTHORIZER_DATE_COLUMN_X,
+    tol=1.0,
+    label="PDF meta and sign-off stay within margins",
+):
+    max_x = max_text_right_edge(pdf_path)
+    auth_max = max_authorizer_value_right(pdf_path)
+    check(label, max_x <= right_limit + tol, f"max_x={max_x:.2f} limit={right_limit + tol:.2f}")
+    check(
+        "authorizer value spans were found",
+        auth_max > 0,
+        f"authorizer_max_x={auth_max:.2f}",
+    )
+    check(
+        "authorizer value stays left of Date column",
+        auth_max < authorizer_limit,
+        f"authorizer_max_x={auth_max:.2f} limit={authorizer_limit:.2f}",
+    )
+    return max_x, auth_max
 
 
 def check_text_margin(pdf_path, limit=PDF_RIGHT_MARGIN_X, tol=1.0, label="PDF text stays within right margin"):
@@ -340,6 +416,14 @@ if __name__ == "__main__":
         max_x = check_text_margin(Path(sys.argv[2]), label=label, tol=tol)
         print(f"max_right_x={max_x:.2f}")
         print("FAIL " + str(failed) if failed else "PASS text margin")
+        sys.exit(1 if failed else 0)
+    if len(sys.argv) >= 3 and sys.argv[1] == "--meta-signoff-margin":
+        label = sys.argv[3] if len(sys.argv) > 3 else "PDF meta and sign-off stay within margins"
+        tol = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
+        max_x, auth_max = check_meta_signoff_margin(Path(sys.argv[2]), label=label, tol=tol)
+        print(f"max_right_x={max_x:.2f}")
+        print(f"max_authorizer_x={auth_max:.2f}")
+        print("FAIL " + str(failed) if failed else "PASS meta signoff margin")
         sys.exit(1 if failed else 0)
     if len(sys.argv) >= 3 and sys.argv[1] == "--paged-record":
         data = json.loads((ROOT / "data/threats.json").read_text(encoding="utf-8"))
