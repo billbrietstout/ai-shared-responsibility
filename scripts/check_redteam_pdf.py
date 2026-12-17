@@ -89,12 +89,54 @@ def max_text_right_edge(pdf_path):
 
 
 def max_authorizer_value_right(pdf_path):
-    """Rightmost edge of text in the authorizer value column (strictly left of Date:)."""
+    """Rightmost edge of authorizer value text on the sign-off row band."""
+    spans = _text_spans(pdf_path)
+    label_x_cut = LETTER_MARGIN + 20
     auth_value_x0 = LETTER_MARGIN + 68
+    auth_value_x_hi = AUTHORIZER_DATE_COLUMN_X - 2
+
+    auth_page = None
+    auth_y0 = None
+    for span in spans:
+        if span["text"].strip() == "Authorizer:" and span["x0"] < label_x_cut:
+            auth_y0 = span["y0"]
+            auth_page = span["page"]
+            break
+    if auth_y0 is None:
+        return 0.0
+
+    page_spans = [s for s in spans if s["page"] == auth_page]
+
+    rescope_y0 = None
+    for span in page_spans:
+        if span["text"].strip() == "Re-scope by:" and span["x0"] < label_x_cut:
+            rescope_y0 = span["y0"]
+            break
+
+    if rescope_y0 is not None and rescope_y0 > auth_y0:
+        next_y0 = rescope_y0
+    else:
+        next_y0 = auth_y0 + 200
+        for span in page_spans:
+            if span["x0"] >= label_x_cut:
+                continue
+            if span["y0"] <= auth_y0 + 1:
+                continue
+            label = span["text"].strip()
+            if not label.endswith(":"):
+                continue
+            if span["y0"] < next_y0:
+                next_y0 = span["y0"]
+
     best = 0.0
-    for span in _text_spans(pdf_path):
-        if span["x0"] >= auth_value_x0 and span["x1"] < AUTHORIZER_DATE_COLUMN_X:
-            best = max(best, span["x1"])
+    for span in page_spans:
+        if span["y0"] < auth_y0 - 2 or span["y0"] >= next_y0 - 2:
+            continue
+        if span["x0"] < auth_value_x0 or span["x0"] >= auth_value_x_hi:
+            continue
+        if span["text"].strip() == "Authorizer:":
+            continue
+        best = max(best, span["x1"])
     return best
 
 
@@ -109,8 +151,13 @@ def check_meta_signoff_margin(
     auth_max = max_authorizer_value_right(pdf_path)
     check(label, max_x <= right_limit + tol, f"max_x={max_x:.2f} limit={right_limit + tol:.2f}")
     check(
+        "authorizer value spans were found",
+        auth_max > 0,
+        f"authorizer_max_x={auth_max:.2f}",
+    )
+    check(
         "authorizer value stays left of Date column",
-        auth_max < authorizer_limit + tol,
+        auth_max < authorizer_limit,
         f"authorizer_max_x={auth_max:.2f} limit={authorizer_limit:.2f}",
     )
     return max_x, auth_max
