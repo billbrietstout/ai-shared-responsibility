@@ -28,6 +28,11 @@ SHARED_SOURCES = (
 )
 SITE_ORIGIN = "https://aisharedresponsibility.com"
 TAG_LABELLED = "(site label, source cited)"
+PDF_RIGHT_MARGIN_X = 558.0
+AUTHORIZER_DATE_COLUMN_X = 354.0
+LETTER_WIDTH = 612.0
+LETTER_HEIGHT = 792.0
+LETTER_MARGIN = 54.0
 
 failed = 0
 
@@ -43,6 +48,204 @@ def check(name, cond, detail=""):
 
 def flat(text):
     return "".join(ch for ch in text if not ch.isspace())
+
+
+def _text_spans(pdf_path):
+    try:
+        import pymupdf
+    except ImportError as exc:
+        raise SystemExit("pymupdf is required for PDF text layout checks: " + str(exc)) from exc
+    doc = pymupdf.open(str(pdf_path))
+    spans = []
+    for page_index, page in enumerate(doc):
+        page_h = float(page.rect.height)
+        page_w = float(page.rect.width)
+        for block in page.get_text("dict").get("blocks", []):
+            if block.get("type") != 0:
+                continue
+            for line in block.get("lines", []):
+                for span in line.get("spans", []):
+                    x0, y0, x1, y1 = span["bbox"]
+                    spans.append(
+                        {
+                            "page": page_index,
+                            "x0": float(x0),
+                            "y0": float(y0),
+                            "x1": float(x1),
+                            "y1": float(y1),
+                            "text": span.get("text", ""),
+                            "page_h": page_h,
+                            "page_w": page_w,
+                        }
+                    )
+    return spans
+
+
+def max_text_right_edge(pdf_path):
+    spans = _text_spans(pdf_path)
+    if not spans:
+        return 0.0
+    return max(span["x1"] for span in spans)
+
+
+def max_authorizer_value_right(pdf_path):
+    """Rightmost edge of authorizer value text on the sign-off row band."""
+    spans = _text_spans(pdf_path)
+    label_x_cut = LETTER_MARGIN + 20
+    auth_value_x0 = LETTER_MARGIN + 68
+    auth_value_x_hi = AUTHORIZER_DATE_COLUMN_X - 2
+
+    auth_page = None
+    auth_y0 = None
+    for span in spans:
+        if span["text"].strip() == "Authorizer:" and span["x0"] < label_x_cut:
+            auth_y0 = span["y0"]
+            auth_page = span["page"]
+            break
+    if auth_y0 is None:
+        return 0.0
+
+    page_spans = [s for s in spans if s["page"] == auth_page]
+
+    rescope_y0 = None
+    for span in page_spans:
+        if span["text"].strip() == "Re-scope by:" and span["x0"] < label_x_cut:
+            rescope_y0 = span["y0"]
+            break
+
+    if rescope_y0 is not None and rescope_y0 > auth_y0:
+        next_y0 = rescope_y0
+    else:
+        next_y0 = auth_y0 + 200
+        for span in page_spans:
+            if span["x0"] >= label_x_cut:
+                continue
+            if span["y0"] <= auth_y0 + 1:
+                continue
+            label = span["text"].strip()
+            if not label.endswith(":"):
+                continue
+            if span["y0"] < next_y0:
+                next_y0 = span["y0"]
+
+    best = 0.0
+    for span in page_spans:
+        if span["y0"] < auth_y0 - 2 or span["y0"] >= next_y0 - 2:
+            continue
+        if span["x0"] < auth_value_x0 or span["x0"] >= auth_value_x_hi:
+            continue
+        if span["text"].strip() == "Authorizer:":
+            continue
+        best = max(best, span["x1"])
+    return best
+
+
+def check_meta_signoff_margin(
+    pdf_path,
+    right_limit=PDF_RIGHT_MARGIN_X,
+    authorizer_limit=AUTHORIZER_DATE_COLUMN_X,
+    tol=1.0,
+    label="PDF meta and sign-off stay within margins",
+):
+    max_x = max_text_right_edge(pdf_path)
+    auth_max = max_authorizer_value_right(pdf_path)
+    check(label, max_x <= right_limit + tol, f"max_x={max_x:.2f} limit={right_limit + tol:.2f}")
+    check(
+        "authorizer value spans were found",
+        auth_max > 0,
+        f"authorizer_max_x={auth_max:.2f}",
+    )
+    check(
+        "authorizer value stays left of Date column",
+        auth_max < authorizer_limit,
+        f"authorizer_max_x={auth_max:.2f} limit={authorizer_limit:.2f}",
+    )
+    return max_x, auth_max
+
+
+def check_text_margin(pdf_path, limit=PDF_RIGHT_MARGIN_X, tol=1.0, label="PDF text stays within right margin"):
+    max_x = max_text_right_edge(pdf_path)
+    check(label, max_x <= limit + tol, f"max_x={max_x:.2f} limit={limit + tol:.2f}")
+    return max_x
+
+
+def _footer_zone_top(page_h, foot_lines=3):
+    foot_line_h = 9
+    footer_reserve = foot_lines * foot_line_h + 14 + 6
+    return page_h - LETTER_MARGIN - footer_reserve
+
+
+FOOTER_MARKERS = (
+    "generated ",
+    "aisharedresponsibility.com",
+    "engagement scoping",
+    "governance artifact",
+    "owasp genai red teaming",
+    "nist ai 100-2",
+    "cosai ai shared responsibility",
+)
+
+
+def _is_footer_span(text):
+    stripped = text.strip()
+    if not stripped:
+        return True
+    low = stripped.lower()
+    if low.startswith("page ") and " of " in low:
+        return True
+    if any(marker in low for marker in FOOTER_MARKERS):
+        return True
+    return False
+
+
+def check_paged_body_clearance(pdf_path, foot_lines=3, tol=2.0):
+    spans = _text_spans(pdf_path)
+    collisions = []
+    for span in spans:
+        if _is_footer_span(span["text"]):
+            continue
+        zone_top = _footer_zone_top(span["page_h"], foot_lines=foot_lines)
+        if span["y0"] > zone_top + tol:
+            collisions.append(
+                (
+                    span["page"],
+                    span["y0"],
+                    zone_top,
+                    span["text"][:48],
+                )
+            )
+    check(
+        "paged PDF body stays above the footer band",
+        not collisions,
+        str(collisions[:3]),
+    )
+
+
+def check_paged_record(pdf_path, threat_ids):
+    reader = PdfReader(str(pdf_path))
+    pages = reader.pages
+    check("paged fallback uses Letter height pages", len(pages) >= 2, str(len(pages)))
+    if pages:
+        h0 = float(pages[0].mediabox.height)
+        w0 = float(pages[0].mediabox.width)
+        check(
+            "paged fallback pages are Letter size",
+            abs(w0 - LETTER_WIDTH) < 1 and abs(h0 - LETTER_HEIGHT) < 1,
+            f"{w0:.1f}x{h0:.1f}",
+        )
+    text_blob = "\n".join((p.extract_text() or "") for p in pages)
+    packed = flat(text_blob)
+    check(
+        'paged PDF includes a "Page 1 of" footer',
+        any(
+            line.strip().lower().startswith("page ") and " of " in line.lower()
+            for line in text_blob.splitlines()
+        ),
+    )
+    missing = [tid for tid in threat_ids if tid not in packed]
+    check("paged PDF keeps every catalog threat id", not missing, " ".join(missing[:8]))
+    check("paged PDF still lists Sources", "Sources" in "\n".join((p.extract_text() or "") for p in pages))
+    check_paged_body_clearance(pdf_path)
 
 
 def main():
@@ -207,4 +410,25 @@ def main():
 
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "--text-margin":
+        label = sys.argv[3] if len(sys.argv) > 3 else "PDF text stays within right margin"
+        tol = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
+        max_x = check_text_margin(Path(sys.argv[2]), label=label, tol=tol)
+        print(f"max_right_x={max_x:.2f}")
+        print("FAIL " + str(failed) if failed else "PASS text margin")
+        sys.exit(1 if failed else 0)
+    if len(sys.argv) >= 3 and sys.argv[1] == "--meta-signoff-margin":
+        label = sys.argv[3] if len(sys.argv) > 3 else "PDF meta and sign-off stay within margins"
+        tol = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
+        max_x, auth_max = check_meta_signoff_margin(Path(sys.argv[2]), label=label, tol=tol)
+        print(f"max_right_x={max_x:.2f}")
+        print(f"max_authorizer_x={auth_max:.2f}")
+        print("FAIL " + str(failed) if failed else "PASS meta signoff margin")
+        sys.exit(1 if failed else 0)
+    if len(sys.argv) >= 3 and sys.argv[1] == "--paged-record":
+        data = json.loads((ROOT / "data/threats.json").read_text(encoding="utf-8"))
+        threat_ids = [record["id"] for record in data["threats"]]
+        check_paged_record(Path(sys.argv[2]), threat_ids)
+        print("FAIL " + str(failed) if failed else "PASS paged record")
+        sys.exit(1 if failed else 0)
     sys.exit(main())

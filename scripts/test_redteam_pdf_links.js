@@ -218,6 +218,258 @@ async function personaLessScope(browser, base) {
   await page.close();
 }
 
+function pdfMarginCheck(pdfPath, caseLabel, signoff) {
+  const mode = signoff ? "--meta-signoff-margin" : "--text-margin";
+  const passTag = signoff ? "PASS meta signoff margin" : "PASS text margin";
+  const out = execFileSync("python3", [
+    path.join(ROOT, "scripts/check_redteam_pdf.py"),
+    mode,
+    pdfPath,
+    "#347 " + caseLabel + " PDF text stays within right margin"
+  ], { encoding: "utf8" });
+  const match = out.match(/max_right_x=([\d.]+)/);
+  const maxX = match ? Number(match[1]) : NaN;
+  const authMatch = out.match(/max_authorizer_x=([\d.]+)/);
+  const authMaxX = authMatch ? Number(authMatch[1]) : NaN;
+  const passed = out.includes(passTag);
+  check("#347 " + caseLabel + " PDF right margin", passed, "max_x=" + maxX + " " + out.trim());
+  return signoff ? { maxX, authMaxX } : maxX;
+}
+
+function longMetaField(prefix) {
+  return (prefix + " ").repeat(14).trim();
+}
+
+function installPdfCaptureScript() {
+  return () => {
+    window.__pdfBase64 = "";
+    const orig = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = function (blob) {
+      if (blob && blob.type === "application/pdf") {
+        blob.arrayBuffer().then((buf) => {
+          const bytes = new Uint8Array(buf);
+          let binary = "";
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          window.__pdfBase64 = btoa(binary);
+        });
+      }
+      return orig(blob);
+    };
+  };
+}
+
+async function clickExportPdf(page) {
+  await page.evaluate(() => { window.__pdfBase64 = ""; });
+  await page.click("#btn-pdf");
+  await page.waitForFunction(() => window.__pdfBase64, { timeout: 120000 });
+  return Buffer.from(await page.evaluate(() => window.__pdfBase64), "base64");
+}
+
+function pdf347States() {
+  const customerLayers = {};
+  ["L1", "L2", "L3", "L4", "L5"].forEach((id) => {
+    customerLayers[id] = { ownerType: "customer", otherName: "", authRef: "" };
+  });
+  const filledLayers = {
+    L1: { ownerType: "customer", otherName: "", authRef: "" },
+    L2: { ownerType: "customer", otherName: "", authRef: "Grant, \"A-1\"\nsecond line" },
+    L3: { ownerType: "other", otherName: "Alex, Owner", authRef: "" },
+    L4: { ownerType: "provider", otherName: "", authRef: "" },
+    L5: { ownerType: "na", otherName: "", authRef: "" }
+  };
+  const incompleteLayers = {};
+  ["L1", "L2", "L3", "L4", "L5"].forEach((id) => {
+    if (id === "L3") incompleteLayers[id] = { ownerType: "other", otherName: "", authRef: "" };
+    else if (id === "L5") incompleteLayers[id] = { ownerType: "na", otherName: "", authRef: "" };
+    else incompleteLayers[id] = { ownerType: "customer", otherName: "", authRef: "" };
+  });
+  return {
+    filled: {
+      system: "Filled scope sample",
+      org: "Example agency",
+      vendor: "Example provider",
+      testers: "Internal red team",
+      model: "AI-SaaS",
+      vertical: "healthcare",
+      autonomy: "L2",
+      window: "2026-08-04 to 2026-08-15",
+      layers: filledLayers,
+      evidenceNotes: "Retention follows the target org incident policy.",
+      gaps: "No destructive testing on production systems.",
+      decision: "Approved with conditions",
+      date: "2026-12-15",
+      approver: "Sample authorizer",
+      review: "2026-12-31"
+    },
+    incomplete: {
+      system: "Incomplete scope sample",
+      org: "",
+      vendor: "",
+      testers: "",
+      model: "AI-SaaS",
+      vertical: "",
+      autonomy: "",
+      window: "",
+      layers: incompleteLayers,
+      evidenceNotes: "",
+      gaps: "",
+      decision: "Not decided",
+      date: "2026-12-15",
+      approver: "",
+      review: ""
+    },
+    federated: {
+      system: "Federated scope sample",
+      org: "Consortium member",
+      vendor: "Shared platform",
+      testers: "Joint red team",
+      model: "Federated-Consortium",
+      vertical: "",
+      autonomy: "L1",
+      window: "2026-09-01 to 2026-09-14",
+      layers: customerLayers,
+      evidenceNotes: "",
+      gaps: "No cross-member production traffic.",
+      decision: "Approved",
+      date: "2026-12-15",
+      approver: "Consortium lead",
+      review: ""
+    },
+    longMeta: {
+      system: "Long summary metadata and sign-off wrap sample",
+      org: longMetaField("Target organization program office"),
+      vendor: longMetaField("Managed service provider entity"),
+      testers: longMetaField("External red team contractor"),
+      model: "AI-SaaS",
+      vertical: "healthcare",
+      autonomy: "L2 assisted oversight",
+      window: longMetaField("Engagement window with holidays"),
+      layers: customerLayers,
+      evidenceNotes: "",
+      gaps: "",
+      decision: "Approved",
+      date: longMetaField("2026-12-15 authorization date"),
+      approver: longMetaField("Authorizer name and role"),
+      review: longMetaField("Re-scope review milestone")
+    }
+  };
+}
+
+async function pdf347MarginCases(browser, base) {
+  const cases = pdf347States();
+  const maxEdges = {};
+  let longMetaEdges = null;
+  for (const name of Object.keys(cases)) {
+    const casePage = await browser.newPage();
+    await casePage.setViewport({ width: 1280, height: 900 });
+    await casePage.evaluateOnNewDocument(installPdfCaptureScript());
+    await casePage.goto(base + "/tools/redteam-scope/", { waitUntil: "networkidle0", timeout: 120000 });
+    await casePage.evaluate((saved) => {
+      localStorage.setItem("srf-redteam-scope-v1", JSON.stringify(saved));
+    }, cases[name]);
+    await casePage.reload({ waitUntil: "networkidle0", timeout: 120000 });
+    await casePage.waitForFunction(() => document.querySelector("#btn-pdf"), { timeout: 30000 });
+    const bytes = await clickExportPdf(casePage);
+    const pdfPath = path.join("/tmp", "redteam-347-" + name + ".pdf");
+    fs.writeFileSync(pdfPath, bytes);
+    const signoff = name === "longMeta";
+    const edge = pdfMarginCheck(pdfPath, name, signoff);
+    maxEdges[name] = signoff ? edge.maxX : edge;
+    if (signoff) longMetaEdges = edge;
+    await casePage.close();
+  }
+  console.log("347 max right-edge x values: " + JSON.stringify(maxEdges));
+  if (longMetaEdges) {
+    console.log(
+      "longMeta authorizer max x=" + longMetaEdges.authMaxX +
+      " (Date column starts at 354 pt)"
+    );
+  }
+}
+
+async function pdfPagedOverflowCase(browser, base) {
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "data/threats.json"), "utf8"));
+  const extra = [];
+  for (let copy = 0; copy < 3; copy += 1) {
+    doc.threats.forEach((threat, index) => {
+      extra.push(Object.assign({}, threat, {
+        id: threat.id + "_pad" + copy + "_" + index,
+        affected_layers: ["L1", "L2", "L3", "L4", "L5"]
+      }));
+    });
+  }
+  const bloated = Object.assign({}, doc, {
+    threats: doc.threats.concat(extra),
+    count: doc.threats.length + extra.length
+  });
+  const body = JSON.stringify(bloated);
+  const layers = {};
+  ["L1", "L2", "L3", "L4", "L5"].forEach((id) => {
+    layers[id] = { ownerType: "customer", otherName: "", authRef: "" };
+  });
+  const saved = {
+    system: "Paged layout sample",
+    org: "Sample org",
+    vendor: "Sample provider",
+    testers: "Sample team",
+    model: "IaaS",
+    vertical: "",
+    autonomy: "",
+    window: "",
+    layers: layers,
+    evidenceNotes: "",
+    gaps: "",
+    decision: "Approved",
+    date: "2026-12-15",
+    approver: "Sample authorizer",
+    review: ""
+  };
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.setRequestInterception(true);
+  page.on("request", (req) => {
+    if (req.url().split("?")[0].endsWith("/data/threats.json")) {
+      req.respond({ status: 200, contentType: "application/json", body: body });
+    } else {
+      req.continue();
+    }
+  });
+  await page.evaluateOnNewDocument((state) => {
+    localStorage.setItem("srf-redteam-scope-v1", JSON.stringify(state));
+    window.__pdfBase64 = "";
+    const orig = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = function (blob) {
+      if (blob && blob.type === "application/pdf") {
+        blob.arrayBuffer().then((buf) => {
+          const bytes = new Uint8Array(buf);
+          let binary = "";
+          const chunk = 0x8000;
+          for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+          }
+          window.__pdfBase64 = btoa(binary);
+        });
+      }
+      return orig(blob);
+    };
+  }, saved);
+  await page.goto(base + "/tools/redteam-scope/", { waitUntil: "networkidle0", timeout: 180000 });
+  await page.waitForFunction(() => document.querySelector("#btn-pdf"), { timeout: 60000 });
+  const bytes = await clickExportPdf(page);
+  const pdfPath = path.join("/tmp", "redteam-paged-overflow.pdf");
+  fs.writeFileSync(pdfPath, bytes);
+  console.log("wrote " + pdfPath + " " + fs.statSync(pdfPath).size + " bytes");
+  execFileSync("python3", [
+    path.join(ROOT, "scripts/check_redteam_pdf.py"),
+    "--paged-record",
+    pdfPath
+  ], { stdio: "inherit" });
+  await page.close();
+}
+
 async function samplePdf() {
   const puppeteer = require(PUPPETEER);
   const chrome = [
@@ -309,6 +561,8 @@ async function samplePdf() {
     ];
     if (process.env.REDTEAM_ARTIFACTS) args.push(process.env.REDTEAM_ARTIFACTS);
     execFileSync("python3", args, { stdio: "inherit" });
+    await pdf347MarginCases(browser, base);
+    await pdfPagedOverflowCase(browser, base);
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));

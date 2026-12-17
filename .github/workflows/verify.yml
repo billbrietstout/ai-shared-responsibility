@@ -71,7 +71,7 @@ jobs:
 
       - name: Red team PDF threat links
         run: |
-          python3 -m pip install pypdf
+          python3 -m pip install pypdf pymupdf
           node scripts/test_redteam_pdf_links.js
 
       - name: Red team Word, Markdown, and CSV exports
