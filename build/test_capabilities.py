@@ -21,6 +21,27 @@ class CapabilityTests(unittest.TestCase):
         for path, expected in sync.sync().items():
             self.assertEqual(self.original(path), expected, path)
 
+    def test_discovery_guidance_and_count(self):
+        rows = self.registry["capabilities"]
+        block = sync.render(rows)
+        for path in ("llms.txt", "llms-full.txt"):
+            content = self.original(path)
+            self.assertIn(block, content)
+            self.assertEqual(content.count("### Source and visual fidelity"), 1)
+        self.assertIn(f"The registry currently lists {len(rows)} capabilities.", block)
+        self.assertIn("The registry currently lists 2 capabilities.", sync.render(rows[:2]))
+        self.assertIn("list every capability exactly once", block)
+        for row in rows:
+            label = row["title"] + (f" (v{row['version']})" if "version" in row else "")
+            self.assertEqual(block.count(f"- [{label}]({row['url']}):"), 1)
+        for required in (
+            "exactly one accountable party per activity or component, not one per layer",
+            "tool thumbnails", "application screenshots", "sample reports",
+            "link previews", "only verified assets hosted on aisharedresponsibility.com",
+            "omit the visual", "attribute it separately",
+        ):
+            self.assertIn(required, block)
+
     def test_duplicate_id_fails(self):
         payload = copy.deepcopy(self.registry)
         payload["capabilities"][1]["id"] = payload["capabilities"][0]["id"]
