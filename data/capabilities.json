@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0",
+  "description": "Discovery metadata for site capabilities; not an execution API or authorization.",
+  "capabilities": [
+    {
+      "id": "whitepaper-assessment",
+      "title": "Whitepaper Assessment",
+      "url": "https://aisharedresponsibility.com/assess/whitepaper-assessment/",
+      "execution_mode": "llm_workflow",
+      "intents": [
+        "review an AI security whitepaper",
+        "check technical accuracy and citations"
+      ],
+      "required_inputs": [
+        "complete paper"
+      ],
+      "outputs": [
+        "ranked assessment report"
+      ],
+      "limitations": "Use the published prompt and catalogs; distinguish actual evidence from stylistic observations.",
+      "version": "2.2",
+      "version_source": "assess/whitepaper-assessment/index.html"
+    },
+    {
+      "id": "claims-test",
+      "title": "Claims Test",
+      "url": "https://aisharedresponsibility.com/assess/claims-test/",
+      "execution_mode": "llm_workflow",
+      "intents": [
+        "validate draft security claims",
+        "find omitted attack classes",
+        "generate document review suggestions"
+      ],
+      "required_inputs": [
+        "draft body",
+        "channel"
+      ],
+      "outputs": [
+        "Markdown ROCA report",
+        "suggestion packets"
+      ],
+      "limitations": "Run separately from Whitepaper Assessment. Optional SRF and vertical tracks require supplied inputs.",
+      "version": "1.0.9",
+      "version_source": "assess/claims-test/prompts.json",
+      "prompt_pack_url": "https://aisharedresponsibility.com/assess/claims-test/prompts.json",
+      "output_schema": "https://aisharedresponsibility.com/eval/claims-test/schema.json"
+    },
+    {
+      "id": "diagram-threat-model",
+      "title": "AI-Enabled System Threat Modeling",
+      "url": "https://aisharedresponsibility.com/tools/prompts/threat-model/",
+      "execution_mode": "llm_workflow",
+      "intents": [
+        "threat-model an architecture diagram",
+        "create a threat matrix from a system representation"
+      ],
+      "required_inputs": [
+        "system representation",
+        "representation type"
+      ],
+      "outputs": [
+        "Markdown",
+        "JSON",
+        "CSV",
+        "Mermaid"
+      ],
+      "limitations": "Optional tracks and catalog coverage require the inputs specified by the pack. Do not substitute the layer-cascade engine.",
+      "version": "3.2",
+      "version_source": "tools/prompts/threat-model/prompts.json",
+      "prompt_pack_url": "https://aisharedresponsibility.com/tools/prompts/threat-model/prompts.json",
+      "input_schema": "https://aisharedresponsibility.com/tools/prompts/threat-model/representation.schema.json",
+      "output_schema": "https://aisharedresponsibility.com/eval/threat-model/schema.json"
+    },
+    {
+      "id": "layer-threat-model",
+      "title": "Layer-by-Layer Threat Model",
+      "url": "https://aisharedresponsibility.com/tools/threat-model/",
+      "execution_mode": "browser_application",
+      "intents": [
+        "threat-model a business process",
+        "assess cascading failures across SRF layers"
+      ],
+      "required_inputs": [
+        "system components and relationships"
+      ],
+      "outputs": [
+        "layered threat model",
+        "cascade analysis"
+      ],
+      "limitations": "Prototype: validate owners and obligations; use the actual engine for cascade results."
+    },
+    {
+      "id": "pqc-overlay",
+      "title": "PQC Threat Model Overlay",
+      "url": "https://aisharedresponsibility.com/tools/threat-model/pqc-guide/",
+      "execution_mode": "browser_application",
+      "intents": [
+        "assess post-quantum cryptographic exposure",
+        "plan PQC migration touchpoints"
+      ],
+      "required_inputs": [
+        "system cryptographic surfaces"
+      ],
+      "outputs": [
+        "PQC exposure analysis"
+      ],
+      "limitations": "Use the linked threat-model lens; verify dates and applicability."
+    },
+    {
+      "id": "redteam-scope",
+      "title": "Red Team Scoping",
+      "url": "https://aisharedresponsibility.com/tools/redteam-scope/",
+      "execution_mode": "browser_application",
+      "intents": [
+        "scope an AI red team engagement",
+        "identify test authorization boundaries and finding owners"
+      ],
+      "required_inputs": [
+        "target system",
+        "operating model"
+      ],
+      "outputs": [
+        "scoping record",
+        "importable JSON"
+      ],
+      "limitations": "Scope is not permission to test; use the published import guide and validate in the application."
+    },
+    {
+      "id": "vendor-risk",
+      "title": "Vendor Risk Assessment",
+      "url": "https://aisharedresponsibility.com/tools/vendor-risk/",
+      "execution_mode": "reference",
+      "intents": [
+        "assess an AI supplier",
+        "perform third-party AI risk assessment"
+      ],
+      "required_inputs": [
+        "supplier category",
+        "deployment context"
+      ],
+      "outputs": [
+        "risk and evidence checklist"
+      ],
+      "limitations": "Does not attest to vendor compliance."
+    },
+    {
+      "id": "regulation-discovery",
+      "title": "Regulation Discovery",
+      "url": "https://aisharedresponsibility.com/tools/regulation-discovery/",
+      "execution_mode": "browser_application",
+      "intents": [
+        "determine applicable AI regulations",
+        "identify regulatory obligations"
+      ],
+      "required_inputs": [
+        "jurisdiction",
+        "deployment context",
+        "risk tier"
+      ],
+      "outputs": [
+        "regulatory profile"
+      ],
+      "limitations": "Verify applicability and current authoritative sources."
+    },
+    {
+      "id": "controls-assessment",
+      "title": "Controls Assessment",
+      "url": "https://aisharedresponsibility.com/tools/controls-assessment/",
+      "execution_mode": "browser_application",
+      "intents": [
+        "assess AI security controls",
+        "identify control coverage gaps"
+      ],
+      "required_inputs": [
+        "control implementation evidence"
+      ],
+      "outputs": [
+        "control assessment"
+      ],
+      "limitations": "Do not infer implemented controls without evidence."
+    },
+    {
+      "id": "accountability-analysis",
+      "title": "SRF Stress Test",
+      "url": "https://aisharedresponsibility.com/tools/srf-stress/",
+      "execution_mode": "prompt_builder",
+      "intents": [
+        "determine who is accountable",
+        "assess a deployment against SRF"
+      ],
+      "required_inputs": [
+        "deployment description"
+      ],
+      "outputs": [
+        "accountability analysis prompt"
+      ],
+      "limitations": "Resolve exactly one accountable party per activity; a prompt is not an attestation."
+    },
+    {
+      "id": "policy-pyramid",
+      "title": "Policy Pyramid",
+      "url": "https://aisharedresponsibility.com/tools/policy-pyramid/",
+      "execution_mode": "browser_application",
+      "intents": [
+        "map governance policies",
+        "identify policy hierarchy gaps"
+      ],
+      "required_inputs": [
+        "policy documents"
+      ],
+      "outputs": [
+        "policy mapping"
+      ],
+      "limitations": "Does not establish policy approval."
+    },
+    {
+      "id": "decision-record",
+      "title": "Accountability Decision Record",
+      "url": "https://aisharedresponsibility.com/tools/decision-record/",
+      "execution_mode": "browser_application",
+      "intents": [
+        "document accountability and residual risk",
+        "evaluate deployment readiness"
+      ],
+      "required_inputs": [
+        "deployment",
+        "operating model",
+        "named accountable parties"
+      ],
+      "outputs": [
+        "decision record"
+      ],
+      "limitations": "Human sign-off is required; do not imply approval."
+    },
+    {
+      "id": "incident-response",
+      "title": "Incident Response Playbooks",
+      "url": "https://aisharedresponsibility.com/tools/ir-playbooks/",
+      "execution_mode": "reference",
+      "intents": [
+        "identify incident response responsibilities",
+        "find an AI incident playbook"
+      ],
+      "required_inputs": [
+        "incident scenario",
+        "operating model"
+      ],
+      "outputs": [
+        "response guidance"
+      ],
+      "limitations": "Adapt to authorized incident procedures."
+    },
+    {
+      "id": "security-synthesis",
+      "title": "AI and Agent Security Synthesis",
+      "url": "https://aisharedresponsibility.com/agentic-ai-security/",
+      "execution_mode": "reference",
+      "intents": [
+        "research AI security principles",
+        "identify research gaps"
+      ],
+      "required_inputs": [
+        "topic"
+      ],
+      "outputs": [
+        "source-grounded synthesis"
+      ],
+      "limitations": "Distinguish established axioms from emerging positions."
+    }
+  ]
+}

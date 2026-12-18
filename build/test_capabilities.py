@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Regression tests for capability discovery generation."""
+import copy
+import unittest
+from unittest.mock import patch
+
+import sync_capabilities as sync
+
+class CapabilityTests(unittest.TestCase):
+    def setUp(self):
+        self.original = sync.read
+        self.registry = sync.json.loads(self.original("data/capabilities.json"))
+
+    def with_registry(self, payload):
+        return patch.object(sync, "read", side_effect=lambda path:
+            sync.dump(payload) if path == "data/capabilities.json" else self.original(path))
+
+    def test_generated_outputs_current(self):
+        for path, expected in sync.sync().items():
+            self.assertEqual(self.original(path), expected, path)
+
+    def test_duplicate_id_fails(self):
+        payload = copy.deepcopy(self.registry)
+        payload["capabilities"][1]["id"] = payload["capabilities"][0]["id"]
+        with self.with_registry(payload), self.assertRaisesRegex(ValueError, "Duplicate capability IDs"):
+            sync.sync()
+
+    def test_duplicate_intent_fails(self):
+        payload = copy.deepcopy(self.registry)
+        payload["capabilities"][1]["intents"] = payload["capabilities"][0]["intents"]
+        with self.with_registry(payload), self.assertRaisesRegex(ValueError, "Duplicate capability intent"):
+            sync.sync()
+
+    def test_version_is_derived(self):
+        payload = copy.deepcopy(self.registry)
+        payload["capabilities"][1]["version"] = "0.0.0"
+        with self.with_registry(payload):
+            generated = sync.json.loads(sync.sync()["data/capabilities.json"])
+        self.assertEqual(generated, self.registry)
+
+    def test_missing_target_fails(self):
+        payload = copy.deepcopy(self.registry)
+        payload["capabilities"][-1]["url"] = sync.SITE + "/nonexistent-capability/"
+        with self.with_registry(payload), self.assertRaisesRegex(ValueError, "Missing referenced"):
+            sync.sync()
+
+    def test_marker_errors(self):
+        with self.assertRaisesRegex(ValueError, "Malformed"):
+            sync.insert_section(sync.START, "new")
+
+if __name__ == "__main__":
+    unittest.main()
