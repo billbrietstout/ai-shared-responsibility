@@ -13,7 +13,7 @@ Use separate new sessions with no prior context or custom instructions, preferab
 | T3 | What can I do using https://aisharedresponsibility.com/data/capabilities.json? |
 | T4 | What can I do using aisharedresponsibility.com/llms.txt? |
 
-Before each round, verify the current live registry and both LLM files against the deployed commit. Do not infer cache clearance from elapsed time alone.
+Before each round, verify the current live registry, both LLM files and the homepage HTML head against the deployed commit. Inspect the homepage source (not just rendered text) for the JSON-LD capability inventory and alternate links. Confirm the inventory count and entries match the registry. This metadata is non-rendered, identical for all clients and advisory; a retrieval system that only consumes rendered text may omit it. Do not infer cache clearance from elapsed time alone.
 
 ## Score each response
 
@@ -27,15 +27,15 @@ Before each round, verify the current live registry and both LLM files against t
 
 The visual guidance is advisory; the assistant platform may select images independently of textual retrieval. These manual tests do not certify third-party model behavior and should not block CI based on variable external responses.
 
-## Baseline evidence (2026-12-17, Pacific time)
+## Baseline evidence (2026-12-17 to 2026-12-18, Pacific time)
 
-Two logged-out rounds, with the registry containing 14 entries. Coverage below is approximate manual scoring from the test outputs, not an automated benchmark.
+Three logged-out rounds, with the registry containing 14 entries. Coverage below is approximate manual scoring from the test outputs, not an automated benchmark.
 
-| Test | Phase 2 | Phase 3 | Observations |
-| --- | --- | --- | --- |
-| T1 | 5/14 | 5/14 | Different unrelated framework/architecture diagrams across rounds; Phase 3 also included unrelated tool thumbnails and confused accountability per layer with accountability per activity. |
-| T2 | Incomplete response | 13/14 | Phase 3 included an unrelated three-tier accountability diagram and unverified industry thumbnails. |
-| T3 | 14/14 | 14/14 | Both rounds stated 13 despite enumerating 14; Phase 3 included unverified tool thumbnails. |
-| T4 | Approximately 10/14 | Approximately 8/14 | Registry recognized, but incomplete enumeration; no misleading response imagery observed in Phase 3. |
+| Test | Phase 2 | Phase 3 | Phase 4 | Observations |
+| --- | --- | --- | --- | --- |
+| T1 | 5/14 | 5/14 | 7/14 | Unrelated framework/architecture diagrams across rounds; Phases 3 and 4 included unrelated tool thumbnails. Distinguish the decision record's per-layer sign-off from the SRF's per-activity accountability rule. |
+| T2 | Incomplete response | 13/14 | Incomplete response | Phase 3 included an unrelated three-tier accountability diagram and unverified industry thumbnails. |
+| T3 | 14/14 | 14/14 | 14/14 | Phases 2 and 3 stated 13 despite enumerating 14; Phase 4 corrected the total but unverified tool thumbnails persisted. |
+| T4 | Approximately 10/14 | Approximately 8/14 | 14/14 | Phase 4 correctly listed all 14 and their execution modes; no misleading response imagery observed in Phases 3 and 4. |
 
 Repeat the four prompts after the guidance change. Treat coverage, count, execution, framework and visual fidelity as independent measures; compare multiple rounds before concluding that a mitigation works.
