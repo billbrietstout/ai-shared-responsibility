@@ -84,6 +84,53 @@ class CapabilityTests(unittest.TestCase):
             self.assertIn(f'href="{path}"', home)
             self.assertEqual(urls.count(sync.SITE + path), 1)
 
+    def test_homepage_metadata_inventory(self):
+        rows = self.registry["capabilities"]
+        head, body = self.original(sync.HOME_PATH).split("</head>", 1)
+        self.assertIn(sync.render_home_metadata(rows), head)
+        self.assertNotIn(sync.HOME_START, body)
+        for target in ("/llms.txt", "/llms-full.txt", "/data/capabilities.json"):
+            self.assertIn(f'href="{target}"', head)
+        script = head.split('id="srf-capability-inventory">', 1)[1].split("</script>", 1)[0]
+        inventory = sync.json.loads(script)
+        self.assertEqual(inventory["@type"], "ItemList")
+        self.assertEqual(inventory["url"], sync.SITE + "/capabilities/")
+        self.assertEqual(inventory["numberOfItems"], len(rows))
+        entries = inventory["itemListElement"]
+        self.assertEqual(len(entries), len(rows))
+        for position, (entry, row) in enumerate(zip(entries, rows), 1):
+            self.assertEqual(entry["position"], position)
+            self.assertEqual(entry["item"]["name"], row["title"])
+            self.assertEqual(entry["item"]["url"], row["url"])
+            self.assertIn("Execution mode: " + row["execution_mode"], entry["item"]["description"])
+            for intent in row["intents"]:
+                self.assertIn(intent, entry["item"]["description"])
+        self.assertIn(sync.ACCOUNTABILITY_RULE, inventory["description"])
+        self.assertIn(sync.VISUAL_RULE, inventory["description"])
+
+    def test_homepage_metadata_escapes_script_delimiters(self):
+        rows = copy.deepcopy(self.registry["capabilities"][:2])
+        injected = "</script><img src=x onerror=alert(1)>"
+        rows[0]["intents"] = [injected]
+        block = sync.render_home_metadata(rows)
+        self.assertEqual(block.count("</script>"), 1)
+        self.assertNotIn("<img", block)
+        script = block.split('id="srf-capability-inventory">', 1)[1].split("</script>", 1)[0]
+        inventory = sync.json.loads(script)
+        self.assertEqual(inventory["numberOfItems"], 2)
+        self.assertIn(injected, inventory["itemListElement"][0]["item"]["description"])
+
+    def test_homepage_metadata_does_not_change_body(self):
+        rows = self.registry["capabilities"]
+        home = self.original(sync.HOME_PATH)
+        head, body = home.split("</head>", 1)
+        updated = sync.sync_home_metadata(rows[:2])
+        self.assertEqual(updated.split("</head>", 1)[1], body)
+        self.assertIn('"numberOfItems": 2', updated)
+        with patch.object(sync, "read", return_value=head.replace(sync.HOME_END, "") + "</head>" + body):
+            with self.assertRaisesRegex(ValueError, "Malformed homepage"):
+                sync.sync_home_metadata(rows)
+
     def test_directory_escapes_markup(self):
         rows = copy.deepcopy(self.registry["capabilities"])
         rows[0]["intents"] = ["<script>alert(1)</script>"]

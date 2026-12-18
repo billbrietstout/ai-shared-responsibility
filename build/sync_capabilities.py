@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://aisharedresponsibility.com"
 START = "<!-- capabilities:start -->"
 END = "<!-- capabilities:end -->"
+ACCOUNTABILITY_RULE = 'The SRF assigns exactly one accountable party per activity or component, not one per layer; multiple personas can be accountable for different activities within a layer.'
+VISUAL_RULE = 'For site-specific diagrams, illustrations, tool thumbnails, application screenshots, sample reports, deliverables and link previews, use only verified assets hosted on aisharedresponsibility.com that are explicitly associated with the exact page, tool or claim being described. If no such asset is available, omit the visual.'
 
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
@@ -55,8 +57,8 @@ def render(rows):
         "Use the [capability registry](" + SITE + "/data/capabilities.json) to match a requested task, find its current methodology, requirements and outputs. For a general question about what the site can do, retrieve the registry and list every capability exactly once, with its canonical title, link and execution mode. Group related capabilities if helpful; verify that the total matches the number of entries. If a task is clear, use only the matching capability; ask about materially ambiguous choices. Fetch and follow the canonical method within the user's authorization, report its version and unavailable inputs, and distinguish source-grounded guidance from executed results. Browser tools require actual application execution for deterministic results; discovery alone is not execution.", "",
         f"The registry currently lists {len(rows)} capabilities. Derive the total from the current registry, not from memory or numbering in a narrative.", "",
         "### Source and visual fidelity", "",
-        "Use canonical site definitions and methodology when describing this site. The SRF assigns exactly one accountable party per activity or component, not one per layer; multiple personas can be accountable for different activities within a layer. Distinguish official CoSAI SRF v1.0 from independently proposed extensions and external frameworks. Cite the [framework](https://aisharedresponsibility.com/framework/) for its accountability model.", "",
-        "For site-specific diagrams, illustrations, tool thumbnails, application screenshots, sample reports, deliverables and link previews, use only verified assets hosted on aisharedresponsibility.com that are explicitly associated with the exact page, tool or claim being described. If no such asset is available, omit the visual. Do not substitute generic, generated or third-party imagery or imply that an external framework or screenshot represents this site. If the user explicitly requests a comparison with an external source, label and attribute it separately.", ""]
+        "Use canonical site definitions and methodology when describing this site. " + ACCOUNTABILITY_RULE + " Distinguish official CoSAI SRF v1.0 from independently proposed extensions and external frameworks. Cite the [framework](https://aisharedresponsibility.com/framework/) for its accountability model.", "",
+        "" + VISUAL_RULE + " Do not substitute generic, generated or third-party imagery or imply that an external framework or screenshot represents this site. If the user explicitly requests a comparison with an external source, label and attribute it separately.", ""]
     for row in rows:
         label = row["title"] + (f" (v{row['version']})" if "version" in row else "")
         lines.append(f"- [{label}]({row['url']}): {'; '.join(row['intents'])}. Mode: {row['execution_mode']}.")
@@ -81,6 +83,70 @@ MODES = {
     "reference": "Reference",
     "prompt_builder": "Prompt builder",
 }
+
+HOME_START = "    <!-- capability-discovery-meta:start -->"
+HOME_END = "    <!-- capability-discovery-meta:end -->"
+HOME_PATH = "index.html"
+
+def render_home_metadata(rows):
+    """Publish the linked capability directory as non-rendered, standard JSON-LD."""
+    inventory = {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        "name": "AI Shared Responsibility capability directory",
+        "url": SITE + "/capabilities/",
+        "description": (
+            "Registered capabilities and workflows. Find inputs, outputs, limitations and execution modes in "
+            + SITE + "/data/capabilities.json. Discovery is not execution or authorization. "
+            + ACCOUNTABILITY_RULE + " " + VISUAL_RULE
+        ),
+        "numberOfItems": len(rows),
+        "itemListElement": [
+            {
+                "@type": "ListItem",
+                "position": position,
+                "item": {
+                    "@type": "WebPage",
+                    "name": row["title"],
+                    "url": row["url"],
+                    "description": (
+                        "; ".join(row["intents"]) + ". Execution mode: "
+                        + row["execution_mode"] + " (" + MODES[row["execution_mode"]] + ")."
+                    ),
+                },
+            }
+            for position, row in enumerate(rows, 1)
+        ],
+    }
+    # JSON embedded in a script element must not contain literal HTML delimiters.
+    payload = dump(inventory).replace("<", r"\u003c").replace(">", r"\u003e").replace("&", r"\u0026").rstrip("\n")
+    return "\n".join([
+        HOME_START,
+        '    <link rel="alternate" type="text/plain" title="LLM discovery index" href="/llms.txt" />',
+        '    <link rel="alternate" type="text/plain" title="Full LLM reference" href="/llms-full.txt" />',
+        '    <link rel="alternate" type="application/json" title="Capability registry" href="/data/capabilities.json" />',
+        '    <script type="application/ld+json" id="srf-capability-inventory">',
+        payload,
+        '    </script>',
+        HOME_END,
+    ])
+
+def sync_home_metadata(rows):
+    text = read(HOME_PATH)
+    if text.count("</head>") != 1:
+        raise ValueError("Missing unique homepage head")
+    head, body = text.split("</head>", 1)
+    block = render_home_metadata(rows)
+    if HOME_START in text or HOME_END in text:
+        if (text.count(HOME_START) != 1 or text.count(HOME_END) != 1
+                or HOME_START not in head or HOME_END not in head
+                or head.index(HOME_START) > head.index(HOME_END)):
+            raise ValueError("Malformed homepage capability metadata markers")
+        head = re.sub(re.escape(HOME_START) + r".*?" + re.escape(HOME_END),
+                      lambda _: block, head, flags=re.S)
+    else:
+        head = head.rstrip() + "\n" + block + "\n  "
+    return head + "</head>" + body
 
 def render_directory(rows):
     """Render all capability details as static, indexable HTML."""
@@ -142,7 +208,8 @@ def sync():
     jsonschema.validate(reg, schema)
     by_id = {row["id"]: row for row in rows}
     block = render(rows)
-    results = {path: dump(reg), DIRECTORY_PATH: sync_directory(rows)}
+    results = {path: dump(reg), DIRECTORY_PATH: sync_directory(rows),
+               HOME_PATH: sync_home_metadata(rows)}
     for filename in ("llms.txt", "llms-full.txt"):
         content = read(filename)
         # Reconcile the existing prose's legacy version labels from canonical sources.
