@@ -6,6 +6,7 @@ script. --check validates without writing and fails on generated drift.
 No network access or LLM is required.
 """
 import argparse
+from html import escape
 import json
 import re
 from pathlib import Path
@@ -67,6 +68,54 @@ def insert_section(text, block):
         raise ValueError("Missing unique Start here anchor")
     return text.replace(anchor, block + "\n\n" + anchor, 1)
 
+DIRECTORY_START = "      <!-- capability-directory:start -->"
+DIRECTORY_END = "      <!-- capability-directory:end -->"
+DIRECTORY_PATH = "capabilities/index.html"
+MODES = {
+    "llm_workflow": "AI assistant workflow",
+    "browser_application": "Browser application",
+    "reference": "Reference",
+    "prompt_builder": "Prompt builder",
+}
+
+def render_directory(rows):
+    """Render all capability details as static, indexable HTML."""
+    lines = [DIRECTORY_START]
+    for row in rows:
+        ident = escape(row["id"], quote=True)
+        title = escape(row["title"])
+        if "version" in row:
+            title += f" (v{escape(row['version'])})"
+        url = escape(row["url"], quote=True)
+        lines.extend([
+            f'      <section class="capability-entry" id="{ident}" data-llm="{ident}" aria-labelledby="{ident}-title">',
+            f'        <h2 id="{ident}-title"><a href="{url}">{title}</a></h2>',
+            f'        <p>{escape(MODES[row["execution_mode"]])}</p>',
+            '        <dl>',
+            '          <dt>Use for</dt>',
+            '          <dd>' + "; ".join(map(escape, row["intents"])) + '</dd>',
+            '          <dt>Required inputs</dt>',
+            '          <dd>' + "; ".join(map(escape, row["required_inputs"])) + '</dd>',
+            '          <dt>Outputs</dt>',
+            '          <dd>' + "; ".join(map(escape, row["outputs"])) + '</dd>',
+            '          <dt>Limitations</dt>',
+            '          <dd>' + escape(row["limitations"]) + '</dd>',
+            '        </dl>',
+        ])
+        for key, label in (("prompt_pack_url", "Prompt pack"), ("input_schema", "Input schema"), ("output_schema", "Output schema")):
+            if key in row:
+                lines.append(f'        <p><a href="{escape(row[key], quote=True)}">{label}</a></p>')
+        lines.append('      </section>')
+    return "\n".join(lines + [DIRECTORY_END])
+
+def sync_directory(rows):
+    text = read(DIRECTORY_PATH)
+    if (text.count(DIRECTORY_START) != 1 or text.count(DIRECTORY_END) != 1
+            or text.index(DIRECTORY_START) > text.index(DIRECTORY_END)):
+        raise ValueError("Malformed capability directory markers")
+    return re.sub(re.escape(DIRECTORY_START) + r".*?" + re.escape(DIRECTORY_END),
+                  lambda _: render_directory(rows), text, flags=re.S)
+
 def sync():
     path = "data/capabilities.json"
     reg = json.loads(read(path))
@@ -89,7 +138,7 @@ def sync():
     jsonschema.validate(reg, schema)
     by_id = {row["id"]: row for row in rows}
     block = render(rows)
-    results = {path: dump(reg)}
+    results = {path: dump(reg), DIRECTORY_PATH: sync_directory(rows)}
     for filename in ("llms.txt", "llms-full.txt"):
         content = read(filename)
         # Reconcile the existing prose's legacy version labels from canonical sources.
@@ -99,7 +148,7 @@ def sync():
         results[filename] = insert_section(content, block)
     index_path = "data/index.json"
     index = json.loads(read(index_path))
-    entry = {"file":"capabilities.json","url":SITE+"/data/capabilities.json","description":"Intent-to-capability discovery registry with execution modes, requirements, outputs and methodology version sources. Discovery is not execution.","schema_keys":list(schema["properties"]["capabilities"]["items"]["properties"]),"record_count":len(rows),"related_page":SITE+"/tools/"}
+    entry = {"file":"capabilities.json","url":SITE+"/data/capabilities.json","description":"Intent-to-capability discovery registry with execution modes, requirements, outputs and methodology version sources. Discovery is not execution.","schema_keys":list(schema["properties"]["capabilities"]["items"]["properties"]),"record_count":len(rows),"related_page":SITE+"/capabilities/"}
     index["files"] = [f for f in index["files"] if f["file"] != "capabilities.json"]
     index["files"].append(entry)
     results[index_path] = dump(index, indent=1)
