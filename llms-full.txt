@@ -11,6 +11,27 @@
 
 ---
 
+<!-- capabilities:start -->
+## Task discovery
+
+Use the [capability registry](https://aisharedresponsibility.com/data/capabilities.json) to match a requested task, find its current methodology, requirements and outputs. If no task is specified, offer relevant capabilities. If a task is clear, use only the matching capability; ask about materially ambiguous choices. Fetch and follow the canonical method within the user's authorization, report its version and unavailable inputs, and distinguish source-grounded guidance from executed results. Browser tools require actual application execution for deterministic results; discovery alone is not execution.
+
+- [Whitepaper Assessment (v2.2)](https://aisharedresponsibility.com/assess/whitepaper-assessment/): review an AI security whitepaper; check technical accuracy and citations. Mode: llm_workflow.
+- [Claims Test (v1.0.9)](https://aisharedresponsibility.com/assess/claims-test/): validate draft security claims; find omitted attack classes; generate document review suggestions. Mode: llm_workflow.
+- [AI-Enabled System Threat Modeling (v3.2)](https://aisharedresponsibility.com/tools/prompts/threat-model/): threat-model an architecture diagram; create a threat matrix from a system representation. Mode: llm_workflow.
+- [Layer-by-Layer Threat Model](https://aisharedresponsibility.com/tools/threat-model/): threat-model a business process; assess cascading failures across SRF layers. Mode: browser_application.
+- [PQC Threat Model Overlay](https://aisharedresponsibility.com/tools/threat-model/pqc-guide/): assess post-quantum cryptographic exposure; plan PQC migration touchpoints. Mode: browser_application.
+- [Red Team Scoping](https://aisharedresponsibility.com/tools/redteam-scope/): scope an AI red team engagement; identify test authorization boundaries and finding owners. Mode: browser_application.
+- [Vendor Risk Assessment](https://aisharedresponsibility.com/tools/vendor-risk/): assess an AI supplier; perform third-party AI risk assessment. Mode: reference.
+- [Regulation Discovery](https://aisharedresponsibility.com/tools/regulation-discovery/): determine applicable AI regulations; identify regulatory obligations. Mode: browser_application.
+- [Controls Assessment](https://aisharedresponsibility.com/tools/controls-assessment/): assess AI security controls; identify control coverage gaps. Mode: browser_application.
+- [SRF Stress Test](https://aisharedresponsibility.com/tools/srf-stress/): determine who is accountable; assess a deployment against SRF. Mode: prompt_builder.
+- [Policy Pyramid](https://aisharedresponsibility.com/tools/policy-pyramid/): map governance policies; identify policy hierarchy gaps. Mode: browser_application.
+- [Accountability Decision Record](https://aisharedresponsibility.com/tools/decision-record/): document accountability and residual risk; evaluate deployment readiness. Mode: browser_application.
+- [Incident Response Playbooks](https://aisharedresponsibility.com/tools/ir-playbooks/): identify incident response responsibilities; find an AI incident playbook. Mode: reference.
+- [AI and Agent Security Synthesis](https://aisharedresponsibility.com/agentic-ai-security/): research AI security principles; identify research gaps. Mode: reference.
+<!-- capabilities:end -->
+
 ## Start here
 
 Reference: https://aisharedresponsibility.com/start/
@@ -7429,7 +7450,7 @@ Builds one grounded prompt from a persona, an industry vertical, one of the six 
 ### AI-Enabled System Threat Modeling
 URL: https://aisharedresponsibility.com/tools/prompts/threat-model/
 
-Pack v3.0 reads a system representation and writes a threat matrix, markdown report, completed JSON, CSV, and Mermaid diagram. Operator fields belong in the first message; the chain does not pause for later input. Track A records review context, typed traditional analysis, PHANTOM-B, AI-to-traditional composition paths, pinned source references, evidence-backed importance, actions, and QA. Optional Track B assigns SRF accountability and audits L1 to L5 coverage. Optional Track C joins vertical obligations, candidate controls, and acceptance authority. Templates at /tools/prompts/threat-model/prompts.json.
+Pack v3.2 reads a system representation and writes a threat matrix, markdown report, completed JSON, CSV, and Mermaid diagram. Operator fields belong in the first message; the chain does not pause for later input. Track A records review context, typed traditional analysis, PHANTOM-B, AI-to-traditional composition paths, pinned source references, evidence-backed importance, actions, and QA. Optional Track B assigns SRF accountability and audits L1 to L5 coverage. Optional Track C joins vertical obligations, candidate controls, and acceptance authority. Templates at /tools/prompts/threat-model/prompts.json.
 
 ### Threat-model prompt pack releases
 URL: https://aisharedresponsibility.com/tools/prompts/threat-model/releases/
@@ -7449,7 +7470,7 @@ Copy-ready prompt v2.2 for reviewing an AI security whitepaper against both publ
 ### Claims test
 URL: https://aisharedresponsibility.com/assess/claims-test/
 
-Independently proposed prompt pack v1.0.5. One intake packet, then a non-interactive chain that extracts claims, collects published topic attacks from ATLAS, OWASP, BIML, and related papers, binds each claim to risk, obligation, control, and one accountable party, and replies with a markdown report that includes Google Docs or GitHub suggestion packets. Load templates from this chat (paste or attachment) or fetch /assess/claims-test/prompts.json; citation URLs stay pinned. JSON only if asked. Schema at /eval/claims-test/schema.json. Cousin of Whitepaper Assessment, not a merge. Not part of CoSAI SRF v1.0.
+Independently proposed prompt pack v1.0.9. One intake packet, then a non-interactive chain that extracts claims, collects published topic attacks from ATLAS, OWASP, BIML, and related papers, binds each claim to risk, obligation, control, and one accountable party, and replies with a markdown report that includes Google Docs or GitHub suggestion packets. Load templates from this chat (paste or attachment) or fetch /assess/claims-test/prompts.json; citation URLs stay pinned. JSON only if asked. Schema at /eval/claims-test/schema.json. Cousin of Whitepaper Assessment, not a merge. Not part of CoSAI SRF v1.0.
 
 ### Whitepaper Assessment changelog
 URL: https://aisharedresponsibility.com/assess/whitepaper-assessment/changes/

@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/data/capabilities.schema.json",
+  "title": "AI SRF capability registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "description",
+    "capabilities"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "url",
+          "execution_mode",
+          "intents",
+          "required_inputs",
+          "outputs",
+          "limitations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://aisharedresponsibility[.]com/"
+          },
+          "execution_mode": {
+            "enum": [
+              "llm_workflow",
+              "browser_application",
+              "reference",
+              "prompt_builder"
+            ]
+          },
+          "intents": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required_inputs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "limitations": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9]+([.][0-9]+)+$"
+          },
+          "version_source": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_/-]+[.](json|html)$"
+          },
+          "prompt_pack_url": {
+            "type": "string",
+            "pattern": "^https://aisharedresponsibility[.]com/"
+          },
+          "input_schema": {
+            "type": "string",
+            "pattern": "^https://aisharedresponsibility[.]com/"
+          },
+          "output_schema": {
+            "type": "string",
+            "pattern": "^https://aisharedresponsibility[.]com/"
+          }
+        },
+        "dependentRequired": {
+          "version": [
+            "version_source"
+          ],
+          "version_source": [
+            "version"
+          ],
+          "prompt_pack_url": [
+            "version",
+            "version_source"
+          ]
+        }
+      }
+    }
+  }
+}

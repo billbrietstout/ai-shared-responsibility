@@ -34,6 +34,11 @@ jobs:
           python3 scripts/test_agentic_b1.py
           python3 scripts/test_threat_link_check.py
 
+      - name: Capability registry and discovery index
+        run: |
+          python3 build/sync_capabilities.py --check
+          python3 build/test_capabilities.py
+
       - name: NIST SP 2400-101 page freshness
         run: python3 build/render_nist_sp2400_101.py --check
 
