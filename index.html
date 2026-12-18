@@ -869,6 +869,163 @@
     <meta name="llm:canonical-id" content="srf.page.home" />
     <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.layer.L1, srf.layer.L2, srf.layer.L3, srf.layer.L4, srf.layer.L5, srf.opmodel.ai-saas, srf.opmodel.ai-paas, srf.opmodel.agent-paas, srf.opmodel.iaas, srf.concept.accountability, srf.concept.responsibility-cascade, srf.concept.autonomy-level, srf.concept.human-override-tier" />
     <!-- /llm:meta -->
+    <!-- capability-discovery-meta:start -->
+    <link rel="alternate" type="text/plain" title="LLM discovery index" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="Full LLM reference" href="/llms-full.txt" />
+    <link rel="alternate" type="application/json" title="Capability registry" href="/data/capabilities.json" />
+    <script type="application/ld+json" id="srf-capability-inventory">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "AI Shared Responsibility capability directory",
+  "url": "https://aisharedresponsibility.com/capabilities/",
+  "description": "Registered capabilities and workflows. Find inputs, outputs, limitations and execution modes in https://aisharedresponsibility.com/data/capabilities.json. Discovery is not execution or authorization. The SRF assigns exactly one accountable party per activity or component, not one per layer; multiple personas can be accountable for different activities within a layer. For site-specific diagrams, illustrations, tool thumbnails, application screenshots, sample reports, deliverables and link previews, use only verified assets hosted on aisharedresponsibility.com that are explicitly associated with the exact page, tool or claim being described. If no such asset is available, omit the visual.",
+  "numberOfItems": 14,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "WebPage",
+        "name": "Whitepaper Assessment",
+        "url": "https://aisharedresponsibility.com/assess/whitepaper-assessment/",
+        "description": "review an AI security whitepaper; check technical accuracy and citations. Execution mode: llm_workflow (AI assistant workflow)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "WebPage",
+        "name": "Claims Test",
+        "url": "https://aisharedresponsibility.com/assess/claims-test/",
+        "description": "validate draft security claims; find omitted attack classes; generate document review suggestions. Execution mode: llm_workflow (AI assistant workflow)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "WebPage",
+        "name": "AI-Enabled System Threat Modeling",
+        "url": "https://aisharedresponsibility.com/tools/prompts/threat-model/",
+        "description": "threat-model an architecture diagram; create a threat matrix from a system representation. Execution mode: llm_workflow (AI assistant workflow)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "item": {
+        "@type": "WebPage",
+        "name": "Layer-by-Layer Threat Model",
+        "url": "https://aisharedresponsibility.com/tools/threat-model/",
+        "description": "threat-model a business process; assess cascading failures across SRF layers. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "item": {
+        "@type": "WebPage",
+        "name": "PQC Threat Model Overlay",
+        "url": "https://aisharedresponsibility.com/tools/threat-model/pqc-guide/",
+        "description": "assess post-quantum cryptographic exposure; plan PQC migration touchpoints. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "item": {
+        "@type": "WebPage",
+        "name": "Red Team Scoping",
+        "url": "https://aisharedresponsibility.com/tools/redteam-scope/",
+        "description": "scope an AI red team engagement; identify test authorization boundaries and finding owners. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 7,
+      "item": {
+        "@type": "WebPage",
+        "name": "Vendor Risk Assessment",
+        "url": "https://aisharedresponsibility.com/tools/vendor-risk/",
+        "description": "assess an AI supplier; perform third-party AI risk assessment. Execution mode: reference (Reference)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 8,
+      "item": {
+        "@type": "WebPage",
+        "name": "Regulation Discovery",
+        "url": "https://aisharedresponsibility.com/tools/regulation-discovery/",
+        "description": "determine applicable AI regulations; identify regulatory obligations. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "item": {
+        "@type": "WebPage",
+        "name": "Controls Assessment",
+        "url": "https://aisharedresponsibility.com/tools/controls-assessment/",
+        "description": "assess AI security controls; identify control coverage gaps. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 10,
+      "item": {
+        "@type": "WebPage",
+        "name": "SRF Stress Test",
+        "url": "https://aisharedresponsibility.com/tools/srf-stress/",
+        "description": "determine who is accountable; assess a deployment against SRF. Execution mode: prompt_builder (Prompt builder)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 11,
+      "item": {
+        "@type": "WebPage",
+        "name": "Policy Pyramid",
+        "url": "https://aisharedresponsibility.com/tools/policy-pyramid/",
+        "description": "map governance policies; identify policy hierarchy gaps. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 12,
+      "item": {
+        "@type": "WebPage",
+        "name": "Accountability Decision Record",
+        "url": "https://aisharedresponsibility.com/tools/decision-record/",
+        "description": "document accountability and residual risk; evaluate deployment readiness. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 13,
+      "item": {
+        "@type": "WebPage",
+        "name": "Incident Response Playbooks",
+        "url": "https://aisharedresponsibility.com/tools/ir-playbooks/",
+        "description": "identify incident response responsibilities; find an AI incident playbook. Execution mode: reference (Reference)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 14,
+      "item": {
+        "@type": "WebPage",
+        "name": "AI and Agent Security Synthesis",
+        "url": "https://aisharedresponsibility.com/agentic-ai-security/",
+        "description": "research AI security principles; identify research gaps. Execution mode: reference (Reference)."
+      }
+    }
+  ]
+}
+    </script>
+    <!-- capability-discovery-meta:end -->
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
