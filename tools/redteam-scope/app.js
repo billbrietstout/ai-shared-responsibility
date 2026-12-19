@@ -373,6 +373,24 @@
     return target;
   }
 
+  function alignJumpControlInViewport(node) {
+    if (!node) return;
+    var margin = 16;
+    var nav = document.querySelector(".nav");
+    var navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+    var anchor = navBottom > 0 ? navBottom + margin : margin;
+    var rect = node.getBoundingClientRect();
+    var dy = 0;
+    if (rect.top < anchor) {
+      dy = rect.top - anchor;
+    } else if (rect.bottom > window.innerHeight - margin) {
+      dy = rect.bottom - (window.innerHeight - margin);
+    }
+    if (dy) {
+      window.scrollBy({ top: dy, left: 0, behavior: "auto" });
+    }
+  }
+
   function scrollJumpControlIntoView(node, done) {
     if (!node) {
       if (done) done();
@@ -380,27 +398,10 @@
     }
     measureStickyOffset();
     var reduce = prefersReducedMotion();
-    var margin = 16;
-
-    function alignInViewport() {
-      var nav = document.querySelector(".nav");
-      var navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
-      var anchor = navBottom > 0 ? navBottom + margin : margin;
-      var rect = node.getBoundingClientRect();
-      var dy = 0;
-      if (rect.top < anchor) {
-        dy = rect.top - anchor;
-      } else if (rect.bottom > window.innerHeight - margin) {
-        dy = rect.bottom - (window.innerHeight - margin);
-      }
-      if (dy) {
-        window.scrollBy({ top: dy, left: 0, behavior: "auto" });
-      }
-    }
 
     function finish() {
-      alignInViewport();
-      alignInViewport();
+      alignJumpControlInViewport(node);
+      alignJumpControlInViewport(node);
       if (done) done();
     }
 
@@ -458,7 +459,16 @@
     var first = $("#rt-missing-jumps .rec-valid__jump");
     if (!first) return;
     scrollJumpControlIntoView(first, function () {
-      first.focus();
+      if (first.focus) {
+        try {
+          first.focus({ preventScroll: true });
+        } catch (err) {
+          first.focus();
+        }
+      }
+      measureStickyOffset();
+      alignJumpControlInViewport(first);
+      alignJumpControlInViewport(first);
     });
   }
 
