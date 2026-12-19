@@ -33,7 +33,7 @@
     "@type": "TechArticle",
     "name": "CoSAI AI Shared Responsibility Framework",
     "url": "https://aisharedresponsibility.com/framework/",
-    "description": "Five-layer enterprise architecture model (L1 AI Business & Usage through L5 AI Model Provider), eight personas, four operating models."
+    "description": "Five-layer enterprise architecture model (L1 AI Business & Usage through L5 AI Model Provider), eight personas, four CoSAI SRF v1.0 operating models and the Self-Managed site extension."
   }
 }
     </script>
@@ -167,6 +167,20 @@
               </div>
             </div>
             <p id="model-desc" class="model-desc"></p>
+            <fieldset id="model-ownership" class="fs" hidden>
+              <legend class="fs__legend">Layer 5 model ownership (required)</legend>
+              <label class="choice" for="f-ownership-customer">
+                <input id="f-ownership-customer" type="radio" name="model-ownership" value="customer_owned" />
+                <span>Customer-owned model</span>
+              </label>
+              <p class="field__hint">The customer owns the model, including a self-trained or open-weight model it operates.</p>
+              <label class="choice" for="f-ownership-supplier">
+                <input id="f-ownership-supplier" type="radio" name="model-ownership" value="external_supplier" />
+                <span>External model supplier</span>
+              </label>
+              <p class="field__hint">A third-party model runs on infrastructure the customer hosts.</p>
+              <p id="ownership-error" class="layer-card__warn" hidden>Choose who owns the Layer 5 model.</p>
+            </fieldset>
             <div class="field-row">
               <div class="field">
                 <label class="field__label" for="f-autonomy">Agent autonomy</label>

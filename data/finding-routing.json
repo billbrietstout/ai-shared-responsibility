@@ -1,7 +1,7 @@
 {
   "$schema_version": "0.1",
   "srf_version": "1.0",
-  "updated": "2026-07-12",
+  "updated": "2026-12-19",
   "description": "Finding routing reference for the CoSAI AI Shared Responsibility Framework. Severity scoring rates how bad a finding is. This file adds whose queue it goes in and what happens at each severity band. It does not score severity itself. That belongs to the OWASP AIVSS (AI Vulnerability Scoring System) for agentic and AI-specific findings, or CVSS for conventional vulnerabilities in the same stack. A finding scored there, or pre-assigned by the threat-to-accountability crosswalk (/data/threats.json) and the red team scoping tool (/tools/redteam-scope/), routes by SRF layer and operating model to one named persona and one breach action.",
   "accountability_convention": "One accountable persona per layer per operating model, consistent with /data/threats.json and /data/layers.json. Where the layer's operating-model default is \"shared\" or \"model-evaluation\", the note records the counterparty obligation, because shared is not a valid final answer. breach_action strings follow the kebab-case convention used in /thresholds/gap-register.json and are illustrative escalation ladders, not a fixed controlled vocabulary; adapt them to your own incident and change-management tooling.",
   "severity_bands": [
@@ -322,6 +322,92 @@
         "high": "open-p1-remediation-ticket; assign-to-model-provider; notify-ai-system-governance-within-24h",
         "medium": "open-standard-remediation-ticket; assign-to-model-provider; remediate-within-slo-window",
         "low": "log-to-model-backlog; review-at-next-model-card-refresh"
+      }
+    },
+    {
+      "srf_layer": "L1",
+      "layer_name": "AI Business & Usage",
+      "operating_model": "Self-Managed",
+      "accountable_persona": "ai-system-governance",
+      "accountable_party": "customer",
+      "note": "The customer owns governance and acceptable use under Self-Managed.",
+      "breach_action": {
+        "critical": "escalate-to-ai-system-governance-and-board-risk-committee-within-1h; pause-affected-ai-system-pending-review",
+        "high": "open-p1-governance-review; notify-ai-system-governance-within-24h; document-in-risk-register",
+        "medium": "open-standard-governance-review; assign-to-ai-system-governance; remediate-within-slo-window",
+        "low": "log-to-governance-backlog; review-at-next-policy-cycle"
+      }
+    },
+    {
+      "srf_layer": "L2",
+      "layer_name": "AI Information",
+      "operating_model": "Self-Managed",
+      "accountable_persona": "data-provider",
+      "accountable_party": "customer",
+      "note": "The customer owns data, privacy, and retention under Self-Managed.",
+      "breach_action": {
+        "critical": "escalate-to-ai-system-governance-and-board-risk-committee-within-1h; pause-affected-ai-system-pending-review",
+        "high": "open-p1-governance-review; notify-ai-system-governance-within-24h; document-in-risk-register",
+        "medium": "open-standard-governance-review; assign-to-ai-system-governance; remediate-within-slo-window",
+        "low": "log-to-governance-backlog; review-at-next-policy-cycle"
+      }
+    },
+    {
+      "srf_layer": "L3",
+      "layer_name": "AI Application",
+      "operating_model": "Self-Managed",
+      "accountable_persona": "application-developer",
+      "accountable_party": "customer",
+      "note": "The customer owns the application, guardrails, and agents under Self-Managed.",
+      "breach_action": {
+        "critical": "escalate-to-ai-system-governance-and-board-risk-committee-within-1h; pause-affected-ai-system-pending-review",
+        "high": "open-p1-governance-review; notify-ai-system-governance-within-24h; document-in-risk-register",
+        "medium": "open-standard-governance-review; assign-to-ai-system-governance; remediate-within-slo-window",
+        "low": "log-to-governance-backlog; review-at-next-policy-cycle"
+      }
+    },
+    {
+      "srf_layer": "L4",
+      "layer_name": "AI Platform",
+      "operating_model": "Self-Managed",
+      "accountable_persona": "ai-platform-provider",
+      "accountable_party": "customer",
+      "note": "The customer owns compute, storage, network, operating system administration, and air gap. The operating system vendor is a software supplier.",
+      "breach_action": {
+        "critical": "escalate-to-ai-system-governance-and-board-risk-committee-within-1h; pause-affected-ai-system-pending-review",
+        "high": "open-p1-governance-review; notify-ai-system-governance-within-24h; document-in-risk-register",
+        "medium": "open-standard-governance-review; assign-to-ai-system-governance; remediate-within-slo-window",
+        "low": "log-to-governance-backlog; review-at-next-policy-cycle"
+      }
+    },
+    {
+      "srf_layer": "L5",
+      "layer_name": "AI Model Provider",
+      "operating_model": "Self-Managed",
+      "l5_variant": "customer_owned",
+      "accountable_persona": "model-provider",
+      "accountable_party": "customer",
+      "note": "Customer-owned model. The customer can test Layer 5 directly. Provenance and licensing metadata is an informational note, not a provider authorization blocker.",
+      "breach_action": {
+        "critical": "escalate-to-ai-system-governance-and-board-risk-committee-within-1h; pause-affected-ai-system-pending-review",
+        "high": "open-p1-governance-review; notify-ai-system-governance-within-24h; document-in-risk-register",
+        "medium": "open-standard-governance-review; assign-to-ai-system-governance; remediate-within-slo-window",
+        "low": "log-to-governance-backlog; review-at-next-policy-cycle"
+      }
+    },
+    {
+      "srf_layer": "L5",
+      "layer_name": "AI Model Provider",
+      "operating_model": "Self-Managed",
+      "l5_variant": "external_supplier",
+      "accountable_persona": "model-provider",
+      "accountable_party": "shared",
+      "note": "External model supplier. Layer 5 is shared for supplier-controlled obligations and supplier-controlled testing. Local execution testing on customer-operated Layers 1 to 4 and the local inference runtime stays with the customer. Name one accountable party.",
+      "breach_action": {
+        "critical": "escalate-to-ai-system-governance-and-board-risk-committee-within-1h; pause-affected-ai-system-pending-review",
+        "high": "open-p1-governance-review; notify-ai-system-governance-within-24h; document-in-risk-register",
+        "medium": "open-standard-governance-review; assign-to-ai-system-governance; remediate-within-slo-window",
+        "low": "log-to-governance-backlog; review-at-next-policy-cycle"
       }
     }
   ]

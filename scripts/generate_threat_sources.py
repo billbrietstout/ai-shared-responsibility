@@ -68,6 +68,7 @@ NSA_ARCHIVE = (
     "Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/"
 )
 NIST_URL = "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
+ARXIV_STOP_URL = "https://arxiv.org/abs/2602.14135"
 NIST_ARCHIVE = (
     "http://web.archive.org/web/20261212090137/"
     "https://www.nist.gov/pqc/nist-statement-implications-recent-research-cryptographic-security"
@@ -88,6 +89,15 @@ CITED = {
         "archive_url": NIST_ARCHIVE,
         "archive_captured": "2026-12-12",
         "expected_final_prefix": NIST_URL,
+        "retrieved": "2026-12-14",
+    },
+    ARXIV_STOP_URL: {
+        "authority": "Tong et al.",
+        "title": "ForesightSafety Bench: A Frontier Risk Evaluation and Governance Framework towards Safe AI",
+        "archive_url": None,
+        "archive_captured": None,
+        "expected_final_prefix": ARXIV_STOP_URL,
+        "retrieved": "2026-12-19",
     },
 }
 
@@ -262,7 +272,7 @@ def build_source(record, catalog):
             url=cited_url,
             url_kind="cited-source",
             link_mode="link-labelled",
-            retrieved=RETRIEVED,
+            retrieved=cited.get("retrieved") or RETRIEVED,
             expected_final_prefix=cited["expected_final_prefix"],
             archive_url=cited["archive_url"],
             archive_captured=cited["archive_captured"],

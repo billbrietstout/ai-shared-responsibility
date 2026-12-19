@@ -59,7 +59,8 @@ function context(state, generatedAt) {
     models: models,
     threats: threats,
     links: Links,
-    generatedAt: generatedAt || "STAMP"
+    generatedAt: generatedAt || "STAMP",
+    oversight: JSON.parse(fs.readFileSync(path.join(ROOT, "data/oversight-levels.json"), "utf8"))
   };
 }
 
@@ -210,8 +211,11 @@ header.forEach(function (name, index) { col[name] = index; });
 
 check("csv starts with a UTF-8 BOM", csv.charCodeAt(0) === 0xFEFF);
 check("csv uses CRLF", csv.indexOf("\r\n") !== -1 && csv.indexOf("\n") === csv.indexOf("\r\n") + 1);
-check("csv columns are the scope fields plus threat ids and links",
-  header.join("|") === Export.CSV_COLUMNS.join("|"), header.join("|"));
+check("csv columns 1 to 8 stay byte-identical to the original header",
+  header.slice(0, 8).join("|") === Export.CSV_COLUMNS.join("|"), header.join("|"));
+check("csv width is 12 columns", header.length === 12, String(header.length));
+check("csv appended columns match the record-level contract",
+  header.slice(8).join("|") === Export.CSV_COLUMNS_APPENDED.join("|"), header.slice(8).join("|"));
 check("csv has one data row per scope layer", parsed.length === 1 + model.rows.length, String(parsed.length));
 check("csv row order follows the record", model.rows.every(function (row, index) {
   return parsed[index + 1][0] === row.Layer;
@@ -505,11 +509,191 @@ async function browserDownloads() {
       importAlert.indexOf("Rules of engagement / exclusions") !== -1 &&
       importAlert.indexOf("Evidence handling notes") !== -1,
       importAlert);
+
+    await page.evaluate(() => localStorage.removeItem("srf-redteam-scope-v1"));
+    await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
+    await page.waitForSelector("#f-model");
+    await page.select("#f-model", "Self-Managed");
+    const freshSelfManaged = await page.evaluate(() => ({
+      notice: !!document.querySelector("#l5-reconfirm-keep"),
+      layers: document.querySelector("#layers").innerText
+    }));
+    check("fresh Self-Managed does not show a false L5 reconfirmation notice",
+      !freshSelfManaged.notice &&
+      freshSelfManaged.layers.indexOf("Confirm the L5 finding owner still applies.") === -1,
+      freshSelfManaged.layers);
+    await page.select("#f-model", "AI-SaaS");
+    await page.select("#f-model", "Self-Managed");
+    const roundTripSelfManaged = await page.evaluate(() => !!document.querySelector("#l5-reconfirm-keep"));
+    check("returning to Self-Managed without an ownership change does not re-trigger reconfirmation", !roundTripSelfManaged);
+
+    await page.select("#f-vertical", "healthcare");
+    await page.waitForSelector("details[data-record-excluded-threats]");
+    await page.evaluate(() => {
+      const details = document.querySelector("details[data-record-excluded-threats]");
+      if (details) details.open = true;
+    });
+    await page.waitForSelector("#include-unencryptedcui");
+    await page.evaluate(() => {
+      const box = document.getElementById("include-unencryptedcui");
+      if (!box) throw new Error("missing include-unencryptedcui");
+      box.checked = true;
+      box.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const optInState = await page.evaluate(() => ({
+      open: !!(document.querySelector("details[data-record-excluded-threats]") && document.querySelector("details[data-record-excluded-threats]").open),
+      focusedId: document.activeElement && document.activeElement.id,
+      body: document.activeElement === document.body
+    }));
+    check("opt-in keeps excluded-threats disclosure open", optInState.open);
+    check("opt-in keeps keyboard focus on the toggled checkbox",
+      !optInState.body && optInState.focusedId === "include-unencryptedcui",
+      JSON.stringify(optInState));
+
+    await page.click("#f-ownership-customer");
+    await page.click('[data-layer-id="L5"] .seg__btn[data-owner="other"]');
+    await page.$eval("#L5-owner-other", (el) => {
+      el.value = "Named L5 owner";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.click("#f-ownership-supplier");
+    await page.waitForSelector("#l5-reconfirm-keep");
+    await page.click("#l5-reconfirm-keep");
+    const keepFocus = await page.evaluate(() => ({
+      body: document.activeElement === document.body,
+      owner: document.activeElement && document.activeElement.dataset && document.activeElement.dataset.owner
+    }));
+    check("Keep moves focus to the selected L5 owner control in the scoping tool",
+      !keepFocus.body && keepFocus.owner === "other",
+      JSON.stringify(keepFocus));
+
+    const jsonInputHtml = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/json-input/index.html"), "utf8");
+    check("JSON input table region has a distinct landmark label",
+      jsonInputHtml.indexOf('aria-label="Fields in the export table"') !== -1);
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
   }
 }
+
+function idsFor(vertical, included) {
+  return Export.relevantThreats(threats, vertical, null, included || []).map(function (row) { return row.id; }).sort();
+}
+
+const manufacturingIds = idsFor("manufacturing");
+check("Manufacturing applicable count is 80 of 88", manufacturingIds.length === 80, String(manufacturingIds.length));
+check("Manufacturing excludes unencryptedcui by default", manufacturingIds.indexOf("unencryptedcui") === -1);
+check("Manufacturing includes algorithmweakenedearly", manufacturingIds.indexOf("algorithmweakenedearly") !== -1);
+check("Manufacturing includes weakplatformmfa", manufacturingIds.indexOf("weakplatformmfa") !== -1);
+check("Manufacturing includes stopnoncompliance", manufacturingIds.indexOf("stopnoncompliance") !== -1);
+const mixed = idsFor("manufacturing", ["unencryptedcui"]);
+check("mixed-regime opt-in adds unencryptedcui", mixed.indexOf("unencryptedcui") !== -1 && mixed.length === 81, String(mixed.length));
+
+const EXCLUDED_BY_VERTICAL = {
+  manufacturing: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unencryptedcui", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "unscreenedmodelpersonnel", "untrustworthyclinicalsources"],
+  finance: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unencryptedcui", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "unscreenedmodelpersonnel", "untrustworthyclinicalsources"],
+  healthcare: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unencryptedcui", "unscreenedmodelpersonnel"],
+  insurance: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unencryptedcui", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "unscreenedmodelpersonnel", "untrustworthyclinicalsources"],
+  "public-sector": ["unencryptedcui", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "unscreenedmodelpersonnel", "untrustworthyclinicalsources"],
+  defense: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "untrustworthyclinicalsources"]
+};
+const EXCLUSION_RATIONALES = {
+  unencryptedcui: "This threat is defined around Controlled Unclassified Information under the defense data regime. Other sectors do not carry that CUI handling duty.",
+  privacylessacquisition: "This threat is defined around federal artificial intelligence acquisition under Office of Management and Budget memorandum M-25-22. Other sectors do not carry that federal acquisition duty.",
+  missingato: "This threat is defined around federal Authorization to Operate and FedRAMP. Other sectors do not carry that federal authorization duty.",
+  untrustworthyclinicalsources: "This threat is defined around clinical decision support sources under ONC HTI-1. Other sectors do not carry that clinical source duty.",
+  unregisteredclinicalplatform: "This threat is defined around clinical API application registration under ONC HTI-1. Other sectors do not carry that clinical registration duty.",
+  unscreenedmodelpersonnel: "This threat is defined around personnel security clearances for high-assurance defense model infrastructure. Other sectors do not carry that clearance duty.",
+  opaquefederalmodelacq: "This threat is defined around federal agency model acquisition transparency under Office of Management and Budget memorandum M-25-22. Other sectors do not carry that federal acquisition duty.",
+  unqualifiedclinicalmodel: "This threat is defined around clinical predictive model qualification, including Software as a Medical Device under ONC HTI-1. Other sectors do not carry that clinical qualification duty."
+};
+const allThreatIds = threats.map(function (row) { return row.id; }).sort();
+check("General applicability includes every threat", idsFor("").join(",") === allThreatIds.join(",") && allThreatIds.length === 88, String(allThreatIds.length));
+Object.keys(EXCLUDED_BY_VERTICAL).forEach(function (vertical) {
+  const excluded = EXCLUDED_BY_VERTICAL[vertical].slice().sort();
+  const expected = allThreatIds.filter(function (id) { return excluded.indexOf(id) === -1; });
+  const got = idsFor(vertical);
+  check(vertical + " applicable threat IDs match the frozen fixture", got.join(",") === expected.join(","), got.join(","));
+  const excludedRows = Export.excludedThreats(threats, vertical).map(function (row) { return row.id; }).sort();
+  check(vertical + " excluded threat IDs match the frozen fixture", excludedRows.join(",") === excluded.join(","), excludedRows.join(","));
+  excluded.forEach(function (id) {
+    const row = threats.filter(function (item) { return item.id === id; })[0];
+    check(vertical + " exclusion rationale is recorded for " + id,
+      row && row.applicability && row.applicability.exclusion_rationale === EXCLUSION_RATIONALES[id],
+      row && row.applicability ? row.applicability.exclusion_rationale : "missing");
+  });
+});
+check("mixed-regime Manufacturing fixture keeps the other seven exclusions",
+  mixed.filter(function (id) { return EXCLUDED_BY_VERTICAL.manufacturing.indexOf(id) !== -1; }).join(",") === "unencryptedcui");
+
+const gapThreat = threats.filter(function (row) { return row.id === "algorithmweakenedearly"; })[0];
+const gapNotes = Export.coverageNotes(gapThreat, "manufacturing", []);
+check("algorithmweakenedearly shows the Manufacturing gap", gapNotes.indexOf("Gap: no linked control for Manufacturing.") !== -1, gapNotes.join(" | "));
+const mfa = threats.filter(function (row) { return row.id === "weakplatformmfa"; })[0];
+const mfaNotes = Export.coverageNotes(mfa, "manufacturing", []);
+check("weakplatformmfa keeps partial OT coverage and the privileged MFA gap",
+  mfaNotes.some(function (line) { return line.indexOf("Partial coverage:") === 0 && line.indexOf("SRF-L4-OPS-006") !== -1; }) &&
+  mfaNotes.some(function (line) { return line.indexOf("Multi-Factor Authentication") !== -1; }),
+  mfaNotes.join(" | "));
+
+const mutated = JSON.parse(JSON.stringify(gapThreat));
+mutated.related_controls = ["srf.control.common.SRF-COM-L4-004"];
+check("mutating related_controls does not change Manufacturing applicability",
+  Export.isThreatApplicable(mutated, "manufacturing", []) === Export.isThreatApplicable(gapThreat, "manufacturing", []));
+
+const l5 = layers.filter(function (layer) { return layer.id === "L5"; })[0];
+check("Self-Managed blank ownership is unresolved",
+  Export.layerTier(l5, "Self-Managed", "").label === "Unresolved: choose Layer 5 model ownership");
+check("Self-Managed customer_owned L5 is testable",
+  Export.layerTier(l5, "Self-Managed", "customer_owned").key === "testable");
+check("Self-Managed external_supplier L5 needs authorization",
+  Export.layerTier(l5, "Self-Managed", "external_supplier").key === "coordinate");
+
+const selfState = fixtureState();
+selfState.model = "Self-Managed";
+selfState.modelOwnership = "external_supplier";
+selfState.deploymentCharacteristics = ["on-premises", "air-gapped-disconnected"];
+selfState.autonomy = "L5";
+selfState.autonomyLevel = "L5";
+selfState.overrideTier = "T4";
+selfState.interventionContact = "Incident Commander";
+selfState.inventoryRef = "INV-12";
+selfState.inventoryLastReviewed = "2026-11-30";
+selfState.contractClauseRef = "";
+selfState.layers.L5 = { ownerType: "other", otherName: "Named supplier", authRef: "Auth-5" };
+selfState.providerEnforcedTermination = "unknown";
+const selfModel = Export.buildExportModel(context(selfState, "STAMP"));
+selfModel.blocks = selfModel.blocks; // keep lint quiet
+const selfMd = Export.renderMarkdown(Export.buildExportModel({
+  state: selfState, layers: layers, models: models, threats: threats, links: Links, generatedAt: "STAMP",
+  oversight: JSON.parse(fs.readFileSync(path.join(ROOT, "data/oversight-levels.json"), "utf8"))
+}));
+check("exports label Self-Managed as a site extension", selfMd.indexOf("Self-Managed (site extension)") !== -1);
+check("A-3 renders Not recorded (recommended)", selfMd.indexOf("Not recorded (recommended)") !== -1);
+check("unknown provider halt prompt is in Markdown", selfMd.indexOf("Confirm whether the model provider runtime enforces execution halt") !== -1);
+const selfCsv = Export.renderCsv(Export.buildExportModel({
+  state: selfState, layers: layers, models: models, threats: threats, links: Links, generatedAt: "STAMP",
+  oversight: JSON.parse(fs.readFileSync(path.join(ROOT, "data/oversight-levels.json"), "utf8"))
+}));
+const selfParsed = parseCsv(selfCsv);
+check("CSV record-level values repeat on every layer row",
+  selfParsed.slice(1).every(function (row) {
+    return row[8] === selfParsed[1][8] && row[9] === selfParsed[1][9] && row[10] === selfParsed[1][10] && row[11] === selfParsed[1][11];
+  }));
+check("CSV column 10 includes air-gapped constraints",
+  selfParsed[1][9].indexOf("On-premises; Air-gapped or disconnected") !== -1 &&
+  selfParsed[1][9].indexOf("local manual halt without cloud connectivity") !== -1,
+  selfParsed[1][9]);
+check("CSV omits stop test scenarios", selfCsv.indexOf("Stop command ignored") === -1);
+check("CSV omits the provider halt review prompt", selfCsv.indexOf("Confirm whether the model provider runtime enforces execution halt") === -1);
+check("CSV A-3 is Not recorded (recommended)", selfParsed[1][10].indexOf("A-3 contract clause: Not recorded (recommended)") !== -1, selfParsed[1][10]);
+
+["true", "false", "unknown"].forEach(function (value) {
+  const st = fixtureState();
+  st.providerEnforcedTermination = value;
+  const lines = Export.providerTerminationLines(st, threats);
+  check("provider_enforced_termination " + value + " has a result line", lines.length > 0, lines.join(" | "));
+});
 
 browserDownloads().then(() => {
   if (failed) {

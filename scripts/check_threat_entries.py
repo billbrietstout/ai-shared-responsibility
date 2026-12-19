@@ -385,9 +385,9 @@ def main():
     check("obligations and controls resolve and link as specified", resolve_ok)
     check("MIT V5 crosswalk matches the pinned snapshot or records no_suitable_match", crosswalk_ok)
     check(
-        "ROCA gaps collapse as specified and still cover all 54 model pairs",
-        gap_obligation == 2 and gap_all_controls == 5 and gap_model_lines == 34
-        and model_pairs == 54 and rows_with_pairs == 26,
+        "ROCA gaps collapse as specified and still cover all 43 model pairs",
+        gap_obligation == 2 and gap_all_controls == 5 and gap_model_lines == 23
+        and model_pairs == 43 and rows_with_pairs == 18,
         f"obligation={gap_obligation} empty_controls={gap_all_controls} model_lines={gap_model_lines} pairs={model_pairs} rows={rows_with_pairs}",
     )
     check(

@@ -156,7 +156,7 @@
         String fields default to empty text unless noted.
       </p>
 
-      <div class="tm-table-wrap">
+      <div class="tm-table-wrap" tabindex="0" role="region" aria-label="Fields in the export table">
         <table>
           <thead>
             <tr>
@@ -207,7 +207,7 @@
               <td><code>autonomy</code></td>
               <td>string</td>
               <td><code>""</code></td>
-              <td>Agent autonomy tier id (<code>L0</code> through <code>L5</code>) or empty when not agentic.</td>
+              <td>Legacy alias for the autonomy level. Readers still accept <code>autonomy</code> as the autonomy level, with a non-blocking warning. Prefer <code>autonomyLevel</code>.</td>
             </tr>
             <tr>
               <td><code>window</code></td>
@@ -261,6 +261,72 @@
               <td><code>""</code></td>
               <td>Re-scope by date (<code>YYYY-MM-DD</code>).</td>
             </tr>
+            <tr>
+              <td><code>autonomyLevel</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Canonical autonomy level id (<code>L0</code> through <code>L5</code>) or empty when not agentic. Serialized with the legacy <code>autonomy</code> alias.</td>
+            </tr>
+            <tr>
+              <td><code>oversightLevelsVersion</code></td>
+              <td>string</td>
+              <td><code>"1.1"</code></td>
+              <td>Version of <code>data/oversight-levels.json</code> used for autonomy declarations.</td>
+            </tr>
+            <tr>
+              <td><code>modelOwnership</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>Layer 5 model ownership when Self-Managed is active: <code>customer_owned</code>, <code>external_supplier</code>, or empty. Omitted for other operating models.</td>
+            </tr>
+            <tr>
+              <td><code>deploymentCharacteristics</code></td>
+              <td>array</td>
+              <td><code>[]</code></td>
+              <td>Optional deployment values: <code>on-premises</code>, <code>private-cloud</code>, <code>public-cloud</code>, <code>hybrid</code>, <code>air-gapped-disconnected</code>.</td>
+            </tr>
+            <tr>
+              <td><code>overrideTier</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>A-1 override tier <code>T1</code> through <code>T5</code> when an autonomy level is selected.</td>
+            </tr>
+            <tr>
+              <td><code>interventionContact</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>A-4 named halt authority when an autonomy level is selected.</td>
+            </tr>
+            <tr>
+              <td><code>inventoryRef</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>A-2 AI system inventory ID for L3 to L5.</td>
+            </tr>
+            <tr>
+              <td><code>inventoryLastReviewed</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>A-2 inventory last review date for L3 to L5.</td>
+            </tr>
+            <tr>
+              <td><code>contractClauseRef</code></td>
+              <td>string</td>
+              <td><code>""</code></td>
+              <td>A-3 contract clause or internal governance attestation for L5. Recommended, not required.</td>
+            </tr>
+            <tr>
+              <td><code>includedExcludedThreats</code></td>
+              <td>array</td>
+              <td><code>[]</code></td>
+              <td>Threat ids opted in under mixed-regime review for the selected industry.</td>
+            </tr>
+            <tr>
+              <td><code>providerEnforcedTermination</code></td>
+              <td>string</td>
+              <td><code>"unknown"</code></td>
+              <td>Whether the model provider runtime enforces execution halt: <code>true</code>, <code>false</code>, or <code>unknown</code>.</td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -275,7 +341,7 @@
         <div class="tm-btn-row">
           <button type="button" class="tm-btn" data-copy-target="example-json">Copy example JSON</button>
         </div>
-        <pre id="example-json"><code>{
+        <pre id="example-json" tabindex="0"><code>{
   "system": "Claims triage assistant",
   "org": "Example Insurance Co",
   "vendor": "Acme AI Platform",

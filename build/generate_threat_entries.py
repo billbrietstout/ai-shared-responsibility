@@ -231,10 +231,10 @@ def threat_ids_intro(total, catalog, site_label, site_draft):
             f"{catalog} come from published catalogs and link to their original source"
         )
     if site_label == 1:
-        label_clause = "1 is a site label for a threat described in a cited source (NSA or NIST)"
+        label_clause = "1 is a site label for a threat described in a cited source (NSA, NIST, or a published paper)"
     else:
         label_clause = (
-            f"{site_label} are site labels for threats described in a cited source (NSA or NIST)"
+            f"{site_label} are site labels for threats described in a cited source (NSA, NIST, or a published paper)"
         )
     if site_draft == 1:
         draft_clause = "1 is a site-defined risk"
@@ -491,6 +491,31 @@ def catalog_entry_html(record, by_id, page_ids):
         parts.append(original_source(record))
     else:
         fail(f"{record['id']}: no page treatment for link_mode {mode}")
+    if record.get("scope_qualification"):
+        parts.append(
+            "<h4>Basis</h4>\n<p class=\"threat-basis\">"
+            + esc(record.get("scope_qualification"))
+            + " Site interpretation.</p>"
+        )
+    scenarios = record.get("test_scenarios") or []
+    if scenarios:
+        items = []
+        for scenario in scenarios:
+            label = "site-defined"
+            if scenario.get("provenance") == "published_source":
+                cites = scenario.get("citations") or []
+                label = "; ".join(cites) if cites else "published source"
+            line = esc(scenario.get("text") or "") + " (" + esc(label) + ")"
+            if scenario.get("related_context"):
+                line += " Related context (not a direct source): " + esc(scenario["related_context"])
+            if scenario.get("site_extension"):
+                line += " " + esc(scenario["site_extension"])
+            items.append("<li>" + line + "</li>")
+        parts.append("<h4>Test scenarios</h4>\n<ol class=\"threat-scenarios\">\n" + "\n".join(items) + "\n</ol>")
+        if record.get("pass_fail_rule"):
+            parts.append("<p class=\"threat-pass-fail\">" + esc(record["pass_fail_rule"]) + "</p>")
+        if record.get("observed_continuation_rule"):
+            parts.append("<p class=\"threat-observed\">" + esc(record["observed_continuation_rule"]) + "</p>")
     risks = related_risks_line(record, by_id, page_ids)
     if risks:
         parts.append(risks)

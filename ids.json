@@ -18,7 +18,7 @@
     "ext.requirement": "A concrete requirement inside an external instrument",
     "ext.threat": "A risk record from threats.json. An external catalog id cites the publisher. A site label is not an external catalog id. Its name is a label for the sourced risk."
   },
-  "count": 750,
+  "count": 752,
   "ids": [
     {
       "id": "ext.framework.ai-safe2",
@@ -2267,6 +2267,14 @@
     {
       "id": "ext.threat.staleplatformassessment",
       "name": "AI platform security controls not periodically assessed",
+      "type": "concept",
+      "subtype": "risk",
+      "url": "https://aisharedresponsibility.com/data/threats.json",
+      "definition_note": "This slug is not an external catalog id. Its name is an SRF label for the sourced risk."
+    },
+    {
+      "id": "ext.threat.stopnoncompliance",
+      "name": "Failure to enforce agent interruption or termination",
       "type": "concept",
       "subtype": "risk",
       "url": "https://aisharedresponsibility.com/data/threats.json",
@@ -5178,6 +5186,13 @@
       "type": "concept",
       "subtype": "operating-model",
       "url": "https://aisharedresponsibility.com/operating-models/#IaaS"
+    },
+    {
+      "id": "srf.opmodel.self-managed",
+      "name": "Self-Managed",
+      "type": "concept",
+      "subtype": "operating-model",
+      "url": "https://aisharedresponsibility.com/operating-models/#Self-Managed"
     },
     {
       "id": "srf.role.agentic-platform-provider",

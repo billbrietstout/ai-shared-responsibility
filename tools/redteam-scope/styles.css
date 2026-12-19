@@ -266,6 +266,23 @@ textarea.field__input { resize: vertical; }
 
 .layer-card__threats { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--slate-100); display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .layer-card__threats-label { font-size: var(--text-xs); color: var(--slate-600); font-weight: 600; }
+.fs--nested { margin: 12px 0; }
+.choice-row { display: grid; gap: 8px; }
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 0;
+}
+.choice input { margin-top: 4px; width: 1.1rem; height: 1.1rem; flex: none; }
+.excluded-entry { margin: 10px 0; }
+.excluded-entry__check { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 44px; }
+.excluded-entry__check input { width: 1.5rem; height: 1.5rem; min-width: 44px; min-height: 44px; }
+.l5-reconfirm { margin-top: 10px; padding: 10px; border: 1px solid var(--slate-300); border-radius: var(--radius); }
+.l5-reconfirm__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.l5-reconfirm__actions .btn { min-height: 44px; min-width: 44px; }
+.badge-unresolved { background: var(--status-warn-bg); color: var(--status-warn); border-color: var(--status-warn-br); }
 .threat-chip { font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--slate-100); color: var(--slate-600); border: 1px solid var(--slate-200); }
 .threat-chip--more { background: transparent; color: var(--slate-600); border-style: dashed; }
 
@@ -369,7 +386,9 @@ textarea.field__input { resize: vertical; }
   .field__input,
   .field__input--sm,
   input.field__input[type="date"],
-  select.field__input {
+  select.field__input,
+  .choice,
+  .excluded-entry__check {
     min-height: 44px;
     padding-top: 10px;
     padding-bottom: 10px;

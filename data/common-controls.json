@@ -24,7 +24,8 @@
     "AI-SaaS",
     "AI-PaaS",
     "Agent-PaaS",
-    "IaaS"
+    "IaaS",
+    "Self-Managed"
   ],
   "common_mapping_keys": {
     "required": [
@@ -77,13 +78,15 @@
         "AI-SaaS": "ai-system-users",
         "AI-PaaS": "ai-system-users",
         "Agent-PaaS": "ai-system-users",
-        "IaaS": "ai-system-users"
+        "IaaS": "ai-system-users",
+        "Self-Managed": "ai-system-users"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -111,7 +114,8 @@
         "param": "tier-defined",
         "window": "annual-review",
         "breach_action": "suspend-ai-system-access-until-acknowledged; notify-policy-owner"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-002",
@@ -125,13 +129,15 @@
         "AI-SaaS": "ai-system-users",
         "AI-PaaS": "ai-system-users",
         "Agent-PaaS": "ai-system-users",
-        "IaaS": "ai-system-users"
+        "IaaS": "ai-system-users",
+        "Self-Managed": "ai-system-users"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -159,7 +165,8 @@
         "param": "tier-defined",
         "window": "annual-review",
         "breach_action": "restrict-ai-system-access-for-non-conforming-business-unit; notify-policy-owner"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-003",
@@ -173,13 +180,15 @@
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -206,7 +215,8 @@
         "param": "true",
         "window": "annual-review",
         "breach_action": "notify-policy-owner; schedule-policy-review; report-to-governance-body"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-004",
@@ -220,13 +230,15 @@
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -257,7 +269,8 @@
       "principles": [
         "model-registries-non-negotiable",
         "every-critical-system-has-an-owner"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-005",
@@ -271,13 +284,15 @@
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -307,7 +322,8 @@
       },
       "principles": [
         "board-level-accountability-for-ai-risk"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-006",
@@ -321,13 +337,15 @@
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -358,7 +376,7 @@
         "window": "annual-review",
         "breach_action": "identify-suppliers-without-owner-or-assessment; freeze-new-supplier-onboarding; notify-governance-body"
       },
-      "accountable_persona_note": "Some sector supplier checks, for example the L5 model-supplier controls, name the AI Model Provider side. This control covers the deploying organization's register and contracts, so AI System Governance is accountable in all four operating models."
+      "accountable_persona_note": "Some sector supplier checks, for example the L5 model-supplier controls, name the AI Model Provider side. This control covers the deploying organization's register and contracts, so AI System Governance is accountable in all four operating models. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-007",
@@ -372,13 +390,15 @@
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -406,7 +426,8 @@
         "window": "per-deployment",
         "breach_action": "block-deployment; schedule-assessment; notify-governance-body"
       },
-      "cross_layer_note": "Two source controls sit at L3: the defense control SRF-L3-TEVV-002 and the public sector control SRF-L3-VAL-002. Both name the Application Developer as accountable for completing the assessment of the system it builds. This control sits at L1 and names AI System Governance, which owns the requirement that an assessment is recorded before go-live and after a major change. The Application Developer still supplies the system facts the assessment needs. The two L3 controls stay in their sector files and are not changed."
+      "cross_layer_note": "Two source controls sit at L3: the defense control SRF-L3-TEVV-002 and the public sector control SRF-L3-VAL-002. Both name the Application Developer as accountable for completing the assessment of the system it builds. This control sits at L1 and names AI System Governance, which owns the requirement that an assessment is recorded before go-live and after a major change. The Application Developer still supplies the system facts the assessment needs. The two L3 controls stay in their sector files and are not changed.",
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-008",
@@ -420,13 +441,15 @@
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -453,7 +476,8 @@
         "param": "tier-defined",
         "window": "annual",
         "breach_action": "escalate-to-incident-owner; submit-late-report-with-explanation; notify-governance-body"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-009",
@@ -467,13 +491,15 @@
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -499,7 +525,8 @@
         "param": "tier-defined",
         "window": "annual",
         "breach_action": "identify-untrained-staff; notify-supervisor; restrict-access-until-trained"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L1-010",
@@ -513,13 +540,15 @@
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -550,7 +579,8 @@
       "principles": [
         "decommissioning-is-a-designed-capability"
       ],
-      "cross_layer_note": "One source control sits at L5: the healthcare control SRF-L5-PMS-001 names the AI Model Provider for the monitoring plan of the model it supplies. This control sits at L1 and covers the monitoring plan of each system the deploying organization operates. Monitoring of the model itself by its provider is outside this control."
+      "cross_layer_note": "One source control sits at L5: the healthcare control SRF-L5-PMS-001 names the AI Model Provider for the monitoring plan of the model it supplies. This control sits at L1 and covers the monitoring plan of each system the deploying organization operates. Monitoring of the model itself by its provider is outside this control.",
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L2-001",
@@ -564,13 +594,15 @@
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -602,7 +634,8 @@
       },
       "principles": [
         "training-data-curation-is-foundational"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L2-002",
@@ -616,13 +649,15 @@
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -656,7 +691,8 @@
       "principles": [
         "classification-labels-propagate",
         "cis18-3"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L2-003",
@@ -670,13 +706,15 @@
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -704,7 +742,8 @@
         "param": "tier-defined",
         "window": "annual",
         "breach_action": "notify-data-owner; schedule-assessment; document-gap"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L2-004",
@@ -718,13 +757,15 @@
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -753,7 +794,8 @@
         "param": "tier-defined",
         "window": "tier-defined",
         "breach_action": "alert-data-provider; open-drift-review; notify-model-owner"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L2-005",
@@ -767,13 +809,15 @@
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -803,7 +847,8 @@
       "principles": [
         "immutable-tamper-evident-logging",
         "cis18-8"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L2-006",
@@ -817,13 +862,15 @@
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -856,7 +903,8 @@
       "principles": [
         "least-privilege",
         "nist-p3"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L2-007",
@@ -870,13 +918,15 @@
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -909,7 +959,7 @@
         "training-data-curation-is-foundational",
         "iso-integrity"
       ],
-      "accountable_persona_note": "Ingestion is the stage where the Data Provider can still reject the data, so this control stays with the Data Provider in all four operating models. Protection of stores in use at runtime is SRF-COM-L2-008, which follows the owners recorded on threat dsgai11."
+      "accountable_persona_note": "Ingestion is the stage where the Data Provider can still reject the data, so this control stays with the Data Provider in all four operating models. Protection of stores in use at runtime is SRF-COM-L2-008, which follows the owners recorded on threat dsgai11. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L2-008",
@@ -923,13 +973,15 @@
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -963,7 +1015,7 @@
         "memory-is-attack-surface",
         "iso-integrity"
       ],
-      "accountable_persona_note": "The owners match threat dsgai11 in data/threats.json, which names AI Platform Provider in all four operating models. The sector controls this one draws on, SRF-L2-MON-003 (finance) and SRF-L2-PMS-003 (healthcare), name the Data Provider and apply only under Agent-PaaS. Under this control the Data Provider stays accountable for checking data before ingestion, which is SRF-COM-L2-007. Under IaaS, dsgai11 names AI Platform Provider as the persona and the customer as the accountable party, because the customer runs the stack. This control follows that persona.",
+      "accountable_persona_note": "The owners match threat dsgai11 in data/threats.json, which names AI Platform Provider in all four operating models. The sector controls this one draws on, SRF-L2-MON-003 (finance) and SRF-L2-PMS-003 (healthcare), name the Data Provider and apply only under Agent-PaaS. Under this control the Data Provider stays accountable for checking data before ingestion, which is SRF-COM-L2-007. Under IaaS, dsgai11 names AI Platform Provider as the persona and the customer as the accountable party, because the customer runs the stack. This control follows that persona. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work.",
       "implementing_persona_note": "The Data Provider defines which actors may write to a store and which content the store may hold. The AI Platform Provider owns enforcement and detection on the stores in use."
     },
     {
@@ -978,13 +1030,15 @@
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1016,7 +1070,8 @@
       },
       "principles": [
         "untrusted-content-segregated-and-labeled"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L3-002",
@@ -1030,13 +1085,15 @@
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
         "Agent-PaaS": "agentic-platform-provider",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1069,7 +1126,7 @@
       "principles": [
         "tool-permissions-never-exceed-function-need"
       ],
-      "accountable_persona_note": "Application Developer is accountable on AI-SaaS, AI-PaaS, and IaaS. Agentic Platform & Framework Providers is accountable on Agent-PaaS, where the platform checks task scope and tool rights.",
+      "accountable_persona_note": "Application Developer is accountable on AI-SaaS, AI-PaaS, and IaaS. Agentic Platform & Framework Providers is accountable on Agent-PaaS, where the platform checks task scope and tool rights. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work.",
       "cross_layer_note": "One source control sits at L1: finance SRF-L1-DEV-004, a written agent authorization policy owned by AI System Governance on Agent-PaaS. This control sits at L3 and covers the runtime task scope and the per-call tool check. The written policy stays on the L1 control."
     },
     {
@@ -1084,13 +1141,15 @@
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1121,7 +1180,8 @@
       "principles": [
         "approval-before-high-impact-actions"
       ],
-      "cross_layer_note": "Two source controls sit at L1. Defense SRF-L1-OVR-011 is an escalation chain that is documented and rehearsed. Healthcare SRF-L1-HOR-003 is a policy that records when a clinician overrides a recommendation. This control sits at L3 and covers approval before a high-impact output or action takes effect. The escalation chain and the override-documentation policy stay on those L1 controls."
+      "cross_layer_note": "Two source controls sit at L1. Defense SRF-L1-OVR-011 is an escalation chain that is documented and rehearsed. Healthcare SRF-L1-HOR-003 is a policy that records when a clinician overrides a recommendation. This control sits at L3 and covers approval before a high-impact output or action takes effect. The escalation chain and the override-documentation policy stay on those L1 controls.",
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L3-004",
@@ -1135,13 +1195,15 @@
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
         "Agent-PaaS": "agentic-platform-provider",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1172,7 +1234,7 @@
       "principles": [
         "time-to-stop-is-a-measured-control"
       ],
-      "accountable_persona_note": "Application Developer is accountable on AI-SaaS, AI-PaaS, and IaaS. Agentic Platform & Framework Providers is accountable on Agent-PaaS, where the platform provides the operator override and stop.",
+      "accountable_persona_note": "Application Developer is accountable on AI-SaaS, AI-PaaS, and IaaS. Agentic Platform & Framework Providers is accountable on Agent-PaaS, where the platform provides the operator override and stop. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work.",
       "cross_layer_note": "One source control sits at L4: defense SRF-L4-OVR-012, a platform-level emergency stop tested on a cycle and owned by the AI Platform Provider. This control sits at L3 and covers the operator override and the tested stop on the application. The platform stop stays on the L4 control. The response time is set per system. This control does not set a time in seconds."
     },
     {
@@ -1187,13 +1249,15 @@
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1220,7 +1284,8 @@
         "param": "tier-defined",
         "window": "annual-review",
         "breach_action": "hold-adverse-notice; notify-accountable-owner"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L3-006",
@@ -1234,13 +1299,15 @@
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1272,7 +1339,8 @@
       },
       "principles": [
         "monitored-output-treated-as-hostile-to-monitors"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L3-007",
@@ -1286,13 +1354,15 @@
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1323,7 +1393,8 @@
       },
       "principles": [
         "defenses-evaluated-against-adaptive-adversaries"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L3-008",
@@ -1337,13 +1408,15 @@
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1369,7 +1442,8 @@
         "param": "tier-defined",
         "window": "per-system",
         "breach_action": "hold-release-until-disclosure-and-labels-are-in-place; notify-application-developer"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-001",
@@ -1383,13 +1457,15 @@
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
         "Agent-PaaS": "agentic-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1422,7 +1498,7 @@
       "principles": [
         "distinct-agent-identity"
       ],
-      "accountable_persona_note": "AI Platform Provider is accountable on AI-SaaS, AI-PaaS, and IaaS. Agentic Platform & Framework Providers is accountable on Agent-PaaS, where each agent has its own identity and each call is checked against that identity's scope."
+      "accountable_persona_note": "AI Platform Provider is accountable on AI-SaaS, AI-PaaS, and IaaS. Agentic Platform & Framework Providers is accountable on Agent-PaaS, where each agent has its own identity and each call is checked against that identity's scope. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-002",
@@ -1436,13 +1512,15 @@
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1474,7 +1552,8 @@
       },
       "principles": [
         "deterministic-controls-outside-reasoning-loop"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-003",
@@ -1488,13 +1567,15 @@
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1525,7 +1606,8 @@
       },
       "principles": [
         "telemetry-covers-full-decision-path"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-004",
@@ -1539,13 +1621,15 @@
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1577,7 +1661,8 @@
       },
       "principles": [
         "sensitive-data-encrypted-always"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-005",
@@ -1591,13 +1676,15 @@
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1628,7 +1715,7 @@
       "principles": [
         "dos-is-its-own-threat-category"
       ],
-      "accountable_persona_note": "Serving availability and capacity stay with the AI Platform Provider on AI-SaaS, AI-PaaS, Agent-PaaS, and IaaS. On IaaS the customer fills that platform role for the endpoint it runs."
+      "accountable_persona_note": "Serving availability and capacity stay with the AI Platform Provider on AI-SaaS, AI-PaaS, Agent-PaaS, and IaaS. On IaaS the customer fills that platform role for the endpoint it runs. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-006",
@@ -1642,13 +1729,15 @@
         "AI-SaaS": "ai-model-serving",
         "AI-PaaS": "ai-model-serving",
         "Agent-PaaS": "ai-model-serving",
-        "IaaS": "ai-model-serving"
+        "IaaS": "ai-model-serving",
+        "Self-Managed": "ai-model-serving"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1681,7 +1770,8 @@
       "principles": [
         "no-loading-unsigned-artifacts"
       ],
-      "cross_layer_note": "One source control sits at L5: finance SRF-L5-MON-001 checks the signature when a model artifact is loaded. This control sits at L4 and covers that check for the serving runtime. The model provider signs the artifact on the model provider's control. Manufacturing SRF-L4-DES-008 keeps an AI bill of materials for the system. This control checks the artifact when it is loaded."
+      "cross_layer_note": "One source control sits at L5: finance SRF-L5-MON-001 checks the signature when a model artifact is loaded. This control sits at L4 and covers that check for the serving runtime. The model provider signs the artifact on the model provider's control. Manufacturing SRF-L4-DES-008 keeps an AI bill of materials for the system. This control checks the artifact when it is loaded.",
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-007",
@@ -1695,13 +1785,15 @@
         "AI-SaaS": "ai-model-serving",
         "AI-PaaS": "ai-model-serving",
         "Agent-PaaS": "ai-model-serving",
-        "IaaS": "ai-model-serving"
+        "IaaS": "ai-model-serving",
+        "Self-Managed": "ai-model-serving"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1730,7 +1822,8 @@
       },
       "principles": [
         "pinned-checksum-verified-versions"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-008",
@@ -1744,13 +1837,15 @@
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-model-serving"
+        "IaaS": "ai-model-serving",
+        "Self-Managed": "ai-model-serving"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1781,7 +1876,7 @@
       "principles": [
         "isolation-enforced-independently-of-agent"
       ],
-      "accountable_persona_note": "AI Platform Provider is accountable on AI-SaaS, AI-PaaS, and Agent-PaaS. AI Model Serving is accountable on IaaS, where that persona runs the inference endpoints and the egress rules."
+      "accountable_persona_note": "AI Platform Provider is accountable on AI-SaaS, AI-PaaS, and Agent-PaaS. AI Model Serving is accountable on IaaS, where that persona runs the inference endpoints and the egress rules. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L4-009",
@@ -1795,13 +1890,15 @@
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1833,7 +1930,8 @@
       },
       "principles": [
         "permanent-vulnerability-operations-capability"
-      ]
+      ],
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L5-001",
@@ -1847,13 +1945,15 @@
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1883,7 +1983,7 @@
         "window": "tier-defined",
         "breach_action": "block-release-until-model-card-complete; notify-model-provider"
       },
-      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer."
+      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L5-002",
@@ -1897,13 +1997,15 @@
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1938,7 +2040,7 @@
         "provenance-via-signed-manifests-sbom"
       ],
       "cross_layer_note": "SRF-COM-L4-006 checks a signed model artifact when the serving runtime loads it. This control sits at L5 and covers the AI Model Provider signing the released weights and listing those weights and their dependencies in an AI bill of materials.",
-      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer."
+      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L5-003",
@@ -1952,13 +2054,15 @@
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -1991,7 +2095,7 @@
       "principles": [
         "cis18-7"
       ],
-      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer."
+      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L5-004",
@@ -2005,13 +2109,15 @@
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -2044,7 +2150,7 @@
       "principles": [
         "hazardous-capability-eval-is-a-release-gate"
       ],
-      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer."
+      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L5-005",
@@ -2058,13 +2164,15 @@
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -2095,7 +2203,7 @@
       "principles": [
         "provenance-continuously-monitored"
       ],
-      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer."
+      "accountable_persona_note": "The L5 AI-SaaS cell in the responsibility matrix is N/A because the customer owns nothing at L5, and this control still binds the AI Model Provider in AI-SaaS because that provider is not the customer. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-COM-L5-006",
@@ -2108,12 +2216,14 @@
       "accountable_by_model": {
         "AI-PaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-PaaS",
         "Agent-PaaS",
-        "IaaS"
+        "IaaS",
+        "Self-Managed"
       ],
       "common_status": "draft",
       "mappings": {
@@ -2142,7 +2252,7 @@
         "window": "tier-defined",
         "breach_action": "block-use-until-validated; notify-ai-system-governance"
       },
-      "accountable_persona_note": "AI System Governance is accountable on AI-PaaS, Agent-PaaS, and IaaS. AI-SaaS is absent from this control, matching finance SRF-L5-VAL-001 and insurance SRF-L5-VAL-002, because the customer owns nothing at L5 in AI-SaaS and there is no customer validation duty there."
+      "accountable_persona_note": "AI System Governance is accountable on AI-PaaS, Agent-PaaS, and IaaS. AI-SaaS is absent from this control, matching finance SRF-L5-VAL-001 and insurance SRF-L5-VAL-002, because the customer owns nothing at L5 in AI-SaaS and there is no customer validation duty there. Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     }
   ]
 }
