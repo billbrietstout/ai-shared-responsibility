@@ -12,7 +12,7 @@
   var LINK_RGB = [0, 51, 102];
   var TAG_RGB = [90, 90, 90];
   var NAME_RGB = [15, 31, 61];
-  var ALLOWED_HOSTS = ["owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov"];
+  var ALLOWED_HOSTS = ["owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov", "arxiv.org"];
 
   var LEGEND_LINE = "Linked IDs open the original source. Full addresses are listed under Sources at the end.";
   var LEGEND_ACRONYMS = "Shared Responsibility Framework (SRF). Site Identifier (ID) (site-defined risk): the ID links to this site's own entry for it, not to an external standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.";

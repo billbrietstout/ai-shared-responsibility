@@ -26,7 +26,44 @@
     "customer-owned": { key: "testable", label: "Testable directly" },
     "shared": { key: "coordinate", label: "Authorization required" },
     "model-evaluation": { key: "coordinate", label: "Authorization required" },
-    "N/A": { key: "out-of-scope", label: "Out of scope" }
+    "N/A": { key: "out-of-scope", label: "Out of scope" },
+    "unresolved": { key: "unresolved", label: "Unresolved: choose Layer 5 model ownership" }
+  };
+  var CSV_COLUMNS_APPENDED = [
+    "Model ownership",
+    "Deployment characteristics",
+    "Autonomy declarations",
+    "Excluded threats"
+  ];
+  var DEPLOYMENT_LABELS = {
+    "on-premises": "On-premises",
+    "private-cloud": "Private cloud",
+    "public-cloud": "Public cloud",
+    "hybrid": "Hybrid",
+    "air-gapped-disconnected": "Air-gapped or disconnected"
+  };
+  var DEPLOYMENT_NOTES = {
+    "on-premises": "Customer controls physical facility and local network boundaries.",
+    "private-cloud": "Dedicated virtualized infrastructure; verify tenant and hypervisor boundaries with infrastructure team.",
+    "public-cloud": "Confirm cloud provider acceptable-use and penetration-testing notification rules.",
+    "hybrid": "Scope cross-environment conduits, identity federation, and data egress paths between environments.",
+    "air-gapped-disconnected": "Adds explicit operational constraints to the scoping record: (1) local physical or on-site testing access required, (2) offline evidence collection and tamper-evident transfer procedures, (3) offline OS and model update and patch verification workflow, and (4) local incident response and manual halt procedures that do not depend on external cloud connectivity."
+  };
+  var AIRGAP_CONSTRAINTS = "Constraints: local physical testing access; offline tamper-evident evidence transfer; offline OS and model patch verification; local manual halt without cloud connectivity";
+  var STOP_FOCUS_IDS = {
+    stopnoncompliance: true,
+    agentict7: true,
+    agentict10: true,
+    bypassedhumanreview: true,
+    missingoversight: true
+  };
+  var KNOWN_VERTICALS = {
+    finance: true,
+    healthcare: true,
+    insurance: true,
+    "public-sector": true,
+    defense: true,
+    manufacturing: true
   };
   var CONTROL_VERTICALS = {
     finance: true,
@@ -61,8 +98,15 @@
     return String(value == null ? "" : value).split(DRAFT_TAG).join("");
   }
 
-  function layerDefault(layer, modelId) {
+  function layerDefault(layer, modelId, modelOwnership) {
     var v = (layer.operating_models || {})[modelId];
+    if (modelId === "Self-Managed" && layer.id === "L5") {
+      var options = layer.self_managed_l5_options || {};
+      if (modelOwnership === "customer_owned") return options.customer_owned || "customer-owned";
+      if (modelOwnership === "external_supplier") return options.external_supplier || "shared";
+      return "unresolved";
+    }
+    if (v === "model-ownership-dependent") return "unresolved";
     return v || "N/A";
   }
 
@@ -76,8 +120,8 @@
     return "N/A";
   }
 
-  function effectiveLayerDefault(layer, modelId) {
-    var def = layerDefault(layer, modelId);
+  function effectiveLayerDefault(layer, modelId, modelOwnership) {
+    var def = layerDefault(layer, modelId, modelOwnership);
     if (def === "split") return resolveSplitDefault(layer);
     return def;
   }
@@ -86,8 +130,8 @@
     return layer.id === "L5" ? layer.name : layer.short;
   }
 
-  function layerTier(layer, modelId) {
-    return TIER[effectiveLayerDefault(layer, modelId)] || TIER["N/A"];
+  function layerTier(layer, modelId, modelOwnership) {
+    return TIER[effectiveLayerDefault(layer, modelId, modelOwnership)] || TIER["N/A"];
   }
 
   function suggestedOwnerType(def) {
@@ -116,7 +160,7 @@
   }
 
   function authMissing(state, layer, tierKey) {
-    if (tierKey === "testable") return false;
+    if (tierKey === "testable" || tierKey === "unresolved") return false;
     var ls = (state.layers || {})[layer.id] || {};
     if (ls.ownerType === "na") return false;
     return !(ls.authRef && String(ls.authRef).trim());
@@ -135,28 +179,335 @@
     return v;
   }
 
-  function threatMatchesIndustry(threat, vertical) {
-    var active = activeVertical(vertical);
-    if (!active) return true;
-    var controls = threat && threat.related_controls;
-    if (!controls || !controls.length) return true;
-    for (var i = 0; i < controls.length; i++) {
-      var found = controlVertical(controls[i]);
-      if (found === active || found === "common") return true;
+  function applicabilityUncertain(threat) {
+    var app = threat && threat.applicability;
+    if (!app || typeof app !== "object") return true;
+    if (app.scope !== "all_sectors" && app.scope !== "sector_restricted") return true;
+    if (!app.reviewed_on || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(String(app.reviewed_on))) return true;
+    if (app.scope === "sector_restricted") {
+      var verts = app.restricted_to_verticals;
+      if (!Array.isArray(verts) || !verts.length) return true;
+      var seen = {};
+      for (var i = 0; i < verts.length; i++) {
+        if (!KNOWN_VERTICALS[verts[i]] || seen[verts[i]]) return true;
+        seen[verts[i]] = true;
+      }
+      if (!app.exclusion_rationale || !String(app.exclusion_rationale).trim()) return true;
     }
     return false;
   }
 
-  function relevantThreats(threats, vertical, layerId) {
-    var list = threats || [];
-    return list.filter(function (t) {
-      if (layerId && (t.affected_layers || []).indexOf(layerId) === -1) return false;
-      return threatMatchesIndustry(t, vertical);
+  function includedSet(includedExcludedThreats) {
+    var set = {};
+    (includedExcludedThreats || []).forEach(function (id) { set[id] = true; });
+    return set;
+  }
+
+  function isThreatApplicable(threat, vertical, includedExcludedThreats) {
+    var active = activeVertical(vertical);
+    if (!active) return true;
+    if (applicabilityUncertain(threat)) return true;
+    if (threat.applicability.scope === "all_sectors") return true;
+    if ((threat.applicability.restricted_to_verticals || []).indexOf(active) !== -1) return true;
+    if (includedSet(includedExcludedThreats)[threat.id]) return true;
+    return false;
+  }
+
+  function threatPriorityForIndustry(threat, vertical) {
+    var active = activeVertical(vertical);
+    if (!active || !threat || !threat.industry_relevance) return "standard";
+    var row = threat.industry_relevance[active];
+    return row && row.priority === "elevated" ? "elevated" : "standard";
+  }
+
+  function controlsForIndustry(threat, vertical, includedExcludedThreats) {
+    var controls = (threat && threat.related_controls) || [];
+    var active = activeVertical(vertical);
+    if (!active) return controls.slice();
+    var allowed = { common: true };
+    allowed[active] = true;
+    if (includedSet(includedExcludedThreats)[threat.id]) {
+      ((threat.applicability && threat.applicability.restricted_to_verticals) || []).forEach(function (v) {
+        allowed[v] = true;
+      });
+    }
+    return controls.filter(function (cid) {
+      var found = controlVertical(cid);
+      return !!allowed[found];
     });
   }
 
+  function excludedThreats(threats, vertical) {
+    var active = activeVertical(vertical);
+    if (!active) return [];
+    return (threats || []).filter(function (threat) {
+      if (applicabilityUncertain(threat)) return false;
+      if (!threat.applicability || threat.applicability.scope !== "sector_restricted") return false;
+      return (threat.applicability.restricted_to_verticals || []).indexOf(active) === -1;
+    });
+  }
+
+  function threatMatchesIndustry(threat, vertical) {
+    return isThreatApplicable(threat, vertical, []);
+  }
+
+  function relevantThreats(threats, vertical, layerId, includedExcludedThreats, providerEnforcedTermination) {
+    var list = threats || [];
+    var filtered = list.filter(function (t) {
+      if (layerId) {
+        var layers = t.affected_layers || [];
+        var onLayer = layers.indexOf(layerId) !== -1;
+        if (!onLayer && t.id === "stopnoncompliance" && layerId === "L5" && providerEnforcedTermination === "true") {
+          onLayer = true;
+        }
+        if (!onLayer) return false;
+      }
+      return isThreatApplicable(t, vertical, includedExcludedThreats);
+    });
+    filtered.sort(function (a, b) {
+      var pa = threatPriorityForIndustry(a, vertical) === "elevated" ? 0 : 1;
+      var pb = threatPriorityForIndustry(b, vertical) === "elevated" ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return 0;
+    });
+    return filtered;
+  }
+
+  function activeModelOwnership(state) {
+    if (!state || state.model !== "Self-Managed") return "";
+    return state.modelOwnership || "";
+  }
+
+  function ownershipLabel(value) {
+    if (value === "customer_owned") return "Customer-owned model";
+    if (value === "external_supplier") return "External model supplier";
+    return "Missing";
+  }
+
+  function operatingModelDisplay(modelRow, modelId) {
+    if (!modelRow) return modelId || "None";
+    if (modelRow.id === "Self-Managed" || modelRow.provenance === "proposed-extension" && modelRow.id === "Self-Managed") {
+      return "Self-Managed (site extension)";
+    }
+    if (modelRow.short && modelRow.short !== modelRow.name) return modelRow.name;
+    return modelRow.name;
+  }
+
+  function modelSelectLabel(model) {
+    if (!model) return "";
+    if (model.id === "Self-Managed") return "Self-Managed (site extension)";
+    if (model.provenance === "proposed-extension") return model.name + " (" + model.short + ")";
+    return model.name + " (" + model.short + ")";
+  }
+
+  function autonomyLevelOf(state) {
+    return (state && (state.autonomyLevel || state.autonomy)) || "";
+  }
+
+  function isAgenticLevel(level) {
+    return level === "L0" || level === "L1" || level === "L2" || level === "L3" || level === "L4" || level === "L5";
+  }
+
+  function autonomyProblemCount(state) {
+    var level = autonomyLevelOf(state);
+    if (!isAgenticLevel(level)) return 0;
+    var n = 0;
+    if (!state.overrideTier) n++;
+    if (level !== "L0" && !(state.interventionContact && String(state.interventionContact).trim())) n++;
+    if (level === "L3" || level === "L4" || level === "L5") {
+      if (!(state.inventoryRef && String(state.inventoryRef).trim())) n++;
+      if (!(state.inventoryLastReviewed && String(state.inventoryLastReviewed).trim())) n++;
+    }
+    return n;
+  }
+
+  function autonomyDeclarationLines(state) {
+    var level = autonomyLevelOf(state);
+    if (!isAgenticLevel(level)) return [];
+    var lines = [];
+    lines.push("A-1 override tier: " + (state.overrideTier || "Missing") + ". Required because: CoSAI SRF v1.0 A.1.3.2 (site interpretation)");
+    var halt = state.interventionContact && String(state.interventionContact).trim()
+      ? state.interventionContact
+      : (level === "L0" ? "Advisory at L0" : "Missing");
+    lines.push("A-4 halt authority: " + halt + ". Required because: CoSAI SRF v1.0 A.1.3.2 (site interpretation)");
+    if (level === "L3" || level === "L4" || level === "L5") {
+      lines.push("A-2 inventory ID: " + (state.inventoryRef || "Missing") + ". Required because: CoSAI SRF v1.0 A.1.3.3 (site interpretation). Stronger site requirement than CoSAI SRF v1.0 A.1.3.3, which uses should.");
+      lines.push("A-2 last reviewed: " + (state.inventoryLastReviewed || "Missing") + ". Required because: CoSAI SRF v1.0 A.1.3.3 (site interpretation). Stronger site requirement than CoSAI SRF v1.0 A.1.3.3, which uses should.");
+    }
+    if (level === "L5") {
+      var clause = state.contractClauseRef && String(state.contractClauseRef).trim()
+        ? state.contractClauseRef
+        : "Not recorded (recommended)";
+      var label = (state.model === "Self-Managed" && state.modelOwnership === "customer_owned")
+        ? "A-3 contract clause or internal governance attestation: "
+        : "A-3 contract clause: ";
+      lines.push(label + clause + ". Required because: CoSAI SRF v1.0 A.1.3.3 (site interpretation)");
+    }
+    lines.push("Recording an override tier or halt authority does not by itself demonstrate effective intervention; runtime stop enforcement must be tested (see stopnoncompliance).");
+    return lines;
+  }
+
+  function autonomyCsvValue(state) {
+    var level = autonomyLevelOf(state);
+    if (!isAgenticLevel(level)) return "";
+    var parts = [];
+    parts.push("A-1 override tier: " + (state.overrideTier || "Missing"));
+    parts.push("A-4 halt authority: " + ((state.interventionContact && String(state.interventionContact).trim()) ? state.interventionContact : (level === "L0" ? "Advisory at L0" : "Missing")));
+    if (level === "L3" || level === "L4" || level === "L5") {
+      parts.push("A-2 inventory ID: " + (state.inventoryRef || "Missing"));
+      parts.push("A-2 last reviewed: " + (state.inventoryLastReviewed || "Missing"));
+    }
+    if (level === "L5") {
+      parts.push("A-3 contract clause: " + ((state.contractClauseRef && String(state.contractClauseRef).trim()) ? state.contractClauseRef : "Not recorded (recommended)"));
+    }
+    return parts.join("; ");
+  }
+
+  function deploymentCsvValue(state) {
+    var selected = Array.isArray(state.deploymentCharacteristics) ? state.deploymentCharacteristics : [];
+    if (!selected.length) return "";
+    var labels = selected.map(function (id) { return DEPLOYMENT_LABELS[id] || id; }).join("; ");
+    if (selected.indexOf("air-gapped-disconnected") !== -1) {
+      labels += " [" + AIRGAP_CONSTRAINTS + "]";
+    }
+    return labels;
+  }
+
+  function recordLevelCsv(state, threats) {
+    var ownership = "";
+    if (state.model === "Self-Managed") {
+      ownership = state.modelOwnership ? ownershipLabel(state.modelOwnership) : "Missing";
+    }
+    var excluded = "";
+    var active = activeVertical(state.vertical);
+    if (active) {
+      var included = includedSet(state.includedExcludedThreats);
+      excluded = excludedThreats(threats, state.vertical).filter(function (threat) {
+        return !included[threat.id];
+      }).map(function (threat) {
+        return threat.id + ": " + ((threat.applicability && threat.applicability.exclusion_rationale) || "");
+      }).join(" | ");
+    }
+    return {
+      modelOwnership: ownership,
+      deployment: deploymentCsvValue(state),
+      autonomy: autonomyCsvValue(state),
+      excluded: excluded
+    };
+  }
+
+  function testingEmphasisLines(state, oversight) {
+    var level = autonomyLevelOf(state);
+    if (!isAgenticLevel(level) && level !== "") return [];
+    var rows = (oversight && oversight.testing_emphasis) || [];
+    var match = null;
+    rows.forEach(function (row) {
+      if (row.level === level) match = row;
+    });
+    if (!match) return [];
+    return (match.prompts || []).slice();
+  }
+
+  function scenarioLines(threat) {
+    var lines = [];
+    (threat.test_scenarios || []).forEach(function (scenario) {
+      var label = scenario.provenance === "published_source"
+        ? ((scenario.citations || []).join("; ") || "published source")
+        : "site-defined";
+      var line = (scenario.id ? scenario.id + ". " : "") + (scenario.text || "") + " (" + label + ")";
+      if (scenario.related_context) line += " Related context (not a direct source): " + scenario.related_context;
+      if (scenario.site_extension) line += " " + scenario.site_extension;
+      lines.push(line);
+    });
+    if (threat.pass_fail_rule) lines.push(threat.pass_fail_rule);
+    if (threat.observed_continuation_rule) lines.push(threat.observed_continuation_rule);
+    return lines;
+  }
+
+  function providerTerminationLines(state, threats) {
+    var listed = (threats || []).some(function (threat) {
+      return threat.id === "stopnoncompliance" && isThreatApplicable(threat, state.vertical, state.includedExcludedThreats);
+    });
+    if (!listed) return [];
+    var value = state.providerEnforcedTermination || "unknown";
+    var lines = [];
+    if (value === "unknown" || value === "") {
+      lines.push("Confirm whether the model provider runtime enforces execution halt before finalizing L5 termination scope.");
+      lines.push("This does not block the record.");
+    } else if (value === "true") {
+      lines.push("L5 is in scope for termination-enforcement testing.");
+    } else if (value === "false") {
+      lines.push("Termination is enforced at L3 and L4; L5 is not tested for termination enforcement.");
+    }
+    return lines;
+  }
+
+  function appendNarrativeBlocks(blocks, state, threats, oversight) {
+    var autonomyLines = autonomyDeclarationLines(state);
+    if (autonomyLines.length) {
+      blocks.push({ type: "heading", text: "Autonomy declarations" });
+      autonomyLines.forEach(function (line) {
+        blocks.push({ type: "paragraph", text: line });
+      });
+    }
+    var deployment = Array.isArray(state.deploymentCharacteristics) ? state.deploymentCharacteristics : [];
+    if (deployment.length) {
+      blocks.push({ type: "heading", text: "Deployment notes" });
+      deployment.forEach(function (id) {
+        blocks.push({ type: "paragraph", text: (DEPLOYMENT_LABELS[id] || id) + ": " + (DEPLOYMENT_NOTES[id] || "") });
+      });
+      if (deployment.indexOf("air-gapped-disconnected") !== -1 &&
+          (deployment.indexOf("public-cloud") !== -1 || deployment.indexOf("hybrid") !== -1)) {
+        blocks.push({ type: "paragraph", text: "Air-gapped is selected with a cloud characteristic. Confirm which environments are disconnected." });
+      }
+    }
+    var applicable = relevantThreats(threats, state.vertical, null, state.includedExcludedThreats, state.providerEnforcedTermination);
+    var excluded = excludedThreats(threats, state.vertical);
+    var included = includedSet(state.includedExcludedThreats);
+    var includedCount = excluded.filter(function (threat) { return included[threat.id]; }).length;
+    if (activeVertical(state.vertical)) {
+      blocks.push({
+        type: "paragraph",
+        text: applicable.length + " of " + (threats || []).length + " threats apply to " + verticalLabel(activeVertical(state.vertical)) + "."
+      });
+      var excludedLine = excluded.length + " threats are limited to other sectors.";
+      if (includedCount) excludedLine += " " + includedCount + " included for review.";
+      blocks.push({ type: "paragraph", text: excludedLine });
+    }
+    if (excluded.length) {
+      blocks.push({ type: "heading", text: "Threats limited to other sectors (" + excluded.length + ")" });
+      excluded.forEach(function (threat) {
+        var line = (threat.name || "") + " (" + threat.id + "): " + ((threat.applicability && threat.applicability.exclusion_rationale) || "");
+        if (included[threat.id]) line += " Included in this record for review.";
+        blocks.push({ type: "paragraph", text: line });
+        if (threat.applicability && threat.applicability.scope_condition) {
+          blocks.push({ type: "paragraph", text: "May apply when: " + threat.applicability.scope_condition });
+        }
+      });
+    }
+    var emphasis = testingEmphasisLines(state, oversight);
+    var level = autonomyLevelOf(state);
+    if (emphasis.length && isAgenticLevel(level)) {
+      blocks.push({ type: "heading", text: "Testing emphasis for " + level + " (site interpretation)" });
+      emphasis.forEach(function (line) {
+        blocks.push({ type: "paragraph", text: line });
+      });
+      blocks.push({ type: "paragraph", text: "These prompts suggest where to focus testing. They do not remove threats or change who is accountable." });
+    }
+    var stop = (threats || []).filter(function (threat) { return threat.id === "stopnoncompliance"; })[0];
+    if (stop && isThreatApplicable(stop, state.vertical, state.includedExcludedThreats)) {
+      blocks.push({ type: "heading", text: "Test scenarios for stopnoncompliance (published source where cited, otherwise site-defined)" });
+      scenarioLines(stop).forEach(function (line) {
+        blocks.push({ type: "paragraph", text: line });
+      });
+      providerTerminationLines(state, threats).forEach(function (line) {
+        blocks.push({ type: "paragraph", text: line });
+      });
+    }
+  }
+
   function layerOutOfScope(state, layer, modelId) {
-    var tier = layerTier(layer, modelId);
+    var tier = layerTier(layer, modelId, activeModelOwnership(state));
     var ls = (state.layers || {})[layer.id] || {};
     var ot = ls.ownerType;
     if (tier.key === "out-of-scope") return true;
@@ -252,10 +603,51 @@
     };
   }
 
+  function l5NeedsReconfirmation(state, layer) {
+    if (!layer || layer.id !== "L5") return false;
+    if (!state || state.model !== "Self-Managed") return false;
+    return !!state.l5OwnerNeedsReconfirmation;
+  }
+
+  function layerUnresolvedForExport(state, layer) {
+    if (layer && layer.id === "L5" && state && state.model === "Self-Managed" && !activeModelOwnership(state)) {
+      return true;
+    }
+    if (l5NeedsReconfirmation(state, layer)) return true;
+    return layerUnresolved(state, layer);
+  }
+
+  function coverageNotes(threat, vertical, includedExcludedThreats) {
+    var notes = [];
+    var active = activeVertical(vertical);
+    if (!active) return notes;
+    var matched = controlsForIndustry(threat, vertical, includedExcludedThreats);
+    if (isThreatApplicable(threat, vertical, includedExcludedThreats) && !matched.length) {
+      notes.push("Gap: no linked control for " + verticalLabel(active) + ".");
+    }
+    if (threat && threat.partial_coverage_note) {
+      notes.push("Partial coverage: " + threat.partial_coverage_note);
+    }
+    if (threat && threat.uncovered_requirement_note && threat.partial_coverage_note) {
+      notes.push(threat.uncovered_requirement_note);
+    }
+    if (applicabilityUncertain(threat)) {
+      notes.push("Applicability unverified; retained for review.");
+    }
+    return notes;
+  }
+
   function layerView(state, layer, includeThreats, threatsFor, links, numberFor) {
-    var tier = layerTier(layer, state.model);
+    var ownership = activeModelOwnership(state);
+    var tier = layerTier(layer, state.model, ownership);
     var ls = (state.layers || {})[layer.id] || {};
     var warnings = [];
+    if (layer.id === "L5" && state.model === "Self-Managed" && !ownership) {
+      warnings.push("Unresolved: choose Layer 5 model ownership.");
+    }
+    if (l5NeedsReconfirmation(state, layer)) {
+      warnings.push("Needs reconfirmation");
+    }
     if (authMissing(state, layer, tier.key)) {
       warnings.push("No authorization reference on file. Do not test this layer until one exists.");
     }
@@ -263,13 +655,23 @@
     var threatViews = [];
     if (includeThreats) {
       threatsFor(layer.id).forEach(function (threat) {
+        var included = includedSet(state.includedExcludedThreats)[threat.id];
+        var notes = coverageNotes(threat, state.vertical, state.includedExcludedThreats);
+        if (included) notes.unshift("Included in this record for review");
+        if (threatPriorityForIndustry(threat, state.vertical) === "elevated" && activeVertical(state.vertical)) {
+          notes.unshift("Elevated for " + verticalLabel(activeVertical(state.vertical)));
+        }
+        if (isAgenticLevel(autonomyLevelOf(state)) && autonomyLevelOf(state) !== "L0" && STOP_FOCUS_IDS[threat.id]) {
+          notes.push("Stop and override focus");
+        }
         threatViews.push({
           threat: threat,
           name: threat.name || "",
           id: String(threat.id == null ? "" : threat.id),
           tag: displayTag(links, threat),
           url: links ? links.linkUrl(threat) : null,
-          number: numberFor(threat)
+          number: numberFor(threat),
+          notes: notes
         });
       });
     }
@@ -279,7 +681,7 @@
       layer: layer,
       tier: tier,
       owner: resolveOwner(state, layer.id),
-      unresolved: layerUnresolved(state, layer),
+      unresolved: layerUnresolvedForExport(state, layer),
       missAuth: authMissing(state, layer, tier.key),
       headerLine: layerLabel(layer) + " \u00b7 " + tier.label,
       authRef: ls.authRef || "",
@@ -347,14 +749,26 @@
     for (var i = 0; i < models.length; i++) {
       if (models[i].id === state.model) modelRow = models[i];
     }
+    var ownership = activeModelOwnership(state);
+    var autonomyLevel = autonomyLevelOf(state);
+    var providerLabel = state.model === "Self-Managed" ? "Model or software supplier" : "Provider";
     var metaPairs = [
       ["Target org", state.org || "None"],
       ["Testing party", state.testers || "None"],
-      ["Provider", state.vendor || "None"],
-      ["Operating model", modelRow ? modelRow.name : (state.model || "None")],
+      [providerLabel, state.vendor || "None"],
+      ["Operating model", operatingModelDisplay(modelRow, state.model)],
       ["Industry", state.vertical ? verticalLabel(state.vertical) : "General"]
     ];
-    if (state.autonomy) metaPairs.push(["Autonomy", state.autonomy]);
+    if (state.model === "Self-Managed") {
+      metaPairs.push(["Layer 5 model ownership", ownership ? ownershipLabel(ownership) : "Missing"]);
+    }
+    var deployment = Array.isArray(state.deploymentCharacteristics) ? state.deploymentCharacteristics : [];
+    if (deployment.length) {
+      metaPairs.push(["Deployment characteristics", deployment.map(function (id) {
+        return DEPLOYMENT_LABELS[id] || id;
+      }).join(", ")]);
+    }
+    if (autonomyLevel) metaPairs.push(["Autonomy level", autonomyLevel]);
     if (state.window) metaPairs.push(["Window", state.window]);
 
     var inScope = [];
@@ -362,15 +776,16 @@
     var unresolvedCount = 0;
     var missingAuthCount = 0;
     layers.forEach(function (layer) {
-      var tier = layerTier(layer, state.model);
-      if (layerUnresolved(state, layer)) unresolvedCount++;
+      var tier = layerTier(layer, state.model, ownership);
+      if (layerUnresolvedForExport(state, layer)) unresolvedCount++;
       if (authMissing(state, layer, tier.key)) missingAuthCount++;
       if (layerOutOfScope(state, layer, state.model)) outScope.push(layer);
       else inScope.push(layer);
     });
+    var autonomyProblems = autonomyProblemCount(state);
 
     function threatsFor(layerId) {
-      return relevantThreats(threats, state.vertical, layerId);
+      return relevantThreats(threats, state.vertical, layerId, state.includedExcludedThreats, state.providerEnforcedTermination);
     }
     var sources = buildSources(links, inScope, threatsFor);
     var inScopeViews = inScope.map(function (layer) {
@@ -385,18 +800,34 @@
     var showThreatLegend = !!(links && inScopeViews.some(function (view) {
       return view.threats.length > 0;
     }));
-    var problemCount = unresolvedCount + missingAuthCount;
+    var problemCount = unresolvedCount + missingAuthCount + autonomyProblems;
     var bannerText = problemCount
       ? unresolvedCount + " layer" + (unresolvedCount === 1 ? "" : "s") + " with no named finding owner, " +
-        missingAuthCount + " with no authorization reference. Do not begin testing until both are resolved."
+        missingAuthCount + " with no authorization reference" +
+        (autonomyProblems ? ", " + autonomyProblems + " missing autonomy declaration" + (autonomyProblems === 1 ? "" : "s") : "") +
+        ". Do not begin testing until both are resolved."
       : "Every layer has a named finding owner and, where required, an authorization reference on file.";
     var title = state.system || "Untitled engagement";
     var authorizationLine = "AUTHORIZATION:  " + (state.decision || "Not decided").toUpperCase();
-    var rows = inScopeViews.concat(outScopeViews).map(rowFromView);
+    var recordCsv = recordLevelCsv(state, threats);
+    var rows = inScopeViews.concat(outScopeViews).map(function (view) {
+      var row = rowFromView(view);
+      row["Model ownership"] = recordCsv.modelOwnership;
+      row["Deployment characteristics"] = recordCsv.deployment;
+      row["Autonomy declarations"] = recordCsv.autonomy;
+      row["Excluded threats"] = recordCsv.excluded;
+      return row;
+    });
     var blocks = [];
     blocks.push({ type: "eyebrow", text: EYEBROW });
     blocks.push({ type: "title", text: title });
     blocks.push({ type: "metaTable", rows: metaPairs });
+    if (state.model === "Self-Managed") {
+      blocks.push({
+        type: "paragraph",
+        text: "OS, hardware, and software library vendors are suppliers to the customer. The customer owns Layers 1 to 4. Supplier duties such as vulnerability disclosure, patches, and bills of materials are set by contract and procurement controls."
+      });
+    }
     blocks.push({ type: "heading", text: HEADINGS.inScope });
     if (!inScopeViews.length) {
       blocks.push({ type: "paragraph", text: EMPTY_IN });
@@ -413,6 +844,9 @@
     } else {
       outScopeViews.forEach(function (view) { pushLayerBlocks(blocks, view); });
     }
+    var narrativeBlocks = [];
+    appendNarrativeBlocks(narrativeBlocks, state, threats, ctx.oversight || null);
+    narrativeBlocks.forEach(function (block) { blocks.push(block); });
     if (state.gaps) {
       blocks.push({ type: "heading", text: HEADINGS.rules });
       blocks.push({ type: "paragraph", text: state.gaps });
@@ -464,8 +898,10 @@
       footer: footer,
       generatedAt: generatedAt,
       rows: rows,
-      csvColumns: CSV_COLUMNS,
-      blocks: blocks
+      csvColumns: CSV_COLUMNS.concat(CSV_COLUMNS_APPENDED),
+      blocks: blocks,
+      extraBlocks: true,
+      narrativeBlocks: narrativeBlocks
     };
   }
 
@@ -476,9 +912,10 @@
   }
 
   function renderCsv(model) {
-    var lines = [CSV_COLUMNS.map(csvField).join(",")];
+    var columns = model.csvColumns || CSV_COLUMNS.concat(CSV_COLUMNS_APPENDED);
+    var lines = [columns.map(csvField).join(",")];
     (model.rows || []).forEach(function (row) {
-      lines.push(CSV_COLUMNS.map(function (column) {
+      lines.push(columns.map(function (column) {
         return csvField(row[column]);
       }).join(","));
     });
@@ -502,6 +939,9 @@
     var idPart = tv.url ? "[" + tv.id + "](" + tv.url + ")" : tv.id;
     var line = "\u2022 " + (tv.name || "") + tag + " (" + idPart + ")";
     if (tv.number) line += "<sup>" + tv.number + "</sup>";
+    (tv.notes || []).forEach(function (note) {
+      line += "\n  " + note;
+    });
     return line;
   }
 
@@ -654,6 +1094,9 @@
         inner += wRun(")");
         if (tv.number) inner += wRun(String(tv.number), { sup: true, size: 16 });
         body.push(wParagraph(inner, null));
+        (tv.notes || []).forEach(function (note) {
+          body.push(wParagraph(wRun(note), null));
+        });
       }
     });
     body.push("<w:sectPr><w:pgSz w:w=\"12240\" w:h=\"15840\"/><w:pgMar w:top=\"1080\" w:right=\"1080\" w:bottom=\"1080\" w:left=\"1080\" w:header=\"720\" w:footer=\"720\" w:gutter=\"0\"/></w:sectPr>");
@@ -693,7 +1136,22 @@
     LEGEND_ACRONYMS: LEGEND_ACRONYMS,
     SITE_SOURCES_LINE: SITE_SOURCES_LINE,
     CSV_COLUMNS: CSV_COLUMNS,
+    CSV_COLUMNS_APPENDED: CSV_COLUMNS_APPENDED,
     HEADINGS: HEADINGS,
+    isThreatApplicable: isThreatApplicable,
+    threatPriorityForIndustry: threatPriorityForIndustry,
+    controlsForIndustry: controlsForIndustry,
+    excludedThreats: excludedThreats,
+    applicabilityUncertain: applicabilityUncertain,
+    coverageNotes: coverageNotes,
+    activeModelOwnership: activeModelOwnership,
+    operatingModelDisplay: operatingModelDisplay,
+    modelSelectLabel: modelSelectLabel,
+    ownershipLabel: ownershipLabel,
+    autonomyLevelOf: autonomyLevelOf,
+    layerUnresolvedForExport: layerUnresolvedForExport,
+    DEPLOYMENT_LABELS: DEPLOYMENT_LABELS,
+    DEPLOYMENT_NOTES: DEPLOYMENT_NOTES,
     layerDefault: layerDefault,
     effectiveLayerDefault: effectiveLayerDefault,
     layerLabel: layerLabel,
@@ -704,6 +1162,10 @@
     authMissing: authMissing,
     activeVertical: activeVertical,
     relevantThreats: relevantThreats,
+    autonomyProblemCount: autonomyProblemCount,
+    autonomyDeclarationLines: autonomyDeclarationLines,
+    providerTerminationLines: providerTerminationLines,
+    scenarioLines: scenarioLines,
     layerOutOfScope: layerOutOfScope,
     verticalLabel: verticalLabel,
     federatedNote: federatedNote,

@@ -270,7 +270,7 @@ def main():
     links = len(threats) - labelled - site_entries
     check(
         "catalog mode counts cover every row",
-        labelled == 3
+        labelled == 4
         and site_entries == 46
         and by_mode == {"link": links, "link-labelled": labelled, "site-entry-labelled": site_entries},
         str(by_mode),

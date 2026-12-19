@@ -26,8 +26,8 @@ threats.forEach((t) => {
   modes[t.source.link_mode] = (modes[t.source.link_mode] || 0) + 1;
 });
 check("labelled and site-entry counts stay put and official links are the rest",
-  modes["link-labelled"] === 3 && modes["site-entry-labelled"] === 46 &&
-  modes.link === threats.length - 3 - 46,
+  modes["link-labelled"] === 4 && modes["site-entry-labelled"] === 46 &&
+    modes.link === threats.length - 4 - 46,
   JSON.stringify(modes));
 
 check("link blue contrast is at least 4.5:1", Links.contrastOnWhite(Links.LINK_RGB) >= 4.5,

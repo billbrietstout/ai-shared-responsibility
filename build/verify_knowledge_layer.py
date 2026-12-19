@@ -179,7 +179,14 @@ for vertical in CONTROL_SOURCES:
                 bad_by_model.append(f"{cid}:{forbidden}")
         expected = applicable_models(c.get("operating_models"), _sector_map)
         by_model = c.get("accountable_by_model")
-        if not isinstance(by_model, dict) or list(by_model) != expected:
+        extra_models = []
+        if isinstance(by_model, dict):
+            extra_models = [model for model in by_model if model not in expected]
+        if extra_models and extra_models != ["Self-Managed"]:
+            bad_by_model.append(f"{cid}:models")
+            continue
+        core_keys = [model for model in (by_model or {}) if model != "Self-Managed"]
+        if not isinstance(by_model, dict) or core_keys != expected:
             bad_by_model.append(f"{cid}:models")
             continue
         values = []
@@ -192,6 +199,12 @@ for vertical in CONTROL_SOURCES:
             tgt = f"srf.role.{persona}"
             if (src, model, tgt) not in _model_edges:
                 bad_by_model.append(f"{cid}:missing-edge:{model}")
+        if "Self-Managed" in (c.get("operating_models") or []) or "Self-Managed" in by_model:
+            persona = by_model.get("Self-Managed")
+            if not isinstance(persona, str) or persona not in _canonical:
+                bad_by_model.append(f"{cid}:Self-Managed:{persona}")
+            elif (src, "Self-Managed", f"srf.role.{persona}") not in _model_edges:
+                bad_by_model.append(f"{cid}:missing-edge:Self-Managed")
         ap = c.get("accountable_persona")
         ap_canon = to_canonical(ap, _specs) if isinstance(ap, str) else None
         if len(set(values)) == 1:
@@ -462,7 +475,7 @@ for vertical in ("finance", "healthcare", "insurance",
                  "public-sector", "defense", "manufacturing"):
     for c in J(f"data/{vertical}-controls.json")["controls"]:
         for code in c.get("operating_models") or []:
-            if code not in SRF_MODELS:
+            if code not in SRF_MODELS and code != "Self-Managed":
                 used_sector.add(code)
 check(used_sector == set(SECTOR_MODELS),
       f"sector model names on controls match the map "
@@ -658,7 +671,7 @@ for jid in ("oecd", "uk", "china", "singapore", "canada",
 # edge from principles. The schema is stricter than the sector files.
 COMMON_LAYERS = tuple(f"L{i}" for i in range(1, 6))
 COMMON_LIFECYCLE = ("design", "validate", "operate", "change", "retire")
-COMMON_MODELS = ("AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS")
+COMMON_MODELS = ("AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS", "Self-Managed")
 COMMON_REQUIRED_KEYS = ("nist_ai_rmf", "eu_ai_act", "iso_42001")
 COMMON_OPTIONAL_KEYS = ("finos_aigf", "aicm", "owasp_llm", "cis", "mitre_atlas",
                         "nist_csf_2", "nist_cyber_ai", "gdpr",

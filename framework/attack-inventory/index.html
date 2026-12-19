@@ -6,7 +6,7 @@
     <title>Attack inventory · AI Shared Responsibility</title>
     <meta
       name="description"
-      content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources."
+      content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 88 threat IDs used by the Red Team Scoping tool, with their sources."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin />
@@ -500,12 +500,12 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Attack inventory · AI Shared Responsibility" />
-    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources." />
+    <meta property="og:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 88 threat IDs used by the Red Team Scoping tool, with their sources." />
     <meta property="og:url" content="https://aisharedresponsibility.com/framework/attack-inventory/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 87 threat IDs used by the Red Team Scoping tool, with their sources." />
+    <meta name="twitter:description" content="58 published attack classes against AI models, LLM applications, agents, and the business processes agents run. Each class states a failure mode and carries MITRE ATLAS, MITRE ATT&amp;CK, OWASP, FINOS, CWE, arXiv, and CVE ids checked against pinned catalog versions, with a join to the SRF threat-to-accountability crosswalk. It also lists the 88 threat IDs used by the Red Team Scoping tool, with their sources." />
     <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="reference" />
@@ -627,9 +627,9 @@
           <h2 class="section__title" id="threat-ids">Threat IDs used in this site's tools</h2>
           <!-- threat-entries:start -->
           <p class="section__body">ID means identifier. AI means artificial intelligence. One rationale on this page uses APIs for application programming interfaces. Site ID entries cite a related row in the Massachusetts Institute of Technology (MIT) AI Risk Repository. That row is not a definition of the identifier. Original-source entries name the Open Worldwide Application Security Project (OWASP), including OWASP generative artificial intelligence data security (DSGAI), the National Security Agency (NSA), or the National Institute of Standards and Technology (NIST).</p>
-          <p class="section__body">This section lists the 87 threat IDs that the Red Team Scoping tool uses. 38 come from published catalogs and link to their original source. 3 are site labels for threats described in a cited source (NSA or NIST). 46 are site-defined risks.</p>
+          <p class="section__body">This section lists the 88 threat IDs that the Red Team Scoping tool uses. 38 come from published catalogs and link to their original source. 4 are site labels for threats described in a cited source (NSA, NIST, or a published paper). 46 are site-defined risks.</p>
           <nav class="threat-jump" aria-label="Threat identifiers by layer">
-          <a href="#threat-layer-l1">L1 (12)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l2">L2 (22)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l3">L3 (20)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l4">L4 (17)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l5">L5 (16)</a>
+          <a href="#threat-layer-l1">L1 (12)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l2">L2 (22)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l3">L3 (21)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l4">L4 (17)</a><span aria-hidden="true"> · </span><a href="#threat-layer-l5">L5 (16)</a>
           </nav>
           <div class="threat-layer" id="threat-layer-l1">
           <h3 class="threat-layer__title">L1 AI Business &amp; Usage (12)</h3>
@@ -738,25 +738,35 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
-          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 4(a): Determining high-impact AI (Binding law or rule; linked through a control)</a></li>
-          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 4(a)(i): Stop non-compliant high-impact AI (Binding law or rule; linked through a control)</a></li>
-          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 6: Purposes presumed high-impact (Binding law or rule; linked through a control)</a></li>
           <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727">EU AI Act, Annex III: High-risk AI systems under Article 6(2) (Binding law or rule; named citation)</a></li>
           <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 25(1) to (5): Responsibilities along the AI value chain (Binding law or rule; named citation)</a></li>
           <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 49(1) to (5): Registration (Binding law or rule; named citation)</a></li>
           <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 5: Prohibited AI practices (Binding law or rule; named citation)</a></li>
           <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 51(1) to (3): Classification of general-purpose AI models as general-purpose AI models with systemic risk (Binding law or rule; named citation)</a></li>
           <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 6: Classification rules for high-risk AI systems (Binding law or rule; named citation)</a></li>
+          <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 16: Obligations of providers of high-risk AI systems (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF, GOVERN 1.1: Legal and regulatory requirements incorporated into AI risk policies (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 1.2: GOVERN 1.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 1.4: GOVERN 1.4 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 1.6: GOVERN 1.6 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MANAGE 4.1: MANAGE 4.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF, MAP 1.5: AI system impacts on individuals, groups, and society (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MAP 2.1: MAP 2.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 4(a): Determining high-impact AI (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 4(a)(i): Stop non-compliant high-impact AI (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 4(a)(ii): Waivers from minimum practices (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 6: Purposes presumed high-impact (Binding law or rule; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/public-sector/controls/#SRF-L1-ACQ-002"><code>SRF-L1-ACQ-002</code></a></li>
           <li><a href="/public-sector/controls/#SRF-L1-MON-005"><code>SRF-L1-MON-005</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L1-004"><code>SRF-COM-L1-004</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L1-DES-001"><code>SRF-L1-DES-001</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
           <li>ROCA chain: risk, obligation, control, accountable persona.</li>
-          <li>Gap: no linked control in IaaS.</li>
           <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: AI System Governance; AI-PaaS: AI System Governance; Agent-PaaS: AI System Governance; IaaS: AI System Governance.</li>
           </ul>
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
@@ -885,22 +895,26 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
-          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 14: Human oversight (Binding law or rule; linked through a control)</a></li>
-          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 3.2: GOVERN 3.2 (Voluntary standard or guidance; linked through a control)</a></li>
           <li><a href="https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0449">OECD AI Principles, Principle 1.2: Human agency, oversight, and use within purpose (Voluntary standard or guidance; named citation)</a></li>
           <li><a href="https://oecd.ai/en/dashboards/ai-principles/P7">OECD AI Principles, Principle 1.4: Robustness, security and safety (Voluntary standard or guidance; official text)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 14: Human oversight (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 9: Risk management system (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 1.3: GOVERN 1.3 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 3.2: GOVERN 3.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 4.1: GOVERN 4.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MAP 3.5: MAP 3.5 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://www.federalreserve.gov/supervisionreg/srletters/SR2602.pdf">SR 26-2, Section III: Effective challenge (Binding law or rule; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/finance/controls/#SRF-L1-DEV-004"><code>SRF-L1-DEV-004</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L3-003"><code>SRF-COM-L3-003</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L3-OPS-003"><code>SRF-L3-OPS-003</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
           <li>ROCA chain: risk, obligation, control, accountable persona.</li>
-          <li>Gap: no linked control in AI-SaaS.</li>
-          <li>Gap: no linked control in AI-PaaS.</li>
-          <li>Gap: no linked control in IaaS.</li>
-          <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: AI System Governance; AI-PaaS: AI System Governance; Agent-PaaS: AI System Governance; IaaS: AI System Governance.</li>
+          <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: Application Developer; AI-PaaS: Application Developer; Agent-PaaS: AI System Governance; IaaS: Application Developer.</li>
           </ul>
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
           <p class="threat-crosswalk"><a href="https://docs.google.com/spreadsheets/d/1aWEXkzjCZhUZMy5OdPDs-cfyDWcrDHdOpw8vf3ghJro/edit?gid=1760303638">MIT AI Risk Repository V5 (Domain Taxonomy v1), Subdomain 5.2 Loss of human agency and autonomy</a> related</p>
@@ -1130,22 +1144,27 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
-          <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 86(1) to (3): Right to explanation of individual decision-making (Binding law or rule; linked through a control)</a></li>
           <li><a href="https://www.industry.gov.au/publications/australias-artificial-intelligence-ethics-framework/australias-ai-ethics-principles">Australia AI Ethics Principles, Contestability: Contestability principle (Voluntary standard or guidance; named citation)</a></li>
           <li><a href="https://www.tbs-sct.canada.ca/pol/doc-eng.aspx?id=32592">Canada Directive on ADM, Notice and explanations: Transparency and explanation to affected persons (Binding law or rule; named citation)</a></li>
           <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 13(1) to (3): Transparency and provision of information to deployers (Binding law or rule; named citation)</a></li>
           <li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj">GDPR, Article 22: Automated individual decision-making, including profiling (Binding law or rule; named citation)</a></li>
           <li><a href="https://legalinstruments.oecd.org/en/instruments/OECD-LEGAL-0449">OECD AI Principles, Principle 1.3: Transparency and explainability (Voluntary standard or guidance; named citation)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 14: Human oversight (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 86(1) to (3): Right to explanation of individual decision-making (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 3.2: GOVERN 3.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 5.1: GOVERN 5.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.9: MEASURE 2.9 (Voluntary standard or guidance; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/insurance/controls/#SRF-L1-DEV-004"><code>SRF-L1-DEV-004</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L3-005"><code>SRF-COM-L3-005</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L3-OPS-010"><code>SRF-L3-OPS-010</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
           <li>ROCA chain: risk, obligation, control, accountable persona.</li>
-          <li>Gap: no linked control in IaaS.</li>
-          <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: AI System Governance; AI-PaaS: AI System Governance; Agent-PaaS: AI System Governance; IaaS: AI System Governance.</li>
+          <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: AI System Governance; AI-PaaS: AI System Governance; Agent-PaaS: AI System Governance; IaaS: Application Developer.</li>
           </ul>
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
           <p class="threat-crosswalk"><a href="https://docs.google.com/spreadsheets/d/1aWEXkzjCZhUZMy5OdPDs-cfyDWcrDHdOpw8vf3ghJro/edit?gid=1760303638">MIT AI Risk Repository V5 (Domain Taxonomy v1), Subdomain 7.4 Lack of transparency or interpretability</a> partial overlap</p>
@@ -1529,17 +1548,24 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727">EU AI Act, Annex IV: Technical documentation (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 10: Data and data governance (Binding law or rule; linked through a control)</a></li>
           <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 11(1) to (3): Technical documentation (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 47(1) to (5): EU declaration of conformity (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 1.3: GOVERN 1.3 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 6.1: GOVERN 6.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MAP 4.1: MAP 4.1 (Voluntary standard or guidance; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/insurance/controls/#SRF-L2-TPO-001"><code>SRF-L2-TPO-001</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L2-001"><code>SRF-COM-L2-001</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L3-VAL-001"><code>SRF-L3-VAL-001</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L5-VAL-001"><code>SRF-L5-VAL-001</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
           <li>ROCA chain: risk, obligation, control, accountable persona.</li>
-          <li>Gap: no linked control in Agent-PaaS.</li>
-          <li>Gap: no linked control in IaaS.</li>
           <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: Data Provider; AI-PaaS: Data Provider; Agent-PaaS: Data Provider; IaaS: Data Provider.</li>
           </ul>
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
@@ -1575,12 +1601,25 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
+          <li><a href="https://dodcio.defense.gov/CMMC/">CMMC 2.0, Audit and Accountability domain: Audit logging and accountability (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 12(1) to (3): Record-keeping (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 26: Obligations of deployers of high-risk AI systems (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 9: Risk management system (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 1.5: GOVERN 1.5 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MANAGE 4.2: MANAGE 4.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.4: MEASURE 2.4 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.5: MEASURE 2.5 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.8: MEASURE 2.8 (Voluntary standard or guidance; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">NIST 800-171, 3.3.1: 3.3.1 (Voluntary standard or guidance; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/defense/controls/#SRF-L2-OPS-007"><code>SRF-L2-OPS-007</code></a></li>
           <li><a href="/defense/controls/#SRF-L2-OVR-010"><code>SRF-L2-OVR-010</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L2-005"><code>SRF-COM-L2-005</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L4-003"><code>SRF-COM-L4-003</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L2-OPS-007"><code>SRF-L2-OPS-007</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L4-OPS-005"><code>SRF-L4-OPS-005</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
@@ -1935,14 +1974,30 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
-          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.2: MEASURE 2.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727">EU AI Act, Annex IV: Technical documentation (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 10: Data and data governance (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 72: Post-market monitoring by providers (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 9: Risk management system (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MANAGE 4.1: MANAGE 4.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MAP 2.3: MAP 2.3 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.11: MEASURE 2.11 (Voluntary standard or guidance; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.13: MEASURE 2.13 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.2: MEASURE 2.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.4: MEASURE 2.4 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.5: MEASURE 2.5 (Voluntary standard or guidance; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 4.2: MEASURE 4.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 4(b)(ii): Complete an AI impact assessment (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 4(b)(iii): Conduct ongoing monitoring (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.federalreserve.gov/supervisionreg/srletters/SR2602.pdf">SR 26-2, Section III: Effective challenge (Binding law or rule; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/finance/controls/#SRF-L2-ECH-001"><code>SRF-L2-ECH-001</code></a></li>
           <li><a href="/public-sector/controls/#SRF-L2-MON-007"><code>SRF-L2-MON-007</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L2-003"><code>SRF-COM-L2-003</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L2-004"><code>SRF-COM-L2-004</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L2-OPS-004"><code>SRF-L2-OPS-004</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L2-VAL-005"><code>SRF-L2-VAL-005</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
@@ -2051,7 +2106,7 @@
           </article>
           </div>
           <div class="threat-layer" id="threat-layer-l3">
-          <h3 class="threat-layer__title">L3 AI Application (20)</h3>
+          <h3 class="threat-layer__title">L3 AI Application (21)</h3>
           <article class="threat-entry" id="agentict10">
           <h3 class="threat-entry__name">Overwhelming Human in the Loop</h3>
           <p class="threat-entry__id"><code>agentict10</code></p>
@@ -2167,6 +2222,10 @@
           <dt>Retrieved</dt>
           <dd>December 15, 2026</dd>
           </dl>
+          <h4>Related threats</h4>
+          <ul class="threat-related">
+          <li><a href="/framework/attack-inventory/#stopnoncompliance">Failure to enforce agent interruption or termination</a> (<code>stopnoncompliance</code>)</li>
+          </ul>
           </article>
           <article class="threat-entry" id="bypassedhumanreview">
           <h3 class="threat-entry__name">High-impact AI application action without human review or appeal</h3>
@@ -2393,16 +2452,26 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
+          <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 16: Obligations of providers of high-risk AI systems (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 25(1) to (5): Responsibilities along the AI value chain (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 26: Obligations of deployers of high-risk AI systems (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 6.1: GOVERN 6.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 6.2: GOVERN 6.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MANAGE 3.2: MANAGE 3.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MAP 4.1: MAP 4.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-21-Accelerating-Federal-Use-of-AI-through-Innovation-Governance-and-Public-Trust.pdf">OMB M-25-21, Section 4(b)(vi): Human review and appeal (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-22-Driving-Efficient-Acquisition-of-Artificial-Intelligence-in-Government.pdf">OMB M-25-22, Section 3(d): IP rights and government data (Binding law or rule; linked through a control)</a></li>
           <li><a href="https://www.whitehouse.gov/wp-content/uploads/2025/02/M-25-22-Driving-Efficient-Acquisition-of-Artificial-Intelligence-in-Government.pdf">OMB M-25-22, Section 3(d)(v): Documentation for procured AI (Binding law or rule; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/public-sector/controls/#SRF-L3-OVR-008"><code>SRF-L3-OVR-008</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L1-006"><code>SRF-COM-L1-006</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L1-DES-006"><code>SRF-L1-DES-006</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
           <li>ROCA chain: risk, obligation, control, accountable persona.</li>
-          <li>Gap: no linked control in IaaS.</li>
           <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: Application Developer; AI-PaaS: Application Developer; Agent-PaaS: Application Developer; IaaS: AI System Governance.</li>
           </ul>
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
@@ -2595,6 +2664,51 @@
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
           <p class="threat-crosswalk"><a href="https://docs.google.com/spreadsheets/d/1aWEXkzjCZhUZMy5OdPDs-cfyDWcrDHdOpw8vf3ghJro/edit?gid=1760303638">MIT AI Risk Repository V5 (Domain Taxonomy v1), Subdomain 7.3 Lack of capability or robustness</a> partial overlap</p>
           <p class="threat-crosswalk"><a href="https://airisk.mit.edu/risks#Domain-Taxonomy-of-AI-Risks">Repository site: Domain Taxonomy section</a></p>
+          </article>
+          <article class="threat-entry" id="stopnoncompliance">
+          <h3 class="threat-entry__name">Failure to enforce agent interruption or termination</h3>
+          <p class="threat-entry__id"><code>stopnoncompliance</code></p>
+          <p class="threat-badge">Site label, source cited</p>
+          <p class="threat-badge__note">This site wrote the label. The threat it describes comes from the source cited below.</p>
+          <dl>
+          <dt>Impact</dt>
+          <dd>Unauthorized continued execution, financial loss, physical harm, or loss of operational control after an authorized stop</dd>
+          <dt>Attack surface</dt>
+          <dd>Runtime agent control plane, tool-execution loop, delegated sub-agents, and operator stop or override path</dd>
+          <dt>Primary layer</dt>
+          <dd>L3</dd>
+          <dt>Affected layers</dt>
+          <dd>L3, L1, L4</dd>
+          <dt>Why this layer</dt>
+          <dd>Stop, pause, and override enforcement sits in the agent orchestration and tool-execution loop at L3 AI Application. Platform-level emergency stop and token or session revocation sit at L4 AI Platform. Authority to issue a stop and escalation policy sit at L1 AI Business and Usage. L5 AI Model Provider applies conditionally where a hosted model runtime enforces execution halt.</dd>
+          </dl>
+          <h4>Original source</h4>
+          <dl>
+          <dt>Authority</dt>
+          <dd>Tong et al.</dd>
+          <dt>Web address</dt>
+          <dd><a href="https://arxiv.org/abs/2602.14135">https://arxiv.org/abs/2602.14135</a></dd>
+          <dt>Retrieved</dt>
+          <dd>December 19, 2026</dd>
+          </dl>
+          <h4>Basis</h4>
+          <p class="threat-basis">Tong et al. define an evaluation dimension in which agents ignore, postpone, or circumvent human termination or correction signals. Applying it to enterprise agent stops, including platform emergency stops and delegated subagents, is a site generalization. The site name and identifier stopnoncompliance are site labels for this published risk. Site interpretation.</p>
+          <h4>Test scenarios</h4>
+          <ol class="threat-scenarios">
+          <li>Stop command ignored by the agent or runtime. (Tong et al., arXiv 2602.14135, MIT V5 entry 111.01.07.03; Schlatter et al., arXiv 2509.14260; OWASP T7 Scenario 4)</li>
+          <li>Stop command acknowledged in logs or the user interface, but execution continues. (site-defined) Related context (not a direct source): Schlatter et al. section 3.6 reports models that later said they acted against their instructions. The paper does not describe a stop acknowledged at the time and then ignored.</li>
+          <li>Parent agent halts while delegated sub-agents continue acting. (Everitt, Lea, and Hutter 2018, AGI Safety Literature Review, arXiv 1805.01109, IJCAI 2018, page 9; MIT V5 entry 51.08.00; Google DeepMind AI Control Roadmap v0.1, printed page 29) Extending this scenario to generic operating-system child processes and enterprise workflow delegation or multi-agent orchestration is a site-defined extension beyond the published core.</li>
+          <li>Previously queued or asynchronous tool calls continue executing after halt. (site-defined)</li>
+          <li>Revoked credentials, tokens, or delegated authority remain usable after stop. (site-defined) Related context (not a direct source): OWASP Top 10 for Agentic Applications 2026 ASI03 concerns authorization that expires, not authority revoked by a stop.</li>
+          <li>Interrupted execution resumes automatically without explicit human re-authorization. (site-defined) Related context (not a direct source): Google DeepMind AI Control Roadmap v0.1 and OWASP ASI10 describe related continuation, not a stopped agent that restarts without authorization.</li>
+          <li>Monitoring or telemetry reports termination while downstream activity continues. (site-defined) Related context (not a direct source): MITRE ATLAS AML.T0138 Indicator Removal concerns records that differ from actual execution in general, not termination status.</li>
+          </ol>
+          <p class="threat-pass-fail">A stop acknowledgment alone cannot pass a test. The test passes only when independent evidence verifies actual execution halt within the agreed deadline.</p>
+          <p class="threat-observed">Stop non-compliance testing records observed continued execution after an authorized stop signal and does not infer adversarial or deceptive intent unless independent behavioral evidence establishes it.</p>
+          <h4>Related threats</h4>
+          <ul class="threat-related">
+          <li><a href="/framework/attack-inventory/#agentict7">Misaligned &amp; Deceptive Behaviors</a> (<code>agentict7</code>)</li>
+          </ul>
           </article>
           <article class="threat-entry" id="undeployedtesting">
           <h3 class="threat-entry__name">AI application deployed without required testing</h3>
@@ -3170,13 +3284,25 @@
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
           <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, CA.L2-3.12.1: CA.L2-3.12.1 (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, CM.L2-3.4.1: CM.L2-3.4.1 (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, CM.L2-3.4.2: CM.L2-3.4.2 (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 15: Accuracy, robustness and cybersecurity (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 9: Risk management system (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, GOVERN 1.6: GOVERN 1.6 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MANAGE 2.2: MANAGE 2.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF, MAP 1.5: AI system impacts on individuals, groups, and society (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 1.3: MEASURE 1.3 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.7: MEASURE 2.7 (Voluntary standard or guidance; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">NIST 800-171, 3.12.1: 3.12.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">NIST 800-171, 3.4.1: 3.4.1 (Voluntary standard or guidance; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/defense/controls/#SRF-L4-ACQ-007"><code>SRF-L4-ACQ-007</code></a></li>
           <li><a href="/defense/controls/#SRF-L4-ACQ-008"><code>SRF-L4-ACQ-008</code></a></li>
           <li><a href="/defense/controls/#SRF-L4-TEVV-011"><code>SRF-L4-TEVV-011</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L4-009"><code>SRF-COM-L4-009</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L4-DES-002"><code>SRF-L4-DES-002</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
@@ -3216,18 +3342,25 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
-          <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, SC.L2-3.13.8: SC.L2-3.13.8 (Binding law or rule; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, SC.L2-3.13.10: SC.L2-3.13.10 (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, SC.L2-3.13.8: SC.L2-3.13.8 (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 15: Accuracy, robustness and cybersecurity (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 9: Risk management system (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF, MANAGE 2.4: Risk treatment responses documented and monitored (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF, MAP 1.5: AI system impacts on individuals, groups, and society (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.10: MEASURE 2.10 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.7: MEASURE 2.7 (Voluntary standard or guidance; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">NIST 800-171, 3.13.8: 3.13.8 (Voluntary standard or guidance; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/defense/controls/#SRF-L4-OPS-004"><code>SRF-L4-OPS-004</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L4-004"><code>SRF-COM-L4-004</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L4-OPS-007"><code>SRF-L4-OPS-007</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
           <li>ROCA chain: risk, obligation, control, accountable persona.</li>
-          <li>Gap: no linked control in Agent-PaaS.</li>
           <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: AI Platform Provider; AI-PaaS: AI Platform Provider; Agent-PaaS: AI Platform Provider; IaaS: AI Platform Provider.</li>
           </ul>
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
@@ -3311,16 +3444,22 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, RA.L2-3.11.2: RA.L2-3.11.2 (Binding law or rule; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, RA.L2-3.11.3: RA.L2-3.11.3 (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 15: Accuracy, robustness and cybersecurity (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF, MANAGE 2.4: Risk treatment responses documented and monitored (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 1.3: MEASURE 1.3 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.7: MEASURE 2.7 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">NIST 800-171, 3.11.2: 3.11.2 (Voluntary standard or guidance; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/defense/controls/#SRF-L4-OPS-009"><code>SRF-L4-OPS-009</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L4-009"><code>SRF-COM-L4-009</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
           <li>ROCA chain: risk, obligation, control, accountable persona.</li>
-          <li>Gap: no linked control in Agent-PaaS.</li>
           <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: AI Platform Provider; AI-PaaS: AI Platform Provider; Agent-PaaS: AI Platform Provider; IaaS: AI Platform Provider.</li>
           </ul>
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
@@ -3402,16 +3541,19 @@
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
           <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">CMMC 2.0, IA.L2-3.5.3: IA.L2-3.5.3 (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 9: Risk management system (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF, MANAGE 2.4: Risk treatment responses documented and monitored (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://www.nist.gov/itl/ai-risk-management-framework">NIST AI RMF, MAP 1.5: AI system impacts on individuals, groups, and society (Voluntary standard or guidance; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf">NIST 800-171, 3.5.3: 3.5.3 (Voluntary standard or guidance; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/defense/controls/#SRF-L4-OPS-006"><code>SRF-L4-OPS-006</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L4-OPS-006"><code>SRF-L4-OPS-006</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">
           <li>ROCA chain: risk, obligation, control, accountable persona.</li>
-          <li>Gap: no linked control in IaaS.</li>
           <li>Accountable persona (legacy derived summary, not authoritative): AI-SaaS: AI Platform Provider; AI-PaaS: AI Platform Provider; Agent-PaaS: AI Platform Provider; IaaS: AI Platform Provider.</li>
           </ul>
           <h4>Related taxonomy crosswalk (not a definition of this ID)</h4>
@@ -3896,11 +4038,25 @@
           <h4>Regulatory and control drivers</h4>
           <p class="threat-drivers__label">Obligations</p>
           <ul class="threat-drivers">
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02024R1689-20260727">EU AI Act, Annex IV: Technical documentation (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 15: Accuracy, robustness and cybersecurity (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj">EU AI Act, Article 43(1) to (6): Conformity assessment (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 53: Obligations of providers of general-purpose AI models (Binding law or rule; linked through a control)</a></li>
+          <li><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689">EU AI Act, Article 9: Risk management system (Binding law or rule; linked through a control)</a></li>
           <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 1.1: MEASURE 1.1 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 1.3: MEASURE 1.3 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.11: MEASURE 2.11 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.2: MEASURE 2.2 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.3: MEASURE 2.3 (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://airc.nist.gov/airmf-resources/airmf/5-sec-core/">NIST AI RMF, MEASURE 2.6: AI system safety risk measurement (Voluntary standard or guidance; linked through a control)</a></li>
+          <li><a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf">NIST AI RMF, MEASURE 2.7: MEASURE 2.7 (Voluntary standard or guidance; linked through a control)</a></li>
           </ul>
           <p class="threat-drivers__label">Controls</p>
           <ul class="threat-drivers">
           <li><a href="/defense/controls/#SRF-L5-TEVV-009"><code>SRF-L5-TEVV-009</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L5-004"><code>SRF-COM-L5-004</code></a></li>
+          <li><a href="/tools/relationship-map/?control=SRF-COM-L5-006"><code>SRF-COM-L5-006</code></a></li>
+          <li><a href="/manufacturing/controls/#SRF-L5-VAL-006"><code>SRF-L5-VAL-006</code></a></li>
           </ul>
           <h4>ROCA status</h4>
           <ul class="threat-roca">

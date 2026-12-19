@@ -74,6 +74,7 @@ OPMODEL_SLUG = {
     "Agent-PaaS": "agent-paas",
     "IaaS": "iaas",
     "Federated-Consortium": "federated-consortium",
+    "Self-Managed": "self-managed",
 }
 
 # The four cosai-core models resolve a layer to one responsibility value, so a
@@ -326,6 +327,8 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
     for L in layers["layers"]:
         for code, value in L.get("operating_models", {}).items():
             if code not in OPMODEL_SLUG or code in SPLIT_OPMODELS:
+                continue
+            if value == "model-ownership-dependent":
                 continue
             add_edge(opmodel_id(code), "assigns_responsibility",
                      layer_id(L["id"]), value=value)

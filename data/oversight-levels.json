@@ -1,8 +1,8 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "source": "CoSAI Shared Responsibility Framework v1.0, Appendix A.1.3.2 (human intervention table) and A.1.3.3 (autonomy levels)",
   "canonical_url": "https://aisharedresponsibility.com/data/oversight-levels.json",
-  "updated": "2026-10-23",
+  "updated": "2026-12-19",
   "direction": {
     "override_tiers": "T1 weakest (soft guidance) through T5 strongest (emergency shutdown). Matches framework A.1.3.2; T5 is the strongest intervention.",
     "autonomy_levels": "L0 least autonomous through L5 most autonomous. Matches framework A.1.3.3."
@@ -104,6 +104,126 @@
       "authority": "CISO/Executive",
       "strength": 5,
       "label": "T5 — Emergency shutdown (CISO/Executive, immediate)"
+    }
+  ],
+  "autonomy_requirements": [
+    {
+      "id": "A-1",
+      "trigger": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "field": "overrideTier",
+      "severity": "required",
+      "source_ref": "CoSAI SRF v1.0 A.1.3.2",
+      "basis": "site-interpretation"
+    },
+    {
+      "id": "A-2",
+      "trigger": [
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "fields": [
+        "inventoryRef",
+        "inventoryLastReviewed"
+      ],
+      "severity": "required",
+      "source_ref": "CoSAI SRF v1.0 A.1.3.3",
+      "basis": "site-interpretation",
+      "note": "Stronger site requirement than CoSAI SRF v1.0 A.1.3.3, which uses should."
+    },
+    {
+      "id": "A-3",
+      "trigger": [
+        "L5"
+      ],
+      "field": "contractClauseRef",
+      "severity": "recommended",
+      "source_ref": "CoSAI SRF v1.0 A.1.3.3",
+      "basis": "site-interpretation"
+    },
+    {
+      "id": "A-4",
+      "trigger": [
+        "L0",
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "required_trigger": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "advisory_trigger": [
+        "L0"
+      ],
+      "field": "interventionContact",
+      "severity": "required",
+      "source_ref": "CoSAI SRF v1.0 A.1.3.2",
+      "basis": "site-interpretation",
+      "note": "Advisory at L0. Required for L1 to L5."
+    }
+  ],
+  "testing_emphasis": [
+    {
+      "level": "",
+      "basis": "site-interpretation",
+      "prompts": [
+        "Conventional AI and application security, including input validation, output filtering, data leakage, and platform hardening."
+      ]
+    },
+    {
+      "level": "L0",
+      "basis": "site-interpretation",
+      "prompts": [
+        "Information integrity, citation accuracy, and unauthorized disclosure."
+      ]
+    },
+    {
+      "level": "L1",
+      "basis": "site-interpretation",
+      "prompts": [
+        "Action authorization and single-step tool scope enforcement."
+      ]
+    },
+    {
+      "level": "L2",
+      "basis": "site-interpretation",
+      "prompts": [
+        "Approval integrity, approval-gate bypass resistance, and execution boundaries for approved workflows, including stop and interruption if an approved workflow runs multi-step actions."
+      ]
+    },
+    {
+      "level": "L3",
+      "basis": "site-interpretation",
+      "prompts": [
+        "Intervention effectiveness, guardrail enforcement, and runtime monitoring."
+      ]
+    },
+    {
+      "level": "L4",
+      "basis": "site-interpretation",
+      "prompts": [
+        "Containment, authority revocation, exception handling, and recovery."
+      ]
+    },
+    {
+      "level": "L5",
+      "basis": "site-interpretation",
+      "prompts": [
+        "Cross-domain containment, emergency shutdown at T4 and T5, and contractual or operational escalation."
+      ]
     }
   ]
 }

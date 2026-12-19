@@ -4,7 +4,7 @@
   "source": "https://aisharedresponsibility.com/tools/vendor-risk/",
   "how_to": "https://aisharedresponsibility.com/tools/vendor-risk/how-to/",
   "version": "1.0",
-  "updated": "2026-09-09T00:00:00+00:00",
+  "updated": "2026-12-19T00:00:00+00:00",
   "status": "Proposed extension of the CoSAI Shared Responsibility Framework; not part of CoSAI SRF v1.0; not an endorsement of any named vendor; not legal advice.",
   "description": "Seven AI vendor categories mapped to the CoSAI SRF. Each category states the SRF layers and operating models it touches, the responsibilities the vendor owns versus those the customer keeps, the attestation baseline, and the evidence to demand before signing. Inventory, tiering, and contracting for all seven categories sit at L1. L5 is the model-artifact chain. Includes a three-tier risk model, cross-cutting AI risks to check on every vendor, and a reference for what each attestation actually proves.",
   "risk_tiers": [
@@ -34,11 +34,24 @@
       "number": 1,
       "title": "Core AI platform & infrastructure",
       "summary": "Cloud AI services, MLOps pipelines, model hosting, GPU infrastructure.",
-      "examples": ["AWS AI", "Azure AI", "Google Cloud AI"],
-      "srf_layers": ["L4", "L5"],
+      "examples": [
+        "AWS AI",
+        "Azure AI",
+        "Google Cloud AI"
+      ],
+      "srf_layers": [
+        "L4",
+        "L5"
+      ],
       "srf_layers_note": "L4 AI Platform; L5 partial.",
-      "operating_models": ["IaaS", "AI-PaaS"],
-      "srf_roles": ["AI Platform Provider"],
+      "operating_models": [
+        "IaaS",
+        "AI-PaaS",
+        "Self-Managed"
+      ],
+      "srf_roles": [
+        "AI Platform Provider"
+      ],
       "vendor_accountable_for": "Tenant isolation, platform and infrastructure security, encryption services, availability, and the platform telemetry it exposes.",
       "customer_accountable_for": "Workload and key configuration, data classification, identity and access, app-layer controls, and deciding which AI events and logs you collect.",
       "risk_areas": [
@@ -72,17 +85,31 @@
           "evidence": "A responsibility matrix that states who owns what, plus the adversarial or bias testing the platform expects you to run.",
           "ai_specific": false
         }
-      ]
+      ],
+      "self_managed_note": "Under Self-Managed, operating system, hardware, and software library vendors are suppliers. The customer owns Layers 1 to 4."
     },
     {
       "id": "pre-trained-model-algorithm-providers",
       "number": 2,
       "title": "Pre-trained model & algorithm providers",
       "summary": "Foundation and domain-specific models reached by API: LLMs, vision, and speech models.",
-      "examples": ["OpenAI", "Anthropic", "Mistral", "Meta", "Google"],
-      "srf_layers": ["L5"],
-      "operating_models": ["AI-PaaS"],
-      "srf_roles": ["AI Model Provider"],
+      "examples": [
+        "OpenAI",
+        "Anthropic",
+        "Mistral",
+        "Meta",
+        "Google"
+      ],
+      "srf_layers": [
+        "L5"
+      ],
+      "operating_models": [
+        "AI-PaaS",
+        "Self-Managed"
+      ],
+      "srf_roles": [
+        "AI Model Provider"
+      ],
       "vendor_accountable_for": "Training and model integrity, safety tuning, model and system cards, API security, and not training on your prompts where contracted.",
       "customer_accountable_for": "Use-case risk classification, prompt and output handling, application guardrails, and human oversight of model output.",
       "risk_areas": [
@@ -122,17 +149,28 @@
           "evidence": "Model provenance and signing, weight-integrity controls, and a vulnerability disclosure process.",
           "ai_specific": true
         }
-      ]
+      ],
+      "self_managed_note": "Under Self-Managed with an external model supplier, Layer 5 supplier-controlled testing needs authorization. Local inference runtime testing stays with the customer."
     },
     {
       "id": "ai-enabled-saas-applications",
       "number": 3,
       "title": "AI-enabled SaaS applications",
       "summary": "SaaS products with embedded AI features: copilots, assistants, and AI inside tools you already buy. The category most companies actually procure.",
-      "examples": ["CRM copilots", "support bots", "document AI"],
-      "srf_layers": ["L3"],
-      "operating_models": ["AI-SaaS"],
-      "srf_roles": ["Application Developer"],
+      "examples": [
+        "CRM copilots",
+        "support bots",
+        "document AI"
+      ],
+      "srf_layers": [
+        "L3"
+      ],
+      "operating_models": [
+        "AI-SaaS"
+      ],
+      "srf_roles": [
+        "Application Developer"
+      ],
       "vendor_accountable_for": "Application logic, in-app guardrails, output filtering, feature-level access control, and the foundation models it selects underneath.",
       "customer_accountable_for": "What data you feed the app, user permissions, acceptable use, and monitoring AI output for your own context and accuracy.",
       "risk_areas": [
@@ -174,9 +212,16 @@
       "title": "Agentic AI & autonomous systems",
       "summary": "Autonomous agents, tool-using copilots, workflow automation, and the tool and connector ecosystems (for example MCP servers) that agents act through.",
       "examples": [],
-      "srf_layers": ["L3", "L4"],
-      "operating_models": ["Agent-PaaS"],
-      "srf_roles": ["Agentic Platform Provider"],
+      "srf_layers": [
+        "L3",
+        "L4"
+      ],
+      "operating_models": [
+        "Agent-PaaS"
+      ],
+      "srf_roles": [
+        "Agentic Platform Provider"
+      ],
       "vendor_accountable_for": "The agent runtime, tool and permission scoping, guardrail enforcement, action logging, and the autonomy and override controls it exposes.",
       "customer_accountable_for": "Which tools and scopes you grant, how you configure human override and approval gates, and the blast-radius limits you set.",
       "risk_areas": [
@@ -253,10 +298,18 @@
       "number": 5,
       "title": "Data, labeling & retrieval services",
       "summary": "Managed labeling, RLHF, and crowdsourcing platforms, plus retrieval and vector-data providers that feed RAG systems.",
-      "examples": ["Scale AI", "LXT", "Toloka"],
-      "srf_layers": ["L2"],
+      "examples": [
+        "Scale AI",
+        "LXT",
+        "Toloka"
+      ],
+      "srf_layers": [
+        "L2"
+      ],
       "operating_models": [],
-      "srf_roles": ["Data Provider"],
+      "srf_roles": [
+        "Data Provider"
+      ],
       "vendor_accountable_for": "Workforce vetting, confidential-data controls, annotation quality, retrieval-index security, and secure deletion on request.",
       "customer_accountable_for": "Classifying data before you share it, defining the retention policy, and accepting the quality thresholds you contract to.",
       "risk_areas": [
@@ -303,11 +356,19 @@
       "number": 6,
       "title": "AI consulting & professional services",
       "summary": "Strategy, custom model development, and system integration.",
-      "examples": ["Big-4 consultancies", "boutique AI shops"],
-      "srf_layers": ["L1"],
+      "examples": [
+        "Big-4 consultancies",
+        "boutique AI shops"
+      ],
+      "srf_layers": [
+        "L1"
+      ],
       "srf_layers_note": "Cross-layer; anchored at L1 AI Business & Usage.",
       "operating_models": [],
-      "srf_roles": ["AI System Governance", "Application Developer"],
+      "srf_roles": [
+        "AI System Governance",
+        "Application Developer"
+      ],
       "vendor_accountable_for": "Secure development practice, deliverable quality, the firm's own security posture, and clean exit from your environment.",
       "customer_accountable_for": "Scope definition, environment-access boundaries, IP terms, and acceptance criteria for what the engagement produces.",
       "risk_areas": [
@@ -349,9 +410,14 @@
       "title": "Software, VARs & distributors",
       "summary": "Bundled AI software, marketplace sellers, and OEM integrators that resell or repackage AI built by someone else.",
       "examples": [],
-      "srf_layers": ["L3", "L4"],
+      "srf_layers": [
+        "L3",
+        "L4"
+      ],
       "operating_models": [],
-      "srf_roles": ["Reseller of OEM"],
+      "srf_roles": [
+        "Reseller of OEM"
+      ],
       "vendor_accountable_for": "Passing through the OEM's controls without weakening them, delivering patches, and providing support and escalation.",
       "customer_accountable_for": "Validating the OEM behind the reseller and holding both to the contract terms and the downstream supply chain.",
       "risk_areas": [

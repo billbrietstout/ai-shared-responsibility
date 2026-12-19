@@ -25,6 +25,14 @@ PRESERVE_KEYS = (
     "taxonomy_crosswalk",
     "name",
     "accountability",
+    "obligations",
+    "related_controls",
+    "applicability",
+    "industry_relevance",
+    "provenance",
+    "partial_coverage_note",
+    "uncovered_requirement_note",
+    "test_scenarios",
 )
 
 
@@ -215,6 +223,8 @@ def wire_traceable_obligations(threat, req_ids, allowed):
         for row in rows:
             related.add(row["control"])
     threat["obligations"] = links
+    for cid in threat.get("related_controls") or []:
+        related.add(cid)
     threat["related_controls"] = sorted(related)
 
 

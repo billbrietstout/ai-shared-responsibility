@@ -12,7 +12,8 @@
     "customer-owned": "Customer-owned",
     "shared": "Shared: must be resolved",
     "model-evaluation": "Provider-built, customer-evaluated",
-    "N/A": "Not in scope for this model"
+    "N/A": "Not in scope for this model",
+    "unresolved": "Choose Layer 5 model ownership"
   };
 
   var OWNER_TYPES = [
@@ -47,7 +48,9 @@
       system: "", org: "", vendor: "", model: "AI-SaaS", vertical: "",
       autonomy: "", override: "",
       layers: {}, // id -> { ownerType, otherName, supporting }
-      gaps: "", decision: "Not decided", date: todayISO(), approver: "", review: ""
+      gaps: "", decision: "Not decided", date: todayISO(), approver: "", review: "",
+      modelOwnership: "",
+      l5OwnerNeedsReconfirmation: false
     };
   }
 
@@ -65,6 +68,13 @@
   /* The framework default for a layer under the selected operating model. */
   function layerDefault(layer) {
     var v = (layer.operating_models || {})[state.model];
+    if (state.model === "Self-Managed" && layer.id === "L5") {
+      var options = layer.self_managed_l5_options || {};
+      if (state.modelOwnership === "customer_owned") return options.customer_owned || "customer-owned";
+      if (state.modelOwnership === "external_supplier") return options.external_supplier || "shared";
+      return "unresolved";
+    }
+    if (v === "model-ownership-dependent") return "unresolved";
     return v || "N/A";
   }
 
@@ -115,6 +125,8 @@
   function layerUnresolved(layer) {
     var id = layer.id;
     var ls = state.layers[id] || {};
+    if (id === "L5" && state.model === "Self-Managed" && !state.modelOwnership) return true;
+    if (id === "L5" && state.l5OwnerNeedsReconfirmation && state.model === "Self-Managed") return true;
     if (ls.ownerType === "na") return false;
     if (!ls.ownerType) return true;
     if (ls.ownerType === "customer") return !state.org;
@@ -135,8 +147,20 @@
     var m = findModel(id);
     return !!(m && m.provenance === "cosai-core");
   }
+  function isSelectableModel(id) {
+    var m = findModel(id);
+    return !!(m && (m.provenance === "cosai-core" || (m.id === "Self-Managed" && m.provenance === "proposed-extension")));
+  }
   function coreModels() {
     return DATA.models.filter(function (m) { return m && m.provenance === "cosai-core"; });
+  }
+  function selectableModels() {
+    return DATA.models.filter(function (m) { return isSelectableModel(m.id); });
+  }
+  function ownershipLabel(value) {
+    if (value === "customer_owned") return "Customer-owned model";
+    if (value === "external_supplier") return "External model supplier";
+    return "Missing";
   }
   function modelDisplayName(id) {
     var m = findModel(id);
@@ -155,6 +179,7 @@
   }
   function operatingModelLabel() {
     var name = modelDisplayName(state.model);
+    if (state.model === "Self-Managed") return "Self-Managed (site extension)";
     if (isCoreModel(state.model)) return name;
     if (!name) return "None (not in SRF v1.0)";
     return name + " (not in SRF v1.0)";
@@ -166,7 +191,7 @@
     var current = state.model == null ? "" : String(state.model);
     sel.innerHTML = "";
     sel.setAttribute("aria-describedby", "model-desc");
-    if (!isCoreModel(state.model)) {
+    if (!isSelectableModel(state.model)) {
       var held = el("option");
       held.value = current;
       held.textContent = modelDisplayName(state.model)
@@ -174,10 +199,10 @@
         : "Choose an SRF v1.0 model";
       sel.appendChild(held);
     }
-    coreModels().forEach(function (m) {
+    selectableModels().forEach(function (m) {
       var o = el("option");
       o.value = m.id;
-      o.textContent = m.name + " (" + m.short + ")";
+      o.textContent = m.id === "Self-Managed" ? "Self-Managed (site extension)" : (m.name + " (" + m.short + ")");
       sel.appendChild(o);
     });
     sel.value = current;
@@ -185,7 +210,27 @@
 
   function renderModelDesc() {
     var note = $("#model-desc");
-    if (!isCoreModel(state.model)) {
+    var ownership = $("#model-ownership");
+    if (state.model === "Self-Managed") {
+      note.classList.remove("rec-valid", "rec-valid--bad");
+      note.style.fontStyle = "";
+      note.removeAttribute("role");
+      note.textContent = "Site extension by aisharedresponsibility.com. The customer owns and runs Layers 1 to 4 on infrastructure it controls. Layer 5 depends on who owns the model.";
+      if (ownership) {
+        ownership.hidden = false;
+        if (!state.modelOwnership) ownership.setAttribute("aria-describedby", "ownership-error");
+        else ownership.removeAttribute("aria-describedby");
+      }
+      var err = $("#ownership-error");
+      if (err) err.hidden = !!state.modelOwnership;
+      var customer = $("#f-ownership-customer");
+      var supplier = $("#f-ownership-supplier");
+      if (customer) customer.checked = state.modelOwnership === "customer_owned";
+      if (supplier) supplier.checked = state.modelOwnership === "external_supplier";
+      return;
+    }
+    if (ownership) ownership.hidden = true;
+    if (!isSelectableModel(state.model)) {
       note.classList.add("rec-valid", "rec-valid--bad");
       note.style.fontStyle = "normal";
       note.setAttribute("role", "status");
@@ -208,6 +253,8 @@
 
   function renderLayers() {
     var wrap = $("#layers");
+    var active = document.activeElement;
+    var focusKey = active && active.dataset ? (active.dataset.layerOwner || active.id || "") : "";
     wrap.innerHTML = "";
     DATA.layers.forEach(function (layer) {
       ensureLayerState(layer);
@@ -234,8 +281,10 @@
       OWNER_TYPES.forEach(function (ot) {
         var b = el("button", "seg__btn" + (ls.ownerType === ot.key ? " is-active" : ""), ot.label);
         b.type = "button";
+        b.dataset.layerOwner = id + ":" + ot.key;
         b.addEventListener("click", function () {
           ls.ownerType = ot.key;
+          if (id === "L5") state.l5OwnerNeedsReconfirmation = false;
           save();
           renderLayers();
           renderRecord();
@@ -266,12 +315,53 @@
       sup.appendChild(supInp);
       card.appendChild(sup);
 
+      if (id === "L5" && state.model === "Self-Managed" && !state.modelOwnership) {
+        card.appendChild(el("p", "layer-card__warn", "Choose Layer 5 model ownership."));
+      }
       if (layerUnresolved(layer)) {
         card.appendChild(el("p", "layer-card__warn", "Unresolved: name one accountable party."));
+      }
+      if (id === "L5" && state.l5OwnerNeedsReconfirmation && state.model === "Self-Managed") {
+        var notice = el("div", "l5-reconfirm");
+        notice.setAttribute("role", "status");
+        notice.appendChild(el("p", null, "Layer 5 model ownership changed. Confirm the L5 finding owner still applies."));
+        notice.appendChild(el("p", null, "Needs reconfirmation"));
+        var actions = el("div", "l5-reconfirm__actions");
+        var keep = el("button", "btn btn--ghost", "Keep");
+        keep.type = "button";
+        keep.id = "l5-reconfirm-keep";
+        keep.addEventListener("click", function () {
+          state.l5OwnerNeedsReconfirmation = false;
+          save();
+          renderLayers();
+          renderRecord();
+        });
+        var clearBtn = el("button", "btn btn--ghost", "Clear and choose again");
+        clearBtn.type = "button";
+        clearBtn.id = "l5-reconfirm-clear";
+        clearBtn.addEventListener("click", function () {
+          state.l5OwnerNeedsReconfirmation = false;
+          state.layers.L5 = state.layers.L5 || {};
+          state.layers.L5.ownerType = "";
+          state.layers.L5.otherName = "";
+          save();
+          renderLayers();
+          renderRecord();
+          var ownerBtn = $("#layers").querySelector('[data-layer-owner^="L5:"]');
+          if (ownerBtn) ownerBtn.focus();
+        });
+        actions.appendChild(keep);
+        actions.appendChild(clearBtn);
+        notice.appendChild(actions);
+        card.appendChild(notice);
       }
 
       wrap.appendChild(card);
     });
+    if (focusKey) {
+      var restore = wrap.querySelector('[data-layer-owner="' + focusKey + '"]') || document.getElementById(focusKey);
+      if (restore) restore.focus();
+    }
   }
 
   /* ---------- live record ---------- */
@@ -297,11 +387,14 @@
     meta.appendChild(metaRow("Accountable org", state.org));
     meta.appendChild(metaRow("Provider", state.vendor));
     meta.appendChild(metaRow("Operating model", operatingModelLabel()));
+    if (state.model === "Self-Managed") {
+      meta.appendChild(metaRow("Layer 5 model ownership", ownershipLabel(state.modelOwnership)));
+    }
     if (state.vertical) meta.appendChild(metaRow("Industry", verticalLabel(state.vertical)));
     if (state.autonomy) meta.appendChild(metaRow("Autonomy", state.autonomy));
     if (state.override) meta.appendChild(metaRow("Override tier", state.override));
     r.appendChild(meta);
-    if (!isCoreModel(state.model)) {
+    if (!isSelectableModel(state.model)) {
       r.appendChild(el("div", "rec-valid rec-valid--bad", nonCoreNote(state.model)));
     }
 
@@ -321,6 +414,9 @@
       row.appendChild(lcell);
 
       var owner = resolveOwner(layer.id);
+      if (layer.id === "L5" && state.l5OwnerNeedsReconfirmation && state.model === "Self-Managed") {
+        owner = owner + " (Needs reconfirmation)";
+      }
       var ocell = el("span", "rec-cell rec-cell--owner", owner);
       if (layerUnresolved(layer)) { ocell.classList.add("is-unresolved"); unresolved++; }
       var sup = (state.layers[layer.id] || {}).supporting;
@@ -381,7 +477,29 @@
     bindField("f-system", "system");
     bindField("f-org", "org", renderLayers);
     bindField("f-vendor", "vendor", renderLayers);
-    bindField("f-model", "model", function () { buildModelSelect(); renderModelDesc(); renderLayers(); });
+    bindField("f-model", "model", function () {
+      if (state.layers.L5 && state.layers.L5.ownerType) {
+        state.l5OwnerNeedsReconfirmation = state.model === "Self-Managed";
+      }
+      buildModelSelect();
+      renderModelDesc();
+      renderLayers();
+    });
+    var customerOwn = $("#f-ownership-customer");
+    var supplierOwn = $("#f-ownership-supplier");
+    function setOwnership(value) {
+      var previous = state.modelOwnership;
+      state.modelOwnership = value;
+      if (previous && previous !== value && state.layers.L5 && state.layers.L5.ownerType) {
+        state.l5OwnerNeedsReconfirmation = true;
+      }
+      save();
+      renderModelDesc();
+      renderLayers();
+      renderRecord();
+    }
+    if (customerOwn) customerOwn.addEventListener("change", function () { if (customerOwn.checked) setOwnership("customer_owned"); });
+    if (supplierOwn) supplierOwn.addEventListener("change", function () { if (supplierOwn.checked) setOwnership("external_supplier"); });
     bindField("f-vertical", "vertical");
     bindField("f-autonomy", "autonomy");
     bindField("f-override", "override");
@@ -475,6 +593,12 @@
         return "This file is not a Decision Record. The owner name and supporting parties for " + id + " must be text. Use a file saved with Export JSON.";
       }
     }
+    if (Object.prototype.hasOwnProperty.call(data, "modelOwnership")) {
+      var ownership = data.modelOwnership;
+      if (ownership !== "" && ownership !== "customer_owned" && ownership !== "external_supplier") {
+        return "This file uses a Layer 5 model ownership value this record does not have. Use Customer-owned model, External model supplier, or leave it blank.";
+      }
+    }
     return "";
   }
   function recordFromImport(data) {
@@ -482,6 +606,9 @@
     for (var i = 0; i < RECORD_FIELDS.length; i++) {
       var key = RECORD_FIELDS[i];
       if (key !== "layers") next[key] = data[key];
+    }
+    if (data.modelOwnership === "customer_owned" || data.modelOwnership === "external_supplier" || data.modelOwnership === "") {
+      next.modelOwnership = data.modelOwnership;
     }
     next.layers = {};
     Object.keys(data.layers).forEach(function (id) {
@@ -495,7 +622,10 @@
     return next;
   }
   function exportJSON() {
-    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var payload = {};
+    RECORD_FIELDS.forEach(function (key) { payload[key] = state[key]; });
+    if (state.model === "Self-Managed") payload.modelOwnership = state.modelOwnership || "";
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     downloadBlob(blob, fileSlug() + ".json");
   }
   function importJSON(file) {
@@ -570,6 +700,9 @@
       ["Operating model", operatingModelLabel()],
       ["Industry", state.vertical ? verticalLabel(state.vertical) : "General"]
     ];
+    if (state.model === "Self-Managed") {
+      metaPairs.push(["Layer 5 model ownership", ownershipLabel(state.modelOwnership)]);
+    }
     if (state.autonomy) metaPairs.push(["Autonomy", state.autonomy]);
     if (state.override) metaPairs.push(["Override tier", state.override]);
     setF(9, "normal", slate);
@@ -578,7 +711,7 @@
       setF(9, "normal", navy); text(metaText(p[1]), M + 96, y);
       y += 14;
     });
-    if (!isCoreModel(state.model)) {
+    if (!isSelectableModel(state.model)) {
       setF(9, "bold", [185, 28, 28]);
       var modelNoteLines = doc.splitTextToSize(nonCoreNote(state.model), W - M * 2);
       modelNoteLines.forEach(function (line, i) {
