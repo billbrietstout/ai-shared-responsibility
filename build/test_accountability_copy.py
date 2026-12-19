@@ -8,12 +8,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 PHRASE = "not a complete ROCA or activity-level accountability assignment"
 
-STRESS_LEGACY_SNIPPETS = (
-    "beyond layer RACI alone",
-    "post-incident RACI workshops",
-    "model change management RACI across",
-    "workshop structure for RACI and control mapping",
-    "Publish a one-page RACI per system",
+PART_B_HTML_PAGES = (
+    "tools/srf-stress/index.html",
+    "tools/schema/index.html",
+    "developers/schema/index.html",
+    "finance/how-to/index.html",
+    "manufacturing/how-to/index.html",
+    "framework/nice-mapping/index.html",
 )
 
 ROCA_LEAD = "ROCA (Risk, Obligation, Control, Accountable)"
@@ -58,15 +59,15 @@ class AccountabilityCopyTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIsNone(re.search(r"\bRACI\b", read(path), re.I))
 
-    def test_stress_test_legacy_raci_lines_only(self):
-        text = read("tools/srf-stress/index.html")
-        matches = whole_word_raci_lines(text)
-        self.assertEqual(len(matches), 5)
-        for _line_no, line in matches:
-            self.assertTrue(
-                any(snippet in line for snippet in STRESS_LEGACY_SNIPPETS),
-                f"Unexpected RACI line: {line!r}",
-            )
+    def test_part_b_pages_have_no_whole_word_raci(self):
+        for path in PART_B_HTML_PAGES:
+            with self.subTest(path=path):
+                matches = whole_word_raci_lines(read(path))
+                self.assertEqual(
+                    matches,
+                    [],
+                    f"Unexpected whole-word RACI in {path}: {matches!r}",
+                )
 
     def test_decision_record_alignment_no_coordination_owner(self):
         paths = (
