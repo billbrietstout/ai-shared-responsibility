@@ -528,10 +528,42 @@ check("Manufacturing includes stopnoncompliance", manufacturingIds.indexOf("stop
 const mixed = idsFor("manufacturing", ["unencryptedcui"]);
 check("mixed-regime opt-in adds unencryptedcui", mixed.indexOf("unencryptedcui") !== -1 && mixed.length === 81, String(mixed.length));
 
-["", "finance", "healthcare", "insurance", "public-sector", "defense", "manufacturing"].forEach(function (vertical) {
-  const applicable = Export.relevantThreats(threats, vertical, null, []);
-  check("applicability set is stable for " + (vertical || "General"), applicable.length === (vertical ? applicable.length : 88));
+const EXCLUDED_BY_VERTICAL = {
+  manufacturing: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unencryptedcui", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "unscreenedmodelpersonnel", "untrustworthyclinicalsources"],
+  finance: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unencryptedcui", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "unscreenedmodelpersonnel", "untrustworthyclinicalsources"],
+  healthcare: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unencryptedcui", "unscreenedmodelpersonnel"],
+  insurance: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unencryptedcui", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "unscreenedmodelpersonnel", "untrustworthyclinicalsources"],
+  "public-sector": ["unencryptedcui", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "unscreenedmodelpersonnel", "untrustworthyclinicalsources"],
+  defense: ["missingato", "opaquefederalmodelacq", "privacylessacquisition", "unqualifiedclinicalmodel", "unregisteredclinicalplatform", "untrustworthyclinicalsources"]
+};
+const EXCLUSION_RATIONALES = {
+  unencryptedcui: "This threat is defined around Controlled Unclassified Information under the defense data regime. Other sectors do not carry that CUI handling duty.",
+  privacylessacquisition: "This threat is defined around federal artificial intelligence acquisition under Office of Management and Budget memorandum M-25-22. Other sectors do not carry that federal acquisition duty.",
+  missingato: "This threat is defined around federal Authorization to Operate and FedRAMP. Other sectors do not carry that federal authorization duty.",
+  untrustworthyclinicalsources: "This threat is defined around clinical decision support sources under ONC HTI-1. Other sectors do not carry that clinical source duty.",
+  unregisteredclinicalplatform: "This threat is defined around clinical API application registration under ONC HTI-1. Other sectors do not carry that clinical registration duty.",
+  unscreenedmodelpersonnel: "This threat is defined around personnel security clearances for high-assurance defense model infrastructure. Other sectors do not carry that clearance duty.",
+  opaquefederalmodelacq: "This threat is defined around federal agency model acquisition transparency under Office of Management and Budget memorandum M-25-22. Other sectors do not carry that federal acquisition duty.",
+  unqualifiedclinicalmodel: "This threat is defined around clinical predictive model qualification, including Software as a Medical Device under ONC HTI-1. Other sectors do not carry that clinical qualification duty."
+};
+const allThreatIds = threats.map(function (row) { return row.id; }).sort();
+check("General applicability includes every threat", idsFor("").join(",") === allThreatIds.join(",") && allThreatIds.length === 88, String(allThreatIds.length));
+Object.keys(EXCLUDED_BY_VERTICAL).forEach(function (vertical) {
+  const excluded = EXCLUDED_BY_VERTICAL[vertical].slice().sort();
+  const expected = allThreatIds.filter(function (id) { return excluded.indexOf(id) === -1; });
+  const got = idsFor(vertical);
+  check(vertical + " applicable threat IDs match the frozen fixture", got.join(",") === expected.join(","), got.join(","));
+  const excludedRows = Export.excludedThreats(threats, vertical).map(function (row) { return row.id; }).sort();
+  check(vertical + " excluded threat IDs match the frozen fixture", excludedRows.join(",") === excluded.join(","), excludedRows.join(","));
+  excluded.forEach(function (id) {
+    const row = threats.filter(function (item) { return item.id === id; })[0];
+    check(vertical + " exclusion rationale is recorded for " + id,
+      row && row.applicability && row.applicability.exclusion_rationale === EXCLUSION_RATIONALES[id],
+      row && row.applicability ? row.applicability.exclusion_rationale : "missing");
+  });
 });
+check("mixed-regime Manufacturing fixture keeps the other seven exclusions",
+  mixed.filter(function (id) { return EXCLUDED_BY_VERTICAL.manufacturing.indexOf(id) !== -1; }).join(",") === "unencryptedcui");
 
 const gapThreat = threats.filter(function (row) { return row.id === "algorithmweakenedearly"; })[0];
 const gapNotes = Export.coverageNotes(gapThreat, "manufacturing", []);

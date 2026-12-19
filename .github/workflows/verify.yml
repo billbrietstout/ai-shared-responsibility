@@ -85,6 +85,9 @@ jobs:
       - name: Red team Word, Markdown, and CSV exports
         run: node scripts/test_redteam_exports.js
 
+      - name: Decision Record Self-Managed ownership round trip
+        run: node scripts/test_decision_record.js
+
       - name: Attack inventory
         run: python3 build/verify_attack_inventory.py
 

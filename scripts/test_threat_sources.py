@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import urllib.parse
@@ -220,7 +221,7 @@ def main():
         app = record.get("applicability") or {}
         scope = app.get("scope")
         reviewed = app.get("reviewed_on") or ""
-        if scope not in ("all_sectors", "sector_restricted") or len(reviewed) != 10:
+        if scope not in ("all_sectors", "sector_restricted") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", reviewed):
             applicability_ok = False
             applicability_detail = record["id"]
             break
