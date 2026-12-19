@@ -172,6 +172,44 @@
         }
       ]
     },
+    "basisRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "id"],
+      "properties": {
+        "type": { "enum": ["paper", "incident", "taxonomy"] },
+        "id": { "type": "string", "minLength": 1 },
+        "role": { "type": "string", "minLength": 1 }
+      }
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "last_reviewed_on"],
+      "properties": {
+        "kind": { "enum": ["published_source", "site_synthesized"] },
+        "primary_ref": { "$ref": "#/$defs/basisRef" },
+        "supporting_refs": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/basisRef" }
+        },
+        "scope_qualification": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 },
+        "review_for_published_match": { "type": "boolean" },
+        "review_note": { "type": "string", "minLength": 1 },
+        "last_reviewed_on": { "$ref": "#/$defs/date" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "kind": { "const": "published_source" } }, "required": ["kind"] },
+          "then": { "required": ["primary_ref"] }
+        },
+        {
+          "if": { "properties": { "kind": { "const": "site_synthesized" } }, "required": ["kind"] },
+          "then": { "required": ["note", "review_for_published_match", "review_note"] }
+        }
+      ]
+    },
     "entry": {
       "type": "object",
       "additionalProperties": false,
@@ -258,7 +296,8 @@
           }
         },
         "added_in": { "$ref": "#/$defs/semver" },
-        "last_changed_in": { "$ref": "#/$defs/semver" }
+        "last_changed_in": { "$ref": "#/$defs/semver" },
+        "basis": { "$ref": "#/$defs/basis" }
       },
       "allOf": [
         {

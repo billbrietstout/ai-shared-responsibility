@@ -1236,7 +1236,7 @@
   function threatSearchText(threat) {
     var map = threat.mappings || {};
     return SEARCH_MAPPING_KEYS.map(function (key) { return map[key]; })
-      .concat([threat.name, threat.impact, threat.attack_surface, threat.layer_rationale]);
+      .concat([threat.name, threat.impact, threat.attack_surface, threat.layer_rationale_short || threat.layer_rationale]);
   }
 
   /* A DSGAI record has no per-entry source URL in the AI Exchange field. It
