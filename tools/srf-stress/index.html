@@ -637,7 +637,7 @@
   <div class="hero">
     <div class="hero-eyebrow">COSAI SHARED RESPONSIBILITY FRAMEWORK</div>
     <h1>Test whether the CoSAI framework covers your scenario</h1>
-    <p>Select a real-world AI incident scenario, build a five-layer accountability prompt, and paste it into your own chat or model. The site never calls an LLM for you.</p>
+    <p>Select a real-world AI incident scenario, build a five-layer accountability prompt, and paste it into your own chat or model. The site never calls an LLM for you. Layer findings summarize selected activities; they are not a complete ROCA or activity-level accountability assignment, and they are not an attestation.</p>
   </div>
 
   <p class="privacy-note" role="note">
@@ -765,7 +765,7 @@ const SCENARIOS = {
 
 const ALT_FRAMEWORKS_DEFAULT = [
   { name: 'NIST AI RMF', origin: 'NIST, 2023', description: 'Govern, Map, Measure, Manage risk functions.', vsCoSAI: 'Lifecycle risk functions complement CoSAI’s actor-layer split for this case.', verdict: 'COMPLEMENTARY' },
-  { name: 'ISO 42001', origin: 'ISO/IEC, 2023', description: 'AI management system standard.', vsCoSAI: 'Adds auditable management-system evidence beyond layer RACI alone.', verdict: 'COMPLEMENTARY' },
+  { name: 'ISO 42001', origin: 'ISO/IEC, 2023', description: 'AI management system standard.', vsCoSAI: 'Adds auditable management-system evidence beyond layer accountability summaries alone.', verdict: 'COMPLEMENTARY' },
   { name: 'EU AI Act', origin: 'EU, 2024', description: 'Risk-tiered regulatory obligations.', vsCoSAI: 'Deployer/provider duties and high-risk obligations sharpen enforcement paths.', verdict: 'STRONGER HERE' },
   { name: 'Google SAIF', origin: 'Google, 2023', description: 'Secure AI Framework for AI-specific risks.', vsCoSAI: 'Security control themes map cleanly onto L3–L5 technical measures.', verdict: 'COMPLEMENTARY' }
 ];
@@ -782,7 +782,7 @@ const ANALYSIS_PRESETS = {
       { layer: 'L5: AI Model Provider', finding: 'GPT-4 vendor publishes safety guidance; it does not cover your CRM connector policy.', status: 'OK', owner: 'Model vendor relations' }
     ],
     scores: { accountabilityClarity: 58, regulatoryAlignment: 72, incidentResponse: 48, agenticCoverage: 62, practicalEnforceability: 55 },
-    strengths: ['Clear multi-vendor stack (app, cloud, model) maps to layers.', 'Regulatory hooks (GDPR, SR 11-7) anchor L1–L2 duties.', 'Good language for post-incident RACI workshops.'],
+    strengths: ['Clear multi-vendor stack (app, cloud, model) maps to layers.', 'Regulatory hooks (GDPR, SR 11-7) anchor L1–L2 duties.', 'Good language for post-incident accountability workshops.'],
     gaps: ['Injection is an L3 design issue but vendors dispute L4/L5 scope.', 'CRM connector ownership for prompt contexts is underspecified.', 'Cross-layer testing for tool-use exfiltration is not implied by the model alone.'],
     recommendations: ['Contractual split: who operates retrieval and logs tool calls.', 'Red-team prompt injection with production-like CRM fixtures.', 'Publish an internal “AI data boundary” standard tied to L2 classification.'],
     alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT
@@ -816,7 +816,7 @@ const ANALYSIS_PRESETS = {
     scores: { accountabilityClarity: 52, regulatoryAlignment: 68, incidentResponse: 45, agenticCoverage: 70, practicalEnforceability: 48 },
     strengths: ['Useful for arguing deployer validation duty at L3.', 'Separates infrastructure from model behavior cleanly.'],
     gaps: ['No built-in bias testing obligations per layer.', 'Disputes on “root cause” data vs model stall audits.', 'HR “we only set thresholds” weakens L1 governance.'],
-    recommendations: ['Require independent bias evaluation before production at L3.', 'Contractual data cards from fine-tuning vendors into L2.', 'Document model change management RACI across L3–L5.'],
+    recommendations: ['Require independent bias evaluation before production at L3.', 'Contractual data cards from fine-tuning vendors into L2.', 'Document model change management accountability across L3–L5.'],
     alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT
   },
   shadow_ai: {
@@ -889,9 +889,9 @@ function localFrameworkAnalysis(scenario, presetId) {
       agenticCoverage: ag,
       practicalEnforceability: 50
     },
-    strengths: ['Five-layer view surfaces multiple accountable parties quickly.', 'Works as a workshop structure for RACI and control mapping.', 'Helps separate application design from platform and model duties.'],
+    strengths: ['Five-layer view surfaces multiple accountable parties quickly.', 'Works as a workshop structure for accountability and control mapping.', 'Helps separate application design from platform and model duties.'],
     gaps: ['Layer text alone does not mandate specific controls or test evidence.', 'Cross-border and sector rules still need legal interpretation (L1–L2).', 'Dynamic agent workflows stress static layer boundaries.'],
-    recommendations: ['Publish a one-page RACI per system referencing L1–L5.', 'Run tabletop exercises with real logs and vendor contacts.', 'Tie procurement security questionnaires explicitly to each layer.'],
+    recommendations: ['Publish a one-page accountability summary per system referencing L1–L5, with links to detailed activity-level assignments.', 'Run tabletop exercises with real logs and vendor contacts.', 'Tie procurement security questionnaires explicitly to each layer.'],
     alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT.map(f => ({ ...f }))
   };
 }
@@ -916,7 +916,9 @@ SCENARIO: ${scenario}
 Respond ONLY with a JSON object, no markdown, no backticks, no explanation. Use this exact structure with short string values:
 {"verdict":"FUNCTIONAL","verdictSummary":"One or two sentences max.","layers":[{"layer":"L1 — AI Business & Usage","finding":"Short finding.","status":"OK","owner":"Role name"},{"layer":"L2 — AI Information","finding":"Short finding.","status":"WARN","owner":"Role name"},{"layer":"L3 — AI Application","finding":"Short finding.","status":"GAP","owner":"Role name"},{"layer":"L4 — AI Platform","finding":"Short finding.","status":"OK","owner":"Role name"},{"layer":"L5 — AI Model Provider","finding":"Short finding.","status":"OK","owner":"Role name"}],"scores":{"accountabilityClarity":75,"regulatoryAlignment":60,"incidentResponse":50,"agenticCoverage":40,"practicalEnforceability":55},"strengths":["Strength one.","Strength two.","Strength three."],"gaps":["Gap one.","Gap two.","Gap three."],"recommendations":["Rec one.","Rec two.","Rec three."],"alternativeFrameworks":[{"name":"NIST AI RMF","origin":"NIST, 2023","description":"Govern, Map, Measure, Manage risk functions.","vsCoSAI":"One sentence comparison for this scenario.","verdict":"COMPLEMENTARY"},{"name":"ISO 42001","origin":"ISO/IEC, 2023","description":"AI management system standard.","vsCoSAI":"One sentence comparison.","verdict":"COMPLEMENTARY"},{"name":"EU AI Act","origin":"EU, 2024","description":"Risk-tiered regulatory obligations.","vsCoSAI":"One sentence comparison.","verdict":"STRONGER HERE"},{"name":"Google SAIF","origin":"Google, 2023","description":"Secure AI Framework for AI-specific risks.","vsCoSAI":"One sentence comparison.","verdict":"COMPLEMENTARY"}]}
 
-Fill in real values for this scenario. verdict must be FUNCTIONAL, PARTIAL, or GAPS_FOUND. status must be OK, WARN, or GAP. framework verdict must be COMPLEMENTARY, STRONGER HERE, or WEAKER HERE.`;
+Treat each layer row as one selected activity and its proposed owner, not the owner of the entire layer. Identify that activity in finding. Use one accountable persona and party per activity. Split other shared duties into separate concise entries in gaps or recommendations; flag unknown assignments as unresolved. Do not invent owners or proof of control effectiveness. Distinguish CoSAI v1.0 from companion proposals. Scores are illustrative judgments, not verified measurements.
+
+Fill in values supported by this scenario. verdict must be FUNCTIONAL, PARTIAL, or GAPS_FOUND. status must be OK, WARN, or GAP. framework verdict must be COMPLEMENTARY, STRONGER HERE, or WEAKER HERE.`;
 }
 
 function selectScenario(el) {

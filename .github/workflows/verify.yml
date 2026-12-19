@@ -57,6 +57,9 @@ jobs:
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
 
+      - name: Activity-level accountability copy tests
+        run: python3 build/test_accountability_copy.py
+
       - name: Claims-test page matches build_page.py
         run: python3 assess/claims-test/build_page.py --check
 

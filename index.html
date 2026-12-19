@@ -1157,7 +1157,7 @@
               <span><a href="/tools/relationship-map/">Trace risks and ownership</a> in the AI Security and Accountability Explorer.</span>
             </li>
             <li>
-              <span><a href="/tools/decision-record/">Export a Decision Record</a> that names one accountable persona per layer and records sign-off.</span>
+              <span><a href="/tools/decision-record/">Export a Decision Record</a> that records one accountable party per layer as a layer summary and sign-off. Record distinct activity owners separately.</span>
             </li>
           </ol>
         </div>
@@ -1167,9 +1167,7 @@
       <section class="autonomy-note" aria-label="Autonomy and override" data-llm="autonomy-override-do-not-move-owner">
         <div class="autonomy-note__inner">
           <p class="autonomy-note__text">
-            Autonomy level (L0 to L5) and override tier (T1 to T5) say how independently
-            a system may act and how it can be stopped. They do not change the accountable
-            party. That party remains one named persona per activity.
+            Autonomy level (L0 to L5) and override tier (T1 to T5) describe how independently a system may act and how it can be stopped. As autonomy increases, the distribution of duties changes; it does not automatically transfer an already assigned activity owner. Reassess the allocation and name exactly one accountable persona for each activity.
           </p>
         </div>
       </section>
@@ -1203,32 +1201,35 @@
                   triage assistant. Nurses interact directly.<br>
                   We wrote the system prompt and RAG.
                 </div>
-                <div class="feature-demo__label">Accountability analysis</div>
+                <div class="feature-demo__label">Illustrative activity-level accountability</div>
                 <div class="feature-demo__output-row">
-                  <span class="feature-demo__key">L1 governance</span>
-                  <span class="feature-demo__val">Customer</span>
+                  <span class="feature-demo__key">L1 clinical-use policy</span>
+                  <span class="feature-demo__val">Customer · AI System Governance</span>
                 </div>
                 <div class="feature-demo__output-row">
-                  <span class="feature-demo__key">L2 patient data</span>
-                  <span class="feature-demo__val">Shared</span>
+                  <span class="feature-demo__key">L2 classify patient data</span>
+                  <span class="feature-demo__val">Customer · Data Provider</span>
+                </div>
+                <div class="feature-demo__output-row">
+                  <span class="feature-demo__key">L2 provider data handling</span>
+                  <span class="feature-demo__val">Provider · Data Provider</span>
                 </div>
                 <div class="feature-demo__output-row">
                   <span class="feature-demo__key">L3 system prompt / RAG</span>
-                  <span class="feature-demo__val">Customer</span>
+                  <span class="feature-demo__val">Customer · Application Developer</span>
                 </div>
                 <div class="feature-demo__output-row">
                   <span class="feature-demo__key">L4 API / runtime</span>
-                  <span class="feature-demo__val">OpenAI</span>
+                  <span class="feature-demo__val">Provider · AI Model Serving</span>
                 </div>
                 <div class="feature-demo__output-row">
-                  <span class="feature-demo__key">L5 model</span>
-                  <span class="feature-demo__val">OpenAI</span>
+                  <span class="feature-demo__key">L5 model safety validation</span>
+                  <span class="feature-demo__val">Provider · AI Model Provider</span>
                 </div>
                 <div class="feature-demo__flags">
-                  HIPAA: customer owns BAA and audit logs<br>
-                  Human oversight required at L3 (clinical)<br>
-                  Sample output; L2 AI-PaaS is shared in the matrix.<br>
-                  Shared means both sides do work. One person is still accountable.
+                  Illustrative roles, not actual assignments or a clinical or compliance assessment.<br>
+                  Verify provider data handling, applicable agreements, logging and human oversight.<br>
+                  L2 AI-PaaS is shared in the matrix: split its activities and assign one accountable party to each.
                 </div>
               </div>
             </div>
@@ -1368,7 +1369,7 @@
             </li>
           </ul>
           <p class="layers__footnote">
-            Accountability shifts by operating model. In AI-SaaS, the provider owns L3–L5.
+            The operating model changes the responsibility split. In AI-SaaS, the provider manages L3–L5 services; customer duties may remain.
             In IaaS, you own nearly the entire enforcement path.
             <a href="/framework/#operating-models">See the full operating model matrix →</a>
             <a href="/framework/security-lifecycle/">How this applies across the AI security lifecycle →</a>
@@ -1384,7 +1385,7 @@
             <p class="section__label">Interactive tools</p>
             <h2 id="tools-heading">Browser-based. No account. Most tools stay on your device.</h2>
             <p>Assessment tools and references built on the framework. They keep state in your browser and export as JSON or PDF. The SRF Stress Test builds a copy-paste prompt for your own model (see that tool’s privacy note).</p>
-            <p><a href="/capabilities/">Find a security capability by task</a>.</p>
+            <p style="margin-top: var(--sp-3);"><a href="/capabilities/" style="display: inline-flex; align-items: center; min-height: 44px;">Find a security capability by task</a>.</p>
           </div>
           <div class="tools-group">
             <h3 class="tools-group__heading" id="tools-assess">Assess</h3>
@@ -1431,7 +1432,7 @@
                     <span class="tool-list__name">Accountability Decision Record</span>
                     <span class="tool-list__meta">PDF export</span>
                   </span>
-                  <p class="tool-list__desc">Name one accountable party per layer for a specific deployment, flag residual gaps, and export a signed one-page record.</p>
+                  <p class="tool-list__desc">Record one accountable party per layer as a layer summary for a deployment, flag residual gaps, and export a one-page record. Activity-level assignments remain separate.</p>
                 </a>
               </li>
             </ul>
