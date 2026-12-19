@@ -7,7 +7,7 @@
     <title>AI Accountability Decision Record | CoSAI SRF</title>
     <meta
       name="description"
-      content="Turn the CoSAI AI Shared Responsibility Framework into a signed one-page approval. Record a coordination owner per layer for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device."
+      content="Turn the CoSAI AI Shared Responsibility Framework into a signed one-page approval. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device."
     />
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="styles.css" />
@@ -20,7 +20,7 @@
   "@type": "WebApplication",
   "name": "CoSAI SRF Accountability Decision Record",
   "url": "https://aisharedresponsibility.com/tools/decision-record/",
-  "description": "Generates a signable one-page accountability decision record for a specific AI deployment. Records a coordination owner per SRF layer, records the operating model and residual gaps, and exports to PDF and JSON.",
+  "description": "Generates a signable one-page accountability decision record for a specific AI deployment. Records one accountable party per SRF layer as a layer summary, records the operating model and residual gaps, and exports to PDF and JSON.",
   "applicationCategory": "BusinessApplication",
   "publisher": {
     "@type": "Organization",
@@ -42,7 +42,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="AI Accountability Decision Record | CoSAI SRF" />
-    <meta property="og:description" content="Turn the CoSAI AI Shared Responsibility Framework into a signed one-page approval. Record a coordination owner per layer for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device." />
+    <meta property="og:description" content="Turn the CoSAI AI Shared Responsibility Framework into a signed one-page approval. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/decision-record/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -69,7 +69,7 @@
         </svg>
         <div>
           <div class="header-title">Accountability Decision Record</div>
-          <div class="header-sub">Layer-level coordination owners, for one deployment, signed and exportable</div>
+          <div class="header-sub">One accountable party per layer as a layer summary, for one deployment, signed and exportable</div>
         </div>
         <div class="header-badge">DECISION</div>
         <a class="header-home" href="/tools/">← All tools</a>
@@ -110,7 +110,7 @@
         <h1 id="intro-heading" class="page-hero__title">Accountability Decision Record</h1>
         <p class="intro-block__lede">
           The framework tells you who <em>should</em> be accountable. This turns that into the
-          artifact your organization keeps: a one-page record that names a coordination owner for each SRF layer of one specific deployment, captures residual gaps, and carries a sign-off. Document activity-level assignments separately; this summary is not evidence that every activity is owned or every control is effective.
+          artifact your organization keeps: a one-page record that names one accountable party for each SRF layer of one specific deployment as a layer summary, captures residual gaps, and carries a sign-off. Document activity-level assignments separately; this summary is not evidence that every activity is owned or every control is effective.
         </p>
       </section>
 
@@ -197,7 +197,7 @@
           <fieldset class="fs">
             <legend class="fs__legend">2. Accountability by layer</legend>
             <p class="fs__hint">
-              Name one coordination owner per layer for this summary. The operating-model matrix identifies a responsibility split, not a single owner for all activities. Split shared duties into distinct activities and document their accountable parties separately.
+              Name one accountable party per layer for this summary. The operating-model matrix identifies a responsibility split, not a single owner for all activities. Split shared duties into distinct activities and document their accountable parties separately.
             </p>
             <div id="layers"></div>
           </fieldset>

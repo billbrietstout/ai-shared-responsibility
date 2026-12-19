@@ -1,5 +1,5 @@
 /* Accountability Decision Record
- * Records layer-level coordination owners for a single
+ * Records one accountable party per SRF layer as a layer summary for a single
  * deployment, then exports a signable one-page record. No backend, no tracking;
  * all state lives in localStorage. */
 (function () {
