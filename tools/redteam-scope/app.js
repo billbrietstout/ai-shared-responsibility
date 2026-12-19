@@ -137,6 +137,39 @@
     return RT().layerUnresolvedForExport(state, layer);
   }
 
+  function l5HasRealStoredOwner(ls) {
+    if (!ls) return false;
+    if (ls.authRef && String(ls.authRef).trim()) return true;
+    var ownerType = ls.ownerType;
+    return ownerType === "customer" || ownerType === "provider" || ownerType === "other";
+  }
+
+  function focusL5OwnerControl() {
+    var card = $("#layers").querySelector('[data-layer-id="L5"]');
+    if (!card) return;
+    var active = card.querySelector(".seg__btn.is-active");
+    if (active) {
+      active.focus();
+      return;
+    }
+    var tag = card.querySelector(".layer-card__tag");
+    if (tag) {
+      tag.setAttribute("tabindex", "-1");
+      tag.focus();
+    }
+  }
+
+  function recordDetailsOpenState() {
+    var root = $("#record");
+    var openState = { excluded: false, stopScenarios: false };
+    if (!root) return openState;
+    var excluded = root.querySelector("details[data-record-excluded-threats]");
+    if (excluded && excluded.open) openState.excluded = true;
+    var stop = root.querySelector("details[data-record-stop-scenarios]");
+    if (stop && stop.open) openState.stopScenarios = true;
+    return openState;
+  }
+
   /* Authorization-required and out-of-scope layers should carry a reference to
      what was actually granted, otherwise the tool is scoping on assumption. */
   function authMissing(layer, tierKey) {
@@ -421,6 +454,7 @@
         save();
         replaceLayerCard("L5");
         renderRecord();
+        focusL5OwnerControl();
       });
       var clearBtn = el("button", "btn btn--ghost", "Clear and choose again");
       clearBtn.type = "button";
@@ -530,6 +564,7 @@
 
   function renderRecord() {
     var r = $("#record");
+    var detailsOpen = recordDetailsOpenState();
     r.innerHTML = "";
 
     r.appendChild(el("div", "rec-eyebrow", "AI Red Team Scoping Record"));
@@ -601,7 +636,7 @@
       });
       r.appendChild(depBlock);
     }
-    appendRecordThreats(r);
+    appendRecordThreats(r, detailsOpen);
     var modelPreview = RT().buildExportModel(exportContext(""));
     (modelPreview.narrativeBlocks || []).forEach(function (block) {
       if (block.type === "heading" && (block.text.indexOf("Testing emphasis") === 0 || block.text.indexOf("Test scenarios") === 0 || block.text.indexOf("Threats limited") === 0)) {
@@ -668,7 +703,8 @@
     return RT().verticalLabel(v);
   }
 
-  function appendRecordThreats(root) {
+  function appendRecordThreats(root, detailsOpen) {
+    detailsOpen = detailsOpen || { excluded: false, stopScenarios: false };
     var threats = relevantThreats();
     var vertical = activeIndustryVertical();
     var excluded = RT().excludedThreats(DATA.threats, state.vertical);
@@ -707,12 +743,14 @@
           li.appendChild(el("div", "rec-block__p", note));
         });
         if (t.id === "stopnoncompliance") {
-          var details = el("details");
-          details.appendChild(el("summary", null, "Test scenarios for stopnoncompliance"));
+          var scenarios = el("details");
+          scenarios.dataset.recordStopScenarios = "true";
+          if (detailsOpen.stopScenarios) scenarios.open = true;
+          scenarios.appendChild(el("summary", null, "Test scenarios for stopnoncompliance"));
           RT().scenarioLines(t).forEach(function (line) {
-            details.appendChild(el("p", "rec-block__p", line));
+            scenarios.appendChild(el("p", "rec-block__p", line));
           });
-          li.appendChild(details);
+          li.appendChild(scenarios);
         }
         list.appendChild(li);
       });
@@ -721,6 +759,8 @@
     root.appendChild(block);
     if (excluded.length) {
       var details = el("details", "rec-block");
+      details.dataset.recordExcludedThreats = "true";
+      if (detailsOpen.excluded) details.open = true;
       var includedBit = includedCount ? ", " + includedCount + " included for review" : "";
       details.appendChild(el("summary", null, "Threats limited to other sectors (" + excluded.length + ")" + includedBit));
       excluded.forEach(function (t) {
@@ -827,9 +867,6 @@
     bindField("f-vendor", "vendor", refreshLayerCardsWarnings);
     bindField("f-testers", "testers");
     bindField("f-model", "model", function () {
-      if (state.layers.L5 && (state.layers.L5.ownerType || state.layers.L5.authRef)) {
-        state.l5OwnerNeedsReconfirmation = state.model === "Self-Managed";
-      }
       renderModelDesc();
       renderLayers();
     });
@@ -858,7 +895,7 @@
     function markOwnership(value) {
       var previous = state.modelOwnership;
       state.modelOwnership = value;
-      if (previous && previous !== value && state.layers.L5 && (state.layers.L5.ownerType || state.layers.L5.authRef)) {
+      if (previous && previous !== value && l5HasRealStoredOwner(state.layers.L5)) {
         state.l5OwnerNeedsReconfirmation = true;
       }
       save();

@@ -159,9 +159,24 @@ async function run() {
     await page.evaluate(() => localStorage.removeItem("srf-decision-record-v1"));
     await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
     await page.waitForSelector("#f-model");
-    await fillNamedRecord(page);
     await page.select("#f-model", "Self-Managed");
     await page.waitForSelector("#model-ownership:not([hidden])");
+    const freshSelfManaged = await page.evaluate(() => ({
+      notice: !!document.querySelector("#l5-reconfirm-keep"),
+      layers: document.querySelector("#layers").innerText,
+      record: document.querySelector("#record").innerText
+    }));
+    check("fresh Self-Managed does not show L5 reconfirmation before any ownership change",
+      !freshSelfManaged.notice &&
+      freshSelfManaged.layers.indexOf("Confirm the L5 finding owner still applies.") === -1 &&
+      freshSelfManaged.record.indexOf("Needs reconfirmation") === -1,
+      freshSelfManaged.layers);
+    await page.select("#f-model", "AI-PaaS");
+    await page.select("#f-model", "Self-Managed");
+    const roundTripSelfManaged = await page.evaluate(() => !!document.querySelector("#l5-reconfirm-keep"));
+    check("returning to Self-Managed without an ownership change does not re-trigger reconfirmation", !roundTripSelfManaged);
+
+    await fillNamedRecord(page);
 
     const blank = await page.evaluate(() => ({
       customer: document.querySelector("#f-ownership-customer").checked,
@@ -248,6 +263,17 @@ async function run() {
       stale.indexOf("Layer 5 model ownership changed. Confirm the L5 finding owner still applies.") !== -1 &&
       stale.indexOf("Needs reconfirmation") !== -1);
     await page.click("#l5-reconfirm-keep");
+    const keepFocus = await page.evaluate(() => {
+      const el = document.activeElement;
+      return {
+        body: el === document.body,
+        layerOwner: el && el.dataset && el.dataset.layerOwner ? el.dataset.layerOwner : "",
+        segBtn: !!(el && el.classList && el.classList.contains("seg__btn"))
+      };
+    });
+    check("Keep moves focus to the selected L5 owner control",
+      !keepFocus.body && keepFocus.segBtn && keepFocus.layerOwner.indexOf("L5:") === 0,
+      JSON.stringify(keepFocus));
     const supplierPreview = await page.$eval("#record", (el) => el.innerText);
     check("external supplier preview names Layer 5 model ownership",
       supplierPreview.indexOf("External model supplier") !== -1);

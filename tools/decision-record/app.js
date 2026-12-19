@@ -122,6 +122,35 @@
     return false;
   }
 
+  function l5HasRealStoredOwner(ls) {
+    if (!ls) return false;
+    var ownerType = ls.ownerType;
+    return ownerType === "customer" || ownerType === "provider" || ownerType === "other";
+  }
+
+  function focusL5OwnerControl() {
+    var cards = $("#layers").querySelectorAll(".layer-card");
+    var card = null;
+    for (var i = 0; i < cards.length; i++) {
+      var tag = cards[i].querySelector(".layer-card__tag");
+      if (tag && tag.textContent === "L5") {
+        card = cards[i];
+        break;
+      }
+    }
+    if (!card) return;
+    var active = card.querySelector(".seg__btn.is-active");
+    if (active) {
+      active.focus();
+      return;
+    }
+    var heading = card.querySelector(".layer-card__tag");
+    if (heading) {
+      heading.setAttribute("tabindex", "-1");
+      heading.focus();
+    }
+  }
+
   function layerUnresolved(layer) {
     var id = layer.id;
     var ls = state.layers[id] || {};
@@ -335,6 +364,7 @@
           save();
           renderLayers();
           renderRecord();
+          focusL5OwnerControl();
         });
         var clearBtn = el("button", "btn btn--ghost", "Clear and choose again");
         clearBtn.type = "button";
@@ -478,9 +508,6 @@
     bindField("f-org", "org", renderLayers);
     bindField("f-vendor", "vendor", renderLayers);
     bindField("f-model", "model", function () {
-      if (state.layers.L5 && state.layers.L5.ownerType) {
-        state.l5OwnerNeedsReconfirmation = state.model === "Self-Managed";
-      }
       buildModelSelect();
       renderModelDesc();
       renderLayers();
@@ -490,7 +517,7 @@
     function setOwnership(value) {
       var previous = state.modelOwnership;
       state.modelOwnership = value;
-      if (previous && previous !== value && state.layers.L5 && state.layers.L5.ownerType) {
+      if (previous && previous !== value && l5HasRealStoredOwner(state.layers.L5)) {
         state.l5OwnerNeedsReconfirmation = true;
       }
       save();

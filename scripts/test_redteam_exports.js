@@ -509,6 +509,67 @@ async function browserDownloads() {
       importAlert.indexOf("Rules of engagement / exclusions") !== -1 &&
       importAlert.indexOf("Evidence handling notes") !== -1,
       importAlert);
+
+    await page.evaluate(() => localStorage.removeItem("srf-redteam-scope-v1"));
+    await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
+    await page.waitForSelector("#f-model");
+    await page.select("#f-model", "Self-Managed");
+    const freshSelfManaged = await page.evaluate(() => ({
+      notice: !!document.querySelector("#l5-reconfirm-keep"),
+      layers: document.querySelector("#layers").innerText
+    }));
+    check("fresh Self-Managed does not show a false L5 reconfirmation notice",
+      !freshSelfManaged.notice &&
+      freshSelfManaged.layers.indexOf("Confirm the L5 finding owner still applies.") === -1,
+      freshSelfManaged.layers);
+    await page.select("#f-model", "AI-SaaS");
+    await page.select("#f-model", "Self-Managed");
+    const roundTripSelfManaged = await page.evaluate(() => !!document.querySelector("#l5-reconfirm-keep"));
+    check("returning to Self-Managed without an ownership change does not re-trigger reconfirmation", !roundTripSelfManaged);
+
+    await page.select("#f-vertical", "healthcare");
+    await page.waitForSelector("details[data-record-excluded-threats]");
+    await page.evaluate(() => {
+      const details = document.querySelector("details[data-record-excluded-threats]");
+      if (details) details.open = true;
+    });
+    await page.waitForSelector("#include-unencryptedcui");
+    await page.evaluate(() => {
+      const box = document.getElementById("include-unencryptedcui");
+      if (!box) throw new Error("missing include-unencryptedcui");
+      box.checked = true;
+      box.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const optInState = await page.evaluate(() => ({
+      open: !!(document.querySelector("details[data-record-excluded-threats]") && document.querySelector("details[data-record-excluded-threats]").open),
+      focusedId: document.activeElement && document.activeElement.id,
+      body: document.activeElement === document.body
+    }));
+    check("opt-in keeps excluded-threats disclosure open", optInState.open);
+    check("opt-in keeps keyboard focus on the toggled checkbox",
+      !optInState.body && optInState.focusedId === "include-unencryptedcui",
+      JSON.stringify(optInState));
+
+    await page.click("#f-ownership-customer");
+    await page.click('[data-layer-id="L5"] .seg__btn[data-owner="other"]');
+    await page.$eval("#L5-owner-other", (el) => {
+      el.value = "Named L5 owner";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.click("#f-ownership-supplier");
+    await page.waitForSelector("#l5-reconfirm-keep");
+    await page.click("#l5-reconfirm-keep");
+    const keepFocus = await page.evaluate(() => ({
+      body: document.activeElement === document.body,
+      owner: document.activeElement && document.activeElement.dataset && document.activeElement.dataset.owner
+    }));
+    check("Keep moves focus to the selected L5 owner control in the scoping tool",
+      !keepFocus.body && keepFocus.owner === "other",
+      JSON.stringify(keepFocus));
+
+    const jsonInputHtml = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/json-input/index.html"), "utf8");
+    check("JSON input table region has a distinct landmark label",
+      jsonInputHtml.indexOf('aria-label="Fields in the export table"') !== -1);
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
