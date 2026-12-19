@@ -1,14 +1,17 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "source": "CoSAI SRF v1.0 (May 26, 2026), OASIS Open / Coalition for Secure AI Workstream 2",
-  "operating_model_schema_note": "The four cosai-core operating models (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS) each resolve a layer's responsibility to a single string from responsibility_values in matrix.json, because each describes one customer receiving a service from one vendor. The proposed-extension operating model 'Federated-Consortium' cannot honestly resolve to one of those same responsibility_values: TAP-010 splits every layer into two domains, Shared Commons and Participant Sovereign Assets, each with its own accountable party, and collapsing that into one existing value would either overstate the core coordinator's reach into participant-owned assets or overstate a participant's authority over the shared base, both of which TAP-010's anti-capture rule forbids. To avoid breaking existing consumers of operating_models (tools/redteam-scope/app.js, tools/decision-record/app.js, and build/generate_knowledge_layer.py all read layer.operating_models[model] as a plain string), operating_models.Federated-Consortium is kept as the string 'split', a value distinct from the four responsibility_values so it renders visibly as its own case rather than being mistaken for one of the four cosai-core values. The actual two-party breakdown for each layer lives in the new sibling key federated_consortium_split below, which none of the existing code paths read, so nothing currently deployed changes behavior until federated_consortium_split is explicitly wired into a page.",
+  "operating_model_schema_note": "The four cosai-core operating models (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS) each resolve a layer's responsibility to a single string from responsibility_values in matrix.json, because each describes one customer receiving a service from one vendor. The proposed-extension operating model 'Federated-Consortium' cannot honestly resolve to one of those same responsibility_values: TAP-010 splits every layer into two domains, Shared Commons and Participant Sovereign Assets, each with its own accountable party, and collapsing that into one existing value would either overstate the core coordinator's reach into participant-owned assets or overstate a participant's authority over the shared base, both of which TAP-010's anti-capture rule forbids. To avoid breaking existing consumers of operating_models (tools/redteam-scope/app.js, tools/decision-record/app.js, and build/generate_knowledge_layer.py all read layer.operating_models[model] as a plain string), operating_models.Federated-Consortium is kept as the string 'split', a value distinct from the four responsibility_values so it renders visibly as its own case rather than being mistaken for one of the four cosai-core values. The actual two-party breakdown for each layer lives in the new sibling key federated_consortium_split below, which none of the existing code paths read, so nothing currently deployed changes behavior until federated_consortium_split is explicitly wired into a page. The proposed-extension operating model Self-Managed stores customer-owned on L1 to L4 and model-ownership-dependent on L5, with the sibling key self_managed_l5_options holding customer_owned and external_supplier so string-reading consumers do not crash.",
   "layers": [
     {
       "id": "L1",
       "name": "AI Business & Usage",
       "short": "Business",
       "color_var": "--l1",
-      "personas": ["AI System Users", "AI System Governance"],
+      "personas": [
+        "AI System Users",
+        "AI System Governance"
+      ],
       "description": "Governance, strategy, and compliance at the executive and business-unit level. This layer owns regulatory obligations, acceptable-use policy, and incident governance. Cascades security and governance requirements down to all supporting layers.",
       "components": [
         "Capabilities & Business Strategy",
@@ -16,11 +19,12 @@
         "Business Units & Accountability"
       ],
       "operating_models": {
-        "AI-SaaS":    "shared",
-        "AI-PaaS":    "customer-owned",
+        "AI-SaaS": "shared",
+        "AI-PaaS": "customer-owned",
         "Agent-PaaS": "customer-owned",
-        "IaaS":       "customer-owned",
-        "Federated-Consortium": "split"
+        "IaaS": "customer-owned",
+        "Federated-Consortium": "split",
+        "Self-Managed": "customer-owned"
       },
       "federated_consortium_split": {
         "shared_commons": "consortium-core-coordinator",
@@ -33,7 +37,9 @@
       "name": "AI Information",
       "short": "Information",
       "color_var": "--l2",
-      "personas": ["Data Provider"],
+      "personas": [
+        "Data Provider"
+      ],
       "description": "Data ownership, quality, and privacy. Accountable for training data provenance, master data management, privacy controls, and data classification decisions that constrain what AI systems can access at runtime.",
       "components": [
         "Master Data Management",
@@ -41,11 +47,12 @@
         "AI Training Data"
       ],
       "operating_models": {
-        "AI-SaaS":    "shared",
-        "AI-PaaS":    "shared",
+        "AI-SaaS": "shared",
+        "AI-PaaS": "shared",
         "Agent-PaaS": "shared",
-        "IaaS":       "customer-owned",
-        "Federated-Consortium": "split"
+        "IaaS": "customer-owned",
+        "Federated-Consortium": "split",
+        "Self-Managed": "customer-owned"
       },
       "federated_consortium_split": {
         "shared_commons": "consortium-core-coordinator",
@@ -58,7 +65,10 @@
       "name": "AI Application",
       "short": "Application",
       "color_var": "--l3",
-      "personas": ["Application Developer", "Agentic Platform & Framework Providers"],
+      "personas": [
+        "Application Developer",
+        "Agentic Platform & Framework Providers"
+      ],
       "description": "Development, integration, and testing of AI-powered applications. Responsible for guardrails, input validation, output filtering, prompt engineering, RAG pipelines, and agent orchestration logic.",
       "components": [
         "Agents & Orchestration Models",
@@ -66,11 +76,12 @@
         "Application Platforms"
       ],
       "operating_models": {
-        "AI-SaaS":    "shared",
-        "AI-PaaS":    "shared",
+        "AI-SaaS": "shared",
+        "AI-PaaS": "shared",
         "Agent-PaaS": "shared",
-        "IaaS":       "customer-owned",
-        "Federated-Consortium": "split"
+        "IaaS": "customer-owned",
+        "Federated-Consortium": "split",
+        "Self-Managed": "customer-owned"
       },
       "federated_consortium_split": {
         "shared_commons": "N/A",
@@ -83,7 +94,10 @@
       "name": "AI Platform",
       "short": "Platform",
       "color_var": "--l4",
-      "personas": ["AI Platform Provider", "AI Model Serving"],
+      "personas": [
+        "AI Platform Provider",
+        "AI Model Serving"
+      ],
       "description": "Infrastructure, APIs, and runtime services for hosting, training, and serving AI models. Covers compute, LLM gateways, model routers, guardrail infrastructure, and platform-level IAM. Provides the operating environment that L3 applications run on.",
       "components": [
         "Guardrails & Safety Systems",
@@ -91,11 +105,12 @@
         "LLM Routers & Gateways"
       ],
       "operating_models": {
-        "AI-SaaS":    "shared",
-        "AI-PaaS":    "shared",
+        "AI-SaaS": "shared",
+        "AI-PaaS": "shared",
         "Agent-PaaS": "shared",
-        "IaaS":       "customer-owned",
-        "Federated-Consortium": "split"
+        "IaaS": "customer-owned",
+        "Federated-Consortium": "split",
+        "Self-Managed": "customer-owned"
       },
       "federated_consortium_split": {
         "shared_commons": "consortium-core-coordinator",
@@ -108,7 +123,9 @@
       "name": "AI Model Provider",
       "short": "Model Provider",
       "color_var": "--l5",
-      "personas": ["AI Model Provider"],
+      "personas": [
+        "AI Model Provider"
+      ],
       "description": "Foundation models, model governance, and model-artifact supply-chain provenance (weights, training data, BoAIM or SBOM, signing). Accountable for model architecture security, model cards, vulnerability disclosure, and governance of model distribution. Enterprise third-party risk for vendors that are not model providers is L1, scored at the vendor's home layer. Responsibility assignment depends on licensing and deployment approach.",
       "components": [
         "Model Distribution",
@@ -116,16 +133,21 @@
         "Foundation Models"
       ],
       "operating_models": {
-        "AI-SaaS":    "N/A",
-        "AI-PaaS":    "model-evaluation",
+        "AI-SaaS": "N/A",
+        "AI-PaaS": "model-evaluation",
         "Agent-PaaS": "shared",
-        "IaaS":       "customer-owned",
-        "Federated-Consortium": "split"
+        "IaaS": "customer-owned",
+        "Federated-Consortium": "split",
+        "Self-Managed": "model-ownership-dependent"
       },
       "federated_consortium_split": {
         "shared_commons": "consortium-core-coordinator",
         "sovereign_assets": "sovereign-participant-node",
         "note": "Core coordinator is accountable for the Shared Base release, its model card, and contribution acceptance/rejection. Each node is accountable for its own local CPT, fine-tuning, and any sovereign derivative model it builds downstream, with no contribution-back requirement (TAP-010, Participant Sovereign Assets)."
+      },
+      "self_managed_l5_options": {
+        "customer_owned": "customer-owned",
+        "external_supplier": "shared"
       }
     }
   ]

@@ -2724,10 +2724,10 @@ async function testUsersPersonaControls(browser, base) {
   const hor2 = health.find((c) => c.id === "SRF-L1-HOR-002");
   const dev6 = readData("common-controls.json").controls.find((c) => c.id === "SRF-COM-L1-001");
   const allUsers = (c) => Object.keys(c.accountable_by_model).length > 0 && Object.values(c.accountable_by_model).every((p) => p === "ai-system-users") && c.accountable_persona === "ai-system-users";
-  check("data: DEV-003 and HOR-002 name ai-system-users on each model they already mapped, with models unchanged", allUsers(dev3) && allUsers(hor2) && sameSet(Object.keys(dev3.accountable_by_model), ["AI-SaaS", "AI-PaaS", "Agent-PaaS"]) && sameSet(Object.keys(hor2.accountable_by_model), ["AI-SaaS", "Agent-PaaS", "IaaS"]) && sameSet(dev3.operating_models, ["AI-SaaS", "AI-PaaS", "Agent-PaaS"]) && sameSet(hor2.operating_models, ["SaMD-Cloud", "EHR-Embedded", "Agent-Clinical", "On-Premise"]), "unexpected");
+  check("data: DEV-003 and HOR-002 name ai-system-users on each model they already mapped, with models unchanged", allUsers(dev3) && allUsers(hor2) && sameSet(Object.keys(dev3.accountable_by_model), ["AI-SaaS", "AI-PaaS", "Agent-PaaS"]) && sameSet(Object.keys(hor2.accountable_by_model), ["AI-SaaS", "Agent-PaaS", "IaaS", "Self-Managed"]) && sameSet(dev3.operating_models, ["AI-SaaS", "AI-PaaS", "Agent-PaaS"]) && sameSet(hor2.operating_models, ["SaMD-Cloud", "EHR-Embedded", "Agent-Clinical", "On-Premise", "Self-Managed"]), "unexpected");
   check("data: both descriptions say AI System Governance still issues the policy", /AI System Governance issues and maintains the policy/.test(dev3.description) && /AI System Governance issues and maintains the policy/.test(hor2.description), "missing sentence");
-  check("data: SRF-COM-L1-001 is an L1 sector-neutral control owned by ai-system-users on all four models", !!dev6 && dev6.layer === "L1" && allUsers(dev6) && sameSet(Object.keys(dev6.accountable_by_model), MODELS) && sameSet(dev6.operating_models, MODELS), JSON.stringify(dev6 && dev6.accountable_by_model));
-  check("data: SRF-COM-L1-001 has no sector operating model", !!dev6 && dev6.operating_models.every((m) => MODELS.indexOf(m) !== -1), "sector model present");
+  check("data: SRF-COM-L1-001 is an L1 sector-neutral control owned by ai-system-users on all four models", !!dev6 && dev6.layer === "L1" && allUsers(dev6) && sameSet(Object.keys(dev6.accountable_by_model), MODELS.concat(["Self-Managed"])) && sameSet(dev6.operating_models, MODELS.concat(["Self-Managed"])), JSON.stringify(dev6 && dev6.accountable_by_model));
+  check("data: SRF-COM-L1-001 has no sector operating model", !!dev6 && dev6.operating_models.every((m) => MODELS.indexOf(m) !== -1 || m === "Self-Managed"), "sector model present");
   const page = await openPersonaChain(browser, base, 1280, 900, "?type=persona&node=ai-system-users&view=list");
   await page.evaluate(() => {
     for (let i = 0; i < 10; i++) {
@@ -2823,6 +2823,7 @@ async function testCitedObligationLinks(browser, base) {
 
   const controlPage = await openPage(browser, base, 1280, 900, "?type=control&node=common:SRF-COM-L5-001&view=list");
   await sleep(400);
+  await expandColumn(controlPage, "risk");
   const selectsBefore = await controlPage.$$eval("#chain-board button.chain-combo__trigger", (els) => els.map((el) => el.parentNode.querySelectorAll(".chain-combo__option").length));
   const controlEdges = await riskControlEdges(controlPage);
   const solidPair = pair(controlEdges, solidRisk, controlId);

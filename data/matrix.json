@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "source": "CoSAI SRF v1.0 (May 26, 2026) §3.2.1",
   "party_model_note": "Each model declares the two parties whose responsibility its cells describe. The four cosai-core models describe one customer receiving a service from one vendor, so their parties are customer and provider. The proposed-extension model Federated-Consortium describes peers rather than a supply chain, so its parties are the two governing domains TAP-010 defines: the Shared Commons and Participant Sovereign Assets. Read column labels and cell keys from model.parties rather than assuming customer and provider.",
   "models": [
@@ -9,8 +9,14 @@
       "short": "AI-SaaS",
       "provenance": "cosai-core",
       "parties": [
-        { "key": "customer", "label": "Customer responsibility" },
-        { "key": "provider", "label": "Provider responsibility" }
+        {
+          "key": "customer",
+          "label": "Customer responsibility"
+        },
+        {
+          "key": "provider",
+          "label": "Provider responsibility"
+        }
       ],
       "description": "Provider supplies a managed AI application. Customer retains business governance and supplies context data; provider assumes technical responsibility for the application, platform, and model."
     },
@@ -20,8 +26,14 @@
       "short": "AI-PaaS",
       "provenance": "cosai-core",
       "parties": [
-        { "key": "customer", "label": "Customer responsibility" },
-        { "key": "provider", "label": "Provider responsibility" }
+        {
+          "key": "customer",
+          "label": "Customer responsibility"
+        },
+        {
+          "key": "provider",
+          "label": "Provider responsibility"
+        }
       ],
       "description": "Customer builds and operates the application layer on a provider-managed AI platform. Customer owns business governance and the application; provider manages the platform and foundational model."
     },
@@ -31,8 +43,14 @@
       "short": "Agent-PaaS",
       "provenance": "cosai-core",
       "parties": [
-        { "key": "customer", "label": "Customer responsibility" },
-        { "key": "provider", "label": "Provider responsibility" }
+        {
+          "key": "customer",
+          "label": "Customer responsibility"
+        },
+        {
+          "key": "provider",
+          "label": "Provider responsibility"
+        }
       ],
       "description": "Customer owns agent definitions and business logic on a provider-managed orchestration runtime. Responsibility at L3 and L5 is shared as both parties control distinct parts of the agentic stack."
     },
@@ -42,8 +60,14 @@
       "short": "IaaS",
       "provenance": "cosai-core",
       "parties": [
-        { "key": "customer", "label": "Customer responsibility" },
-        { "key": "provider", "label": "Provider responsibility" }
+        {
+          "key": "customer",
+          "label": "Customer responsibility"
+        },
+        {
+          "key": "provider",
+          "label": "Provider responsibility"
+        }
       ],
       "description": "Maximum customer responsibility. Customer builds and operates the application, platform, and model layers. Provider is accountable only for the physical and virtual infrastructure underpinning L4."
     },
@@ -60,59 +84,211 @@
         ]
       },
       "parties": [
-        { "key": "shared_commons", "label": "Shared Commons (core coordinator)" },
-        { "key": "sovereign_assets", "label": "Sovereign assets (participant node)" }
+        {
+          "key": "shared_commons",
+          "label": "Shared Commons (core coordinator)"
+        },
+        {
+          "key": "sovereign_assets",
+          "label": "Sovereign assets (participant node)"
+        }
       ],
       "description": "Institutions participate as self-governing peers rather than as customers of a vendor. Every layer splits into two governing domains: a Shared Commons that stays open and independently usable, and Participant Sovereign Assets that each participant controls unless it voluntarily contributes them. A participant runs the full stack locally and contributes only governed model-weight updates.",
       "controls": "https://aisharedresponsibility.com/data/tapestry-controls.json"
+    },
+    {
+      "id": "Self-Managed",
+      "name": "Self-Managed",
+      "short": "Self-Managed",
+      "provenance": "proposed-extension",
+      "site_extension_notice": "Site extension by aisharedresponsibility.com. Not part of CoSAI SRF v1.0.",
+      "parties": [
+        {
+          "key": "customer",
+          "label": "Customer responsibility"
+        },
+        {
+          "key": "supplier",
+          "label": "Optional external model or software supplier"
+        }
+      ],
+      "l5_variants": [
+        "customer_owned",
+        "external_supplier"
+      ],
+      "description": "Site extension by aisharedresponsibility.com. The customer owns and runs Layers 1 to 4 on infrastructure it controls. Layer 5 depends on who owns the model."
     }
   ],
   "responsibility_values": {
-    "customer-owned":    { "label": "Customer",         "weight": 3, "provenance": "cosai-core" },
-    "shared":            { "label": "Shared",           "weight": 2, "provenance": "cosai-core", "note": "Shared means both sides do work. One person is still accountable." },
-    "provider-managed":  { "label": "Provider",         "weight": 1, "provenance": "cosai-core" },
-    "model-evaluation":  { "label": "Model evaluation",  "weight": 2, "provenance": "cosai-core" },
-    "N/A":               { "label": "N/A",              "weight": 0, "provenance": "cosai-core" },
-    "participant-owned": { "label": "Participant",      "weight": 3, "provenance": "proposed-extension" },
-    "commons-governed":  { "label": "Commons",          "weight": 2, "provenance": "proposed-extension" }
+    "customer-owned": {
+      "label": "Customer",
+      "weight": 3,
+      "provenance": "cosai-core"
+    },
+    "shared": {
+      "label": "Shared",
+      "weight": 2,
+      "provenance": "cosai-core",
+      "note": "Shared means both sides do work. One person is still accountable."
+    },
+    "provider-managed": {
+      "label": "Provider",
+      "weight": 1,
+      "provenance": "cosai-core"
+    },
+    "model-evaluation": {
+      "label": "Model evaluation",
+      "weight": 2,
+      "provenance": "cosai-core"
+    },
+    "N/A": {
+      "label": "N/A",
+      "weight": 0,
+      "provenance": "cosai-core"
+    },
+    "participant-owned": {
+      "label": "Participant",
+      "weight": 3,
+      "provenance": "proposed-extension"
+    },
+    "commons-governed": {
+      "label": "Commons",
+      "weight": 2,
+      "provenance": "proposed-extension"
+    }
   },
   "extension_value_note": "participant-owned and commons-governed exist because neither party in a federated consortium is a customer or a provider. participant-owned carries the same weight as customer-owned, since a participant node holds the same unshared accountability a customer does. commons-governed carries the same weight as shared, since accountability rests with a collective body rather than with one organization.",
   "shared_accountability_note": "Shared means both sides do work. One person is still accountable. In a Shared cell, the customer and the provider each have obligations at that layer, and the organization still names one accountable person for each decision or control. Cells follow the Customer and Provider rows of SRF v1.0 §3.2.1 exactly; Federated-Consortium is a proposed extension and does not come from §3.2.1.",
   "cells": {
     "L1": {
-      "AI-SaaS":    { "customer": "shared",           "provider": "provider-managed" },
-      "AI-PaaS":    { "customer": "customer-owned",   "provider": "provider-managed" },
-      "Agent-PaaS": { "customer": "customer-owned",   "provider": "provider-managed" },
-      "IaaS":       { "customer": "customer-owned",   "provider": "provider-managed" },
-      "Federated-Consortium": { "shared_commons": "commons-governed", "sovereign_assets": "participant-owned" }
+      "AI-SaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "AI-PaaS": {
+        "customer": "customer-owned",
+        "provider": "provider-managed"
+      },
+      "Agent-PaaS": {
+        "customer": "customer-owned",
+        "provider": "provider-managed"
+      },
+      "IaaS": {
+        "customer": "customer-owned",
+        "provider": "provider-managed"
+      },
+      "Federated-Consortium": {
+        "shared_commons": "commons-governed",
+        "sovereign_assets": "participant-owned"
+      },
+      "Self-Managed": {
+        "customer": "customer-owned",
+        "supplier": "N/A"
+      }
     },
     "L2": {
-      "AI-SaaS":    { "customer": "shared",           "provider": "provider-managed" },
-      "AI-PaaS":    { "customer": "shared",           "provider": "provider-managed" },
-      "Agent-PaaS": { "customer": "shared",           "provider": "provider-managed" },
-      "IaaS":       { "customer": "customer-owned",   "provider": "provider-managed" },
-      "Federated-Consortium": { "shared_commons": "commons-governed", "sovereign_assets": "participant-owned" }
+      "AI-SaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "AI-PaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "Agent-PaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "IaaS": {
+        "customer": "customer-owned",
+        "provider": "provider-managed"
+      },
+      "Federated-Consortium": {
+        "shared_commons": "commons-governed",
+        "sovereign_assets": "participant-owned"
+      },
+      "Self-Managed": {
+        "customer": "customer-owned",
+        "supplier": "N/A"
+      }
     },
     "L3": {
-      "AI-SaaS":    { "customer": "shared",           "provider": "provider-managed" },
-      "AI-PaaS":    { "customer": "shared",           "provider": "provider-managed" },
-      "Agent-PaaS": { "customer": "shared",           "provider": "provider-managed" },
-      "IaaS":       { "customer": "customer-owned",   "provider": "provider-managed" },
-      "Federated-Consortium": { "shared_commons": "N/A", "sovereign_assets": "participant-owned" }
+      "AI-SaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "AI-PaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "Agent-PaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "IaaS": {
+        "customer": "customer-owned",
+        "provider": "provider-managed"
+      },
+      "Federated-Consortium": {
+        "shared_commons": "N/A",
+        "sovereign_assets": "participant-owned"
+      },
+      "Self-Managed": {
+        "customer": "customer-owned",
+        "supplier": "N/A"
+      }
     },
     "L4": {
-      "AI-SaaS":    { "customer": "shared",           "provider": "provider-managed" },
-      "AI-PaaS":    { "customer": "shared",           "provider": "provider-managed" },
-      "Agent-PaaS": { "customer": "shared",           "provider": "provider-managed" },
-      "IaaS":       { "customer": "customer-owned",   "provider": "provider-managed" },
-      "Federated-Consortium": { "shared_commons": "commons-governed", "sovereign_assets": "participant-owned" }
+      "AI-SaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "AI-PaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "Agent-PaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "IaaS": {
+        "customer": "customer-owned",
+        "provider": "provider-managed"
+      },
+      "Federated-Consortium": {
+        "shared_commons": "commons-governed",
+        "sovereign_assets": "participant-owned"
+      },
+      "Self-Managed": {
+        "customer": "customer-owned",
+        "supplier": "N/A"
+      }
     },
     "L5": {
-      "AI-SaaS":    { "customer": "N/A",              "provider": "provider-managed" },
-      "AI-PaaS":    { "customer": "model-evaluation", "provider": "provider-managed" },
-      "Agent-PaaS": { "customer": "shared",           "provider": "provider-managed" },
-      "IaaS":       { "customer": "customer-owned",   "provider": "provider-managed" },
-      "Federated-Consortium": { "shared_commons": "commons-governed", "sovereign_assets": "participant-owned" }
+      "AI-SaaS": {
+        "customer": "N/A",
+        "provider": "provider-managed"
+      },
+      "AI-PaaS": {
+        "customer": "model-evaluation",
+        "provider": "provider-managed"
+      },
+      "Agent-PaaS": {
+        "customer": "shared",
+        "provider": "provider-managed"
+      },
+      "IaaS": {
+        "customer": "customer-owned",
+        "provider": "provider-managed"
+      },
+      "Federated-Consortium": {
+        "shared_commons": "commons-governed",
+        "sovereign_assets": "participant-owned"
+      },
+      "Self-Managed": {
+        "customer": "customer-owned",
+        "supplier": "shared"
+      }
     }
   }
 }

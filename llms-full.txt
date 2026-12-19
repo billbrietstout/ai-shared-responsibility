@@ -1835,7 +1835,7 @@ Breach action: alert-platform-team-and-escalate-to-compliance
 Regulatory mappings:
   - FDA TPLC: N/A
   - FDA PCCP: N/A
-  - [ONC HTI-1, §170.315(d)(2): Auditing actions on health information](https://healthit.gov/regulations/hti-rules/hti-1-final-rule/)
+  - [ONC HTI-1, §170.315(d)(2): Auditable events and tamper-resistance](https://healthit.gov/regulations/hti-rules/hti-1-final-rule/)
   - [HIPAA, 45 CFR §164.312(b): Audit controls](https://www.ecfr.gov/current/title-45/section-164.312)
   - [EU AI Act, Article 12 (Record-keeping)](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32024R1689#art_12)
   - IEC 62304: N/A
@@ -7441,7 +7441,7 @@ Plain-language walkthrough of post-quantum cryptography for AI systems security,
 ### Red Team Scoping Tool
 URL: https://aisharedresponsibility.com/tools/redteam-scope/
 
-Scopes an AI red team engagement with the SRF accountability overlay. Pick an operating model (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS), autonomy tier, and optional industry vertical; the tool resolves each layer to one of three tiers: testable directly (the target org owns the layer), authorization required (the layer is shared or provider-evaluated; record what was granted before testing), or out of scope (the provider owns the layer outright). Pre-assigns one named finding owner per layer, flags layers with no authorization reference on file, surfaces related threats from the crosswalk per layer, and lists standard evidence-handling obligations. Produces a signable scoping record exportable to PDF and JSON, reusing the Accountability Decision Record's sign-off pattern. Supplies only the accountability overlay; methodology is the OWASP GenAI Red Teaming Guide, attack taxonomy is NIST AI 100-2.
+Scopes an AI red team engagement with the SRF accountability overlay. Pick an operating model (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS, Federated Consortium, or Self-Managed (site extension)) and an optional industry vertical; the tool resolves each layer to one of three tiers: testable directly (the target org owns the layer), authorization required (the layer is shared or provider-evaluated; record what was granted before testing), or out of scope (the provider owns the layer outright). Pre-assigns one named finding owner per layer, flags layers with no authorization reference on file, surfaces related threats from the crosswalk per layer, and lists standard evidence-handling obligations. Produces a signable scoping record exportable to PDF and JSON, reusing the Accountability Decision Record's sign-off pattern. Supplies only the accountability overlay; methodology is the OWASP GenAI Red Teaming Guide, attack taxonomy is NIST AI 100-2.
 
 Machine-readable matrix exports for GRC ingestion: /export/matrix.csv (flat CSV of the accountability matrix) and /export/srf-oscal-catalog.json (OSCAL 1.1.2 catalog; groups are SRF layers, controls are layer-by-operating-model accountability cells). Industry vertical controls as /export/srf-oscal-verticals-catalog.json, with one OSCAL profile per vertical under /export/srf-*.profile.json.
 

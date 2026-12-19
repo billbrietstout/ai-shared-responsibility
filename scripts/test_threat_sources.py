@@ -3,6 +3,7 @@
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import urllib.parse
@@ -16,9 +17,9 @@ FIXTURE = ROOT / "scripts" / "fixtures" / "threat-ids.txt"
 
 ID_CONVENTION_SHA = "c2c2fa172dcce2b93483f2f08208075778d7e33cf2c8c08580afeb2f5031e70a"
 # Full pre-existing records, in file order, from develop before the seven Agentic rows.
-BASELINE_EIGHTY_SHA = "e0706dbaabe8eba553b2872f59263c203afa21e08b303ee0864691697ce6bca9"
+BASELINE_EIGHTY_SHA = "dd4aa83e194d9a4cb01195e82286802a5ccab3d68b075821e68a434f9c8f6517"
 # Header without threats, count, and layer_counts. The Agentic source family is removed before hashing.
-BASELINE_HEADER_SHA = "90b2f16d8c9d3f0f5cba8b2c3def5d71cefc0334fdad5f7fa3ae384eba163d61"
+BASELINE_HEADER_SHA = "cd0cdea58d14ef7c147d0d11e16f9451c417d2e5b71f317d0054e8f4b160bfa5"
 AGENTIC_IDS = (
     "agentict1",
     "agentict3",
@@ -28,8 +29,9 @@ AGENTIC_IDS = (
     "agentict11",
     "agentict17",
 )
+STOP_ID = "stopnoncompliance"
 
-ALLOWED = ("owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov")
+ALLOWED = ("owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov", "arxiv.org")
 SITE_RECORD = "https://aisharedresponsibility.com/data/threats.json"
 NSA_URL = (
     "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/"
@@ -83,14 +85,14 @@ def main():
     check("threat ids are unique", len(ids) == len(set(ids)))
     check("count matches the rows", data.get("count") == len(threats))
     check("frozen threat ids are still present", frozen_set <= set(ids) and len(frozen) == len(frozen_set))
-    check("the only added threat ids are the seven Agentic rows", extra == sorted(AGENTIC_IDS))
+    check("the added threat ids are the seven Agentic rows and stopnoncompliance", extra == sorted(list(AGENTIC_IDS) + [STOP_ID]))
     check("id_convention was not edited", sha(data["id_convention"]) == ID_CONVENTION_SHA)
     check("id_convention documents the ailiteracy slug", "ailiteracy" in data["id_convention"])
 
     baseline = [t for t in threats if t["id"] in frozen_set]
     record_blob = json.dumps(baseline, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     check(
-        "the pre-existing threat records match the develop baseline",
+        "the pre-existing threat records match the authorized baseline",
         len(baseline) == len(frozen) and sha(record_blob) == BASELINE_EIGHTY_SHA,
     )
     header = {k: v for k, v in data.items() if k not in ("threats", "count", "layer_counts")}
@@ -99,7 +101,7 @@ def main():
     header["sources"] = sources
     meta_blob = json.dumps(header, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     check(
-        "catalog header other than counts and the Agentic family is unchanged",
+        "catalog header other than counts and the Agentic family matches the authorized baseline",
         sha(meta_blob) == BASELINE_HEADER_SHA,
     )
 
@@ -113,7 +115,11 @@ def main():
         "pre-existing rows keep 31 catalog links, 3 labelled links, and 46 site entries",
         frozen_modes == {"link": 31, "link-labelled": 3, "site-entry-labelled": 46},
     )
-    check("the added rows are external catalog links", new_modes == {"link": len(extra)})
+    check(
+        "the added rows are seven catalog links and one labelled paper link",
+        new_modes == {"link": 7, "link-labelled": 1},
+        str(new_modes),
+    )
 
     agentic_url = ((data.get("sources") or {}).get("owasp_agentic_threats") or {}).get("url")
     copied = True
@@ -151,6 +157,22 @@ def main():
             and source["archive_url"] == NSA_ARCHIVE
             and source["title"] == "NSA press release, December 2, 2026",
         )
+    stop = by_id[STOP_ID]
+    check(
+        "stopnoncompliance is a labelled arXiv link with published_source provenance",
+        stop["source"]["link_mode"] == "link-labelled"
+        and stop["source"]["url"] == "https://arxiv.org/abs/2602.14135"
+        and stop["source"]["retrieved"] == "2026-12-19"
+        and stop.get("provenance") == "published_source"
+        and "site_defined_risk" not in stop
+        and "review_for_published_match" not in stop
+        and "agentict7" in (stop.get("related_threats") or [])
+        and "stopnoncompliance" in (by_id["agentict7"].get("related_threats") or []),
+    )
+    published_scenarios = [row["id"] for row in stop.get("test_scenarios") or [] if row.get("provenance") == "published_source"]
+    check("only stopnoncompliance scenarios a and c are published_source", published_scenarios == ["a", "c"], str(published_scenarios))
+    taxonomy_urls = " ".join((row.get("url") or "") for row in stop.get("taxonomy_crosswalk") or [])
+    check("stopnoncompliance Domain Taxonomy uses gid 1760303638", "gid=1760303638" in taxonomy_urls and "gid=327620374" not in taxonomy_urls)
     nist = by_id["algorithmweakenedearly"]["source"]
     check(
         "algorithmweakenedearly is a labelled NIST link",
@@ -191,6 +213,26 @@ def main():
     validator = jsonschema.Draft202012Validator(schema)
     errors = sorted(validator.iter_errors(data), key=lambda err: list(err.path))
     check("threats.json matches the schema", not errors, "; ".join(err.message for err in errors[:3]))
+
+    known_verticals = {"finance", "healthcare", "insurance", "public-sector", "defense", "manufacturing"}
+    applicability_ok = True
+    applicability_detail = ""
+    for record in threats:
+        app = record.get("applicability") or {}
+        scope = app.get("scope")
+        reviewed = app.get("reviewed_on") or ""
+        if scope not in ("all_sectors", "sector_restricted") or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", reviewed):
+            applicability_ok = False
+            applicability_detail = record["id"]
+            break
+        if scope == "sector_restricted":
+            verts = app.get("restricted_to_verticals") or []
+            rationale = str(app.get("exclusion_rationale") or "").strip()
+            if (not verts or len(verts) != len(set(verts)) or any(v not in known_verticals for v in verts) or not rationale):
+                applicability_ok = False
+                applicability_detail = record["id"]
+                break
+    check("every threat has valid applicability", applicability_ok, applicability_detail)
 
     broken = json.loads(json.dumps(data))
     del broken["threats"][0]["source"]

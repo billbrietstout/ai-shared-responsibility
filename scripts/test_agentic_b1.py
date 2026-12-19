@@ -47,7 +47,7 @@ PRIMARY = {
 }
 # The 80 pre-existing articles after the authorized Site ID wording.
 # Restoring "Site draft ID" and "draft Shared Responsibility" matches develop 5ecba05.
-BASELINE_ARTICLES_SHA = "e1e85b78f3fc0d4bdc06986cfde3e3f49e9312b10124d1f16bfcf89c180cd325"
+BASELINE_ARTICLES_SHA = "702c70c30da89a2da14a290a90dd8eaa05480d2f08864205423e80f98fe811cb"
 DELIBERATION = (
     "Alternative for the Data Architect",
     "pending Bill",
@@ -289,7 +289,7 @@ def main():
         if record_id in found
     )
     check(
-        "AC-B1-15 the pre-existing threat entries are unchanged",
+        "AC-B1-15 the pre-existing threat entries match the authorized baseline",
         len(kept) == len(frozen) and sha(article_blob) == BASELINE_ARTICLES_SHA,
     )
 

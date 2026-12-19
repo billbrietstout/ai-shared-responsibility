@@ -31,13 +31,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -65,7 +67,8 @@
         "param_type": "verification",
         "window": "annual-review",
         "breach_action": "block-new-ai-system-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-DEV-002",
@@ -77,13 +80,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -110,7 +115,8 @@
         "param_type": "verification",
         "window": "at-system-onboarding",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-DEV-003",
@@ -122,13 +128,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -156,7 +164,8 @@
         "param_type": "verification",
         "window": "annual-review",
         "breach_action": "escalate-to-board"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-DEV-004",
@@ -168,13 +177,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -203,7 +214,8 @@
         "param_type": "verification",
         "window": "annual-review",
         "breach_action": "identify-vendors-without-accountable-officer-or-BAA; freeze-new-vendor-onboarding; escalate-to-privacy-officer"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-HOR-001",
@@ -215,13 +227,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "human-oversight-review",
       "mappings": {
@@ -248,7 +262,8 @@
         "param_type": "verification",
         "window": "per-approved-cadence",
         "breach_action": "escalate-to-cmo"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-HOR-002",
@@ -260,13 +275,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-users",
         "Agent-PaaS": "ai-system-users",
-        "IaaS": "ai-system-users"
+        "IaaS": "ai-system-users",
+        "Self-Managed": "ai-system-users"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "human-oversight-review",
       "mappings": {
@@ -294,7 +311,8 @@
         "param_type": "verification",
         "window": "annual-review",
         "breach_action": "suspend-ai-clinical-access"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-HOR-003",
@@ -306,13 +324,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "human-oversight-review",
       "mappings": {
@@ -340,7 +360,8 @@
         "param_type": "verification",
         "window": "continuous",
         "breach_action": "escalate-to-cmo-and-governance-body"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-PMS-001",
@@ -352,13 +373,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -385,7 +408,8 @@
         "param_type": "verification",
         "window": "continuous",
         "breach_action": "escalate-to-legal-and-suspend-system"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-PMS-002",
@@ -397,13 +421,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -430,7 +456,8 @@
         "param_type": "verification",
         "window": "annual-test",
         "breach_action": "escalate-to-quality-and-compliance"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-PMS-003",
@@ -442,13 +469,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "Agent-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -475,7 +504,8 @@
         "param_type": "verification",
         "window": "at-each-model-update",
         "breach_action": "rollback-and-escalate-to-regulatory"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-DEV-001",
@@ -487,13 +517,15 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -521,7 +553,8 @@
         "param_type": "verification",
         "window": "at-model-development",
         "breach_action": "block-model-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-DEV-002",
@@ -533,13 +566,15 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -567,7 +602,8 @@
         "param_type": "tier-configurable",
         "window": "at-model-development",
         "breach_action": "block-model-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-DEV-003",
@@ -579,13 +615,15 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -613,7 +651,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "immediate-environment-lockdown-and-incident-response"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-VV-001",
@@ -625,13 +664,15 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "verification-validation",
       "mappings": {
@@ -658,7 +699,8 @@
         "param_type": "verification",
         "window": "pre-deployment",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-VV-002",
@@ -670,13 +712,15 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "verification-validation",
       "mappings": {
@@ -703,7 +747,8 @@
         "param_type": "tier-configurable",
         "window": "pre-deployment",
         "breach_action": "block-clinical-deployment-and-remediate-bias"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-PMS-001",
@@ -715,13 +760,15 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -749,7 +796,8 @@
         "param_type": "tier-configurable",
         "window": "rolling-30d",
         "breach_action": "trigger-revalidation-and-notify-governance"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-PMS-002",
@@ -761,13 +809,15 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "Agent-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -795,7 +845,8 @@
         "param_type": "tier-configurable",
         "window": "per-inference",
         "breach_action": "flag-recommendation-to-clinician-with-data-quality-warning"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-PMS-003",
@@ -805,10 +856,12 @@
       "description": "For agentic clinical AI systems that maintain session memory or patient context stores (e.g., FHIR-backed context), the integrity of context data must be verified at each use. Context stores must be audited for unauthorized modification, and audit records must reference the source FHIR Provenance.",
       "accountable_persona": "clinical-data-steward",
       "accountable_by_model": {
-        "Agent-PaaS": "data-provider"
+        "Agent-PaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
-        "Agent-Clinical"
+        "Agent-Clinical",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -836,7 +889,8 @@
         "param_type": "verification",
         "window": "per-agent-session",
         "breach_action": "invalidate-session-and-alert-clinical-staff"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-DEV-001",
@@ -848,13 +902,15 @@
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -882,7 +938,8 @@
         "param_type": "verification",
         "window": "per-high-risk-inference",
         "breach_action": "block-autonomous-action-and-alert-developer"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-DEV-002",
@@ -893,12 +950,14 @@
       "accountable_persona": "clinical-application-developer",
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
-        "Agent-PaaS": "application-developer"
+        "Agent-PaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
-        "Agent-Clinical"
+        "Agent-Clinical",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -925,7 +984,8 @@
         "param_type": "tier-configurable",
         "window": "rolling-7d",
         "breach_action": "alert-product-team-and-notify-governance"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-DEV-003",
@@ -936,12 +996,14 @@
       "accountable_persona": "clinical-application-developer",
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
-        "Agent-PaaS": "application-developer"
+        "Agent-PaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
-        "Agent-Clinical"
+        "Agent-Clinical",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -969,7 +1031,8 @@
         "param_type": "verification",
         "window": "pre-deployment",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-VV-001",
@@ -981,13 +1044,15 @@
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "verification-validation",
       "mappings": {
@@ -1014,7 +1079,8 @@
         "param_type": "verification",
         "window": "pre-deployment",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-VV-002",
@@ -1025,12 +1091,14 @@
       "accountable_persona": "clinical-application-developer",
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
-        "Agent-PaaS": "application-developer"
+        "Agent-PaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
-        "Agent-Clinical"
+        "Agent-Clinical",
+        "Self-Managed"
       ],
       "clinical_stage": "verification-validation",
       "mappings": {
@@ -1058,7 +1126,8 @@
         "param_type": "verification",
         "window": "pre-deployment",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-PMS-001",
@@ -1070,13 +1139,15 @@
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
         "Agent-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -1103,7 +1174,8 @@
         "param_type": "tier-configurable",
         "window": "rolling-30d",
         "breach_action": "trigger-governance-review-and-consider-model-revalidation"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-PMS-002",
@@ -1114,12 +1186,14 @@
       "accountable_persona": "clinical-application-developer",
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
-        "Agent-PaaS": "application-developer"
+        "Agent-PaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
-        "Agent-Clinical"
+        "Agent-Clinical",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -1147,7 +1221,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "immediate-patient-safety-escalation-and-system-suspend"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-PMS-003",
@@ -1157,10 +1232,12 @@
       "description": "Agentic clinical AI systems must be limited to authorized FHIR endpoint scopes defined at deployment. Scope creep, accessing FHIR resources or patient data outside the authorized SMART on FHIR scope, must be detected and blocked in real time.",
       "accountable_persona": "clinical-application-developer",
       "accountable_by_model": {
-        "Agent-PaaS": "application-developer"
+        "Agent-PaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
-        "Agent-Clinical"
+        "Agent-Clinical",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -1188,7 +1265,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "terminate-agent-session-and-revoke-token"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-DEV-001",
@@ -1199,12 +1277,14 @@
       "accountable_persona": "health-platform-provider",
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
-        "Agent-PaaS": "ai-platform-provider"
+        "Agent-PaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
-        "Agent-Clinical"
+        "Agent-Clinical",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -1233,7 +1313,8 @@
         "param_type": "verification",
         "window": "continuous",
         "breach_action": "revoke-access-and-alert-security"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-DEV-002",
@@ -1245,19 +1326,21 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
         "fda_tplc": "N/A",
         "fda_pccp": "N/A",
-        "onc_hti1": "§170.315(d)(2): Auditing actions on health information",
+        "onc_hti1": "§170.315(d)(2): Auditable events and tamper-resistance",
         "hipaa": "45 CFR §164.312(b): Audit controls",
         "eu_ai_act": "Article 12 (Record-keeping)",
         "iec_62304": "N/A",
@@ -1280,7 +1363,8 @@
         "param_type": "tier-configurable",
         "window": "rolling-24h",
         "breach_action": "alert-platform-team-and-escalate-to-compliance"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-DEV-003",
@@ -1292,13 +1376,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -1327,7 +1413,8 @@
         "param_type": "verification",
         "window": "continuous",
         "breach_action": "immediate-breach-response-and-hipaa-incident-declaration"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-VV-001",
@@ -1339,13 +1426,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "verification-validation",
       "mappings": {
@@ -1374,7 +1463,8 @@
         "param_type": "verification",
         "window": "pre-deployment",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-VV-002",
@@ -1386,13 +1476,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "verification-validation",
       "mappings": {
@@ -1420,7 +1512,8 @@
         "param_type": "verification",
         "window": "at-deployment",
         "breach_action": "block-clinical-activation"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-PMS-001",
@@ -1432,13 +1525,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -1466,7 +1561,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "immediate-security-incident-response-and-hipaa-breach-assessment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-PMS-002",
@@ -1477,12 +1573,14 @@
       "accountable_persona": "health-platform-provider",
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
-        "Agent-PaaS": "ai-platform-provider"
+        "Agent-PaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
-        "Agent-Clinical"
+        "Agent-Clinical",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -1509,7 +1607,8 @@
         "param_type": "tier-configurable",
         "window": "rolling-30d",
         "breach_action": "alert-operations-and-review-contingency-plan"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-PMS-003",
@@ -1521,13 +1620,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
         "Agent-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -1555,7 +1656,8 @@
         "param_type": "verification",
         "window": "at-each-model-load",
         "breach_action": "block-model-serve-and-initiate-incident-response"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-DEV-001",
@@ -1567,13 +1669,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -1601,7 +1705,8 @@
         "param_type": "verification",
         "window": "at-model-development",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-DEV-002",
@@ -1613,13 +1718,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -1647,7 +1754,8 @@
         "param_type": "verification",
         "window": "at-model-development",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-DEV-003",
@@ -1659,13 +1767,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "design-development",
       "mappings": {
@@ -1693,7 +1803,8 @@
         "param_type": "verification",
         "window": "pre-deployment",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-VV-001",
@@ -1705,13 +1816,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "verification-validation",
       "mappings": {
@@ -1739,7 +1852,8 @@
         "param_type": "verification",
         "window": "pre-deployment",
         "breach_action": "block-clinical-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-VV-002",
@@ -1751,13 +1865,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "verification-validation",
       "mappings": {
@@ -1785,7 +1901,8 @@
         "param_type": "verification",
         "window": "at-artifact-build",
         "breach_action": "block-artifact-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-PMS-001",
@@ -1797,13 +1914,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -1831,7 +1950,8 @@
         "param_type": "verification",
         "window": "per-monitoring-cadence",
         "breach_action": "alert-governance-body-and-notify-regulatory"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-PMS-002",
@@ -1843,13 +1963,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "Agent-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "SaMD-Cloud",
         "EHR-Embedded",
         "Agent-Clinical",
-        "On-Premise"
+        "On-Premise",
+        "Self-Managed"
       ],
       "clinical_stage": "post-market-surveillance",
       "mappings": {
@@ -1878,7 +2000,8 @@
         "param_type": "tier-configurable",
         "window": "per-cve",
         "breach_action": "escalate-to-security-and-regulatory-and-consider-system-suspension"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     }
   ],
   "cis_citation_format": "CIS Controls v8.1 citations use 'CIS Control {N}: {Name}', the official control number and title from the 18 CIS Controls. Verified against cisecurity.org/controls and the CIS Controls v8.1 AI and LLM Companion Guide (April 2026). No safeguard-level (N.N) citation is made without reading the safeguard text directly.",

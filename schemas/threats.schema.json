@@ -23,15 +23,42 @@
         "reference_path": { "type": "string", "minLength": 1 },
         "tracked_as": { "const": "B-F1" }
       }
+    },
+    "deprecated_fields": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "File-level deprecation markers. layer_rationale is kept for backward compatibility. Site ID rows use layer_rationale_short.",
+      "properties": {
+        "layer_rationale": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "deprecated": { "const": true }
+          }
+        }
+      }
     }
   },
   "$defs": {
     "threat": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["id", "related_controls", "obligations", "source", "site_entry"],
+      "required": ["id", "related_controls", "obligations", "source", "site_entry", "applicability"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
+        "applicability": { "$ref": "#/$defs/applicability" },
+        "industry_relevance": { "$ref": "#/$defs/industryRelevance" },
+        "provenance": { "type": "string", "enum": ["published_source", "site_defined", "site_synthesized"] },
+        "partial_coverage_note": { "type": "string", "minLength": 1 },
+        "uncovered_requirement_note": { "type": "string", "minLength": 1 },
+        "related_threats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "test_scenarios": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/testScenario" }
+        },
         "source": { "$ref": "#/$defs/threatSource" },
         "site_entry": { "$ref": "#/$defs/siteEntry" },
         "related_controls": {
@@ -45,6 +72,29 @@
         "accountability_status": {
           "description": "Legacy derived summary marker. A sibling of accountability, not a key inside it. The only value, legacy-derived-summary, means a pre-existing threat-level accountability representation retained for compatibility. It is non-authoritative and its consistency with linked control mappings has not yet been fully verified. It is not SRF accountability for an activity.",
           "const": "legacy-derived-summary"
+        },
+        "layer_rationale": {
+          "type": "string",
+          "deprecated": true,
+          "description": "Deprecated. Kept for backward compatibility. Site ID cards render layer_rationale_short and do not fall back to this field."
+        },
+        "layer_rationale_short": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Clean layer-mechanics rationale. Required by validation on every site-entry-labelled row."
+        },
+        "mapping_notes": {
+          "type": "string",
+          "description": "Control and obligation mapping notes. Not rendered on the threat card."
+        },
+        "site_defined_risk": { "$ref": "#/$defs/siteDefinedRisk" },
+        "cited_provisions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/citedProvision" }
+        },
+        "taxonomy_crosswalk": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/taxonomyCrosswalk" }
         },
         "accountability": {
           "type": "object",
@@ -415,6 +465,117 @@
           "pattern": "^/framework/attack-inventory/#[a-z][a-z0-9]*$"
         },
         "kind": { "const": "attack-inventory-anchor" }
+      }
+    },
+    "siteDefinedRisk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "drafted_by", "authored_on", "purpose", "evidence"],
+      "properties": {
+        "label": { "const": "Site-defined risk" },
+        "drafted_by": { "type": "string", "minLength": 1 },
+        "authored_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "purpose": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "label", "url"],
+            "properties": {
+              "kind": { "enum": ["git_commit", "generator_script"] },
+              "label": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "pattern": "^https://" }
+            }
+          }
+        }
+      }
+    },
+    "citedProvision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["citation", "title", "regulated_actor", "scope_note", "url"],
+      "properties": {
+        "citation": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "regulated_actor": { "type": "string", "minLength": 1 },
+        "scope_note": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "taxonomyCrosswalk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taxonomy",
+        "repository_version",
+        "repository_updated",
+        "taxonomy_name",
+        "taxonomy_version",
+        "relationship"
+      ],
+      "properties": {
+        "taxonomy": { "const": "mit_ai_risk_repository" },
+        "repository_version": { "const": "V5" },
+        "repository_updated": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "taxonomy_name": { "const": "Domain Taxonomy of AI Risks" },
+        "taxonomy_version": { "const": "v1" },
+        "relationship": {
+          "enum": ["exact_definition", "related", "partial_overlap", "nearest_available", "no_suitable_match"]
+        },
+        "domain_code": { "type": ["string", "null"] },
+        "domain_name": { "type": ["string", "null"] },
+        "subdomain_code": { "type": ["string", "null"] },
+        "subdomain_name": { "type": ["string", "null"] },
+        "reason": { "type": "string" },
+        "url": { "type": ["string", "null"] },
+        "fallback_url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "reviewed_on"],
+      "properties": {
+        "scope": { "type": "string", "enum": ["all_sectors", "sector_restricted"] },
+        "reviewed_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "restricted_to_verticals": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["finance", "healthcare", "insurance", "public-sector", "defense", "manufacturing"] }
+        },
+        "exclusion_rationale": { "type": "string", "minLength": 1 },
+        "scope_condition": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "scope": { "const": "sector_restricted" } }, "required": ["scope"] },
+          "then": { "required": ["restricted_to_verticals", "exclusion_rationale"] }
+        }
+      ]
+    },
+    "industryRelevance": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["priority", "context_note"],
+        "properties": {
+          "priority": { "type": "string", "enum": ["elevated", "standard"] },
+          "context_note": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "testScenario": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "text", "provenance"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 },
+        "provenance": { "type": "string", "enum": ["published_source", "site_defined"] }
       }
     },
     "obligationLink": {

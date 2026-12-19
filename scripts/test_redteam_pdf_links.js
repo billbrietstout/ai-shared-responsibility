@@ -26,8 +26,8 @@ threats.forEach((t) => {
   modes[t.source.link_mode] = (modes[t.source.link_mode] || 0) + 1;
 });
 check("labelled and site-entry counts stay put and official links are the rest",
-  modes["link-labelled"] === 3 && modes["site-entry-labelled"] === 46 &&
-  modes.link === threats.length - 3 - 46,
+  modes["link-labelled"] === 4 && modes["site-entry-labelled"] === 46 &&
+    modes.link === threats.length - 4 - 46,
   JSON.stringify(modes));
 
 check("link blue contrast is at least 4.5:1", Links.contrastOnWhite(Links.LINK_RGB) >= 4.5,
@@ -35,11 +35,11 @@ check("link blue contrast is at least 4.5:1", Links.contrastOnWhite(Links.LINK_R
 check("legend line matches the signed wording",
   Links.LEGEND_LINE === "Linked IDs open the original source. Full addresses are listed under Sources at the end.");
 check("acronym legend matches the signed wording",
-  Links.LEGEND_ACRONYMS === "Shared Responsibility Framework (SRF). Site ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.");
+  Links.LEGEND_ACRONYMS === "Shared Responsibility Framework (SRF). Site Identifier (ID) (site-defined risk): the ID links to this site's own entry for it, not to an external standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.");
 check("acronym legend has no draft wording",
   !/\bdraft\b/i.test(Links.LEGEND_ACRONYMS));
 check("shared sources line matches the signed wording",
-  Links.SITE_SOURCES_LINE === "Site entries for site IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each site ID opens its own entry).");
+  Links.SITE_SOURCES_LINE === "Site entries for site-defined risks: https://aisharedresponsibility.com/framework/attack-inventory/ (each site ID opens its own entry).");
 check("shared sources line has no draft wording",
   !/\bdraft\b/i.test(Links.SITE_SOURCES_LINE));
 check("draft tag is not exported from the link module", Links.TAG_DRAFT === undefined);

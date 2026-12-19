@@ -16,13 +16,13 @@ from pypdf import PdfReader
 ROOT = Path(__file__).resolve().parents[1]
 LEGEND_LINE = "Linked IDs open the original source. Full addresses are listed under Sources at the end."
 LEGEND_ACRONYMS = (
-    "Shared Responsibility Framework (SRF). Site ID (no official source): the ID "
-    "links to this site's own entry for it, not to a standards body. "
+    "Shared Responsibility Framework (SRF). Site Identifier (ID) (site-defined risk): the ID "
+    "links to this site's own entry for it, not to an external standards body. "
     "Site label, source cited: an ID that this site named, based on the cited public source. "
     "OWASP GenAI Data Security (DSGAI) links open the catalog's main page."
 )
 SHARED_SOURCES = (
-    "Site entries for site IDs (not official sources): "
+    "Site entries for site-defined risks: "
     "https://aisharedresponsibility.com/framework/attack-inventory/ "
     "(each site ID opens its own entry)."
 )
@@ -270,7 +270,7 @@ def main():
     links = len(threats) - labelled - site_entries
     check(
         "catalog mode counts cover every row",
-        labelled == 3
+        labelled == 4
         and site_entries == 46
         and by_mode == {"link": links, "link-labelled": labelled, "site-entry-labelled": site_entries},
         str(by_mode),

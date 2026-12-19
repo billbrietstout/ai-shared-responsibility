@@ -1,7 +1,7 @@
 {
   "$schema": "https://aisharedresponsibility.com/data/attack-inventory.schema.json",
-  "inventory_version": "0.6.1",
-  "updated": "2026-12-10",
+  "inventory_version": "0.7.0",
+  "updated": "2026-12-19",
   "description": "Inventory of published attack classes against AI and agentic systems, including business processes that agents now run. Each entry states a failure mode and carries catalog, paper, and incident ids that were checked against a pinned source. A claims-test run can load this file as a pinned source in its C-attacks step instead of recalling ids from memory. Threat definitions belong to their source catalogs; accountability for each class joins to the SRF threat crosswalk at /data/threats.json through srf_crosswalk, and to vertical profile controls through vertical_controls.",
   "scope": "Attack classes against AI models, LLM applications, and agentic systems; classical weakness classes that return when model output or an agent tool call reaches a shell, browser, database, file system, or network fetch; and business-process classes where an AI system or agent moves money, changes records, or passes an approval step. The scope field on each entry is ai, agentic, classical-reopened, or business-process.",
   "rules": [
@@ -664,6 +664,24 @@
       "date": "2026-12-10",
       "id": "atk-multimodal-instruction-injection",
       "change": "Noted that v2026.11 includes AML.T0129 Triggers in Multimodal Inputs. The ref was not added."
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-19",
+      "id": "atk-observability-plane-evasion",
+      "change": "Added published basis arXiv 2612.16477 with a site-generalization caveat, supporting paper arXiv 2612.22175, and advisory GHSA-4cfr-w3v5-w5j5."
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-19",
+      "id": "atk-process-logic-injection",
+      "change": "Marked site-synthesized with a published-match watchlist. Closest catalog references unchanged."
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-19",
+      "id": "atk-supply-chain-process-hijack",
+      "change": "Marked site-synthesized with a published-match watchlist. Closest catalog references unchanged."
     }
   ],
   "entries": [
@@ -2621,8 +2639,36 @@
           "verified": true
         }
       ],
-      "paper_refs": [],
-      "incident_refs": [],
+      "paper_refs": [
+        {
+          "type": "arxiv",
+          "id": "2612.16477",
+          "title": "When the Gate Fails: Failure Semantics and the Limits of Pre-Tool Mediation in AI Agents",
+          "first_author": "Xiao",
+          "year": 2026,
+          "venue": null,
+          "verified": true
+        },
+        {
+          "type": "arxiv",
+          "id": "2612.22175",
+          "title": "Who Guards the Guard? Measuring and Enforcing Execution Integrity of AI Coding-Agent Security Controls",
+          "first_author": "Xiao",
+          "year": 2026,
+          "venue": null,
+          "verified": true
+        }
+      ],
+      "incident_refs": [
+        {
+          "type": "url",
+          "id": "GHSA-4cfr-w3v5-w5j5",
+          "label": "GitHub Security Advisory GHSA-4cfr-w3v5-w5j5, Destructive Command Guard, July 2026",
+          "url": "https://github.com/Dicklesworthstone/destructive_command_guard/security/advisories/GHSA-4cfr-w3v5-w5j5",
+          "accessed": "2026-12-19",
+          "verified": true
+        }
+      ],
       "srf_crosswalk": [],
       "related": [
         "atk-repudiation-log-tampering",
@@ -2632,19 +2678,43 @@
       "status": "active",
       "merged_into": null,
       "verification": {
-        "checked_on": "2026-10-02",
+        "checked_on": "2026-12-19",
         "checked_by": "AI agent in Cursor, session of 2026-10-02",
         "reviewed_by": null,
         "methods": [
           "atlas-release-yaml",
           "atlas-next-release-diff",
           "owasp-agentic-pdf",
-          "attack-stix-bundle"
+          "attack-stix-bundle",
+          "arxiv-abs-page",
+          "url-fetch"
         ],
-        "notes": "No paper or catalog entry found that names a starved guardrail or disabled hook whose silence a detection reads as allow. AML.T0081 covers the disabled-setting half only. ATT&CK 19.2 T1685 and T1685.002 also cover the disabled-hook half. ATT&CK 19.x revoked T1562 Impair Defenses in favor of T1685, so a ref recalled from memory would cite the old id."
+        "notes": "Xiao (arXiv 2612.16477) documents fail-open pre-tool hook behavior in coding-agent harnesses. arXiv 2612.22175 covers guard execution integrity. GHSA-4cfr-w3v5-w5j5 is a timeout fail-open case. Generalizing the fail-open pre-tool mechanism to the broader observability plane is a site generalization. AML.T0081 covers the disabled-setting half only. ATT&CK 19.2 T1685 and T1685.002 also cover the disabled-hook half."
       },
       "added_in": "0.1.0",
-      "last_changed_in": "0.5.0"
+      "last_changed_in": "0.7.0",
+      "basis": {
+        "kind": "published_source",
+        "primary_ref": {
+          "type": "paper",
+          "id": "2612.16477"
+        },
+        "supporting_refs": [
+          {
+            "type": "paper",
+            "id": "2612.22175",
+            "role": "guard execution integrity"
+          },
+          {
+            "type": "incident",
+            "id": "GHSA-4cfr-w3v5-w5j5",
+            "role": "concrete timeout fail-open case"
+          }
+        ],
+        "scope_qualification": "Xiao (arXiv 2612.16477) directly documents the fail-open pre-tool hook mechanism in coding-agent harnesses. Generalizing that mechanism to the broader observability plane is a site generalization.",
+        "review_for_published_match": false,
+        "last_reviewed_on": "2026-12-19"
+      }
     },
     {
       "id": "atk-telemetry-borne-injection-into-llm-triage",
@@ -3959,7 +4029,14 @@
         "notes": "Each ref covers model output that a downstream engine executes; none names business rules or workflow definitions, so all are closest. CWE-94 has usage Allowed-with-Review in CWE 4.20. No ATLAS v2026.08 technique covers agent-authored workflow rules. SRF-L3-DEV-003 requires a confirmation gate for high-consequence tool calls, which includes publishing a rule that changes later cases."
       },
       "added_in": "0.2.0",
-      "last_changed_in": "0.2.0"
+      "last_changed_in": "0.7.0",
+      "basis": {
+        "kind": "site_synthesized",
+        "review_for_published_match": true,
+        "review_note": "Watchlist: recheck for a published match at each inventory review and at the recheck triggers in rules.",
+        "last_reviewed_on": "2026-12-18",
+        "note": "No published match was found in December 18, 2026 searches. Existing closest and analogy catalog references are unchanged."
+      }
     },
     {
       "id": "atk-deceptive-process-reporting",
@@ -4152,7 +4229,14 @@
         "notes": "AIR-OP-028 describes compromise spreading between agents through shared channels and names business processes as the affected scope; it is graded closest because its text concerns agents inside one system, and this class crosses an organization boundary. T14 names abuse of trust relationships and workflow dependencies. T1199 is the network-access form of the same trust. T17 is an analogy because it covers compromised components; a partner process is not a component. The finance vendor register names an accountable officer for each AI vendor; the manufacturing procurement policy requires a supply chain AI risk assessment and contract terms for each supplier."
       },
       "added_in": "0.2.0",
-      "last_changed_in": "0.2.0"
+      "last_changed_in": "0.7.0",
+      "basis": {
+        "kind": "site_synthesized",
+        "review_for_published_match": true,
+        "review_note": "Watchlist: recheck for a published match at each inventory review and at the recheck triggers in rules.",
+        "last_reviewed_on": "2026-12-18",
+        "note": "No published match was found in December 18, 2026 searches. Existing closest and analogy catalog references are unchanged."
+      }
     },
     {
       "id": "atk-deepfake-approver-impersonation",
