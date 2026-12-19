@@ -47,7 +47,7 @@ PRIMARY = {
 }
 # The 80 pre-existing articles after the authorized Site ID wording.
 # Restoring "Site draft ID" and "draft Shared Responsibility" matches develop 5ecba05.
-BASELINE_ARTICLES_SHA = "e1e85b78f3fc0d4bdc06986cfde3e3f49e9312b10124d1f16bfcf89c180cd325"
+BASELINE_ARTICLES_SHA = "4fcf1d48f64d3b345a0acdea55c722eaaf458e6b46fb8345ec4eb60c4a44ecb9"
 DELIBERATION = (
     "Alternative for the Data Architect",
     "pending Bill",

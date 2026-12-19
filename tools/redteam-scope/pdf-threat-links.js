@@ -15,12 +15,12 @@
   var ALLOWED_HOSTS = ["owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov"];
 
   var LEGEND_LINE = "Linked IDs open the original source. Full addresses are listed under Sources at the end.";
-  var LEGEND_ACRONYMS = "Shared Responsibility Framework (SRF). Site ID (no official source): the ID links to this site's own entry for it, not to a standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.";
+  var LEGEND_ACRONYMS = "Shared Responsibility Framework (SRF). Site Identifier (ID) (site-defined risk): the ID links to this site's own entry for it, not to an external standards body. Site label, source cited: an ID that this site named, based on the cited public source. OWASP GenAI Data Security (DSGAI) links open the catalog's main page.";
   var TAG_LABELLED = "(site label, source cited)";
   var SITE_ORIGIN = "https://aisharedresponsibility.com";
   var SITE_ENTRY_PATH = /^\/framework\/attack-inventory\/#([a-z][a-z0-9]*)$/;
   var SITE_SOURCE_KEY = "site-draft-entries";
-  var SITE_SOURCES_LINE = "Site entries for site IDs (not official sources): https://aisharedresponsibility.com/framework/attack-inventory/ (each site ID opens its own entry).";
+  var SITE_SOURCES_LINE = "Site entries for site-defined risks: https://aisharedresponsibility.com/framework/attack-inventory/ (each site ID opens its own entry).";
 
   function channel(c) {
     var s = c / 255;

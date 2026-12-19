@@ -185,6 +185,26 @@ def check(doc, threats_ids, control_ids, today):
             elif inv_ver and sv > inv_ver:
                 err(f"{eid}: {field} {e.get(field)} is newer than inventory_version")
 
+        basis = e.get("basis")
+        if basis:
+            kind = basis.get("kind")
+            reviewed = parse_date(basis.get("last_reviewed_on"))
+            if kind not in ("published_source", "site_synthesized"):
+                err(f"{eid}: basis.kind {kind!r} is not published_source or site_synthesized")
+            if not reviewed:
+                err(f"{eid}: basis.last_reviewed_on is missing or not a date")
+            if kind == "published_source":
+                primary = basis.get("primary_ref") or {}
+                if not primary.get("type") or not primary.get("id"):
+                    err(f"{eid}: published_source basis is missing primary_ref")
+                if not basis.get("scope_qualification"):
+                    err(f"{eid}: published_source basis is missing scope_qualification")
+            if kind == "site_synthesized":
+                if basis.get("review_for_published_match") is not True:
+                    err(f"{eid}: site_synthesized basis must set review_for_published_match true")
+                if not basis.get("note") or not basis.get("review_note"):
+                    err(f"{eid}: site_synthesized basis is missing note or review_note")
+
         checked = parse_date(v.get("checked_on"))
         if checked:
             cited = {t.get("catalog") for t in e.get("taxonomy_refs", [])}
@@ -213,6 +233,29 @@ def check(doc, threats_ids, control_ids, today):
     for path, s in walk_strings(doc):
         if any(d in s for d in DASHES):
             err(f"prose: em or en dash at {path}")
+
+    by_id = {e.get("id"): e for e in entries}
+    obs = by_id.get("atk-observability-plane-evasion") or {}
+    papers = {p.get("id") for p in obs.get("paper_refs") or []}
+    incidents = {x.get("id") for x in obs.get("incident_refs") or []}
+    basis = obs.get("basis") or {}
+    if "2612.16477" not in papers:
+        err("atk-observability-plane-evasion: missing primary paper arXiv:2612.16477")
+    if "2612.22175" not in papers:
+        err("atk-observability-plane-evasion: missing supporting paper arXiv:2612.22175")
+    if "GHSA-4cfr-w3v5-w5j5" not in incidents:
+        err("atk-observability-plane-evasion: missing GHSA-4cfr-w3v5-w5j5")
+    if basis.get("kind") != "published_source" or (basis.get("primary_ref") or {}).get("id") != "2612.16477":
+        err("atk-observability-plane-evasion: published basis must cite arXiv 2612.16477")
+    if not basis.get("scope_qualification"):
+        err("atk-observability-plane-evasion: missing scope_qualification")
+    for eid in ("atk-process-logic-injection", "atk-supply-chain-process-hijack"):
+        row = by_id.get(eid) or {}
+        row_basis = row.get("basis") or {}
+        if row_basis.get("kind") != "site_synthesized" or row_basis.get("review_for_published_match") is not True:
+            err(f"{eid}: expected site_synthesized basis with review_for_published_match")
+        if not parse_date(row_basis.get("last_reviewed_on")):
+            err(f"{eid}: last_reviewed_on is missing or invalid")
 
 
 def main():
