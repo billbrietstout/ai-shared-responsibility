@@ -244,13 +244,17 @@
                 <p id="halt-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L1 to L5: named halt authority.</p>
                 <p id="halt-advisory" class="field__hint" hidden>Advisory at L0. Recording a halt authority does not by itself demonstrate effective intervention.</p>
               </div>
-              <div class="field" id="inventory-fields" hidden>
-                <label class="field__label" for="f-inventory-ref">AI system inventory ID <span class="req-tag">Required</span></label>
-                <input id="f-inventory-ref" class="field__input" type="text" maxlength="120" aria-describedby="inventory-error" />
-                <p id="inventory-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: AI system inventory ID.</p>
-                <label class="field__label" for="f-inventory-reviewed">Inventory last reviewed <span class="req-tag">Required</span></label>
-                <input id="f-inventory-reviewed" class="field__input" type="date" aria-describedby="inventory-date-error" />
-                <p id="inventory-date-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: inventory last review date.</p>
+              <div id="inventory-fields" hidden>
+                <div class="field field--tight inventory-subfield">
+                  <label class="field__label" for="f-inventory-ref">AI system inventory ID <span class="req-tag">Required</span></label>
+                  <input id="f-inventory-ref" class="field__input" type="text" maxlength="120" aria-describedby="inventory-error" />
+                  <p id="inventory-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: AI system inventory ID.</p>
+                </div>
+                <div class="field field--tight inventory-subfield">
+                  <label class="field__label" for="f-inventory-reviewed">Inventory last reviewed <span class="req-tag">Required</span></label>
+                  <input id="f-inventory-reviewed" class="field__input" type="date" aria-describedby="inventory-date-error" />
+                  <p id="inventory-date-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: inventory last review date.</p>
+                </div>
               </div>
               <div class="field" id="contract-field" hidden>
                 <label class="field__label" for="f-contract" id="contract-label">Contract clause or internal attestation</label>

@@ -238,6 +238,13 @@
     else node.removeAttribute(name);
   }
 
+  function setRadioGroupAriaRequired(container, required) {
+    if (!container) return;
+    container.querySelectorAll('input[type="radio"]').forEach(function (radio) {
+      setAriaFlag(radio, "aria-required", required);
+    });
+  }
+
   function setRequiredTag(host, required, advisory) {
     if (!host) return;
     var req = host.querySelector(".req-tag:not(.req-tag--advisory)");
@@ -354,6 +361,12 @@
       var card = $("#layers") && $("#layers").querySelector('[data-layer-id="' + item.layerId + '"]');
       return card ? card.querySelector(".seg") : target;
     }
+    if (item.key === "inventory-id" || item.key === "inventory-reviewed") {
+      if (target && target.closest) {
+        var invSub = target.closest(".inventory-subfield");
+        if (invSub) return invSub;
+      }
+    }
     if (target && target.closest) {
       return target.closest(".field") || target.closest(".layer-card") || target.closest("fieldset") || target;
     }
@@ -456,7 +469,7 @@
     var ownership = $("#model-ownership");
     var ownershipRequired = selfManaged;
     var ownershipMissing = selfManaged && !state.modelOwnership;
-    setAriaFlag(ownership, "aria-required", ownershipRequired);
+    setRadioGroupAriaRequired(ownership, ownershipRequired);
     setControlMissing(ownership, ownershipMissing);
     setDescribedBy(ownership, "ownership-error", ownershipMissing);
     setMissingMessage($("#ownership-error"), ownershipMissing, "Choose who owns the Layer 5 model.");
@@ -464,7 +477,7 @@
     var overrideGroup = $("#override-tier-group");
     var overrideMissing = agentic && !state.overrideTier;
     setRequiredTag(overrideGroup && overrideGroup.querySelector("legend"), agentic, false);
-    setAriaFlag(overrideGroup, "aria-required", agentic);
+    setRadioGroupAriaRequired(overrideGroup, agentic);
     setControlMissing(overrideGroup, overrideMissing);
     setDescribedBy(overrideGroup, "override-error", agentic);
     setMissingMessage($("#override-error"), overrideMissing, "Required for L0 to L5: override tier.");
@@ -507,7 +520,6 @@
         var authLabel = authInp && authInp.previousElementSibling;
         if (seg) {
           seg.id = layer.id + "-owner-group";
-          setAriaFlag(seg, "aria-required", ownerRequired);
           setControlMissing(seg, ownerMissing);
           setDescribedBy(seg, layer.id + "-owner-warn", ownerMissing);
         }
