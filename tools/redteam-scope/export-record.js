@@ -617,6 +617,191 @@
     return layerUnresolved(state, layer);
   }
 
+  function trimmedText(value) {
+    return !!(value && String(value).trim());
+  }
+
+  function missingRequiredItems(state, layers) {
+    state = state || {};
+    layers = layers || [];
+    var items = [];
+    var level = autonomyLevelOf(state);
+    var agentic = isAgenticLevel(level);
+    var ownership = activeModelOwnership(state);
+    var orgLayers = [];
+    var vendorLayers = [];
+
+    layers.forEach(function (layer) {
+      var ls = (state.layers || {})[layer.id] || {};
+      if (ls.ownerType === "na") return;
+      if (ls.ownerType === "customer" && !trimmedText(state.org)) orgLayers.push(layer.id);
+      if (ls.ownerType === "provider" && !trimmedText(state.vendor)) vendorLayers.push(layer.id);
+    });
+
+    if (orgLayers.length) {
+      items.push({
+        key: "org",
+        label: "Target organization (needed for " + orgLayers.join(", ") + " finding owner)",
+        targetId: "f-org",
+        category: "owner",
+        layerIds: orgLayers.slice()
+      });
+    }
+    if (vendorLayers.length) {
+      items.push({
+        key: "vendor",
+        label: "Provider / vendor (needed for " + vendorLayers.join(", ") + " finding owner)",
+        targetId: "f-vendor",
+        category: "owner",
+        layerIds: vendorLayers.slice()
+      });
+    }
+    if (state.model === "Self-Managed" && !ownership) {
+      items.push({
+        key: "l5-ownership",
+        label: "Layer 5 model ownership",
+        targetId: "f-ownership-customer",
+        category: "layer5"
+      });
+    }
+    if (agentic && !state.overrideTier) {
+      items.push({
+        key: "override-tier",
+        label: "Override tier (autonomy " + level + ")",
+        targetId: "f-tier-t1",
+        category: "autonomy"
+      });
+    }
+    if (agentic && level !== "L0" && !trimmedText(state.interventionContact)) {
+      items.push({
+        key: "halt-authority",
+        label: "Halt authority (autonomy " + level + ")",
+        targetId: "f-intervention",
+        category: "autonomy"
+      });
+    }
+    if (level === "L3" || level === "L4" || level === "L5") {
+      if (!trimmedText(state.inventoryRef)) {
+        items.push({
+          key: "inventory-id",
+          label: "AI system inventory ID (autonomy " + level + ")",
+          targetId: "f-inventory-ref",
+          category: "autonomy"
+        });
+      }
+      if (!trimmedText(state.inventoryLastReviewed)) {
+        items.push({
+          key: "inventory-reviewed",
+          label: "Inventory last reviewed (autonomy " + level + ")",
+          targetId: "f-inventory-reviewed",
+          category: "autonomy"
+        });
+      }
+    }
+
+    layers.forEach(function (layer) {
+      var ls = (state.layers || {})[layer.id] || {};
+      var tier = layerTier(layer, state.model, ownership);
+      if (ls.ownerType !== "na") {
+        if (!ls.ownerType) {
+          items.push({
+            key: layer.id + "-owner",
+            label: layer.id + " finding owner",
+            targetId: layer.id + "-owner-group",
+            category: "owner",
+            layerId: layer.id
+          });
+        } else if (ls.ownerType === "other" && !trimmedText(ls.otherName)) {
+          items.push({
+            key: layer.id + "-owner-name",
+            label: layer.id + " finding owner name",
+            targetId: layer.id + "-owner-other",
+            category: "owner",
+            layerId: layer.id
+          });
+        }
+      }
+      if (authMissing(state, layer, tier.key)) {
+        items.push({
+          key: layer.id + "-auth",
+          label: layer.id + " authorization reference",
+          targetId: layer.id + "-auth-ref",
+          category: "auth",
+          layerId: layer.id
+        });
+      }
+      if (l5NeedsReconfirmation(state, layer)) {
+        items.push({
+          key: "l5-reconfirm",
+          label: "Layer 5 finding owner reconfirmation",
+          targetId: "l5-reconfirm-keep",
+          category: "layer5"
+        });
+      }
+    });
+
+    return items;
+  }
+
+  function missingRequiredCounts(state, layers) {
+    state = state || {};
+    layers = layers || [];
+    var ownership = activeModelOwnership(state);
+    var unresolved = 0;
+    var missingAuth = 0;
+    var layer5 = 0;
+    layers.forEach(function (layer) {
+      var tier = layerTier(layer, state.model, ownership);
+      if (layerUnresolved(state, layer)) unresolved++;
+      if (authMissing(state, layer, tier.key)) missingAuth++;
+    });
+    if (state.model === "Self-Managed" && !ownership) layer5++;
+    if (state.model === "Self-Managed" && state.l5OwnerNeedsReconfirmation) layer5++;
+    var autonomy = autonomyProblemCount(state);
+    return {
+      unresolved: unresolved,
+      missingAuth: missingAuth,
+      autonomy: autonomy,
+      layer5: layer5,
+      total: unresolved + missingAuth + autonomy + layer5
+    };
+  }
+
+  function countPhrase(n, singular, plural) {
+    return n + " " + (n === 1 ? singular : plural);
+  }
+
+  function missingRequiredSummaryLine(counts) {
+    var parts = [];
+    if (counts.unresolved) {
+      parts.push(countPhrase(counts.unresolved, "layer with no named finding owner", "layers with no named finding owner"));
+    }
+    if (counts.missingAuth) {
+      parts.push(countPhrase(counts.missingAuth, "layer with no authorization reference", "layers with no authorization reference"));
+    }
+    if (counts.autonomy) {
+      parts.push(countPhrase(counts.autonomy, "missing autonomy declaration", "missing autonomy declarations"));
+    }
+    if (counts.layer5) {
+      parts.push(countPhrase(counts.layer5, "Layer 5 item", "Layer 5 items"));
+    }
+    return "Missing required items: " + counts.total + ". " + parts.join(", ") + ".";
+  }
+
+  var MISSING_RESOLVED_LINE = "Do not begin testing until all missing items are resolved.";
+  var MISSING_SUCCESS_LINE = "Every required item is recorded: finding owners, authorization references where required, and autonomy declarations where required.";
+
+  function missingRequiredBannerText(state, layers) {
+    var counts = missingRequiredCounts(state, layers);
+    if (!counts.total) return MISSING_SUCCESS_LINE;
+    var labels = missingRequiredItems(state, layers).map(function (item) { return item.label; });
+    return missingRequiredSummaryLine(counts) + " Missing: " + labels.join("; ") + ". " + MISSING_RESOLVED_LINE;
+  }
+
+  function jumpListItems(state, layers) {
+    return missingRequiredItems(state, layers);
+  }
+
   function coverageNotes(threat, vertical, includedExcludedThreats) {
     var notes = [];
     var active = activeVertical(vertical);
@@ -800,13 +985,9 @@
     var showThreatLegend = !!(links && inScopeViews.some(function (view) {
       return view.threats.length > 0;
     }));
-    var problemCount = unresolvedCount + missingAuthCount + autonomyProblems;
-    var bannerText = problemCount
-      ? unresolvedCount + " layer" + (unresolvedCount === 1 ? "" : "s") + " with no named finding owner, " +
-        missingAuthCount + " with no authorization reference" +
-        (autonomyProblems ? ", " + autonomyProblems + " missing autonomy declaration" + (autonomyProblems === 1 ? "" : "s") : "") +
-        ". Do not begin testing until both are resolved."
-      : "Every layer has a named finding owner and, where required, an authorization reference on file.";
+    var missingCounts = missingRequiredCounts(state, layers);
+    var problemCount = missingCounts.total;
+    var bannerText = missingRequiredBannerText(state, layers);
     var title = state.system || "Untitled engagement";
     var authorizationLine = "AUTHORIZATION:  " + (state.decision || "Not decided").toUpperCase();
     var recordCsv = recordLevelCsv(state, threats);
@@ -1163,6 +1344,13 @@
     activeVertical: activeVertical,
     relevantThreats: relevantThreats,
     autonomyProblemCount: autonomyProblemCount,
+    missingRequiredItems: missingRequiredItems,
+    missingRequiredCounts: missingRequiredCounts,
+    missingRequiredSummaryLine: missingRequiredSummaryLine,
+    missingRequiredBannerText: missingRequiredBannerText,
+    jumpListItems: jumpListItems,
+    MISSING_RESOLVED_LINE: MISSING_RESOLVED_LINE,
+    MISSING_SUCCESS_LINE: MISSING_SUCCESS_LINE,
     autonomyDeclarationLines: autonomyDeclarationLines,
     providerTerminationLines: providerTerminationLines,
     scenarioLines: scenarioLines,

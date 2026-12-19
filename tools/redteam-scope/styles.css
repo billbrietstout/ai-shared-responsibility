@@ -1,4 +1,4 @@
-/* Red Team Scoping Tool — tool-specific styles.
+/* Red Team Scoping Tool: tool-specific styles.
    Tokens (colors, radius, shadow, type scale) come from /shared/styles.css.
    Layout classes mirror /tools/decision-record/styles.css for consistency. */
 
@@ -344,7 +344,84 @@ textarea.field__input { resize: vertical; }
 .rec-valid { font-size: var(--text-xs); font-weight: 600; padding: 8px 12px; border-radius: var(--radius); margin-bottom: 10px; }
 .rec-valid--ok { background: var(--status-good-bg); color: var(--status-good); border: 1px solid var(--status-good-br); }
 .rec-valid--bad { background: var(--status-bad-bg); color: var(--status-bad); border: 1px solid var(--status-bad-br); }
+.rec-valid__summary, .rec-valid__close { margin: 0; }
+.rec-valid__close { margin-top: 8px; }
 .rec-gen { font-size: 0.66rem; color: var(--slate-600); }
+
+/* Required and missing fields */
+.req-tag { font-size: var(--text-xs); font-weight: 600; color: var(--ink-muted); }
+.req-tag--advisory { color: var(--ink-muted); }
+.is-missing { border: 2px solid var(--status-bad) !important; background: var(--status-bad-bg); }
+fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px solid var(--status-bad); border-radius: var(--radius); padding: 8px; }
+.missing-msg { color: var(--status-bad); }
+.missing-msg__badge {
+  display: inline-block;
+  font-weight: 700;
+  padding: 0 6px;
+  border: 1px solid var(--status-bad);
+  border-radius: var(--radius);
+  margin-right: 4px;
+  color: var(--status-bad);
+  background: var(--status-bad-bg);
+}
+#rt-form [id], .layer-card, .seg, .field, .l5-reconfirm { scroll-margin-top: calc(var(--rt-sticky-offset, 120px) + 16px); }
+.is-jump-target { outline: 3px solid var(--status-bad); outline-offset: 2px; }
+.rt-missing-summary { margin: 0 0 14px; }
+.rt-missing-summary__btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+}
+.rt-missing-jumps {
+  background: var(--status-bad-bg);
+  color: var(--status-bad);
+  border: 1px solid var(--status-bad);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  margin: -4px 0 10px;
+}
+.rec-valid__list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rec-valid__jump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 24px;
+  padding: 8px 0;
+  border: none;
+  background: transparent;
+  color: var(--status-bad);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rec-valid__jump:focus-visible {
+  outline: 2px solid var(--cosai-blue);
+  outline-offset: 2px;
+}
+.rt-missing-jumps__next {
+  margin-top: 8px;
+  min-height: 44px;
+}
+@media (max-width: 320px) {
+  .rt-missing-summary__btn { line-height: 1.35; }
+  .rec-valid__jump { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-jump-target { transition: none; animation: none; }
+}
 
 .footnote { font-size: var(--text-xs); color: var(--slate-600); line-height: 1.6; max-width: 90ch; margin: 26px auto 0; }
 .footnote a { font-weight: 600; }
