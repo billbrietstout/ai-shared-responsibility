@@ -637,7 +637,7 @@
   <div class="hero">
     <div class="hero-eyebrow">COSAI SHARED RESPONSIBILITY FRAMEWORK</div>
     <h1>Test whether the CoSAI framework covers your scenario</h1>
-    <p>Select a real-world AI incident scenario, build a five-layer accountability prompt, and paste it into your own chat or model. The site never calls an LLM for you.</p>
+    <p>Select a real-world AI incident scenario, build a five-layer accountability prompt, and paste it into your own chat or model. The site never calls an LLM for you. Layer findings summarize selected activities; they are not a complete ROCA or activity-level accountability assignment, and they are not an attestation.</p>
   </div>
 
   <p class="privacy-note" role="note">
@@ -916,7 +916,9 @@ SCENARIO: ${scenario}
 Respond ONLY with a JSON object, no markdown, no backticks, no explanation. Use this exact structure with short string values:
 {"verdict":"FUNCTIONAL","verdictSummary":"One or two sentences max.","layers":[{"layer":"L1 — AI Business & Usage","finding":"Short finding.","status":"OK","owner":"Role name"},{"layer":"L2 — AI Information","finding":"Short finding.","status":"WARN","owner":"Role name"},{"layer":"L3 — AI Application","finding":"Short finding.","status":"GAP","owner":"Role name"},{"layer":"L4 — AI Platform","finding":"Short finding.","status":"OK","owner":"Role name"},{"layer":"L5 — AI Model Provider","finding":"Short finding.","status":"OK","owner":"Role name"}],"scores":{"accountabilityClarity":75,"regulatoryAlignment":60,"incidentResponse":50,"agenticCoverage":40,"practicalEnforceability":55},"strengths":["Strength one.","Strength two.","Strength three."],"gaps":["Gap one.","Gap two.","Gap three."],"recommendations":["Rec one.","Rec two.","Rec three."],"alternativeFrameworks":[{"name":"NIST AI RMF","origin":"NIST, 2023","description":"Govern, Map, Measure, Manage risk functions.","vsCoSAI":"One sentence comparison for this scenario.","verdict":"COMPLEMENTARY"},{"name":"ISO 42001","origin":"ISO/IEC, 2023","description":"AI management system standard.","vsCoSAI":"One sentence comparison.","verdict":"COMPLEMENTARY"},{"name":"EU AI Act","origin":"EU, 2024","description":"Risk-tiered regulatory obligations.","vsCoSAI":"One sentence comparison.","verdict":"STRONGER HERE"},{"name":"Google SAIF","origin":"Google, 2023","description":"Secure AI Framework for AI-specific risks.","vsCoSAI":"One sentence comparison.","verdict":"COMPLEMENTARY"}]}
 
-Fill in real values for this scenario. verdict must be FUNCTIONAL, PARTIAL, or GAPS_FOUND. status must be OK, WARN, or GAP. framework verdict must be COMPLEMENTARY, STRONGER HERE, or WEAKER HERE.`;
+Treat each layer row as one selected activity and its proposed owner, not the owner of the entire layer. Identify that activity in finding. Use one accountable persona and party per activity. Split other shared duties into separate concise entries in gaps or recommendations; flag unknown assignments as unresolved. Do not invent owners or proof of control effectiveness. Distinguish CoSAI v1.0 from companion proposals. Scores are illustrative judgments, not verified measurements.
+
+Fill in values supported by this scenario. verdict must be FUNCTIONAL, PARTIAL, or GAPS_FOUND. status must be OK, WARN, or GAP. framework verdict must be COMPLEMENTARY, STRONGER HERE, or WEAKER HERE.`;
 }
 
 function selectScenario(el) {

@@ -92,10 +92,11 @@ should be assumed.
      `https://aisharedresponsibility.com/llms-full.txt`.
 5. **Enforce the core rule.** Every answer must name exactly one accountable
    persona (or one Federated-Consortium party) per activity. If the matrix or a
-   control record says `shared`, resolve it using operating model,
-   `responsibility_split` when present, and the persona list; state which party
-   and why. Never present "shared" as the final answer to a "who is accountable"
-   question.
+   control record says `shared`, separate distinct activities and resolve each
+   using operating model, `responsibility_split` when present, and the persona
+   list. State which party and why. Multiple personas may own different activities
+   in one layer. Report missing assignments as gaps, not invented owners. Never
+   present "shared" as the final answer to a "who is accountable" question.
 6. **Cite sources.** Cite the canonical URL or ID used in this session (control
    `id`, `srf.layer.L3` from `ids.json`, glossary `anchor_url`, and so on). Do
    not present SRF conclusions without a citable fetch from this session.
@@ -110,3 +111,5 @@ should be assumed.
   than guessing a variant URL.
 - For agentic systems, state autonomy level (L0-L5) and human override tier
   (T1-T5) alongside the accountability call when the question involves agents.
+  Autonomy changes the distribution of duties; it does not automatically transfer
+  ownership of a specified activity. Reassess and document assignments.
