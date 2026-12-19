@@ -373,6 +373,95 @@
     return target;
   }
 
+  function scrollJumpControlIntoView(node, done) {
+    if (!node) {
+      if (done) done();
+      return;
+    }
+    measureStickyOffset();
+    var reduce = prefersReducedMotion();
+    var margin = 16;
+
+    function alignInViewport() {
+      var nav = document.querySelector(".nav");
+      var navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+      var anchor = navBottom > 0 ? navBottom + margin : margin;
+      var rect = node.getBoundingClientRect();
+      var dy = 0;
+      if (rect.top < anchor) {
+        dy = rect.top - anchor;
+      } else if (rect.bottom > window.innerHeight - margin) {
+        dy = rect.bottom - (window.innerHeight - margin);
+      }
+      if (dy) {
+        window.scrollBy({ top: dy, left: 0, behavior: "auto" });
+      }
+    }
+
+    function finish() {
+      alignInViewport();
+      alignInViewport();
+      if (done) done();
+    }
+
+    node.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "center",
+      inline: "nearest"
+    });
+
+    if (reduce) {
+      finish();
+      return;
+    }
+
+    var settled = false;
+    function runFinish() {
+      if (settled) return;
+      settled = true;
+      finish();
+    }
+
+    var fallback = setTimeout(runFinish, 900);
+    if ("onscrollend" in window) {
+      window.addEventListener(
+        "scrollend",
+        function () {
+          clearTimeout(fallback);
+          runFinish();
+        },
+        { once: true }
+      );
+    } else {
+      var lastY = window.scrollY;
+      var stable = 0;
+      function poll() {
+        if (settled) return;
+        var y = window.scrollY;
+        if (y === lastY) stable += 1;
+        else {
+          stable = 0;
+          lastY = y;
+        }
+        if (stable >= 3) {
+          clearTimeout(fallback);
+          runFinish();
+          return;
+        }
+        requestAnimationFrame(poll);
+      }
+      requestAnimationFrame(poll);
+    }
+  }
+
+  function focusFirstMissingJump() {
+    var first = $("#rt-missing-jumps .rec-valid__jump");
+    if (!first) return;
+    scrollJumpControlIntoView(first, function () {
+      first.focus();
+    });
+  }
+
   function jumpToMissingItem(item) {
     if (!item) return;
     measureStickyOffset();
@@ -1867,17 +1956,7 @@
     var summaryBtn = $("#rt-missing-summary-btn");
     if (summaryBtn) {
       summaryBtn.addEventListener("click", function () {
-        var first = $("#rt-missing-jumps .rec-valid__jump");
-        measureStickyOffset();
-        if (first) {
-          if (first.scrollIntoView) {
-            first.scrollIntoView({
-              behavior: prefersReducedMotion() ? "auto" : "smooth",
-              block: "start"
-            });
-          }
-          first.focus();
-        }
+        focusFirstMissingJump();
       });
     }
     window.addEventListener("resize", measureStickyOffset);

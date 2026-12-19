@@ -382,7 +382,9 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
   border: 1px solid var(--status-bad);
   border-radius: var(--radius);
   padding: 8px 12px;
-  margin: -4px 0 10px;
+  margin: 0 0 10px;
+  scroll-margin-top: calc(var(--rt-sticky-offset, 120px) + 16px);
+  scroll-margin-bottom: 16px;
 }
 .rec-valid__list {
   list-style: none;
@@ -398,6 +400,8 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
   min-height: 44px;
   min-width: 24px;
   padding: 8px 0;
+  scroll-margin-top: calc(var(--rt-sticky-offset, 120px) + 16px);
+  scroll-margin-bottom: 16px;
   border: none;
   background: transparent;
   color: var(--status-bad);
