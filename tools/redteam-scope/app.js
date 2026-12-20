@@ -31,7 +31,11 @@
     filters: { layer: "", priority: "", coverage: "" },
     downloadOpen: false,
     summaryOpen: false,
-    viewFocus: { configure: null, threats: null, record: null }
+    viewFocus: { configure: null, threats: null, record: null },
+    configureScrollY: null,
+    pendingConfigureScrollY: null,
+    summaryOpenedScrollY: null,
+    pendingSummaryOpenedScrollY: null
   };
   var SECTION_FOR_KEY = {
     org: 1,
@@ -480,6 +484,74 @@
     root.style.scrollBehavior = "auto";
     window.scrollTo({ top: Math.max(0, y), left: 0, behavior: "auto" });
     root.style.scrollBehavior = prev;
+  }
+
+  function maxDocumentScrollY() {
+    return Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+
+  function restoreConfigureScrollPosition() {
+    if (typeof ui.configureScrollY !== "number") return;
+    var savedY = Math.max(0, ui.configureScrollY);
+    var root = document.documentElement;
+    var prevBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    function apply() {
+      instantScrollToY(Math.min(savedY, maxDocumentScrollY()));
+    }
+    apply();
+    requestAnimationFrame(function () {
+      apply();
+      requestAnimationFrame(function () {
+        apply();
+        [50, 150, 350].forEach(function (ms) {
+          setTimeout(apply, ms);
+        });
+        root.style.scrollBehavior = prevBehavior;
+      });
+    });
+  }
+
+  function sectionNavScrollAnchor(section) {
+    if (!section) return section;
+    return section.querySelector(".rt-section__toggle") || section.querySelector(".fs__legend button") || section;
+  }
+
+  function scrollSectionNavTarget(section) {
+    var anchor = sectionNavScrollAnchor(section);
+    if (!anchor) return;
+    measureStickyOffset();
+    function pin() {
+      measureStickyOffset();
+      var navBottom = stickyNavBottom();
+      var anchorTop;
+      var margin = window.innerWidth > 880 ? 8 : 16;
+      anchorTop = navBottom > 0 ? navBottom + margin : margin;
+      var rect = anchor.getBoundingClientRect();
+      var targetY = window.scrollY + rect.top - anchorTop;
+      instantScrollToY(Math.min(Math.max(0, targetY), maxDocumentScrollY()));
+    }
+    pin();
+    [0, 16, 50, 100, 300, 700, 2500].forEach(function (ms) {
+      setTimeout(pin, ms);
+    });
+  }
+
+  function jumpToConfigureSection(n) {
+    if (ui.view !== "configure") setView("configure", { push: true, keepScroll: true });
+    if (ui.summaryOpen) closeMobileSummary();
+    var mobileNav = document.getElementById("section-nav-mobile");
+    if (mobileNav && mobileNav.open) mobileNav.removeAttribute("open");
+    openSection(n);
+    var section = $("#section-" + n);
+    if (section) scrollSectionNavTarget(section);
+  }
+
+  function backToConfigure() {
+    setView("configure", { push: true, keepScroll: true, restoreConfigureScroll: true });
+    var tab = $("#tab-configure");
+    if (!tab) return;
+    try { tab.focus({ preventScroll: true }); } catch (err) { tab.focus(); }
   }
 
   function scrollElementTopBelowNav(node, margin) {
@@ -2380,10 +2452,7 @@
         var btn = el("button", null, title);
         btn.type = "button";
         btn.addEventListener("click", function () {
-          if (ui.view !== "configure") setView("configure", { push: true });
-          openSection(idx + 1);
-          var section = $("#section-" + (idx + 1));
-          if (section) scrollJumpControlIntoView(section);
+          jumpToConfigureSection(idx + 1);
         });
         li.appendChild(btn);
         list.appendChild(li);
@@ -2651,6 +2720,55 @@
     if (tab) tab.textContent = "Threat review (" + relevantThreats().length + ")";
   }
 
+  function clearBackFromMobileSummaryBar(backBtn) {
+    if (window.innerWidth > 880) return;
+    var bar = $("#mobile-summary-bar");
+    if (!backBtn || !bar || bar.hidden) return;
+    var gap = 16;
+    var pass;
+    for (pass = 0; pass < 10; pass++) {
+      var barTop = bar.getBoundingClientRect().top;
+      var backRect = backBtn.getBoundingClientRect();
+      var need = backRect.bottom - (barTop - gap);
+      if (need <= 0.5) break;
+      instantScrollBy(need);
+    }
+  }
+
+  function pinRecordPreviewViewport() {
+    if (window.innerWidth > 880) return;
+    var backBtn = $("#btn-back-configure-record");
+    if (!backBtn) return;
+    measureStickyOffset();
+    var margin = 8;
+    var stateBar = document.querySelector(".state-bar");
+    var tabs = document.querySelector(".view-tabs");
+    if (stateBar) scrollElementTopBelowNav(stateBar, margin);
+    if (tabs) scrollElementTopBelowNav(tabs, margin);
+    alignJumpControlInViewport(backBtn);
+    clearBackFromMobileSummaryBar(backBtn);
+    alignJumpControlInViewport(backBtn);
+    clearBackFromMobileSummaryBar(backBtn);
+  }
+
+  function revealRecordPreviewBack() {
+    if (window.innerWidth > 880) return;
+    var backBtn = $("#btn-back-configure-record");
+    if (!backBtn) return;
+    var root = document.documentElement;
+    var savedBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    pinRecordPreviewViewport();
+    [0, 16, 50, 100, 150, 300, 700, 900].forEach(function (ms) {
+      setTimeout(function () {
+        if (ui.view !== "record") return;
+        root.style.scrollBehavior = "auto";
+        pinRecordPreviewViewport();
+        if (ms >= 900) root.style.scrollBehavior = savedBehavior;
+      }, ms);
+    });
+  }
+
   function pinThreatReviewViewport() {
     var heading = $("#threat-review-heading");
     if (!heading) return;
@@ -2697,6 +2815,22 @@
   function setView(view, opts) {
     opts = opts || {};
     if (view !== "configure" && view !== "threats" && view !== "record") view = "configure";
+    var prevView = ui.view;
+    var leavingConfigure = prevView === "configure" && view !== "configure";
+    if (leavingConfigure) {
+      if (ui.summaryOpen && typeof ui.summaryOpenedScrollY === "number") {
+        ui.configureScrollY = ui.summaryOpenedScrollY;
+        ui.pendingConfigureScrollY = null;
+      } else if (typeof ui.pendingConfigureScrollY === "number") {
+        ui.configureScrollY = ui.pendingConfigureScrollY;
+        ui.pendingConfigureScrollY = null;
+      } else {
+        ui.configureScrollY = window.scrollY;
+      }
+    }
+    if (ui.summaryOpen) {
+      closeMobileSummary({ restoreFocus: false });
+    }
     var active = document.activeElement;
     if (ui.view && active && active !== document.body) ui.viewFocus[ui.view] = active;
     ui.view = view;
@@ -2719,9 +2853,14 @@
       if (toolbar) scrollJumpControlIntoView(toolbar);
     }
     if (view === "threats") renderThreatReview();
-    var restore = ui.viewFocus[view];
-    if (restore && restore.focus && document.contains(restore)) {
-      try { restore.focus({ preventScroll: true }); } catch (err) { restore.focus(); }
+    if (view === "record") revealRecordPreviewBack();
+    if (view === "configure" && opts.restoreConfigureScroll) {
+      restoreConfigureScrollPosition();
+    } else {
+      var restore = ui.viewFocus[view];
+      if (restore && restore.focus && document.contains(restore)) {
+        try { restore.focus({ preventScroll: true }); } catch (err) { restore.focus(); }
+      }
     }
   }
 
@@ -2751,7 +2890,8 @@
     return menu ? Array.prototype.slice.call(menu.querySelectorAll("[role='menuitem']")) : [];
   }
 
-  function closeMobileSummary() {
+  function closeMobileSummary(opts) {
+    opts = opts || {};
     ui.summaryOpen = false;
     var sheet = $("#mobile-summary-sheet");
     var btn = $("#btn-mobile-summary");
@@ -2760,9 +2900,18 @@
     var aside = $("aside.preview");
     var summary = $("#engagement-summary");
     if (aside && summary && summary.parentNode !== aside) aside.appendChild(summary);
+    if (opts.restoreFocus && btn) btn.focus();
   }
 
   function openMobileSummary() {
+    if (ui.view === "configure") {
+      if (typeof ui.pendingSummaryOpenedScrollY === "number") {
+        ui.summaryOpenedScrollY = ui.pendingSummaryOpenedScrollY;
+        ui.pendingSummaryOpenedScrollY = null;
+      } else if (typeof ui.summaryOpenedScrollY !== "number") {
+        ui.summaryOpenedScrollY = window.scrollY;
+      }
+    }
     ui.summaryOpen = true;
     var sheet = $("#mobile-summary-sheet");
     var body = $("#mobile-summary-body");
@@ -2772,7 +2921,9 @@
     if (sheet) sheet.hidden = false;
     if (btn) btn.setAttribute("aria-expanded", "true");
     var closeBtn = $("#btn-mobile-summary-close");
-    if (closeBtn) closeBtn.focus();
+    if (closeBtn) {
+      try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); }
+    }
   }
 
   function syncMobileSummaryPlacement() {
@@ -2830,7 +2981,42 @@
     });
   }
 
+  function captureMobileSummaryOpenScroll() {
+    function capture(event) {
+      if (ui.view !== "configure" || ui.summaryOpen) return;
+      var node = event.target;
+      if (!node || !node.closest) return;
+      if (!node.closest("#btn-mobile-summary, #mobile-summary-bar")) return;
+      if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+      ui.pendingSummaryOpenedScrollY = window.scrollY;
+    }
+    document.addEventListener("pointerdown", capture, true);
+    document.addEventListener("keydown", capture, true);
+  }
+
+  function captureConfigureScrollBeforeLeave() {
+    document.addEventListener(
+      "pointerdown",
+      function (event) {
+        if (ui.view !== "configure") return;
+        var node = event.target;
+        if (!node || !node.closest) return;
+        var sel =
+          "#tab-threats, #tab-record, #btn-preview-summary, #btn-review-threats-form, #btn-review-threats-summary";
+        if (!node.closest(sel)) return;
+        if (ui.summaryOpen && typeof ui.summaryOpenedScrollY === "number") {
+          ui.pendingConfigureScrollY = ui.summaryOpenedScrollY;
+        } else {
+          ui.pendingConfigureScrollY = window.scrollY;
+        }
+      },
+      true
+    );
+  }
+
   function wireUiChrome() {
+    captureMobileSummaryOpenScroll();
+    captureConfigureScrollBeforeLeave();
     loadUiSections();
     if (window.innerWidth <= 880) {
       var stored = false;
@@ -2911,21 +3097,10 @@
       var wrap = $(".download-menu");
       if (wrap && !wrap.contains(event.target)) closeDownloadMenu(false);
     });
-    function focusConfigureTab() {
-      var tab = $("#tab-configure");
-      if (!tab) return;
-      try { tab.focus({ preventScroll: true }); } catch (err) { tab.focus(); }
-    }
     var backRecord = $("#btn-back-configure-record");
-    if (backRecord) backRecord.addEventListener("click", function () {
-      setView("configure", { push: true, keepScroll: true });
-      focusConfigureTab();
-    });
+    if (backRecord) backRecord.addEventListener("click", backToConfigure);
     var backThreats = $("#btn-back-configure-threats");
-    if (backThreats) backThreats.addEventListener("click", function () {
-      setView("configure", { push: true, keepScroll: true });
-      focusConfigureTab();
-    });
+    if (backThreats) backThreats.addEventListener("click", backToConfigure);
     var previewSummary = $("#btn-preview-summary");
     if (previewSummary) previewSummary.addEventListener("click", function () { setView("record", { push: true }); });
     var previewDownload = $("#btn-download-preview");
@@ -2975,7 +3150,13 @@
     });
     window.addEventListener("popstate", function () {
       var view = HASH_VIEW[location.hash] || "configure";
-      setView(view, { push: false });
+      setView(view, { push: false, restoreConfigureScroll: view === "configure" });
+      if (view === "configure") {
+        var tabCfg = $("#tab-configure");
+        if (tabCfg) {
+          try { tabCfg.focus({ preventScroll: true }); } catch (err) { tabCfg.focus(); }
+        }
+      }
     });
     var startView = HASH_VIEW[location.hash] || "configure";
     if (!HASH_VIEW[location.hash] && location.hash && location.hash !== "#main") {
