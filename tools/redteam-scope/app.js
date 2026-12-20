@@ -590,21 +590,56 @@
     finish();
   }
 
+  function scrollContainerToNode(container, node) {
+    if (!container || !node) return;
+    var cRect = container.getBoundingClientRect();
+    var nRect = node.getBoundingClientRect();
+    if (nRect.top < cRect.top + 8) {
+      container.scrollTop -= (cRect.top + 8 - nRect.top);
+    } else if (nRect.bottom > cRect.bottom - 8) {
+      container.scrollTop += (nRect.bottom - (cRect.bottom - 8));
+    }
+  }
+
+  function jumpButtonFullyVisible(node) {
+    if (!node) return false;
+    var rect = node.getBoundingClientRect();
+    var navBottom = stickyNavBottom();
+    var topLimit = navBottom > 0 ? navBottom : 0;
+    var bottomLimit = window.innerHeight - (window.innerWidth <= 880 ? mobileBarClearance() : 0);
+    return rect.top >= topLimit - 1 && rect.bottom <= bottomLimit + 1 && rect.height > 0;
+  }
+
   function focusFirstMissingJump() {
     var first = $("#rt-missing-jumps .rec-valid__jump");
     if (!first) return;
-    scrollJumpControlIntoView(first, function () {
-      if (first.focus) {
-        try {
-          first.focus({ preventScroll: true });
-        } catch (err) {
-          first.focus();
-        }
+    var sheet = $("#mobile-summary-sheet");
+    var preview = $("aside.preview");
+    if (window.innerWidth <= 880 && sheet && !sheet.hidden) {
+      scrollContainerToNode(sheet, first);
+    } else if (preview) {
+      scrollContainerToNode(preview, first);
+    }
+    if (!jumpButtonFullyVisible(first)) {
+      scrollJumpControlIntoView(first);
+      if (window.innerWidth <= 880 && sheet && !sheet.hidden) scrollContainerToNode(sheet, first);
+      else if (preview) scrollContainerToNode(preview, first);
+    }
+    if (first.focus) {
+      try {
+        first.focus({ preventScroll: true });
+      } catch (err) {
+        first.focus();
       }
-      measureStickyOffset();
+    }
+    measureStickyOffset();
+    if (window.innerWidth <= 880 && sheet && !sheet.hidden) scrollContainerToNode(sheet, first);
+    else if (preview) scrollContainerToNode(preview, first);
+    if (!jumpButtonFullyVisible(first)) {
       alignJumpControlInViewport(first);
-      alignJumpControlInViewport(first);
-    });
+      if (window.innerWidth <= 880 && sheet && !sheet.hidden) scrollContainerToNode(sheet, first);
+      else if (preview) scrollContainerToNode(preview, first);
+    }
   }
 
   function jumpToMissingItem(item) {
@@ -1138,8 +1173,7 @@
           if (layerFilter) layerFilter.value = id;
           setView("threats", { push: true });
           renderThreatReview();
-          var heading = $("#threat-review-heading");
-          if (heading) heading.focus();
+          revealThreatReviewHeading();
         });
         tblock.appendChild(viewAll);
       }
@@ -1158,6 +1192,7 @@
     if (old) old.replaceWith(neu);
     else wrap.appendChild(neu);
     applyRequiredAndMissingStates();
+    wireBlurReveal();
     if (focusOwnerKey) {
       var btn = neu.querySelector('.seg__btn[data-owner="' + focusOwnerKey + '"]');
       if (btn) btn.focus();
@@ -1197,6 +1232,7 @@
     });
     applyRequiredAndMissingStates();
     restoreLayerFocus(focusKey);
+    wireBlurReveal();
   }
 
   function refreshLayerCardsWarnings() {
@@ -2467,6 +2503,23 @@
     if (tab) tab.textContent = "Threat review (" + relevantThreats().length + ")";
   }
 
+  function revealThreatReviewHeading() {
+    var heading = $("#threat-review-heading");
+    if (!heading) return;
+    scrollJumpControlIntoView(heading);
+    try { heading.focus({ preventScroll: true }); } catch (err) { heading.focus(); }
+    alignJumpControlInViewport(heading);
+    var tableHead = document.querySelector(".threat-table thead");
+    if (tableHead) {
+      var navBottom = stickyNavBottom();
+      var rect = tableHead.getBoundingClientRect();
+      if (navBottom > 0 && rect.top < navBottom + 8) {
+        instantScrollBy(rect.top - (navBottom + 8));
+      }
+    }
+    alignJumpControlInViewport(heading);
+  }
+
   function setView(view, opts) {
     opts = opts || {};
     if (view !== "configure" && view !== "threats" && view !== "record") view = "configure";
@@ -2697,8 +2750,7 @@
     if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
     function openThreats() {
       setView("threats", { push: true });
-      var heading = $("#threat-review-heading");
-      if (heading) heading.focus();
+      revealThreatReviewHeading();
     }
     var reviewForm = $("#btn-review-threats-form");
     if (reviewForm) reviewForm.addEventListener("click", openThreats);
@@ -2777,7 +2829,8 @@
         applyRequiredAndMissingStates();
         renderMissingJumpList();
         if (ui.view !== "configure") setView("configure", { push: true });
-        closeMobileSummary();
+        if (window.innerWidth <= 880 && !ui.summaryOpen) openMobileSummary();
+        renderMissingJumpList();
         focusFirstMissingJump();
       });
     }
