@@ -33,7 +33,8 @@
     summaryOpen: false,
     viewFocus: { configure: null, threats: null, record: null },
     configureScrollY: null,
-    pendingConfigureScrollY: null
+    pendingConfigureScrollY: null,
+    summaryOpenedScrollY: null
   };
   var SECTION_FOR_KEY = {
     org: 1,
@@ -2765,13 +2766,20 @@
     opts = opts || {};
     if (view !== "configure" && view !== "threats" && view !== "record") view = "configure";
     var prevView = ui.view;
-    if (prevView === "configure" && view !== "configure") {
-      if (typeof ui.pendingConfigureScrollY === "number") {
+    var leavingConfigure = prevView === "configure" && view !== "configure";
+    if (leavingConfigure) {
+      if (ui.summaryOpen && typeof ui.summaryOpenedScrollY === "number") {
+        ui.configureScrollY = ui.summaryOpenedScrollY;
+        ui.pendingConfigureScrollY = null;
+      } else if (typeof ui.pendingConfigureScrollY === "number") {
         ui.configureScrollY = ui.pendingConfigureScrollY;
         ui.pendingConfigureScrollY = null;
       } else {
         ui.configureScrollY = window.scrollY;
       }
+    }
+    if (ui.summaryOpen) {
+      closeMobileSummary({ restoreFocus: false });
     }
     var active = document.activeElement;
     if (ui.view && active && active !== document.body) ui.viewFocus[ui.view] = active;
@@ -2831,7 +2839,8 @@
     return menu ? Array.prototype.slice.call(menu.querySelectorAll("[role='menuitem']")) : [];
   }
 
-  function closeMobileSummary() {
+  function closeMobileSummary(opts) {
+    opts = opts || {};
     ui.summaryOpen = false;
     var sheet = $("#mobile-summary-sheet");
     var btn = $("#btn-mobile-summary");
@@ -2840,9 +2849,13 @@
     var aside = $("aside.preview");
     var summary = $("#engagement-summary");
     if (aside && summary && summary.parentNode !== aside) aside.appendChild(summary);
+    if (opts.restoreFocus && btn) btn.focus();
   }
 
   function openMobileSummary() {
+    if (ui.view === "configure") {
+      ui.summaryOpenedScrollY = window.scrollY;
+    }
     ui.summaryOpen = true;
     var sheet = $("#mobile-summary-sheet");
     var body = $("#mobile-summary-body");
@@ -2920,7 +2933,11 @@
         var sel =
           "#tab-threats, #tab-record, #btn-preview-summary, #btn-review-threats-form, #btn-review-threats-summary";
         if (!node.closest(sel)) return;
-        ui.pendingConfigureScrollY = window.scrollY;
+        if (ui.summaryOpen && typeof ui.summaryOpenedScrollY === "number") {
+          ui.pendingConfigureScrollY = ui.summaryOpenedScrollY;
+        } else {
+          ui.pendingConfigureScrollY = window.scrollY;
+        }
       },
       true
     );
@@ -3062,6 +3079,12 @@
     window.addEventListener("popstate", function () {
       var view = HASH_VIEW[location.hash] || "configure";
       setView(view, { push: false, restoreConfigureScroll: view === "configure" });
+      if (view === "configure") {
+        var tabCfg = $("#tab-configure");
+        if (tabCfg) {
+          try { tabCfg.focus({ preventScroll: true }); } catch (err) { tabCfg.focus(); }
+        }
+      }
     });
     var startView = HASH_VIEW[location.hash] || "configure";
     if (!HASH_VIEW[location.hash] && location.hash && location.hash !== "#main") {
