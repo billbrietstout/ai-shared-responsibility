@@ -103,7 +103,6 @@
         <input id="file-import" type="file" accept="application/json,.json" hidden />
         <a class="state-bar__guide" href="/tools/redteam-scope/json-input/">JSON import guide</a>
         <button id="btn-export" class="btn btn--ghost" type="button">Save JSON</button>
-        <button id="btn-preview" class="btn btn--ghost" type="button">Preview record</button>
         <div class="download-menu">
           <button id="btn-download" class="btn btn--primary" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="download-menu-list">Download ▾</button>
           <div id="download-menu-list" class="download-menu__list" role="menu" hidden>
@@ -216,9 +215,9 @@
               </div>
             </fieldset>
 
-            <fieldset class="fs rt-section" data-section="3" id="section-3">
+            <fieldset class="fs rt-section is-collapsed" data-section="3" id="section-3">
               <legend class="fs__legend">
-                <button type="button" class="rt-section__toggle" id="section-3-toggle" aria-expanded="true" aria-controls="section-3-body">
+                <button type="button" class="rt-section__toggle" id="section-3-toggle" aria-expanded="false" aria-controls="section-3-body">
                   <span class="rt-section__title">3. Industry and threat context</span>
                   <span class="rt-section__status" id="section-3-status">Optional</span>
                 </button>
@@ -335,9 +334,9 @@
               </div>
             </fieldset>
 
-            <fieldset class="fs rt-section" data-section="6" id="section-6">
+            <fieldset class="fs rt-section is-collapsed" data-section="6" id="section-6">
               <legend class="fs__legend">
-                <button type="button" class="rt-section__toggle" id="section-6-toggle" aria-expanded="true" aria-controls="section-6-body">
+                <button type="button" class="rt-section__toggle" id="section-6-toggle" aria-expanded="false" aria-controls="section-6-body">
                   <span class="rt-section__title">6. Evidence and sign-off</span>
                   <span class="rt-section__status" id="section-6-status">Optional</span>
                 </button>
@@ -412,7 +411,7 @@
               <div class="summary-actions">
                 <button type="button" class="btn btn--ghost" id="rt-missing-summary-btn">Review missing items (0)</button>
                 <button type="button" class="btn btn--ghost" id="btn-review-threats-summary">Review applicable threats</button>
-                <button type="button" class="btn btn--ghost" id="btn-preview-summary">Preview full record</button>
+                <button type="button" class="btn btn--ghost" id="btn-preview-summary">Full record preview</button>
               </div>
               <p class="summary-prohibit" id="summary-prohibit" hidden>Do not begin testing until all missing items are resolved.</p>
               <div id="rt-missing-jumps" class="rt-missing-jumps" hidden></div>
@@ -422,6 +421,7 @@
       </div>
 
       <div id="panel-threats" class="view-panel panel" role="tabpanel" aria-labelledby="tab-threats" hidden>
+        <button type="button" class="btn btn--ghost view-return" id="btn-back-configure-threats">&larr; Back to Configure</button>
         <h2 id="threat-review-heading" tabindex="-1">Threat review</h2>
         <div class="threat-filters">
           <div class="field">
@@ -456,6 +456,7 @@
       </div>
 
       <div id="panel-record" class="view-panel panel" role="tabpanel" aria-labelledby="tab-record" hidden>
+        <button type="button" class="btn btn--ghost view-return" id="btn-back-configure-record">&larr; Back to Configure</button>
         <div class="record-preview-actions">
           <button type="button" class="btn btn--ghost" id="btn-export-preview">Save JSON</button>
           <button type="button" class="btn btn--primary" id="btn-download-preview">Download</button>

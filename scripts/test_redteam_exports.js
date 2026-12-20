@@ -368,6 +368,19 @@ async function browserDownloads() {
       const csv = document.querySelector("#btn-csv");
       return word && md && csv && window.SrfRedteamExport && window.fflate;
     }, { timeout: 30000 });
+    const loadUi = await page.evaluate(() => ({
+      s3: !!(document.querySelector("#section-3") && document.querySelector("#section-3").classList.contains("is-collapsed")),
+      s6: !!(document.querySelector("#section-6") && document.querySelector("#section-6").classList.contains("is-collapsed")),
+      s3Aria: document.querySelector("#section-3-toggle") && document.querySelector("#section-3-toggle").getAttribute("aria-expanded"),
+      s6Aria: document.querySelector("#section-6-toggle") && document.querySelector("#section-6-toggle").getAttribute("aria-expanded"),
+      preview: !!document.querySelector("#btn-preview")
+    }));
+    check(
+      "sections 3 and 6 start collapsed at 1280px",
+      loadUi.s3 && loadUi.s6 && loadUi.s3Aria === "false" && loadUi.s6Aria === "false",
+      JSON.stringify(loadUi)
+    );
+    check("#btn-preview is absent on load", !loadUi.preview);
     await page.evaluate(() => {
       window.__downloads = {};
       window.__netCalls = [];
@@ -530,6 +543,7 @@ async function browserDownloads() {
     check("returning to Self-Managed without an ownership change does not re-trigger reconfirmation", !roundTripSelfManaged);
 
     await page.select("#f-vertical", "healthcare");
+    await page.click("#section-3-toggle");
     await page.waitForSelector("details[data-record-excluded-threats]");
     await page.evaluate(() => {
       const details = document.querySelector("details[data-record-excluded-threats]");
@@ -552,7 +566,10 @@ async function browserDownloads() {
       !optInState.body && optInState.focusedId === "include-unencryptedcui",
       JSON.stringify(optInState));
 
-    await page.click("#f-ownership-customer");
+    await page.evaluate(() => {
+      const c = document.getElementById("f-ownership-customer");
+      if (c) c.click();
+    });
     await page.click('[data-layer-id="L5"] .seg__btn[data-owner="other"]');
     await page.$eval("#L5-owner-other", (el) => {
       el.value = "Named L5 owner";
