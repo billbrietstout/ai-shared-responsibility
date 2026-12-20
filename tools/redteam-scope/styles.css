@@ -285,7 +285,23 @@ body {
   background: var(--status-warn);
   flex: none;
 }
+.rt-section__status.rt-section__pill {
+  max-width: 60%;
+  margin-left: auto;
+  text-align: right;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border: 1px solid var(--rt-control-border);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
 .rt-section.is-collapsed .rt-section__body { display: none; }
+
+.view-return {
+  display: block;
+  margin: 0 0 8px;
+  text-align: left;
+}
 
 .section-nav { margin: 0 0 8px; }
 .section-nav__list { margin: 0; padding-left: 0; list-style: none; }
@@ -471,9 +487,11 @@ textarea.field__input { resize: vertical; }
   outline: 1px solid var(--rt-control-border);
   outline-offset: 1px;
 }
-.excluded-entry { margin: 10px 0; }
-.excluded-entry__check { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 44px; }
-.excluded-entry__check input { width: 1.5rem; height: 1.5rem; min-width: 44px; min-height: 44px; }
+.excluded-entry { margin: 0; padding: 10px 0; border-top: 1px solid var(--slate-200); }
+.excluded-entry:first-of-type { border-top: 0; }
+.excluded-entry > p { margin: 0 0 4px; }
+.excluded-entry__check { flex-direction: row; align-items: flex-start; min-height: 44px; cursor: pointer; }
+.excluded-entry__check input { width: 1.1rem; height: 1.1rem; min-width: 0; min-height: 0; }
 .l5-reconfirm { margin-top: 10px; padding: 10px; border: 1px solid var(--rt-control-border); border-radius: var(--radius); }
 .l5-reconfirm__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .l5-reconfirm__actions .btn { min-height: 44px; min-width: 44px; }
@@ -774,13 +792,14 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
 }
 
 @media print {
-  .state-bar, .view-tabs, .preview, .mobile-summary-bar, .mobile-summary-sheet, .tool-back, .privacy-strip, .intro-block, .footnote, .record-preview-actions { display: none !important; }
+  .state-bar, .view-tabs, .preview, .mobile-summary-bar, .mobile-summary-sheet, .tool-back, .privacy-strip, .intro-block, .footnote, .record-preview-actions, .view-return { display: none !important; }
   #panel-configure, #panel-threats { display: none !important; }
   #panel-record { display: block !important; }
 }
 
 @media (max-width: 880px) {
   .mobile-summary-bar { display: flex; }
+  .view-return { min-height: 44px; }
 }
 
 @media (min-width: 881px) {
