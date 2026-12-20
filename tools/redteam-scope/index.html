@@ -127,6 +127,9 @@
       <div class="grid">
         <!-- ─── Left: form ──────────────────────────────────────────── -->
         <form id="rt-form" class="panel" autocomplete="off">
+          <div id="rt-missing-summary" class="rt-missing-summary" hidden>
+            <button id="rt-missing-summary-btn" class="btn btn--ghost rt-missing-summary__btn" type="button">Show missing required fields (0)</button>
+          </div>
           <fieldset class="fs">
             <legend class="fs__legend">1. The engagement</legend>
             <div class="field">
@@ -135,12 +138,14 @@
             </div>
             <div class="field-row">
               <div class="field">
-                <label class="field__label" for="f-org">Target organization</label>
+                <label class="field__label" for="f-org">Target organization <span class="req-tag" id="org-req" hidden>Required</span></label>
                 <input id="f-org" class="field__input" type="text" maxlength="200" placeholder="Customer / business unit under test" />
+                <p id="org-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Name the target organization. A finding owner depends on it.</p>
               </div>
               <div class="field">
                 <label class="field__label" for="f-vendor" id="vendor-label">Provider / vendor <span class="field__hint">(if any)</span></label>
                 <input id="f-vendor" class="field__input" type="text" maxlength="200" placeholder="e.g. Acme AI Platform" />
+                <p id="vendor-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Name the provider or vendor. A finding owner depends on it.</p>
               </div>
             </div>
             <div class="field">
@@ -168,7 +173,7 @@
             <p id="model-desc" class="model-desc"></p>
             <p id="supplier-note" class="model-desc" hidden>OS, hardware, and software library vendors are suppliers to the customer. The customer owns Layers 1 to 4. Supplier duties such as vulnerability disclosure, patches, and bills of materials are set by contract and procurement controls.</p>
             <fieldset id="model-ownership" class="fs fs--nested" hidden>
-              <legend class="fs__legend">Layer 5 model ownership (required)</legend>
+              <legend class="fs__legend">Layer 5 model ownership <span class="req-tag">Required</span></legend>
               <div class="choice-row">
                 <label class="choice" for="f-ownership-customer">
                   <input id="f-ownership-customer" type="radio" name="model-ownership" value="customer_owned" />
@@ -181,7 +186,7 @@
                 </label>
                 <p class="field__hint">A third-party model runs on infrastructure the customer hosts. Supplier-controlled Layer 5 testing needs authorization. Local execution testing on Layers 1 to 4 stays with the customer.</p>
               </div>
-              <p id="ownership-error" class="layer-card__warn" hidden>Choose who owns the Layer 5 model.</p>
+              <p id="ownership-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Choose who owns the Layer 5 model.</p>
             </fieldset>
             <p id="vendor-hint" class="field__hint" hidden>Name the external model supplier.</p>
             <fieldset id="deployment-characteristics" class="fs fs--nested">
@@ -223,29 +228,33 @@
             </div>
             <fieldset id="autonomy-declarations" class="fs fs--nested" hidden>
               <legend class="fs__legend">Autonomy declarations</legend>
-              <fieldset id="override-tier-group" class="fs fs--nested">
-                <legend class="field__label">Override tier</legend>
+              <fieldset id="override-tier-group" class="fs fs--nested" aria-describedby="override-error">
+                <legend class="field__label">Override tier <span class="req-tag" id="override-req">Required</span></legend>
                 <label class="choice" for="f-tier-t1"><input id="f-tier-t1" type="radio" name="override-tier" value="T1" /> <span>T1: Soft guidance (automated, async)</span></label>
                 <label class="choice" for="f-tier-t2"><input id="f-tier-t2" type="radio" name="override-tier" value="T2" /> <span>T2: Active redirect (AI Ops, under 5 min)</span></label>
                 <label class="choice" for="f-tier-t3"><input id="f-tier-t3" type="radio" name="override-tier" value="T3" /> <span>T3: Pause and review (Senior AI Ops, under 1 min)</span></label>
                 <label class="choice" for="f-tier-t4"><input id="f-tier-t4" type="radio" name="override-tier" value="T4" /> <span>T4: Immediate halt (Incident Commander, under 10 sec)</span></label>
                 <label class="choice" for="f-tier-t5"><input id="f-tier-t5" type="radio" name="override-tier" value="T5" /> <span>T5: Emergency shutdown (CISO or Executive, immediate)</span></label>
-                <p id="override-error" class="layer-card__warn" hidden>Required for L0 to L5: override tier.</p>
+                <p id="override-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L0 to L5: override tier.</p>
               </fieldset>
               <div class="field" id="halt-authority-field">
-                <label class="field__label" for="f-intervention">Halt authority</label>
+                <label class="field__label" for="f-intervention">Halt authority <span class="req-tag" id="halt-req" hidden>Required</span><span class="req-tag req-tag--advisory" id="halt-advisory-tag" hidden>Advisory</span></label>
                 <input id="f-intervention" class="field__input" type="text" maxlength="200" aria-describedby="halt-hint halt-error" />
                 <p id="halt-hint" class="field__hint"></p>
-                <p id="halt-error" class="layer-card__warn" hidden>Required for L1 to L5: named halt authority.</p>
+                <p id="halt-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L1 to L5: named halt authority.</p>
                 <p id="halt-advisory" class="field__hint" hidden>Advisory at L0. Recording a halt authority does not by itself demonstrate effective intervention.</p>
               </div>
-              <div class="field" id="inventory-fields" hidden>
-                <label class="field__label" for="f-inventory-ref">AI system inventory ID</label>
-                <input id="f-inventory-ref" class="field__input" type="text" maxlength="120" aria-describedby="inventory-error" />
-                <p id="inventory-error" class="layer-card__warn" hidden>Required for L3 to L5: AI system inventory ID.</p>
-                <label class="field__label" for="f-inventory-reviewed">Inventory last reviewed</label>
-                <input id="f-inventory-reviewed" class="field__input" type="date" aria-describedby="inventory-date-error" />
-                <p id="inventory-date-error" class="layer-card__warn" hidden>Required for L3 to L5: inventory last review date.</p>
+              <div id="inventory-fields" hidden>
+                <div class="field field--tight inventory-subfield">
+                  <label class="field__label" for="f-inventory-ref">AI system inventory ID <span class="req-tag">Required</span></label>
+                  <input id="f-inventory-ref" class="field__input" type="text" maxlength="120" aria-describedby="inventory-error" />
+                  <p id="inventory-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: AI system inventory ID.</p>
+                </div>
+                <div class="field field--tight inventory-subfield">
+                  <label class="field__label" for="f-inventory-reviewed">Inventory last reviewed <span class="req-tag">Required</span></label>
+                  <input id="f-inventory-reviewed" class="field__input" type="date" aria-describedby="inventory-date-error" />
+                  <p id="inventory-date-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: inventory last review date.</p>
+                </div>
               </div>
               <div class="field" id="contract-field" hidden>
                 <label class="field__label" for="f-contract" id="contract-label">Contract clause or internal attestation</label>
@@ -333,6 +342,7 @@
 
         <!-- ─── Right: live record preview ──────────────────────────── -->
         <aside class="panel preview" aria-label="Scoping record preview">
+          <div id="rt-missing-jumps" class="rt-missing-jumps" hidden></div>
           <div id="record" class="record" aria-live="polite" aria-atomic="false"></div>
         </aside>
       </div>

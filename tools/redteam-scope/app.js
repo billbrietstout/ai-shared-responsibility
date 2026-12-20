@@ -134,7 +134,7 @@
 
   /* A tested layer is unresolved if it has no single named finding owner. */
   function layerUnresolved(layer) {
-    return RT().layerUnresolvedForExport(state, layer);
+    return RT().layerUnresolved(state, layer);
   }
 
   function l5HasRealStoredOwner(ls) {
@@ -211,6 +211,439 @@
     if (authBlock) authBlock.hidden = tier.key === "testable" || ls.ownerType === "na";
     var otherBlock = card.querySelector("[data-block='other']");
     if (otherBlock) otherBlock.hidden = ls.ownerType !== "other";
+    applyRequiredAndMissingStates();
+  }
+
+  var jumpCycleIndex = 0;
+  var jumpHighlightTimer = null;
+  var lastJumpWrapper = null;
+
+  function trimmedValue(value) {
+    return !!(value && String(value).trim());
+  }
+
+  function setDescribedBy(node, id, on) {
+    if (!node || !id) return;
+    var parts = (node.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    var idx = parts.indexOf(id);
+    if (on && idx === -1) parts.push(id);
+    if (!on && idx !== -1) parts.splice(idx, 1);
+    if (parts.length) node.setAttribute("aria-describedby", parts.join(" "));
+    else node.removeAttribute("aria-describedby");
+  }
+
+  function setAriaFlag(node, name, on) {
+    if (!node) return;
+    if (on) node.setAttribute(name, "true");
+    else node.removeAttribute(name);
+  }
+
+  function setRadioGroupAriaRequired(container, required) {
+    if (!container) return;
+    container.querySelectorAll('input[type="radio"]').forEach(function (radio) {
+      setAriaFlag(radio, "aria-required", required);
+    });
+  }
+
+  function setRequiredTag(host, required, advisory) {
+    if (!host) return;
+    var req = host.querySelector(".req-tag:not(.req-tag--advisory)");
+    var adv = host.querySelector(".req-tag--advisory");
+    if (required) {
+      if (!req) {
+        req = el("span", "req-tag", "Required");
+        host.appendChild(document.createTextNode(" "));
+        host.appendChild(req);
+      }
+      req.hidden = false;
+      if (adv) adv.hidden = true;
+    } else if (advisory) {
+      if (req) req.hidden = true;
+      if (!adv) {
+        adv = el("span", "req-tag req-tag--advisory", "Advisory");
+        host.appendChild(document.createTextNode(" "));
+        host.appendChild(adv);
+      }
+      adv.hidden = false;
+    } else {
+      if (req) req.hidden = true;
+      if (adv) adv.hidden = true;
+    }
+  }
+
+  function setMissingMessage(node, missing, baseText) {
+    if (!node) return;
+    node.hidden = !missing;
+    node.classList.toggle("missing-msg", !!missing);
+    node.textContent = "";
+    if (missing) {
+      node.appendChild(el("span", "missing-msg__badge", "Missing required field"));
+      node.appendChild(document.createTextNode(" " + baseText));
+    } else {
+      node.textContent = baseText;
+    }
+  }
+
+  function setControlMissing(control, missing) {
+    if (!control) return;
+    control.classList.toggle("is-missing", !!missing);
+    setAriaFlag(control, "aria-invalid", !!missing);
+  }
+
+  function ownerDependsOnOrg() {
+    if (!DATA.layers) return [];
+    var ids = [];
+    DATA.layers.forEach(function (layer) {
+      var ls = state.layers[layer.id] || {};
+      if (ls.ownerType === "customer") ids.push(layer.id);
+    });
+    return ids;
+  }
+
+  function ownerDependsOnVendor() {
+    if (!DATA.layers) return [];
+    var ids = [];
+    DATA.layers.forEach(function (layer) {
+      var ls = state.layers[layer.id] || {};
+      if (ls.ownerType === "provider") ids.push(layer.id);
+    });
+    return ids;
+  }
+
+  function measureStickyOffset() {
+    var nav = document.querySelector(".nav") || document.querySelector("site-nav");
+    var height = 0;
+    if (nav) height = Math.ceil(nav.getBoundingClientRect().height);
+    if (!height) height = 120;
+    document.documentElement.style.setProperty("--rt-sticky-offset", height + "px");
+    return height;
+  }
+
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  }
+
+  function clearJumpHighlight() {
+    if (jumpHighlightTimer) {
+      clearTimeout(jumpHighlightTimer);
+      jumpHighlightTimer = null;
+    }
+    if (lastJumpWrapper) {
+      lastJumpWrapper.classList.remove("is-jump-target");
+      lastJumpWrapper = null;
+    }
+  }
+
+  function focusMissingTarget(item) {
+    if (!item) return null;
+    if (item.key === "l5-ownership") {
+      var checkedOwn = document.querySelector('input[name="model-ownership"]:checked');
+      return checkedOwn || $("#f-ownership-customer");
+    }
+    if (item.key === "override-tier") {
+      var checkedTier = document.querySelector('input[name="override-tier"]:checked');
+      return checkedTier || $("#f-tier-t1");
+    }
+    if (item.layerId && item.key === item.layerId + "-owner") {
+      var card = $("#layers") && $("#layers").querySelector('[data-layer-id="' + item.layerId + '"]');
+      if (!card) return null;
+      return card.querySelector(".seg__btn.is-active") || card.querySelector(".seg__btn");
+    }
+    return document.getElementById(item.targetId);
+  }
+
+  function wrapperForMissingItem(item, target) {
+    if (!item) return target;
+    if (item.key === "l5-ownership") return $("#model-ownership");
+    if (item.key === "override-tier") return $("#override-tier-group");
+    if (item.key === "l5-reconfirm") return $(".l5-reconfirm");
+    if (item.layerId && item.key === item.layerId + "-owner") {
+      var card = $("#layers") && $("#layers").querySelector('[data-layer-id="' + item.layerId + '"]');
+      return card ? card.querySelector(".seg") : target;
+    }
+    if (item.key === "inventory-id" || item.key === "inventory-reviewed") {
+      if (target && target.closest) {
+        var invSub = target.closest(".inventory-subfield");
+        if (invSub) return invSub;
+      }
+    }
+    if (target && target.closest) {
+      return target.closest(".field") || target.closest(".layer-card") || target.closest("fieldset") || target;
+    }
+    return target;
+  }
+
+  function alignJumpControlInViewport(node) {
+    if (!node) return;
+    var margin = 16;
+    var nav = document.querySelector(".nav");
+    var navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+    var anchor = navBottom > 0 ? navBottom + margin : margin;
+    var rect = node.getBoundingClientRect();
+    var dy = 0;
+    if (rect.top < anchor) {
+      dy = rect.top - anchor;
+    } else if (rect.bottom > window.innerHeight - margin) {
+      dy = rect.bottom - (window.innerHeight - margin);
+    }
+    if (dy) {
+      window.scrollBy({ top: dy, left: 0, behavior: "auto" });
+    }
+  }
+
+  function scrollJumpControlIntoView(node, done) {
+    if (!node) {
+      if (done) done();
+      return;
+    }
+    measureStickyOffset();
+    var reduce = prefersReducedMotion();
+
+    function finish() {
+      alignJumpControlInViewport(node);
+      alignJumpControlInViewport(node);
+      if (done) done();
+    }
+
+    node.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "center",
+      inline: "nearest"
+    });
+
+    if (reduce) {
+      finish();
+      return;
+    }
+
+    var settled = false;
+    function runFinish() {
+      if (settled) return;
+      settled = true;
+      finish();
+    }
+
+    var fallback = setTimeout(runFinish, 900);
+    if ("onscrollend" in window) {
+      window.addEventListener(
+        "scrollend",
+        function () {
+          clearTimeout(fallback);
+          runFinish();
+        },
+        { once: true }
+      );
+    } else {
+      var lastY = window.scrollY;
+      var stable = 0;
+      function poll() {
+        if (settled) return;
+        var y = window.scrollY;
+        if (y === lastY) stable += 1;
+        else {
+          stable = 0;
+          lastY = y;
+        }
+        if (stable >= 3) {
+          clearTimeout(fallback);
+          runFinish();
+          return;
+        }
+        requestAnimationFrame(poll);
+      }
+      requestAnimationFrame(poll);
+    }
+  }
+
+  function focusFirstMissingJump() {
+    var first = $("#rt-missing-jumps .rec-valid__jump");
+    if (!first) return;
+    scrollJumpControlIntoView(first, function () {
+      if (first.focus) {
+        try {
+          first.focus({ preventScroll: true });
+        } catch (err) {
+          first.focus();
+        }
+      }
+      measureStickyOffset();
+      alignJumpControlInViewport(first);
+      alignJumpControlInViewport(first);
+    });
+  }
+
+  function jumpToMissingItem(item) {
+    if (!item) return;
+    measureStickyOffset();
+    var target = focusMissingTarget(item);
+    var wrapper = wrapperForMissingItem(item, target);
+    clearJumpHighlight();
+    if (wrapper && wrapper.scrollIntoView) {
+      wrapper.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start"
+      });
+    }
+    if (target && target.focus) target.focus();
+    if (wrapper) {
+      wrapper.classList.add("is-jump-target");
+      lastJumpWrapper = wrapper;
+      jumpHighlightTimer = setTimeout(function () {
+        if (lastJumpWrapper) lastJumpWrapper.classList.remove("is-jump-target");
+        lastJumpWrapper = null;
+        jumpHighlightTimer = null;
+      }, 2000);
+    }
+  }
+
+  function currentJumpItems() {
+    if (!RT() || !DATA.layers) return [];
+    return RT().jumpListItems(state, DATA.layers);
+  }
+
+  function renderMissingJumpList() {
+    var host = $("#rt-missing-jumps");
+    var summary = $("#rt-missing-summary");
+    var summaryBtn = $("#rt-missing-summary-btn");
+    if (!host) return;
+    var counts = RT().missingRequiredCounts(state, DATA.layers || []);
+    var items = currentJumpItems();
+    if (summaryBtn) summaryBtn.textContent = "Show missing required fields (" + counts.total + ")";
+    if (summary) summary.hidden = counts.total === 0;
+    host.innerHTML = "";
+    if (!counts.total) {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    var list = el("ul", "rec-valid__list");
+    items.forEach(function (item, index) {
+      var li = el("li");
+      var btn = el("button", "rec-valid__jump", item.label);
+      btn.type = "button";
+      btn.addEventListener("click", function () {
+        jumpCycleIndex = index;
+        jumpToMissingItem(item);
+      });
+      li.appendChild(btn);
+      list.appendChild(li);
+    });
+    host.appendChild(list);
+    if (items.length) {
+      var next = el("button", "btn btn--ghost rt-missing-jumps__next", "Next missing field");
+      next.type = "button";
+      next.addEventListener("click", function () {
+        if (!items.length) return;
+        jumpCycleIndex = (jumpCycleIndex + 1) % items.length;
+        jumpToMissingItem(items[jumpCycleIndex]);
+      });
+      host.appendChild(next);
+    }
+  }
+
+  function applyRequiredAndMissingStates() {
+    if (!state) return;
+    var level = state.autonomyLevel || state.autonomy || "";
+    var agentic = level === "L0" || level === "L1" || level === "L2" || level === "L3" || level === "L4" || level === "L5";
+    var inventoryRequired = level === "L3" || level === "L4" || level === "L5";
+    var selfManaged = state.model === "Self-Managed";
+    var orgNeeded = ownerDependsOnOrg();
+    var vendorNeeded = ownerDependsOnVendor();
+    var orgMissing = orgNeeded.length > 0 && !trimmedValue(state.org);
+    var vendorMissing = vendorNeeded.length > 0 && !trimmedValue(state.vendor);
+
+    var orgLabel = document.querySelector('label[for="f-org"]');
+    var vendorLabel = $("#vendor-label");
+    setRequiredTag(orgLabel, orgNeeded.length > 0, false);
+    setRequiredTag(vendorLabel, vendorNeeded.length > 0, false);
+    setAriaFlag($("#f-org"), "aria-required", orgNeeded.length > 0);
+    setAriaFlag($("#f-vendor"), "aria-required", vendorNeeded.length > 0);
+    setControlMissing($("#f-org"), orgMissing);
+    setControlMissing($("#f-vendor"), vendorMissing);
+    setDescribedBy($("#f-org"), "org-error", orgMissing);
+    setDescribedBy($("#f-vendor"), "vendor-error", vendorMissing);
+    setMissingMessage($("#org-error"), orgMissing, "Name the target organization. A finding owner depends on it.");
+    setMissingMessage($("#vendor-error"), vendorMissing, "Name the provider or vendor. A finding owner depends on it.");
+
+    var ownership = $("#model-ownership");
+    var ownershipRequired = selfManaged;
+    var ownershipMissing = selfManaged && !state.modelOwnership;
+    setRadioGroupAriaRequired(ownership, ownershipRequired);
+    setControlMissing(ownership, ownershipMissing);
+    setDescribedBy(ownership, "ownership-error", ownershipMissing);
+    setMissingMessage($("#ownership-error"), ownershipMissing, "Choose who owns the Layer 5 model.");
+
+    var overrideGroup = $("#override-tier-group");
+    var overrideMissing = agentic && !state.overrideTier;
+    setRequiredTag(overrideGroup && overrideGroup.querySelector("legend"), agentic, false);
+    setRadioGroupAriaRequired(overrideGroup, agentic);
+    setControlMissing(overrideGroup, overrideMissing);
+    setDescribedBy(overrideGroup, "override-error", agentic);
+    setMissingMessage($("#override-error"), overrideMissing, "Required for L0 to L5: override tier.");
+
+    var haltRequired = agentic && level !== "L0";
+    var haltAdvisory = level === "L0";
+    var haltMissing = haltRequired && !trimmedValue(state.interventionContact);
+    var haltLabel = document.querySelector('label[for="f-intervention"]');
+    setRequiredTag(haltLabel, haltRequired, haltAdvisory);
+    setAriaFlag($("#f-intervention"), "aria-required", haltRequired);
+    setControlMissing($("#f-intervention"), haltMissing);
+    setMissingMessage($("#halt-error"), haltMissing, "Required for L1 to L5: named halt authority.");
+
+    var invRefMissing = inventoryRequired && !trimmedValue(state.inventoryRef);
+    var invDateMissing = inventoryRequired && !trimmedValue(state.inventoryLastReviewed);
+    setAriaFlag($("#f-inventory-ref"), "aria-required", inventoryRequired);
+    setAriaFlag($("#f-inventory-reviewed"), "aria-required", inventoryRequired);
+    setControlMissing($("#f-inventory-ref"), invRefMissing);
+    setControlMissing($("#f-inventory-reviewed"), invDateMissing);
+    setMissingMessage($("#inventory-error"), invRefMissing, "Required for L3 to L5: AI system inventory ID.");
+    setMissingMessage($("#inventory-date-error"), invDateMissing, "Required for L3 to L5: inventory last review date.");
+
+    if (DATA.layers) {
+      DATA.layers.forEach(function (layer) {
+        var card = $("#layers") && $("#layers").querySelector('[data-layer-id="' + layer.id + '"]');
+        if (!card) return;
+        var ls = state.layers[layer.id] || {};
+        var tier = layerTier(layer);
+        var ownerRequired = ls.ownerType !== "na";
+        var ownerMissing = ownerRequired && layerUnresolved(layer);
+        var otherMissing = ls.ownerType === "other" && !trimmedValue(ls.otherName);
+        var authRequired = tier.key !== "testable" && ls.ownerType !== "na";
+        var authIsMissing = authMissing(layer, tier.key);
+        var seg = card.querySelector(".seg");
+        var ownerWarn = card.querySelector("[data-warn='owner']");
+        var authWarn = card.querySelector("[data-warn='auth']");
+        var otherInp = document.getElementById(layer.id + "-owner-other");
+        var authInp = document.getElementById(layer.id + "-auth-ref");
+        var otherLabel = otherInp && otherInp.previousElementSibling;
+        var authLabel = authInp && authInp.previousElementSibling;
+        if (seg) {
+          seg.id = layer.id + "-owner-group";
+          setControlMissing(seg, ownerMissing);
+          setDescribedBy(seg, layer.id + "-owner-warn", ownerMissing);
+        }
+        setRequiredTag(otherLabel, ls.ownerType === "other", false);
+        setAriaFlag(otherInp, "aria-required", ls.ownerType === "other");
+        setControlMissing(otherInp, otherMissing);
+        setDescribedBy(otherInp, layer.id + "-owner-warn", otherMissing);
+        setRequiredTag(authLabel, authRequired, false);
+        setAriaFlag(authInp, "aria-required", authRequired);
+        setControlMissing(authInp, authIsMissing);
+        setDescribedBy(authInp, layer.id + "-auth-warn", authIsMissing);
+        setMissingMessage(ownerWarn, ownerMissing, "Unresolved: name one finding owner.");
+        setMissingMessage(authWarn, authIsMissing, "No authorization reference on file. Do not test this layer until one exists.");
+        var ownershipWarn = card.querySelector("[data-warn='l5-ownership']");
+        if (ownershipWarn) {
+          setMissingMessage(ownershipWarn, layer.id === "L5" && selfManaged && !activeOwnership(), "Unresolved: choose Layer 5 model ownership.");
+        }
+        var reconfirm = card.querySelector(".l5-reconfirm");
+        if (reconfirm) {
+          var needs = !!state.l5OwnerNeedsReconfirmation && selfManaged;
+          setControlMissing(reconfirm, needs);
+          setAriaFlag(reconfirm, "aria-invalid", needs);
+        }
+      });
+    }
   }
 
   /* ---------- build form ---------- */
@@ -310,6 +743,7 @@
         haltResult.textContent = "Termination is enforced at L3 and L4; L5 is not tested for termination enforcement.";
       }
     }
+    applyRequiredAndMissingStates();
   }
 
   function haltAuthorityHint(tier) {
@@ -359,7 +793,15 @@
       card.appendChild(note);
     }
 
+    var ownerLegend = el("p", "field__label", id + " finding owner");
+    if (ls.ownerType !== "na") {
+      ownerLegend.appendChild(document.createTextNode(" "));
+      ownerLegend.appendChild(el("span", "req-tag", "Required"));
+    }
+    card.appendChild(ownerLegend);
+
     var seg = el("div", "seg", null);
+    seg.id = id + "-owner-group";
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", id + " finding owner");
     OWNER_TYPES.forEach(function (ot) {
@@ -383,6 +825,10 @@
     var otherLabel = el("label", "field__label");
     otherLabel.htmlFor = id + "-owner-other";
     otherLabel.textContent = id + " finding owner name";
+    if (ls.ownerType === "other") {
+      otherLabel.appendChild(document.createTextNode(" "));
+      otherLabel.appendChild(el("span", "req-tag", "Required"));
+    }
     var otherInp = el("input", "field__input");
     otherInp.id = id + "-owner-other";
     otherInp.type = "text";
@@ -405,6 +851,10 @@
     var authLabel = el("label", "field__label");
     authLabel.htmlFor = id + "-auth-ref";
     authLabel.textContent = id + " authorization reference";
+    if (tier.key !== "testable" && ls.ownerType !== "na") {
+      authLabel.appendChild(document.createTextNode(" "));
+      authLabel.appendChild(el("span", "req-tag", "Required"));
+    }
     var authInp = el("input", "field__input field__input--sm");
     authInp.id = id + "-auth-ref";
     authInp.type = "text";
@@ -422,29 +872,39 @@
     card.appendChild(authBlock);
 
     var authWarn = el("p", "layer-card__warn");
+    authWarn.id = id + "-auth-warn";
     authWarn.dataset.warn = "auth";
     authWarn.textContent = "No authorization reference on file. Do not test this layer until one exists.";
     authWarn.hidden = !authMissing(layer, tier.key);
     card.appendChild(authWarn);
 
     var ownerWarn = el("p", "layer-card__warn");
+    ownerWarn.id = id + "-owner-warn";
     ownerWarn.dataset.warn = "owner";
     ownerWarn.textContent = "Unresolved: name one finding owner.";
     ownerWarn.hidden = !RT().layerUnresolved(state, layer);
     card.appendChild(ownerWarn);
 
     if (id === "L5" && state.model === "Self-Managed" && !activeOwnership()) {
-      card.appendChild(el("p", "layer-card__warn", "Unresolved: choose Layer 5 model ownership."));
+      var ownershipWarn = el("p", "layer-card__warn", "Unresolved: choose Layer 5 model ownership.");
+      ownershipWarn.id = "L5-ownership-warn";
+      ownershipWarn.dataset.warn = "l5-ownership";
+      card.appendChild(ownershipWarn);
     }
     if (id === "L5" && state.l5OwnerNeedsReconfirmation && state.model === "Self-Managed") {
       var notice = el("div", "l5-reconfirm");
+      notice.id = "l5-reconfirm";
       notice.setAttribute("role", "status");
       var noticeText = "Layer 5 model ownership changed. Confirm the L5 finding owner still applies.";
       if (ls.authRef && String(ls.authRef).trim()) {
         noticeText = "Layer 5 model ownership changed. Confirm the L5 finding owner and authorization reference still apply.";
       }
       notice.appendChild(el("p", null, noticeText));
-      notice.appendChild(el("p", null, "Needs reconfirmation"));
+      var reconfirmStatus = el("p", "layer-card__warn missing-msg");
+      reconfirmStatus.id = "L5-reconfirm-warn";
+      reconfirmStatus.appendChild(el("span", "missing-msg__badge", "Missing required field"));
+      reconfirmStatus.appendChild(document.createTextNode(" Needs reconfirmation"));
+      notice.appendChild(reconfirmStatus);
       var actions = el("div", "l5-reconfirm__actions");
       var keep = el("button", "btn btn--ghost", "Keep");
       keep.type = "button";
@@ -503,6 +963,7 @@
     var neu = buildLayerCard(layer);
     if (old) old.replaceWith(neu);
     else wrap.appendChild(neu);
+    applyRequiredAndMissingStates();
     if (focusOwnerKey) {
       var btn = neu.querySelector('.seg__btn[data-owner="' + focusOwnerKey + '"]');
       if (btn) btn.focus();
@@ -540,6 +1001,7 @@
     DATA.layers.forEach(function (layer) {
       wrap.appendChild(buildLayerCard(layer));
     });
+    applyRequiredAndMissingStates();
     restoreLayerFocus(focusKey);
   }
 
@@ -613,7 +1075,7 @@
         owner = owner + " (Needs reconfirmation)";
       }
       var ocell = el("span", "rec-cell rec-cell--owner", owner);
-      if (layerUnresolved(layer)) { ocell.classList.add("is-unresolved"); unresolved++; }
+      if (RT().layerUnresolvedForExport(state, layer)) { ocell.classList.add("is-unresolved"); unresolved++; }
       if (authMissing(layer, tier.key)) missingAuth++;
       var ls = state.layers[layer.id] || {};
       if (ls.authRef) { var s = el("small", "rec-cell__sup", "auth: " + ls.authRef); ocell.appendChild(s); }
@@ -685,16 +1147,18 @@
     if (state.review) sign.appendChild(metaRow("Re-scope by", state.review));
     r.appendChild(sign);
 
-    var autonomyProblems = RT().autonomyProblemCount(state);
-    var problems = unresolved + missingAuth + autonomyProblems;
+    var missingCounts = RT().missingRequiredCounts(state, DATA.layers);
+    var problems = missingCounts.total;
     var banner = el("div", "rec-valid " + (problems ? "rec-valid--bad" : "rec-valid--ok"));
-    banner.textContent = problems
-      ? unresolved + " layer" + (unresolved === 1 ? "" : "s") + " with no named finding owner, " +
-        missingAuth + " with no authorization reference" +
-        (autonomyProblems ? ", " + autonomyProblems + " missing autonomy declaration" + (autonomyProblems === 1 ? "" : "s") : "") +
-        ". Do not begin testing until both are resolved."
-      : "Every layer has a named finding owner and, where required, an authorization reference on file.";
+    if (problems) {
+      banner.appendChild(el("p", "rec-valid__summary", RT().missingRequiredSummaryLine(missingCounts)));
+      banner.appendChild(el("p", "rec-valid__close", RT().MISSING_RESOLVED_LINE));
+    } else {
+      banner.textContent = RT().MISSING_SUCCESS_LINE;
+    }
     r.appendChild(banner);
+    applyRequiredAndMissingStates();
+    renderMissingJumpList();
 
     r.appendChild(el("div", "rec-gen", "Generated " + new Date().toLocaleString() + " · aisharedresponsibility.com"));
   }
@@ -1499,6 +1963,13 @@
   }
 
   function wireButtons() {
+    var summaryBtn = $("#rt-missing-summary-btn");
+    if (summaryBtn) {
+      summaryBtn.addEventListener("click", function () {
+        focusFirstMissingJump();
+      });
+    }
+    window.addEventListener("resize", measureStickyOffset);
     $("#btn-export").addEventListener("click", exportJSON);
     $("#btn-pdf").addEventListener("click", exportPDF);
     $("#btn-word").addEventListener("click", exportWord);
@@ -1555,8 +2026,10 @@
       DATA.oversight = res[3];
       fillAutonomyFromOversight(DATA.oversight.autonomy_levels);
       state = normalizeState(load());
+      measureStickyOffset();
       rerenderAll();
       wireButtons();
+      measureStickyOffset();
     }).catch(function () {
       $("#boot-error").hidden = false;
     });

@@ -649,6 +649,63 @@ check("Self-Managed customer_owned L5 is testable",
 check("Self-Managed external_supplier L5 needs authorization",
   Export.layerTier(l5, "Self-Managed", "external_supplier").key === "coordinate");
 
+const billState = fixtureState();
+billState.autonomy = "L3";
+billState.autonomyLevel = "L3";
+billState.overrideTier = "T3";
+billState.interventionContact = "Duty officer";
+billState.inventoryRef = "INV-3";
+billState.inventoryLastReviewed = "";
+billState.layers.L1.authRef = "Auth-1";
+billState.layers.L3.authRef = "Auth-3";
+billState.layers.L4.authRef = "Auth-4";
+const billItems = Export.missingRequiredItems(billState, layers);
+const billCounts = Export.missingRequiredCounts(billState, layers);
+const billModel = Export.buildExportModel(context(billState));
+check("L3 blank inventory date is one missing autonomy item",
+  billCounts.total === 1 && billCounts.autonomy === 1 && billItems.length === 1 &&
+  billItems[0].label === "Inventory last reviewed (autonomy L3)",
+  JSON.stringify({ counts: billCounts, items: billItems }));
+check("preview and export banner name the missing inventory date",
+  billModel.bannerText.indexOf("Missing required items: 1. 1 missing autonomy declaration.") === 0 &&
+  billModel.bannerText.indexOf("Inventory last reviewed (autonomy L3)") !== -1 &&
+  billModel.bannerText.indexOf("Do not begin testing until all missing items are resolved.") !== -1 &&
+  billModel.bannerText.indexOf("both are resolved") === -1,
+  billModel.bannerText);
+check("banner omits categories whose count is 0",
+  billModel.bannerText.indexOf("no named finding owner") === -1 &&
+  billModel.bannerText.indexOf("no authorization reference") === -1,
+  billModel.bannerText);
+
+const selfBlank = fixtureState();
+selfBlank.model = "Self-Managed";
+selfBlank.modelOwnership = "";
+selfBlank.autonomy = "";
+selfBlank.autonomyLevel = "";
+selfBlank.layers.L5 = { ownerType: "other", otherName: "Named owner", authRef: "Auth-5" };
+const selfBlankCounts = Export.missingRequiredCounts(selfBlank, layers);
+const selfBlankItems = Export.missingRequiredItems(selfBlank, layers);
+check("Self-Managed blank Layer 5 ownership is a Layer 5 item",
+  selfBlankCounts.layer5 === 1 &&
+  selfBlankItems.some(function (item) { return item.label === "Layer 5 model ownership"; }),
+  JSON.stringify({ counts: selfBlankCounts, items: selfBlankItems }));
+check("export banner uses the shared missing-item closing line",
+  Export.buildExportModel(context(selfBlank)).bannerText.indexOf("both are resolved") === -1 &&
+  Export.missingRequiredBannerText(selfBlank, layers) === Export.buildExportModel(context(selfBlank)).bannerText);
+
+const completeState = fixtureState();
+completeState.autonomy = "";
+completeState.autonomyLevel = "";
+completeState.layers.L1.authRef = "Auth-1";
+completeState.layers.L3.authRef = "Auth-3";
+completeState.layers.L4.authRef = "Auth-4";
+check("complete non-agentic record uses the new success line",
+  Export.buildExportModel(context(completeState)).bannerText === Export.MISSING_SUCCESS_LINE,
+  Export.buildExportModel(context(completeState)).bannerText);
+check("tool sources no longer say both are resolved",
+  fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "utf8").indexOf("both are resolved") === -1 &&
+  fs.readFileSync(path.join(ROOT, "tools/redteam-scope/export-record.js"), "utf8").indexOf("both are resolved") === -1);
+
 const selfState = fixtureState();
 selfState.model = "Self-Managed";
 selfState.modelOwnership = "external_supplier";
