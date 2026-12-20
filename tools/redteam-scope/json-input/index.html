@@ -65,6 +65,16 @@
     @media (max-width: 640px) {
       .tm-section { padding: 1rem; }
       .tm-table-wrap th, .tm-table-wrap td { padding: .65rem; }
+      .tm-table-wrap th:first-child,
+      .tm-table-wrap td:first-child {
+        min-width: 7rem;
+        max-width: 9rem;
+        overflow-wrap: break-word;
+      }
+      .tm-table-wrap td:first-child code {
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
     }
     @media (max-width: 480px) {
       .page-hero__eyebrow[aria-label="Breadcrumb"] { min-height: 3.25em; }
