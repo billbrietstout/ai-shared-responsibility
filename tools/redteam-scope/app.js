@@ -34,7 +34,8 @@
     viewFocus: { configure: null, threats: null, record: null },
     configureScrollY: null,
     pendingConfigureScrollY: null,
-    summaryOpenedScrollY: null
+    summaryOpenedScrollY: null,
+    pendingSummaryOpenedScrollY: null
   };
   var SECTION_FOR_KEY = {
     org: 1,
@@ -2719,6 +2720,55 @@
     if (tab) tab.textContent = "Threat review (" + relevantThreats().length + ")";
   }
 
+  function clearBackFromMobileSummaryBar(backBtn) {
+    if (window.innerWidth > 880) return;
+    var bar = $("#mobile-summary-bar");
+    if (!backBtn || !bar || bar.hidden) return;
+    var gap = 16;
+    var pass;
+    for (pass = 0; pass < 10; pass++) {
+      var barTop = bar.getBoundingClientRect().top;
+      var backRect = backBtn.getBoundingClientRect();
+      var need = backRect.bottom - (barTop - gap);
+      if (need <= 0.5) break;
+      instantScrollBy(need);
+    }
+  }
+
+  function pinRecordPreviewViewport() {
+    if (window.innerWidth > 880) return;
+    var backBtn = $("#btn-back-configure-record");
+    if (!backBtn) return;
+    measureStickyOffset();
+    var margin = 8;
+    var stateBar = document.querySelector(".state-bar");
+    var tabs = document.querySelector(".view-tabs");
+    if (stateBar) scrollElementTopBelowNav(stateBar, margin);
+    if (tabs) scrollElementTopBelowNav(tabs, margin);
+    alignJumpControlInViewport(backBtn);
+    clearBackFromMobileSummaryBar(backBtn);
+    alignJumpControlInViewport(backBtn);
+    clearBackFromMobileSummaryBar(backBtn);
+  }
+
+  function revealRecordPreviewBack() {
+    if (window.innerWidth > 880) return;
+    var backBtn = $("#btn-back-configure-record");
+    if (!backBtn) return;
+    var root = document.documentElement;
+    var savedBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    pinRecordPreviewViewport();
+    [0, 16, 50, 100, 150, 300, 700, 900].forEach(function (ms) {
+      setTimeout(function () {
+        if (ui.view !== "record") return;
+        root.style.scrollBehavior = "auto";
+        pinRecordPreviewViewport();
+        if (ms >= 900) root.style.scrollBehavior = savedBehavior;
+      }, ms);
+    });
+  }
+
   function pinThreatReviewViewport() {
     var heading = $("#threat-review-heading");
     if (!heading) return;
@@ -2803,6 +2853,7 @@
       if (toolbar) scrollJumpControlIntoView(toolbar);
     }
     if (view === "threats") renderThreatReview();
+    if (view === "record") revealRecordPreviewBack();
     if (view === "configure" && opts.restoreConfigureScroll) {
       restoreConfigureScrollPosition();
     } else {
@@ -2854,7 +2905,12 @@
 
   function openMobileSummary() {
     if (ui.view === "configure") {
-      ui.summaryOpenedScrollY = window.scrollY;
+      if (typeof ui.pendingSummaryOpenedScrollY === "number") {
+        ui.summaryOpenedScrollY = ui.pendingSummaryOpenedScrollY;
+        ui.pendingSummaryOpenedScrollY = null;
+      } else if (typeof ui.summaryOpenedScrollY !== "number") {
+        ui.summaryOpenedScrollY = window.scrollY;
+      }
     }
     ui.summaryOpen = true;
     var sheet = $("#mobile-summary-sheet");
@@ -2865,7 +2921,9 @@
     if (sheet) sheet.hidden = false;
     if (btn) btn.setAttribute("aria-expanded", "true");
     var closeBtn = $("#btn-mobile-summary-close");
-    if (closeBtn) closeBtn.focus();
+    if (closeBtn) {
+      try { closeBtn.focus({ preventScroll: true }); } catch (err) { closeBtn.focus(); }
+    }
   }
 
   function syncMobileSummaryPlacement() {
@@ -2923,6 +2981,19 @@
     });
   }
 
+  function captureMobileSummaryOpenScroll() {
+    function capture(event) {
+      if (ui.view !== "configure" || ui.summaryOpen) return;
+      var node = event.target;
+      if (!node || !node.closest) return;
+      if (!node.closest("#btn-mobile-summary, #mobile-summary-bar")) return;
+      if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+      ui.pendingSummaryOpenedScrollY = window.scrollY;
+    }
+    document.addEventListener("pointerdown", capture, true);
+    document.addEventListener("keydown", capture, true);
+  }
+
   function captureConfigureScrollBeforeLeave() {
     document.addEventListener(
       "pointerdown",
@@ -2944,6 +3015,7 @@
   }
 
   function wireUiChrome() {
+    captureMobileSummaryOpenScroll();
     captureConfigureScrollBeforeLeave();
     loadUiSections();
     if (window.innerWidth <= 880) {
