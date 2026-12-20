@@ -4,8 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
-  <title>JSON import guide · Red Team Scoping Tool · AI Shared Responsibility</title>
-  <meta name="description" content="How Export JSON and Import JSON work in the Red Team Scoping Tool: what the record contains, how import replaces your form, and an example scoping record file." />
+  <title>JSON import guide · AI Red Team Scoping Tool · AI Shared Responsibility</title>
+  <meta name="description" content="How Export JSON and Import JSON work in the AI Red Team Scoping Tool: what the record contains, how import replaces your form, and an example scoping record file." />
   <link rel="stylesheet" href="/shared/styles.css" />
   <style>
     /* Page-specific components; typography and tokens come from /shared/styles.css. */
@@ -65,6 +65,16 @@
     @media (max-width: 640px) {
       .tm-section { padding: 1rem; }
       .tm-table-wrap th, .tm-table-wrap td { padding: .65rem; }
+      .tm-table-wrap th:first-child,
+      .tm-table-wrap td:first-child {
+        min-width: 7rem;
+        max-width: 9rem;
+        overflow-wrap: break-word;
+      }
+      .tm-table-wrap td:first-child code {
+        white-space: normal;
+        overflow-wrap: break-word;
+      }
     }
     @media (max-width: 480px) {
       .page-hero__eyebrow[aria-label="Breadcrumb"] { min-height: 3.25em; }
@@ -77,8 +87,8 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:title" content="JSON import guide · Red Team Scoping Tool · AI Shared Responsibility" />
-    <meta property="og:description" content="How Export JSON and Import JSON work in the Red Team Scoping Tool: what the record contains, how import replaces your form, and an example scoping record file." />
+    <meta property="og:title" content="JSON import guide · AI Red Team Scoping Tool · AI Shared Responsibility" />
+    <meta property="og:description" content="How Export JSON and Import JSON work in the AI Red Team Scoping Tool: what the record contains, how import replaces your form, and an example scoping record file." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/redteam-scope/json-input/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -99,10 +109,10 @@
     <div class="page-hero__inner">
       <p class="page-hero__eyebrow" aria-label="Breadcrumb">
         <a href="/tools/">Tools</a> /
-        <a href="/tools/redteam-scope/">Red Team Scoping Tool</a> /
+        <a href="/tools/redteam-scope/">AI Red Team Scoping Tool</a> /
         <span>JSON import guide</span>
       </p>
-      <p class="page-hero__eyebrow">Red Team Scoping Tool</p>
+      <p class="page-hero__eyebrow">AI Red Team Scoping Tool</p>
       <h1 class="page-hero__title">JavaScript Object Notation (JSON) import guide</h1>
       <p class="page-hero__lede">
         I use Export JSON to save the scoping record on my device and Import JSON to reopen it later.
@@ -110,7 +120,7 @@
       </p>
       <p class="tm-artifacts">
         Artifacts:
-        <a href="/tools/redteam-scope/">Red Team Scoping Tool</a>
+        <a href="/tools/redteam-scope/">AI Red Team Scoping Tool</a>
       </p>
     </div>
   </header>

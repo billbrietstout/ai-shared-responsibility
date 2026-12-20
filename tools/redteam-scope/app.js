@@ -21,6 +21,30 @@
   var state = null;
   var jspdfLoadPromise = null;
   var fieldsWired = false;
+  var UI_STORE_KEY = "srf-redteam-scope-ui-v1";
+  var ui = {
+    view: "configure",
+    revealed: false,
+    touched: {},
+    sections: { 1: true, 2: true, 3: true, 4: true, 5: true, 6: true },
+    expandedThreats: {},
+    filters: { layer: "", priority: "", coverage: "" },
+    downloadOpen: false,
+    summaryOpen: false,
+    viewFocus: { configure: null, threats: null, record: null }
+  };
+  var SECTION_FOR_KEY = {
+    org: 1,
+    vendor: 2,
+    "l5-ownership": 2,
+    "override-tier": 4,
+    "halt-authority": 4,
+    "inventory-id": 4,
+    "inventory-reviewed": 4,
+    "l5-reconfirm": 5
+  };
+  var VIEW_HASH = { configure: "#configure", threats: "#threats", record: "#record-preview" };
+  var HASH_VIEW = { "#configure": "configure", "#threats": "threats", "#record-preview": "record" };
 
   /* ---------- helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -205,7 +229,7 @@
     var authWarn = card.querySelector("[data-warn='auth']");
     if (authWarn) authWarn.hidden = !authMissing(layer, tier.key);
     var ownerWarn = card.querySelector("[data-warn='owner']");
-    if (ownerWarn) ownerWarn.hidden = !layerUnresolved(layer);
+    if (ownerWarn) ownerWarn.hidden = !(layerUnresolved(layer) && fieldRevealed(layer.id + "-owner"));
     var authBlock = card.querySelector("[data-block='auth']");
     var ls = state.layers[layer.id] || {};
     if (authBlock) authBlock.hidden = tier.key === "testable" || ls.ownerType === "na";
@@ -310,6 +334,75 @@
     return ids;
   }
 
+  function fieldRevealed(key) {
+    return !!(ui.revealed || (key && ui.touched[key]));
+  }
+
+  function revealAllMissing() {
+    ui.revealed = true;
+  }
+
+  function markTouched(key) {
+    if (key) ui.touched[key] = true;
+  }
+
+  function coverageLabel(threat) {
+    if (!RT().activeVertical(state && state.vertical)) return "Not assessed for General";
+    var notes = RT().coverageNotes(threat, state.vertical, state.includedExcludedThreats);
+    var i;
+    for (i = 0; i < notes.length; i++) {
+      if (String(notes[i]).indexOf("Gap: ") === 0) return "Gap";
+    }
+    for (i = 0; i < notes.length; i++) {
+      if (String(notes[i]).indexOf("Partial coverage: ") === 0) return "Partial";
+    }
+    return "Mapped";
+  }
+
+  function l5OwnershipUnresolved() {
+    return state && state.model === "Self-Managed" && !activeOwnership();
+  }
+
+  function ownerStatusForLayer(layer) {
+    if (layer.id === "L5" && l5OwnershipUnresolved()) return "Unresolved";
+    var ls = (state.layers || {})[layer.id] || {};
+    if (ls.ownerType === "na") return "Not tested";
+    if (layerUnresolved(layer)) return "Missing";
+    return "Named";
+  }
+
+  function scopeBadgeText(tier) {
+    if (!tier) return "Unresolved";
+    if (tier.key === "unresolved") return "Unresolved";
+    return tier.label;
+  }
+
+  function sectionForItem(item) {
+    if (!item) return 1;
+    if (SECTION_FOR_KEY[item.key]) return SECTION_FOR_KEY[item.key];
+    if (item.layerId) return 5;
+    return 1;
+  }
+
+  function persistUiSections() {
+    try {
+      sessionStorage.setItem(UI_STORE_KEY, JSON.stringify({ sections: ui.sections }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function loadUiSections() {
+    try {
+      var raw = sessionStorage.getItem(UI_STORE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && parsed.sections) {
+        [1, 2, 3, 4, 5, 6].forEach(function (n) {
+          if (typeof parsed.sections[n] === "boolean") ui.sections[n] = parsed.sections[n];
+        });
+      }
+    } catch (e) { /* ignore */ }
+  }
+
   function measureStickyOffset() {
     var nav = document.querySelector(".nav") || document.querySelector("site-nav");
     var height = 0;
@@ -373,22 +466,146 @@
     return target;
   }
 
+  function instantScrollBy(dy) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollBy({ top: dy, left: 0, behavior: "auto" });
+    root.style.scrollBehavior = prev;
+  }
+
+  function instantScrollToY(y) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo({ top: Math.max(0, y), left: 0, behavior: "auto" });
+    root.style.scrollBehavior = prev;
+  }
+
+  function scrollElementTopBelowNav(node, margin) {
+    if (!node) return;
+    measureStickyOffset();
+    var navBottom = stickyNavBottom();
+    margin = typeof margin === "number" ? margin : 8;
+    var anchor = navBottom > 0 ? navBottom + margin : margin;
+    var rect = node.getBoundingClientRect();
+    if (rect.top < anchor - 0.5) instantScrollBy(rect.top - anchor);
+  }
+
+  function desktopWorkspaceScrollBelowNav() {
+    if (window.innerWidth <= 880) return window.scrollY;
+    measureStickyOffset();
+    var margin = 8;
+    var nodes = [
+      document.querySelector(".state-bar"),
+      document.querySelector(".view-tabs"),
+      $("aside.preview")
+    ];
+    var pass;
+    for (pass = 0; pass < 8; pass++) {
+      var navBottom = stickyNavBottom();
+      var dy = 0;
+      nodes.forEach(function (node) {
+        if (!node) return;
+        var rect = node.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        if (navBottom > 0 && rect.top < navBottom + margin) {
+          var need = rect.top - (navBottom + margin);
+          if (need < dy) dy = need;
+        }
+      });
+      if (!dy) break;
+      instantScrollBy(dy);
+    }
+    return window.scrollY;
+  }
+
+  function stickyNavBottom() {
+    var nav = document.querySelector(".nav") || document.querySelector("site-nav");
+    if (!nav) return measureStickyOffset();
+    var style = window.getComputedStyle(nav);
+    var pinned = style.position === "sticky" || style.position === "fixed";
+    if (!pinned) return 0;
+    var rect = nav.getBoundingClientRect();
+    if (rect.bottom > 1 && rect.top < window.innerHeight) return rect.bottom;
+    return measureStickyOffset();
+  }
+
+  function mobileBarClearance() {
+    if (window.innerWidth > 880) return 16;
+    var bar = $("#mobile-summary-bar");
+    if (!bar || bar.hidden) return 16;
+    return Math.ceil(bar.getBoundingClientRect().height) + 16;
+  }
+
+  function stateBarNavOverlap(navBottom) {
+    if (!navBottom) return null;
+    var bar = document.querySelector(".state-bar");
+    if (!bar) return null;
+    var actionIds = ["btn-export", "btn-import", "btn-preview", "btn-download", "btn-reset"];
+    var overlap = null;
+    actionIds.forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      var rect = btn.getBoundingClientRect();
+      if (rect.top < navBottom && rect.bottom > navBottom) {
+        if (!overlap || rect.top < overlap.top) overlap = rect;
+      }
+    });
+    if (overlap) return overlap;
+    var barRect = bar.getBoundingClientRect();
+    if (barRect.top < navBottom && barRect.bottom > navBottom) return barRect;
+    return null;
+  }
+
   function alignJumpControlInViewport(node) {
     if (!node) return;
     var margin = 16;
-    var nav = document.querySelector(".nav");
-    var navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+    var navBottom = stickyNavBottom();
     var anchor = navBottom > 0 ? navBottom + margin : margin;
-    var rect = node.getBoundingClientRect();
-    var dy = 0;
-    if (rect.top < anchor) {
-      dy = rect.top - anchor;
-    } else if (rect.bottom > window.innerHeight - margin) {
-      dy = rect.bottom - (window.innerHeight - margin);
+
+    function alignNode() {
+      navBottom = stickyNavBottom();
+      anchor = navBottom > 0 ? navBottom + margin : margin;
+      var rect = node.getBoundingClientRect();
+      var dy = 0;
+      var bottomLimit = window.innerHeight - mobileBarClearance();
+      if (rect.top < anchor) {
+        dy = rect.top - anchor;
+      } else if (rect.bottom > bottomLimit) {
+        dy = rect.bottom - bottomLimit;
+      }
+      if (dy) instantScrollBy(dy);
     }
-    if (dy) {
-      window.scrollBy({ top: dy, left: 0, behavior: "auto" });
+
+    function clearStateBarFromNav() {
+      navBottom = stickyNavBottom();
+      if (!navBottom) return;
+      var overlap = stateBarNavOverlap(navBottom);
+      if (!overlap) return;
+      var bar = document.querySelector(".state-bar");
+      var barRect = bar ? bar.getBoundingClientRect() : null;
+      var targetRect =
+        barRect && barRect.top < navBottom && barRect.bottom > navBottom ? barRect : overlap;
+      var scrollDown = navBottom + margin - targetRect.top;
+      var scrollUp = targetRect.bottom - (navBottom - margin);
+      if (scrollDown > 0) {
+        instantScrollBy(scrollDown);
+        return;
+      }
+      if (scrollUp > 0) instantScrollBy(-scrollUp);
     }
+
+    var pass;
+    for (pass = 0; pass < 3; pass++) {
+      alignNode();
+      var scrollBefore = window.scrollY;
+      clearStateBarFromNav();
+      if (window.scrollY === scrollBefore) break;
+    }
+    alignNode();
+    clearStateBarFromNav();
+    alignNode();
   }
 
   function scrollJumpControlIntoView(node, done) {
@@ -397,7 +614,6 @@
       return;
     }
     measureStickyOffset();
-    var reduce = prefersReducedMotion();
 
     function finish() {
       alignJumpControlInViewport(node);
@@ -405,86 +621,154 @@
       if (done) done();
     }
 
-    node.scrollIntoView({
-      behavior: reduce ? "auto" : "smooth",
-      block: "center",
-      inline: "nearest"
-    });
-
-    if (reduce) {
-      finish();
-      return;
+    var root = document.documentElement;
+    var prevScroll = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    try {
+      node.scrollIntoView({
+        behavior: "auto",
+        block: "center",
+        inline: "nearest"
+      });
+    } finally {
+      root.style.scrollBehavior = prevScroll;
     }
+    finish();
+  }
 
-    var settled = false;
-    function runFinish() {
-      if (settled) return;
-      settled = true;
-      finish();
+  function scrollContainerToNode(container, node) {
+    if (!container || !node) return;
+    var cRect = container.getBoundingClientRect();
+    var nRect = node.getBoundingClientRect();
+    if (nRect.top < cRect.top + 8) {
+      container.scrollTop -= (cRect.top + 8 - nRect.top);
+    } else if (nRect.bottom > cRect.bottom - 8) {
+      container.scrollTop += (nRect.bottom - (cRect.bottom - 8));
     }
+  }
 
-    var fallback = setTimeout(runFinish, 900);
-    if ("onscrollend" in window) {
-      window.addEventListener(
-        "scrollend",
-        function () {
-          clearTimeout(fallback);
-          runFinish();
-        },
-        { once: true }
-      );
-    } else {
-      var lastY = window.scrollY;
-      var stable = 0;
-      function poll() {
-        if (settled) return;
-        var y = window.scrollY;
-        if (y === lastY) stable += 1;
-        else {
-          stable = 0;
-          lastY = y;
-        }
-        if (stable >= 3) {
-          clearTimeout(fallback);
-          runFinish();
-          return;
-        }
-        requestAnimationFrame(poll);
+  function jumpButtonFullyVisible(node) {
+    if (!node) return false;
+    var rect = node.getBoundingClientRect();
+    var navBottom = stickyNavBottom();
+    var topLimit = navBottom > 0 ? navBottom : 0;
+    var bottomLimit = window.innerHeight - (window.innerWidth <= 880 ? mobileBarClearance() : 0);
+    return rect.top >= topLimit - 1 && rect.bottom <= bottomLimit + 1 && rect.height > 0;
+  }
+
+  function scrollPreviewIntoViewport(preview) {
+    if (!preview) return;
+    measureStickyOffset();
+    var navBottom = stickyNavBottom();
+    var margin = 8;
+    var rect = preview.getBoundingClientRect();
+    if (navBottom > 0 && rect.top < navBottom + margin) {
+      instantScrollBy(rect.top - (navBottom + margin));
+    } else if (rect.bottom > window.innerHeight - margin) {
+      instantScrollBy(rect.bottom - (window.innerHeight - margin));
+    }
+  }
+
+  function scrollPreviewJumpIntoViewport(preview, jump) {
+    if (!preview || !jump) return;
+    measureStickyOffset();
+    var navBottom = stickyNavBottom();
+    var margin = 8;
+    var pass;
+    for (pass = 0; pass < 16; pass++) {
+      scrollContainerToNode(preview, jump);
+      var fr = jump.getBoundingClientRect();
+      var pr = preview.getBoundingClientRect();
+      var topLimit = Math.max(navBottom > 0 ? navBottom + margin : margin, pr.top + margin);
+      var bottomLimit = window.innerHeight - margin;
+      if (fr.top >= topLimit - 1 && fr.bottom <= bottomLimit + 1) break;
+      if (fr.bottom > bottomLimit + 1) {
+        preview.scrollTop += fr.bottom - bottomLimit;
+      } else if (fr.top < topLimit - 1) {
+        preview.scrollTop -= topLimit - fr.top;
       }
-      requestAnimationFrame(poll);
     }
   }
 
   function focusFirstMissingJump() {
     var first = $("#rt-missing-jumps .rec-valid__jump");
     if (!first) return;
-    scrollJumpControlIntoView(first, function () {
-      if (first.focus) {
-        try {
-          first.focus({ preventScroll: true });
-        } catch (err) {
-          first.focus();
-        }
+    var sheet = $("#mobile-summary-sheet");
+    var preview = $("aside.preview");
+    var isMobile = window.innerWidth <= 880;
+    if (isMobile && sheet && !sheet.hidden) {
+      scrollContainerToNode(sheet, first);
+      if (!jumpButtonFullyVisible(first)) {
+        scrollJumpControlIntoView(first);
+        scrollContainerToNode(sheet, first);
       }
-      measureStickyOffset();
-      alignJumpControlInViewport(first);
-      alignJumpControlInViewport(first);
+    } else if (preview && !isMobile) {
+      var targetWindowTop = desktopWorkspaceScrollBelowNav();
+      instantScrollToY(targetWindowTop);
+      scrollPreviewJumpIntoViewport(preview, first);
+      instantScrollToY(targetWindowTop);
+    } else if (preview) {
+      scrollContainerToNode(preview, first);
+    }
+    if (first.focus) {
+      try {
+        first.focus({ preventScroll: true });
+      } catch (err) {
+        first.focus();
+      }
+    }
+    if (isMobile && sheet && !sheet.hidden) scrollContainerToNode(sheet, first);
+    else if (preview && !isMobile) scrollPreviewJumpIntoViewport(preview, first);
+  }
+
+  function pinDesktopMissingJumpScroll() {
+    if (window.innerWidth <= 880) return;
+    var root = document.documentElement;
+    root.style.scrollBehavior = "auto";
+    var targetWindowTop = desktopWorkspaceScrollBelowNav();
+    instantScrollToY(targetWindowTop);
+    var preview = $("aside.preview");
+    var first = $("#rt-missing-jumps .rec-valid__jump");
+    if (!preview || !first) return;
+    scrollPreviewJumpIntoViewport(preview, first);
+    instantScrollToY(targetWindowTop);
+    if (first.focus) {
+      try { first.focus({ preventScroll: true }); } catch (err) { first.focus(); }
+    }
+  }
+
+  function stabilizeDesktopMissingJumpFocus() {
+    if (window.innerWidth <= 880) return;
+    var root = document.documentElement;
+    var savedBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    pinDesktopMissingJumpScroll();
+    [0, 50, 150, 350, 700].forEach(function (ms) {
+      setTimeout(function () {
+        root.style.scrollBehavior = "auto";
+        pinDesktopMissingJumpScroll();
+        if (ms >= 700) root.style.scrollBehavior = savedBehavior;
+      }, ms);
     });
   }
 
   function jumpToMissingItem(item) {
     if (!item) return;
+    revealAllMissing();
+    applyRequiredAndMissingStates();
+    if (ui.view !== "configure") setView("configure", { push: true, keepScroll: true });
+    if (ui.summaryOpen) closeMobileSummary();
+    openSection(sectionForItem(item));
     measureStickyOffset();
     var target = focusMissingTarget(item);
     var wrapper = wrapperForMissingItem(item, target);
     clearJumpHighlight();
-    if (wrapper && wrapper.scrollIntoView) {
-      wrapper.scrollIntoView({
-        behavior: prefersReducedMotion() ? "auto" : "smooth",
-        block: "start"
-      });
+    var scrollNode = wrapper || target;
+    if (scrollNode) scrollJumpControlIntoView(scrollNode);
+    if (target && target.focus) {
+      try { target.focus({ preventScroll: true }); } catch (err) { target.focus(); }
     }
-    if (target && target.focus) target.focus();
+    if (target) alignJumpControlInViewport(target);
     if (wrapper) {
       wrapper.classList.add("is-jump-target");
       lastJumpWrapper = wrapper;
@@ -503,32 +787,40 @@
 
   function renderMissingJumpList() {
     var host = $("#rt-missing-jumps");
-    var summary = $("#rt-missing-summary");
     var summaryBtn = $("#rt-missing-summary-btn");
     if (!host) return;
     var counts = RT().missingRequiredCounts(state, DATA.layers || []);
     var items = currentJumpItems();
-    if (summaryBtn) summaryBtn.textContent = "Show missing required fields (" + counts.total + ")";
-    if (summary) summary.hidden = counts.total === 0;
+    if (summaryBtn) summaryBtn.textContent = "Review missing items (" + counts.total + ")";
     host.innerHTML = "";
-    if (!counts.total) {
+    if (!counts.total || !ui.revealed) {
       host.hidden = true;
       return;
     }
     host.hidden = false;
-    var list = el("ul", "rec-valid__list");
+    var groups = {};
     items.forEach(function (item, index) {
-      var li = el("li");
-      var btn = el("button", "rec-valid__jump", item.label);
-      btn.type = "button";
-      btn.addEventListener("click", function () {
-        jumpCycleIndex = index;
-        jumpToMissingItem(item);
-      });
-      li.appendChild(btn);
-      list.appendChild(li);
+      var section = sectionForItem(item);
+      if (!groups[section]) groups[section] = [];
+      groups[section].push({ item: item, index: index });
     });
-    host.appendChild(list);
+    [1, 2, 3, 4, 5, 6].forEach(function (section) {
+      if (!groups[section]) return;
+      host.appendChild(el("p", "rt-missing-jumps__group", "Section " + section));
+      var list = el("ul", "rec-valid__list");
+      groups[section].forEach(function (row) {
+        var li = el("li");
+        var btn = el("button", "rec-valid__jump", row.item.label);
+        btn.type = "button";
+        btn.addEventListener("click", function () {
+          jumpCycleIndex = row.index;
+          jumpToMissingItem(row.item);
+        });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+      host.appendChild(list);
+    });
     if (items.length) {
       var next = el("button", "btn btn--ghost rt-missing-jumps__next", "Next missing field");
       next.type = "button";
@@ -539,6 +831,7 @@
       });
       host.appendChild(next);
     }
+    host.appendChild(el("p", "summary-prohibit", RT().MISSING_RESOLVED_LINE));
   }
 
   function applyRequiredAndMissingStates() {
@@ -558,46 +851,53 @@
     setRequiredTag(vendorLabel, vendorNeeded.length > 0, false);
     setAriaFlag($("#f-org"), "aria-required", orgNeeded.length > 0);
     setAriaFlag($("#f-vendor"), "aria-required", vendorNeeded.length > 0);
-    setControlMissing($("#f-org"), orgMissing);
-    setControlMissing($("#f-vendor"), vendorMissing);
-    setDescribedBy($("#f-org"), "org-error", orgMissing);
-    setDescribedBy($("#f-vendor"), "vendor-error", vendorMissing);
-    setMissingMessage($("#org-error"), orgMissing, "Name the target organization. A finding owner depends on it.");
-    setMissingMessage($("#vendor-error"), vendorMissing, "Name the provider or vendor. A finding owner depends on it.");
+    var orgShow = orgMissing && fieldRevealed("org");
+    var vendorShow = vendorMissing && fieldRevealed("vendor");
+    setControlMissing($("#f-org"), orgShow);
+    setControlMissing($("#f-vendor"), vendorShow);
+    setDescribedBy($("#f-org"), "org-error", orgShow);
+    setDescribedBy($("#f-vendor"), "vendor-error", vendorShow);
+    setMissingMessage($("#org-error"), orgShow, "Name the target organization. A finding owner depends on it.");
+    setMissingMessage($("#vendor-error"), vendorShow, "Name the provider or vendor. A finding owner depends on it.");
 
     var ownership = $("#model-ownership");
     var ownershipRequired = selfManaged;
     var ownershipMissing = selfManaged && !state.modelOwnership;
+    var ownershipShow = ownershipMissing && fieldRevealed("l5-ownership");
     setRadioGroupAriaRequired(ownership, ownershipRequired);
-    setControlMissing(ownership, ownershipMissing);
-    setDescribedBy(ownership, "ownership-error", ownershipMissing);
-    setMissingMessage($("#ownership-error"), ownershipMissing, "Choose who owns the Layer 5 model.");
+    setControlMissing(ownership, ownershipShow);
+    setDescribedBy(ownership, "ownership-error", ownershipShow);
+    setMissingMessage($("#ownership-error"), ownershipShow, "Choose who owns the Layer 5 model.");
 
     var overrideGroup = $("#override-tier-group");
     var overrideMissing = agentic && !state.overrideTier;
+    var overrideShow = overrideMissing && fieldRevealed("override-tier");
     setRequiredTag(overrideGroup && overrideGroup.querySelector("legend"), agentic, false);
     setRadioGroupAriaRequired(overrideGroup, agentic);
-    setControlMissing(overrideGroup, overrideMissing);
-    setDescribedBy(overrideGroup, "override-error", agentic);
-    setMissingMessage($("#override-error"), overrideMissing, "Required for L0 to L5: override tier.");
+    setControlMissing(overrideGroup, overrideShow);
+    setDescribedBy(overrideGroup, "override-error", overrideShow || agentic);
+    setMissingMessage($("#override-error"), overrideShow, "Required for L0 to L5: override tier.");
 
     var haltRequired = agentic && level !== "L0";
     var haltAdvisory = level === "L0";
     var haltMissing = haltRequired && !trimmedValue(state.interventionContact);
+    var haltShow = haltMissing && fieldRevealed("halt-authority");
     var haltLabel = document.querySelector('label[for="f-intervention"]');
     setRequiredTag(haltLabel, haltRequired, haltAdvisory);
     setAriaFlag($("#f-intervention"), "aria-required", haltRequired);
-    setControlMissing($("#f-intervention"), haltMissing);
-    setMissingMessage($("#halt-error"), haltMissing, "Required for L1 to L5: named halt authority.");
+    setControlMissing($("#f-intervention"), haltShow);
+    setMissingMessage($("#halt-error"), haltShow, "Required for L1 to L5: named halt authority.");
 
     var invRefMissing = inventoryRequired && !trimmedValue(state.inventoryRef);
     var invDateMissing = inventoryRequired && !trimmedValue(state.inventoryLastReviewed);
+    var invRefShow = invRefMissing && fieldRevealed("inventory-id");
+    var invDateShow = invDateMissing && fieldRevealed("inventory-reviewed");
     setAriaFlag($("#f-inventory-ref"), "aria-required", inventoryRequired);
     setAriaFlag($("#f-inventory-reviewed"), "aria-required", inventoryRequired);
-    setControlMissing($("#f-inventory-ref"), invRefMissing);
-    setControlMissing($("#f-inventory-reviewed"), invDateMissing);
-    setMissingMessage($("#inventory-error"), invRefMissing, "Required for L3 to L5: AI system inventory ID.");
-    setMissingMessage($("#inventory-date-error"), invDateMissing, "Required for L3 to L5: inventory last review date.");
+    setControlMissing($("#f-inventory-ref"), invRefShow);
+    setControlMissing($("#f-inventory-reviewed"), invDateShow);
+    setMissingMessage($("#inventory-error"), invRefShow, "Required for L3 to L5: AI system inventory ID.");
+    setMissingMessage($("#inventory-date-error"), invDateShow, "Required for L3 to L5: inventory last review date.");
 
     if (DATA.layers) {
       DATA.layers.forEach(function (layer) {
@@ -605,11 +905,15 @@
         if (!card) return;
         var ls = state.layers[layer.id] || {};
         var tier = layerTier(layer);
-        var ownerRequired = ls.ownerType !== "na";
+        var l5UnresolvedOwner = layer.id === "L5" && l5OwnershipUnresolved();
+        var ownerRequired = ls.ownerType !== "na" && !l5UnresolvedOwner;
         var ownerMissing = ownerRequired && layerUnresolved(layer);
-        var otherMissing = ls.ownerType === "other" && !trimmedValue(ls.otherName);
-        var authRequired = tier.key !== "testable" && ls.ownerType !== "na";
+        var otherMissing = ls.ownerType === "other" && !trimmedValue(ls.otherName) && !l5UnresolvedOwner;
+        var authRequired = tier.key !== "testable" && ls.ownerType !== "na" && !l5UnresolvedOwner;
         var authIsMissing = authMissing(layer, tier.key);
+        var ownerShow = ownerMissing && fieldRevealed(layer.id + "-owner");
+        var otherShow = otherMissing && fieldRevealed(layer.id + "-owner-name");
+        var authShow = authIsMissing && fieldRevealed(layer.id + "-auth");
         var seg = card.querySelector(".seg");
         var ownerWarn = card.querySelector("[data-warn='owner']");
         var authWarn = card.querySelector("[data-warn='auth']");
@@ -619,28 +923,42 @@
         var authLabel = authInp && authInp.previousElementSibling;
         if (seg) {
           seg.id = layer.id + "-owner-group";
-          setControlMissing(seg, ownerMissing);
-          setDescribedBy(seg, layer.id + "-owner-warn", ownerMissing);
+          setControlMissing(seg, ownerShow);
+          setDescribedBy(seg, layer.id + "-owner-warn", ownerShow);
         }
-        setRequiredTag(otherLabel, ls.ownerType === "other", false);
-        setAriaFlag(otherInp, "aria-required", ls.ownerType === "other");
-        setControlMissing(otherInp, otherMissing);
-        setDescribedBy(otherInp, layer.id + "-owner-warn", otherMissing);
+        setRequiredTag(otherLabel, ls.ownerType === "other" && !l5UnresolvedOwner, false);
+        setAriaFlag(otherInp, "aria-required", ls.ownerType === "other" && !l5UnresolvedOwner);
+        setControlMissing(otherInp, otherShow);
+        setDescribedBy(otherInp, layer.id + "-owner-warn", otherShow);
         setRequiredTag(authLabel, authRequired, false);
         setAriaFlag(authInp, "aria-required", authRequired);
-        setControlMissing(authInp, authIsMissing);
-        setDescribedBy(authInp, layer.id + "-auth-warn", authIsMissing);
-        setMissingMessage(ownerWarn, ownerMissing, "Unresolved: name one finding owner.");
-        setMissingMessage(authWarn, authIsMissing, "No authorization reference on file. Do not test this layer until one exists.");
+        setControlMissing(authInp, authShow);
+        setDescribedBy(authInp, layer.id + "-auth-warn", authShow);
+        setMissingMessage(ownerWarn, ownerShow || otherShow, "Unresolved: name one finding owner.");
+        setMissingMessage(authWarn, authShow, "No authorization reference on file. Do not test this layer until one exists.");
         var ownershipWarn = card.querySelector("[data-warn='l5-ownership']");
         if (ownershipWarn) {
-          setMissingMessage(ownershipWarn, layer.id === "L5" && selfManaged && !activeOwnership(), "Unresolved: choose Layer 5 model ownership.");
+          var l5Show = layer.id === "L5" && selfManaged && !activeOwnership() && fieldRevealed("l5-ownership");
+          ownershipWarn.hidden = !l5Show;
+          ownershipWarn.classList.toggle("missing-msg", !!l5Show);
+          ownershipWarn.textContent = "";
+          if (l5Show) {
+            ownershipWarn.appendChild(el("span", "missing-msg__badge", "Missing required field"));
+            ownershipWarn.appendChild(document.createTextNode(" Choose Layer 5 model ownership in System architecture. "));
+            var jumpOwn = el("button", "rec-valid__jump", "Choose Layer 5 model ownership");
+            jumpOwn.type = "button";
+            jumpOwn.addEventListener("click", function () {
+              jumpToMissingItem({ key: "l5-ownership", targetId: "model-ownership" });
+            });
+            ownershipWarn.appendChild(jumpOwn);
+          }
         }
         var reconfirm = card.querySelector(".l5-reconfirm");
         if (reconfirm) {
           var needs = !!state.l5OwnerNeedsReconfirmation && selfManaged;
-          setControlMissing(reconfirm, needs);
-          setAriaFlag(reconfirm, "aria-invalid", needs);
+          var needsShow = needs && fieldRevealed("l5-reconfirm");
+          setControlMissing(reconfirm, needsShow);
+          setAriaFlag(reconfirm, "aria-invalid", needsShow);
         }
       });
     }
@@ -717,6 +1035,7 @@
     if (invDateErr) invDateErr.hidden = !((level === "L3" || level === "L4" || level === "L5") && !(state.inventoryLastReviewed && String(state.inventoryLastReviewed).trim()));
     var haltHint = $("#halt-hint");
     if (haltHint) haltHint.textContent = haltAuthorityHint(state.overrideTier);
+    updateAutonomySelectedLabel();
     var selected = state.deploymentCharacteristics || [];
     var airgap = selected.indexOf("air-gapped-disconnected") !== -1;
     var airNotes = $("#airgap-notes");
@@ -793,22 +1112,25 @@
       card.appendChild(note);
     }
 
+    var l5UnresolvedOwner = id === "L5" && l5OwnershipUnresolved();
     var ownerLegend = el("p", "field__label", id + " finding owner");
-    if (ls.ownerType !== "na") {
+    if (ls.ownerType !== "na" && !l5UnresolvedOwner) {
       ownerLegend.appendChild(document.createTextNode(" "));
       ownerLegend.appendChild(el("span", "req-tag", "Required"));
     }
     card.appendChild(ownerLegend);
+    card.appendChild(el("p", "layer-card__note", "Owner status: " + ownerStatusForLayer(layer)));
 
     var seg = el("div", "seg", null);
     seg.id = id + "-owner-group";
     seg.setAttribute("role", "group");
     seg.setAttribute("aria-label", id + " finding owner");
     OWNER_TYPES.forEach(function (ot) {
-      var b = el("button", "seg__btn" + (ls.ownerType === ot.key ? " is-active" : ""), ot.label);
+      var active = !l5UnresolvedOwner && ls.ownerType === ot.key;
+      var b = el("button", "seg__btn" + (active ? " is-active" : ""), ot.label);
       b.type = "button";
       b.dataset.owner = ot.key;
-      b.setAttribute("aria-pressed", ls.ownerType === ot.key ? "true" : "false");
+      b.setAttribute("aria-pressed", active ? "true" : "false");
       b.addEventListener("click", function () {
         ls.ownerType = ot.key;
         save();
@@ -821,7 +1143,7 @@
 
     var otherBlock = el("div", "field field--tight");
     otherBlock.dataset.block = "other";
-    otherBlock.hidden = ls.ownerType !== "other";
+    otherBlock.hidden = ls.ownerType !== "other" || l5UnresolvedOwner;
     var otherLabel = el("label", "field__label");
     otherLabel.htmlFor = id + "-owner-other";
     otherLabel.textContent = id + " finding owner name";
@@ -847,7 +1169,7 @@
 
     var authBlock = el("div", "field field--tight");
     authBlock.dataset.block = "auth";
-    authBlock.hidden = tier.key === "testable" || ls.ownerType === "na";
+    authBlock.hidden = tier.key === "testable" || ls.ownerType === "na" || l5UnresolvedOwner || tier.key === "unresolved";
     var authLabel = el("label", "field__label");
     authLabel.htmlFor = id + "-auth-ref";
     authLabel.textContent = id + " authorization reference";
@@ -875,21 +1197,25 @@
     authWarn.id = id + "-auth-warn";
     authWarn.dataset.warn = "auth";
     authWarn.textContent = "No authorization reference on file. Do not test this layer until one exists.";
-    authWarn.hidden = !authMissing(layer, tier.key);
+    authWarn.hidden = !(authMissing(layer, tier.key) && fieldRevealed(id + "-auth"));
     card.appendChild(authWarn);
 
     var ownerWarn = el("p", "layer-card__warn");
     ownerWarn.id = id + "-owner-warn";
     ownerWarn.dataset.warn = "owner";
     ownerWarn.textContent = "Unresolved: name one finding owner.";
-    ownerWarn.hidden = !RT().layerUnresolved(state, layer);
+    ownerWarn.hidden = !(RT().layerUnresolved(state, layer) && fieldRevealed(id + "-owner") && !l5UnresolvedOwner);
     card.appendChild(ownerWarn);
 
     if (id === "L5" && state.model === "Self-Managed" && !activeOwnership()) {
-      var ownershipWarn = el("p", "layer-card__warn", "Unresolved: choose Layer 5 model ownership.");
+      var ownershipWarn = el("p", "layer-card__warn");
       ownershipWarn.id = "L5-ownership-warn";
       ownershipWarn.dataset.warn = "l5-ownership";
+      ownershipWarn.hidden = !fieldRevealed("l5-ownership");
       card.appendChild(ownershipWarn);
+    }
+    if (id === "L5" && state.model === "Self-Managed" && activeOwnership() && ls.ownerType === "na" && tier.key === "testable") {
+      card.appendChild(el("p", "layer-card__note", "Layer 5 is marked Not tested. Choose a finding owner if Layer 5 will be tested."));
     }
     if (id === "L5" && state.l5OwnerNeedsReconfirmation && state.model === "Self-Managed") {
       var notice = el("div", "l5-reconfirm");
@@ -940,7 +1266,7 @@
     var threats = relevantThreats(id);
     if (threats.length) {
       var tblock = el("div", "layer-card__threats");
-      tblock.appendChild(el("span", "layer-card__threats-label", "From the crosswalk: "));
+      tblock.appendChild(el("span", "layer-card__threats-label", threats.length + " threats for " + id));
       threats.slice(0, 4).forEach(function (t) {
         var chip = t.name;
         if (RT().threatPriorityForIndustry(t, state.vertical) === "elevated" && activeIndustryVertical()) {
@@ -948,7 +1274,18 @@
         }
         tblock.appendChild(el("span", "threat-chip", chip));
       });
-      if (threats.length > 4) tblock.appendChild(el("span", "threat-chip threat-chip--more", "+" + (threats.length - 4) + " more"));
+      if (threats.length > 4) {
+        var viewAll = el("button", "layer-threats-btn", "View all " + threats.length + " threats for " + id);
+        viewAll.type = "button";
+        viewAll.addEventListener("click", function () {
+          ui.filters.layer = id;
+          var layerFilter = $("#filter-layer");
+          if (layerFilter) layerFilter.value = id;
+          setView("threats", { push: true, keepScroll: true });
+          revealThreatReviewHeading();
+        });
+        tblock.appendChild(viewAll);
+      }
       card.appendChild(tblock);
     }
 
@@ -964,6 +1301,7 @@
     if (old) old.replaceWith(neu);
     else wrap.appendChild(neu);
     applyRequiredAndMissingStates();
+    wireBlurReveal();
     if (focusOwnerKey) {
       var btn = neu.querySelector('.seg__btn[data-owner="' + focusOwnerKey + '"]');
       if (btn) btn.focus();
@@ -1003,6 +1341,7 @@
     });
     applyRequiredAndMissingStates();
     restoreLayerFocus(focusKey);
+    wireBlurReveal();
   }
 
   function refreshLayerCardsWarnings() {
@@ -1071,6 +1410,7 @@
       row.appendChild(lcell);
 
       var owner = resolveOwner(layer.id);
+      if (layer.id === "L5" && l5OwnershipUnresolved()) owner = "Unresolved";
       if (layer.id === "L5" && state.l5OwnerNeedsReconfirmation && state.model === "Self-Managed") {
         owner = owner + " (Needs reconfirmation)";
       }
@@ -1159,6 +1499,12 @@
     r.appendChild(banner);
     applyRequiredAndMissingStates();
     renderMissingJumpList();
+    renderEngagementSummary();
+    renderIndustryThreats();
+    renderThreatReview();
+    updateSectionStatuses();
+    updateTabThreatCount();
+    updateAutonomySelectedLabel();
 
     r.appendChild(el("div", "rec-gen", "Generated " + new Date().toLocaleString() + " · aisharedresponsibility.com"));
   }
@@ -1229,38 +1575,12 @@
       details.appendChild(el("summary", null, "Threats limited to other sectors (" + excluded.length + ")" + includedBit));
       excluded.forEach(function (t) {
         var entry = el("div", "excluded-entry");
-        var nameId = "excluded-name-" + t.id;
         var name = el("p", null, t.name + " (" + t.id + ")");
-        name.id = nameId;
         entry.appendChild(name);
         entry.appendChild(el("p", "rec-block__p", (t.applicability && t.applicability.exclusion_rationale) || ""));
         if (t.applicability && t.applicability.scope_condition) {
           entry.appendChild(el("p", "rec-block__p", "May apply when: " + t.applicability.scope_condition));
         }
-        var wrap = el("div", "excluded-entry__check");
-        var box = el("input");
-        box.type = "checkbox";
-        box.id = "include-" + t.id;
-        box.checked = !!included[t.id];
-        box.setAttribute("aria-describedby", nameId);
-        var lab = el("label");
-        lab.htmlFor = box.id;
-        lab.textContent = included[t.id] ? "Included in this record for review" : "Include in this scoping record";
-        box.setAttribute("aria-label", (included[t.id] ? "Included in this record for review: " : "Include in this scoping record: ") + t.name + " (" + t.id + ")");
-        box.addEventListener("change", function () {
-          var next = (state.includedExcludedThreats || []).filter(function (id) { return id !== t.id; });
-          if (box.checked) next.push(t.id);
-          state.includedExcludedThreats = next;
-          state.includedExcludedVertical = state.vertical || "";
-          save();
-          renderLayers();
-          renderRecord();
-          var again = document.getElementById("include-" + t.id);
-          if (again) again.focus();
-        });
-        wrap.appendChild(box);
-        wrap.appendChild(lab);
-        entry.appendChild(wrap);
         details.appendChild(entry);
       });
       root.appendChild(details);
@@ -1953,6 +2273,677 @@
     downloadBlob(new Blob([text], { type: "text/csv;charset=utf-8" }), fileSlug() + ".csv");
   }
 
+  function updateAutonomySelectedLabel() {
+    var sel = $("#f-autonomy");
+    var label = $("#autonomy-selected-label");
+    if (!sel || !label) return;
+    var opt = sel.options[sel.selectedIndex];
+    label.textContent = opt ? opt.textContent : "Not agentic / N/A";
+  }
+
+  function openSection(n) {
+    ui.sections[n] = true;
+    applySectionOpenState();
+    persistUiSections();
+  }
+
+  function applySectionOpenState() {
+    [1, 2, 3, 4, 5, 6].forEach(function (n) {
+      var section = $("#section-" + n);
+      var toggle = $("#section-" + n + "-toggle");
+      var open = !!ui.sections[n];
+      if (section) section.classList.toggle("is-collapsed", !open);
+      if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  function sectionMissingCount(n) {
+    return currentJumpItems().filter(function (item) { return sectionForItem(item) === n; }).length;
+  }
+
+  function updateSectionStatuses() {
+    [1, 2, 3, 4, 5, 6].forEach(function (n) {
+      var status = $("#section-" + n + "-status");
+      if (!status) return;
+      var left = sectionMissingCount(n);
+      status.classList.toggle("is-left", left > 0);
+      if (left > 0) status.textContent = left + " required items left";
+      else if (n === 3 || n === 6 || (n === 1 && !ownerDependsOnOrg().length) || (n === 4 && !(state.autonomyLevel || state.autonomy))) {
+        status.textContent = n === 1 && ownerDependsOnOrg().length ? "Complete" : (left === 0 && (n === 2 || n === 5 || n === 4) ? "Complete" : "Optional");
+      } else status.textContent = "Complete";
+      if (n === 1) status.textContent = ownerDependsOnOrg().length ? (left ? left + " required items left" : "Complete") : "Optional";
+      if (n === 2) status.textContent = left ? left + " required items left" : (state.model === "Self-Managed" || ownerDependsOnVendor().length ? "Complete" : "Optional");
+      if (n === 3 || n === 6) status.textContent = "Optional";
+      if (n === 4) {
+        var level = state.autonomyLevel || state.autonomy || "";
+        status.textContent = left ? left + " required items left" : (level ? "Complete" : "Optional");
+      }
+      if (n === 5) status.textContent = left ? left + " required items left" : "Complete";
+    });
+    fillSectionNav();
+  }
+
+  function fillSectionNav() {
+    var titles = [
+      "1. Engagement details",
+      "2. System architecture",
+      "3. Industry and threat context",
+      "4. Agent autonomy and intervention",
+      "5. Scope and accountability",
+      "6. Evidence and sign-off"
+    ];
+    ["section-nav-desktop-list", "section-nav-mobile-list"].forEach(function (id) {
+      var list = document.getElementById(id);
+      if (!list) return;
+      list.innerHTML = "";
+      titles.forEach(function (title, idx) {
+        var li = el("li");
+        var btn = el("button", null, title);
+        btn.type = "button";
+        btn.addEventListener("click", function () {
+          if (ui.view !== "configure") setView("configure", { push: true });
+          openSection(idx + 1);
+          var section = $("#section-" + (idx + 1));
+          if (section) scrollJumpControlIntoView(section);
+        });
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    });
+  }
+
+  function summaryRow(label, value) {
+    var row = el("div", "summary-rows__row");
+    row.appendChild(el("dt", "summary-rows__k", label));
+    row.appendChild(el("dd", "summary-rows__v", value));
+    return row;
+  }
+
+  function renderEngagementSummary() {
+    var rows = $("#summary-rows");
+    var body = $("#summary-layers-body");
+    if (!rows || !body || !DATA.layers) return;
+    rows.innerHTML = "";
+    var modelRow = DATA.models.filter(function (x) { return x.id === state.model; })[0];
+    rows.appendChild(summaryRow("Operating model", RT().operatingModelDisplay(modelRow, state.model)));
+    rows.appendChild(summaryRow("Industry", state.vertical ? verticalLabel(state.vertical) : "General"));
+    var autonomySel = $("#f-autonomy");
+    var autonomyText = "Not agentic / N/A";
+    if (autonomySel && autonomySel.options[autonomySel.selectedIndex]) {
+      autonomyText = autonomySel.options[autonomySel.selectedIndex].textContent;
+    }
+    rows.appendChild(summaryRow("Autonomy", autonomyText));
+    var deploy = (state.deploymentCharacteristics || []).map(function (id) {
+      return RT().DEPLOYMENT_LABELS[id] || id;
+    }).join(", ");
+    rows.appendChild(summaryRow("Deployment", deploy || "None"));
+    var applicable = relevantThreats();
+    var excluded = RT().excludedThreats(DATA.threats, state.vertical);
+    rows.appendChild(summaryRow("Applicable threats", String(applicable.length)));
+    rows.appendChild(summaryRow("Excluded threats", String(excluded.length)));
+    rows.appendChild(summaryRow("Authorization status", state.decision || "Not decided"));
+    var counts = RT().missingRequiredCounts(state, DATA.layers);
+    rows.appendChild(summaryRow("Required items remaining", String(counts.total)));
+    body.innerHTML = "";
+    DATA.layers.forEach(function (layer) {
+      var tr = el("tr");
+      var tier = layerTier(layer);
+      tr.appendChild(el("td", null, layer.id));
+      tr.appendChild(el("td", null, scopeBadgeText(tier)));
+      tr.appendChild(el("td", null, ownerStatusForLayer(layer)));
+      body.appendChild(tr);
+    });
+    var prohibit = $("#summary-prohibit");
+    if (prohibit) prohibit.hidden = counts.total === 0;
+    var mobileCount = $("#mobile-summary-count");
+    if (mobileCount) mobileCount.textContent = "Required items left: " + counts.total;
+    var summaryBtn = $("#rt-missing-summary-btn");
+    if (summaryBtn) summaryBtn.textContent = "Review missing items (" + counts.total + ")";
+  }
+
+  function renderIndustryThreats() {
+    var summary = $("#industry-threat-summary");
+    var host = $("#industry-excluded");
+    if (summary) summary.textContent = relevantThreats().length + " threats on this record";
+    if (!host) return;
+    var previous = host.querySelector("details[data-form-excluded-threats]");
+    var keepOpen = previous ? previous.open : true;
+    host.innerHTML = "";
+    var excluded = RT().excludedThreats(DATA.threats, state.vertical);
+    if (!excluded.length) return;
+    var included = {};
+    (state.includedExcludedThreats || []).forEach(function (id) { included[id] = true; });
+    var details = el("details", "rec-block");
+    details.dataset.formExcludedThreats = "true";
+    details.open = keepOpen;
+    details.appendChild(el("summary", null, "Threats limited to other sectors (" + excluded.length + ")"));
+    excluded.forEach(function (t) {
+      var entry = el("div", "excluded-entry");
+      var nameId = "excluded-name-" + t.id;
+      var name = el("p", null, t.name + " (" + t.id + ")");
+      name.id = nameId;
+      entry.appendChild(name);
+      entry.appendChild(el("p", "rec-block__p", (t.applicability && t.applicability.exclusion_rationale) || ""));
+      if (t.applicability && t.applicability.scope_condition) {
+        entry.appendChild(el("p", "rec-block__p", "May apply when: " + t.applicability.scope_condition));
+      }
+      var wrap = el("div", "excluded-entry__check");
+      var box = el("input");
+      box.type = "checkbox";
+      box.id = "include-" + t.id;
+      box.checked = !!included[t.id];
+      box.setAttribute("aria-describedby", nameId);
+      var lab = el("label");
+      lab.htmlFor = box.id;
+      lab.textContent = included[t.id] ? "Included in this record for review" : "Include in this scoping record";
+      box.setAttribute("aria-label", (included[t.id] ? "Included in this record for review: " : "Include in this scoping record: ") + t.name + " (" + t.id + ")");
+      box.addEventListener("change", function () {
+        var next = (state.includedExcludedThreats || []).filter(function (id) { return id !== t.id; });
+        if (box.checked) next.push(t.id);
+        state.includedExcludedThreats = next;
+        state.includedExcludedVertical = state.vertical || "";
+        save();
+        renderLayers();
+        renderRecord();
+          var hostDetails = document.querySelector("details[data-form-excluded-threats]");
+          if (hostDetails) hostDetails.open = true;
+          var again = document.getElementById("include-" + t.id);
+          if (again) again.focus();
+      });
+      wrap.appendChild(box);
+      wrap.appendChild(lab);
+      entry.appendChild(wrap);
+      details.appendChild(entry);
+    });
+    host.appendChild(details);
+  }
+
+  function threatLayersLabel(threat) {
+    var layers = (threat.affected_layers || []).slice();
+    if (threat.id === "stopnoncompliance" && state.providerEnforcedTermination === "true" && layers.indexOf("L5") === -1) {
+      layers.push("L5");
+    }
+    return layers.join(", ");
+  }
+
+  function appendThreatDetail(host, threat) {
+    var detail = el("div", "threat-detail");
+    detail.dataset.threatDetail = threat.id;
+    detail.appendChild(el("h3", null, "Description and canonical ID"));
+    detail.appendChild(el("p", "rec-block__p", (threat.layer_rationale || threat.impact || threat.name) + " Canonical ID: " + threat.id + "."));
+    detail.appendChild(el("h3", null, "Applicability rationale"));
+    var rationale = "This threat is on the record for the current industry and operating choices.";
+    if (threat.applicability && threat.applicability.scope === "sector_restricted") {
+      rationale = threat.applicability.exclusion_rationale || rationale;
+    } else if (threat.applicability && threat.applicability.scope === "all_sectors") {
+      rationale = "This threat applies to all sectors.";
+    }
+    if (RT().applicabilityUncertain(threat)) rationale = "Applicability unverified; retained for review.";
+    detail.appendChild(el("p", "rec-block__p", rationale));
+    RT().coverageNotes(threat, state.vertical, state.includedExcludedThreats).forEach(function (note) {
+      detail.appendChild(el("p", "rec-block__p", note));
+    });
+    detail.appendChild(el("h3", null, "Related controls and obligations"));
+    var controls = RT().controlsForIndustry(threat, state.vertical, state.includedExcludedThreats);
+    detail.appendChild(el("p", "rec-block__p", controls.length ? controls.join(", ") : "None listed for this industry."));
+    var obligations = (threat.obligations || []).map(function (row) { return row.requirement; }).filter(Boolean);
+    detail.appendChild(el("p", "rec-block__p", obligations.length ? obligations.join(", ") : "None listed."));
+    detail.appendChild(el("h3", null, "Testing scenarios"));
+    var scenarios = RT().scenarioLines(threat);
+    if (scenarios.length) scenarios.forEach(function (line) { detail.appendChild(el("p", "rec-block__p", line)); });
+    else detail.appendChild(el("p", "rec-block__p", "No stored testing scenarios for this threat."));
+    detail.appendChild(el("h3", null, "Evidence expectations"));
+    var evidence = threat.evidence_expectations || [];
+    if (evidence.length) evidence.forEach(function (line) { detail.appendChild(el("p", "rec-block__p", line)); });
+    else detail.appendChild(el("p", "rec-block__p", "Capture prompts, outputs, and tool-call logs for findings related to this threat."));
+    detail.appendChild(el("h3", null, "Sources and provenance"));
+    var source = threat.source || {};
+    var sourceLine = (source.authority || "Source") + (source.title ? ". " + source.title : "") + (source.url ? ". " + source.url : "");
+    detail.appendChild(el("p", "rec-block__p", sourceLine));
+    if (threat.site_entry && threat.site_entry.path) {
+      detail.appendChild(el("p", "rec-block__p", "Site entry: https://aisharedresponsibility.com" + threat.site_entry.path));
+    }
+    host.appendChild(detail);
+  }
+
+  function filteredThreats() {
+    var list = relevantThreats(ui.filters.layer || null);
+    if (ui.filters.priority === "elevated") {
+      list = list.filter(function (t) {
+        return RT().threatPriorityForIndustry(t, state.vertical) === "elevated" && activeIndustryVertical();
+      });
+    }
+    if (ui.filters.coverage && activeIndustryVertical()) {
+      list = list.filter(function (t) { return coverageLabel(t) === ui.filters.coverage; });
+    }
+    return list;
+  }
+
+  function renderThreatReview() {
+    var root = $("#threat-review-root");
+    if (!root || !DATA.threats) return;
+    var coverage = $("#filter-coverage");
+    var general = !activeIndustryVertical();
+    if (coverage) {
+      coverage.disabled = general;
+      if (general) coverage.value = "";
+    }
+    var threats = filteredThreats();
+    root.innerHTML = "";
+    var wrap = el("div", "threat-table-wrap");
+    var table = el("table", "threat-table");
+    table.appendChild(el("caption", null, "Applicable threats (" + threats.length + ")"));
+    var thead = el("thead");
+    var hr = el("tr");
+    ["Threat", "Layer", "Priority", "Control coverage", "Details"].forEach(function (h) {
+      hr.appendChild(el("th", null, h));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tbody = el("tbody");
+    var cards = el("div", "threat-cards");
+    threats.forEach(function (threat) {
+      var expanded = !!ui.expandedThreats[threat.id];
+      var priority = RT().threatPriorityForIndustry(threat, state.vertical) === "elevated" && activeIndustryVertical()
+        ? "Elevated for " + verticalLabel(activeIndustryVertical())
+        : "Standard";
+      var coverageText = coverageLabel(threat);
+      var tr = el("tr");
+      tr.appendChild(el("td", null, threat.name + " (" + threat.id + ")"));
+      tr.appendChild(el("td", null, threatLayersLabel(threat)));
+      tr.appendChild(el("td", null, priority));
+      tr.appendChild(el("td", null, coverageText));
+      var td = el("td");
+      var btn = el("button", "threat-expand", expanded ? "Hide details" : "Show details");
+      btn.type = "button";
+      btn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      btn.setAttribute("aria-controls", "threat-detail-table-" + threat.id);
+      btn.addEventListener("click", function () {
+        ui.expandedThreats[threat.id] = !ui.expandedThreats[threat.id];
+        renderThreatReview();
+        var again = document.querySelector('[aria-controls="threat-detail-table-' + threat.id + '"]');
+        if (again) again.focus();
+      });
+      td.appendChild(btn);
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      if (expanded) {
+        var detailRow = el("tr");
+        var detailCell = el("td");
+        detailCell.colSpan = 5;
+        appendThreatDetail(detailCell, threat);
+        var tableDetail = detailCell.querySelector("[data-threat-detail]");
+        if (tableDetail) tableDetail.id = "threat-detail-table-" + threat.id;
+        detailRow.appendChild(detailCell);
+        tbody.appendChild(detailRow);
+      }
+
+      var card = el("article", "threat-card");
+      [["Threat", threat.name + " (" + threat.id + ")"], ["Layer", threatLayersLabel(threat)], ["Priority", priority], ["Control coverage", coverageText]].forEach(function (pair) {
+        var row = el("div", "threat-card__row");
+        row.appendChild(el("span", "threat-card__k", pair[0]));
+        row.appendChild(el("span", null, pair[1]));
+        card.appendChild(row);
+      });
+      var cbtn = el("button", "threat-expand", expanded ? "Hide details" : "Show details");
+      cbtn.type = "button";
+      cbtn.setAttribute("aria-expanded", expanded ? "true" : "false");
+      cbtn.setAttribute("aria-controls", "threat-detail-card-" + threat.id);
+      cbtn.addEventListener("click", function () {
+        ui.expandedThreats[threat.id] = !ui.expandedThreats[threat.id];
+        renderThreatReview();
+      });
+      card.appendChild(cbtn);
+      if (expanded) {
+        appendThreatDetail(card, threat);
+        var cardDetail = card.querySelector("[data-threat-detail]");
+        if (cardDetail) cardDetail.id = "threat-detail-card-" + threat.id;
+      }
+      cards.appendChild(card);
+    });
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    root.appendChild(wrap);
+    root.appendChild(cards);
+  }
+
+  function updateTabThreatCount() {
+    var tab = $("#tab-threats");
+    if (tab) tab.textContent = "Threat review (" + relevantThreats().length + ")";
+  }
+
+  function pinThreatReviewViewport() {
+    var heading = $("#threat-review-heading");
+    if (!heading) return;
+    measureStickyOffset();
+    var margin = 8;
+    var stateBar = document.querySelector(".state-bar");
+    var tabs = document.querySelector(".view-tabs");
+    if (stateBar) scrollElementTopBelowNav(stateBar, margin);
+    if (tabs) scrollElementTopBelowNav(tabs, margin);
+    scrollElementTopBelowNav(heading, 4);
+    var tableHead = document.querySelector(".threat-table thead");
+    if (tableHead) scrollElementTopBelowNav(tableHead, margin);
+    var navBottom = stickyNavBottom();
+    if (tabs && navBottom > 0) {
+      var tabNodes = [$("#tab-configure"), $("#tab-threats"), $("#tab-record")];
+      tabNodes.forEach(function (tab) {
+        if (!tab) return;
+        var rect = tab.getBoundingClientRect();
+        if (rect.top < navBottom + 4) scrollElementTopBelowNav(tabs, margin);
+      });
+    }
+  }
+
+  function revealThreatReviewHeading() {
+    var heading = $("#threat-review-heading");
+    if (!heading) return;
+    var root = document.documentElement;
+    var savedBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    pinThreatReviewViewport();
+    try { heading.focus({ preventScroll: true }); } catch (err) { heading.focus(); }
+    [0, 16, 50, 100, 150, 300, 350, 700, 900].forEach(function (ms) {
+      setTimeout(function () {
+        if (ui.view !== "threats") return;
+        root.style.scrollBehavior = "auto";
+        pinThreatReviewViewport();
+        if (ms >= 900) root.style.scrollBehavior = savedBehavior;
+      }, ms);
+    });
+  }
+
+  function setView(view, opts) {
+    opts = opts || {};
+    if (view !== "configure" && view !== "threats" && view !== "record") view = "configure";
+    var active = document.activeElement;
+    if (ui.view && active && active !== document.body) ui.viewFocus[ui.view] = active;
+    ui.view = view;
+    [["configure", "#panel-configure", "#tab-configure"], ["threats", "#panel-threats", "#tab-threats"], ["record", "#panel-record", "#tab-record"]].forEach(function (row) {
+      var panel = $(row[1]);
+      var tab = $(row[2]);
+      var on = row[0] === view;
+      if (panel) panel.hidden = !on;
+      if (tab) {
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+        tab.tabIndex = on ? 0 : -1;
+      }
+    });
+    if (opts.push) {
+      var hash = VIEW_HASH[view];
+      if (location.hash !== hash) history.pushState({ view: view }, "", hash);
+    }
+    if (!opts.keepScroll) {
+      var toolbar = $(".state-bar");
+      if (toolbar) scrollJumpControlIntoView(toolbar);
+    }
+    if (view === "threats") renderThreatReview();
+    var restore = ui.viewFocus[view];
+    if (restore && restore.focus && document.contains(restore)) {
+      try { restore.focus({ preventScroll: true }); } catch (err) { restore.focus(); }
+    }
+  }
+
+  function closeDownloadMenu(restoreFocus) {
+    var btn = $("#btn-download");
+    var menu = $("#download-menu-list");
+    ui.downloadOpen = false;
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    if (restoreFocus && btn) btn.focus();
+  }
+
+  function openDownloadMenu(focusFirst) {
+    var btn = $("#btn-download");
+    var menu = $("#download-menu-list");
+    ui.downloadOpen = true;
+    if (menu) menu.hidden = false;
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    if (focusFirst) {
+      var first = menu && menu.querySelector("[role='menuitem']");
+      if (first) first.focus();
+    }
+  }
+
+  function downloadMenuItems() {
+    var menu = $("#download-menu-list");
+    return menu ? Array.prototype.slice.call(menu.querySelectorAll("[role='menuitem']")) : [];
+  }
+
+  function closeMobileSummary() {
+    ui.summaryOpen = false;
+    var sheet = $("#mobile-summary-sheet");
+    var btn = $("#btn-mobile-summary");
+    if (sheet) sheet.hidden = true;
+    if (btn) btn.setAttribute("aria-expanded", "false");
+    var aside = $("aside.preview");
+    var summary = $("#engagement-summary");
+    if (aside && summary && summary.parentNode !== aside) aside.appendChild(summary);
+  }
+
+  function openMobileSummary() {
+    ui.summaryOpen = true;
+    var sheet = $("#mobile-summary-sheet");
+    var body = $("#mobile-summary-body");
+    var summary = $("#engagement-summary");
+    var btn = $("#btn-mobile-summary");
+    if (body && summary) body.appendChild(summary);
+    if (sheet) sheet.hidden = false;
+    if (btn) btn.setAttribute("aria-expanded", "true");
+    var closeBtn = $("#btn-mobile-summary-close");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function syncMobileSummaryPlacement() {
+    var bar = $("#mobile-summary-bar");
+    if (bar) bar.hidden = window.innerWidth > 880;
+    if (window.innerWidth > 880) closeMobileSummary();
+  }
+
+  function wireBlurReveal() {
+    var map = {
+      "f-org": "org",
+      "f-vendor": "vendor",
+      "f-intervention": "halt-authority",
+      "f-inventory-ref": "inventory-id",
+      "f-inventory-reviewed": "inventory-reviewed"
+    };
+    Object.keys(map).forEach(function (id) {
+      var node = document.getElementById(id);
+      if (!node || node.dataset.blurWired) return;
+      node.dataset.blurWired = "true";
+      node.addEventListener("blur", function () {
+        markTouched(map[id]);
+        applyRequiredAndMissingStates();
+      });
+    });
+    document.querySelectorAll('input[name="override-tier"]').forEach(function (node) {
+      if (node.dataset.blurWired) return;
+      node.dataset.blurWired = "true";
+      node.addEventListener("blur", function () {
+        markTouched("override-tier");
+        applyRequiredAndMissingStates();
+      });
+    });
+    ["f-ownership-customer", "f-ownership-supplier"].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (!node || node.dataset.blurWired) return;
+      node.dataset.blurWired = "true";
+      node.addEventListener("blur", function () {
+        markTouched("l5-ownership");
+        applyRequiredAndMissingStates();
+      });
+    });
+    document.querySelectorAll("#layers input, #layers button").forEach(function (node) {
+      if (node.dataset.blurWired) return;
+      node.dataset.blurWired = "true";
+      node.addEventListener("blur", function () {
+        var card = node.closest("[data-layer-id]");
+        if (!card) return;
+        var layerId = card.getAttribute("data-layer-id");
+        if (node.id && node.id.indexOf("-auth-ref") !== -1) markTouched(layerId + "-auth");
+        else if (node.id && node.id.indexOf("-owner-other") !== -1) markTouched(layerId + "-owner-name");
+        else markTouched(layerId + "-owner");
+        applyRequiredAndMissingStates();
+      });
+    });
+  }
+
+  function wireUiChrome() {
+    loadUiSections();
+    if (window.innerWidth <= 880) {
+      var stored = false;
+      try { stored = !!sessionStorage.getItem(UI_STORE_KEY); } catch (e) { stored = false; }
+      if (!stored) {
+        ui.sections = { 1: true, 2: false, 3: false, 4: false, 5: false, 6: false };
+      }
+    }
+    applySectionOpenState();
+    [1, 2, 3, 4, 5, 6].forEach(function (n) {
+      var toggle = $("#section-" + n + "-toggle");
+      if (!toggle) return;
+      toggle.addEventListener("click", function () {
+        ui.sections[n] = !ui.sections[n];
+        applySectionOpenState();
+        persistUiSections();
+      });
+    });
+    ["tab-configure", "tab-threats", "tab-record"].forEach(function (id, idx) {
+      var tab = document.getElementById(id);
+      if (!tab) return;
+      tab.addEventListener("click", function () {
+        setView(["configure", "threats", "record"][idx], { push: true });
+      });
+      tab.addEventListener("keydown", function (event) {
+        var tabs = [$("#tab-configure"), $("#tab-threats"), $("#tab-record")];
+        var i = tabs.indexOf(tab);
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          var next = event.key === "ArrowRight" ? (i + 1) % 3 : (i + 2) % 3;
+          tabs[next].focus();
+          setView(["configure", "threats", "record"][next], { push: true });
+        }
+      });
+    });
+    var downloadBtn = $("#btn-download");
+    if (downloadBtn) {
+      downloadBtn.addEventListener("click", function () {
+        if (ui.downloadOpen) closeDownloadMenu(true);
+        else openDownloadMenu(false);
+      });
+      downloadBtn.addEventListener("keydown", function (event) {
+        if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openDownloadMenu(true);
+        }
+      });
+    }
+    var menu = $("#download-menu-list");
+    if (menu) {
+      menu.addEventListener("keydown", function (event) {
+        var items = downloadMenuItems();
+        var i = items.indexOf(document.activeElement);
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          items[(i + 1) % items.length].focus();
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          items[(i - 1 + items.length) % items.length].focus();
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          items[0].focus();
+        } else if (event.key === "End") {
+          event.preventDefault();
+          items[items.length - 1].focus();
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          closeDownloadMenu(true);
+        } else if (event.key === "Tab") {
+          closeDownloadMenu(false);
+        }
+      });
+    }
+    document.addEventListener("click", function (event) {
+      if (!ui.downloadOpen) return;
+      var wrap = $(".download-menu");
+      if (wrap && !wrap.contains(event.target)) closeDownloadMenu(false);
+    });
+    var previewBtn = $("#btn-preview");
+    if (previewBtn) previewBtn.addEventListener("click", function () { setView("record", { push: true }); });
+    var previewSummary = $("#btn-preview-summary");
+    if (previewSummary) previewSummary.addEventListener("click", function () { setView("record", { push: true }); });
+    var previewDownload = $("#btn-download-preview");
+    if (previewDownload) previewDownload.addEventListener("click", function () {
+      setView("configure", { push: true, keepScroll: true });
+      openDownloadMenu(true);
+      var btn = $("#btn-download");
+      if (btn) scrollJumpControlIntoView(btn);
+    });
+    var printBtn = $("#btn-print-record");
+    if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
+    function openThreats() {
+      setView("threats", { push: true, keepScroll: true });
+      revealThreatReviewHeading();
+    }
+    var reviewForm = $("#btn-review-threats-form");
+    if (reviewForm) reviewForm.addEventListener("click", openThreats);
+    var reviewSummary = $("#btn-review-threats-summary");
+    if (reviewSummary) reviewSummary.addEventListener("click", openThreats);
+    ["filter-layer", "filter-priority", "filter-coverage"].forEach(function (id) {
+      var node = document.getElementById(id);
+      if (!node) return;
+      node.addEventListener("change", function () {
+        ui.filters.layer = ($("#filter-layer") && $("#filter-layer").value) || "";
+        ui.filters.priority = ($("#filter-priority") && $("#filter-priority").value) || "";
+        ui.filters.coverage = ($("#filter-coverage") && $("#filter-coverage").value) || "";
+        renderThreatReview();
+      });
+    });
+    var mobileBtn = $("#btn-mobile-summary");
+    if (mobileBtn) mobileBtn.addEventListener("click", function () {
+      if (ui.summaryOpen) {
+        closeMobileSummary();
+        mobileBtn.focus();
+      } else openMobileSummary();
+    });
+    var closeSheet = $("#btn-mobile-summary-close");
+    if (closeSheet) closeSheet.addEventListener("click", function () {
+      closeMobileSummary();
+      if (mobileBtn) mobileBtn.focus();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && ui.summaryOpen) {
+        closeMobileSummary();
+        if (mobileBtn) mobileBtn.focus();
+      }
+    });
+    window.addEventListener("popstate", function () {
+      var view = HASH_VIEW[location.hash] || "configure";
+      setView(view, { push: false });
+    });
+    var startView = HASH_VIEW[location.hash] || "configure";
+    if (!HASH_VIEW[location.hash] && location.hash && location.hash !== "#main") {
+      startView = "configure";
+    } else if (!location.hash) {
+      history.replaceState({ view: "configure" }, "", "#configure");
+    }
+    setView(startView, { push: false, keepScroll: true });
+    syncMobileSummaryPlacement();
+    wireBlurReveal();
+    document.addEventListener("focusin", function (event) {
+      if (window.innerWidth > 880) return;
+      var node = event.target;
+      if (!node || !node.getBoundingClientRect) return;
+      var bar = $("#mobile-summary-bar");
+      if (!bar || bar.hidden) return;
+      var rect = node.getBoundingClientRect();
+      var barTop = bar.getBoundingClientRect().top;
+      if (rect.bottom > barTop - 8) {
+        instantScrollBy(rect.bottom - (barTop - 8));
+      }
+    });
+  }
+
   /* ---------- lifecycle ---------- */
   function rerenderAll() {
     buildModelSelect();
@@ -1960,21 +2951,34 @@
     renderModelDesc();
     renderLayers();
     renderRecord();
+    wireBlurReveal();
   }
 
   function wireButtons() {
     var summaryBtn = $("#rt-missing-summary-btn");
     if (summaryBtn) {
       summaryBtn.addEventListener("click", function () {
+        revealAllMissing();
+        applyRequiredAndMissingStates();
+        renderMissingJumpList();
+        if (ui.view !== "configure") setView("configure", { push: true });
+        if (window.innerWidth <= 880 && !ui.summaryOpen) openMobileSummary();
+        renderMissingJumpList();
         focusFirstMissingJump();
+        stabilizeDesktopMissingJumpFocus();
       });
     }
-    window.addEventListener("resize", measureStickyOffset);
+    window.addEventListener("resize", function () {
+      measureStickyOffset();
+      syncMobileSummaryPlacement();
+    });
     $("#btn-export").addEventListener("click", exportJSON);
-    $("#btn-pdf").addEventListener("click", exportPDF);
-    $("#btn-word").addEventListener("click", exportWord);
-    $("#btn-md").addEventListener("click", exportMarkdown);
-    $("#btn-csv").addEventListener("click", exportCsv);
+    var previewExport = $("#btn-export-preview");
+    if (previewExport) previewExport.addEventListener("click", exportJSON);
+    $("#btn-pdf").addEventListener("click", function () { revealAllMissing(); applyRequiredAndMissingStates(); closeDownloadMenu(false); exportPDF(); });
+    $("#btn-word").addEventListener("click", function () { revealAllMissing(); applyRequiredAndMissingStates(); closeDownloadMenu(false); exportWord(); });
+    $("#btn-md").addEventListener("click", function () { revealAllMissing(); applyRequiredAndMissingStates(); closeDownloadMenu(false); exportMarkdown(); });
+    $("#btn-csv").addEventListener("click", function () { revealAllMissing(); applyRequiredAndMissingStates(); closeDownloadMenu(false); exportCsv(); });
     $("#btn-import").addEventListener("click", function () { $("#file-import").click(); });
     $("#file-import").addEventListener("change", function (e) {
       if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
@@ -1983,9 +2987,12 @@
     $("#btn-reset").addEventListener("click", function () {
       if (!confirm("Clear this scoping record and start over?")) return;
       state = defaultState();
+      ui.revealed = false;
+      ui.touched = {};
       save();
       rerenderAll();
     });
+    wireUiChrome();
   }
 
   function autonomyOptionLabel(row) {
@@ -2030,6 +3037,7 @@
       rerenderAll();
       wireButtons();
       measureStickyOffset();
+      syncMobileSummaryPlacement();
     }).catch(function () {
       $("#boot-error").hidden = false;
     });

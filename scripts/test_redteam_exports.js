@@ -284,9 +284,9 @@ check("node render does not call fetch or XMLHttpRequest", netUsed === false);
 
 const indexHtml = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/index.html"), "utf8");
 check("page offers the three download buttons",
-  indexHtml.indexOf(">Download Word<") !== -1 &&
-  indexHtml.indexOf(">Download Markdown<") !== -1 &&
-  indexHtml.indexOf(">Download spreadsheet (CSV)<") !== -1);
+  indexHtml.indexOf(">Word (.docx)<") !== -1 &&
+  indexHtml.indexOf(">Markdown (.md)<") !== -1 &&
+  indexHtml.indexOf(">Spreadsheet (.csv)<") !== -1);
 check("page loads the zip library and the shared record locally",
   indexHtml.indexOf('src="vendor/fflate-0.8.4.umd.js"') !== -1 &&
   indexHtml.indexOf('src="export-record.js"') !== -1 &&
@@ -408,6 +408,7 @@ async function browserDownloads() {
     });
     watch = true;
     for (const id of ["#btn-word", "#btn-md", "#btn-csv"]) {
+      await page.click("#btn-download");
       await page.click(id);
       await page.waitForFunction(() => window.__downloadPending, { timeout: 10000 }).catch(() => {});
       await page.evaluate(() => window.__downloadPending || null);
@@ -459,6 +460,7 @@ async function browserDownloads() {
         return orig(blob);
       };
     });
+    await page.click("#btn-download");
     await page.click("#btn-pdf");
     await page.waitForFunction(() => window.__pdfBase64, { timeout: 60000 });
     const pdfB64 = await page.evaluate(() => window.__pdfBase64);
@@ -644,6 +646,16 @@ check("mutating related_controls does not change Manufacturing applicability",
 const l5 = layers.filter(function (layer) { return layer.id === "L5"; })[0];
 check("Self-Managed blank ownership is unresolved",
   Export.layerTier(l5, "Self-Managed", "").label === "Unresolved: choose Layer 5 model ownership");
+const selfUnsetOwner = fixtureState();
+selfUnsetOwner.model = "Self-Managed";
+selfUnsetOwner.modelOwnership = "";
+selfUnsetOwner.layers.L5 = { ownerType: "na", otherName: "", authRef: "" };
+const selfUnsetModel = Export.buildExportModel(context(selfUnsetOwner));
+check("Self-Managed unset L5 Finding owner is Unresolved without mutating ownerType",
+  selfUnsetModel.byId.L5.owner === "Unresolved" &&
+  selfUnsetOwner.layers.L5.ownerType === "na" &&
+  selfUnsetModel.byId.L5.tier.label === "Unresolved: choose Layer 5 model ownership",
+  JSON.stringify({ owner: selfUnsetModel.byId.L5.owner, ownerType: selfUnsetOwner.layers.L5.ownerType, tier: selfUnsetModel.byId.L5.tier.label }));
 check("Self-Managed customer_owned L5 is testable",
   Export.layerTier(l5, "Self-Managed", "customer_owned").key === "testable");
 check("Self-Managed external_supplier L5 needs authorization",
