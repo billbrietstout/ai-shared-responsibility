@@ -263,6 +263,7 @@ function installPdfCaptureScript() {
 
 async function clickExportPdf(page) {
   await page.evaluate(() => { window.__pdfBase64 = ""; });
+  await page.click("#btn-download");
   await page.click("#btn-pdf");
   await page.waitForFunction(() => window.__pdfBase64, { timeout: 120000 });
   return Buffer.from(await page.evaluate(() => window.__pdfBase64), "base64");
@@ -543,6 +544,7 @@ async function samplePdf() {
       el.value = "Link check sample";
       el.dispatchEvent(new Event("input", { bubbles: true }));
     });
+    await page.click("#btn-download");
     await page.click("#btn-pdf");
     await page.waitForFunction(() => window.__pdfBase64, { timeout: 60000 });
     const b64 = await page.evaluate(() => window.__pdfBase64);
