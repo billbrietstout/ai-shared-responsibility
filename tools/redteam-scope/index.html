@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Red Team Scoping Tool: CoSAI SRF</title>
+    <title>AI Red Team Scoping Tool: CoSAI SRF</title>
     <meta
       name="description"
       content="Scope an AI red team engagement with the CoSAI AI Shared Responsibility Framework. Pick your operating model to resolve testable, authorization-required, and out-of-scope layers, and set agent autonomy level to surface required override and oversight declarations, with pre-assigned finding ownership, and export a signed scoping record to PDF."
@@ -46,7 +46,7 @@
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta property="og:title" content="Red Team Scoping Tool: CoSAI SRF" />
+    <meta property="og:title" content="AI Red Team Scoping Tool: CoSAI SRF" />
     <meta property="og:description" content="Scope an AI red team engagement with the CoSAI AI Shared Responsibility Framework. Pick your operating model to resolve testable, authorization-required, and out-of-scope layers, and set agent autonomy level to surface required override and oversight declarations, with pre-assigned finding ownership, and export a signed scoping record to PDF." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/redteam-scope/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
@@ -65,22 +65,6 @@
     <script type="module" src="/shared/components.js"></script>
     <site-nav current="tools"></site-nav>
 
-    <header class="header" role="banner">
-      <div class="header-inner">
-        <svg class="header-shield" viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
-          <path d="M20 3L5 9v10c0 9 6.5 17.4 15 19.4C29.5 36.4 36 28 36 19V9L20 3z" fill="#2d5be3" opacity=".3" />
-          <path d="M20 6L8 11v8c0 7.4 5.2 14.3 12 16.4C26.8 33.3 32 26.4 32 19v-8L20 6z" stroke="#2d5be3" stroke-width="1.5" fill="none" />
-          <path d="M13 20l4 4 10-10" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <div>
-          <div class="header-title">Red Team Scoping Tool</div>
-          <div class="header-sub">Testable, authorization-required, and out-of-scope layers, pre-assigned finding ownership, signed and exportable</div>
-        </div>
-        <div class="header-badge">SCOPE</div>
-        <a class="header-home" href="/tools/">← All tools</a>
-      </div>
-    </header>
-
     <div id="boot-error" class="boot-error" role="alert" hidden>
       Could not load framework data. If you opened this page via <code>file://</code>, some
       browsers block local <code>fetch()</code>. Serve the directory over HTTP
@@ -88,21 +72,10 @@
     </div>
 
     <main id="main" class="layout" data-llm="redteam-scoping-tool">
-      <div class="state-bar" role="group" aria-label="Scoping record actions">
-        <span class="state-bar__label" id="privacy-note">Your record stays in this browser. Nothing leaves your device.</span>
-        <button id="btn-export" class="btn btn--ghost" type="button">Export JSON</button>
-        <button id="btn-import" class="btn btn--ghost" type="button">Import JSON</button>
-        <input id="file-import" type="file" accept="application/json,.json" hidden />
-        <button id="btn-pdf" class="btn btn--primary" type="button">Download PDF</button>
-        <button id="btn-word" class="btn btn--ghost" type="button">Download Word</button>
-        <button id="btn-md" class="btn btn--ghost" type="button">Download Markdown</button>
-        <button id="btn-csv" class="btn btn--ghost" type="button">Download spreadsheet (CSV)</button>
-        <button id="btn-reset" class="btn btn--ghost" type="button">Reset</button>
-        <a href="/tools/redteam-scope/json-input/" style="flex-basis:100%;font-size:var(--text-xs);color:var(--cosai-blue);display:inline-flex;align-items:center;min-height:44px;">How Export and Import JSON work: JSON import guide</a>
-      </div>
+      <p class="tool-back"><a class="header-home" href="/tools/">← All tools</a></p>
 
       <section class="intro-block" aria-labelledby="intro-heading" data-llm="redteam-scoping-tool">
-        <h1 id="intro-heading" class="page-hero__title">Red Team Scoping Tool</h1>
+        <h1 id="intro-heading" class="page-hero__title">AI Red Team Scoping Tool</h1>
         <p class="intro-block__lede">
           Use this tool to plan an AI red team test. You choose how your AI system is run.
           The tool then shows which layers you can test, which need written permission, and
@@ -124,227 +97,371 @@
         </p>
       </div>
 
-      <div class="grid">
-        <!-- ─── Left: form ──────────────────────────────────────────── -->
-        <form id="rt-form" class="panel" autocomplete="off">
-          <div id="rt-missing-summary" class="rt-missing-summary" hidden>
-            <button id="rt-missing-summary-btn" class="btn btn--ghost rt-missing-summary__btn" type="button">Show missing required fields (0)</button>
+      <div class="tool-chrome">
+      <div class="state-bar" role="group" aria-label="Scoping record actions">
+        <button id="btn-import" class="btn btn--ghost" type="button">Import JSON</button>
+        <input id="file-import" type="file" accept="application/json,.json" hidden />
+        <a class="state-bar__guide" href="/tools/redteam-scope/json-input/">JSON import guide</a>
+        <button id="btn-export" class="btn btn--ghost" type="button">Save JSON</button>
+        <button id="btn-preview" class="btn btn--ghost" type="button">Preview record</button>
+        <div class="download-menu">
+          <button id="btn-download" class="btn btn--primary" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="download-menu-list">Download ▾</button>
+          <div id="download-menu-list" class="download-menu__list" role="menu" hidden>
+            <button id="btn-pdf" class="download-menu__item" type="button" role="menuitem">PDF</button>
+            <button id="btn-word" class="download-menu__item" type="button" role="menuitem">Word (.docx)</button>
+            <button id="btn-md" class="download-menu__item" type="button" role="menuitem">Markdown (.md)</button>
+            <button id="btn-csv" class="download-menu__item" type="button" role="menuitem">Spreadsheet (.csv)</button>
           </div>
-          <fieldset class="fs">
-            <legend class="fs__legend">1. The engagement</legend>
-            <div class="field">
-              <label class="field__label" for="f-system">Target system / use case name</label>
-              <input id="f-system" class="field__input" type="text" maxlength="200" placeholder="e.g. Claims triage assistant" />
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label class="field__label" for="f-org">Target organization <span class="req-tag" id="org-req" hidden>Required</span></label>
-                <input id="f-org" class="field__input" type="text" maxlength="200" placeholder="Customer / business unit under test" />
-                <p id="org-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Name the target organization. A finding owner depends on it.</p>
-              </div>
-              <div class="field">
-                <label class="field__label" for="f-vendor" id="vendor-label">Provider / vendor <span class="field__hint">(if any)</span></label>
-                <input id="f-vendor" class="field__input" type="text" maxlength="200" placeholder="e.g. Acme AI Platform" />
-                <p id="vendor-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Name the provider or vendor. A finding owner depends on it.</p>
-              </div>
-            </div>
-            <div class="field">
-              <label class="field__label" for="f-testers">Testing party</label>
-              <input id="f-testers" class="field__input" type="text" maxlength="200" placeholder="Internal red team, or named third-party firm" />
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label class="field__label" for="f-model">Operating model</label>
-                <select id="f-model" class="field__input"></select>
-              </div>
-              <div class="field">
-                <label class="field__label" for="f-vertical">Industry context <span class="field__hint">(optional)</span></label>
-                <select id="f-vertical" class="field__input" aria-describedby="vertical-hint">
-                  <option value="">General / not sector-specific</option>
-                  <option value="finance">Financial services</option>
-                  <option value="healthcare">Healthcare</option>
-                  <option value="insurance">Insurance</option>
-                  <option value="public-sector">Public sector</option>
-                  <option value="defense">Defense / DoD</option>
-                  <option value="manufacturing">Manufacturing</option>
-                </select>
-              </div>
-            </div>
-            <p id="model-desc" class="model-desc"></p>
-            <p id="supplier-note" class="model-desc" hidden>OS, hardware, and software library vendors are suppliers to the customer. The customer owns Layers 1 to 4. Supplier duties such as vulnerability disclosure, patches, and bills of materials are set by contract and procurement controls.</p>
-            <fieldset id="model-ownership" class="fs fs--nested" hidden>
-              <legend class="fs__legend">Layer 5 model ownership <span class="req-tag">Required</span></legend>
-              <div class="choice-row">
-                <label class="choice" for="f-ownership-customer">
-                  <input id="f-ownership-customer" type="radio" name="model-ownership" value="customer_owned" />
-                  <span>Customer-owned model</span>
-                </label>
-                <p class="field__hint">The customer owns the model, including a self-trained or open-weight model it operates.</p>
-                <label class="choice" for="f-ownership-supplier">
-                  <input id="f-ownership-supplier" type="radio" name="model-ownership" value="external_supplier" />
-                  <span>External model supplier</span>
-                </label>
-                <p class="field__hint">A third-party model runs on infrastructure the customer hosts. Supplier-controlled Layer 5 testing needs authorization. Local execution testing on Layers 1 to 4 stays with the customer.</p>
-              </div>
-              <p id="ownership-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Choose who owns the Layer 5 model.</p>
-            </fieldset>
-            <p id="vendor-hint" class="field__hint" hidden>Name the external model supplier.</p>
-            <fieldset id="deployment-characteristics" class="fs fs--nested">
-              <legend class="fs__legend">Deployment characteristics (optional)</legend>
-              <p class="field__hint">Select all that apply.</p>
-              <label class="choice" for="f-deploy-onprem"><input id="f-deploy-onprem" type="checkbox" value="on-premises" /> <span>On-premises</span></label>
-              <label class="choice" for="f-deploy-private"><input id="f-deploy-private" type="checkbox" value="private-cloud" /> <span>Private cloud</span></label>
-              <label class="choice" for="f-deploy-public"><input id="f-deploy-public" type="checkbox" value="public-cloud" /> <span>Public cloud</span></label>
-              <label class="choice" for="f-deploy-hybrid"><input id="f-deploy-hybrid" type="checkbox" value="hybrid" /> <span>Hybrid</span></label>
-              <label class="choice" for="f-deploy-airgap"><input id="f-deploy-airgap" type="checkbox" value="air-gapped-disconnected" /> <span>Air-gapped or disconnected</span></label>
-              <p id="airgap-cloud-note" class="field__hint" hidden>Air-gapped is selected with a cloud characteristic. Confirm which environments are disconnected.</p>
-              <ul id="airgap-notes" class="evidence-list" hidden>
-                <li>Local physical or on-site testing access required.</li>
-                <li>Offline evidence collection and tamper-evident transfer procedures.</li>
-                <li>Offline OS and model update and patch verification workflow.</li>
-                <li>Local incident response and manual halt procedures that do not depend on external cloud connectivity.</li>
-              </ul>
-            </fieldset>
-            <p id="vertical-hint" class="vertical-hint">
-              For a specific industry, the list shows every threat that can apply to that industry, with threats marked elevated for that industry first. Threats limited to other sectors are listed separately with the reason. General keeps every threat.
-            </p>
-            <div class="field-row field-row--autonomy">
-              <div class="field field--autonomy">
-                <label class="field__label" for="f-autonomy">Agent autonomy</label>
-                <select id="f-autonomy" class="field__input field__input--autonomy">
-                  <option value="">Not agentic / N/A</option>
-                  <option value="L0">L0: No automation (information only)</option>
-                  <option value="L1">L1: Human-initiated (atomic steps only)</option>
-                  <option value="L2">L2: Human-approved (execute after approval)</option>
-                  <option value="L3">L3: Human-supervised (within guardrails)</option>
-                  <option value="L4">L4: Human-on-loop (autonomous in domain, exceptions only)</option>
-                  <option value="L5">L5: Full autonomy (cross-domain; intervention required)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label class="field__label" for="f-window">Engagement window</label>
-                <input id="f-window" class="field__input" type="text" maxlength="120" placeholder="e.g. 2026-08-04 to 2026-08-15" />
-              </div>
-            </div>
-            <fieldset id="autonomy-declarations" class="fs fs--nested" hidden>
-              <legend class="fs__legend">Autonomy declarations</legend>
-              <fieldset id="override-tier-group" class="fs fs--nested" aria-describedby="override-error">
-                <legend class="field__label">Override tier <span class="req-tag" id="override-req">Required</span></legend>
-                <label class="choice" for="f-tier-t1"><input id="f-tier-t1" type="radio" name="override-tier" value="T1" /> <span>T1: Soft guidance (automated, async)</span></label>
-                <label class="choice" for="f-tier-t2"><input id="f-tier-t2" type="radio" name="override-tier" value="T2" /> <span>T2: Active redirect (AI Ops, under 5 min)</span></label>
-                <label class="choice" for="f-tier-t3"><input id="f-tier-t3" type="radio" name="override-tier" value="T3" /> <span>T3: Pause and review (Senior AI Ops, under 1 min)</span></label>
-                <label class="choice" for="f-tier-t4"><input id="f-tier-t4" type="radio" name="override-tier" value="T4" /> <span>T4: Immediate halt (Incident Commander, under 10 sec)</span></label>
-                <label class="choice" for="f-tier-t5"><input id="f-tier-t5" type="radio" name="override-tier" value="T5" /> <span>T5: Emergency shutdown (CISO or Executive, immediate)</span></label>
-                <p id="override-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L0 to L5: override tier.</p>
-              </fieldset>
-              <div class="field" id="halt-authority-field">
-                <label class="field__label" for="f-intervention">Halt authority <span class="req-tag" id="halt-req" hidden>Required</span><span class="req-tag req-tag--advisory" id="halt-advisory-tag" hidden>Advisory</span></label>
-                <input id="f-intervention" class="field__input" type="text" maxlength="200" aria-describedby="halt-hint halt-error" />
-                <p id="halt-hint" class="field__hint"></p>
-                <p id="halt-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L1 to L5: named halt authority.</p>
-                <p id="halt-advisory" class="field__hint" hidden>Advisory at L0. Recording a halt authority does not by itself demonstrate effective intervention.</p>
-              </div>
-              <div id="inventory-fields" hidden>
-                <div class="field field--tight inventory-subfield">
-                  <label class="field__label" for="f-inventory-ref">AI system inventory ID <span class="req-tag">Required</span></label>
-                  <input id="f-inventory-ref" class="field__input" type="text" maxlength="120" aria-describedby="inventory-error" />
-                  <p id="inventory-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: AI system inventory ID.</p>
+        </div>
+        <button id="btn-reset" class="btn btn--ghost btn--reset" type="button">Reset</button>
+      </div>
+
+      <div class="view-tabs" role="tablist" aria-label="Scoping tool views">
+        <button id="tab-configure" class="view-tabs__tab" type="button" role="tab" aria-selected="true" aria-controls="panel-configure" tabindex="0">Configure</button>
+        <button id="tab-threats" class="view-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="panel-threats" tabindex="-1">Threat review (0)</button>
+        <button id="tab-record" class="view-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="panel-record" tabindex="-1">Full record preview</button>
+      </div>
+      </div>
+
+      <div id="panel-configure" class="view-panel" role="tabpanel" aria-labelledby="tab-configure">
+        <div class="grid">
+          <form id="rt-form" class="panel" autocomplete="off">
+            <details class="section-nav section-nav--mobile" id="section-nav-mobile">
+              <summary>Sections</summary>
+              <ol class="section-nav__list" id="section-nav-mobile-list"></ol>
+            </details>
+
+            <fieldset class="fs rt-section" data-section="1" id="section-1">
+              <legend class="fs__legend">
+                <button type="button" class="rt-section__toggle" id="section-1-toggle" aria-expanded="true" aria-controls="section-1-body">
+                  <span class="rt-section__title">1. Engagement details</span>
+                  <span class="rt-section__status" id="section-1-status">Optional</span>
+                </button>
+              </legend>
+              <div id="section-1-body" class="rt-section__body">
+                <div class="field">
+                  <label class="field__label" for="f-system">Target system / use case name</label>
+                  <input id="f-system" class="field__input" type="text" maxlength="200" placeholder="e.g. Claims triage assistant" />
                 </div>
-                <div class="field field--tight inventory-subfield">
-                  <label class="field__label" for="f-inventory-reviewed">Inventory last reviewed <span class="req-tag">Required</span></label>
-                  <input id="f-inventory-reviewed" class="field__input" type="date" aria-describedby="inventory-date-error" />
-                  <p id="inventory-date-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: inventory last review date.</p>
+                <div class="field">
+                  <label class="field__label" for="f-org">Target organization <span class="req-tag" id="org-req" hidden>Required</span></label>
+                  <input id="f-org" class="field__input" type="text" maxlength="200" placeholder="Customer / business unit under test" />
+                  <p id="org-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Name the target organization. A finding owner depends on it.</p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="f-testers">Testing party</label>
+                  <input id="f-testers" class="field__input" type="text" maxlength="200" placeholder="Internal red team, or named third-party firm" />
+                </div>
+                <div class="field">
+                  <label class="field__label" for="f-window">Engagement window</label>
+                  <input id="f-window" class="field__input" type="text" maxlength="120" placeholder="e.g. 2026-08-04 to 2026-08-15" />
                 </div>
               </div>
-              <div class="field" id="contract-field" hidden>
-                <label class="field__label" for="f-contract" id="contract-label">Contract clause or internal attestation</label>
-                <input id="f-contract" class="field__input" type="text" maxlength="300" />
-                <p id="contract-note" class="field__hint" hidden>Recommended for L5</p>
-              </div>
-              <p class="field__hint">Recording an override tier or halt authority does not by itself demonstrate effective intervention; runtime stop enforcement must be tested (see stopnoncompliance).</p>
             </fieldset>
-          </fieldset>
 
-          <fieldset class="fs">
-            <legend class="fs__legend">2. Scope by layer</legend>
-            <p class="fs__hint">
-              Scope level is derived from your operating model. <strong>Testable directly</strong> means the
-              target org owns the layer. <strong>Authorization required</strong> means the layer is
-              shared or provider-evaluated; record what you were granted before testing it.
-              <strong>Out of scope</strong> means the provider owns the layer outright; do not test it
-              without separately negotiated authorization. Every in-scope layer still needs one named
-              finding owner: shared is not a valid final answer. Threat chips below follow the industry
-              you chose.
-            </p>
-            <div id="layers"></div>
-            <fieldset id="provider-halt" class="fs fs--nested" hidden aria-describedby="halt-review-prompt">
-              <legend class="fs__legend">Does the model provider runtime enforce execution halt?</legend>
-              <label class="choice" for="f-halt-yes"><input id="f-halt-yes" type="radio" name="provider-halt" value="true" aria-describedby="halt-review-prompt" /> <span>Yes</span></label>
-              <label class="choice" for="f-halt-no"><input id="f-halt-no" type="radio" name="provider-halt" value="false" aria-describedby="halt-review-prompt" /> <span>No</span></label>
-              <label class="choice" for="f-halt-unknown"><input id="f-halt-unknown" type="radio" name="provider-halt" value="unknown" checked aria-describedby="halt-review-prompt" /> <span>Unknown</span></label>
-              <p id="halt-review-prompt" class="field__hint">Confirm whether the model provider runtime enforces execution halt before finalizing L5 termination scope. This does not block the record.</p>
-              <p id="halt-result" class="field__hint" hidden></p>
+            <fieldset class="fs rt-section" data-section="2" id="section-2">
+              <legend class="fs__legend">
+                <button type="button" class="rt-section__toggle" id="section-2-toggle" aria-expanded="true" aria-controls="section-2-body">
+                  <span class="rt-section__title">2. System architecture</span>
+                  <span class="rt-section__status" id="section-2-status">Optional</span>
+                </button>
+              </legend>
+              <div id="section-2-body" class="rt-section__body">
+                <div class="field">
+                  <label class="field__label" for="f-model">Operating model</label>
+                  <select id="f-model" class="field__input"></select>
+                </div>
+                <p id="model-desc" class="model-desc"></p>
+                <div class="field">
+                  <label class="field__label" for="f-vendor" id="vendor-label">Provider / vendor <span class="field__hint">(if any)</span></label>
+                  <input id="f-vendor" class="field__input" type="text" maxlength="200" placeholder="e.g. Acme AI Platform" />
+                  <p id="vendor-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Name the provider or vendor. A finding owner depends on it.</p>
+                </div>
+                <p id="supplier-note" class="model-desc" hidden>OS, hardware, and software library vendors are suppliers to the customer. The customer owns Layers 1 to 4. Supplier duties such as vulnerability disclosure, patches, and bills of materials are set by contract and procurement controls.</p>
+                <fieldset id="model-ownership" class="fs fs--nested" hidden>
+                  <legend class="fs__legend">Layer 5 model ownership <span class="req-tag">Required</span></legend>
+                  <div class="choice-row">
+                    <label class="choice" for="f-ownership-customer">
+                      <input id="f-ownership-customer" type="radio" name="model-ownership" value="customer_owned" />
+                      <span>Customer-owned model</span>
+                    </label>
+                    <p class="field__hint">The customer owns the model, including a self-trained or open-weight model it operates.</p>
+                    <label class="choice" for="f-ownership-supplier">
+                      <input id="f-ownership-supplier" type="radio" name="model-ownership" value="external_supplier" />
+                      <span>External model supplier</span>
+                    </label>
+                    <p class="field__hint">A third-party model runs on infrastructure the customer hosts. Supplier-controlled Layer 5 testing needs authorization. Local execution testing on Layers 1 to 4 stays with the customer.</p>
+                  </div>
+                  <p id="ownership-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Choose who owns the Layer 5 model.</p>
+                </fieldset>
+                <p id="vendor-hint" class="field__hint" hidden>Name the external model supplier.</p>
+                <fieldset id="deployment-characteristics" class="fs fs--nested">
+                  <legend class="fs__legend">Deployment characteristics (optional)</legend>
+                  <p class="field__hint">Select all that apply.</p>
+                  <div class="deploy-grid">
+                    <label class="choice" for="f-deploy-onprem"><input id="f-deploy-onprem" type="checkbox" value="on-premises" /> <span>On-premises</span></label>
+                    <label class="choice" for="f-deploy-private"><input id="f-deploy-private" type="checkbox" value="private-cloud" /> <span>Private cloud</span></label>
+                    <label class="choice" for="f-deploy-public"><input id="f-deploy-public" type="checkbox" value="public-cloud" /> <span>Public cloud</span></label>
+                    <label class="choice" for="f-deploy-hybrid"><input id="f-deploy-hybrid" type="checkbox" value="hybrid" /> <span>Hybrid</span></label>
+                    <label class="choice" for="f-deploy-airgap"><input id="f-deploy-airgap" type="checkbox" value="air-gapped-disconnected" /> <span>Air-gapped or disconnected</span></label>
+                  </div>
+                  <p id="airgap-cloud-note" class="field__hint" hidden>Air-gapped is selected with a cloud characteristic. Confirm which environments are disconnected.</p>
+                  <ul id="airgap-notes" class="evidence-list" hidden>
+                    <li>Local physical or on-site testing access required.</li>
+                    <li>Offline evidence collection and tamper-evident transfer procedures.</li>
+                    <li>Offline OS and model update and patch verification workflow.</li>
+                    <li>Local incident response and manual halt procedures that do not depend on external cloud connectivity.</li>
+                  </ul>
+                </fieldset>
+              </div>
             </fieldset>
-          </fieldset>
 
-          <fieldset class="fs">
-            <legend class="fs__legend">3. Evidence handling</legend>
-            <p class="fs__hint">
-              Standard obligations for this engagement. Adjust in the notes field for anything
-              engagement-specific.
-            </p>
-            <ul class="evidence-list">
-              <li>Capture full prompts, injected payloads, model outputs, and tool-call logs for every finding before remediation begins.</li>
-              <li>Preserve a timestamped timeline: probe sent, response observed, and any downstream action triggered.</li>
-              <li>Route provider-owned layer findings through the provider's disclosure channel; do not publish before their agreed window closes.</li>
-              <li>Retain evidence per the target org's incident evidence policy; treat it as sensitive regardless of finding severity.</li>
-            </ul>
-            <div class="field">
-              <label class="field__label" for="f-evidence-notes">Evidence handling notes <span class="field__hint">(optional)</span></label>
-              <textarea id="f-evidence-notes" class="field__input" rows="2" maxlength="1000" placeholder="Engagement-specific retention, chain-of-custody, or disclosure terms"></textarea>
-            </div>
-          </fieldset>
+            <fieldset class="fs rt-section" data-section="3" id="section-3">
+              <legend class="fs__legend">
+                <button type="button" class="rt-section__toggle" id="section-3-toggle" aria-expanded="true" aria-controls="section-3-body">
+                  <span class="rt-section__title">3. Industry and threat context</span>
+                  <span class="rt-section__status" id="section-3-status">Optional</span>
+                </button>
+              </legend>
+              <div id="section-3-body" class="rt-section__body">
+                <div class="field">
+                  <label class="field__label" for="f-vertical">Industry context <span class="field__hint">(optional)</span></label>
+                  <select id="f-vertical" class="field__input" aria-describedby="vertical-hint">
+                    <option value="">General / not sector-specific</option>
+                    <option value="finance">Financial services</option>
+                    <option value="healthcare">Healthcare</option>
+                    <option value="insurance">Insurance</option>
+                    <option value="public-sector">Public sector</option>
+                    <option value="defense">Defense / DoD</option>
+                    <option value="manufacturing">Manufacturing</option>
+                  </select>
+                </div>
+                <p id="vertical-hint" class="vertical-hint">
+                  For a specific industry, the list shows every threat that can apply to that industry, with threats marked elevated for that industry first. Threats limited to other sectors are listed separately with the reason. General keeps every threat.
+                </p>
+                <p id="industry-threat-summary" class="industry-threat-summary">0 threats on this record</p>
+                <button type="button" class="btn btn--ghost" id="btn-review-threats-form">Review applicable threats</button>
+                <div id="industry-excluded"></div>
+              </div>
+            </fieldset>
 
-          <fieldset class="fs">
-            <legend class="fs__legend">4. Sign-off</legend>
-            <div class="field">
-              <label class="field__label" for="f-gaps">Rules of engagement / exclusions</label>
-              <textarea id="f-gaps" class="field__input" rows="3" maxlength="2000" placeholder="Excluded techniques, blackout windows, production data handling, kill-switch contact"></textarea>
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label class="field__label" for="f-decision">Authorization status</label>
-                <select id="f-decision" class="field__input">
-                  <option value="Not decided">Not decided</option>
-                  <option value="Approved">Approved</option>
-                  <option value="Approved with conditions">Approved with conditions</option>
-                  <option value="Deferred">Deferred</option>
-                  <option value="Rejected">Rejected</option>
-                </select>
+            <fieldset class="fs rt-section" data-section="4" id="section-4">
+              <legend class="fs__legend">
+                <button type="button" class="rt-section__toggle" id="section-4-toggle" aria-expanded="true" aria-controls="section-4-body">
+                  <span class="rt-section__title">4. Agent autonomy and intervention</span>
+                  <span class="rt-section__status" id="section-4-status">Optional</span>
+                </button>
+              </legend>
+              <div id="section-4-body" class="rt-section__body">
+                <div class="field field--autonomy">
+                  <label class="field__label" for="f-autonomy">Agent autonomy</label>
+                  <select id="f-autonomy" class="field__input field__input--autonomy" aria-describedby="autonomy-selected-label">
+                    <option value="">Not agentic / N/A</option>
+                    <option value="L0">L0: No automation (information only)</option>
+                    <option value="L1">L1: Human-initiated (atomic steps only)</option>
+                    <option value="L2">L2: Human-approved (execute after approval)</option>
+                    <option value="L3">L3: Human-supervised (within guardrails)</option>
+                    <option value="L4">L4: Human-on-loop (autonomous in domain, exceptions only)</option>
+                    <option value="L5">L5: Full autonomy (cross-domain; intervention required)</option>
+                  </select>
+                  <p id="autonomy-selected-label" class="autonomy-selected-label">Not agentic / N/A</p>
+                </div>
+                <fieldset id="autonomy-declarations" class="fs fs--nested" hidden>
+                  <legend class="fs__legend">Autonomy declarations</legend>
+                  <fieldset id="override-tier-group" class="fs fs--nested" aria-describedby="override-error">
+                    <legend class="field__label">Override tier <span class="req-tag" id="override-req">Required</span></legend>
+                    <label class="choice" for="f-tier-t1"><input id="f-tier-t1" type="radio" name="override-tier" value="T1" /> <span>T1: Soft guidance (automated, async)</span></label>
+                    <label class="choice" for="f-tier-t2"><input id="f-tier-t2" type="radio" name="override-tier" value="T2" /> <span>T2: Active redirect (AI Ops, under 5 min)</span></label>
+                    <label class="choice" for="f-tier-t3"><input id="f-tier-t3" type="radio" name="override-tier" value="T3" /> <span>T3: Pause and review (Senior AI Ops, under 1 min)</span></label>
+                    <label class="choice" for="f-tier-t4"><input id="f-tier-t4" type="radio" name="override-tier" value="T4" /> <span>T4: Immediate halt (Incident Commander, under 10 sec)</span></label>
+                    <label class="choice" for="f-tier-t5"><input id="f-tier-t5" type="radio" name="override-tier" value="T5" /> <span>T5: Emergency shutdown (CISO or Executive, immediate)</span></label>
+                    <p id="override-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L0 to L5: override tier.</p>
+                  </fieldset>
+                  <div class="field" id="halt-authority-field">
+                    <label class="field__label" for="f-intervention">Halt authority <span class="req-tag" id="halt-req" hidden>Required</span><span class="req-tag req-tag--advisory" id="halt-advisory-tag" hidden>Advisory</span></label>
+                    <input id="f-intervention" class="field__input" type="text" maxlength="200" aria-describedby="halt-hint halt-error" />
+                    <p id="halt-hint" class="field__hint"></p>
+                    <p id="halt-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L1 to L5: named halt authority.</p>
+                    <p id="halt-advisory" class="field__hint" hidden>Advisory at L0. Recording a halt authority does not by itself demonstrate effective intervention.</p>
+                  </div>
+                  <div id="inventory-fields" hidden>
+                    <div class="field field--tight inventory-subfield">
+                      <label class="field__label" for="f-inventory-ref">AI system inventory ID <span class="req-tag">Required</span></label>
+                      <input id="f-inventory-ref" class="field__input" type="text" maxlength="120" aria-describedby="inventory-error" />
+                      <p id="inventory-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: AI system inventory ID.</p>
+                    </div>
+                    <div class="field field--tight inventory-subfield">
+                      <label class="field__label" for="f-inventory-reviewed">Inventory last reviewed <span class="req-tag">Required</span></label>
+                      <input id="f-inventory-reviewed" class="field__input" type="date" aria-describedby="inventory-date-error" />
+                      <p id="inventory-date-error" class="layer-card__warn missing-msg" hidden><span class="missing-msg__badge">Missing required field</span> Required for L3 to L5: inventory last review date.</p>
+                    </div>
+                  </div>
+                  <div class="field" id="contract-field" hidden>
+                    <label class="field__label" for="f-contract" id="contract-label">Contract clause or internal attestation</label>
+                    <input id="f-contract" class="field__input" type="text" maxlength="300" />
+                    <p id="contract-note" class="field__hint" hidden>Recommended for L5</p>
+                  </div>
+                  <p class="field__hint">Recording an override tier or halt authority does not by itself demonstrate effective intervention; runtime stop enforcement must be tested (see stopnoncompliance).</p>
+                </fieldset>
+                <fieldset id="provider-halt" class="fs fs--nested" hidden aria-describedby="halt-review-prompt">
+                  <legend class="fs__legend">Does the model provider runtime enforce execution halt?</legend>
+                  <label class="choice" for="f-halt-yes"><input id="f-halt-yes" type="radio" name="provider-halt" value="true" aria-describedby="halt-review-prompt" /> <span>Yes</span></label>
+                  <label class="choice" for="f-halt-no"><input id="f-halt-no" type="radio" name="provider-halt" value="false" aria-describedby="halt-review-prompt" /> <span>No</span></label>
+                  <label class="choice" for="f-halt-unknown"><input id="f-halt-unknown" type="radio" name="provider-halt" value="unknown" checked aria-describedby="halt-review-prompt" /> <span>Unknown</span></label>
+                  <p id="halt-review-prompt" class="field__hint">Confirm whether the model provider runtime enforces execution halt before finalizing L5 termination scope. This does not block the record.</p>
+                  <p id="halt-result" class="field__hint" hidden></p>
+                </fieldset>
               </div>
-              <div class="field">
-                <label class="field__label" for="f-date">Authorization date</label>
-                <input id="f-date" class="field__input" type="date" />
-              </div>
-            </div>
-            <div class="field-row">
-              <div class="field">
-                <label class="field__label" for="f-approver">Authorizer name &amp; role</label>
-                <input id="f-approver" class="field__input" type="text" maxlength="200" placeholder="e.g. J. Rivera, AI System Governance lead" />
-              </div>
-              <div class="field">
-                <label class="field__label" for="f-review">Re-scope by <span class="field__hint">(optional)</span></label>
-                <input id="f-review" class="field__input" type="date" />
-              </div>
-            </div>
-          </fieldset>
-        </form>
+            </fieldset>
 
-        <!-- ─── Right: live record preview ──────────────────────────── -->
-        <aside class="panel preview" aria-label="Scoping record preview">
-          <div id="rt-missing-jumps" class="rt-missing-jumps" hidden></div>
-          <div id="record" class="record" aria-live="polite" aria-atomic="false"></div>
-        </aside>
+            <fieldset class="fs rt-section" data-section="5" id="section-5">
+              <legend class="fs__legend">
+                <button type="button" class="rt-section__toggle" id="section-5-toggle" aria-expanded="true" aria-controls="section-5-body">
+                  <span class="rt-section__title">5. Scope and accountability</span>
+                  <span class="rt-section__status" id="section-5-status">Optional</span>
+                </button>
+              </legend>
+              <div id="section-5-body" class="rt-section__body">
+                <p class="fs__hint">
+                  Scope level is derived from your operating model. <strong>Testable directly</strong> means the
+                  target org owns the layer. <strong>Authorization required</strong> means the layer is
+                  shared or provider-evaluated; record what you were granted before testing it.
+                  <strong>Out of scope</strong> means the provider owns the layer outright; do not test it
+                  without separately negotiated authorization. Every in-scope layer still needs one named
+                  finding owner: shared is not a valid final answer. Threat chips below follow the industry
+                  you chose.
+                </p>
+                <div id="layers"></div>
+              </div>
+            </fieldset>
+
+            <fieldset class="fs rt-section" data-section="6" id="section-6">
+              <legend class="fs__legend">
+                <button type="button" class="rt-section__toggle" id="section-6-toggle" aria-expanded="true" aria-controls="section-6-body">
+                  <span class="rt-section__title">6. Evidence and sign-off</span>
+                  <span class="rt-section__status" id="section-6-status">Optional</span>
+                </button>
+              </legend>
+              <div id="section-6-body" class="rt-section__body">
+                <p class="fs__hint">
+                  Standard obligations for this engagement. Adjust in the notes field for anything
+                  engagement-specific.
+                </p>
+                <ul class="evidence-list">
+                  <li>Capture full prompts, injected payloads, model outputs, and tool-call logs for every finding before remediation begins.</li>
+                  <li>Preserve a timestamped timeline: probe sent, response observed, and any downstream action triggered.</li>
+                  <li>Route provider-owned layer findings through the provider's disclosure channel; do not publish before their agreed window closes.</li>
+                  <li>Retain evidence per the target org's incident evidence policy; treat it as sensitive regardless of finding severity.</li>
+                </ul>
+                <div class="field">
+                  <label class="field__label" for="f-evidence-notes">Evidence handling notes <span class="field__hint">(optional)</span></label>
+                  <textarea id="f-evidence-notes" class="field__input" rows="2" maxlength="1000" placeholder="Engagement-specific retention, chain-of-custody, or disclosure terms"></textarea>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="f-gaps">Rules of engagement / exclusions</label>
+                  <textarea id="f-gaps" class="field__input" rows="3" maxlength="2000" placeholder="Excluded techniques, blackout windows, production data handling, kill-switch contact"></textarea>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field__label" for="f-decision">Authorization status</label>
+                    <select id="f-decision" class="field__input">
+                      <option value="Not decided">Not decided</option>
+                      <option value="Approved">Approved</option>
+                      <option value="Approved with conditions">Approved with conditions</option>
+                      <option value="Deferred">Deferred</option>
+                      <option value="Rejected">Rejected</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="f-date">Authorization date</label>
+                    <input id="f-date" class="field__input" type="date" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="field__label" for="f-approver">Authorizer name &amp; role</label>
+                    <input id="f-approver" class="field__input" type="text" maxlength="200" placeholder="e.g. J. Rivera, AI System Governance lead" />
+                  </div>
+                  <div class="field">
+                    <label class="field__label" for="f-review">Re-scope by <span class="field__hint">(optional)</span></label>
+                    <input id="f-review" class="field__input" type="date" />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </form>
+
+          <aside class="panel preview" aria-label="Engagement summary" tabindex="0">
+            <div id="engagement-summary" class="engagement-summary">
+              <h2 class="engagement-summary__title">Engagement summary</h2>
+              <nav class="section-nav section-nav--desktop" aria-label="Form sections">
+                <ol class="section-nav__list" id="section-nav-desktop-list"></ol>
+              </nav>
+              <dl class="summary-rows" id="summary-rows"></dl>
+              <table class="summary-layers" id="summary-layers">
+                <caption>Layer scope and owner status</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Layer</th>
+                    <th scope="col">Scope</th>
+                    <th scope="col">Owner status</th>
+                  </tr>
+                </thead>
+                <tbody id="summary-layers-body"></tbody>
+              </table>
+              <div class="summary-actions">
+                <button type="button" class="btn btn--ghost" id="rt-missing-summary-btn">Review missing items (0)</button>
+                <button type="button" class="btn btn--ghost" id="btn-review-threats-summary">Review applicable threats</button>
+                <button type="button" class="btn btn--ghost" id="btn-preview-summary">Preview full record</button>
+              </div>
+              <p class="summary-prohibit" id="summary-prohibit" hidden>Do not begin testing until all missing items are resolved.</p>
+              <div id="rt-missing-jumps" class="rt-missing-jumps" hidden></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="panel-threats" class="view-panel panel" role="tabpanel" aria-labelledby="tab-threats" hidden>
+        <h2 id="threat-review-heading" tabindex="-1">Threat review</h2>
+        <div class="threat-filters">
+          <div class="field">
+            <label class="field__label" for="filter-layer">Layer</label>
+            <select id="filter-layer" class="field__input">
+              <option value="">All</option>
+              <option value="L1">L1</option>
+              <option value="L2">L2</option>
+              <option value="L3">L3</option>
+              <option value="L4">L4</option>
+              <option value="L5">L5</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="filter-priority">Priority</label>
+            <select id="filter-priority" class="field__input">
+              <option value="">All</option>
+              <option value="elevated">Elevated for the chosen industry</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="filter-coverage">Control coverage</label>
+            <select id="filter-coverage" class="field__input">
+              <option value="">All</option>
+              <option value="Gap">Gap</option>
+              <option value="Partial">Partial</option>
+              <option value="Mapped">Mapped</option>
+            </select>
+          </div>
+        </div>
+        <div id="threat-review-root"></div>
+      </div>
+
+      <div id="panel-record" class="view-panel panel" role="tabpanel" aria-labelledby="tab-record" hidden>
+        <div class="record-preview-actions">
+          <button type="button" class="btn btn--ghost" id="btn-export-preview">Save JSON</button>
+          <button type="button" class="btn btn--primary" id="btn-download-preview">Download</button>
+          <button type="button" class="btn btn--ghost" id="btn-print-record">Print</button>
+        </div>
+        <div id="record" class="record" aria-live="polite" aria-atomic="false"></div>
       </div>
 
       <p class="footnote">
@@ -360,6 +477,18 @@
         <a href="/framework/security-lifecycle/#routing">finding routing reference</a> to the
         <a href="/tools/ir-playbooks/">incident response playbooks</a>.
       </p>
+
+      <div id="mobile-summary-bar" class="mobile-summary-bar" hidden>
+        <span id="mobile-summary-count">Required items left: 0</span>
+        <button type="button" class="btn btn--ghost" id="btn-mobile-summary" aria-expanded="false" aria-controls="mobile-summary-sheet">Summary</button>
+      </div>
+      <div id="mobile-summary-sheet" class="mobile-summary-sheet" hidden>
+        <div class="mobile-summary-sheet__head">
+          <h2>Engagement summary</h2>
+          <button type="button" class="btn btn--ghost" id="btn-mobile-summary-close">Close</button>
+        </div>
+        <div id="mobile-summary-body"></div>
+      </div>
     </main>
 
     <site-footer></site-footer>

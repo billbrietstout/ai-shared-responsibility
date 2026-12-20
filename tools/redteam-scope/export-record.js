@@ -141,6 +141,9 @@
   }
 
   function resolveOwner(state, id) {
+    if (id === "L5" && state && state.model === "Self-Managed" && !activeModelOwnership(state)) {
+      return "Unresolved";
+    }
     var ls = (state.layers || {})[id] || {};
     if (ls.ownerType === "customer") return state.org || "(target org not named)";
     if (ls.ownerType === "provider") return state.vendor || "(provider not named)";
