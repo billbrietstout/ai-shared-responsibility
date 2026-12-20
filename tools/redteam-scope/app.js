@@ -610,20 +610,64 @@
     return rect.top >= topLimit - 1 && rect.bottom <= bottomLimit + 1 && rect.height > 0;
   }
 
+  function scrollPreviewIntoViewport(preview) {
+    if (!preview) return;
+    measureStickyOffset();
+    var navBottom = stickyNavBottom();
+    var margin = 8;
+    var rect = preview.getBoundingClientRect();
+    if (navBottom > 0 && rect.top < navBottom + margin) {
+      instantScrollBy(rect.top - (navBottom + margin));
+    } else if (rect.bottom > window.innerHeight - margin) {
+      instantScrollBy(rect.bottom - (window.innerHeight - margin));
+    }
+  }
+
+  function scrollPreviewJumpIntoViewport(preview, jump) {
+    if (!preview || !jump) return;
+    measureStickyOffset();
+    var navBottom = stickyNavBottom();
+    var margin = 8;
+    var pass;
+    for (pass = 0; pass < 16; pass++) {
+      scrollContainerToNode(preview, jump);
+      var fr = jump.getBoundingClientRect();
+      var pr = preview.getBoundingClientRect();
+      var topLimit = Math.max(navBottom > 0 ? navBottom + margin : margin, pr.top + margin);
+      var bottomLimit = window.innerHeight - margin;
+      if (fr.top >= topLimit - 1 && fr.bottom <= bottomLimit + 1) break;
+      if (fr.bottom > bottomLimit + 1) {
+        preview.scrollTop += fr.bottom - bottomLimit;
+      } else if (fr.top < topLimit - 1) {
+        preview.scrollTop -= topLimit - fr.top;
+      }
+    }
+  }
+
   function focusFirstMissingJump() {
     var first = $("#rt-missing-jumps .rec-valid__jump");
     if (!first) return;
     var sheet = $("#mobile-summary-sheet");
     var preview = $("aside.preview");
-    if (window.innerWidth <= 880 && sheet && !sheet.hidden) {
+    var isMobile = window.innerWidth <= 880;
+    if (isMobile && sheet && !sheet.hidden) {
       scrollContainerToNode(sheet, first);
+      if (!jumpButtonFullyVisible(first)) {
+        scrollJumpControlIntoView(first);
+        scrollContainerToNode(sheet, first);
+      }
+    } else if (preview && !isMobile) {
+      var scrollYBefore = window.scrollY;
+      scrollPreviewIntoViewport(preview);
+      scrollPreviewJumpIntoViewport(preview, first);
+      if (window.scrollY !== scrollYBefore && jumpButtonFullyVisible(first)) {
+        var pRect = preview.getBoundingClientRect();
+        var needsWindow =
+          pRect.bottom < stickyNavBottom() || pRect.top > window.innerHeight || pRect.height <= 0;
+        if (!needsWindow) window.scrollTo(0, scrollYBefore);
+      }
     } else if (preview) {
       scrollContainerToNode(preview, first);
-    }
-    if (!jumpButtonFullyVisible(first)) {
-      scrollJumpControlIntoView(first);
-      if (window.innerWidth <= 880 && sheet && !sheet.hidden) scrollContainerToNode(sheet, first);
-      else if (preview) scrollContainerToNode(preview, first);
     }
     if (first.focus) {
       try {
@@ -632,14 +676,43 @@
         first.focus();
       }
     }
-    measureStickyOffset();
-    if (window.innerWidth <= 880 && sheet && !sheet.hidden) scrollContainerToNode(sheet, first);
-    else if (preview) scrollContainerToNode(preview, first);
-    if (!jumpButtonFullyVisible(first)) {
-      alignJumpControlInViewport(first);
-      if (window.innerWidth <= 880 && sheet && !sheet.hidden) scrollContainerToNode(sheet, first);
-      else if (preview) scrollContainerToNode(preview, first);
+    if (isMobile && sheet && !sheet.hidden) scrollContainerToNode(sheet, first);
+    else if (preview && !isMobile) scrollPreviewJumpIntoViewport(preview, first);
+  }
+
+  function pinDesktopMissingJumpScroll(scrollYLock) {
+    if (window.innerWidth <= 880 || typeof scrollYLock !== "number") return;
+    var root = document.documentElement;
+    root.style.scrollBehavior = "auto";
+    var preview = $("aside.preview");
+    var first = $("#rt-missing-jumps .rec-valid__jump");
+    if (!preview || !first) return;
+    scrollPreviewIntoViewport(preview);
+    window.scrollTo(0, scrollYLock);
+    scrollPreviewJumpIntoViewport(preview, first);
+    var pRect = preview.getBoundingClientRect();
+    var navBottom = stickyNavBottom();
+    var needsWindow = pRect.bottom < navBottom || pRect.top > window.innerHeight || pRect.height <= 0;
+    if (!needsWindow) window.scrollTo(0, scrollYLock);
+    if (first.focus) {
+      try { first.focus({ preventScroll: true }); } catch (err) { first.focus(); }
     }
+  }
+
+  function stabilizeDesktopMissingJumpFocus() {
+    if (window.innerWidth <= 880) return;
+    var root = document.documentElement;
+    var savedBehavior = root.style.scrollBehavior;
+    var scrollYLock = window.scrollY;
+    root.style.scrollBehavior = "auto";
+    pinDesktopMissingJumpScroll(scrollYLock);
+    [0, 50, 150, 350, 700].forEach(function (ms) {
+      setTimeout(function () {
+        root.style.scrollBehavior = "auto";
+        pinDesktopMissingJumpScroll(scrollYLock);
+        if (ms >= 700) root.style.scrollBehavior = savedBehavior;
+      }, ms);
+    });
   }
 
   function jumpToMissingItem(item) {
@@ -1171,8 +1244,7 @@
           ui.filters.layer = id;
           var layerFilter = $("#filter-layer");
           if (layerFilter) layerFilter.value = id;
-          setView("threats", { push: true });
-          renderThreatReview();
+          setView("threats", { push: true, keepScroll: true });
           revealThreatReviewHeading();
         });
         tblock.appendChild(viewAll);
@@ -2503,21 +2575,39 @@
     if (tab) tab.textContent = "Threat review (" + relevantThreats().length + ")";
   }
 
-  function revealThreatReviewHeading() {
+  function pinThreatReviewViewport() {
     var heading = $("#threat-review-heading");
     if (!heading) return;
-    scrollJumpControlIntoView(heading);
-    try { heading.focus({ preventScroll: true }); } catch (err) { heading.focus(); }
+    measureStickyOffset();
+    var margin = 8;
     alignJumpControlInViewport(heading);
     var tableHead = document.querySelector(".threat-table thead");
     if (tableHead) {
       var navBottom = stickyNavBottom();
       var rect = tableHead.getBoundingClientRect();
-      if (navBottom > 0 && rect.top < navBottom + 8) {
-        instantScrollBy(rect.top - (navBottom + 8));
+      if (navBottom > 0 && rect.top < navBottom + margin) {
+        instantScrollBy(rect.top - (navBottom + margin));
       }
     }
     alignJumpControlInViewport(heading);
+  }
+
+  function revealThreatReviewHeading() {
+    var heading = $("#threat-review-heading");
+    if (!heading) return;
+    var root = document.documentElement;
+    var savedBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    pinThreatReviewViewport();
+    try { heading.focus({ preventScroll: true }); } catch (err) { heading.focus(); }
+    [0, 50, 150, 350, 700, 900].forEach(function (ms) {
+      setTimeout(function () {
+        if (ui.view !== "threats") return;
+        root.style.scrollBehavior = "auto";
+        pinThreatReviewViewport();
+        if (ms >= 900) root.style.scrollBehavior = savedBehavior;
+      }, ms);
+    });
   }
 
   function setView(view, opts) {
@@ -2749,7 +2839,7 @@
     var printBtn = $("#btn-print-record");
     if (printBtn) printBtn.addEventListener("click", function () { window.print(); });
     function openThreats() {
-      setView("threats", { push: true });
+      setView("threats", { push: true, keepScroll: true });
       revealThreatReviewHeading();
     }
     var reviewForm = $("#btn-review-threats-form");
@@ -2832,6 +2922,7 @@
         if (window.innerWidth <= 880 && !ui.summaryOpen) openMobileSummary();
         renderMissingJumpList();
         focusFirstMissingJump();
+        stabilizeDesktopMissingJumpFocus();
       });
     }
     window.addEventListener("resize", function () {
