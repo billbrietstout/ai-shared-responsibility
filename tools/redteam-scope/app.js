@@ -474,6 +474,52 @@
     root.style.scrollBehavior = prev;
   }
 
+  function instantScrollToY(y) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo({ top: Math.max(0, y), left: 0, behavior: "auto" });
+    root.style.scrollBehavior = prev;
+  }
+
+  function scrollElementTopBelowNav(node, margin) {
+    if (!node) return;
+    measureStickyOffset();
+    var navBottom = stickyNavBottom();
+    margin = typeof margin === "number" ? margin : 8;
+    var anchor = navBottom > 0 ? navBottom + margin : margin;
+    var rect = node.getBoundingClientRect();
+    if (rect.top < anchor - 0.5) instantScrollBy(rect.top - anchor);
+  }
+
+  function desktopWorkspaceScrollBelowNav() {
+    if (window.innerWidth <= 880) return window.scrollY;
+    measureStickyOffset();
+    var margin = 8;
+    var nodes = [
+      document.querySelector(".state-bar"),
+      document.querySelector(".view-tabs"),
+      $("aside.preview")
+    ];
+    var pass;
+    for (pass = 0; pass < 8; pass++) {
+      var navBottom = stickyNavBottom();
+      var dy = 0;
+      nodes.forEach(function (node) {
+        if (!node) return;
+        var rect = node.getBoundingClientRect();
+        if (rect.height <= 0) return;
+        if (navBottom > 0 && rect.top < navBottom + margin) {
+          var need = rect.top - (navBottom + margin);
+          if (need < dy) dy = need;
+        }
+      });
+      if (!dy) break;
+      instantScrollBy(dy);
+    }
+    return window.scrollY;
+  }
+
   function stickyNavBottom() {
     var nav = document.querySelector(".nav") || document.querySelector("site-nav");
     if (!nav) return measureStickyOffset();
@@ -657,15 +703,10 @@
         scrollContainerToNode(sheet, first);
       }
     } else if (preview && !isMobile) {
-      var scrollYBefore = window.scrollY;
-      scrollPreviewIntoViewport(preview);
+      var targetWindowTop = desktopWorkspaceScrollBelowNav();
+      instantScrollToY(targetWindowTop);
       scrollPreviewJumpIntoViewport(preview, first);
-      if (window.scrollY !== scrollYBefore && jumpButtonFullyVisible(first)) {
-        var pRect = preview.getBoundingClientRect();
-        var needsWindow =
-          pRect.bottom < stickyNavBottom() || pRect.top > window.innerHeight || pRect.height <= 0;
-        if (!needsWindow) window.scrollTo(0, scrollYBefore);
-      }
+      instantScrollToY(targetWindowTop);
     } else if (preview) {
       scrollContainerToNode(preview, first);
     }
@@ -680,20 +721,17 @@
     else if (preview && !isMobile) scrollPreviewJumpIntoViewport(preview, first);
   }
 
-  function pinDesktopMissingJumpScroll(scrollYLock) {
-    if (window.innerWidth <= 880 || typeof scrollYLock !== "number") return;
+  function pinDesktopMissingJumpScroll() {
+    if (window.innerWidth <= 880) return;
     var root = document.documentElement;
     root.style.scrollBehavior = "auto";
+    var targetWindowTop = desktopWorkspaceScrollBelowNav();
+    instantScrollToY(targetWindowTop);
     var preview = $("aside.preview");
     var first = $("#rt-missing-jumps .rec-valid__jump");
     if (!preview || !first) return;
-    scrollPreviewIntoViewport(preview);
-    window.scrollTo(0, scrollYLock);
     scrollPreviewJumpIntoViewport(preview, first);
-    var pRect = preview.getBoundingClientRect();
-    var navBottom = stickyNavBottom();
-    var needsWindow = pRect.bottom < navBottom || pRect.top > window.innerHeight || pRect.height <= 0;
-    if (!needsWindow) window.scrollTo(0, scrollYLock);
+    instantScrollToY(targetWindowTop);
     if (first.focus) {
       try { first.focus({ preventScroll: true }); } catch (err) { first.focus(); }
     }
@@ -703,13 +741,12 @@
     if (window.innerWidth <= 880) return;
     var root = document.documentElement;
     var savedBehavior = root.style.scrollBehavior;
-    var scrollYLock = window.scrollY;
     root.style.scrollBehavior = "auto";
-    pinDesktopMissingJumpScroll(scrollYLock);
+    pinDesktopMissingJumpScroll();
     [0, 50, 150, 350, 700].forEach(function (ms) {
       setTimeout(function () {
         root.style.scrollBehavior = "auto";
-        pinDesktopMissingJumpScroll(scrollYLock);
+        pinDesktopMissingJumpScroll();
         if (ms >= 700) root.style.scrollBehavior = savedBehavior;
       }, ms);
     });
@@ -2580,16 +2617,22 @@
     if (!heading) return;
     measureStickyOffset();
     var margin = 8;
-    alignJumpControlInViewport(heading);
+    var stateBar = document.querySelector(".state-bar");
+    var tabs = document.querySelector(".view-tabs");
+    if (stateBar) scrollElementTopBelowNav(stateBar, margin);
+    if (tabs) scrollElementTopBelowNav(tabs, margin);
+    scrollElementTopBelowNav(heading, 4);
     var tableHead = document.querySelector(".threat-table thead");
-    if (tableHead) {
-      var navBottom = stickyNavBottom();
-      var rect = tableHead.getBoundingClientRect();
-      if (navBottom > 0 && rect.top < navBottom + margin) {
-        instantScrollBy(rect.top - (navBottom + margin));
-      }
+    if (tableHead) scrollElementTopBelowNav(tableHead, margin);
+    var navBottom = stickyNavBottom();
+    if (tabs && navBottom > 0) {
+      var tabNodes = [$("#tab-configure"), $("#tab-threats"), $("#tab-record")];
+      tabNodes.forEach(function (tab) {
+        if (!tab) return;
+        var rect = tab.getBoundingClientRect();
+        if (rect.top < navBottom + 4) scrollElementTopBelowNav(tabs, margin);
+      });
     }
-    alignJumpControlInViewport(heading);
   }
 
   function revealThreatReviewHeading() {
@@ -2600,7 +2643,7 @@
     root.style.scrollBehavior = "auto";
     pinThreatReviewViewport();
     try { heading.focus({ preventScroll: true }); } catch (err) { heading.focus(); }
-    [0, 50, 150, 350, 700, 900].forEach(function (ms) {
+    [0, 16, 50, 100, 150, 300, 350, 700, 900].forEach(function (ms) {
       setTimeout(function () {
         if (ui.view !== "threats") return;
         root.style.scrollBehavior = "auto";
