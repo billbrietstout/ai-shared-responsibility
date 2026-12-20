@@ -373,22 +373,93 @@
     return target;
   }
 
+  function instantScrollBy(dy) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollBy({ top: dy, left: 0, behavior: "auto" });
+    root.style.scrollBehavior = prev;
+  }
+
+  function stickyNavBottom() {
+    var nav = document.querySelector(".nav") || document.querySelector("site-nav");
+    if (!nav) return measureStickyOffset();
+    var rect = nav.getBoundingClientRect();
+    if (rect.bottom > 1 && rect.top < window.innerHeight) return rect.bottom;
+    return measureStickyOffset();
+  }
+
+  function stateBarNavOverlap(navBottom) {
+    if (!navBottom) return null;
+    var bar = document.querySelector(".state-bar");
+    if (!bar) return null;
+    var actionIds = ["btn-export", "btn-import", "btn-pdf", "btn-word", "btn-reset"];
+    var overlap = null;
+    actionIds.forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      var rect = btn.getBoundingClientRect();
+      if (rect.top < navBottom && rect.bottom > navBottom) {
+        if (!overlap || rect.top < overlap.top) overlap = rect;
+      }
+    });
+    if (overlap) return overlap;
+    var barRect = bar.getBoundingClientRect();
+    if (barRect.top < navBottom && barRect.bottom > navBottom) return barRect;
+    return null;
+  }
+
   function alignJumpControlInViewport(node) {
     if (!node) return;
     var margin = 16;
-    var nav = document.querySelector(".nav");
-    var navBottom = nav ? nav.getBoundingClientRect().bottom : 0;
+    var navBottom = stickyNavBottom();
     var anchor = navBottom > 0 ? navBottom + margin : margin;
-    var rect = node.getBoundingClientRect();
-    var dy = 0;
-    if (rect.top < anchor) {
-      dy = rect.top - anchor;
-    } else if (rect.bottom > window.innerHeight - margin) {
-      dy = rect.bottom - (window.innerHeight - margin);
+
+    function alignNode() {
+      navBottom = stickyNavBottom();
+      anchor = navBottom > 0 ? navBottom + margin : margin;
+      var rect = node.getBoundingClientRect();
+      var dy = 0;
+      if (rect.top < anchor) {
+        dy = rect.top - anchor;
+      } else if (rect.bottom > window.innerHeight - margin) {
+        dy = rect.bottom - (window.innerHeight - margin);
+      }
+      if (dy) {
+        instantScrollBy(dy);
+      }
     }
-    if (dy) {
-      window.scrollBy({ top: dy, left: 0, behavior: "auto" });
+
+    function clearStateBarFromNav() {
+      navBottom = stickyNavBottom();
+      if (!navBottom) return;
+      var overlap = stateBarNavOverlap(navBottom);
+      if (!overlap) return;
+      var bar = document.querySelector(".state-bar");
+      var barRect = bar ? bar.getBoundingClientRect() : null;
+      var targetRect =
+        barRect && barRect.top < navBottom && barRect.bottom > navBottom ? barRect : overlap;
+      var scrollDown = navBottom + margin - targetRect.top;
+      var scrollUp = targetRect.bottom - (navBottom - margin);
+      if (scrollDown > 0) {
+        instantScrollBy(scrollDown);
+        return;
+      }
+      if (scrollUp > 0) {
+        instantScrollBy(-scrollUp);
+      }
     }
+
+    var pass;
+    for (pass = 0; pass < 3; pass++) {
+      alignNode();
+      var scrollBefore = window.scrollY;
+      clearStateBarFromNav();
+      if (window.scrollY === scrollBefore) break;
+    }
+    alignNode();
+    clearStateBarFromNav();
+    alignNode();
   }
 
   function scrollJumpControlIntoView(node, done) {
@@ -397,7 +468,6 @@
       return;
     }
     measureStickyOffset();
-    var reduce = prefersReducedMotion();
 
     function finish() {
       alignJumpControlInViewport(node);
@@ -405,54 +475,19 @@
       if (done) done();
     }
 
-    node.scrollIntoView({
-      behavior: reduce ? "auto" : "smooth",
-      block: "center",
-      inline: "nearest"
-    });
-
-    if (reduce) {
-      finish();
-      return;
+    var root = document.documentElement;
+    var prevScroll = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    try {
+      node.scrollIntoView({
+        behavior: "auto",
+        block: "center",
+        inline: "nearest"
+      });
+    } finally {
+      root.style.scrollBehavior = prevScroll;
     }
-
-    var settled = false;
-    function runFinish() {
-      if (settled) return;
-      settled = true;
-      finish();
-    }
-
-    var fallback = setTimeout(runFinish, 900);
-    if ("onscrollend" in window) {
-      window.addEventListener(
-        "scrollend",
-        function () {
-          clearTimeout(fallback);
-          runFinish();
-        },
-        { once: true }
-      );
-    } else {
-      var lastY = window.scrollY;
-      var stable = 0;
-      function poll() {
-        if (settled) return;
-        var y = window.scrollY;
-        if (y === lastY) stable += 1;
-        else {
-          stable = 0;
-          lastY = y;
-        }
-        if (stable >= 3) {
-          clearTimeout(fallback);
-          runFinish();
-          return;
-        }
-        requestAnimationFrame(poll);
-      }
-      requestAnimationFrame(poll);
-    }
+    finish();
   }
 
   function focusFirstMissingJump() {
