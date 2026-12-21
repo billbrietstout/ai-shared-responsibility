@@ -94,6 +94,8 @@ jobs:
       - name: Decision Record appendix and PDF layout
         run: |
           python3 -m pip install pypdf pymupdf
+          npm install --prefix /tmp/axe-core --no-save axe-core
+          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
           node scripts/test_decision_record_appendix.js
 
       - name: Attack inventory

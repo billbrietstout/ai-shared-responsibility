@@ -57,6 +57,20 @@ function resolvePdftoppm() {
   return pdftoppmPath;
 }
 
+function resolveAxeCorePath() {
+  const fromEnv = process.env.AXE_CORE_PATH;
+  if (fromEnv && fs.existsSync(fromEnv)) return fromEnv;
+  try {
+    const resolved = require.resolve("axe-core/axe.min.js");
+    if (fs.existsSync(resolved)) return resolved;
+  } catch (err) {
+    // optional dependency
+  }
+  const fallback = path.join(os.tmpdir(), "axe-core", "node_modules", "axe-core", "axe.min.js");
+  if (fs.existsSync(fallback)) return fallback;
+  return "";
+}
+
 function serve() {
   const types = {
     ".html": "text/html; charset=utf-8",
@@ -454,8 +468,8 @@ async function run() {
     const expanded = await page.$eval("#scope-and-interpretation", (el) => el.open && el.innerText.indexOf("accountable SRF persona") !== -1);
     check("T6 expanded details show canonical copy", expanded);
 
-    const axePath = "/tmp/axe-core-4.10.3/package/axe.min.js";
-    if (fs.existsSync(axePath)) {
+    const axePath = resolveAxeCorePath();
+    if (axePath) {
       await page.addScriptTag({ path: axePath });
       const axe = await page.evaluate(async () => await window.axe.run());
       if (artifactDir) {
@@ -463,7 +477,7 @@ async function run() {
       }
       check("T6 axe reports no violations", axe.violations.length === 0, JSON.stringify(axe.violations.map((v) => v.id)));
     } else {
-      check("T6 axe-core is available", false, axePath);
+      check("T6 axe-core is available", false, process.env.AXE_CORE_PATH || "axe-core/axe.min.js");
     }
     const logs = [];
     page.on("console", (msg) => { if (msg.type() === "error") logs.push(msg.text()); });
