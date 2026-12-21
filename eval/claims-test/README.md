@@ -38,7 +38,17 @@ Prediction layout:
 <pred>/<fixture_id>/assessment.json
 ```
 
-Each file must match `eval/claims-test/schema.json`. After Track A,
+Each file must match `eval/claims-test/schema.json` (version 1.0). Version
+1.1 lives in `eval/claims-test/schema-v1.1.json`: it selects suggestion
+item types by `suggestions.channel` and adds an optional verification
+envelope. Keep `schema.json` unchanged. The pre-existing version 1.0
+`suggestion_item.oneOf` overlap remains a known Draft 2020-12 defect.
+
+```
+python3 eval/claims-test/test_schema_v1_1.py
+```
+
+After Track A,
 optional Track B and Track C run only when those inputs were in the first
 message. A chain run replies with the markdown report. C-export-json is
 optional for machine eval.
