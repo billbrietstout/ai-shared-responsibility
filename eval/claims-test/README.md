@@ -69,6 +69,10 @@ A `secondary-web-summary` row must set `role` to `secondary`,
 
 When `canonical_source_id` is `null`, `canonical_source_reconciliation_note`
 is required and must contain at least one non-whitespace character.
+Every `origin_id`, each `derived_from` entry, and every non-null
+`canonical_source_id` must also contain at least one non-whitespace
+character. An empty `derived_from` list stays valid when `origin_id` is
+nonblank.
 Leave unmatched ids as `null` and explain them against
 `build/source-wp-ids.json`, `build/fixtures/whitepapers.json`, and
 `data/sources.json`.

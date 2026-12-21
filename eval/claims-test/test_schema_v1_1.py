@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OWNER-004 / GPT-005: Claims Test schema v1.1 source_kind and note tests.
+"""OWNER-005 / GPT-006: Claims Test schema v1.1 whitespace and source_kind tests.
 
 Runs strict JSON Schema Draft 2020-12 validation alongside the existing
 eval/claims-test/run_eval.py evaluator. Does not modify schema.json,
@@ -568,6 +568,40 @@ class SchemaV11Tests(unittest.TestCase):
         doc = _verification_doc(
             canonical_source_id=None,
             canonical_source_reconciliation_note="Unmatched against build/source-wp-ids.json.",
+        )
+        self.assert_v11_ok(doc)
+
+    def test_whitespace_rejected_on_origin_id_derived_from_and_canonical_source_id(self):
+        blanks = ("", "   ", "\t", "\u00a0")
+        evidence_props = self.schema_v11["$defs"]["verification_evidence"]["properties"]
+        self.assertEqual(evidence_props["origin_id"]["pattern"], "\\S")
+        self.assertEqual(evidence_props["derived_from"]["items"]["pattern"], "\\S")
+        self.assertEqual(evidence_props["canonical_source_id"]["pattern"], "\\S")
+        self.assertEqual(
+            evidence_props["source_kind"]["enum"],
+            CANONICAL_SOURCE_KINDS,
+        )
+        for blank in blanks:
+            doc = _verification_doc(origin_id=blank)
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(errors, msg=f"origin_id {blank!r} must fail")
+            doc = _verification_doc(
+                origin_id="arxiv:2510.09023",
+                derived_from=[blank],
+            )
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(errors, msg=f"derived_from entry {blank!r} must fail")
+            doc = _verification_doc(
+                canonical_source_id=blank,
+                canonical_source_reconciliation_note=None,
+            )
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(errors, msg=f"canonical_source_id {blank!r} must fail")
+
+    def test_empty_derived_from_valid_when_origin_id_is_nonblank(self):
+        doc = _verification_doc(
+            origin_id="arxiv:2510.09023",
+            derived_from=[],
         )
         self.assert_v11_ok(doc)
 

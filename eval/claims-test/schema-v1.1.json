@@ -1747,12 +1747,14 @@
         "origin_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Stable origin shared by editions and summaries. Example: arxiv:2510.09023 without a version suffix. Other origins use namespace:key."
+          "pattern": "\\S",
+          "description": "Stable origin shared by editions and summaries. Example: arxiv:2510.09023 without a version suffix. Other origins use namespace:key. Must contain at least one non-whitespace character."
         },
         "derived_from": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "\\S"
           },
           "description": "Evidence ids this row summarizes or depends on. Count each underlying work once by origin_id, including when a secondary-web-summary and the inspected paper share an origin."
         },
@@ -1828,7 +1830,8 @@
             "null"
           ],
           "minLength": 1,
-          "description": "Resolved crosswalk id, or null when unmatched. Never a placeholder string. Put a reconciliation note in canonical_source_reconciliation_note."
+          "pattern": "\\S",
+          "description": "Resolved crosswalk id, or null when unmatched. Never a placeholder string. A non-null value must contain at least one non-whitespace character. Put a reconciliation note in canonical_source_reconciliation_note."
         },
         "canonical_source_reconciliation_note": {
           "type": [
@@ -1913,6 +1916,7 @@
               "canonical_source_id": {
                 "type": "string",
                 "minLength": 1,
+                "pattern": "\\S",
                 "not": {
                   "enum": [
                     "pending reconciliation",
@@ -1992,7 +1996,8 @@
                 "properties": {
                   "origin_id": {
                     "type": "string",
-                    "minLength": 1
+                    "minLength": 1,
+                    "pattern": "\\S"
                   }
                 },
                 "required": [
