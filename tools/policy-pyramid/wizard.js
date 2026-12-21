@@ -341,7 +341,8 @@
     const layer = layerMeta.get(entry.primaryLayer);
     const driver = driverMeta.get(entry.driverType);
 
-    const parents = entry.parentIds
+    const parentIds = Array.isArray(entry.parentIds) ? entry.parentIds : [];
+    const parents = parentIds
       .map((pid) => {
         const tmpl = templateById.get(pid);
         if (!tmpl) return null;
@@ -353,7 +354,7 @@
     // Children: any *adopted* entry whose parentIds include this entry's templateId
     const childTemplateRef = entry.templateId;
     const children = childTemplateRef
-      ? state.entries.filter((e) => e.parentIds.includes(childTemplateRef))
+      ? state.entries.filter((e) => Array.isArray(e.parentIds) && e.parentIds.includes(childTemplateRef))
       : [];
 
     const isOrphaned =
@@ -362,8 +363,8 @@
     const confirming = state.deleteConfirm === entry.id;
 
     const chips = [
-      `<span class="entry__chip entry__chip--layer l-${entry.primaryLayer}">${esc(layer ? layer.short : '?')}</span>`,
-      `<span class="entry__chip entry__chip--driver d-${entry.driverType}">${esc(driver ? driver.label : entry.driverType)}</span>`,
+      `<span class="entry__chip entry__chip--layer l-${esc(classToken(entry.primaryLayer, 'L1_BUSINESS'))}">${esc(layer ? layer.short : '?')}</span>`,
+      `<span class="entry__chip entry__chip--driver d-${esc(classToken(entry.driverType, 'COMPANY_INTEREST'))}">${esc(driver ? driver.label : entry.driverType)}</span>`,
     ];
     if (entry.mandatory)
       chips.push(`<span class="entry__chip entry__chip--required">Required</span>`);
@@ -724,7 +725,7 @@
       if (!raw) return;
       const obj = JSON.parse(raw);
       if (!obj || !Array.isArray(obj.entries)) return;
-      state.entries = obj.entries.filter(isValidEntry);
+      state.entries = obj.entries.map(normalizeEntry).filter(Boolean);
       if (Array.isArray(obj.collapsed)) state.collapsed = obj.collapsed.slice();
       const storedSettingsVersion =
         typeof obj.settingsVersion === 'number' ? obj.settingsVersion : 0;
@@ -747,6 +748,37 @@
       typeof e.title === 'string' &&
       typeof e.statement === 'string'
     );
+  }
+
+  function optionalStringOk(value) {
+    return value == null || typeof value === 'string';
+  }
+
+  function knownKeys(list) {
+    return (list || [])
+      .map((item) => item && item.key)
+      .filter((key) => typeof key === 'string' && key);
+  }
+
+  function normalizeEntry(e) {
+    if (!isValidEntry(e)) return null;
+    if (
+      !optionalStringOk(e.driverSource) ||
+      !optionalStringOk(e.ncpRef) ||
+      !optionalStringOk(e.stigRef) ||
+      !optionalStringOk(e.templateId)
+    ) {
+      return null;
+    }
+    const layers = knownKeys(DATA && DATA.layers);
+    const drivers = knownKeys(DATA && DATA.drivers);
+    const next = Object.assign({}, e);
+    next.primaryLayer = layers.indexOf(e.primaryLayer) === -1 ? layers[0] || 'L1_BUSINESS' : e.primaryLayer;
+    next.driverType = drivers.indexOf(e.driverType) === -1 ? drivers[0] || 'COMPANY_INTEREST' : e.driverType;
+    next.parentIds = Array.isArray(e.parentIds)
+      ? e.parentIds.filter((id) => typeof id === 'string')
+      : [];
+    return next;
   }
 
   function exportJSON() {
@@ -790,7 +822,7 @@
           ev.target.value = '';
           return;
         }
-        state.entries = obj.entries.filter(isValidEntry);
+        state.entries = obj.entries.map(normalizeEntry).filter(Boolean);
         if (Array.isArray(obj.collapsed)) state.collapsed = obj.collapsed.slice();
         state.autoCascade = obj.autoCascade === true;
         saveToStorage();
@@ -884,7 +916,7 @@
         if (entry.driverSource) {
           text('Source: ' + entry.driverSource, { size: 8, color: '#64748b' });
         }
-        const parents = entry.parentIds
+        const parents = (Array.isArray(entry.parentIds) ? entry.parentIds : [])
           .map((pid) => templateById.get(pid))
           .filter(Boolean);
         if (parents.length) {
@@ -908,6 +940,10 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+  function classToken(value, fallback) {
+    const s = String(value == null ? '' : value);
+    return /^[A-Za-z0-9_-]+$/.test(s) ? s : fallback;
   }
   function uid() {
     if (typeof crypto !== 'undefined' && crypto.randomUUID) {

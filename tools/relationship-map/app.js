@@ -5671,8 +5671,20 @@
     }
   }
 
+  function csvNeedsFormulaGuard(value) {
+    var s = String(value == null ? "" : value);
+    if (!s) return false;
+    var first = s.charAt(0);
+    if (first === "=" || first === "+" || first === "-" || first === "@" || first === "\t" || first === "\r") return true;
+    var trimmed = s.replace(/^[ \t\r\n]+/, "");
+    if (!trimmed) return false;
+    var lead = trimmed.charAt(0);
+    return lead === "=" || lead === "+" || lead === "-" || lead === "@" || lead === "\t" || lead === "\r";
+  }
+
   function csvEscape(value) {
     var text = value == null ? "" : String(value);
+    if (csvNeedsFormulaGuard(text)) text = "'" + text;
     if (/[",\n\r]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
     return text;
   }
