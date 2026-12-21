@@ -94,6 +94,13 @@ jobs:
       - name: Red team Word, Markdown, and CSV exports
         run: node scripts/test_redteam_exports.js
 
+      - name: Red team optional per-asset scope boundaries
+        run: |
+          python3 -m pip install pypdf
+          npm install --prefix /tmp/axe-core --no-save axe-core
+          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
+          node scripts/test_redteam_assets.js
+
       - name: Decision Record Self-Managed ownership round trip
         run: node scripts/test_decision_record.js
 

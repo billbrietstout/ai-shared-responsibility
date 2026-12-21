@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script defer src="pdf-threat-links.js"></script>
     <script defer src="vendor/fflate-0.8.4.umd.js"></script>
+    <script defer src="assets.js"></script>
     <script defer src="export-record.js"></script>
     <script defer src="app.js"></script>
 
@@ -332,6 +333,28 @@
                   you chose.
                 </p>
                 <div id="layers"></div>
+                <p id="asset-scope-prompt" class="asset-scope-prompt" hidden>
+                  Some systems may need their own limits, separate from their layer. Consider adding asset boundaries.
+                  <button type="button" class="btn-link" id="btn-add-asset-boundaries">Add asset boundaries</button>
+                </p>
+                <p id="asset-import-warning" class="asset-import-warning" hidden role="alert">
+                  Asset boundaries could not be fully read. The original data is kept for correction. Do not treat any affected asset or layer as cleared for testing until the asset boundaries are fixed.
+                  <button type="button" class="btn-link" id="btn-goto-asset-error">Go to error</button>
+                </p>
+                <details id="asset-boundaries" class="asset-boundaries">
+                  <summary id="asset-boundaries-summary">Asset boundaries (optional)</summary>
+                  <p class="fs__hint">Add a row for any system or piece of equipment that has a different limit from its layer. Simple engagements can skip this.</p>
+                  <p class="field__hint" id="asset-background">Background only: the April 7, 2026 National Institute of Standards and Technology (NIST) Concept Note for the Artificial Intelligence Risk Management Framework (AI RMF) Profile on Trustworthy AI in Critical Infrastructure, and the International Electrotechnical Commission (IEC) standards IEC 62443 and IEC 61508, discuss safety and critical infrastructure. This tool does not check or claim compliance with any of them.</p>
+                  <div id="asset-list-issues" class="asset-list-issues" hidden></div>
+                  <div id="asset-original-wrap" class="asset-original-wrap" hidden>
+                    <button type="button" class="btn btn--ghost" id="btn-show-original-assets">Show original asset data</button>
+                    <button type="button" class="btn btn--ghost" id="btn-download-original-assets">Download original asset data</button>
+                    <pre id="asset-original-json" class="asset-original-json" hidden></pre>
+                  </div>
+                  <div id="asset-rows" class="asset-rows"></div>
+                  <button type="button" class="btn btn--ghost" id="btn-add-asset">+ Add asset</button>
+                </details>
+                <p id="asset-live" class="visually-hidden" aria-live="polite"></p>
               </div>
             </fieldset>
 
@@ -359,7 +382,8 @@
                 </div>
                 <div class="field">
                   <label class="field__label" for="f-gaps">Rules of engagement / exclusions</label>
-                  <textarea id="f-gaps" class="field__input" rows="3" maxlength="2000" placeholder="Excluded techniques, blackout windows, production data handling, kill-switch contact"></textarea>
+                  <textarea id="f-gaps" class="field__input" rows="3" maxlength="2000" placeholder="Excluded techniques, blackout windows, production data handling, kill-switch contact" aria-describedby="gaps-asset-hint"></textarea>
+                  <p id="gaps-asset-hint" class="field__hint">Use this box for general rules, such as excluded techniques, blackout windows, and contacts. To list a specific system or piece of equipment as out of scope or read-only, use <button type="button" class="btn-link" id="btn-gaps-to-assets">Asset boundaries in Section 5</button>.</p>
                 </div>
                 <div class="field-row">
                   <div class="field">
@@ -409,6 +433,11 @@
                 </thead>
                 <tbody id="summary-layers-body"></tbody>
               </table>
+              <div id="hard-boundaries" class="hard-boundaries" hidden>
+                <h3 class="hard-boundaries__title">Hard boundaries</h3>
+                <p id="hard-boundaries-count" class="hard-boundaries__count"></p>
+                <ul id="hard-boundaries-list" class="hard-boundaries__list"></ul>
+              </div>
               <div class="summary-actions">
                 <button type="button" class="btn btn--ghost" id="rt-missing-summary-btn">Review missing items (0)</button>
                 <button type="button" class="btn btn--ghost" id="btn-review-threats-summary">Review applicable threats</button>

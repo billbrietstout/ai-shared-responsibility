@@ -2,10 +2,13 @@
    The PDF drawer and the other downloads read this model, so the fields
    stay in one order. The legend and Sources lines live here. */
 (function (root, factory) {
-  var api = factory();
+  var Assets = (typeof module === "object" && module.exports)
+    ? require("./assets.js")
+    : root.SrfRedteamAssets;
+  var api = factory(Assets || {});
   if (typeof module === "object" && module.exports) module.exports = api;
   root.SrfRedteamExport = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (Assets) {
   "use strict";
 
   var DRAFT_TAG = "(site draft ID, no official source)";
@@ -518,6 +521,60 @@
     return false;
   }
 
+  function assetLayerStatus(state, layers, code) {
+    var layer = null;
+    (layers || []).forEach(function (row) {
+      if (row.id === code) layer = row;
+    });
+    var ls = (state.layers || {})[code] || {};
+    var ot = ls.ownerType;
+    if (ot === "na" || ot === "not-tested" || ot === "out-of-scope") return "out";
+    if (layer && layerOutOfScope(state, layer, state.model)) return "out";
+    if (layer) {
+      var tier = layerTier(layer, state.model, activeModelOwnership(state));
+      if (tier.key === "unresolved") return "unresolved";
+      if (tier.key === "out-of-scope") return "out";
+    }
+    return "open";
+  }
+
+  function buildAssetProjection(ctx) {
+    var state = ctx.state || {};
+    if (Assets && typeof Assets.normalizeAssets === "function") Assets.normalizeAssets(state);
+    var helpers = {
+      layerStatus: function (code) {
+        return assetLayerStatus(state, ctx.layers || [], code);
+      }
+    };
+    var views = (Assets && typeof Assets.computeAssets === "function") ? Assets.computeAssets(state, helpers) : [];
+    var failed = !!state.assetImportFailed;
+    var warning = failed ? Assets.IMPORT_WARNING : "";
+    var safety = views.some(function (view) { return view.safetyCritical; });
+    return {
+      assetViews: views,
+      assetImportWarning: warning,
+      assetHeading: Assets.ASSET_HEADING,
+      assetSafetyBanner: safety ? Assets.SAFETY_BANNER : "",
+      assetStandardLine: (views.length || warning) ? Assets.STANDARD_LINE : "",
+      assetAuthorizationReminder: (views.length || warning) ? Assets.AUTH_REMINDER : "",
+      assetImportFailed: failed,
+      assetsOriginal: state.assetsOriginal,
+      showAssetCallout: !!(views.length || warning)
+    };
+  }
+
+  function assetCalloutBlock(proj) {
+    return {
+      type: "assetCallout",
+      heading: proj.assetHeading,
+      importWarning: proj.assetImportWarning ? Assets.IMPORT_WARNING_EXPORT : "",
+      banner: proj.assetSafetyBanner,
+      standardLine: proj.assetStandardLine,
+      items: proj.assetViews,
+      doubleBorder: !!proj.assetSafetyBanner
+    };
+  }
+
   function verticalLabel(v) {
     return INDUSTRY_LABELS[v] || v;
   }
@@ -1012,6 +1069,10 @@
         text: "OS, hardware, and software library vendors are suppliers to the customer. The customer owns Layers 1 to 4. Supplier duties such as vulnerability disclosure, patches, and bills of materials are set by contract and procurement controls."
       });
     }
+    var assetProj = buildAssetProjection(ctx);
+    if (assetProj.showAssetCallout) {
+      blocks.push(assetCalloutBlock(assetProj));
+    }
     blocks.push({ type: "heading", text: HEADINGS.inScope });
     if (!inScopeViews.length) {
       blocks.push({ type: "paragraph", text: EMPTY_IN });
@@ -1040,6 +1101,9 @@
       blocks.push({ type: "paragraph", text: state.evidenceNotes });
     }
     blocks.push({ type: "paragraph", text: authorizationLine });
+    if (assetProj.assetAuthorizationReminder) {
+      blocks.push({ type: "paragraph", text: assetProj.assetAuthorizationReminder });
+    }
     blocks.push({ type: "paragraph", text: "Authorizer: " + (state.approver || "________________________") });
     blocks.push({ type: "paragraph", text: "Date: " + (state.date || "__________") });
     if (state.review) blocks.push({ type: "paragraph", text: "Re-scope by: " + state.review });
@@ -1085,7 +1149,16 @@
       csvColumns: CSV_COLUMNS.concat(CSV_COLUMNS_APPENDED),
       blocks: blocks,
       extraBlocks: true,
-      narrativeBlocks: narrativeBlocks
+      narrativeBlocks: narrativeBlocks,
+      assetViews: assetProj.assetViews,
+      assetImportWarning: assetProj.assetImportWarning,
+      assetHeading: assetProj.assetHeading,
+      assetSafetyBanner: assetProj.assetSafetyBanner,
+      assetStandardLine: assetProj.assetStandardLine,
+      assetAuthorizationReminder: assetProj.assetAuthorizationReminder,
+      assetImportFailed: assetProj.assetImportFailed,
+      assetsOriginal: assetProj.assetsOriginal,
+      showAssetCallout: assetProj.showAssetCallout
     };
   }
 
@@ -1115,7 +1188,35 @@
         return csvField(row[column]);
       }).join(","));
     });
-    return "\uFEFF" + lines.join("\r\n") + "\r\n";
+    var text = "\uFEFF" + lines.join("\r\n") + "\r\n";
+    var showAssets = !!(model.showAssetCallout || (model.assetViews && model.assetViews.length) || model.assetImportWarning);
+    if (!showAssets) return text;
+    var assetCols = Assets.CSV_ASSET_COLUMNS;
+    text += "\r\n" + Assets.CSV_MARKER + "\r\n";
+    if (model.assetImportWarning) {
+      text += "# WARNING: " + model.assetImportWarning + "\r\n";
+    }
+    text += assetCols.map(csvField).join(",") + "\r\n";
+    (model.assetViews || []).forEach(function (view) {
+      var row = [
+        view.id,
+        view.name,
+        view.layersCsv,
+        view.storedScopeLabel,
+        view.effectiveScopeLabel,
+        view.safetyCriticalText,
+        view.authRef,
+        view.componentRef,
+        view.noteDisplay,
+        (view.warnings || []).join(" | ")
+      ];
+      text += row.map(csvField).join(",") + "\r\n";
+    });
+    if (model.assetImportFailed && model.assetsOriginal != null && !Array.isArray(model.assetsOriginal)) {
+      text += "# ORIGINAL ASSET DATA (JSON): " + csvField(Assets.jsonText(model.assetsOriginal)) + "\r\n";
+    }
+    text += Assets.CSV_AUTH_REMINDER + "\r\n";
+    return text;
   }
 
   function mdCell(value) {
@@ -1158,6 +1259,32 @@
         lines.push("");
       } else if (block.type === "threatHeading") {
         lines.push(block.text);
+        lines.push("");
+      } else if (block.type === "assetCallout") {
+        lines.push("## " + block.heading);
+        lines.push("");
+        if (block.importWarning) {
+          lines.push("**" + block.importWarning + "**");
+          lines.push("");
+        }
+        if (block.banner) {
+          lines.push("**" + block.banner + "**");
+          lines.push("");
+        }
+        if (block.standardLine) {
+          lines.push(block.standardLine);
+          lines.push("");
+        }
+        (block.items || []).forEach(function (view, index) {
+          var tags = (view.tags || []).map(function (tag) { return "**" + tag + "**"; }).join(" ");
+          var line = (index + 1) + ". " + (tags ? tags + " " : "") + view.id + ": " + view.name;
+          if (view.layersText) line += " (" + view.layersText + ")";
+          if (view.noteDisplay) line += ": " + view.noteDisplay;
+          lines.push(line);
+          (view.lines || []).forEach(function (extra) {
+            lines.push("   " + extra);
+          });
+        });
         lines.push("");
       } else if (block.type === "paragraph" || block.type === "footer") {
         lines.push(block.text);
@@ -1211,6 +1338,17 @@
   function wParagraph(inner, style) {
     var pPr = style ? "<w:pPr><w:pStyle w:val=\"" + style + "\"/></w:pPr>" : "";
     return "<w:p>" + pPr + inner + "</w:p>";
+  }
+
+  function wAssetBox(innerXml, doubleBorder) {
+    var val = doubleBorder ? "double" : "single";
+    var sz = doubleBorder ? "16" : "24";
+    var edges = ["top", "left", "bottom", "right"];
+    var borders = edges.map(function (edge) {
+      return "<w:" + edge + " w:val=\"" + val + "\" w:sz=\"" + sz + "\" w:space=\"0\" w:color=\"000000\"/>";
+    }).join("");
+    return "<w:tbl><w:tblPr><w:tblW w:w=\"5000\" w:type=\"pct\"/><w:tblBorders>" + borders + "</w:tblBorders></w:tblPr>" +
+      "<w:tr><w:tc><w:tcPr><w:tcW w:w=\"5000\" w:type=\"pct\"/></w:tcPr>" + innerXml + "</w:tc></w:tr></w:tbl>";
   }
 
   function wTable(rows) {
@@ -1268,6 +1406,19 @@
         body.push(wParagraph(wRun(block.text, { bold: true, size: 16 }), null));
       } else if (block.type === "title") {
         body.push(wParagraph(wTextRuns(block.text, { bold: true }), "Heading1"));
+      } else if (block.type === "assetCallout") {
+        var inner = [];
+        inner.push(wParagraph(wRun(block.heading, { bold: true }), "Heading2"));
+        if (block.importWarning) inner.push(wParagraph(wTextRuns(block.importWarning, { bold: true }), null));
+        if (block.banner) inner.push(wParagraph(wTextRuns(block.banner, { bold: true }), null));
+        if (block.standardLine) inner.push(wParagraph(wTextRuns(block.standardLine), null));
+        (block.items || []).forEach(function (view) {
+          inner.push(wParagraph(wTextRuns(view.calloutLine, { bold: false }), null));
+          (view.lines || []).forEach(function (extra) {
+            inner.push(wParagraph(wTextRuns(extra), null));
+          });
+        });
+        body.push(wAssetBox(inner.join(""), !!block.doubleBorder));
       } else if (block.type === "heading") {
         body.push(wParagraph(wRun(block.text, { bold: true }), "Heading2"));
       } else if (block.type === "layerHeading") {
@@ -1378,6 +1529,14 @@
     renderCsv: renderCsv,
     renderDocx: renderDocx,
     csvField: csvField,
-    stripDraftTag: stripDraftTag
+    stripDraftTag: stripDraftTag,
+    Assets: Assets,
+    normalizeAssets: Assets.normalizeAssets,
+    computeAssets: Assets.computeAssets,
+    serializeAssetsForSave: Assets.serializeAssetsForSave,
+    showAssetScopePrompt: Assets.showAssetScopePrompt,
+    hasAssetEntries: Assets.hasAssetEntries,
+    mapThreatModelCandidate: Assets.mapThreatModelCandidate,
+    assetLayerStatus: assetLayerStatus
   };
 });

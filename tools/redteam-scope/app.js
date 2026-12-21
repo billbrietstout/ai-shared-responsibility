@@ -83,7 +83,8 @@
       includedExcludedVertical: "",
       providerEnforcedTermination: "unknown",
       l5OwnerNeedsReconfirmation: false,
-      oversightLevelsVersion: "1.1"
+      oversightLevelsVersion: "1.1",
+      assets: []
     };
   }
 
@@ -94,8 +95,29 @@
     } catch (e) { /* ignore */ }
     return defaultState();
   }
+  function persistableState() {
+    var copy = {};
+    Object.keys(state).forEach(function (key) {
+      if (key.charAt(0) === "_") return;
+      if (key === "assetIssues" || key === "assetImportFailed" || key === "assetsOriginal") return;
+      copy[key] = state[key];
+    });
+    var ser = RT() && RT().serializeAssetsForSave ? RT().serializeAssetsForSave(state) : { include: false };
+    if (ser.include) copy.assets = ser.value;
+    else delete copy.assets;
+    return copy;
+  }
+
   function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(persistableState())); } catch (e) { /* ignore */ }
+  }
+
+  function renormalizeAssets() {
+    var ser = RT().serializeAssetsForSave(state);
+    state._assetsNormalized = false;
+    if (ser.include) state.assets = ser.value;
+    else state.assets = [];
+    RT().normalizeAssets(state);
   }
 
   function RT() { return window.SrfRedteamExport; }
@@ -122,6 +144,7 @@
       next.includedExcludedThreats = [];
       next.includedExcludedVertical = next.vertical || "";
     }
+    if (RT() && RT().normalizeAssets) RT().normalizeAssets(next);
     return next;
   }
 
@@ -1361,6 +1384,7 @@
       card.appendChild(tblock);
     }
 
+    appendLayerAssetCue(card, layer);
     return card;
   }
 
@@ -1404,7 +1428,7 @@
     }
   }
 
-  function renderLayers() {
+  function renderLayers(opts) {
     var wrap = $("#layers");
     var focusKey = layerFocusKey(document.activeElement);
     wrap.innerHTML = "";
@@ -1414,6 +1438,7 @@
     applyRequiredAndMissingStates();
     restoreLayerFocus(focusKey);
     wireBlurReveal();
+    renderAssetSection(opts || {});
   }
 
   function refreshLayerCardsWarnings() {
@@ -1421,6 +1446,453 @@
       var card = $("#layers").querySelector('[data-layer-id="' + layer.id + '"]');
       if (card) syncLayerCardWarnings(card, layer);
     });
+  }
+
+  function assetApi() {
+    return (RT() && RT().Assets) || window.SrfRedteamAssets || {};
+  }
+
+  function currentAssetModel() {
+    return RT().buildExportModel(exportContext(""));
+  }
+
+  function announceAsset(msg) {
+    var live = $("#asset-live");
+    if (!live) return;
+    live.textContent = "";
+    setTimeout(function () { live.textContent = msg; }, 20);
+  }
+
+  function openAssetSubsection(focusSummary) {
+    var box = $("#asset-boundaries");
+    if (box) box.open = true;
+    openSection(5);
+    if (focusSummary) {
+      var sum = $("#asset-boundaries-summary");
+      if (sum) {
+        sum.setAttribute("tabindex", "-1");
+        sum.focus();
+      }
+    }
+  }
+
+  function firstAssetIssueField(assetId, field) {
+    if (field === "authRef") return document.getElementById("asset-" + assetId + "-auth");
+    if (field === "note") return document.getElementById("asset-" + assetId + "-note");
+    if (field === "name") return document.getElementById("asset-" + assetId + "-name");
+    if (field === "scope") return document.querySelector('[name="asset-scope-' + assetId + '"]');
+    if (field === "layers") return document.getElementById("asset-" + assetId + "-L1");
+    if (field === "safetyCritical") return document.getElementById("asset-" + assetId + "-safety");
+    return document.getElementById("asset-" + assetId + "-name");
+  }
+
+  function goToAssetError(assetId, field) {
+    openSection(5);
+    openAssetSubsection(false);
+    var row = document.getElementById("asset-row-" + assetId);
+    if (row) {
+      var auth = row.querySelector("details.asset-row__auth");
+      if (field === "authRef" && auth) auth.open = true;
+    }
+    var node = firstAssetIssueField(assetId, field);
+    if (node) node.focus();
+  }
+
+  function assetCountLabel() {
+    if (state.assetImportFailed) return " (needs correction)";
+    var n = (state.assets || []).filter(function (item) { return !item._unreadable || true; }).length;
+    n = (state.assets || []).length;
+    if (!n) return "";
+    return n === 1 ? " (1 asset)" : " (" + n + " assets)";
+  }
+
+  function updateAssetRow(index, patch) {
+    var ser = RT().serializeAssetsForSave(state);
+    var list = ser.include && Array.isArray(ser.value) ? ser.value.slice() : [];
+    if (!list[index] || typeof list[index] !== "object" || Array.isArray(list[index])) return;
+    Object.keys(patch).forEach(function (key) { list[index][key] = patch[key]; });
+    state.assets = list;
+    state._assetsNormalized = false;
+    RT().normalizeAssets(state);
+    save();
+    renderLayers({ keepFocus: true, index: index });
+    renderRecord();
+  }
+
+  function removeAssetAt(index) {
+    var ser = RT().serializeAssetsForSave(state);
+    var list = ser.include && Array.isArray(ser.value) ? ser.value.slice() : [];
+    list.splice(index, 1);
+    state.assets = list;
+    state._assetsNormalized = false;
+    if (state.assetsOriginal && !Array.isArray(state.assetsOriginal) && !list.length) {
+      /* keep failed non-array original until explicitly cleared */
+    }
+    RT().normalizeAssets(state);
+    save();
+    announceAsset("Asset removed");
+    renderLayers({ focusAfterRemove: index });
+    renderRecord();
+  }
+
+  function addAssetRow() {
+    var ser = RT().serializeAssetsForSave(state);
+    var list = ser.include && Array.isArray(ser.value) ? ser.value.slice() : [];
+    list.push(assetApi().blankAssetRow());
+    state.assets = list;
+    state._assetsNormalized = false;
+    RT().normalizeAssets(state);
+    save();
+    announceAsset("Asset added");
+    openAssetSubsection(false);
+    renderLayers({ focusNew: true });
+    renderRecord();
+  }
+
+  function buildAssetRow(item, index, total) {
+    var A = assetApi();
+    var row = el("div", "asset-row");
+    row.id = "asset-row-" + (item.id || index);
+    row.dataset.assetId = item.id || "";
+    row.dataset.assetIndex = String(index);
+
+    if (item._unreadable) {
+      row.appendChild(el("p", "asset-row__warn", "[INVALID ENTRY] Asset entry " + (index + 1) + " could not be read. Original value kept for correction."));
+      row.appendChild(el("pre", "asset-original-json", A.jsonText(item._originalValue)));
+      var rmBad = el("button", "btn btn--ghost", "Remove asset: entry " + (index + 1));
+      rmBad.type = "button";
+      rmBad.addEventListener("click", function () { removeAssetAt(index); });
+      row.appendChild(rmBad);
+      return row;
+    }
+
+    var head = el("p", "asset-row__head", "Asset " + (index + 1) + " of " + total);
+    if (item.safetyCritical === true) head.appendChild(el("span", "asset-row__tag", "SAFETY-CRITICAL"));
+    if (item._safetyUnconfirmed) head.appendChild(el("span", "asset-row__tag", "SAFETY-CRITICAL UNCONFIRMED"));
+    row.appendChild(head);
+
+    var nameWrap = el("div", "field");
+    var nameId = "asset-" + item.id + "-name";
+    var nameLabel = el("label", "field__label");
+    nameLabel.htmlFor = nameId;
+    nameLabel.textContent = "Asset name";
+    var nameInp = el("input", "field__input asset-row__name");
+    nameInp.id = nameId;
+    nameInp.type = "text";
+    nameInp.placeholder = "Emulated PLC";
+    nameInp.value = item.name || "";
+    nameInp.addEventListener("input", function () { updateAssetRow(index, { name: nameInp.value }); });
+    nameWrap.appendChild(nameLabel);
+    nameWrap.appendChild(nameInp);
+    row.appendChild(nameWrap);
+
+    var layersWrap = el("div", "field");
+    layersWrap.appendChild(el("p", "field__label", "Layers this asset touches"));
+    var layerBox = el("div", "asset-row__layers");
+    ["L1", "L2", "L3", "L4", "L5"].forEach(function (code) {
+      var lid = "asset-" + item.id + "-" + code;
+      var lab = el("label");
+      var box = el("input");
+      box.type = "checkbox";
+      box.id = lid;
+      box.checked = (item.layers || []).indexOf(code) !== -1;
+      box.addEventListener("change", function () {
+        var next = (item.layers || []).filter(function (c) { return c === "L1" || c === "L2" || c === "L3" || c === "L4" || c === "L5"; });
+        next = next.filter(function (c) { return c !== code; });
+        if (box.checked) next.push(code);
+        updateAssetRow(index, { layers: next });
+      });
+      lab.appendChild(box);
+      lab.appendChild(document.createTextNode(" " + code));
+      layerBox.appendChild(lab);
+    });
+    layersWrap.appendChild(layerBox);
+    if (item._keptLayersOriginal) {
+      layersWrap.appendChild(el("p", "asset-row__warn", "Original value kept for correction: " + A.jsonText(item._layersOriginal != null ? item._layersOriginal : item.layers)));
+    }
+    row.appendChild(layersWrap);
+
+    var bound = el("div", "field asset-row__boundary");
+    bound.appendChild(el("p", "field__label", "Boundary"));
+    [["in-scope", "In scope"], ["read-only", "Read-only (no writes)"], ["out-of-scope", "Out of scope"]].forEach(function (pair) {
+      var lab = el("label");
+      var radio = el("input");
+      radio.type = "radio";
+      radio.name = "asset-scope-" + item.id;
+      radio.value = pair[0];
+      radio.checked = item.scope === pair[0];
+      radio.addEventListener("change", function () {
+        if (radio.checked) updateAssetRow(index, { scope: pair[0] });
+      });
+      lab.appendChild(radio);
+      lab.appendChild(document.createTextNode(" " + pair[1]));
+      bound.appendChild(lab);
+    });
+    row.appendChild(bound);
+
+    var safetyWrap = el("div", "field");
+    var sid = "asset-" + item.id + "-safety";
+    var sLab = el("label", "asset-row__safety");
+    var sBox = el("input");
+    sBox.type = "checkbox";
+    sBox.id = sid;
+    if (item._safetyUnconfirmed) {
+      sBox.indeterminate = true;
+      sBox.checked = false;
+      safetyWrap.appendChild(el("p", "asset-row__warn", "Unconfirmed: choose Yes or No"));
+    } else {
+      sBox.checked = item.safetyCritical === true;
+    }
+    sBox.addEventListener("change", function () { updateAssetRow(index, { safetyCritical: sBox.checked }); });
+    sLab.appendChild(sBox);
+    sLab.appendChild(document.createTextNode(" Safety-critical (physical or life safety)"));
+    safetyWrap.appendChild(sLab);
+    row.appendChild(safetyWrap);
+
+    var noteWrap = el("div", "field");
+    var nid = "asset-" + item.id + "-note";
+    var nLab = el("label", "field__label");
+    nLab.htmlFor = nid;
+    nLab.textContent = "Boundary note (optional)";
+    var nInp = el("input", "field__input asset-row__note");
+    nInp.id = nid;
+    nInp.type = "text";
+    nInp.value = typeof item.note === "string" ? item.note : "";
+    var noteWarnId = nid + "-warn";
+    nInp.setAttribute("aria-describedby", noteWarnId);
+    nInp.addEventListener("input", function () { updateAssetRow(index, { note: nInp.value }); });
+    noteWrap.appendChild(nLab);
+    noteWrap.appendChild(nInp);
+    var noteEmpty = !(typeof item.note === "string" && item.note);
+    var needsNote = noteEmpty && (item.scope === "read-only" || item.scope === "out-of-scope" || item.safetyCritical === true || item._safetyUnconfirmed);
+    var noteWarn = el("p", "asset-row__warn");
+    noteWarn.id = noteWarnId;
+    noteWarn.textContent = A.NOTE_MISSING_UI;
+    noteWarn.hidden = !needsNote;
+    noteWrap.appendChild(noteWarn);
+    if (item._textUnreadable && item._textUnreadable.note) {
+      noteWrap.appendChild(el("p", "asset-row__warn", "Unreadable value kept for correction: " + A.jsonText(item.note)));
+    }
+    row.appendChild(noteWrap);
+
+    var auth = el("details", "asset-row__auth");
+    if (item.authRef) auth.open = true;
+    var issues = state.assetIssues || [];
+    var needsAuthOpen = issues.some(function (rowIssue) {
+      return rowIssue.assetId === item.id && rowIssue.code === "ASSET_SAFETY_AUTH_NOTE_REQUIRED" && (!item.authRef);
+    });
+    if (needsAuthOpen) auth.open = true;
+    var authSum = el("summary", null, "Authorization reference (optional)");
+    auth.appendChild(authSum);
+    var aid = "asset-" + item.id + "-auth";
+    var aLab = el("label", "field__label");
+    aLab.htmlFor = aid;
+    aLab.textContent = "Authorization reference (optional)";
+    var aInp = el("input", "field__input");
+    aInp.id = aid;
+    aInp.type = "text";
+    aInp.value = typeof item.authRef === "string" ? item.authRef : "";
+    aInp.addEventListener("input", function () { updateAssetRow(index, { authRef: aInp.value }); });
+    auth.appendChild(aLab);
+    auth.appendChild(aInp);
+    row.appendChild(auth);
+
+    var high = issues.filter(function (rowIssue) {
+      return rowIssue.assetId === item.id && rowIssue.code === "ASSET_SAFETY_AUTH_NOTE_REQUIRED";
+    })[0];
+    if (high) {
+      var highP = el("p", "asset-row__warn");
+      highP.id = "asset-" + item.id + "-safety-warn";
+      highP.appendChild(document.createTextNode(A.SAFETY_AUTH_NOTE_UI + " "));
+      if (!item.authRef) {
+        var openAuth = el("button", "btn-link", "Open authorization reference");
+        openAuth.type = "button";
+        openAuth.addEventListener("click", function () { goToAssetError(item.id, "authRef"); });
+        highP.appendChild(openAuth);
+      }
+      row.appendChild(highP);
+    }
+
+    var rowIssues = (state.assetIssues || []).filter(function (rowIssue) {
+      return rowIssue.assetId === item.id && rowIssue.severity === "error";
+    });
+    if (rowIssues.length) {
+      var jump = el("button", "btn-link", "Go to error");
+      jump.type = "button";
+      jump.addEventListener("click", function () { goToAssetError(item.id, rowIssues[0].field); });
+      row.appendChild(jump);
+    }
+
+    var rm = el("button", "btn btn--ghost", "Remove asset: " + (item.name || "unnamed"));
+    rm.type = "button";
+    rm.addEventListener("click", function () {
+      var hasContent = (item.name || item.note || item.authRef || (item.layers && item.layers.length) || item.scope);
+      if (hasContent && !window.confirm("Remove this asset boundary?")) return;
+      removeAssetAt(index);
+    });
+    row.appendChild(rm);
+    return row;
+  }
+
+  function renderAssetSection(opts) {
+    opts = opts || {};
+    var A = assetApi();
+    var prompt = $("#asset-scope-prompt");
+    var warn = $("#asset-import-warning");
+    var details = $("#asset-boundaries");
+    var summary = $("#asset-boundaries-summary");
+    var rowsHost = $("#asset-rows");
+    var listIssues = $("#asset-list-issues");
+    var originalWrap = $("#asset-original-wrap");
+    if (!details || !rowsHost) return;
+    if (prompt) prompt.hidden = !A.showAssetScopePrompt(state);
+    if (warn) warn.hidden = !state.assetImportFailed;
+    if (summary) summary.textContent = "Asset boundaries (optional)" + assetCountLabel();
+    var listIssuesCodes = { ASSET_LIST_NOT_ARRAY: true, ASSET_ITEM_NOT_OBJECT: true, ASSET_ID_DUPLICATE: true, ASSET_LIMIT: true };
+    var globalIssues = (state.assetIssues || []).filter(function (row) { return listIssuesCodes[row.code]; });
+    if (listIssues) {
+      listIssues.hidden = !globalIssues.length;
+      listIssues.textContent = globalIssues.map(function (row) { return row.message; }).join(" ");
+    }
+    if (originalWrap) {
+      var showOrig = !!(state.assetImportFailed && state.assetsOriginal != null && !Array.isArray(state.assetsOriginal));
+      originalWrap.hidden = !showOrig;
+      var pre = $("#asset-original-json");
+      if (pre) pre.textContent = showOrig ? A.jsonText(state.assetsOriginal) : "";
+    }
+    var focusId = document.activeElement && document.activeElement.id;
+    var selStart = document.activeElement && document.activeElement.selectionStart;
+    var selEnd = document.activeElement && document.activeElement.selectionEnd;
+    rowsHost.innerHTML = "";
+    (state.assets || []).forEach(function (item, index) {
+      rowsHost.appendChild(buildAssetRow(item, index, (state.assets || []).length));
+    });
+    if (opts.focusNew) {
+      var last = state.assets && state.assets[state.assets.length - 1];
+      if (last) {
+        var inp = document.getElementById("asset-" + last.id + "-name");
+        if (inp) inp.focus();
+      }
+    } else if (opts.focusAfterRemove != null) {
+      var next = state.assets[opts.focusAfterRemove] || state.assets[opts.focusAfterRemove - 1];
+      if (next) {
+        var ninp = document.getElementById("asset-" + next.id + "-name");
+        if (ninp) ninp.focus();
+      } else {
+        var addBtn = $("#btn-add-asset");
+        if (addBtn) addBtn.focus();
+      }
+    } else if (opts.keepFocus && focusId) {
+      var again = document.getElementById(focusId);
+      if (again) {
+        again.focus();
+        try {
+          if (typeof selStart === "number") again.setSelectionRange(selStart, selEnd);
+        } catch (e) { /* ignore */ }
+      }
+    }
+    if (!details.dataset.assetInit) {
+      details.dataset.assetInit = "1";
+      if ((state.assets && state.assets.length) || state.assetImportFailed) details.open = true;
+    }
+  }
+
+  function renderHardBoundaries(model) {
+    var block = $("#hard-boundaries");
+    var countEl = $("#hard-boundaries-count");
+    var listEl = $("#hard-boundaries-list");
+    if (!block || !listEl) return;
+    var show = !!(model && model.showAssetCallout);
+    block.hidden = !show;
+    if (!show) return;
+    var views = model.assetViews || [];
+    var safety = views.filter(function (v) { return v.safetyCritical; }).length;
+    var out = views.filter(function (v) { return v.effectiveScope === "out-of-scope"; }).length;
+    var ro = views.filter(function (v) { return v.effectiveScope === "read-only"; }).length;
+    var line = views.length + " asset boundar" + (views.length === 1 ? "y" : "ies") + ": " +
+      safety + " safety-critical, " + out + " out of scope, " + ro + " read-only.";
+    if (model.assetImportWarning) line = model.assetImportWarning + " " + line;
+    if (countEl) countEl.textContent = line;
+    listEl.innerHTML = "";
+    views.forEach(function (view) {
+      var li = el("li");
+      var tags = (view.tags || []).join(" ");
+      var note = view.noteDisplay || "";
+      li.textContent = (tags ? tags + " " : "") + view.name + (view.layersText ? " (" + view.layersText + ")" : "") + (note ? ". " + note : ".");
+      listEl.appendChild(li);
+    });
+  }
+
+  function appendLayerAssetCue(card, layer) {
+    var model = currentAssetModel();
+    var views = (model.assetViews || []).filter(function (view) {
+      return (view.layerCodes || []).indexOf(layer.id) !== -1 &&
+        (view.effectiveScope === "out-of-scope" || view.effectiveScope === "read-only" || view.safetyCritical);
+    });
+    var failedLayers = assetApi().affectedLayerCodes(state);
+    var failed = model.assetImportFailed && failedLayers.indexOf(layer.id) !== -1;
+    if (!views.length && !failed) return;
+    var tier = layerTier(layer);
+    var cueLead = {
+      testable: "Testable directly (has exclusions)",
+      coordinate: "Authorization required (has exclusions)",
+      "out-of-scope": "Out of scope (asset limits also listed)",
+      unresolved: "Unresolved (asset limits also listed)"
+    };
+    var na = (state.layers[layer.id] || {}).ownerType === "na";
+    var lead = na ? "Not tested (asset limits also listed)" : (cueLead[tier.key] || (tier.label + " (has exclusions)"));
+    var bits = views.map(function (view) {
+      var bound = view.effectiveScope === "read-only" ? "NO WRITES" : (view.effectiveScope === "out-of-scope" ? "OUT OF SCOPE" : "IN SCOPE");
+      return view.name + ": " + bound + ".";
+    });
+    if (views.some(function (view) { return view.safetyCritical; })) bits.push("Includes a safety-critical asset.");
+    var btn = el("button", "layer-asset-cue");
+    btn.type = "button";
+    btn.textContent = lead + (bits.length ? " " + bits.join(" ") : "");
+    btn.addEventListener("click", function () {
+      openAssetSubsection(true);
+      if (views[0]) {
+        var row = document.getElementById("asset-row-" + views[0].id);
+        if (row) row.scrollIntoView({ block: "nearest" });
+      }
+    });
+    card.appendChild(btn);
+    if (failed) {
+      var failBtn = el("button", "layer-asset-cue");
+      failBtn.type = "button";
+      failBtn.textContent = "Asset boundary data could not be read. Check the original asset data before testing.";
+      failBtn.addEventListener("click", function () {
+        openSection(5);
+        var w = $("#asset-import-warning");
+        if (w) {
+          w.setAttribute("tabindex", "-1");
+          w.focus();
+        }
+      });
+      card.appendChild(failBtn);
+    }
+  }
+
+  function appendPreviewAssetCallout(root, model) {
+    if (!model || !model.showAssetCallout) return;
+    var box = el("div", "rec-asset-box" + (model.assetSafetyBanner ? " rec-asset-box--safety" : ""));
+    box.appendChild(el("div", "rec-block__h", model.assetHeading));
+    if (model.assetImportWarning) box.appendChild(el("p", "rec-block__p", "WARNING: " + model.assetImportWarning));
+    if (model.assetSafetyBanner) box.appendChild(el("p", "rec-block__p", model.assetSafetyBanner));
+    if (model.assetStandardLine) box.appendChild(el("p", "rec-block__p", model.assetStandardLine));
+    var ol = el("ol");
+    (model.assetViews || []).forEach(function (view) {
+      var li = el("li");
+      li.textContent = (view.tags || []).join(" ") + " " + view.id + ": " + view.name +
+        (view.layersText ? " (" + view.layersText + ")" : "") +
+        (view.noteDisplay ? ": " + view.noteDisplay : "");
+      (view.lines || []).forEach(function (line) {
+        li.appendChild(el("div", "rec-block__p", line));
+      });
+      ol.appendChild(li);
+    });
+    box.appendChild(ol);
+    root.appendChild(box);
   }
 
   /* ---------- live record ---------- */
@@ -1495,6 +1967,7 @@
       table.appendChild(row);
     });
     r.appendChild(table);
+    appendPreviewAssetCallout(r, RT().buildExportModel(exportContext("")));
     var autonomyLines = RT().autonomyDeclarationLines(state);
     if (autonomyLines.length) {
       var autoBlock = el("div", "rec-block");
@@ -1547,6 +2020,10 @@
       r.appendChild(ev);
     }
 
+    var modelForAuth = RT().buildExportModel(exportContext(""));
+    if (modelForAuth.assetAuthorizationReminder) {
+      r.appendChild(el("p", "rec-block__p", modelForAuth.assetAuthorizationReminder));
+    }
     var decKey = decisionCssKey(state.decision);
     var dec = el("div", "rec-decision rec-decision--" + decKey);
     dec.appendChild(el("span", "rec-decision__label", "Authorization status"));
@@ -1772,6 +2249,7 @@
         state.deploymentCharacteristics = selected;
         save();
         renderModelDesc();
+        renderAssetSection();
         renderRecord();
       });
     });
@@ -1822,6 +2300,7 @@
       if ((ls.otherName && String(ls.otherName).trim()) || (ls.authRef && String(ls.authRef).trim())) return true;
       if (ls.ownerType && ls.ownerType !== suggestedOwnerTypeForLayer(layer)) return true;
     }
+    if (RT() && RT().hasAssetEntries && RT().hasAssetEntries(state)) return true;
     return false;
   }
 
@@ -1856,6 +2335,8 @@
       out.inventoryLastReviewed = state.inventoryLastReviewed || "";
     }
     if (level === "L5") out.contractClauseRef = state.contractClauseRef || "";
+    var ser = RT() && RT().serializeAssetsForSave ? RT().serializeAssetsForSave(state) : { include: false };
+    if (ser.include) out.assets = ser.value;
     return out;
   }
   var IMPORT_FIELD_LIMITS = {
@@ -1977,6 +2458,8 @@
       var trimmedLabels = trimImportFields(data);
       state = normalizeState(Object.assign(defaultState(), data));
       save();
+      var details = $("#asset-boundaries");
+      if (details) delete details.dataset.assetInit;
       rerenderAll();
       if (state.autonomyConflict) {
         alert("This file names more than one autonomy level. Confirm the intended level before you continue.");
@@ -2236,19 +2719,88 @@
     ensureSpace(titleLines.length * 20 + 4);
     text(titleLines, M, y); y += titleLines.length * 20 + 4;
 
-    var metaPairs = model.metaPairs;
-    metaPairs.forEach(function (p) {
-      var valLines = wrapText(p[1] || "None", contentWidth - 96, 9, "normal", navy);
-      var rowH = Math.max(14, valLines.length * LH + 2);
-      ensureSpace(rowH);
-      setF(9, "bold", slate); text(p[0] + ":", M, y);
-      setF(9, "normal", navy);
-      for (var mi = 0; mi < valLines.length; mi++) {
-        text(valLines[mi], M + 96, y + mi * LH);
+    function drawAssetWarnings(continued) {
+      if (!model.showAssetCallout) return;
+      var boxX = M;
+      var boxW = contentWidth;
+      var heading = model.assetHeading + (continued ? " (continued)" : "");
+      var warnLines = [];
+      if (model.assetImportWarning) warnLines.push("WARNING: " + model.assetImportWarning);
+      if (model.assetSafetyBanner) warnLines.push(model.assetSafetyBanner);
+      if (model.assetStandardLine && !continued) warnLines.push(model.assetStandardLine);
+      var headLines = wrapText(heading, boxW - 16, 9, "bold", navy);
+      var wrappedWarn = [];
+      warnLines.forEach(function (line) {
+        wrapText(line, boxW - 16, 8, "bold", warnRed).forEach(function (part) { wrappedWarn.push(part); });
+      });
+      var boxH = 10 + headLines.length * LH_SM + wrappedWarn.length * LH_SM + 12;
+      ensureSpace(boxH);
+      doc.setDrawColor(0, 0, 0);
+      doc.setLineWidth(model.assetSafetyBanner ? 2.2 : 1.6);
+      if (model.assetSafetyBanner) {
+        doc.setLineWidth(1.2);
+        doc.rect(boxX, y - 8, boxW, boxH, "S");
+        doc.rect(boxX + 2.5, y - 6, boxW - 5, boxH - 4, "S");
+      } else {
+        doc.rect(boxX, y - 8, boxW, boxH, "S");
       }
-      y += rowH;
+      setF(9, "bold", navy);
+      writeWrapped(headLines, boxX + 8, LH_SM);
+      setF(8, "bold", warnRed);
+      writeWrapped(wrappedWarn, boxX + 8, LH_SM);
+      y += 6;
+    }
+
+    function drawAssetList() {
+      if (!model.showAssetCallout) return;
+      (model.assetViews || []).forEach(function (view, index) {
+        var line = view.calloutLine;
+        var extras = view.lines || [];
+        var parts = wrapText(line, contentWidth - 16, 9, "normal", navy);
+        var extraParts = [];
+        extras.forEach(function (extra) {
+          wrapText(extra, contentWidth - 24, 8, "normal", slate).forEach(function (p) { extraParts.push(p); });
+        });
+        var need = (parts.length + extraParts.length) * LH_SM + 8;
+        var beforeY = y;
+        ensureSpace(need);
+        if (mode === "paged" && y < beforeY && index > 0) {
+          drawAssetWarnings(true);
+        }
+        setF(9, "normal", navy);
+        writeWrapped(parts, M + 8, LH_SM);
+        setF(8, "normal", slate);
+        writeWrapped(extraParts, M + 16, LH_SM);
+        y += 4;
+      });
+    }
+
+    function drawMetaTable() {
+      var metaPairs = model.metaPairs;
+      metaPairs.forEach(function (p) {
+        var valLines = wrapText(p[1] || "None", contentWidth - 96, 9, "normal", navy);
+        var rowH = Math.max(14, valLines.length * LH + 2);
+        ensureSpace(rowH);
+        setF(9, "bold", slate); text(p[0] + ":", M, y);
+        setF(9, "normal", navy);
+        for (var mi = 0; mi < valLines.length; mi++) {
+          text(valLines[mi], M + 96, y + mi * LH);
+        }
+        y += rowH;
+      });
+      y += 8;
+    }
+
+    var metaH = 8;
+    (model.metaPairs || []).forEach(function (p) {
+      var valLines = wrapText(p[1] || "None", contentWidth - 96, 9, "normal", navy);
+      metaH += Math.max(14, valLines.length * LH + 2);
     });
-    y += 8;
+    var warningsFirst = !!(model.showAssetCallout && mode === "paged" && (y + metaH + 90 > contentBottom()));
+    if (warningsFirst) drawAssetWarnings(false);
+    drawMetaTable();
+    if (model.showAssetCallout && !warningsFirst) drawAssetWarnings(false);
+    if (model.showAssetCallout) drawAssetList();
 
     var inScope = model.inScope;
     var outScope = model.outScope;
@@ -2318,6 +2870,11 @@
     setF(11, "bold", [255, 255, 255]);
     text(model.authorizationLine, M + 12, y + 17);
     y += 42;
+    if (model.assetAuthorizationReminder) {
+      setF(9, "normal", navy);
+      writeWrapped(wrapText(model.assetAuthorizationReminder, contentWidth, 9, "normal", navy), M, LH);
+      y += 4;
+    }
 
     var authLines = wrapText(model.authorizerDisplay, 220, 9, "normal", navy);
     var dateLines = wrapText(model.dateDisplay, contentWidth - 332, 9, "normal", navy);
@@ -2397,7 +2954,7 @@
     var model = RT().buildExportModel(exportContext(new Date().toLocaleString()));
     var measured = renderRedteamPdf(jsPDF, model, Links, { mode: "measure" });
     var doc;
-    if (measured.overflow) {
+    if (measured.overflow || model.showAssetCallout) {
       doc = renderRedteamPdf(jsPDF, model, Links, { mode: "paged" });
     } else {
       doc = renderRedteamPdf(jsPDF, model, Links, { mode: "single", pageHeight: measured.finalH });
@@ -2595,6 +3152,7 @@
     if (mobileCount) mobileCount.textContent = "Required items left: " + counts.total;
     var summaryBtn = $("#rt-missing-summary-btn");
     if (summaryBtn) summaryBtn.textContent = "Review missing items (" + counts.total + ")";
+    renderHardBoundaries(RT().buildExportModel(exportContext("")));
   }
 
   function renderIndustryThreats() {
@@ -3315,7 +3873,35 @@
       ui.revealed = false;
       ui.touched = {};
       save();
+      var details = $("#asset-boundaries");
+      if (details) delete details.dataset.assetInit;
       rerenderAll();
+    });
+    var addBounds = $("#btn-add-asset-boundaries");
+    if (addBounds) addBounds.addEventListener("click", function () {
+      openAssetSubsection(true);
+    });
+    var addAsset = $("#btn-add-asset");
+    if (addAsset) addAsset.addEventListener("click", addAssetRow);
+    var gapsTo = $("#btn-gaps-to-assets");
+    if (gapsTo) gapsTo.addEventListener("click", function () {
+      openAssetSubsection(true);
+    });
+    var gotoErr = $("#btn-goto-asset-error");
+    if (gotoErr) gotoErr.addEventListener("click", function () {
+      openAssetSubsection(true);
+      var first = (state.assetIssues || []).filter(function (row) { return row.severity === "error" && row.assetId; })[0];
+      if (first) goToAssetError(first.assetId, first.field);
+    });
+    var showOrig = $("#btn-show-original-assets");
+    if (showOrig) showOrig.addEventListener("click", function () {
+      var pre = $("#asset-original-json");
+      if (pre) pre.hidden = !pre.hidden;
+    });
+    var dlOrig = $("#btn-download-original-assets");
+    if (dlOrig) dlOrig.addEventListener("click", function () {
+      var blob = new Blob([assetApi().jsonText(state.assetsOriginal)], { type: "application/json" });
+      downloadBlob(blob, "original-asset-data.json");
     });
     wireUiChrome();
   }
