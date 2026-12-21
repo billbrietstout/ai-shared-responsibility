@@ -97,6 +97,8 @@ jobs:
       - name: Red team optional per-asset scope boundaries
         run: |
           python3 -m pip install pypdf
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer
           npm install --prefix /tmp/axe-core --no-save axe-core
           export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
           node scripts/test_redteam_assets.js
