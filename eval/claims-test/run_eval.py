@@ -438,20 +438,43 @@ def normalize_quote(text: str | None) -> str:
     return re.sub(r"\s+", " ", (text or "").strip().strip("\"'")).lower()
 
 
-def claim_location_key(claim: dict) -> tuple:
+def claim_anchor(claim: dict) -> dict:
     anchor = claim.get("anchor") or claim.get("source_anchor") or {}
     if not isinstance(anchor, dict):
-        anchor = {}
-    heading = normalize_quote(anchor.get("heading"))
-    return (heading, anchor.get("line_start"), anchor.get("line_end"))
+        return {}
+    return anchor
+
+
+def claim_heading_key(claim: dict) -> str:
+    return normalize_quote(claim_anchor(claim).get("heading"))
+
+
+def claim_span(claim: dict) -> tuple | None:
+    anchor = claim_anchor(claim)
+    start = anchor.get("line_start")
+    end = anchor.get("line_end")
+    if start is None or end is None:
+        return None
+    return (start, end)
 
 
 def claim_quote_key(claim: dict) -> str:
-    anchor = claim.get("anchor") or claim.get("source_anchor") or {}
-    if not isinstance(anchor, dict):
-        anchor = {}
+    anchor = claim_anchor(claim)
     quote = anchor.get("quote") or claim.get("quote") or claim.get("text") or ""
     return normalize_quote(quote)
+
+
+def location_compatible(gold: dict, pred: dict) -> bool:
+    """Match heading and quote; use line spans only when both sides know them."""
+    if claim_heading_key(gold) != claim_heading_key(pred):
+        return False
+    if claim_quote_key(gold) != claim_quote_key(pred):
+        return False
+    gold_span = claim_span(gold)
+    pred_span = claim_span(pred)
+    if gold_span is not None and pred_span is not None and gold_span != pred_span:
+        return False
+    return True
 
 
 def is_child_claim(claim: dict) -> bool:
@@ -464,14 +487,10 @@ def pair_claims_one_to_one(gold_claims: list, pred_claims: list) -> dict:
     pred_rows = [c for c in pred_claims if isinstance(c, dict)]
 
     def candidates_for(gold: dict) -> list[int]:
-        g_loc = claim_location_key(gold)
-        g_quote = claim_quote_key(gold)
         g_assert = normalize_quote(gold.get("assertion"))
         hits = []
         for index, pred in enumerate(pred_rows):
-            if claim_location_key(pred) != g_loc:
-                continue
-            if claim_quote_key(pred) != g_quote:
+            if not location_compatible(gold, pred):
                 continue
             if is_child_claim(gold) or is_child_claim(pred):
                 p_assert = normalize_quote(pred.get("assertion"))

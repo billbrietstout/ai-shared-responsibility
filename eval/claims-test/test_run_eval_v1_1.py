@@ -959,5 +959,133 @@ class Gpt011RegressionTests(unittest.TestCase):
         self.assertTrue(row["verification"]["report_parity_ok"])
 
 
+def _null_claim_spans(claims):
+    for claim in claims:
+        for key in ("anchor", "source_anchor"):
+            anchor = claim.get(key)
+            if isinstance(anchor, dict):
+                anchor["line_start"] = None
+                anchor["line_end"] = None
+
+
+class Gpt012RegressionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gold_v10 = load_json(GOLD_V10)
+
+    def test_location_match_all_null_spans_matches_seven_of_seven(self):
+        pred = copy.deepcopy(self.gold_v10)
+        _null_claim_spans(pred["claims"])
+        gold = copy.deepcopy(self.gold_v10)
+        _null_claim_spans(gold["claims"])
+        row = run_eval.score_match_location(pred, gold)
+        self.assertEqual(row["matched"], 7)
+        self.assertEqual(row["coverage"], 1.0)
+        self.assertEqual(row["accuracy"], 1.0)
+        fixture = run_eval.score_fixture(pred, gold, None, "off", "location")
+        self.assertEqual(fixture["scores"]["matched"], 7)
+        self.assertEqual(fixture["scores"]["accuracy"], 1.0)
+
+    def test_location_match_null_spans_on_prediction_only(self):
+        pred = copy.deepcopy(self.gold_v10)
+        _null_claim_spans(pred["claims"])
+        row = run_eval.score_match_location(pred, self.gold_v10)
+        self.assertEqual(row["matched"], 7)
+        self.assertEqual(row["accuracy"], 1.0)
+
+    def test_location_match_null_spans_on_gold_only(self):
+        gold = copy.deepcopy(self.gold_v10)
+        _null_claim_spans(gold["claims"])
+        row = run_eval.score_match_location(self.gold_v10, gold)
+        self.assertEqual(row["matched"], 7)
+        self.assertEqual(row["accuracy"], 1.0)
+
+    def test_location_match_child_assertions_when_spans_missing(self):
+        gold = [
+            {
+                "id": "CLM-02.1",
+                "parent_claim_id": "CLM-02",
+                "assertion": "Tool platforms should log every call.",
+                "quote": "Tool platforms should log every call.",
+                "source_anchor": {
+                    "heading": "3. Logging as implied mitigation",
+                    "quote": "Tool platforms should log every call.",
+                    "line_start": None,
+                    "line_end": None,
+                },
+            },
+            {
+                "id": "CLM-02.2",
+                "parent_claim_id": "CLM-02",
+                "assertion": "Logs help investigators.",
+                "quote": "Logs help investigators.",
+                "source_anchor": {
+                    "heading": "3. Logging as implied mitigation",
+                    "quote": "Logs help investigators.",
+                    "line_start": None,
+                    "line_end": None,
+                },
+            },
+        ]
+        heading_only = [
+            {
+                "id": "CLM-99",
+                "source_anchor": {
+                    "heading": "3. Logging as implied mitigation",
+                    "quote": "Tool platforms should log every call.",
+                    "line_start": None,
+                    "line_end": None,
+                },
+            }
+        ]
+        pairing = run_eval.pair_claims_one_to_one(gold, heading_only)
+        self.assertEqual(pairing["matched_count"], 0)
+        swapped = [
+            dict(gold[1], id="CLM-10.1"),
+            dict(gold[0], id="CLM-10.2"),
+        ]
+        paired = run_eval.pair_claims_one_to_one(gold, swapped)
+        self.assertEqual(paired["matched_count"], 2)
+
+    def test_location_match_conflicting_known_spans_stay_unmatched(self):
+        gold = copy.deepcopy(self.gold_v10)
+        pred = copy.deepcopy(self.gold_v10)
+        pred["claims"][0]["id"] = "CLM-99"
+        pred["claims"][0]["anchor"]["line_start"] = 99
+        pred["claims"][0]["anchor"]["line_end"] = 100
+        pred["scores"][0]["claim_id"] = "CLM-99"
+        row = run_eval.score_match_location(pred, gold)
+        self.assertEqual(row["matched"], 6)
+        self.assertIn("CLM-01", row["missing"])
+        self.assertIn("CLM-99", row["additional"])
+
+    def test_location_match_ambiguous_heading_quote_without_spans(self):
+        pred = copy.deepcopy(self.gold_v10)
+        _null_claim_spans(pred["claims"])
+        clone = copy.deepcopy(pred["claims"][0])
+        clone["id"] = "CLM-08"
+        pred["claims"].append(clone)
+        gold = copy.deepcopy(self.gold_v10)
+        _null_claim_spans(gold["claims"])
+        row = run_eval.score_match_location(pred, gold)
+        self.assertLess(row["matched"], 7)
+        self.assertIn("CLM-01", row["ambiguous"])
+
+    def test_exact_id_matching_unchanged_with_null_spans(self):
+        pred = copy.deepcopy(self.gold_v10)
+        _null_claim_spans(pred["claims"])
+        exact = run_eval.score_match(pred, self.gold_v10)
+        self.assertEqual(exact["mode"], "exact")
+        self.assertEqual(exact["matched"], 7)
+        self.assertEqual(exact["accuracy"], 1.0)
+        pred["claims"][0]["id"] = "CLM-99"
+        pred["scores"][0]["claim_id"] = "CLM-99"
+        exact_renumbered = run_eval.score_match(pred, self.gold_v10)
+        self.assertEqual(exact_renumbered["matched"], 6)
+        self.assertIn("CLM-01", exact_renumbered["missing"])
+        located = run_eval.score_match_location(pred, self.gold_v10)
+        self.assertEqual(located["matched"], 7)
+
+
 if __name__ == "__main__":
     raise SystemExit(unittest.main(verbosity=2))
