@@ -6,7 +6,8 @@ Usage:
   python3 eval/claims-test/run_eval.py --write-gold-echo
   python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/gold-echo
   python3 eval/claims-test/run_eval.py --write-v11-echo
-  python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/v11-echo
+  python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/v11-echo --verification on
+  python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/live --verification auto --claim-match location
 
 Prediction layout:
   <pred>/<fixture_id>/assessment.json
@@ -37,16 +38,21 @@ FINDING_LABELS = tuple(
     sorted(VERIFICATION_FINDINGS, key=len, reverse=True)
 )
 CLAIM_ID_RE = re.compile(r"^CLM-[0-9]+(?:\.[0-9]+)?$")
-PARENT_BLOCK_RE = re.compile(
-    r"^### Claim verification\s+/\s+(CLM-[0-9]+)\s*$"
+BLOCK_HEADING_RE = re.compile(
+    r"^#{3,4}\s+(?:Claim verification\s*/\s*)?(CLM-[0-9]+(?:\.[0-9]+)?)\s*$",
+    re.IGNORECASE,
 )
-CHILD_BLOCK_RE = re.compile(r"^#### (CLM-[0-9]+\.[0-9]+)\s*$")
-FINDING_ROW_RE = re.compile(r"^Verification finding\s+(.+)$")
-EVIDENCE_ROW_RE = re.compile(r"^Evidence reviewed\s+(.+)$")
+FINDING_ROW_RE = re.compile(r"^verification finding\s*:?\s*(.+)$", re.IGNORECASE)
+EVIDENCE_ROW_RE = re.compile(r"^evidence(?:\s+reviewed)?\s*:?\s*(.+)$", re.IGNORECASE)
 EVD_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9-])(EVD-[0-9]+)(?![0-9])")
 CLAIM_HEADING_SECTION_RE = re.compile(
     r"^## Claim verification\s*$", re.MULTILINE
 )
+POSITIVE_FINDINGS = {
+    "Conditional",
+    "Confirmed within scope",
+    "Contradicted",
+}
 SCORES = {"Supported", "Partial", "Unsupported", "Out of scope", "Blocked"}
 TAGS = {"GenAI", "LLM", "AI", "ML", "Agent"}
 CHANNELS = {"google-docs", "github-md", "published"}
@@ -145,15 +151,24 @@ def collect_predictions(pred_dir: Path) -> dict:
     return found
 
 
+def value_type_name(value) -> str:
+    if value is None:
+        return "null"
+    return type(value).__name__
+
+
 def malformed_row_issues(rows, label: str) -> list[str]:
     issues = []
     if rows is None:
         return issues
     if not isinstance(rows, list):
-        return [f"{label} is not an array"]
+        return [f"{label} is not an array (expected array, got {value_type_name(rows)})"]
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
-            issues.append(f"{label}[{index}] is not an object")
+            issues.append(
+                f"{label}[{index}] is not an object "
+                f"(expected object, got {value_type_name(row)})"
+            )
     return issues
 
 
@@ -384,8 +399,16 @@ def report_id_issues(obj: dict, gold: dict) -> list[str]:
 
 
 def score_match(pred: dict, gold: dict) -> dict:
-    gold_scores = {s["claim_id"]: s["score"] for s in gold.get("scores") or []}
-    pred_scores = {s.get("claim_id"): s.get("score") for s in pred.get("scores") or []}
+    gold_scores = {
+        s["claim_id"]: s["score"]
+        for s in gold.get("scores") or []
+        if isinstance(s, dict) and s.get("claim_id")
+    }
+    pred_scores = {
+        s.get("claim_id"): s.get("score")
+        for s in pred.get("scores") or []
+        if isinstance(s, dict) and s.get("claim_id")
+    }
     matched = 0
     missing = []
     mismatched = []
@@ -403,6 +426,155 @@ def score_match(pred: dict, gold: dict) -> dict:
         "missing": missing,
         "mismatched": mismatched,
         "accuracy": round(matched / total, 4),
+        "mode": "exact",
+    }
+
+
+def normalize_quote(text: str | None) -> str:
+    return re.sub(r"\s+", " ", (text or "").strip().strip("\"'")).lower()
+
+
+def claim_location_key(claim: dict) -> tuple:
+    anchor = claim.get("anchor") or claim.get("source_anchor") or {}
+    if not isinstance(anchor, dict):
+        anchor = {}
+    heading = normalize_quote(anchor.get("heading"))
+    return (heading, anchor.get("line_start"), anchor.get("line_end"))
+
+
+def claim_quote_key(claim: dict) -> str:
+    anchor = claim.get("anchor") or claim.get("source_anchor") or {}
+    if not isinstance(anchor, dict):
+        anchor = {}
+    quote = anchor.get("quote") or claim.get("quote") or claim.get("text") or ""
+    return normalize_quote(quote)
+
+
+def is_child_claim(claim: dict) -> bool:
+    cid = str(claim.get("id") or "")
+    return bool(claim.get("parent_claim_id")) or ("." in cid)
+
+
+def pair_claims_one_to_one(gold_claims: list, pred_claims: list) -> dict:
+    gold_rows = [c for c in gold_claims if isinstance(c, dict)]
+    pred_rows = [c for c in pred_claims if isinstance(c, dict)]
+
+    def candidates_for(gold: dict) -> list[int]:
+        g_loc = claim_location_key(gold)
+        g_quote = claim_quote_key(gold)
+        g_assert = normalize_quote(gold.get("assertion"))
+        hits = []
+        for index, pred in enumerate(pred_rows):
+            if claim_location_key(pred) != g_loc:
+                continue
+            if claim_quote_key(pred) != g_quote:
+                continue
+            if is_child_claim(gold) or is_child_claim(pred):
+                p_assert = normalize_quote(pred.get("assertion"))
+                if not g_assert or not p_assert or g_assert != p_assert:
+                    continue
+            hits.append(index)
+        return hits
+
+    gold_hits = [candidates_for(g) for g in gold_rows]
+    pred_used = {i: [] for i in range(len(pred_rows))}
+    for g_index, hits in enumerate(gold_hits):
+        for p_index in hits:
+            pred_used[p_index].append(g_index)
+
+    matched = []
+    missing = []
+    ambiguous = []
+    claimed_pred = set()
+    claimed_gold = set()
+    for g_index, hits in enumerate(gold_hits):
+        unique = [
+            p_index
+            for p_index in hits
+            if len(pred_used[p_index]) == 1 and len(hits) == 1
+        ]
+        if len(unique) == 1:
+            p_index = unique[0]
+            matched.append(
+                {
+                    "gold_id": gold_rows[g_index].get("id"),
+                    "pred_id": pred_rows[p_index].get("id"),
+                }
+            )
+            claimed_pred.add(p_index)
+            claimed_gold.add(g_index)
+        elif not hits:
+            missing.append(gold_rows[g_index].get("id"))
+        else:
+            ambiguous.append(gold_rows[g_index].get("id"))
+
+    additional = []
+    for p_index, pred in enumerate(pred_rows):
+        if p_index in claimed_pred:
+            continue
+        if pred_used[p_index]:
+            ambiguous.append(pred.get("id"))
+        else:
+            additional.append(pred.get("id"))
+
+    gold_n = len(gold_rows)
+    matched_n = len(matched)
+    if matched_n > gold_n:
+        matched = matched[:gold_n]
+        matched_n = gold_n
+    coverage = round(matched_n / gold_n, 4) if gold_n else None
+    return {
+        "gold_claims": gold_n,
+        "matched": matched,
+        "matched_count": matched_n,
+        "missing": missing,
+        "additional": additional,
+        "ambiguous": ambiguous,
+        "coverage": coverage,
+    }
+
+
+def score_match_location(pred: dict, gold: dict) -> dict:
+    pairing = pair_claims_one_to_one(gold.get("claims") or [], pred.get("claims") or [])
+    gold_scores = {
+        s["claim_id"]: s["score"]
+        for s in gold.get("scores") or []
+        if isinstance(s, dict) and s.get("claim_id")
+    }
+    pred_scores = {
+        s.get("claim_id"): s.get("score")
+        for s in pred.get("scores") or []
+        if isinstance(s, dict) and s.get("claim_id")
+    }
+    agree = 0
+    mismatched = []
+    for pair in pairing["matched"]:
+        gold_score = gold_scores.get(pair["gold_id"])
+        pred_score = pred_scores.get(pair["pred_id"])
+        if gold_score == pred_score:
+            agree += 1
+        else:
+            mismatched.append(
+                {
+                    "gold_id": pair["gold_id"],
+                    "pred_id": pair["pred_id"],
+                    "gold": gold_score,
+                    "pred": pred_score,
+                }
+            )
+    matched_n = pairing["matched_count"]
+    accuracy = round(agree / matched_n, 4) if matched_n else None
+    return {
+        "gold_claims": pairing["gold_claims"],
+        "matched": matched_n,
+        "matched_pairs": pairing["matched"],
+        "missing": pairing["missing"],
+        "additional": pairing["additional"],
+        "ambiguous": pairing["ambiguous"],
+        "mismatched": mismatched,
+        "coverage": pairing["coverage"],
+        "accuracy": accuracy,
+        "mode": "location",
     }
 
 
@@ -433,7 +605,8 @@ def verification_link_issues(obj: dict) -> list[str]:
     issues.extend(duplicate_id_issues(evidence_rows, "id", "verification evidence id"))
     dict_claims = [c for c in (claim_rows if isinstance(claim_rows, list) else []) if isinstance(c, dict)]
     dict_evidence = [e for e in (evidence_rows if isinstance(evidence_rows, list) else []) if isinstance(e, dict)]
-    evidence_ids = {e.get("id") for e in dict_evidence if e.get("id")}
+    evidence_by_id = {e.get("id"): e for e in dict_evidence if e.get("id")}
+    evidence_ids = set(evidence_by_id)
     roca_rows = obj.get("roca") or []
     issues.extend(malformed_row_issues(roca_rows, "roca"))
     roca_ids = {
@@ -471,6 +644,18 @@ def verification_link_issues(obj: dict) -> list[str]:
             issues.append(f"{cid} lacks-evidence must be Inconclusive")
         if finding is not None and finding not in VERIFICATION_FINDINGS:
             issues.append(f"{cid} finding not in enum")
+        if finding in POSITIVE_FINDINGS:
+            cited = [eid for eid in (claim.get("evidence_ids") or []) if eid in evidence_by_id]
+            independent = [
+                eid
+                for eid in cited
+                if evidence_by_id[eid].get("independence") == "independent"
+            ]
+            if not cited or not independent:
+                issues.append(
+                    f"{cid} {finding} requires independent evidence; "
+                    "not-independent draft records cannot establish that finding"
+                )
     return issues
 
 
@@ -485,17 +670,24 @@ def _claim_verification_section(markdown: str) -> str | None:
     return rest
 
 
+def _normalize_md_row(line: str) -> str:
+    text = line.strip()
+    text = re.sub(r"^[-*]\s+", "", text)
+    text = text.replace("**", "")
+    return re.sub(r"\s+", " ", text).strip()
+
+
 def _parse_claim_blocks(section: str) -> tuple[dict[str, str], list[str]]:
     issues = []
     lines = section.splitlines()
     starts = []
     for index, line in enumerate(lines):
-        parent = PARENT_BLOCK_RE.match(line.strip())
-        child = CHILD_BLOCK_RE.match(line.strip())
-        if parent:
-            starts.append((index, parent.group(1), "parent"))
-        elif child:
-            starts.append((index, child.group(1), "child"))
+        match = BLOCK_HEADING_RE.match(_normalize_md_row(line))
+        if not match:
+            continue
+        cid = match.group(1)
+        kind = "child" if "." in cid else "parent"
+        starts.append((index, cid, kind))
     seen = []
     blocks = {}
     for pos, (index, cid, kind) in enumerate(starts):
@@ -508,37 +700,79 @@ def _parse_claim_blocks(section: str) -> tuple[dict[str, str], list[str]]:
     return blocks, issues
 
 
-def _finding_from_block(body: str) -> tuple[str | None, bool]:
-    """Return (finding_or_none, has_finding_row)."""
+def _parse_finding_text(rest: str) -> str | None:
+    rest = rest.strip()
+    if rest.lower().startswith("excluded"):
+        return None
+    for label in FINDING_LABELS:
+        if rest == label or rest.startswith(label + ".") or rest.startswith(label + " "):
+            return label
+        if rest.startswith(label + ":"):
+            return label
+    return rest.split(".", 1)[0].strip() or None
+
+
+def _finding_rows_from_block(body: str) -> tuple[list[str | None], list[str]]:
+    issues = []
+    findings = []
     for line in body.splitlines():
-        match = FINDING_ROW_RE.match(line.strip())
+        match = FINDING_ROW_RE.match(_normalize_md_row(line))
         if not match:
             continue
-        rest = match.group(1).strip()
-        if rest.lower().startswith("excluded"):
-            return None, True
-        for label in FINDING_LABELS:
-            if rest == label or rest.startswith(label + ".") or rest.startswith(label + " "):
-                return label, True
-        return rest.split(".", 1)[0].strip() or None, True
-    return None, False
+        findings.append(_parse_finding_text(match.group(1)))
+    if len(findings) > 1:
+        issues.append("duplicate verification finding rows")
+        unique = []
+        for item in findings:
+            if item not in unique:
+                unique.append(item)
+        if len(unique) > 1:
+            issues.append("conflicting verification finding rows")
+    return findings, issues
 
 
-def _evidence_from_block(body: str) -> list[str]:
+def _finding_from_block(body: str) -> tuple[str | None, bool, list[str]]:
+    findings, issues = _finding_rows_from_block(body)
+    if not findings:
+        return None, False, issues
+    return findings[0], True, issues
+
+
+def _evidence_rows_from_block(body: str) -> tuple[list[list[str]], list[str]]:
+    issues = []
+    rows = []
     for line in body.splitlines():
-        match = EVIDENCE_ROW_RE.match(line.strip())
+        match = EVIDENCE_ROW_RE.match(_normalize_md_row(line))
         if not match:
             continue
         rest = match.group(1).strip()
         if rest.lower() in {"none", "n/a", ""}:
-            return []
+            rows.append([])
+            continue
         seen = []
         for eid in EVD_TOKEN_RE.findall(rest):
-            if eid in seen:
-                continue
-            seen.append(eid)
-        return seen
-    return []
+            if eid not in seen:
+                seen.append(eid)
+        rows.append(seen)
+    if len(rows) > 1:
+        issues.append("duplicate evidence rows")
+    return rows, issues
+
+
+def _evidence_from_block(body: str) -> tuple[list[str], list[str], bool]:
+    rows, issues = _evidence_rows_from_block(body)
+    if not rows:
+        return [], issues, False
+    return rows[0], issues, True
+
+
+def _block_has_row(body: str, prefix: str) -> bool:
+    needle = prefix.lower()
+    for line in body.splitlines():
+        normalized = _normalize_md_row(line).lower()
+        if normalized.startswith(needle):
+            return True
+    return False
 
 
 def verification_export_rows(obj: dict) -> tuple[list[str], dict[str, dict]]:
@@ -576,8 +810,13 @@ def verification_report_parity(obj: dict) -> list[str]:
         if body is None:
             issues.append(f"report missing verification claim block {cid}")
             continue
+        if not _block_has_row(body, "writing support"):
+            issues.append(f"report missing Writing support row for {cid}")
+        if not _block_has_row(body, "accountability record"):
+            issues.append(f"report missing Accountability record row for {cid}")
         expected_finding = row.get("finding")
-        report_finding, has_finding_row = _finding_from_block(body)
+        report_finding, has_finding_row, finding_issues = _finding_from_block(body)
+        issues.extend(f"{msg} for {cid}" for msg in finding_issues)
         if expected_finding is None:
             if not has_finding_row:
                 issues.append(f"report missing excluded finding row for {cid}")
@@ -592,7 +831,10 @@ def verification_report_parity(obj: dict) -> list[str]:
                 f"report finding {report_finding} for {cid} does not match export {expected_finding}"
             )
         expected_ids = list(row.get("evidence_ids") or [])
-        report_ids = _evidence_from_block(body)
+        report_ids, evidence_issues, has_evidence_row = _evidence_from_block(body)
+        issues.extend(f"{msg} for {cid}" for msg in evidence_issues)
+        if not has_evidence_row:
+            issues.append(f"report missing Evidence row for {cid}")
         for eid in expected_ids:
             if eid not in report_ids:
                 issues.append(f"report missing evidence reference {eid} for {cid}")
@@ -627,7 +869,8 @@ def verification_report_parity(obj: dict) -> list[str]:
             continue
         found = False
         for body in blocks.values():
-            if eid in _evidence_from_block(body):
+            ids, _, has_row = _evidence_from_block(body)
+            if has_row and eid in ids:
                 found = True
                 break
         if not found:
@@ -639,10 +882,12 @@ def verification_finding_match(pred: dict, gold: dict) -> dict:
     gold_rows = {
         c["id"]: c.get("finding")
         for c in (gold.get("verification") or {}).get("claims") or []
+        if isinstance(c, dict) and c.get("id")
     }
     pred_rows = {
         c.get("id"): c.get("finding")
         for c in (pred.get("verification") or {}).get("claims") or []
+        if isinstance(c, dict) and c.get("id")
     }
     matched = 0
     missing = []
@@ -747,11 +992,58 @@ def disabled_path_result(
     }
 
 
+def verification_finding_match_location(pred: dict, gold: dict) -> dict:
+    gold_claims = (gold.get("verification") or {}).get("claims") or []
+    pred_claims = (pred.get("verification") or {}).get("claims") or []
+    pairing = pair_claims_one_to_one(gold_claims, pred_claims)
+    gold_findings = {
+        c.get("id"): c.get("finding")
+        for c in gold_claims
+        if isinstance(c, dict)
+    }
+    pred_findings = {
+        c.get("id"): c.get("finding")
+        for c in pred_claims
+        if isinstance(c, dict)
+    }
+    agree = 0
+    mismatched = []
+    for pair in pairing["matched"]:
+        gold_finding = gold_findings.get(pair["gold_id"])
+        pred_finding = pred_findings.get(pair["pred_id"])
+        if gold_finding == pred_finding:
+            agree += 1
+        else:
+            mismatched.append(
+                {
+                    "gold_id": pair["gold_id"],
+                    "pred_id": pair["pred_id"],
+                    "gold": gold_finding,
+                    "pred": pred_finding,
+                }
+            )
+    matched_n = pairing["matched_count"]
+    accuracy = round(agree / matched_n, 4) if matched_n else None
+    return {
+        "gold_claims": pairing["gold_claims"],
+        "matched": matched_n,
+        "matched_pairs": pairing["matched"],
+        "missing": pairing["missing"],
+        "additional": pairing["additional"],
+        "ambiguous": pairing["ambiguous"],
+        "mismatched": mismatched,
+        "coverage": pairing["coverage"],
+        "accuracy": accuracy,
+        "mode": "location",
+    }
+
+
 def score_verification(
     pred: dict,
     gold_v11: dict | None,
     mode: str,
     gold_v10: dict | None = None,
+    claim_match: str = "exact",
 ) -> dict:
     enabled_pred = verification_on(pred)
     carries_verification = "verification" in pred
@@ -796,11 +1088,12 @@ def score_verification(
     schema = schema_v11_issues(pred)
     links = verification_link_issues(pred)
     parity = verification_report_parity(pred)
-    findings = (
-        verification_finding_match(pred, gold_v11)
-        if gold_v11
-        else empty_findings()
-    )
+    if gold_v11 and claim_match == "location":
+        findings = verification_finding_match_location(pred, gold_v11)
+    elif gold_v11:
+        findings = verification_finding_match(pred, gold_v11)
+    else:
+        findings = empty_findings()
     return {
         "enabled": True,
         "scoring_skipped": False,
@@ -817,7 +1110,13 @@ def score_verification(
     }
 
 
-def score_fixture(pred: dict, gold: dict, gold_v11: dict | None = None, verification_mode: str = "auto") -> dict:
+def score_fixture(
+    pred: dict,
+    gold: dict,
+    gold_v11: dict | None = None,
+    verification_mode: str = "auto",
+    claim_match: str = "exact",
+) -> dict:
     if not isinstance(pred, dict):
         return {
             "schema_ok": False,
@@ -837,24 +1136,31 @@ def score_fixture(pred: dict, gold: dict, gold_v11: dict | None = None, verifica
                 "missing": [s["claim_id"] for s in gold.get("scores") or []],
                 "mismatched": [],
                 "accuracy": 0.0,
+                "mode": claim_match,
             },
             "verification": skipped_verification(),
             "absolute_coverage_gold": (gold.get("qa") or {}).get("absolute_coverage_ids") or [],
             "absolute_coverage_pred": [],
         }
     schema = schema_issues(pred)
+    if claim_match == "location":
+        scores = score_match_location(pred, gold)
+    else:
+        scores = score_match(pred, gold)
     try:
         roca = roca_issues(pred)
         sug = suggestion_issues(pred)
         repro = reproduction_issues(pred)
         report = report_id_issues(pred, gold)
-        scores = score_match(pred, gold)
-        verification = score_verification(pred, gold_v11, verification_mode, gold)
+        verification = score_verification(
+            pred, gold_v11, verification_mode, gold, claim_match
+        )
         pred_coverage = (pred.get("qa") or {}).get("absolute_coverage_ids") or []
     except (AttributeError, TypeError, ValueError) as exc:
+        tags_ok = not any("illegal tag" in i for i in schema)
         return {
-            "schema_ok": False,
-            "schema_issues": schema + [f"malformed assessment: {exc}"],
+            "schema_ok": not schema,
+            "schema_issues": schema,
             "roca_ok": False,
             "roca_issues": [],
             "suggestion_ok": False,
@@ -863,15 +1169,26 @@ def score_fixture(pred: dict, gold: dict, gold_v11: dict | None = None, verifica
             "reproduction_issues": [],
             "report_ids_ok": False,
             "report_issues": [],
-            "tag_rules_ok": False,
-            "scores": score_match({"scores": []}, gold) if gold else {
-                "gold_claims": 0,
-                "matched": 0,
-                "missing": [],
-                "mismatched": [],
-                "accuracy": 0.0,
+            "tag_rules_ok": tags_ok,
+            "scores": scores,
+            "verification": {
+                "enabled": True,
+                "scoring_skipped": False,
+                "legacy_valid": False,
+                "legacy_issues": [],
+                "inconsistent_payload": False,
+                "schema_ok": False,
+                "schema_issues": [
+                    "malformed verification record (expected object)"
+                ],
+                "link_ok": False,
+                "link_issues": [
+                    "malformed verification record (expected object)"
+                ],
+                "report_parity_ok": False,
+                "report_parity_issues": [],
+                "findings": empty_findings(gold_v11),
             },
-            "verification": skipped_verification(),
             "absolute_coverage_gold": (gold.get("qa") or {}).get("absolute_coverage_ids") or [],
             "absolute_coverage_pred": [],
         }
@@ -965,6 +1282,16 @@ def main() -> None:
         default=None,
         help="Write JSON report to this path.",
     )
+    parser.add_argument(
+        "--claim-match",
+        choices=("exact", "location"),
+        default="exact",
+        help=(
+            "exact pairs Writing support scores by claim id (historical). "
+            "location pairs independent live runs one-to-one by heading, line "
+            "range, and normalized quotation; child assertions must also match."
+        ),
+    )
     args = parser.parse_args()
     echo_dir = HERE / "runs" / "gold-echo"
     v11_dir = HERE / "runs" / "v11-echo"
@@ -1020,11 +1347,18 @@ def main() -> None:
                 gold,
                 golds_v11.get(fixture_id),
                 args.verification,
+                args.claim_match,
             )
-        except (AttributeError, TypeError, ValueError) as exc:
+        except (AttributeError, TypeError, ValueError):
+            if args.claim_match == "location":
+                scores = score_match_location(pred, gold)
+            else:
+                scores = score_match(pred, gold)
             row = {
                 "schema_ok": False,
-                "schema_issues": [f"malformed assessment: {exc}"],
+                "schema_issues": [
+                    "malformed assessment (expected object in a record array)"
+                ],
                 "roca_ok": False,
                 "roca_issues": [],
                 "suggestion_ok": False,
@@ -1034,13 +1368,7 @@ def main() -> None:
                 "report_ids_ok": False,
                 "report_issues": [],
                 "tag_rules_ok": False,
-                "scores": {
-                    "gold_claims": len(gold.get("scores") or []),
-                    "matched": 0,
-                    "missing": [s["claim_id"] for s in gold.get("scores") or []],
-                    "mismatched": [],
-                    "accuracy": 0.0,
-                },
+                "scores": scores,
                 "verification": skipped_verification(),
                 "absolute_coverage_gold": (gold.get("qa") or {}).get("absolute_coverage_ids") or [],
                 "absolute_coverage_pred": [],

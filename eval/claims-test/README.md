@@ -32,6 +32,7 @@ python3 eval/claims-test/run_eval.py --write-gold-echo
 python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/gold-echo
 python3 eval/claims-test/run_eval.py --write-v11-echo
 python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/v11-echo --verification on
+python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/live --verification auto --claim-match location
 python3 eval/claims-test/test_run_eval_v1_1.py
 ```
 
@@ -60,6 +61,23 @@ same as proving a legacy export is valid: the disabled path checks that
 verification fields are absent and, for the gold echo, compares the file
 with unchanged `expected.json`. The known version 1.0 `suggestion_item.oneOf`
 overlap stays a separate Draft 2020-12 defect.
+
+`--claim-match exact` (default) pairs Writing support scores by claim id
+and is the historical regression path. `--claim-match location` is for
+independent live runs: pair claims one-to-one by heading, line range, and
+normalized quotation. A child assertion must also match; a section heading
+alone is not enough. The report lists `matched`, `missing`, `additional`,
+and `ambiguous` separately and shows `coverage` next to accuracy on the
+matched pairs. Seven reference claims cannot produce eight matched gold
+claims.
+
+Live COS-010 sessions (verification omitted, false, and true) should use:
+
+```
+python3 eval/claims-test/run_eval.py --pred <live-dir> --verification auto --claim-match location
+python3 eval/claims-test/run_eval.py --pred <live-dir> --verification off --claim-match location
+python3 eval/claims-test/run_eval.py --pred <live-dir> --verification on --claim-match location
+```
 
 An enabled export scored with `--verification off` fails. An export with
 `verification_enabled` false that still carries a `verification` object

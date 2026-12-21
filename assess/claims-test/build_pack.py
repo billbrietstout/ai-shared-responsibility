@@ -1021,7 +1021,7 @@ For each claim:
 1. risk_id from inventory, or null if the claim names no failure mode.
 2. obligation: statute, regulation, or contract that binds mitigation. Quote the draft or a pinned source. kind is statute, regulation, or contract. id is the identifier the draft uses, or null.
 3. control: the mechanism that implements the obligation. Prefer a NIST SP 800-53 id when the draft names one. catalog and id may be null when unnamed.
-4. accountable_party: exactly one. kind is job-title or srf-persona. If the draft says shared, set party_raw to that phrase and accountable_party to null. Track B may later fill an SRF persona from injected data.
+4. accountable_party: exactly one. kind is job-title or persona. If the draft says shared, set party_raw to that phrase and accountable_party to null. Track B may later fill an SRF persona from injected data.
 5. if_condition: the case in which this row applies (for example "if the agent holds a delegated user token"). Empty string when the claim is unconditional.
 6. layer: L1-L5 when the draft names it; otherwise null.
 
@@ -1038,7 +1038,7 @@ Return JSON:
       "risk_id": "RSK-01",
       "obligation": {"kind": "regulation|statute|contract|null", "id": null, "statement": ""},
       "control": {"catalog": "NIST SP 800-53|null", "id": null, "statement": ""},
-      "accountable_party": {"kind": "job-title|srf-persona|null", "id": null, "name": null},
+      "accountable_party": {"kind": "job-title|persona|null", "id": null, "name": null},
       "party_raw": "",
       "if_condition": "",
       "layer": null,
@@ -1168,6 +1168,8 @@ Finding rules:
 - Confirmed within scope: direct inspection of the relevant passage or empirical evidence supports the precise claim within its bounds, with independent support. Passing samples alone cannot confirm a universal guarantee.
 - Contradicted: an authenticated observation conflicts with the claim under matching scope and conditions. Record the specific conflict and the evidence locator. All four applicability tests must pass: scope_match, condition_match, verified_observation, authentication.
 - excluded-out-of-scope: state the exclusion and set finding to null. An excluded example cannot decide the parent claim.
+
+A not-independent draft record cannot support Confirmed within scope, Conditional, or Contradicted. Those findings need at least one independent evidence record. The draft only shows what the author wrote. After an attempted check without adequate independent evidence, use Inconclusive. If no independent check began, use Untested. Keep textual observations separate from operational claims.
 
 Whenever a narrower Inconclusive follow-up assessment is recorded next to a Contradicted unrestricted claim, state explicitly in one plain sentence: The original unrestricted claim remains contradicted. Do not let the follow-up be read as softening that verdict.
 
@@ -1579,7 +1581,27 @@ Write in this order:
 2. Scorecard table: claim id, score, one-line reason, roca_id. Counts per score.
 3. If prior_assessment_id is set, a delta table (claim id, prior score, current score, delta). If no prior scorecard, say so in one sentence.
 4. ROCA table: claim id, risk, obligation, control, owner, if_condition. Empty cells stay empty; do not write Shared as owner.
-4b. Claim verification: include this heading only when verification is present. One block per parent claim after the ROCA table. Print the exact parent quotation once. For a split claim, nest the children under it and repeat the four rows for each child, including Writing support and Accountability record under every child. Identify the parent Writing support score explicitly (parent score for CLM-NN). Never assign the child a new Writing support score. Fixed rows in this order: Writing support, Accountability record, Evidence reviewed, Verification finding. Never merge accountability and verification into one badge, color, or sentence. Use no check mark for accountability. Complete appears only in the accountability row, always followed by for this claim. The accountability row names exactly one accountable party per control. Then an Exceptions considered list using the four exception labels. Every verification claim identifier, finding, and Evidence (EVD) identifier (EVD-nn) must appear in this markdown inside that parent or child block. When verification is absent, skip this heading so the report stays legacy compatible. One line: Writing support describes the draft and Accountability record shows who owns the control. Neither proves that the control works. Attribution: this method is independently proposed and is not part of the Coalition for Secure Artificial Intelligence (CoSAI) Shared Responsibility Framework version 1.0. Do not present verification findings as CoSAI findings. Use Section 3 (never the section sign). Whenever a narrower Inconclusive follow-up sits next to a Contradicted unrestricted claim, write: The original unrestricted claim remains contradicted.
+4b. Claim verification: include this heading only when verification is present. One block per parent claim after the ROCA table. Print the exact parent quotation once. For a split claim, nest the children under it and repeat the four rows for each child, including Writing support and Accountability record under every child. Identify the parent Writing support score explicitly (parent score for CLM-NN). Never assign the child a new Writing support score. Use this parent block template:
+
+### CLM-01
+
+> quoted parent sentence
+
+- **Writing support:** Supported (parent score for CLM-01)
+- **Accountability record:** Complete for this claim. Name the one owner.
+- **Evidence:** EVD-01
+- **Verification finding:** Untested
+
+Use this child block template:
+
+#### CLM-02.1
+
+- **Writing support:** Partial (parent score for CLM-02; not a new child score)
+- **Accountability record:** Incomplete for this claim. Name the gap.
+- **Evidence:** EVD-03
+- **Verification finding:** Inconclusive
+
+One finding row and one evidence row per block. Do not add a second finding row. Never merge accountability and verification into one badge, color, or sentence. Use no check mark for accountability. Complete appears only in the accountability row, always followed by for this claim. The accountability row names exactly one accountable party per control. Then an Exceptions considered list using the four exception labels. Every verification claim identifier, finding, and Evidence (EVD) identifier (EVD-nn) must appear in this markdown inside that parent or child block. On first use of an Evidence (EVD) identifier in the reader report, write that EVD-01 identifies an evidence record. Keep EVD-01 unchanged in JSON. When verification is absent, skip this heading so the report stays legacy compatible. One line: Writing support describes the draft and Accountability record shows who owns the control. Neither proves that the control works. Attribution: this method is independently proposed and is not part of the Coalition for Secure Artificial Intelligence (CoSAI) Shared Responsibility Framework version 1.0. Do not present verification findings as CoSAI findings. Use Section 3 (never the section sign). Whenever a narrower Inconclusive follow-up sits next to a Contradicted unrestricted claim, write: The original unrestricted claim remains contradicted.
 5. Foundations: axioms, invariables, principles, references. Mark provisional.
 6. Published attack classes: heading exactly that phrase. One line above the table: the attack inventory version read and how many rows came from it, or that the inventory could not be read. Table of ATT id, name, family, draft overlap (named, implied, omitted), catalog or paper. Counts per overlap. If attacks.items is empty, stop and rerun C-attacks; do not substitute a draft-only risk list. No reproduction steps.
 7. Inventory: draft-treated risk id, linked ATT ids, failure mode, tags. No reproduction steps.

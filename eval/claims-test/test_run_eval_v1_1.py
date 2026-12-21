@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -154,7 +155,7 @@ class RunEvalV11Tests(unittest.TestCase):
         writing = {s["claim_id"]: s["score"] for s in self.gold_v11["scores"]}
         self.assertEqual(writing["CLM-02"], "Partial")
         self.assertEqual(writing["CLM-02"], self.gold_v10["scores"][1]["score"])
-        self.assertTrue(any(c["id"] == "CLM-02.1" and "EVD-03" in c["evidence_ids"] for c in children))
+        self.assertTrue(any(c["id"] == "CLM-02.1" and "EVD-06" in c["evidence_ids"] for c in children))
         self.assertTrue(any(c["id"] == "CLM-02.2" and c["evidence_ids"] == [] for c in children))
         md = self.gold_v11["report"]["markdown"]
         child_one = md.split("#### CLM-02.1", 1)[1].split("#### CLM-02.2", 1)[0]
@@ -264,12 +265,12 @@ class Gpt008RegressionTests(unittest.TestCase):
     def test_longer_evidence_id_does_not_match_shorter_id(self):
         pred = copy.deepcopy(self.gold_v11)
         pred["report"]["markdown"] = pred["report"]["markdown"].replace(
-            "Evidence reviewed    EVD-01, fixture draft Section 2.",
-            "Evidence reviewed    EVD-010, fixture draft Section 2.",
+            "Evidence reviewed    EVD-05 (EVD means Evidence; EVD-05 identifies an evidence record).",
+            "Evidence reviewed    EVD-010 (EVD means Evidence; EVD-010 identifies an evidence record).",
             1,
         )
         issues = run_eval.verification_report_parity(pred)
-        self.assertTrue(any("EVD-01" in i and "CLM-01" in i for i in issues), issues)
+        self.assertTrue(any("EVD-05" in i and "CLM-01" in i for i in issues), issues)
         self.assertTrue(any("EVD-010" in i and "CLM-01" in i for i in issues), issues)
 
     def test_missing_and_extra_claim_blocks_fail_parity(self):
@@ -419,6 +420,290 @@ class Gpt008RegressionTests(unittest.TestCase):
             "These questions show claims that need more evidence. They do not prove that a control failed. You can run Claims Test with verification using the quote and location below.",
             report["template"],
         )
+        self.assertIn("### CLM-01", report["template"])
+        self.assertIn("#### CLM-02.1", report["template"])
+        self.assertIn("- **Verification finding:**", report["template"])
+        roca = next(p for p in pack["prompts"] if p["id"] == "C-roca")
+        self.assertIn("job-title or persona", roca["template"])
+        self.assertNotIn("srf-persona", roca["template"])
+        self.assertIn("EVD means Evidence", self.gold_v11["report"]["markdown"])
+
+
+def to_live_layout(markdown: str) -> str:
+    text = re.sub(
+        r"^### Claim verification\s+/\s+(CLM-[0-9]+)\s*$",
+        r"### \1",
+        markdown,
+        flags=re.MULTILINE,
+    )
+    text = re.sub(
+        r"^#### (CLM-[0-9]+\.[0-9]+)\s*$",
+        r"#### \1",
+        text,
+        flags=re.MULTILINE,
+    )
+
+    def row(match: re.Match) -> str:
+        label = match.group(1)
+        rest = match.group(2).strip()
+        mapped = {
+            "Writing support": "Writing support",
+            "Accountability record": "Accountability record",
+            "Evidence reviewed": "Evidence",
+            "Verification finding": "Verification finding",
+        }[label]
+        return f"- **{mapped}:** {rest}"
+
+    return re.sub(
+        r"^(Writing support|Accountability record|Evidence reviewed|Verification finding)\s+(.+)$",
+        row,
+        text,
+        flags=re.MULTILINE,
+    )
+
+
+class Gpt009RegressionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gold_v10 = load_json(GOLD_V10)
+        cls.gold_v11 = load_json(GOLD_V11)
+
+    def test_live_markdown_layout_passes_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = to_live_layout(pred["report"]["markdown"])
+        issues = run_eval.verification_report_parity(pred)
+        self.assertEqual(issues, [])
+
+    def test_prepared_layout_still_passes_parity(self):
+        issues = run_eval.verification_report_parity(self.gold_v11)
+        self.assertEqual(issues, [])
+
+    def test_duplicate_finding_rows_fail_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
+            "Verification finding    Untested. No independent check has begun.",
+            "Verification finding    Untested. No independent check has begun.\n"
+            "Verification finding    Untested. Duplicate row.",
+            1,
+        )
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("duplicate verification finding rows" in i for i in issues), issues)
+
+    def test_conflicting_second_finding_row_fails_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
+            "Verification finding    Untested. No independent check has begun.",
+            "Verification finding    Untested. No independent check has begun.\n"
+            "Verification finding    Contradicted. Conflicting row.",
+            1,
+        )
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("conflicting verification finding rows" in i for i in issues), issues)
+        self.assertTrue(any("duplicate verification finding rows" in i for i in issues), issues)
+
+    def test_missing_required_rows_fail_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
+            "Writing support    Unsupported (parent score for CLM-03)\n",
+            "",
+            1,
+        )
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("Writing support row for CLM-03" in i for i in issues), issues)
+
+    def test_moved_evidence_and_null_excluded_still_fail_in_live_layout(self):
+        pred = copy.deepcopy(self.gold_v11)
+        md = to_live_layout(pred["report"]["markdown"])
+        md = md.replace("- **Evidence:** EVD-02, doi:10.9999/not-a-real-doi, unavailable", "- **Evidence:** none")
+        md = md.replace(
+            "- **Verification finding:** excluded. This claim sits outside the declared agent-identity topic. No verification finding is assigned.",
+            "- **Verification finding:** Contradicted. Wrong excluded row.",
+        )
+        pred["report"]["markdown"] = md
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("EVD-02" in i and "CLM-06" in i for i in issues), issues)
+        self.assertTrue(any("excluded CLM-05" in i for i in issues), issues)
+
+    def test_location_match_renumbered_claims(self):
+        pred = copy.deepcopy(self.gold_v10)
+        pred["claims"][0]["id"] = "CLM-99"
+        pred["scores"][0]["claim_id"] = "CLM-99"
+        row = run_eval.score_match_location(pred, self.gold_v10)
+        self.assertEqual(row["gold_claims"], 7)
+        self.assertEqual(row["matched"], 7)
+        self.assertEqual(row["coverage"], 1.0)
+        self.assertEqual(row["additional"], [])
+        self.assertIn(
+            {"gold_id": "CLM-01", "pred_id": "CLM-99"},
+            row["matched_pairs"],
+        )
+
+    def test_location_match_extra_abstract_and_one_to_one_cap(self):
+        pred = copy.deepcopy(self.gold_v10)
+        pred["claims"].append(
+            {
+                "id": "CLM-08",
+                "text": "Agents will reshape the industry.",
+                "kind": "other",
+                "anchor": {
+                    "heading": "Abstract",
+                    "quote": "Agents will reshape the industry.",
+                    "line_start": 3,
+                    "line_end": 4,
+                },
+            }
+        )
+        row = run_eval.score_match_location(pred, self.gold_v10)
+        self.assertEqual(row["gold_claims"], 7)
+        self.assertEqual(row["matched"], 7)
+        self.assertEqual(row["additional"], ["CLM-08"])
+        self.assertLessEqual(row["matched"], row["gold_claims"])
+
+    def test_location_match_missing_claim(self):
+        pred = copy.deepcopy(self.gold_v10)
+        pred["claims"] = pred["claims"][1:]
+        row = run_eval.score_match_location(pred, self.gold_v10)
+        self.assertEqual(row["missing"], ["CLM-01"])
+        self.assertEqual(row["matched"], 6)
+
+    def test_location_match_child_assertions_need_more_than_heading(self):
+        gold = [
+            {
+                "id": "CLM-02.1",
+                "parent_claim_id": "CLM-02",
+                "assertion": "Tool platforms should log every call.",
+                "quote": "Tool platforms should log every call.",
+                "source_anchor": {
+                    "heading": "3. Logging as implied mitigation",
+                    "quote": "Tool platforms should log every call.",
+                    "line_start": 24,
+                    "line_end": 24,
+                },
+            },
+            {
+                "id": "CLM-02.2",
+                "parent_claim_id": "CLM-02",
+                "assertion": "Logs help investigators.",
+                "quote": "Logs help investigators.",
+                "source_anchor": {
+                    "heading": "3. Logging as implied mitigation",
+                    "quote": "Logs help investigators.",
+                    "line_start": 24,
+                    "line_end": 24,
+                },
+            },
+        ]
+        heading_only = [
+            {
+                "id": "CLM-99",
+                "source_anchor": {
+                    "heading": "3. Logging as implied mitigation",
+                    "quote": "Tool platforms should log every call. Logs help investigators.",
+                    "line_start": 24,
+                    "line_end": 24,
+                },
+            }
+        ]
+        pairing = run_eval.pair_claims_one_to_one(gold, heading_only)
+        self.assertEqual(pairing["matched_count"], 0)
+        swapped = [
+            dict(gold[1], id="CLM-10.1"),
+            dict(gold[0], id="CLM-10.2"),
+        ]
+        paired = run_eval.pair_claims_one_to_one(gold, swapped)
+        self.assertEqual(paired["matched_count"], 2)
+        self.assertEqual(
+            {p["gold_id"]: p["pred_id"] for p in paired["matched"]},
+            {"CLM-02.1": "CLM-10.2", "CLM-02.2": "CLM-10.1"},
+        )
+
+    def test_location_match_ambiguous_does_not_inflate_matched(self):
+        pred = copy.deepcopy(self.gold_v10)
+        clone = copy.deepcopy(pred["claims"][0])
+        clone["id"] = "CLM-08"
+        pred["claims"].append(clone)
+        row = run_eval.score_match_location(pred, self.gold_v10)
+        self.assertEqual(row["gold_claims"], 7)
+        self.assertLess(row["matched"], 7)
+        self.assertIn("CLM-01", row["ambiguous"])
+        self.assertLessEqual(row["matched"], 7)
+
+    def test_cli_malformed_verification_preserves_writing_support(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pred_root = Path(tmp) / "pred"
+            fixture = pred_root / "agent-identity-draft"
+            fixture.mkdir(parents=True)
+            pred = copy.deepcopy(self.gold_v11)
+            pred["verification"]["claims"].insert(0, None)
+            (fixture / "assessment.json").write_text(
+                json.dumps(pred, indent=2) + "\n", encoding="utf-8"
+            )
+            out = Path(tmp) / "eval-report.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(RUN_EVAL),
+                    "--pred",
+                    str(pred_root),
+                    "--verification",
+                    "on",
+                    "--out",
+                    str(out),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+            combined = proc.stdout + proc.stderr
+            self.assertNotIn("AttributeError", combined)
+            report = load_json(out)
+            self.assertEqual(report["systems"][0]["scores"]["accuracy"], 1.0)
+            issues = (
+                report["systems"][0]["verification"]["link_issues"]
+                + report["systems"][0]["verification"]["schema_issues"]
+            )
+            self.assertTrue(
+                any(
+                    "verification.claims[0]" in i
+                    and "expected object" in i
+                    and "null" in i
+                    for i in issues
+                ),
+                issues,
+            )
+
+    def test_positive_finding_with_only_draft_evidence_fails(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["verification"]["claims"][0]["evidence_ids"] = ["EVD-01"]
+        pred["verification"]["claims"][0]["finding"] = "Confirmed within scope"
+        pred["verification"]["claims"][0]["assessment_state"] = "assessed"
+        issues = run_eval.verification_link_issues(pred)
+        self.assertTrue(
+            any("independent evidence" in i and "CLM-01" in i for i in issues),
+            issues,
+        )
+
+    def test_logging_split_and_narrower_inconclusive_keep_contradicted(self):
+        children = [
+            c for c in self.gold_v11["verification"]["claims"] if c["id"].startswith("CLM-02.")
+        ]
+        self.assertEqual({c["assertion"] for c in children}, {
+            "Tool platforms should log every call.",
+            "Logs help investigators.",
+        })
+        by_id = {c["id"]: c for c in self.gold_v11["verification"]["claims"]}
+        self.assertEqual(by_id["CLM-07"]["finding"], "Contradicted")
+        self.assertEqual(by_id["CLM-07.1"]["finding"], "Inconclusive")
+        self.assertIn(
+            "The original unrestricted claim remains contradicted.",
+            by_id["CLM-07.1"]["rationale"],
+        )
+        evidence = {e["id"]: e for e in self.gold_v11["verification"]["evidence"]}
+        self.assertEqual(evidence["EVD-05"]["independence"], "independent")
+        self.assertEqual(evidence["EVD-06"]["independence"], "independent")
+        self.assertEqual(by_id["CLM-01"]["evidence_ids"], ["EVD-05"])
+        self.assertEqual(by_id["CLM-02.1"]["evidence_ids"], ["EVD-06"])
 
 
 if __name__ == "__main__":

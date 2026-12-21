@@ -27,8 +27,8 @@ Writing support describes the draft and Accountability record shows who owns the
 
 Writing support    Supported (parent score for CLM-01)
 Accountability record    Complete for this claim. In the named operating model, the Application Developer is accountable for the AC-2 identity binding control.
-Evidence reviewed    EVD-01, fixture draft Section 2.
-Verification finding    Confirmed within scope. Direct inspection of the quoted Section 2 passage supports unique, recorded, and revocable before any tool call, within that quoted bound. It does not prove a running system.
+Evidence reviewed    EVD-05 (EVD means Evidence; EVD-05 identifies an evidence record). Prepared independent catalog inspection of NIST SP 800-53 AC-2, not the submitted draft.
+Verification finding    Confirmed within scope. Independent catalog inspection confirms the unique, recorded, and revocable account-management bound in AC-2. This is not a runtime enforcement check. The submitted draft (EVD-01) is not independent proof.
 
 #### Exceptions considered
 
@@ -48,8 +48,8 @@ Writing support    Partial (parent score for CLM-02; not a new child score)
 Accountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.
 Assertion    Tool platforms should log every call.
 Qualifiers    every
-Evidence reviewed    EVD-03
-Verification finding    Conditional. Independent evidence from Section 3 supports logging only when an audit trail is in scope, not every call without that condition.
+Evidence reviewed    EVD-06
+Verification finding    Conditional. Independent audit-event catalog text supports logging only when an audit trail is in scope, not every call without that condition. The submitted draft (EVD-03) is not independent proof.
 
 #### CLM-02.2
 
@@ -190,7 +190,7 @@ def verification() -> dict:
                 scope="declared agent-identity draft, L3 Application Developer control",
                 foundation_ids=["AX-01", "INV-01", "PR-01"],
                 roca_ids=["ROCA-01"],
-                evidence_ids=["EVD-01"],
+                evidence_ids=["EVD-05"],
                 exceptions=[
                     {
                         "label": "Hypothetical exception",
@@ -210,9 +210,10 @@ def verification() -> dict:
                 assessment_state="assessed",
                 finding="Confirmed within scope",
                 rationale=(
-                    "Direct inspection of the quoted Section 2 passage supports unique, "
-                    "recorded, and revocable before any tool call, within that quoted "
-                    "bound. It does not prove a running system."
+                    "Independent catalog inspection of NIST SP 800-53 AC-2 confirms the "
+                    "unique, recorded, and revocable account-management bound. This does "
+                    "not confirm that a deployed runtime enforces it. The submitted draft "
+                    "is not independent proof."
                 ),
             ),
             _claim(
@@ -230,12 +231,13 @@ def verification() -> dict:
                 claim_type="recommendation",
                 scope="declared agent-identity draft logging sentence",
                 roca_ids=["ROCA-02"],
-                evidence_ids=["EVD-03"],
+                evidence_ids=["EVD-06"],
                 assessment_state="assessed",
                 finding="Conditional",
                 rationale=(
-                    "Independent evidence from Section 3 supports logging only when an "
-                    "audit trail is in scope, not every call without that condition."
+                    "Independent audit-event catalog text supports logging only when an "
+                    "audit trail is in scope, not every call without that condition. The "
+                    "submitted draft is not independent proof."
                 ),
             ),
             _claim(
@@ -496,6 +498,54 @@ def verification() -> dict:
                 applicability="unrestricted coverage claim",
                 direction="challenges",
                 provenance_class="site-interpretation",
+            ),
+            _evidence(
+                id="EVD-05",
+                source=(
+                    "Prepared independent inspection of NIST SP 800-53 AC-2 "
+                    "(Account Management), not the submitted draft"
+                ),
+                locator="NIST SP 800-53 AC-2 catalog text",
+                producer="prepared catalog inspector",
+                date="2026-12-21",
+                inspected_revision="sp800-53-ac-2-prepared",
+                evidence_type="independent-corroboration",
+                role="primary",
+                origin_id="nist:sp800-53:ac-2",
+                independence="independent",
+                independence_basis=(
+                    "The catalog text was inspected separately from the claimant draft. "
+                    "It is not authored by the draft."
+                ),
+                availability="available",
+                applicability="AC-2 account-management bound",
+                direction="supports",
+                provenance_class="external-source",
+                source_kind="standard",
+            ),
+            _evidence(
+                id="EVD-06",
+                source=(
+                    "Prepared independent inspection of NIST SP 800-53 AU-2 "
+                    "(Audit Events), not the submitted draft"
+                ),
+                locator="NIST SP 800-53 AU-2 catalog text",
+                producer="prepared catalog inspector",
+                date="2026-12-21",
+                inspected_revision="sp800-53-au-2-prepared",
+                evidence_type="independent-corroboration",
+                role="primary",
+                origin_id="nist:sp800-53:au-2",
+                independence="independent",
+                independence_basis=(
+                    "The catalog text was inspected separately from the claimant draft. "
+                    "It is not authored by the draft."
+                ),
+                availability="available",
+                applicability="audit-event logging bound, not every call",
+                direction="contextual",
+                provenance_class="external-source",
+                source_kind="standard",
             ),
         ],
         "corpus_checked": {
