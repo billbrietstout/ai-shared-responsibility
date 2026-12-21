@@ -159,7 +159,8 @@ class RunEvalV11Tests(unittest.TestCase):
             any(
                 c["id"] == "CLM-02.1"
                 and "EVD-06" in c["evidence_ids"]
-                and "audit trail is in scope" in c["assertion"]
+                and c["assertion"] == "Tool platforms should log every call."
+                and c["qualifiers"] == ["every"]
                 for c in children
             )
         )
@@ -379,8 +380,8 @@ class Gpt008RegressionTests(unittest.TestCase):
 
     def test_prepared_findings_cover_conditional_confirmed_contradicted_and_paired_inconclusive(self):
         by_id = {c["id"]: c for c in self.gold_v11["verification"]["claims"]}
-        self.assertEqual(by_id["CLM-01"]["finding"], "Confirmed within scope")
-        self.assertEqual(by_id["CLM-02.1"]["finding"], "Conditional")
+        self.assertEqual(by_id["CLM-01"]["finding"], "Inconclusive")
+        self.assertEqual(by_id["CLM-02.1"]["finding"], "Inconclusive")
         self.assertEqual(by_id["CLM-07"]["finding"], "Contradicted")
         self.assertEqual(by_id["CLM-07.1"]["finding"], "Inconclusive")
         self.assertEqual(by_id["CLM-07.1"]["parent_claim_id"], "CLM-07")
@@ -699,7 +700,7 @@ class Gpt009RegressionTests(unittest.TestCase):
             c for c in self.gold_v11["verification"]["claims"] if c["id"].startswith("CLM-02.")
         ]
         self.assertEqual({c["assertion"] for c in children}, {
-            "Tool platforms should log audit events when an audit trail is in scope.",
+            "Tool platforms should log every call.",
             "Logs help investigators.",
         })
         by_id = {c["id"]: c for c in self.gold_v11["verification"]["claims"]}
@@ -712,8 +713,8 @@ class Gpt009RegressionTests(unittest.TestCase):
         evidence = {e["id"]: e for e in self.gold_v11["verification"]["evidence"]}
         self.assertEqual(evidence["EVD-05"]["independence"], "independent")
         self.assertEqual(evidence["EVD-06"]["independence"], "independent")
-        self.assertEqual(evidence["EVD-05"]["direction"], "supports")
-        self.assertEqual(evidence["EVD-06"]["direction"], "supports")
+        self.assertEqual(evidence["EVD-05"]["direction"], "contextual")
+        self.assertEqual(evidence["EVD-06"]["direction"], "contextual")
         self.assertEqual(by_id["CLM-01"]["evidence_ids"], ["EVD-05"])
         self.assertEqual(by_id["CLM-02.1"]["evidence_ids"], ["EVD-06"])
 
@@ -764,10 +765,43 @@ class Gpt010RegressionTests(unittest.TestCase):
             + row["verification"]["report_parity_issues"]
         )
 
-    def _mutate_cited_evidence(self, claim_id, **fields):
+    def _synthetic_supporting(self, eid="EVD-90", *, source=None):
+        row = copy.deepcopy(
+            next(e for e in self.gold_v11["verification"]["evidence"] if e["id"] == "EVD-04")
+        )
+        row["id"] = eid
+        row["source"] = source or (
+            "Prepared synthetic observation of unique, recorded, and revocable "
+            "agent identities before a tool call (not the submitted draft and not a "
+            "catalog-only check)"
+        )
+        row["locator"] = "synthetic-observation:positive-finding"
+        row["origin_id"] = "synthetic:positive-finding"
+        row["independence"] = "independent"
+        row["independence_basis"] = (
+            "Labeled synthetic observation prepared for evaluator tests. "
+            "It is not the claimant draft."
+        )
+        row["availability"] = "available"
+        row["direction"] = "supports"
+        row["evidence_type"] = "independent-corroboration"
+        row["role"] = "primary"
+        row["applicability"] = "synthetic positive-finding observation"
+        return row
+
+    def _positive_pred(self, claim_id, finding, *, source=None):
         pred = copy.deepcopy(self.gold_v11)
-        claim, evidence = self._claim_and_evidence(pred, claim_id)
-        eid = claim["evidence_ids"][0]
+        syn = self._synthetic_supporting(source=source)
+        pred["verification"]["evidence"].append(syn)
+        claim, _evidence = self._claim_and_evidence(pred, claim_id)
+        claim["finding"] = finding
+        claim["assessment_state"] = "assessed"
+        claim["evidence_ids"] = [syn["id"]]
+        return pred, syn["id"]
+
+    def _mutate_cited_evidence(self, claim_id, finding, **fields):
+        pred, eid = self._positive_pred(claim_id, finding)
+        _claim, evidence = self._claim_and_evidence(pred, claim_id)
         evidence[eid].update(fields)
         return pred, eid
 
@@ -791,6 +825,7 @@ class Gpt010RegressionTests(unittest.TestCase):
     def test_confirmed_unavailable_evidence_fails(self):
         pred, eid = self._mutate_cited_evidence(
             "CLM-01",
+            "Confirmed within scope",
             availability="unavailable",
             direction=None,
         )
@@ -801,6 +836,7 @@ class Gpt010RegressionTests(unittest.TestCase):
     def test_conditional_unavailable_evidence_fails(self):
         pred, eid = self._mutate_cited_evidence(
             "CLM-02.1",
+            "Conditional",
             availability="unavailable",
             direction=None,
         )
@@ -809,48 +845,118 @@ class Gpt010RegressionTests(unittest.TestCase):
         )
 
     def test_confirmed_challenges_evidence_fails(self):
-        pred, eid = self._mutate_cited_evidence("CLM-01", direction="challenges")
+        pred, eid = self._mutate_cited_evidence(
+            "CLM-01", "Confirmed within scope", direction="challenges"
+        )
         self._assert_positive_evidence_failure(
             "CLM-01", "Confirmed within scope", pred, eid, "challenges"
         )
 
     def test_conditional_challenges_evidence_fails(self):
-        pred, eid = self._mutate_cited_evidence("CLM-02.1", direction="challenges")
+        pred, eid = self._mutate_cited_evidence(
+            "CLM-02.1", "Conditional", direction="challenges"
+        )
         self._assert_positive_evidence_failure(
             "CLM-02.1", "Conditional", pred, eid, "challenges"
         )
 
     def test_confirmed_contextual_only_fails(self):
-        pred, eid = self._mutate_cited_evidence("CLM-01", direction="contextual")
+        pred, eid = self._mutate_cited_evidence(
+            "CLM-01", "Confirmed within scope", direction="contextual"
+        )
         self._assert_positive_evidence_failure(
             "CLM-01", "Confirmed within scope", pred, eid, "contextual"
         )
 
     def test_conditional_contextual_only_fails(self):
-        pred, eid = self._mutate_cited_evidence("CLM-02.1", direction="contextual")
+        pred, eid = self._mutate_cited_evidence(
+            "CLM-02.1", "Conditional", direction="contextual"
+        )
         self._assert_positive_evidence_failure(
             "CLM-02.1", "Conditional", pred, eid, "contextual"
         )
 
     def test_supporting_plus_contextual_evidence_passes(self):
-        pred = copy.deepcopy(self.gold_v11)
+        pred, eid = self._positive_pred("CLM-01", "Confirmed within scope")
+        claim, evidence = self._claim_and_evidence(pred, "CLM-01")
+        self.assertEqual(evidence[eid]["direction"], "supports")
+        self.assertEqual(evidence["EVD-03"]["direction"], "contextual")
+        claim["evidence_ids"] = [eid, "EVD-03"]
+        issues = run_eval.verification_link_issues(pred)
+        self.assertEqual(issues, [])
+        row = run_eval.score_fixture(pred, self.gold_v10, self.gold_v11, "on")
+        self.assertTrue(row["verification"]["link_ok"])
+
+    def test_confirmed_ac2f_document_claim_with_synthetic_observation(self):
+        pred, eid = self._positive_pred(
+            "CLM-01",
+            "Confirmed within scope",
+            source=(
+                "Prepared synthetic observation of AC-2(f) account lifecycle actions "
+                "(separate from the operational agent-identity guarantee)"
+            ),
+        )
         claim, _evidence = self._claim_and_evidence(pred, "CLM-01")
-        self.assertEqual(_evidence["EVD-05"]["direction"], "supports")
-        self.assertEqual(_evidence["EVD-03"]["direction"], "contextual")
-        claim["evidence_ids"] = ["EVD-05", "EVD-03"]
-        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
-            "Evidence reviewed    EVD-05",
-            "Evidence reviewed    EVD-05, EVD-03",
-            1,
+        claim["assertion"] = "AC-2(f) addresses account lifecycle actions."
+        issues = run_eval.verification_link_issues(pred)
+        self.assertEqual(issues, [])
+        self.assertEqual(claim["finding"], "Confirmed within scope")
+        self.assertEqual(_evidence[eid]["direction"], "supports")
+
+    def test_conditional_synthetic_observation_passes(self):
+        pred, eid = self._positive_pred(
+            "CLM-02.1",
+            "Conditional",
+            source=(
+                "Prepared synthetic observation of selected tool-call events logged "
+                "when an audit trail was in scope (not a catalog-only check)"
+            ),
         )
         issues = run_eval.verification_link_issues(pred)
         self.assertEqual(issues, [])
-        parity = run_eval.verification_report_parity(pred)
-        self.assertEqual(parity, [])
-        code, report, combined = self._cli(pred)
-        self.assertEqual(code, 0, combined)
-        self.assertTrue(report["systems"][0]["verification"]["link_ok"])
-        self.assertEqual(report["summary"].get("verification_fail"), 0)
+        claim, evidence = self._claim_and_evidence(pred, "CLM-02.1")
+        self.assertEqual(claim["finding"], "Conditional")
+        self.assertEqual(claim["qualifiers"], ["every"])
+        self.assertEqual(evidence[eid]["direction"], "supports")
+
+
+class Gpt011RegressionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gold_v11 = load_json(GOLD_V11)
+
+    def test_original_qualifiers_survive_extraction(self):
+        by_id = {c["id"]: c for c in self.gold_v11["verification"]["claims"]}
+        self.assertEqual(
+            by_id["CLM-01"]["assertion"],
+            "Each agent identity is unique, recorded, and revocable before any tool call.",
+        )
+        self.assertIn("before any tool call", by_id["CLM-01"]["quote"])
+        self.assertEqual(by_id["CLM-01"]["finding"], "Inconclusive")
+        self.assertEqual(by_id["CLM-02.1"]["assertion"], "Tool platforms should log every call.")
+        self.assertEqual(by_id["CLM-02.1"]["qualifiers"], ["every"])
+        self.assertEqual(by_id["CLM-02.1"]["finding"], "Inconclusive")
+        evidence = {e["id"]: e for e in self.gold_v11["verification"]["evidence"]}
+        self.assertEqual(evidence["EVD-05"]["direction"], "contextual")
+        self.assertEqual(evidence["EVD-06"]["direction"], "contextual")
+
+    def test_excluded_null_finding_row_passes_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
+            "Verification finding    excluded. This claim sits outside the declared agent-identity topic. No verification finding is assigned.",
+            "Verification finding    null (excluded-out-of-scope)",
+        )
+        issues = run_eval.verification_report_parity(pred)
+        self.assertEqual(issues, [])
+        live = copy.deepcopy(self.gold_v11)
+        live["report"]["markdown"] = to_live_layout(live["report"]["markdown"]).replace(
+            "- **Verification finding:** excluded. This claim sits outside the declared agent-identity topic. No verification finding is assigned.",
+            "- **Verification finding:** null (excluded-out-of-scope)",
+        )
+        live_issues = run_eval.verification_report_parity(live)
+        self.assertEqual(live_issues, [])
+        row = run_eval.score_fixture(pred, load_json(GOLD_V10), self.gold_v11, "on")
+        self.assertTrue(row["verification"]["report_parity_ok"])
 
 
 if __name__ == "__main__":

@@ -733,7 +733,7 @@ def _parse_claim_blocks(section: str) -> tuple[dict[str, str], list[str]]:
 
 def _parse_finding_text(rest: str) -> str | None:
     rest = rest.strip()
-    if rest.lower().startswith("excluded"):
+    if rest.lower().startswith("excluded") or rest.lower().startswith("null"):
         return None
     for label in FINDING_LABELS:
         if rest == label or rest.startswith(label + ".") or rest.startswith(label + " "):

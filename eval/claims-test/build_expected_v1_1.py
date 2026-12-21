@@ -27,8 +27,8 @@ Writing support describes the draft and Accountability record shows who owns the
 
 Writing support    Supported (parent score for CLM-01)
 Accountability record    Complete for this claim. In the named operating model, the Application Developer is accountable for the AC-2 identity binding control.
-Evidence reviewed    EVD-05 (EVD means Evidence; EVD-05 identifies an evidence record). Prepared independent catalog inspection of National Institute of Standards and Technology (NIST) Special Publication 800-53 AC-2, not the submitted draft.
-Verification finding    Confirmed within scope. Independent catalog inspection supports the inspected AC-2 requirement that accounts are unique, recorded, and revocable. This finding is limited to that catalog text. It does not confirm that a deployed system enforces the control. The submitted draft (EVD-01) is not independent proof.
+Evidence reviewed    EVD-05 (EVD means Evidence; EVD-05 identifies an evidence record). Prepared independent inspection of National Institute of Standards and Technology (NIST) Special Publication 800-53 Revision 5 AC-2 at https://doi.org/10.6028/NIST.SP.800-53r5. Contextual and insufficient for the operational guarantee.
+Verification finding    Inconclusive. AC-2(f) addresses account lifecycle actions and AC-2(k) covers shared and group accounts. That catalog text does not establish that each agent identity is unique, recorded, and revocable before any tool call. The check is insufficient.
 
 #### Exceptions considered
 
@@ -46,10 +46,10 @@ Accountability record    Incomplete for this claim. The linked ROCA row names no
 
 Writing support    Partial (parent score for CLM-02; not a new child score)
 Accountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.
-Assertion    Tool platforms should log audit events when an audit trail is in scope.
-Qualifiers    when an audit trail is in scope
+Assertion    Tool platforms should log every call.
+Qualifiers    every
 Evidence reviewed    EVD-06
-Verification finding    Conditional. Independent Audit Events (AU-2) catalog text supports logging when an audit trail is in scope. It does not support logging every call without that condition. The submitted draft (EVD-03) is not independent proof.
+Verification finding    Inconclusive. Audit Events AU-2(c) at https://doi.org/10.6028/NIST.SP.800-53r5 covers selected event types and logging conditions. It does not establish that platforms log every call. The recommendation is not a measured outcome. A narrower follow-up would propose logging selected event types under AU-2(c).
 
 #### CLM-02.2
 
@@ -184,8 +184,7 @@ def verification() -> dict:
                     "line_end": 18,
                 },
                 assertion=(
-                    "NIST SP 800-53 AC-2 requires unique, recorded, and revocable "
-                    "account management."
+                    "Each agent identity is unique, recorded, and revocable before any tool call."
                 ),
                 claim_type="recommendation",
                 scope="declared agent-identity draft, L3 Application Developer control",
@@ -208,14 +207,15 @@ def verification() -> dict:
                         },
                     }
                 ],
-                assessment_state="assessed",
-                finding="Confirmed within scope",
+                assessment_state="lacks-evidence",
+                finding="Inconclusive",
                 rationale=(
-                    "Independent catalog inspection of NIST SP 800-53 AC-2 supports the "
-                    "inspected requirement that accounts are unique, recorded, and "
-                    "revocable. This finding is limited to that catalog text. It does not "
-                    "confirm that a deployed system enforces the control. The submitted "
-                    "draft is not independent proof."
+                    "Inspected NIST SP 800-53 Revision 5 AC-2 at "
+                    "https://doi.org/10.6028/NIST.SP.800-53r5. AC-2(f) addresses account "
+                    "lifecycle actions and AC-2(k) covers shared and group accounts. That "
+                    "catalog text does not establish that each agent identity is unique, "
+                    "recorded, and revocable before any tool call. The check is "
+                    "insufficient."
                 ),
             ),
             _claim(
@@ -228,20 +228,20 @@ def verification() -> dict:
                     "line_start": 24,
                     "line_end": 24,
                 },
-                assertion=(
-                    "Tool platforms should log audit events when an audit trail is in scope."
-                ),
-                qualifiers=["when an audit trail is in scope"],
+                assertion="Tool platforms should log every call.",
+                qualifiers=["every"],
                 claim_type="recommendation",
-                scope="declared agent-identity draft logging sentence, bounded to audit events",
+                scope="declared agent-identity draft logging sentence",
                 roca_ids=["ROCA-02"],
                 evidence_ids=["EVD-06"],
-                assessment_state="assessed",
-                finding="Conditional",
+                assessment_state="lacks-evidence",
+                finding="Inconclusive",
                 rationale=(
-                    "Independent AU-2 catalog text supports logging when an audit trail "
-                    "is in scope. It does not support logging every call without that "
-                    "condition. The submitted draft is not independent proof."
+                    "Inspected AU-2(c) at https://doi.org/10.6028/NIST.SP.800-53r5. "
+                    "AU-2(c) covers selected event types and logging conditions. It does "
+                    "not establish that platforms log every call. The recommendation is "
+                    "not a measured outcome. A narrower follow-up would propose logging "
+                    "selected event types under AU-2(c)."
                 ),
             ),
             _claim(
@@ -506,48 +506,54 @@ def verification() -> dict:
             _evidence(
                 id="EVD-05",
                 source=(
-                    "Prepared independent inspection of NIST SP 800-53 AC-2 "
-                    "(Account Management), not the submitted draft"
+                    "Prepared independent inspection of NIST SP 800-53 Revision 5 AC-2 "
+                    "at https://doi.org/10.6028/NIST.SP.800-53r5, not the submitted draft"
                 ),
-                locator="NIST SP 800-53 AC-2 catalog text",
+                locator="https://doi.org/10.6028/NIST.SP.800-53r5 AC-2",
                 producer="prepared catalog inspector",
                 date="2026-12-21",
-                inspected_revision="sp800-53-ac-2-prepared",
+                inspected_revision="NIST.SP.800-53r5",
                 evidence_type="independent-corroboration",
                 role="primary",
-                origin_id="nist:sp800-53:ac-2",
+                origin_id="doi:10.6028/NIST.SP.800-53r5",
                 independence="independent",
                 independence_basis=(
                     "The catalog text was inspected separately from the claimant draft. "
                     "It is not authored by the draft."
                 ),
                 availability="available",
-                applicability="AC-2 account-management bound",
-                direction="supports",
+                applicability=(
+                    "AC-2(f) lifecycle and AC-2(k) shared and group accounts; "
+                    "insufficient for the operational identity guarantee"
+                ),
+                direction="contextual",
                 provenance_class="external-source",
                 source_kind="standard",
             ),
             _evidence(
                 id="EVD-06",
                 source=(
-                    "Prepared independent inspection of NIST SP 800-53 AU-2 "
-                    "(Audit Events), not the submitted draft"
+                    "Prepared independent inspection of NIST SP 800-53 Revision 5 AU-2(c) "
+                    "at https://doi.org/10.6028/NIST.SP.800-53r5, not the submitted draft"
                 ),
-                locator="NIST SP 800-53 AU-2 catalog text",
+                locator="https://doi.org/10.6028/NIST.SP.800-53r5 AU-2(c)",
                 producer="prepared catalog inspector",
                 date="2026-12-21",
-                inspected_revision="sp800-53-au-2-prepared",
+                inspected_revision="NIST.SP.800-53r5",
                 evidence_type="independent-corroboration",
                 role="primary",
-                origin_id="nist:sp800-53:au-2",
+                origin_id="doi:10.6028/NIST.SP.800-53r5",
                 independence="independent",
                 independence_basis=(
                     "The catalog text was inspected separately from the claimant draft. "
                     "It is not authored by the draft."
                 ),
                 availability="available",
-                applicability="audit-event logging bound, not every call",
-                direction="supports",
+                applicability=(
+                    "AU-2(c) selected event types and logging conditions; "
+                    "insufficient for logging every call"
+                ),
+                direction="contextual",
                 provenance_class="external-source",
                 source_kind="standard",
             ),
@@ -556,6 +562,7 @@ def verification() -> dict:
             "sources": [
                 "eval/claims-test/gold/agent-identity-draft/draft.md",
                 "doi:10.9999/not-a-real-doi",
+                "https://doi.org/10.6028/NIST.SP.800-53r5",
             ],
             "versions": ["gold-agent-identity-draft"],
             "search_limits": (
