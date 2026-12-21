@@ -48,7 +48,11 @@ EVD_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9-])(EVD-[0-9]+)(?![0-9])")
 CLAIM_HEADING_SECTION_RE = re.compile(
     r"^## Claim verification\s*$", re.MULTILINE
 )
-POSITIVE_FINDINGS = {
+SUPPORTING_POSITIVE_FINDINGS = {
+    "Conditional",
+    "Confirmed within scope",
+}
+INDEPENDENT_POSITIVE_FINDINGS = {
     "Conditional",
     "Confirmed within scope",
     "Contradicted",
@@ -644,17 +648,44 @@ def verification_link_issues(obj: dict) -> list[str]:
             issues.append(f"{cid} lacks-evidence must be Inconclusive")
         if finding is not None and finding not in VERIFICATION_FINDINGS:
             issues.append(f"{cid} finding not in enum")
-        if finding in POSITIVE_FINDINGS:
-            cited = [eid for eid in (claim.get("evidence_ids") or []) if eid in evidence_by_id]
+        cited = [eid for eid in (claim.get("evidence_ids") or []) if eid in evidence_by_id]
+        if finding in INDEPENDENT_POSITIVE_FINDINGS:
             independent = [
                 eid
                 for eid in cited
                 if evidence_by_id[eid].get("independence") == "independent"
             ]
             if not cited or not independent:
+                cited_note = ", ".join(cited) or "none"
                 issues.append(
                     f"{cid} {finding} requires independent evidence; "
-                    "not-independent draft records cannot establish that finding"
+                    "not-independent draft records cannot establish that finding "
+                    f"(cited {cited_note})"
+                )
+        if finding in SUPPORTING_POSITIVE_FINDINGS:
+            supporting = [
+                eid
+                for eid in cited
+                if evidence_by_id[eid].get("independence") == "independent"
+                and evidence_by_id[eid].get("availability") == "available"
+                and evidence_by_id[eid].get("direction") == "supports"
+            ]
+            if not supporting:
+                if cited:
+                    details = "; ".join(
+                        (
+                            f"{eid} independence={evidence_by_id[eid].get('independence')}, "
+                            f"availability={evidence_by_id[eid].get('availability')}, "
+                            f"direction={evidence_by_id[eid].get('direction')}"
+                        )
+                        for eid in cited
+                    )
+                else:
+                    details = "cited none"
+                issues.append(
+                    f"{cid} {finding} requires at least one independent available "
+                    "supporting evidence item (direction supports); "
+                    f"{details}"
                 )
     return issues
 

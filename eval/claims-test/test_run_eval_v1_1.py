@@ -155,7 +155,14 @@ class RunEvalV11Tests(unittest.TestCase):
         writing = {s["claim_id"]: s["score"] for s in self.gold_v11["scores"]}
         self.assertEqual(writing["CLM-02"], "Partial")
         self.assertEqual(writing["CLM-02"], self.gold_v10["scores"][1]["score"])
-        self.assertTrue(any(c["id"] == "CLM-02.1" and "EVD-06" in c["evidence_ids"] for c in children))
+        self.assertTrue(
+            any(
+                c["id"] == "CLM-02.1"
+                and "EVD-06" in c["evidence_ids"]
+                and "audit trail is in scope" in c["assertion"]
+                for c in children
+            )
+        )
         self.assertTrue(any(c["id"] == "CLM-02.2" and c["evidence_ids"] == [] for c in children))
         md = self.gold_v11["report"]["markdown"]
         child_one = md.split("#### CLM-02.1", 1)[1].split("#### CLM-02.2", 1)[0]
@@ -680,7 +687,10 @@ class Gpt009RegressionTests(unittest.TestCase):
         pred["verification"]["claims"][0]["assessment_state"] = "assessed"
         issues = run_eval.verification_link_issues(pred)
         self.assertTrue(
-            any("independent evidence" in i and "CLM-01" in i for i in issues),
+            any(
+                "independent evidence" in i and "CLM-01" in i and "EVD-01" in i
+                for i in issues
+            ),
             issues,
         )
 
@@ -689,7 +699,7 @@ class Gpt009RegressionTests(unittest.TestCase):
             c for c in self.gold_v11["verification"]["claims"] if c["id"].startswith("CLM-02.")
         ]
         self.assertEqual({c["assertion"] for c in children}, {
-            "Tool platforms should log every call.",
+            "Tool platforms should log audit events when an audit trail is in scope.",
             "Logs help investigators.",
         })
         by_id = {c["id"]: c for c in self.gold_v11["verification"]["claims"]}
@@ -702,8 +712,145 @@ class Gpt009RegressionTests(unittest.TestCase):
         evidence = {e["id"]: e for e in self.gold_v11["verification"]["evidence"]}
         self.assertEqual(evidence["EVD-05"]["independence"], "independent")
         self.assertEqual(evidence["EVD-06"]["independence"], "independent")
+        self.assertEqual(evidence["EVD-05"]["direction"], "supports")
+        self.assertEqual(evidence["EVD-06"]["direction"], "supports")
         self.assertEqual(by_id["CLM-01"]["evidence_ids"], ["EVD-05"])
         self.assertEqual(by_id["CLM-02.1"]["evidence_ids"], ["EVD-06"])
+
+
+class Gpt010RegressionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gold_v10 = load_json(GOLD_V10)
+        cls.gold_v11 = load_json(GOLD_V11)
+
+    def _claim_and_evidence(self, pred, claim_id):
+        claim = next(c for c in pred["verification"]["claims"] if c["id"] == claim_id)
+        evidence = {e["id"]: e for e in pred["verification"]["evidence"]}
+        return claim, evidence
+
+    def _cli(self, pred):
+        with tempfile.TemporaryDirectory() as tmp:
+            pred_root = Path(tmp) / "pred"
+            fixture = pred_root / "agent-identity-draft"
+            fixture.mkdir(parents=True)
+            (fixture / "assessment.json").write_text(
+                json.dumps(pred, indent=2) + "\n", encoding="utf-8"
+            )
+            out = Path(tmp) / "eval-report.json"
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(RUN_EVAL),
+                    "--pred",
+                    str(pred_root),
+                    "--verification",
+                    "on",
+                    "--out",
+                    str(out),
+                ],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
+            report = load_json(out) if out.is_file() else {}
+            return proc.returncode, report, proc.stdout + proc.stderr
+
+    def _issues(self, report):
+        row = report["systems"][0]
+        return (
+            row["verification"]["link_issues"]
+            + row["verification"]["schema_issues"]
+            + row["verification"]["report_parity_issues"]
+        )
+
+    def _mutate_cited_evidence(self, claim_id, **fields):
+        pred = copy.deepcopy(self.gold_v11)
+        claim, evidence = self._claim_and_evidence(pred, claim_id)
+        eid = claim["evidence_ids"][0]
+        evidence[eid].update(fields)
+        return pred, eid
+
+    def _assert_positive_evidence_failure(self, claim_id, finding, pred, eid, needle):
+        issues = run_eval.verification_link_issues(pred)
+        self.assertTrue(
+            any(claim_id in i and eid in i and needle in i for i in issues),
+            issues,
+        )
+        code, report, combined = self._cli(pred)
+        self.assertEqual(code, 1, combined)
+        cli_issues = self._issues(report)
+        self.assertTrue(
+            any(claim_id in i and eid in i and needle in i for i in cli_issues),
+            cli_issues,
+        )
+        self.assertEqual(finding, next(
+            c["finding"] for c in pred["verification"]["claims"] if c["id"] == claim_id
+        ))
+
+    def test_confirmed_unavailable_evidence_fails(self):
+        pred, eid = self._mutate_cited_evidence(
+            "CLM-01",
+            availability="unavailable",
+            direction=None,
+        )
+        self._assert_positive_evidence_failure(
+            "CLM-01", "Confirmed within scope", pred, eid, "unavailable"
+        )
+
+    def test_conditional_unavailable_evidence_fails(self):
+        pred, eid = self._mutate_cited_evidence(
+            "CLM-02.1",
+            availability="unavailable",
+            direction=None,
+        )
+        self._assert_positive_evidence_failure(
+            "CLM-02.1", "Conditional", pred, eid, "unavailable"
+        )
+
+    def test_confirmed_challenges_evidence_fails(self):
+        pred, eid = self._mutate_cited_evidence("CLM-01", direction="challenges")
+        self._assert_positive_evidence_failure(
+            "CLM-01", "Confirmed within scope", pred, eid, "challenges"
+        )
+
+    def test_conditional_challenges_evidence_fails(self):
+        pred, eid = self._mutate_cited_evidence("CLM-02.1", direction="challenges")
+        self._assert_positive_evidence_failure(
+            "CLM-02.1", "Conditional", pred, eid, "challenges"
+        )
+
+    def test_confirmed_contextual_only_fails(self):
+        pred, eid = self._mutate_cited_evidence("CLM-01", direction="contextual")
+        self._assert_positive_evidence_failure(
+            "CLM-01", "Confirmed within scope", pred, eid, "contextual"
+        )
+
+    def test_conditional_contextual_only_fails(self):
+        pred, eid = self._mutate_cited_evidence("CLM-02.1", direction="contextual")
+        self._assert_positive_evidence_failure(
+            "CLM-02.1", "Conditional", pred, eid, "contextual"
+        )
+
+    def test_supporting_plus_contextual_evidence_passes(self):
+        pred = copy.deepcopy(self.gold_v11)
+        claim, _evidence = self._claim_and_evidence(pred, "CLM-01")
+        self.assertEqual(_evidence["EVD-05"]["direction"], "supports")
+        self.assertEqual(_evidence["EVD-03"]["direction"], "contextual")
+        claim["evidence_ids"] = ["EVD-05", "EVD-03"]
+        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
+            "Evidence reviewed    EVD-05",
+            "Evidence reviewed    EVD-05, EVD-03",
+            1,
+        )
+        issues = run_eval.verification_link_issues(pred)
+        self.assertEqual(issues, [])
+        parity = run_eval.verification_report_parity(pred)
+        self.assertEqual(parity, [])
+        code, report, combined = self._cli(pred)
+        self.assertEqual(code, 0, combined)
+        self.assertTrue(report["systems"][0]["verification"]["link_ok"])
+        self.assertEqual(report["summary"].get("verification_fail"), 0)
 
 
 if __name__ == "__main__":

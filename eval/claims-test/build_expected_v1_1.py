@@ -27,8 +27,8 @@ Writing support describes the draft and Accountability record shows who owns the
 
 Writing support    Supported (parent score for CLM-01)
 Accountability record    Complete for this claim. In the named operating model, the Application Developer is accountable for the AC-2 identity binding control.
-Evidence reviewed    EVD-05 (EVD means Evidence; EVD-05 identifies an evidence record). Prepared independent catalog inspection of NIST SP 800-53 AC-2, not the submitted draft.
-Verification finding    Confirmed within scope. Independent catalog inspection confirms the unique, recorded, and revocable account-management bound in AC-2. This is not a runtime enforcement check. The submitted draft (EVD-01) is not independent proof.
+Evidence reviewed    EVD-05 (EVD means Evidence; EVD-05 identifies an evidence record). Prepared independent catalog inspection of National Institute of Standards and Technology (NIST) Special Publication 800-53 AC-2, not the submitted draft.
+Verification finding    Confirmed within scope. Independent catalog inspection supports the inspected AC-2 requirement that accounts are unique, recorded, and revocable. This finding is limited to that catalog text. It does not confirm that a deployed system enforces the control. The submitted draft (EVD-01) is not independent proof.
 
 #### Exceptions considered
 
@@ -46,10 +46,10 @@ Accountability record    Incomplete for this claim. The linked ROCA row names no
 
 Writing support    Partial (parent score for CLM-02; not a new child score)
 Accountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.
-Assertion    Tool platforms should log every call.
-Qualifiers    every
+Assertion    Tool platforms should log audit events when an audit trail is in scope.
+Qualifiers    when an audit trail is in scope
 Evidence reviewed    EVD-06
-Verification finding    Conditional. Independent audit-event catalog text supports logging only when an audit trail is in scope, not every call without that condition. The submitted draft (EVD-03) is not independent proof.
+Verification finding    Conditional. Independent Audit Events (AU-2) catalog text supports logging when an audit trail is in scope. It does not support logging every call without that condition. The submitted draft (EVD-03) is not independent proof.
 
 #### CLM-02.2
 
@@ -184,7 +184,8 @@ def verification() -> dict:
                     "line_end": 18,
                 },
                 assertion=(
-                    "Each agent identity is unique, recorded, and revocable before any tool call."
+                    "NIST SP 800-53 AC-2 requires unique, recorded, and revocable "
+                    "account management."
                 ),
                 claim_type="recommendation",
                 scope="declared agent-identity draft, L3 Application Developer control",
@@ -210,10 +211,11 @@ def verification() -> dict:
                 assessment_state="assessed",
                 finding="Confirmed within scope",
                 rationale=(
-                    "Independent catalog inspection of NIST SP 800-53 AC-2 confirms the "
-                    "unique, recorded, and revocable account-management bound. This does "
-                    "not confirm that a deployed runtime enforces it. The submitted draft "
-                    "is not independent proof."
+                    "Independent catalog inspection of NIST SP 800-53 AC-2 supports the "
+                    "inspected requirement that accounts are unique, recorded, and "
+                    "revocable. This finding is limited to that catalog text. It does not "
+                    "confirm that a deployed system enforces the control. The submitted "
+                    "draft is not independent proof."
                 ),
             ),
             _claim(
@@ -226,18 +228,20 @@ def verification() -> dict:
                     "line_start": 24,
                     "line_end": 24,
                 },
-                assertion="Tool platforms should log every call.",
-                qualifiers=["every"],
+                assertion=(
+                    "Tool platforms should log audit events when an audit trail is in scope."
+                ),
+                qualifiers=["when an audit trail is in scope"],
                 claim_type="recommendation",
-                scope="declared agent-identity draft logging sentence",
+                scope="declared agent-identity draft logging sentence, bounded to audit events",
                 roca_ids=["ROCA-02"],
                 evidence_ids=["EVD-06"],
                 assessment_state="assessed",
                 finding="Conditional",
                 rationale=(
-                    "Independent audit-event catalog text supports logging only when an "
-                    "audit trail is in scope, not every call without that condition. The "
-                    "submitted draft is not independent proof."
+                    "Independent AU-2 catalog text supports logging when an audit trail "
+                    "is in scope. It does not support logging every call without that "
+                    "condition. The submitted draft is not independent proof."
                 ),
             ),
             _claim(
@@ -543,7 +547,7 @@ def verification() -> dict:
                 ),
                 availability="available",
                 applicability="audit-event logging bound, not every call",
-                direction="contextual",
+                direction="supports",
                 provenance_class="external-source",
                 source_kind="standard",
             ),
