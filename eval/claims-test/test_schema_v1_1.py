@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""OWNER-005 / GPT-006: Claims Test schema v1.1 whitespace and source_kind tests.
+"""OWNER-007 / GPT-004: Claims Test schema v1.1 compatibility tests.
 
-Runs strict JSON Schema Draft 2020-12 validation alongside the existing
-eval/claims-test/run_eval.py evaluator. Does not modify schema.json,
-gold/agent-identity-draft/expected.json, run_eval.py, or assess/claims-test/.
+Runs strict JSON Schema Draft 2020-12 validation alongside
+eval/claims-test/run_eval.py. Does not modify schema.json or
+gold/agent-identity-draft/expected.json.
 """
 from __future__ import annotations
 
@@ -44,8 +44,6 @@ UNMATCHED_SOURCE_KINDS = [
 V10_UNTOUCHED = [
     "eval/claims-test/schema.json",
     "eval/claims-test/gold/agent-identity-draft/expected.json",
-    "eval/claims-test/run_eval.py",
-    "assess/claims-test",
 ]
 
 GOOGLE_DOCS_ITEM = {
@@ -147,7 +145,7 @@ class SchemaV11Tests(unittest.TestCase):
         self.assertEqual(
             proc.returncode,
             0,
-            "version 1.0 files and assess/claims-test/ must stay unchanged:\n"
+            "version 1.0 schema.json and expected.json must stay unchanged:\n"
             + proc.stdout
             + proc.stderr,
         )
@@ -604,6 +602,14 @@ class SchemaV11Tests(unittest.TestCase):
             derived_from=[],
         )
         self.assert_v11_ok(doc)
+
+    def test_prepared_expected_v11_passes_strict_schema(self):
+        path = HERE / "gold" / "agent-identity-draft" / "expected-v1.1.json"
+        self.assertTrue(path.is_file())
+        doc = load_json(path)
+        self.assert_v11_ok(doc)
+        self.assertTrue(doc["chain_meta"]["verification_enabled"])
+        self.assertEqual(doc["scores"], self.gold["scores"])
 
 
 def count_underlying_works(evidence: list[dict]) -> int:

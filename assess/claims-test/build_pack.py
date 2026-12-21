@@ -9,12 +9,13 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "prompts.json"
 
-VERSION = "1.0.9"
-UPDATED = "2026-10-01"
+VERSION = "1.1.0"
+UPDATED = "2026-12-21"
 CANONICAL = "https://aisharedresponsibility.com/assess/claims-test/"
 PACK_URL = "https://aisharedresponsibility.com/assess/claims-test/prompts.json"
 INVENTORY_URL = "https://aisharedresponsibility.com/data/attack-inventory.json"
 SCHEMA = "/eval/claims-test/schema.json"
+SCHEMA_V11 = "/eval/claims-test/schema-v1.1.json"
 COUSIN = "https://aisharedresponsibility.com/assess/whitepaper-assessment/"
 TM_PACK = "https://aisharedresponsibility.com/tools/prompts/threat-model/"
 
@@ -72,12 +73,12 @@ SHARED_RULES = f"""You are assessing a draft AI security whitepaper. You extract
 This pack is an independently proposed companion method for assessing AI security claims.
 
 Run mode:
-- If the operator asked to run the claims-test chain, or named this pack chain, this is a chain run. Execute every required Track A step internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B/C when those inputs are present, then C-qa, C-suggest, and C-report. C-attacks is required. Empty dimension_profile.topics does not skip it. The conversation reply is C-export-md: report.markdown only. That markdown must include a heading Published attack classes with ATT-xx rows. Do not replace that table with a short list of draft-only failure modes. Do not print intermediate JSON, prompt-id headings, or a JSON export. Emit C-export-json only when the first message asks for JSON. If C-intake cannot find an anchorable draft_body, reply with a short prose halt note and no JSON. Do not ask a question. Do not request continue. Do not request a field listed in operator_initial_inputs.
+- If the operator asked to run the claims-test chain, or named this pack chain, this is a chain run. Execute every required Track A step internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score. After C-score, run C-verify only when verification_enabled is true. Default verification_enabled is false. When it is false or omitted, skip C-verify and omit the verification object. Then run Track B/C when those inputs are present, then C-qa, C-suggest, and C-report. C-attacks is required. Empty dimension_profile.topics does not skip it. The conversation reply is C-export-md: report.markdown only. That markdown must include a heading Published attack classes with ATT-xx rows. Do not replace that table with a short list of draft-only failure modes. Do not print intermediate JSON, prompt-id headings, or a JSON export. Emit C-export-json only when the first message asks for JSON. If C-intake cannot find an anchorable draft_body, reply with a short prose halt note and no JSON. Do not ask a question. Do not request continue. Do not request a field listed in operator_initial_inputs.
 - If this message contains a single [chain] banner, produce only that named step.
 
 Missing first-message fields are empty (null, false, or []). Optional SRF and vertical mapping without injected data are not_applicable. If a stop_condition fails, record the gap in that step's working object and in the report QA section. Do not ask the operator for more information. Continue later steps that can run from the draft body and first-message fields. Stop the remaining chain only when C-intake cannot find an anchorable draft_body.
 
-For a chain run, reply with report.markdown only, starting at its title heading. No JSON wrapper. No markdown fences around the document. Required headings include Scorecard, ROCA, Published attack classes, Inventory, and Suggestion packets. Published attack classes is a table of ATT-01 rows with name, family, draft overlap (named, implied, or omitted), and catalog or paper. Do not replace that table with draft-only failure modes. Every suggestion packet appears in full. Copy-one-block JSON steps output JSON only, with no markdown fences. C-export-md outputs only the markdown report. C-export-json outputs JSON only when requested or when this message is a copy-one-block for that step.
+For a chain run, reply with report.markdown only, starting at its title heading. No JSON wrapper. No markdown fences around the document. Required headings include Scorecard, ROCA, Published attack classes, Inventory, and Suggestion packets. When verification_enabled is true, also include Claim verification after the ROCA table. When it is false or omitted, do not add that heading. Published attack classes is a table of ATT-01 rows with name, family, draft overlap (named, implied, or omitted), and catalog or paper. Do not replace that table with draft-only failure modes. Every suggestion packet appears in full. Copy-one-block JSON steps output JSON only, with no markdown fences. C-export-md outputs only the markdown report. C-export-json outputs JSON only when requested or when this message is a copy-one-block for that step.
 
 Modes:
 - full: run screen, suggest packets, and scoring.
@@ -86,7 +87,8 @@ Modes:
 
 Rules:
 - A claim is testable when the reader can point to a named risk or attack class, an obligation (statute, regulation, or contract), a control that implements the obligation (prefer NIST SP 800-53), and one accountable party (job title or SRF persona).
-- Chain shape: risk to obligation to control to accountable party. One owner per activity. "Shared" is analysis input, not a final answer.
+- Chain shape: risk to obligation to control to accountable party. One accountable persona per control (within the named operating model). "Shared" is analysis input, not a final answer.
+- C-score is Writing support. A Supported Writing support score does not mean the claim was independently verified. Keep scores[] unchanged when C-verify runs. Never overwrite a parent score with a child finding.
 - Obligation is not a control. If the draft uses one name for both, split them or score Partial.
 - Do not treat "ensures trust," "addresses the gap," or "shared responsibility" as Supported without a mechanism and one owner.
 - Do not invent identifiers, DOIs, regulations, NIST control ids, SRF persona ids, or URLs. Use only what the draft or pinned_sources contain, except C-attacks may name published ATLAS, OWASP, or BIML technique ids and well-known topic papers. Invented citations outside those catalogs or papers are Blocked, not Partial.
@@ -120,6 +122,7 @@ dimension_profile:
   stage_vocabulary: [design | runtime | revocation]
 
 prior_assessment_id: [null | ct-...]
+verification_enabled: [false | true]
 pinned_sources: [DOI | arXiv id | URL already in this message]
 srf_inputs: [null | operating_model plus personas and matrix]
 vertical_source_rows: [none | obligation and control rows]
@@ -167,14 +170,15 @@ def build() -> dict:
         "schema_url": SCHEMA,
         "cousin_url": COUSIN,
         "description": (
-            "Version 1.0 prompts that assess a draft AI security whitepaper in one "
+            "Version 1.1 prompts that assess a draft AI security whitepaper in one "
             "non-interactive chain. Track A extracts claims, screens integrity and "
             "draft mechanics, harvests foundations, collects published topic attacks, "
             "inventories draft-treated risks, tags AI surfaces, binds risk to "
-            "obligation to control to one owner, scores each claim, and emits Google "
-            "Docs or GitHub suggestion packets. Optional Track B joins injected SRF "
-            "persona and layer data. Optional Track C joins injected vertical "
-            "obligations. Exports do not re-author judgment."
+            "obligation to control to one owner, scores each claim as Writing support, "
+            "and emits Google Docs or GitHub suggestion packets. Independent "
+            "verification is optional and off by default. Optional Track B joins "
+            "injected SRF persona and layer data. Optional Track C joins injected "
+            "vertical obligations. Exports do not re-author judgment."
         ),
         "lane": (
             "Independently proposed assessment method. Not a CoSAI SRF object. "
@@ -186,6 +190,7 @@ def build() -> dict:
             "default_channel": "google-docs",
             "default_mode": "full",
             "default_tracks": ["A"],
+            "verification_enabled": False,
         },
         "chain_execution": {
             "modes": {
@@ -193,10 +198,13 @@ def build() -> dict:
                     "The operator asked to run the claims-test chain, or named this "
                     "pack chain. Execute Track A internally in this order: C-intake, "
                     "C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, "
-                    "C-roca, C-score. After C-score, run Track B when tracks includes B "
-                    "and srf_inputs is present, then Track C when tracks includes C and "
-                    "vertical_source_rows is present. Then run C-qa, C-suggest, and "
-                    "C-report. C-attacks is required. Empty topics does not skip it. "
+                    "C-roca, C-score. After C-score, run C-verify only when "
+                    "verification_enabled is true (default false). When it is false or "
+                    "omitted, skip C-verify and omit verification. Then run Track B when "
+                    "tracks includes B and srf_inputs is present, then Track C when "
+                    "tracks includes C and vertical_source_rows is present. Then run "
+                    "C-qa, C-suggest, and C-report. C-attacks is required. Empty topics "
+                    "does not skip it. "
                     "The conversation reply is C-export-md: report.markdown only, and it "
                     "must include Published attack classes with ATT-xx rows. Do not print "
                     "intermediate JSON. Emit C-export-json only when the first message "
@@ -223,11 +231,14 @@ def build() -> dict:
             "chain_run_output": (
                 "Reply with report.markdown only, starting at its title heading. Required "
                 "headings include Scorecard, ROCA, Published attack classes, Inventory, "
-                "and Suggestion packets. Published attack classes is a table of ATT-xx "
-                "rows with name, family, draft overlap, and catalog or paper. Do not "
-                "replace that table with draft-only failure modes. Include every "
-                "suggestion packet in full. No JSON wrapper. No markdown fences around "
-                "the document. Copy-one-block JSON steps still output JSON only."
+                "and Suggestion packets. When verification_enabled is true, include "
+                "Claim verification after the ROCA table. When it is false or omitted, "
+                "omit that heading so the report stays legacy compatible. Published "
+                "attack classes is a table of ATT-xx rows with name, family, draft "
+                "overlap, and catalog or paper. Do not replace that table with "
+                "draft-only failure modes. Include every suggestion packet in full. No "
+                "JSON wrapper. No markdown fences around the document. Copy-one-block "
+                "JSON steps still output JSON only."
             ),
             "pack_load": (
                 "Read prompts.json from this message (paste or attachment) or fetch "
@@ -316,6 +327,15 @@ def build() -> dict:
                     ),
                 },
                 {
+                    "id": "verification_enabled",
+                    "default": False,
+                    "include_in_first_message": (
+                        "false by default. Set true only to run independent "
+                        "verification (C-verify). Omit or false keeps version 1.0 "
+                        "Writing support scoring and omits the verification object."
+                    ),
+                },
+                {
                     "id": "pinned_sources",
                     "default": [],
                     "include_in_first_message": (
@@ -374,13 +394,19 @@ def build() -> dict:
                 "schema_validity",
                 "every_claim_scored",
                 "roca_column_completeness",
+                "writing_support_score_match",
+                "verification_finding_match",
                 "tag_rules",
                 "one_owner_rule",
                 "obligation_control_split",
                 "suggestion_coverage",
                 "no_reproduction_steps",
             ],
-            "aggregation_rule": "Do not average automated and human scores into one number.",
+            "aggregation_rule": (
+                "Do not average automated and human scores into one number. "
+                "Score verification findings separately from Writing support. "
+                "Do not average those two scores."
+            ),
             "closure_rule": (
                 "closure remains false until a second gold fixture and a human review "
                 "of suggestion-packet quality exist."
@@ -497,6 +523,14 @@ def build() -> dict:
             chain_row("C-tag", "A", "tag", "C-roca"),
             chain_row("C-roca", "A", "roca", "C-score"),
             chain_row("C-score", "A", "score", "C-qa", optional_next="C-srf-join"),
+            chain_row(
+                "C-verify",
+                "A",
+                "verification",
+                "C-qa",
+                optional_next="C-srf-join",
+                requires=["verification_enabled"],
+            ),
             chain_row("C-srf-join", "B", "srf", "C-srf-owner"),
             chain_row("C-srf-owner", "B", "srf", "C-srf-coverage"),
             chain_row(
@@ -531,6 +565,7 @@ def build() -> dict:
                     "dimension_profile",
                     "prior_assessment_id",
                     "prior_scorecard",
+                    "verification_enabled",
                     "pinned_sources",
                     "srf_inputs",
                     "vertical_source_rows",
@@ -551,6 +586,7 @@ Draft status: {{draft_status}}
 Industry pilot: {{industry_pilot}}
 Dimension profile: {{dimension_profile}}
 Prior assessment id: {{prior_assessment_id}}
+Verification enabled: {{verification_enabled}}
 Pinned sources (injected only): {{pinned_sources}}
 SRF inputs present: {{srf_inputs}}
 Vertical source rows: {{vertical_source_rows}}
@@ -567,6 +603,7 @@ Rules:
 - Include B only when srf_inputs is a non-null object. Include C only when B is included and vertical_source_rows is a non-empty array. Drop an illegal track and record the drop in notes.
 - suggest-only requires prior_scorecard with claims[] and scores[]. If missing, set mode_error and keep mode suggest-only so later steps emit empty packets.
 - map-only is recorded here; C-screen and C-suggest will skip depth.
+- verification_enabled defaults to false. Record true only when the first message sets it. Do not infer it. When false or omitted, later steps omit verification.
 - Count headings and approximate word count. List unread regions (images, tables that lost structure, omitted appendices).
 - If not anchorable, set halt true and do not continue the chain.
 
@@ -1036,6 +1073,8 @@ Attacks:
 Draft body:
 {{draft_body}}
 
+These scores are Writing support. They describe the draft. They do not mean an independent check confirmed the claim.
+
 Scores:
 - Supported: draft text plus ROCA or foundations backs the claim. Risk, obligation, control, and one owner are all present and distinct.
 - Partial: implied; mechanism or owner missing. Includes Shared as the only named party.
@@ -1061,6 +1100,127 @@ Return JSON:
       "delta": null
     }
   ]
+}
+""",
+            ),
+            prompt(
+                "C-verify",
+                "Independently verify claims when enabled",
+                "A",
+                "verification",
+                [
+                    "intake",
+                    "claims",
+                    "screen",
+                    "foundations",
+                    "roca",
+                    "scores",
+                    "attacks",
+                    "pinned_sources",
+                    "draft_body",
+                    "verification_enabled",
+                ],
+                "verification",
+                "When verification_enabled is false or omitted, omit verification and leave scores[] unchanged. When true, emit verification.claims, verification.evidence, and verification.corpus_checked without changing scores[], claims[], or roca[].",
+                """{{shared_rules}}
+
+Step: C-verify. Independent verification is optional and off by default.
+
+Intake:
+{{intake}}
+Verification enabled:
+{{verification_enabled}}
+Claims:
+{{claims}}
+Screen:
+{{screen}}
+Foundations:
+{{foundations}}
+ROCA:
+{{roca}}
+Scores:
+{{scores}}
+Attacks:
+{{attacks}}
+Pinned sources:
+{{pinned_sources}}
+Draft body:
+{{draft_body}}
+
+If verification_enabled is false, omitted, or not the boolean true, return {} with no verification key. Do not add chain_meta.schema_version. Do not add chain_meta.verification_enabled. Leave scores[], claims[], and roca[] unchanged.
+
+If verification_enabled is true, keep scores[], claims[], and roca[] byte for byte. Do not promote a child finding onto a parent Writing support score. Do not assign a child a new Writing support score.
+
+How to review a claim:
+1. Split each compound statement into independently checkable assertions. Preserve the quotation, locator, and qualifiers, including every, may, and under default settings. Unsplit assertions reuse CLM-NN with parent_claim_id null. Split children use stable CLM-NN.N identifiers and parent_claim_id CLM-NN. Preserve assigned identifiers across reruns.
+2. Record conditions. Separate the author's stated assumptions from reviewer inferences. Identify the version, environment, operating model, exclusions, and relevant foundations. Mark unknowns explicitly.
+3. Define a disconfirming observation before reviewing results. For a guarantee, specify what would break it. For policies and recommendations, isolate factual premises. Outcome failures alone do not refute a requirement. Exclude preferences.
+4. Examine exceptions. Use the Attack Inventory and pinned sources to locate primary evidence. Require a match on scope and operating conditions, a verified observation, and authentication of its source. A single qualifying exception defeats a universal claim. Different test conditions cannot refute a bounded measurement.
+5. Classify each item as assertion, citation, empirical-demonstration, independent-corroboration, or machine-checked-proof. Count each underlying origin once using origin_id. A second model reviewing the same text adds a review only. The claimant's own measured results cannot independently corroborate those results.
+6. Assign a finding to each assertion. Identify decisive evidence, limits, and remaining questions. Preserve the original finding if you propose a narrower statement. Report an unsuccessful search only for the recorded corpus and review date.
+
+Finding rules:
+- Untested: verification is enabled, but no independent check has begun. A hypothetical exception alone leaves this result unchanged. Pair with assessment_state not-yet-assessed (finding Untested or null).
+- Inconclusive: a check began and evidence remains missing, inaccessible, conflicting, or insufficient. Pair lacks-evidence with Inconclusive. Unavailable or unreadable evidence gives Inconclusive, never Contradicted and never Confirmed within scope.
+- Conditional: independent evidence establishes only a narrower assertion. Name the conditions. If a qualifying exception defeats the original guarantee, retain Contradicted on the original.
+- Confirmed within scope: direct inspection of the relevant passage or empirical evidence establishes the precise claim within its bounds, with independent support. Passing samples alone cannot establish a universal guarantee.
+- Contradicted: an authenticated observation conflicts with the claim under matching scope and conditions. Record the specific conflict and the evidence locator. All four applicability tests must pass: scope_match, condition_match, verified_observation, authentication.
+- excluded-out-of-scope: state the exclusion and set finding to null. An excluded example cannot decide the parent claim.
+
+Exception labels (use these exact strings):
+- Hypothetical exception. Effect: record the question. Use Untested before a check or Inconclusive after an unresolved check. Write: We have no record of this happening. The question remains open.
+- Observed exception, outside scope. Effect: retain as context. Identify the differing model, outcome, or test condition.
+- Observed exception, in scope, not authenticated. Effect: identify the missing authentication. If decisive, leave the check Inconclusive.
+- Observed contradiction. Effect: use Contradicted only after all four checks pass. Keep any narrower proposal separate.
+
+Evidence records:
+- Identifiers match EVD-01, never E-01.
+- origin_id is a stable origin without a version suffix (example: arxiv:2510.09023). Store the inspected edition in inspected_revision. Never invent a revision.
+- source_kind uses only law-regulation, standard, framework-guidance, paper, talk, or secondary-web-summary. Map earlier web-summary samples to secondary-web-summary. A preprint and a proceedings version of one study both use paper and share origin_id.
+- secondary-web-summary requires role secondary, independence not-independent, and recorded lineage (non-empty derived_from and/or non-empty origin_id).
+- provenance_class is official-srf, external-source (requires source_kind), srf-extension, or site-interpretation.
+- canonical_source_id is a resolved catalog identifier or null. Never a placeholder string. When null, write a nonblank canonical_source_reconciliation_note.
+- Record availability separately from direction. Unavailable or unreadable evidence has direction null.
+- Do not write exploit, payload, or reproduction-step language.
+
+Return JSON when enabled:
+{
+  "chain_meta": {
+    "schema_version": "1.1",
+    "verification_enabled": true
+  },
+  "verification": {
+    "claims": [
+      {
+        "id": "CLM-01",
+        "parent_claim_id": null,
+        "quote": "",
+        "source_anchor": {"heading": "", "quote": "", "line_start": null, "line_end": null},
+        "assertion": "",
+        "qualifiers": [],
+        "claim_type": "universal-guarantee|measured|policy|recommendation|research-hypothesis|other",
+        "scope": "",
+        "assumptions": {"stated": [], "inferred": []},
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [],
+        "evidence_ids": [],
+        "exceptions": [],
+        "assessment_state": "excluded-out-of-scope|not-yet-assessed|lacks-evidence|assessed",
+        "finding": "Untested|Inconclusive|Conditional|Confirmed within scope|Contradicted|null",
+        "rationale": "",
+        "reviewed_at": "",
+        "review_version": "1.1"
+      }
+    ],
+    "evidence": [],
+    "corpus_checked": {
+      "sources": [],
+      "versions": [],
+      "search_limits": "",
+      "date": ""
+    }
+  }
 }
 """,
             ),
@@ -1222,7 +1382,7 @@ Return vertical_context with routing fields and chain_meta.track_c_applied.
                 "Check orphans, tag rules, and absolute coverage language",
                 "A",
                 "qa",
-                ["intake", "claims", "screen", "inventory", "attacks", "tags", "roca", "scores", "srf_coverage", "vertical_context"],
+                ["intake", "claims", "screen", "inventory", "attacks", "tags", "roca", "scores", "verification", "srf_coverage", "vertical_context"],
                 "qa",
                 "Gaps list orphans, illegal tags, Shared as a final owner, obligation/control collisions, claims outside the declared topic set, omitted published attacks against coverage claims, and absolute coverage language. report_present is false.",
                 """{{shared_rules}}
@@ -1245,6 +1405,8 @@ ROCA:
 {{roca}}
 Scores:
 {{scores}}
+Verification (omit when verification_enabled is false):
+{{verification}}
 SRF coverage (null if Track B skipped):
 {{srf_coverage}}
 Vertical context (null if Track C skipped):
@@ -1263,6 +1425,7 @@ Checks:
 10. optional tracks: srf_coverage and vertical_context are schema-shaped or null when skipped.
 11. report_present is false.
 12. attack_coverage: list ATT ids with draft_overlap omitted. Named or implied ATT rows without a RSK attack_ids link are orphans. A coverage claim scored Supported while omitted ATT rows exist is a gap.
+13. verification: when verification is present, every evidence_ids value exists in verification.evidence, every roca_ids value exists in roca[], child identifiers share their parent prefix, and scores[] still match C-score. When verification is absent, do not invent it.
 
 Put every failure in gaps.
 
@@ -1369,9 +1532,9 @@ Return JSON:
                 "Write the readable assessment",
                 "A",
                 "report",
-                ["intake", "claims", "screen", "foundations", "attacks", "inventory", "tags", "roca", "scores", "qa", "suggestions", "srf_coverage", "vertical_context"],
+                ["intake", "claims", "screen", "foundations", "attacks", "inventory", "tags", "roca", "scores", "verification", "qa", "suggestions", "srf_coverage", "vertical_context"],
                 "report",
-                "report.markdown contains a heading Published attack classes, every claim id, every ATT id, every score, and every suggestion packet in full. reviewer is null. Score deltas appear only when prior_assessment_id is set. Do not emit the report if attacks.items is empty.",
+                "report.markdown contains a heading Published attack classes, every claim id, every ATT id, every score, and every suggestion packet in full. When verification is present, every verification claim id, finding, and evidence identifier also appears. reviewer is null. Score deltas appear only when prior_assessment_id is set. Do not emit the report if attacks.items is empty.",
                 """{{shared_rules}}
 
 Step: C-report. Author the readable assessment once. On a chain run this markdown is the conversation reply. Copy-one-block still returns JSON so C-export-md can copy the stored string.
@@ -1394,6 +1557,8 @@ ROCA:
 {{roca}}
 Scores:
 {{scores}}
+Verification:
+{{verification}}
 QA:
 {{qa}}
 Suggestions:
@@ -1410,6 +1575,7 @@ Write in this order:
 2. Scorecard table: claim id, score, one-line reason, roca_id. Counts per score.
 3. If prior_assessment_id is set, a delta table (claim id, prior score, current score, delta). If no prior scorecard, say so in one sentence.
 4. ROCA table: claim id, risk, obligation, control, owner, if_condition. Empty cells stay empty; do not write Shared as owner.
+4b. Claim verification: include this heading only when verification is present. One block per parent claim after the ROCA table. Print the exact parent quotation once. For a split claim, nest the children under it and repeat the four rows for each child. Identify the parent Writing support score explicitly. Never assign the child a new Writing support score. Fixed rows in this order: Writing support, Accountability record, Evidence reviewed, Verification finding. Never merge accountability and verification into one badge, color, or sentence. Use no check mark for accountability. Complete appears only in the accountability row, always followed by for this claim. The accountability row names exactly one accountable party per control. Then an Exceptions considered list using the four exception labels. Every verification claim identifier, finding, and evidence identifier (EVD-nn) must appear in this markdown. When verification is absent, skip this heading so the report stays legacy compatible. One line: Writing support describes the draft and Accountability record identifies who owns the control. Neither establishes that the control works. Attribution: this method is independently proposed and is not part of the Coalition for Secure Artificial Intelligence (CoSAI) Shared Responsibility Framework version 1.0. Do not present verification findings as CoSAI findings.
 5. Foundations: axioms, invariables, principles, references. Mark provisional.
 6. Published attack classes: heading exactly that phrase. One line above the table: the attack inventory version read and how many rows came from it, or that the inventory could not be read. Table of ATT id, name, family, draft overlap (named, implied, omitted), catalog or paper. Counts per overlap. If attacks.items is empty, stop and rerun C-attacks; do not substitute a draft-only risk list. No reproduction steps.
 7. Inventory: draft-treated risk id, linked ATT ids, failure mode, tags. No reproduction steps.
@@ -1464,6 +1630,8 @@ Completed assessment:
 
 Keep every field and value and preserve report.markdown byte for byte. Require claims, scores, roca, qa, suggestions, and report. This is serialization, so do not repair scores, owners, or suggestion text here; stop with the failed invariant.
 
+When verification_enabled is absent or false, omit verification completely and omit chain_meta.schema_version and chain_meta.verification_enabled so the export matches version 1.0. When verification_enabled is true, set chain_meta.schema_version to 1.1, set chain_meta.verification_enabled to true, and include verification. Validate that object against schema version 1.1 at """ + SCHEMA_V11 + """.
+
 When Track B is applied require srf_coverage.status complete or incomplete with gaps listed. When Track C is applied require Track B and vertical_context. Return the complete object.
 """,
             ),
@@ -1495,6 +1663,7 @@ dimension_profile:
   stage_vocabulary: [design | runtime | revocation]
 
 prior_assessment_id: [null | ct-...]
+verification_enabled: [false | true]
 pinned_sources: [DOI | arXiv id | URL already in this message]
 srf_inputs: [null | operating_model plus personas and matrix]
 vertical_source_rows: [none | obligation and control rows]

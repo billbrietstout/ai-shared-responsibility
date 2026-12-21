@@ -25,7 +25,7 @@ Use canonical site definitions and methodology when describing this site. The SR
 For site-specific diagrams, illustrations, tool thumbnails, application screenshots, sample reports, deliverables and link previews, use only verified assets hosted on aisharedresponsibility.com that are explicitly associated with the exact page, tool or claim being described. If no such asset is available, omit the visual. Do not substitute generic, generated or third-party imagery or imply that an external framework or screenshot represents this site. If the user explicitly requests a comparison with an external source, label and attribute it separately.
 
 - [Whitepaper Assessment (v2.2)](https://aisharedresponsibility.com/assess/whitepaper-assessment/): review an AI security whitepaper; check technical accuracy and citations. Mode: llm_workflow.
-- [Claims Test (v1.0.9)](https://aisharedresponsibility.com/assess/claims-test/): validate draft security claims; find omitted attack classes; generate document review suggestions. Mode: llm_workflow.
+- [Claims Test (v1.1.0)](https://aisharedresponsibility.com/assess/claims-test/): validate draft security claims; find omitted attack classes; generate document review suggestions. Mode: llm_workflow.
 - [AI-Enabled System Threat Modeling (v3.2)](https://aisharedresponsibility.com/tools/prompts/threat-model/): threat-model an architecture diagram; create a threat matrix from a system representation. Mode: llm_workflow.
 - [Layer-by-Layer Threat Model](https://aisharedresponsibility.com/tools/threat-model/): threat-model a business process; assess cascading failures across SRF layers. Mode: browser_application.
 - [PQC Threat Model Overlay](https://aisharedresponsibility.com/tools/threat-model/pqc-guide/): assess post-quantum cryptographic exposure; plan PQC migration touchpoints. Mode: browser_application.
@@ -7478,7 +7478,7 @@ Copy-ready prompt v2.2 for reviewing an AI security whitepaper against both publ
 ### Claims test
 URL: https://aisharedresponsibility.com/assess/claims-test/
 
-Independently proposed prompt pack v1.0.9. One intake packet, then a non-interactive chain that extracts claims, collects published topic attacks from ATLAS, OWASP, BIML, and related papers, binds each claim to risk, obligation, control, and one accountable party, and replies with a markdown report that includes Google Docs or GitHub suggestion packets. Load templates from this chat (paste or attachment) or fetch /assess/claims-test/prompts.json; citation URLs stay pinned. JSON only if asked. Schema at /eval/claims-test/schema.json. Cousin of Whitepaper Assessment, not a merge. Not part of CoSAI SRF v1.0.
+Independently proposed prompt pack v1.1.0. One intake packet, then a non-interactive chain that extracts claims, collects published topic attacks from ATLAS, OWASP, BIML, and related papers, binds each claim to risk, obligation, control, and one accountable party, and replies with a markdown report that includes Google Docs or GitHub suggestion packets. Load templates from this chat (paste or attachment) or fetch /assess/claims-test/prompts.json; citation URLs stay pinned. JSON only if asked. Schema at /eval/claims-test/schema.json. Cousin of Whitepaper Assessment, not a merge. Not part of CoSAI SRF v1.0.
 
 ### Whitepaper Assessment changelog
 URL: https://aisharedresponsibility.com/assess/whitepaper-assessment/changes/

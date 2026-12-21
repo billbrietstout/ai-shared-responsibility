@@ -30,6 +30,9 @@ not this fixture.
 ```
 python3 eval/claims-test/run_eval.py --write-gold-echo
 python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/gold-echo
+python3 eval/claims-test/run_eval.py --write-v11-echo
+python3 eval/claims-test/run_eval.py --pred eval/claims-test/runs/v11-echo --verification on
+python3 eval/claims-test/test_run_eval_v1_1.py
 ```
 
 Prediction layout:
@@ -38,11 +41,19 @@ Prediction layout:
 <pred>/<fixture_id>/assessment.json
 ```
 
-Each file must match `eval/claims-test/schema.json` (version 1.0). Version
+Each version 1.0 file must match `eval/claims-test/schema.json`. Version
 1.1 lives in `eval/claims-test/schema-v1.1.json`: it selects suggestion
 item types by `suggestions.channel` and adds an optional verification
 envelope. Keep `schema.json` unchanged. The pre-existing version 1.0
 `suggestion_item.oneOf` overlap remains a known Draft 2020-12 defect.
+
+Independent verification is optional and off by default. When
+`chain_meta.verification_enabled` is absent or false, omit `verification`
+and omit the new metadata fields so the export matches version 1.0.
+When it is true, score verification findings against
+`gold/*/expected-v1.1.json` separately from the existing Writing support
+score in `scores[]`. Do not average those two scores.
+`run_eval.py --verification off` preserves historical summary keys.
 
 ```
 python3 eval/claims-test/test_schema_v1_1.py
@@ -85,7 +96,8 @@ optional for machine eval.
 Checks:
 
 - Schema validity, including score enum and closed AI tags
-- Every gold claim id scored, with score match against gold
+- Every gold claim id scored, with Writing support score match against gold
+- When verification is on: Draft 2020-12 validation of the version 1.1 export, finding match against expected-v1.1.json, and every verification claim id, finding, and evidence reference present in report.markdown
 - ROCA columns on Supported rows: risk, obligation, control, one owner
 - Obligation statement is not identical to the control statement
 - Shared is not a final owner

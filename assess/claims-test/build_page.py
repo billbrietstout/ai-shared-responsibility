@@ -62,7 +62,7 @@ Do not fetch any other URL. Citation, catalog, and SRF URLs stay unread unless t
 def chain_run_output_block() -> str:
     return """Execute every required step internally. Do not print intermediate JSON or prompt-id headings.
 Reply with the markdown report only. Start at the title heading. No JSON wrapper. No fences around the document.
-Required headings: Scorecard, ROCA, Published attack classes, Inventory, Suggestion packets.
+Required headings: Scorecard, ROCA, Published attack classes, Inventory, Suggestion packets. When verification_enabled is true, also include Claim verification after the ROCA table. When it is false or omitted, omit that heading.
 Published attack classes is a table of ATT-01 rows with name, family, draft overlap (named, implied, or omitted), and catalog or paper. Do not replace it with a short list of draft-only failure modes. Empty topics does not skip C-attacks.
 Write every suggestion packet in full in that report (anchor, why it fails, and the replacement or review comment and diff). Save this reply as a .md file.
 Emit schema JSON only if this message asks for JSON."""
@@ -73,7 +73,7 @@ def shortcut_text_a(pack: dict) -> str:
     return f"""Paste the draft body in this message.
 {pack_load_block()}
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, C-qa, C-suggest, C-report. C-attacks is required. Channel: google-docs unless this message names github-md or published. Mode: full unless this message names map-only or suggest-only.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, C-qa, C-suggest, C-report. After C-score, run C-verify only when verification_enabled is true. Default verification_enabled is false. C-attacks is required. Channel: google-docs unless this message names github-md or published. Mode: full unless this message names map-only or suggest-only.
 
 {chain_run_output_block()}
 
@@ -92,7 +92,7 @@ def shortcut_text_b(pack: dict) -> str:
     return f"""Paste the draft body in this message.
 {pack_load_block()}
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B from C-srf-join through C-srf-coverage, then C-qa, C-suggest, and C-report. C-attacks is required. Channel: google-docs unless this message names github-md or published.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B from C-srf-join through C-srf-coverage, then C-qa, C-suggest, and C-report. After C-score, run C-verify only when verification_enabled is true. Default verification_enabled is false. C-attacks is required. Channel: google-docs unless this message names github-md or published.
 
 {chain_run_output_block()}
 
@@ -111,7 +111,7 @@ def shortcut_text_c(pack: dict) -> str:
     return f"""Paste the draft body in this message.
 {pack_load_block()}
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B from C-srf-join through C-srf-coverage, then Track C from C-vertical-join through C-vertical-route, then C-qa, C-suggest, and C-report. C-attacks is required. Channel: google-docs unless this message names github-md or published.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B from C-srf-join through C-srf-coverage, then Track C from C-vertical-join through C-vertical-route, then C-qa, C-suggest, and C-report. After C-score, run C-verify only when verification_enabled is true. Default verification_enabled is false. C-attacks is required. Channel: google-docs unless this message names github-md or published.
 
 {chain_run_output_block()}
 
@@ -250,6 +250,7 @@ def main() -> None:
         "C-tag",
         "C-roca",
         "C-score",
+        "C-verify",
         "C-qa",
         "C-suggest",
         "C-report",
@@ -660,6 +661,7 @@ def main() -> None:
           <li>C-tag</li>
           <li>C-roca</li>
           <li>C-score</li>
+          <li>C-verify (optional, off by default)</li>
           <li>C-qa</li>
           <li>C-suggest</li>
           <li>C-report</li>
