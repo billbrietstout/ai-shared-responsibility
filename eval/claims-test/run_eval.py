@@ -33,6 +33,20 @@ VERIFICATION_FINDINGS = {
     "Confirmed within scope",
     "Contradicted",
 }
+FINDING_LABELS = tuple(
+    sorted(VERIFICATION_FINDINGS, key=len, reverse=True)
+)
+CLAIM_ID_RE = re.compile(r"^CLM-[0-9]+(?:\.[0-9]+)?$")
+PARENT_BLOCK_RE = re.compile(
+    r"^### Claim verification\s+/\s+(CLM-[0-9]+)\s*$"
+)
+CHILD_BLOCK_RE = re.compile(r"^#### (CLM-[0-9]+\.[0-9]+)\s*$")
+FINDING_ROW_RE = re.compile(r"^Verification finding\s+(.+)$")
+EVIDENCE_ROW_RE = re.compile(r"^Evidence reviewed\s+(.+)$")
+EVD_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9-])(EVD-[0-9]+)(?![0-9])")
+CLAIM_HEADING_SECTION_RE = re.compile(
+    r"^## Claim verification\s*$", re.MULTILINE
+)
 SCORES = {"Supported", "Partial", "Unsupported", "Out of scope", "Blocked"}
 TAGS = {"GenAI", "LLM", "AI", "ML", "Agent"}
 CHANNELS = {"google-docs", "github-md", "published"}
@@ -131,6 +145,34 @@ def collect_predictions(pred_dir: Path) -> dict:
     return found
 
 
+def malformed_row_issues(rows, label: str) -> list[str]:
+    issues = []
+    if rows is None:
+        return issues
+    if not isinstance(rows, list):
+        return [f"{label} is not an array"]
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict):
+            issues.append(f"{label}[{index}] is not an object")
+    return issues
+
+
+def duplicate_id_issues(rows, field: str, label: str) -> list[str]:
+    issues = []
+    seen = []
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        rid = row.get(field)
+        if rid is None or rid == "":
+            continue
+        if rid in seen:
+            issues.append(f"duplicate {label} {rid}")
+        else:
+            seen.append(rid)
+    return issues
+
+
 def schema_issues(obj: dict) -> list[str]:
     issues = []
     if not isinstance(obj, dict):
@@ -139,13 +181,20 @@ def schema_issues(obj: dict) -> list[str]:
         if key not in obj:
             issues.append(f"missing {key}")
     intake = obj.get("intake") or {}
+    if not isinstance(intake, dict):
+        issues.append("intake is not an object")
+        intake = {}
     if intake.get("channel") not in CHANNELS:
         issues.append("intake.channel invalid")
     if intake.get("mode") not in {"full", "map-only", "suggest-only"}:
         issues.append("intake.mode invalid")
     claims = obj.get("claims") or []
+    issues.extend(malformed_row_issues(claims, "claims"))
+    issues.extend(duplicate_id_issues(claims, "id", "claim id"))
     ids = []
-    for c in claims:
+    for index, c in enumerate(claims if isinstance(claims, list) else []):
+        if not isinstance(c, dict):
+            continue
         cid = c.get("id")
         if not cid or not re.match(r"^CLM-[0-9]+$", str(cid)):
             issues.append(f"bad claim id {cid}")
@@ -155,7 +204,14 @@ def schema_issues(obj: dict) -> list[str]:
             issues.append(f"{cid} missing text")
         if not (c.get("anchor") or {}).get("heading"):
             issues.append(f"{cid} missing anchor.heading")
-    scores = {s.get("claim_id"): s for s in obj.get("scores") or []}
+    score_rows = obj.get("scores") or []
+    issues.extend(malformed_row_issues(score_rows, "scores"))
+    issues.extend(duplicate_id_issues(score_rows, "claim_id", "score claim id"))
+    scores = {
+        s.get("claim_id"): s
+        for s in score_rows
+        if isinstance(s, dict)
+    }
     for cid in ids:
         row = scores.get(cid)
         if not row:
@@ -172,7 +228,12 @@ def schema_issues(obj: dict) -> list[str]:
         for tag in row.get("ai_tags") or []:
             if tag not in TAGS:
                 issues.append(f"illegal tag {tag} on {row.get('id')}")
-    for row in (obj.get("attacks") or {}).get("items") or []:
+    attack_items = (obj.get("attacks") or {}).get("items") if isinstance(obj.get("attacks"), dict) else []
+    issues.extend(malformed_row_issues(attack_items, "attacks.items"))
+    issues.extend(duplicate_id_issues(attack_items, "id", "attack id"))
+    for row in attack_items or []:
+        if not isinstance(row, dict):
+            continue
         aid = row.get("id")
         if not aid or not re.match(r"^ATT-[0-9]+$", str(aid)):
             issues.append(f"bad attack id {aid}")
@@ -359,11 +420,33 @@ def schema_v11_issues(obj: dict) -> list[str]:
 
 def verification_link_issues(obj: dict) -> list[str]:
     issues = []
-    ver = obj.get("verification") or {}
-    evidence_ids = {e.get("id") for e in ver.get("evidence") or []}
-    roca_ids = {r.get("id") for r in obj.get("roca") or []}
-    writing_ids = {s.get("claim_id") for s in obj.get("scores") or []}
-    for claim in ver.get("claims") or []:
+    ver = obj.get("verification")
+    if ver is None:
+        return issues
+    if not isinstance(ver, dict):
+        return ["verification is not an object"]
+    claim_rows = ver.get("claims") or []
+    evidence_rows = ver.get("evidence") or []
+    issues.extend(malformed_row_issues(claim_rows, "verification.claims"))
+    issues.extend(malformed_row_issues(evidence_rows, "verification.evidence"))
+    issues.extend(duplicate_id_issues(claim_rows, "id", "verification claim id"))
+    issues.extend(duplicate_id_issues(evidence_rows, "id", "verification evidence id"))
+    dict_claims = [c for c in (claim_rows if isinstance(claim_rows, list) else []) if isinstance(c, dict)]
+    dict_evidence = [e for e in (evidence_rows if isinstance(evidence_rows, list) else []) if isinstance(e, dict)]
+    evidence_ids = {e.get("id") for e in dict_evidence if e.get("id")}
+    roca_rows = obj.get("roca") or []
+    issues.extend(malformed_row_issues(roca_rows, "roca"))
+    roca_ids = {
+        r.get("id")
+        for r in (roca_rows if isinstance(roca_rows, list) else [])
+        if isinstance(r, dict) and r.get("id")
+    }
+    writing_ids = {
+        s.get("claim_id")
+        for s in (obj.get("scores") or [])
+        if isinstance(s, dict) and s.get("claim_id")
+    }
+    for claim in dict_claims:
         cid = claim.get("id") or "?"
         parent = claim.get("parent_claim_id")
         if parent:
@@ -391,28 +474,164 @@ def verification_link_issues(obj: dict) -> list[str]:
     return issues
 
 
+def _claim_verification_section(markdown: str) -> str | None:
+    match = CLAIM_HEADING_SECTION_RE.search(markdown)
+    if not match:
+        return None
+    rest = markdown[match.end() :]
+    next_h2 = re.search(r"^## ", rest, re.MULTILINE)
+    if next_h2:
+        rest = rest[: next_h2.start()]
+    return rest
+
+
+def _parse_claim_blocks(section: str) -> tuple[dict[str, str], list[str]]:
+    issues = []
+    lines = section.splitlines()
+    starts = []
+    for index, line in enumerate(lines):
+        parent = PARENT_BLOCK_RE.match(line.strip())
+        child = CHILD_BLOCK_RE.match(line.strip())
+        if parent:
+            starts.append((index, parent.group(1), "parent"))
+        elif child:
+            starts.append((index, child.group(1), "child"))
+    seen = []
+    blocks = {}
+    for pos, (index, cid, kind) in enumerate(starts):
+        if cid in seen:
+            issues.append(f"report repeats claim block {cid}")
+        else:
+            seen.append(cid)
+        end = starts[pos + 1][0] if pos + 1 < len(starts) else len(lines)
+        blocks[cid] = "\n".join(lines[index:end])
+    return blocks, issues
+
+
+def _finding_from_block(body: str) -> tuple[str | None, bool]:
+    """Return (finding_or_none, has_finding_row)."""
+    for line in body.splitlines():
+        match = FINDING_ROW_RE.match(line.strip())
+        if not match:
+            continue
+        rest = match.group(1).strip()
+        if rest.lower().startswith("excluded"):
+            return None, True
+        for label in FINDING_LABELS:
+            if rest == label or rest.startswith(label + ".") or rest.startswith(label + " "):
+                return label, True
+        return rest.split(".", 1)[0].strip() or None, True
+    return None, False
+
+
+def _evidence_from_block(body: str) -> list[str]:
+    for line in body.splitlines():
+        match = EVIDENCE_ROW_RE.match(line.strip())
+        if not match:
+            continue
+        rest = match.group(1).strip()
+        if rest.lower() in {"none", "n/a", ""}:
+            return []
+        seen = []
+        for eid in EVD_TOKEN_RE.findall(rest):
+            if eid in seen:
+                continue
+            seen.append(eid)
+        return seen
+    return []
+
+
+def verification_export_rows(obj: dict) -> tuple[list[str], dict[str, dict]]:
+    issues = []
+    ver = obj.get("verification") or {}
+    rows = ver.get("claims") or []
+    issues.extend(malformed_row_issues(rows, "verification.claims"))
+    issues.extend(duplicate_id_issues(rows, "id", "verification claim id"))
+    by_id = {}
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        cid = row.get("id")
+        if not cid or cid in by_id:
+            continue
+        by_id[cid] = row
+    return issues, by_id
+
+
 def verification_report_parity(obj: dict) -> list[str]:
     md = (obj.get("report") or {}).get("markdown") or ""
     issues = []
-    if "Claim verification" not in md:
+    section = _claim_verification_section(md)
+    if section is None:
         issues.append("report missing Claim verification heading")
-    if "Writing support" not in md:
+        return issues
+    if "Writing support" not in section:
         issues.append("report missing Writing support row")
-    ver = obj.get("verification") or {}
-    for claim in ver.get("claims") or []:
-        cid = claim.get("id")
-        if cid and cid not in md:
-            issues.append(f"report missing verification claim {cid}")
-        finding = claim.get("finding")
-        if finding and finding not in md:
-            issues.append(f"report missing finding {finding} for {cid}")
-        for eid in claim.get("evidence_ids") or []:
-            if eid not in md:
+    blocks, block_issues = _parse_claim_blocks(section)
+    issues.extend(block_issues)
+    export_issues, export_rows = verification_export_rows(obj)
+    issues.extend(export_issues)
+    for cid, row in export_rows.items():
+        body = blocks.get(cid)
+        if body is None:
+            issues.append(f"report missing verification claim block {cid}")
+            continue
+        expected_finding = row.get("finding")
+        report_finding, has_finding_row = _finding_from_block(body)
+        if expected_finding is None:
+            if not has_finding_row:
+                issues.append(f"report missing excluded finding row for {cid}")
+            elif report_finding is not None:
+                issues.append(
+                    f"report finding {report_finding} for excluded {cid}; expected null"
+                )
+        elif not has_finding_row:
+            issues.append(f"report missing finding {expected_finding} for {cid}")
+        elif report_finding != expected_finding:
+            issues.append(
+                f"report finding {report_finding} for {cid} does not match export {expected_finding}"
+            )
+        expected_ids = list(row.get("evidence_ids") or [])
+        report_ids = _evidence_from_block(body)
+        for eid in expected_ids:
+            if eid not in report_ids:
                 issues.append(f"report missing evidence reference {eid} for {cid}")
-    for item in ver.get("evidence") or []:
+        for eid in report_ids:
+            if eid not in expected_ids:
+                issues.append(f"report extra evidence reference {eid} for {cid}")
+    for cid, body in blocks.items():
+        has_finding_row = _finding_from_block(body)[1]
+        if not has_finding_row:
+            children = [
+                other
+                for other in export_rows
+                if (export_rows[other].get("parent_claim_id") == cid)
+            ]
+            if children:
+                continue
+        if cid not in export_rows:
+            issues.append(f"report extra verification claim block {cid}")
+    evidence_rows = (obj.get("verification") or {}).get("evidence") or []
+    issues.extend(malformed_row_issues(evidence_rows, "verification.evidence"))
+    issues.extend(duplicate_id_issues(evidence_rows, "id", "verification evidence id"))
+    referenced = set()
+    for row in export_rows.values():
+        referenced.update(row.get("evidence_ids") or [])
+    for item in evidence_rows if isinstance(evidence_rows, list) else []:
+        if not isinstance(item, dict):
+            continue
         eid = item.get("id")
-        if eid and eid not in md:
-            issues.append(f"report missing evidence id {eid}")
+        if not eid:
+            continue
+        if eid not in referenced:
+            continue
+        found = False
+        for body in blocks.values():
+            if eid in _evidence_from_block(body):
+                found = True
+                break
+        if not found:
+            issues.append(f"report missing evidence id {eid} in any claim block")
     return issues
 
 
@@ -447,50 +666,132 @@ def verification_finding_match(pred: dict, gold: dict) -> dict:
     }
 
 
+def empty_findings(gold_v11: dict | None = None, *, missing: bool = False) -> dict:
+    claims = ((gold_v11 or {}).get("verification") or {}).get("claims") or []
+    ids = [c["id"] for c in claims if isinstance(c, dict) and "id" in c]
+    return {
+        "gold_claims": len(ids),
+        "matched": 0,
+        "missing": ids if missing else [],
+        "mismatched": [],
+        "accuracy": 0.0 if (missing and ids) else (None if not ids else 0.0),
+    }
+
+
 def skipped_verification() -> dict:
     return {
         "enabled": False,
+        "scoring_skipped": True,
+        "legacy_valid": None,
+        "legacy_issues": [],
+        "inconsistent_payload": False,
         "schema_ok": True,
         "schema_issues": [],
         "link_ok": True,
         "link_issues": [],
         "report_parity_ok": True,
         "report_parity_issues": [],
-        "findings": {
-            "gold_claims": 0,
-            "matched": 0,
-            "missing": [],
-            "mismatched": [],
-            "accuracy": None,
-        },
+        "findings": empty_findings(),
     }
 
 
-def score_verification(pred: dict, gold_v11: dict | None, mode: str) -> dict:
+def legacy_field_issues(pred: dict) -> list[str]:
+    issues = []
+    if "verification" in pred:
+        issues.append("legacy export must omit verification")
+    meta = pred.get("chain_meta") if isinstance(pred.get("chain_meta"), dict) else {}
+    if "schema_version" in meta:
+        issues.append("legacy export must omit chain_meta.schema_version")
+    if "verification_enabled" in meta:
+        issues.append("legacy export must omit chain_meta.verification_enabled")
+    return issues
+
+
+def disabled_path_result(
+    pred: dict,
+    gold_v10: dict | None,
+    *,
+    inconsistent: list[str] | None = None,
+) -> dict:
+    if inconsistent:
+        return {
+            "enabled": False,
+            "scoring_skipped": False,
+            "legacy_valid": False,
+            "legacy_issues": inconsistent,
+            "inconsistent_payload": True,
+            "schema_ok": False,
+            "schema_issues": inconsistent,
+            "link_ok": False,
+            "link_issues": [],
+            "report_parity_ok": False,
+            "report_parity_issues": [],
+            "findings": empty_findings(),
+        }
+    issues = legacy_field_issues(pred)
+    matches_reference = gold_v10 is not None and pred == gold_v10
+    return {
+        "enabled": False,
+        "scoring_skipped": True,
+        "legacy_valid": not issues,
+        "legacy_issues": issues,
+        "matches_v10_reference": matches_reference if gold_v10 is not None else None,
+        "inconsistent_payload": False,
+        "schema_ok": not issues,
+        "schema_issues": issues,
+        "link_ok": True,
+        "link_issues": [],
+        "report_parity_ok": True,
+        "report_parity_issues": [],
+        "findings": empty_findings(),
+    }
+
+
+def score_verification(
+    pred: dict,
+    gold_v11: dict | None,
+    mode: str,
+    gold_v10: dict | None = None,
+) -> dict:
     enabled_pred = verification_on(pred)
-    if mode == "off" or (mode == "auto" and not enabled_pred):
-        return skipped_verification()
+    carries_verification = "verification" in pred
+    flag = (pred.get("chain_meta") or {}).get("verification_enabled") if isinstance(pred.get("chain_meta"), dict) else None
+    if mode == "off":
+        if enabled_pred or carries_verification:
+            return disabled_path_result(
+                pred,
+                gold_v10,
+                inconsistent=[
+                    "enabled export scored with verification off",
+                ],
+            )
+        return disabled_path_result(pred, gold_v10)
+    if mode == "auto" and not enabled_pred:
+        if carries_verification:
+            return disabled_path_result(
+                pred,
+                gold_v10,
+                inconsistent=[
+                    "verification_enabled is false while verification object is present"
+                    if flag is False
+                    else "verification object present without verification_enabled true"
+                ],
+            )
+        return disabled_path_result(pred, gold_v10)
     if not enabled_pred:
         return {
             "enabled": True,
+            "scoring_skipped": False,
+            "legacy_valid": False,
+            "legacy_issues": ["verification_enabled is not true"],
+            "inconsistent_payload": True,
             "schema_ok": False,
             "schema_issues": ["verification_enabled is not true"],
             "link_ok": False,
             "link_issues": [],
             "report_parity_ok": False,
             "report_parity_issues": [],
-            "findings": {
-                "gold_claims": len((gold_v11 or {}).get("verification", {}).get("claims") or [])
-                if gold_v11
-                else 0,
-                "matched": 0,
-                "missing": [
-                    c["id"]
-                    for c in ((gold_v11 or {}).get("verification") or {}).get("claims") or []
-                ],
-                "mismatched": [],
-                "accuracy": 0.0,
-            },
+            "findings": empty_findings(gold_v11, missing=True),
         }
     schema = schema_v11_issues(pred)
     links = verification_link_issues(pred)
@@ -498,16 +799,14 @@ def score_verification(pred: dict, gold_v11: dict | None, mode: str) -> dict:
     findings = (
         verification_finding_match(pred, gold_v11)
         if gold_v11
-        else {
-            "gold_claims": 0,
-            "matched": 0,
-            "missing": [],
-            "mismatched": [],
-            "accuracy": None,
-        }
+        else empty_findings()
     )
     return {
         "enabled": True,
+        "scoring_skipped": False,
+        "legacy_valid": False,
+        "legacy_issues": [],
+        "inconsistent_payload": False,
         "schema_ok": not schema,
         "schema_issues": schema,
         "link_ok": not links,
@@ -519,13 +818,64 @@ def score_verification(pred: dict, gold_v11: dict | None, mode: str) -> dict:
 
 
 def score_fixture(pred: dict, gold: dict, gold_v11: dict | None = None, verification_mode: str = "auto") -> dict:
+    if not isinstance(pred, dict):
+        return {
+            "schema_ok": False,
+            "schema_issues": ["malformed assessment: root is not an object"],
+            "roca_ok": False,
+            "roca_issues": [],
+            "suggestion_ok": False,
+            "suggestion_issues": [],
+            "no_reproduction_steps": False,
+            "reproduction_issues": [],
+            "report_ids_ok": False,
+            "report_issues": [],
+            "tag_rules_ok": False,
+            "scores": {
+                "gold_claims": len(gold.get("scores") or []),
+                "matched": 0,
+                "missing": [s["claim_id"] for s in gold.get("scores") or []],
+                "mismatched": [],
+                "accuracy": 0.0,
+            },
+            "verification": skipped_verification(),
+            "absolute_coverage_gold": (gold.get("qa") or {}).get("absolute_coverage_ids") or [],
+            "absolute_coverage_pred": [],
+        }
     schema = schema_issues(pred)
-    roca = roca_issues(pred)
-    sug = suggestion_issues(pred)
-    repro = reproduction_issues(pred)
-    report = report_id_issues(pred, gold)
+    try:
+        roca = roca_issues(pred)
+        sug = suggestion_issues(pred)
+        repro = reproduction_issues(pred)
+        report = report_id_issues(pred, gold)
+        scores = score_match(pred, gold)
+        verification = score_verification(pred, gold_v11, verification_mode, gold)
+        pred_coverage = (pred.get("qa") or {}).get("absolute_coverage_ids") or []
+    except (AttributeError, TypeError, ValueError) as exc:
+        return {
+            "schema_ok": False,
+            "schema_issues": schema + [f"malformed assessment: {exc}"],
+            "roca_ok": False,
+            "roca_issues": [],
+            "suggestion_ok": False,
+            "suggestion_issues": [],
+            "no_reproduction_steps": False,
+            "reproduction_issues": [],
+            "report_ids_ok": False,
+            "report_issues": [],
+            "tag_rules_ok": False,
+            "scores": score_match({"scores": []}, gold) if gold else {
+                "gold_claims": 0,
+                "matched": 0,
+                "missing": [],
+                "mismatched": [],
+                "accuracy": 0.0,
+            },
+            "verification": skipped_verification(),
+            "absolute_coverage_gold": (gold.get("qa") or {}).get("absolute_coverage_ids") or [],
+            "absolute_coverage_pred": [],
+        }
     tags_ok = not any("illegal tag" in i for i in schema)
-    verification = score_verification(pred, gold_v11, verification_mode)
     return {
         "schema_ok": not schema,
         "schema_issues": schema,
@@ -538,10 +888,10 @@ def score_fixture(pred: dict, gold: dict, gold_v11: dict | None = None, verifica
         "report_ids_ok": not report,
         "report_issues": report,
         "tag_rules_ok": tags_ok,
-        "scores": score_match(pred, gold),
+        "scores": scores,
         "verification": verification,
         "absolute_coverage_gold": (gold.get("qa") or {}).get("absolute_coverage_ids") or [],
-        "absolute_coverage_pred": (pred.get("qa") or {}).get("absolute_coverage_ids") or [],
+        "absolute_coverage_pred": pred_coverage,
     }
 
 
@@ -567,8 +917,13 @@ def summarize(systems: list) -> dict:
     v_acc = []
     v_fail = 0
     v_scored = 0
+    disabled_fail = 0
     for row in systems:
         ver = row.get("verification") or {}
+        if ver.get("inconsistent_payload") or (
+            not ver.get("enabled") and ver.get("legacy_valid") is False
+        ):
+            disabled_fail += 1
         if not ver.get("enabled"):
             continue
         v_scored += 1
@@ -579,12 +934,12 @@ def summarize(systems: list) -> dict:
             v_fail += 1
         elif findings.get("missing") or findings.get("mismatched"):
             v_fail += 1
-    if v_scored:
+    if v_scored or disabled_fail:
         summary["verification_fixtures"] = v_scored
         summary["verification_accuracy_mean"] = (
             round(sum(v_acc) / len(v_acc), 4) if v_acc else None
         )
-        summary["verification_fail"] = v_fail
+        summary["verification_fail"] = v_fail + disabled_fail
     return summary
 
 
@@ -659,12 +1014,37 @@ def main() -> None:
                 }
             )
             continue
-        row = score_fixture(
-            pred,
-            gold,
-            golds_v11.get(fixture_id),
-            args.verification,
-        )
+        try:
+            row = score_fixture(
+                pred,
+                gold,
+                golds_v11.get(fixture_id),
+                args.verification,
+            )
+        except (AttributeError, TypeError, ValueError) as exc:
+            row = {
+                "schema_ok": False,
+                "schema_issues": [f"malformed assessment: {exc}"],
+                "roca_ok": False,
+                "roca_issues": [],
+                "suggestion_ok": False,
+                "suggestion_issues": [],
+                "no_reproduction_steps": False,
+                "reproduction_issues": [],
+                "report_ids_ok": False,
+                "report_issues": [],
+                "tag_rules_ok": False,
+                "scores": {
+                    "gold_claims": len(gold.get("scores") or []),
+                    "matched": 0,
+                    "missing": [s["claim_id"] for s in gold.get("scores") or []],
+                    "mismatched": [],
+                    "accuracy": 0.0,
+                },
+                "verification": skipped_verification(),
+                "absolute_coverage_gold": (gold.get("qa") or {}).get("absolute_coverage_ids") or [],
+                "absolute_coverage_pred": [],
+            }
         row["fixture_id"] = fixture_id
         row["present"] = True
         systems.append(row)

@@ -41,7 +41,8 @@ Prediction layout:
 <pred>/<fixture_id>/assessment.json
 ```
 
-Each version 1.0 file must match `eval/claims-test/schema.json`. Version
+Select the schema by mode. Each version 1.0 file must match
+`eval/claims-test/schema.json`. Version
 1.1 lives in `eval/claims-test/schema-v1.1.json`: it selects suggestion
 item types by `suggestions.channel` and adds an optional verification
 envelope. Keep `schema.json` unchanged. The pre-existing version 1.0
@@ -53,7 +54,22 @@ and omit the new metadata fields so the export matches version 1.0.
 When it is true, score verification findings against
 `gold/*/expected-v1.1.json` separately from the existing Writing support
 score in `scores[]`. Do not average those two scores.
-`run_eval.py --verification off` preserves historical summary keys.
+`run_eval.py --verification off` preserves historical summary keys when
+the export is a legacy file. Skipping verification scoring is not the
+same as proving a legacy export is valid: the disabled path checks that
+verification fields are absent and, for the gold echo, compares the file
+with unchanged `expected.json`. The known version 1.0 `suggestion_item.oneOf`
+overlap stays a separate Draft 2020-12 defect.
+
+An enabled export scored with `--verification off` fails. An export with
+`verification_enabled` false that still carries a `verification` object
+fails in `auto` mode too.
+
+Report parity is scoped per parent or child claim block. Findings and
+Evidence (EVD) identifiers must match in both directions inside that
+block. A mention in another block, a footnote, or a longer id such as
+`EVD-010` does not satisfy `EVD-01`. Duplicate claim or evidence ids are
+rejected before sets are built.
 
 ```
 python3 eval/claims-test/test_schema_v1_1.py
@@ -97,7 +113,7 @@ Checks:
 
 - Schema validity, including score enum and closed AI tags
 - Every gold claim id scored, with Writing support score match against gold
-- When verification is on: Draft 2020-12 validation of the version 1.1 export, finding match against expected-v1.1.json, and every verification claim id, finding, and evidence reference present in report.markdown
+- When verification is on: Draft 2020-12 validation of the version 1.1 export, finding match against expected-v1.1.json, and per-block report parity for every verification claim id, finding, and Evidence (EVD) reference
 - ROCA columns on Supported rows: risk, obligation, control, one owner
 - Obligation statement is not identical to the control statement
 - Shared is not a final owner

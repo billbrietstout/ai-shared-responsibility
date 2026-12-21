@@ -154,8 +154,16 @@ class RunEvalV11Tests(unittest.TestCase):
         writing = {s["claim_id"]: s["score"] for s in self.gold_v11["scores"]}
         self.assertEqual(writing["CLM-02"], "Partial")
         self.assertEqual(writing["CLM-02"], self.gold_v10["scores"][1]["score"])
-        self.assertTrue(any(c["id"] == "CLM-02.1" and "EVD-01" in c["evidence_ids"] for c in children))
+        self.assertTrue(any(c["id"] == "CLM-02.1" and "EVD-03" in c["evidence_ids"] for c in children))
         self.assertTrue(any(c["id"] == "CLM-02.2" and c["evidence_ids"] == [] for c in children))
+        md = self.gold_v11["report"]["markdown"]
+        child_one = md.split("#### CLM-02.1", 1)[1].split("#### CLM-02.2", 1)[0]
+        child_two = md.split("#### CLM-02.2", 1)[1].split("#### Exceptions considered", 1)[0]
+        self.assertIn("Writing support", child_one)
+        self.assertIn("Accountability record", child_one)
+        self.assertIn("parent score for CLM-02", child_one)
+        self.assertIn("Writing support", child_two)
+        self.assertIn("Accountability record", child_two)
 
     def test_excluded_claim_has_null_finding(self):
         row = next(c for c in self.gold_v11["verification"]["claims"] if c["id"] == "CLM-05")
@@ -178,6 +186,8 @@ class RunEvalV11Tests(unittest.TestCase):
             HERE / "README.md",
             GOLD_V11,
             ROOT / "assess" / "claims-test" / "prompts.json",
+            ROOT / "assess" / "claims-test" / "build_page.py",
+            ROOT / "assess" / "claims-test" / "index.html",
         ]
         hits = scan_dashes(paths)
         self.assertFalse(hits, "em dash or en dash found in " + ", ".join(hits))
@@ -188,6 +198,227 @@ class RunEvalV11Tests(unittest.TestCase):
             run_eval.write_gold_echo(HERE / "gold", dest)
             pred = load_json(dest / "agent-identity-draft" / "assessment.json")
             self.assertEqual(pred, self.gold_v10)
+
+
+def _swap_finding_rows(markdown: str, first_id: str, second_id: str) -> str:
+    def finding_line(block: str) -> str:
+        for line in block.splitlines():
+            if line.startswith("Verification finding"):
+                return line
+        raise AssertionError("missing finding row")
+
+    blocks, _ = run_eval._parse_claim_blocks(
+        run_eval._claim_verification_section(markdown)
+    )
+    a = finding_line(blocks[first_id])
+    b = finding_line(blocks[second_id])
+    return markdown.replace(a, "@@TMP_FINDING@@", 1).replace(b, a, 1).replace("@@TMP_FINDING@@", b, 1)
+
+
+class Gpt008RegressionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.gold_v10 = load_json(GOLD_V10)
+        cls.gold_v11 = load_json(GOLD_V11)
+
+    def test_swapped_findings_between_claim_blocks_fail_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = _swap_finding_rows(
+            pred["report"]["markdown"], "CLM-01", "CLM-03"
+        )
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("CLM-01" in i and "does not match" in i for i in issues), issues)
+        self.assertTrue(any("CLM-03" in i and "does not match" in i for i in issues), issues)
+
+    def test_evidence_moved_to_another_claim_fails_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        md = pred["report"]["markdown"]
+        md = md.replace(
+            "Evidence reviewed    EVD-02, doi:10.9999/not-a-real-doi, unavailable",
+            "Evidence reviewed    none",
+            1,
+        )
+        md = md.replace(
+            "Evidence reviewed    none\nVerification finding    Untested. No independent check has begun.",
+            "Evidence reviewed    EVD-02\nVerification finding    Untested. No independent check has begun.",
+            1,
+        )
+        pred["report"]["markdown"] = md
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("EVD-02" in i and "CLM-06" in i for i in issues), issues)
+        self.assertTrue(any("EVD-02" in i and "CLM-03" in i for i in issues), issues)
+
+    def test_evidence_moved_to_footnote_does_not_satisfy_claim_block(self):
+        pred = copy.deepcopy(self.gold_v11)
+        md = pred["report"]["markdown"]
+        md = md.replace(
+            "Evidence reviewed    EVD-02, doi:10.9999/not-a-real-doi, unavailable",
+            "Evidence reviewed    none",
+            1,
+        )
+        md = md + "\n\nFootnote: EVD-02 remains cited only here.\n"
+        pred["report"]["markdown"] = md
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("EVD-02" in i and "CLM-06" in i for i in issues), issues)
+
+    def test_longer_evidence_id_does_not_match_shorter_id(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
+            "Evidence reviewed    EVD-01, fixture draft Section 2.",
+            "Evidence reviewed    EVD-010, fixture draft Section 2.",
+            1,
+        )
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("EVD-01" in i and "CLM-01" in i for i in issues), issues)
+        self.assertTrue(any("EVD-010" in i and "CLM-01" in i for i in issues), issues)
+
+    def test_missing_and_extra_claim_blocks_fail_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        md = pred["report"]["markdown"]
+        start = md.index("### Claim verification   /   CLM-05")
+        end = md.index("### Claim verification   /   CLM-06")
+        md = md[:start] + md[end:]
+        md = md.replace(
+            "## Foundations",
+            "### Claim verification   /   CLM-99\n\nVerification finding    Untested.\n\n## Foundations",
+            1,
+        )
+        pred["report"]["markdown"] = md
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("missing verification claim block CLM-05" in i for i in issues), issues)
+        self.assertTrue(any("extra verification claim block CLM-99" in i for i in issues), issues)
+
+    def test_repeated_claim_heading_fails_parity(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
+            "### Claim verification   /   CLM-03",
+            "### Claim verification   /   CLM-01",
+            1,
+        )
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("repeats claim block CLM-01" in i for i in issues), issues)
+
+    def test_null_excluded_finding_is_checked_in_block(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["report"]["markdown"] = pred["report"]["markdown"].replace(
+            "Verification finding    excluded. This claim sits outside the declared agent-identity topic. No verification finding is assigned.",
+            "Verification finding    Contradicted. This claim sits outside the declared agent-identity topic.",
+            1,
+        )
+        issues = run_eval.verification_report_parity(pred)
+        self.assertTrue(any("excluded CLM-05" in i for i in issues), issues)
+
+    def test_duplicate_claim_ids_rejected_before_sets(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["verification"]["claims"].append(
+            copy.deepcopy(pred["verification"]["claims"][0])
+        )
+        issues = run_eval.verification_link_issues(pred)
+        self.assertTrue(any("duplicate verification claim id" in i for i in issues), issues)
+
+    def test_duplicate_evidence_ids_rejected_before_sets(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["verification"]["evidence"].append(
+            copy.deepcopy(pred["verification"]["evidence"][0])
+        )
+        issues = run_eval.verification_link_issues(pred)
+        self.assertTrue(any("duplicate verification evidence id" in i for i in issues), issues)
+
+    def test_null_claim_row_is_validation_failure_not_attribute_error(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["verification"]["claims"].insert(0, None)
+        issues = run_eval.verification_link_issues(pred)
+        self.assertTrue(any("not an object" in i for i in issues), issues)
+        other = copy.deepcopy(self.gold_v10)
+        other["claims"] = [None, other["claims"][0]]
+        row = run_eval.score_fixture(other, self.gold_v10, None, "off")
+        self.assertFalse(row["schema_ok"])
+        self.assertTrue(any("not an object" in i for i in row["schema_issues"]), row["schema_issues"])
+        self.assertEqual(row["scores"]["accuracy"], 1.0)
+
+    def test_enabled_export_with_verification_off_fails(self):
+        row = run_eval.score_fixture(self.gold_v11, self.gold_v10, self.gold_v11, "off")
+        self.assertTrue(row["verification"]["inconsistent_payload"])
+        self.assertFalse(row["verification"]["schema_ok"])
+        self.assertTrue(
+            any("verification off" in i for i in row["verification"]["schema_issues"])
+        )
+
+    def test_flag_false_with_verification_object_fails_auto(self):
+        pred = copy.deepcopy(self.gold_v11)
+        pred["chain_meta"]["verification_enabled"] = False
+        row = run_eval.score_fixture(pred, self.gold_v10, self.gold_v11, "auto")
+        self.assertTrue(row["verification"]["inconsistent_payload"])
+        self.assertTrue(
+            any("verification object is present" in i for i in row["verification"]["schema_issues"])
+        )
+
+    def test_disabled_path_proves_legacy_against_v10_reference(self):
+        row = run_eval.score_fixture(self.gold_v10, self.gold_v10, None, "off")
+        self.assertTrue(row["verification"]["scoring_skipped"])
+        self.assertTrue(row["verification"]["legacy_valid"])
+        self.assertTrue(row["verification"]["matches_v10_reference"])
+        self.assertFalse(row["verification"]["inconsistent_payload"])
+        self.assertEqual(row["verification"]["legacy_issues"], [])
+        self.assertIsNone(row["verification"]["findings"]["accuracy"])
+
+    def test_skipping_is_not_the_same_as_proving_legacy(self):
+        skipped = run_eval.skipped_verification()
+        proved = run_eval.score_fixture(self.gold_v10, self.gold_v10, None, "off")["verification"]
+        self.assertIsNone(skipped["legacy_valid"])
+        self.assertTrue(proved["legacy_valid"])
+        self.assertTrue(proved["matches_v10_reference"])
+
+    def test_prepared_findings_cover_conditional_confirmed_contradicted_and_paired_inconclusive(self):
+        by_id = {c["id"]: c for c in self.gold_v11["verification"]["claims"]}
+        self.assertEqual(by_id["CLM-01"]["finding"], "Confirmed within scope")
+        self.assertEqual(by_id["CLM-02.1"]["finding"], "Conditional")
+        self.assertEqual(by_id["CLM-07"]["finding"], "Contradicted")
+        self.assertEqual(by_id["CLM-07.1"]["finding"], "Inconclusive")
+        self.assertEqual(by_id["CLM-07.1"]["parent_claim_id"], "CLM-07")
+        self.assertIn(
+            "The original unrestricted claim remains contradicted.",
+            by_id["CLM-07.1"]["rationale"],
+        )
+        md = self.gold_v11["report"]["markdown"]
+        child = md.split("#### CLM-07.1", 1)[1]
+        self.assertIn("The original unrestricted claim remains contradicted.", child)
+        self.assertIn(
+            "Writing support describes the draft and Accountability record shows who owns the control. Neither proves that the control works.",
+            md,
+        )
+        self.assertIn(
+            "These questions show claims that need more evidence. They do not prove that a control failed. You can run Claims Test with verification using the quote and location below.",
+            md,
+        )
+        self.assertNotIn("\u00a7", md)
+
+    def test_c_score_optional_route_is_c_verify(self):
+        pack = load_json(ROOT / "assess" / "claims-test" / "prompts.json")
+        score = next(c for c in pack["chain"] if c["id"] == "C-score")
+        self.assertEqual(score["next"], "C-qa")
+        self.assertEqual(score["optional_next"], "C-verify")
+        self.assertEqual(pack["schema_url"], "/eval/claims-test/schema.json")
+        self.assertEqual(pack["schema_url_v1_1"], "/eval/claims-test/schema-v1.1.json")
+        export = next(p for p in pack["prompts"] if p["id"] == "C-export-json")
+        self.assertIn("/eval/claims-test/schema.json", export["template"])
+        self.assertIn("/eval/claims-test/schema-v1.1.json", export["template"])
+        self.assertIn("Select the schema by mode", export["template"])
+        verify = next(p for p in pack["prompts"] if p["id"] == "C-verify")
+        self.assertIn("Evidence (EVD)", verify["template"])
+        self.assertIn(
+            "The original unrestricted claim remains contradicted.",
+            verify["template"],
+        )
+        report = next(p for p in pack["prompts"] if p["id"] == "C-report")
+        self.assertIn(
+            "Accountability record shows who owns the control. Neither proves that the control works.",
+            report["template"],
+        )
+        self.assertIn(
+            "These questions show claims that need more evidence. They do not prove that a control failed. You can run Claims Test with verification using the quote and location below.",
+            report["template"],
+        )
 
 
 if __name__ == "__main__":

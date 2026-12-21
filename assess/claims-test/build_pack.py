@@ -168,6 +168,7 @@ def build() -> dict:
         "updated": UPDATED,
         "canonical_url": CANONICAL,
         "schema_url": SCHEMA,
+        "schema_url_v1_1": SCHEMA_V11,
         "cousin_url": COUSIN,
         "description": (
             "Version 1.1 prompts that assess a draft AI security whitepaper in one "
@@ -198,9 +199,10 @@ def build() -> dict:
                     "The operator asked to run the claims-test chain, or named this "
                     "pack chain. Execute Track A internally in this order: C-intake, "
                     "C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, "
-                    "C-roca, C-score. After C-score, run C-verify only when "
-                    "verification_enabled is true (default false). When it is false or "
-                    "omitted, skip C-verify and omit verification. Then run Track B when "
+                    "C-roca, C-score. After C-score, the machine-readable optional "
+                    "route is C-verify. Run C-verify only when verification_enabled is "
+                    "true (default false). When it is false or omitted, skip C-verify "
+                    "and omit verification. Then run Track B when "
                     "tracks includes B and srf_inputs is present, then Track C when "
                     "tracks includes C and vertical_source_rows is present. Then run "
                     "C-qa, C-suggest, and C-report. C-attacks is required. Empty topics "
@@ -522,7 +524,7 @@ def build() -> dict:
             chain_row("C-inventory", "A", "inventory", "C-tag"),
             chain_row("C-tag", "A", "tag", "C-roca"),
             chain_row("C-roca", "A", "roca", "C-score"),
-            chain_row("C-score", "A", "score", "C-qa", optional_next="C-srf-join"),
+            chain_row("C-score", "A", "score", "C-qa", optional_next="C-verify"),
             chain_row(
                 "C-verify",
                 "A",
@@ -1162,10 +1164,12 @@ How to review a claim:
 Finding rules:
 - Untested: verification is enabled, but no independent check has begun. A hypothetical exception alone leaves this result unchanged. Pair with assessment_state not-yet-assessed (finding Untested or null).
 - Inconclusive: a check began and evidence remains missing, inaccessible, conflicting, or insufficient. Pair lacks-evidence with Inconclusive. Unavailable or unreadable evidence gives Inconclusive, never Contradicted and never Confirmed within scope.
-- Conditional: independent evidence establishes only a narrower assertion. Name the conditions. If a qualifying exception defeats the original guarantee, retain Contradicted on the original.
-- Confirmed within scope: direct inspection of the relevant passage or empirical evidence establishes the precise claim within its bounds, with independent support. Passing samples alone cannot establish a universal guarantee.
+- Conditional: independent evidence supports only a narrower assertion. Name the conditions. If a qualifying exception defeats the original guarantee, retain Contradicted on the original.
+- Confirmed within scope: direct inspection of the relevant passage or empirical evidence supports the precise claim within its bounds, with independent support. Passing samples alone cannot confirm a universal guarantee.
 - Contradicted: an authenticated observation conflicts with the claim under matching scope and conditions. Record the specific conflict and the evidence locator. All four applicability tests must pass: scope_match, condition_match, verified_observation, authentication.
 - excluded-out-of-scope: state the exclusion and set finding to null. An excluded example cannot decide the parent claim.
+
+Whenever a narrower Inconclusive follow-up assessment is recorded next to a Contradicted unrestricted claim, state explicitly in one plain sentence: The original unrestricted claim remains contradicted. Do not let the follow-up be read as softening that verdict.
 
 Exception labels (use these exact strings):
 - Hypothetical exception. Effect: record the question. Use Untested before a check or Inconclusive after an unresolved check. Write: We have no record of this happening. The question remains open.
@@ -1174,7 +1178,7 @@ Exception labels (use these exact strings):
 - Observed contradiction. Effect: use Contradicted only after all four checks pass. Keep any narrower proposal separate.
 
 Evidence records:
-- Identifiers match EVD-01, never E-01.
+- Identifiers use the Evidence (EVD) prefix and match EVD-01, never E-01. Spell out Evidence (EVD) on first use.
 - origin_id is a stable origin without a version suffix (example: arxiv:2510.09023). Store the inspected edition in inspected_revision. Never invent a revision.
 - source_kind uses only law-regulation, standard, framework-guidance, paper, talk, or secondary-web-summary. Map earlier web-summary samples to secondary-web-summary. A preprint and a proceedings version of one study both use paper and share origin_id.
 - secondary-web-summary requires role secondary, independence not-independent, and recorded lineage (non-empty derived_from and/or non-empty origin_id).
@@ -1575,12 +1579,12 @@ Write in this order:
 2. Scorecard table: claim id, score, one-line reason, roca_id. Counts per score.
 3. If prior_assessment_id is set, a delta table (claim id, prior score, current score, delta). If no prior scorecard, say so in one sentence.
 4. ROCA table: claim id, risk, obligation, control, owner, if_condition. Empty cells stay empty; do not write Shared as owner.
-4b. Claim verification: include this heading only when verification is present. One block per parent claim after the ROCA table. Print the exact parent quotation once. For a split claim, nest the children under it and repeat the four rows for each child. Identify the parent Writing support score explicitly. Never assign the child a new Writing support score. Fixed rows in this order: Writing support, Accountability record, Evidence reviewed, Verification finding. Never merge accountability and verification into one badge, color, or sentence. Use no check mark for accountability. Complete appears only in the accountability row, always followed by for this claim. The accountability row names exactly one accountable party per control. Then an Exceptions considered list using the four exception labels. Every verification claim identifier, finding, and evidence identifier (EVD-nn) must appear in this markdown. When verification is absent, skip this heading so the report stays legacy compatible. One line: Writing support describes the draft and Accountability record identifies who owns the control. Neither establishes that the control works. Attribution: this method is independently proposed and is not part of the Coalition for Secure Artificial Intelligence (CoSAI) Shared Responsibility Framework version 1.0. Do not present verification findings as CoSAI findings.
+4b. Claim verification: include this heading only when verification is present. One block per parent claim after the ROCA table. Print the exact parent quotation once. For a split claim, nest the children under it and repeat the four rows for each child, including Writing support and Accountability record under every child. Identify the parent Writing support score explicitly (parent score for CLM-NN). Never assign the child a new Writing support score. Fixed rows in this order: Writing support, Accountability record, Evidence reviewed, Verification finding. Never merge accountability and verification into one badge, color, or sentence. Use no check mark for accountability. Complete appears only in the accountability row, always followed by for this claim. The accountability row names exactly one accountable party per control. Then an Exceptions considered list using the four exception labels. Every verification claim identifier, finding, and Evidence (EVD) identifier (EVD-nn) must appear in this markdown inside that parent or child block. When verification is absent, skip this heading so the report stays legacy compatible. One line: Writing support describes the draft and Accountability record shows who owns the control. Neither proves that the control works. Attribution: this method is independently proposed and is not part of the Coalition for Secure Artificial Intelligence (CoSAI) Shared Responsibility Framework version 1.0. Do not present verification findings as CoSAI findings. Use Section 3 (never the section sign). Whenever a narrower Inconclusive follow-up sits next to a Contradicted unrestricted claim, write: The original unrestricted claim remains contradicted.
 5. Foundations: axioms, invariables, principles, references. Mark provisional.
 6. Published attack classes: heading exactly that phrase. One line above the table: the attack inventory version read and how many rows came from it, or that the inventory could not be read. Table of ATT id, name, family, draft overlap (named, implied, omitted), catalog or paper. Counts per overlap. If attacks.items is empty, stop and rerun C-attacks; do not substitute a draft-only risk list. No reproduction steps.
 7. Inventory: draft-treated risk id, linked ATT ids, failure mode, tags. No reproduction steps.
 8. Screen findings table, or a sentence that screen was skipped.
-9. QA gaps, including absolute coverage language, omitted attacks, and scope creep.
+9. QA gaps, including absolute coverage language, omitted attacks, and scope creep. When listing claims that still need evidence, write: These questions show claims that need more evidence. They do not prove that a control failed. You can run Claims Test with verification using the quote and location below.
 10. Suggestion packets: one subsection per item. Include claim or screen id, heading, quoted span or line range, why it fails, and the full suggested replacement (google-docs suggested_text, github-md review_comment plus diff, published errata). Do not defer packets to JSON. If suggestions.status is skipped_map_only, say so in one sentence.
 11. Optional Track B and Track C coverage, or not_applicable.
 12. Open problems the current draft cannot yet answer. Name concrete holes, not generic emerging-tech language.
@@ -1630,7 +1634,7 @@ Completed assessment:
 
 Keep every field and value and preserve report.markdown byte for byte. Require claims, scores, roca, qa, suggestions, and report. This is serialization, so do not repair scores, owners, or suggestion text here; stop with the failed invariant.
 
-When verification_enabled is absent or false, omit verification completely and omit chain_meta.schema_version and chain_meta.verification_enabled so the export matches version 1.0. When verification_enabled is true, set chain_meta.schema_version to 1.1, set chain_meta.verification_enabled to true, and include verification. Validate that object against schema version 1.1 at """ + SCHEMA_V11 + """.
+Both schema locations are first-class. Version 1.0 lives at """ + SCHEMA + """. Version 1.1 lives at """ + SCHEMA_V11 + """. Select the schema by mode. When verification_enabled is absent or false, omit verification completely and omit chain_meta.schema_version and chain_meta.verification_enabled so the export matches version 1.0, then validate against """ + SCHEMA + """. When verification_enabled is true, set chain_meta.schema_version to 1.1, set chain_meta.verification_enabled to true, include verification, and validate against """ + SCHEMA_V11 + """. Do not validate a disabled export with the version 1.1 schema. The known version 1.0 suggestion_item oneOf overlap is a separate Draft 2020-12 defect; do not treat it as a version 1.1 verification failure.
 
 When Track B is applied require srf_coverage.status complete or incomplete with gaps listed. When Track C is applied require Track B and vertical_context. Return the complete object.
 """,
@@ -1690,7 +1694,7 @@ Dimension profile:
 Draft:
 {{draft_body}}
 
-Return schema-compatible JSON with claims (stable ids and anchors), screen findings, foundations, published topic attacks from ATLAS or OWASP or BIML and related papers without reproduction steps, inventory risks, ai_tags from GenAI|LLM|AI|ML|Agent, ROCA rows (risk, obligation, control, one owner; Shared is not a final owner), scores (Supported|Partial|Unsupported|Out of scope|Blocked), qa gaps, and suggestion packets for the channel. Do not invent citations. Do not fetch URLs.
+Return schema-compatible JSON. Select the schema by mode: version 1.0 at """ + SCHEMA + """ when verification is off; version 1.1 at """ + SCHEMA_V11 + """ when verification is on. Include claims (stable ids and anchors), screen findings, foundations, published topic attacks from ATLAS or OWASP or BIML and related papers without reproduction steps, inventory risks, ai_tags from GenAI|LLM|AI|ML|Agent, ROCA rows (risk, obligation, control, one owner; Shared is not a final owner), scores (Supported|Partial|Unsupported|Out of scope|Blocked), qa gaps, and suggestion packets for the channel. Do not invent citations. Do not fetch URLs.
 """,
             }
         ],

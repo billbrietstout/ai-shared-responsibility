@@ -572,8 +572,11 @@ def main() -> None:
           Editorial: Independently proposed companion method.
           Templates:
           <a href="/assess/claims-test/prompts.json">prompts.json</a>.
-          Schema:
-          <a href="/eval/claims-test/schema.json">eval/claims-test/schema.json</a>.
+          Schema (select by mode):
+          <a href="/eval/claims-test/schema.json">eval/claims-test/schema.json</a>
+          for version 1.0 when verification is off;
+          <a href="/eval/claims-test/schema-v1.1.json">eval/claims-test/schema-v1.1.json</a>
+          for version 1.1 when verification is on.
         </p>
       </div>
     </header>
@@ -812,9 +815,10 @@ def main() -> None:
 
       <h2 class="section-label" id="track-b">Track B (optional)</h2>
       <p class="section-note">
-        Runs after C-score and before C-qa when <code>srf_inputs</code> is in
-        the first message. Assigns layer and one persona from injected
-        registries. Shared is not a final answer.
+        Runs after C-score (and after C-verify when verification is on) and
+        before C-qa when <code>srf_inputs</code> is in the first message.
+        Assigns layer and one persona from injected registries. Shared is not
+        a final answer.
       </p>
 {track_b_html}
 
@@ -849,9 +853,12 @@ def main() -> None:
 
       <h2 class="section-label">Output schema</h2>
       <p class="section-note">
-        Full JSON Schema:
+        Select the schema by mode. Version 1.0 (verification off):
         <a href="/eval/claims-test/schema.json">eval/claims-test/schema.json</a>.
-        The gold draft is an agent-identity fixture under
+        Version 1.1 (verification on):
+        <a href="/eval/claims-test/schema-v1.1.json">eval/claims-test/schema-v1.1.json</a>.
+        Both locations are first-class. The gold draft is an agent-identity
+        fixture under
         <code>eval/claims-test/gold/agent-identity-draft/</code>.
       </p>
     </main>

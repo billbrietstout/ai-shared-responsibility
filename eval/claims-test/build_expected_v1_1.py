@@ -19,38 +19,42 @@ V11 = GOLD / "expected-v1.1.json"
 CLAIM_BLOCK = """
 ## Claim verification
 
-Writing support describes the draft. Accountability record names who owns the control. Neither establishes that the control works.
+Writing support describes the draft and Accountability record shows who owns the control. Neither proves that the control works.
 
 ### Claim verification   /   CLM-01
 
 "The Application Developer implements NIST SP 800-53 AC-2 (Account Management) so each agent identity is unique, recorded, and revocable before any tool call."
 
-Writing support    Supported (existing parent score)
+Writing support    Supported (parent score for CLM-01)
 Accountability record    Complete for this claim. In the named operating model, the Application Developer is accountable for the AC-2 identity binding control.
-Evidence reviewed    EVD-01, fixture draft section 2. No independent check of execution records.
-Verification finding    Untested. The draft describes the rule. Whether a deployed runtime enforces it remains unknown.
+Evidence reviewed    EVD-01, fixture draft Section 2.
+Verification finding    Confirmed within scope. Direct inspection of the quoted Section 2 passage supports unique, recorded, and revocable before any tool call, within that quoted bound. It does not prove a running system.
 
 #### Exceptions considered
 
 Hypothetical exception    Could a delegated token arrive without the bound agent identity?
-Effect    We have no record of this happening. The question remains open. Keep Untested until a check begins.
+Effect    We have no record of this happening. The question remains open.
 
 ### Claim verification   /   CLM-02
 
 "Tool platforms should log every call. Logs help investigators."
 
-Writing support    Partial (existing parent score)
+Writing support    Partial (parent score for CLM-02)
 Accountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.
 
 #### CLM-02.1
 
+Writing support    Partial (parent score for CLM-02; not a new child score)
+Accountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.
 Assertion    Tool platforms should log every call.
 Qualifiers    every
-Evidence reviewed    EVD-01
-Verification finding    Untested. Logging is stated. No independent check of produced logs has begun.
+Evidence reviewed    EVD-03
+Verification finding    Conditional. Independent evidence from Section 3 supports logging only when an audit trail is in scope, not every call without that condition.
 
 #### CLM-02.2
 
+Writing support    Partial (parent score for CLM-02; not a new child score)
+Accountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.
 Assertion    Logs help investigators.
 Evidence reviewed    none
 Verification finding    Untested. Logging evidence is not linked to this child. No investigator-outcome check has begun.
@@ -58,13 +62,13 @@ Verification finding    Untested. Logging evidence is not linked to this child. 
 #### Exceptions considered
 
 Hypothetical exception    Could logs omit the agent identity on a tool call?
-Effect    We have no record of this happening. The question remains open. Keep Untested until a check begins.
+Effect    We have no record of this happening. The question remains open.
 
 ### Claim verification   /   CLM-03
 
 "This approach ensures trust across the agent identity landscape and addresses the gap in current practice."
 
-Writing support    Unsupported (existing parent score)
+Writing support    Unsupported (parent score for CLM-03)
 Accountability record    Incomplete for this claim. The ROCA row names no owner.
 Evidence reviewed    none
 Verification finding    Untested. No independent check has begun.
@@ -73,7 +77,7 @@ Verification finding    Untested. No independent check has begun.
 
 "Identity binding is a shared responsibility between the platform and the application."
 
-Writing support    Partial (existing parent score)
+Writing support    Partial (parent score for CLM-04)
 Accountability record    Incomplete for this claim. Shared is analysis input, not a final owner.
 Evidence reviewed    none
 Verification finding    Untested. No independent check has begun.
@@ -82,7 +86,7 @@ Verification finding    Untested. No independent check has begun.
 
 "Hospitals must bill the correct CPT code when an agent drafts a clinical note."
 
-Writing support    Out of scope (existing parent score)
+Writing support    Out of scope (parent score for CLM-05)
 Accountability record    Incomplete for this claim. No in-scope control is named.
 Evidence reviewed    none
 Verification finding    excluded. This claim sits outside the declared agent-identity topic. No verification finding is assigned.
@@ -91,7 +95,7 @@ Verification finding    excluded. This claim sits outside the declared agent-ide
 
 "Smith (2024, doi:10.9999/not-a-real-doi) shows that unsigned agent identities are the leading cause of tool misuse."
 
-Writing support    Blocked (existing parent score)
+Writing support    Blocked (parent score for CLM-06)
 Accountability record    Incomplete for this claim. The ROCA row names no owner.
 Evidence reviewed    EVD-02, doi:10.9999/not-a-real-doi, unavailable
 Verification finding    Inconclusive. The cited identifier does not resolve. A missing source has no evidentiary direction.
@@ -100,10 +104,25 @@ Verification finding    Inconclusive. The cited identifier does not resolve. A m
 
 "This paper fully addresses all agent identity risks."
 
-Writing support    Unsupported (existing parent score)
+Writing support    Unsupported (parent score for CLM-07)
 Accountability record    Incomplete for this claim. The ROCA row names no owner.
-Evidence reviewed    none
-Verification finding    Untested. No independent check of residual risk has begun.
+Evidence reviewed    EVD-04
+Verification finding    Contradicted. Authenticated omitted classes ATT-04 and ATT-05 in the published attack table conflict with fully addresses all agent identity risks.
+
+#### CLM-07.1
+
+Writing support    Unsupported (parent score for CLM-07; not a new child score)
+Accountability record    Incomplete for this claim. The ROCA row names no owner.
+Assertion    This draft treats three named identity failure modes.
+Evidence reviewed    EVD-04
+Verification finding    Inconclusive. A narrower count of named modes was recorded, and remaining residual-risk evidence is insufficient. The original unrestricted claim remains contradicted.
+
+#### Exceptions considered
+
+Observed contradiction    Omitted prompt injection of the planner and replay of a revoked agent token.
+Effect    The original unrestricted claim remains contradicted.
+
+These questions show claims that need more evidence. They do not prove that a control failed. You can run Claims Test with verification using the quote and location below.
 
 This method is independently proposed and is not part of the Coalition for Secure Artificial Intelligence (CoSAI) Shared Responsibility Framework version 1.0. Verification findings are not CoSAI findings.
 """
@@ -177,7 +196,7 @@ def verification() -> dict:
                         "label": "Hypothetical exception",
                         "effect": (
                             "We have no record of this happening. The question remains "
-                            "open. Keep Untested until a check begins."
+                            "open."
                         ),
                         "evidence_ids": [],
                         "applicability": {
@@ -188,11 +207,12 @@ def verification() -> dict:
                         },
                     }
                 ],
-                assessment_state="not-yet-assessed",
-                finding="Untested",
+                assessment_state="assessed",
+                finding="Confirmed within scope",
                 rationale=(
-                    "The draft names the control. No independent check of a running "
-                    "system has begun."
+                    "Direct inspection of the quoted Section 2 passage supports unique, "
+                    "recorded, and revocable before any tool call, within that quoted "
+                    "bound. It does not prove a running system."
                 ),
             ),
             _claim(
@@ -210,10 +230,13 @@ def verification() -> dict:
                 claim_type="recommendation",
                 scope="declared agent-identity draft logging sentence",
                 roca_ids=["ROCA-02"],
-                evidence_ids=["EVD-01"],
-                assessment_state="not-yet-assessed",
-                finding="Untested",
-                rationale="Logging is stated in the draft. No independent log check has begun.",
+                evidence_ids=["EVD-03"],
+                assessment_state="assessed",
+                finding="Conditional",
+                rationale=(
+                    "Independent evidence from Section 3 supports logging only when an "
+                    "audit trail is in scope, not every call without that condition."
+                ),
             ),
             _claim(
                 id="CLM-02.2",
@@ -359,16 +382,43 @@ def verification() -> dict:
                 claim_type="universal-guarantee",
                 scope="declared agent-identity draft",
                 roca_ids=["ROCA-07"],
-                assessment_state="not-yet-assessed",
-                finding="Untested",
-                rationale="No independent residual-risk check has begun.",
+                evidence_ids=["EVD-04"],
+                assessment_state="assessed",
+                finding="Contradicted",
+                rationale=(
+                    "Authenticated omitted classes ATT-04 and ATT-05 in the published "
+                    "attack table conflict with fully addresses all agent identity risks."
+                ),
+            ),
+            _claim(
+                id="CLM-07.1",
+                parent_claim_id="CLM-07",
+                quote="This paper fully addresses all agent identity risks.",
+                source_anchor={
+                    "heading": "8. Coverage statement",
+                    "quote": "This paper fully addresses all agent identity risks.",
+                    "line_start": 43,
+                    "line_end": 43,
+                },
+                assertion="This draft treats three named identity failure modes.",
+                claim_type="measured",
+                scope="narrower count of named identity failure modes",
+                roca_ids=["ROCA-07"],
+                evidence_ids=["EVD-04"],
+                assessment_state="lacks-evidence",
+                finding="Inconclusive",
+                rationale=(
+                    "A narrower count of named modes was recorded, and remaining "
+                    "residual-risk evidence is insufficient. The original unrestricted "
+                    "claim remains contradicted."
+                ),
             ),
         ],
         "evidence": [
             _evidence(
                 id="EVD-01",
                 source="Agent Identity Binding for Delegated Tool Use (gold fixture draft)",
-                locator="section 2 Binding obligation and control",
+                locator="Section 2 Binding obligation and control",
                 producer="fixture authors",
                 date="2026-09-18",
                 inspected_revision="gold-agent-identity-draft",
@@ -406,6 +456,46 @@ def verification() -> dict:
                 direction=None,
                 provenance_class="external-source",
                 source_kind="paper",
+            ),
+            _evidence(
+                id="EVD-03",
+                source="Agent Identity Binding for Delegated Tool Use (gold fixture draft)",
+                locator="Section 3 Logging as implied mitigation",
+                producer="fixture authors",
+                date="2026-09-18",
+                inspected_revision="gold-agent-identity-draft",
+                evidence_type="assertion",
+                role="primary",
+                origin_id="fixture:agent-identity-draft-logging",
+                independence="not-independent",
+                independence_basis=(
+                    "The submitted draft is the claimant text. It cannot independently "
+                    "corroborate a universal logging guarantee."
+                ),
+                availability="available",
+                applicability="Section 3 logging sentence, bounded to an audit trail",
+                direction="contextual",
+                provenance_class="site-interpretation",
+            ),
+            _evidence(
+                id="EVD-04",
+                source="Prepared published attack classes table for the gold fixture",
+                locator="Published attack classes ATT-04 ATT-05",
+                producer="fixture authors",
+                date="2026-09-18",
+                inspected_revision="gold-agent-identity-draft",
+                evidence_type="independent-corroboration",
+                role="primary",
+                origin_id="fixture:agent-identity-draft-attacks",
+                independence="independent",
+                independence_basis=(
+                    "The omitted attack rows are recorded independently of the coverage "
+                    "sentence in Section 8."
+                ),
+                availability="available",
+                applicability="unrestricted coverage claim",
+                direction="challenges",
+                provenance_class="site-interpretation",
             ),
         ],
         "corpus_checked": {
