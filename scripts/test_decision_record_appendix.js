@@ -111,6 +111,21 @@ function chromePath() {
   ].filter(Boolean).find((p) => fs.existsSync(p));
 }
 
+async function measureHorizontalOverflow(page) {
+  return page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    overflow: document.documentElement.scrollWidth > window.innerWidth
+  }));
+}
+
+async function setScopeDetailsOpen(page, open) {
+  await page.evaluate((shouldOpen) => {
+    const el = document.querySelector("#scope-and-interpretation");
+    if (el) el.open = shouldOpen;
+  }, open);
+}
+
 function namedLayers(owner) {
   const layers = {};
   ["L1", "L2", "L3", "L4", "L5"].forEach((id) => {
@@ -428,7 +443,8 @@ async function run() {
     const after = requests.slice(beforeExport).filter((u) => !u.startsWith(base) && u.indexOf("blob:") !== 0 && u.indexOf("data:") !== 0);
     check("T6 export makes no new network requests", after.length === 0, after.join(","));
 
-    for (const width of [1280, 375, 320]) {
+    const t6Widths = [1280, 375, 360, 340, 320];
+    for (const width of t6Widths) {
       for (const scheme of ["light", "dark"]) {
         await page.setViewport({ width: width, height: 900 });
         await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]);
@@ -436,23 +452,47 @@ async function run() {
         await page.evaluate(() => localStorage.removeItem("srf-decision-record-v1"));
         await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
         await page.waitForSelector("#f-model");
-        const metrics = await page.evaluate(() => ({
-          overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-          scrollWidth: document.documentElement.scrollWidth,
-          innerWidth: window.innerWidth,
+        const layoutOk = await page.evaluate(() => ({
           details: !!document.querySelector("#scope-and-interpretation"),
           sentence: document.body.innerText.indexOf("The PDF export and the offline template end with a Scope and Interpretation page that explains these limits.") !== -1,
           boot: !document.querySelector("#boot-error").hidden,
           bootText: document.querySelector("#boot-error").innerText
         }));
-        check("T6 " + width + " " + scheme + " no horizontal overflow", !metrics.overflow, JSON.stringify(metrics));
-        check("T6 " + width + " " + scheme + " details and sentence", metrics.details && metrics.sentence);
+        check("T6 " + width + " " + scheme + " details and sentence", layoutOk.details && layoutOk.sentence);
+
+        await setScopeDetailsOpen(page, false);
+        const collapsed = await measureHorizontalOverflow(page);
+        check(
+          "T6 " + width + " " + scheme + " collapsed scrollWidth <= innerWidth",
+          collapsed.scrollWidth <= collapsed.innerWidth,
+          collapsed.scrollWidth + " / " + collapsed.innerWidth
+        );
+
+        await setScopeDetailsOpen(page, true);
+        const expandedUrl = await page.evaluate(() => (
+          document.querySelector("#scope-and-interpretation") &&
+          document.querySelector("#scope-and-interpretation").open &&
+          document.body.innerText.indexOf("https://aisharedresponsibility.com/tools/decision-record/") !== -1
+        ));
+        check("T6 " + width + " " + scheme + " expanded shows reference URL", expandedUrl);
+        const expanded = await measureHorizontalOverflow(page);
+        check(
+          "T6 " + width + " " + scheme + " expanded scrollWidth <= innerWidth",
+          expanded.scrollWidth <= expanded.innerWidth,
+          expanded.scrollWidth + " / " + expanded.innerWidth
+        );
+
         if (artifactDir && width === 320) {
-          fs.writeFileSync(path.join(artifactDir, "t6-320-" + scheme + "-banner.json"), JSON.stringify(metrics, null, 2));
+          fs.writeFileSync(path.join(artifactDir, "t6-320-" + scheme + "-banner.json"), JSON.stringify({
+            collapsed: collapsed,
+            expanded: expanded,
+            layoutOk: layoutOk
+          }, null, 2));
         }
         if (artifactDir && width === 1280) {
+          await setScopeDetailsOpen(page, false);
           await page.screenshot({ path: path.join(artifactDir, "t6-1280-" + scheme + "-collapsed.png"), fullPage: true });
-          await page.click("#scope-and-interpretation summary");
+          await setScopeDetailsOpen(page, true);
           await page.screenshot({ path: path.join(artifactDir, "t6-1280-" + scheme + "-expanded.png"), fullPage: true });
         }
       }
