@@ -3,13 +3,19 @@
 
 const fs = require("fs");
 const http = require("http");
+const os = require("os");
 const path = require("path");
 const { execFileSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUPPETEER = path.join(ROOT, "tools/relationship-map/tests/node_modules/puppeteer-core");
-const ARTIFACTS = "/opt/cursor/artifacts";
 const FIXTURE_DIR = path.join(ROOT, "scripts/fixtures/decision-record");
+const artifactDir = process.env.ADR_ARTIFACT_DIR
+  ? path.resolve(process.env.ADR_ARTIFACT_DIR)
+  : "";
+
+let tmpDir = "";
+let pdftoppmPath = "";
 
 let failed = 0;
 function check(name, cond, detail) {
@@ -18,6 +24,37 @@ function check(name, cond, detail) {
     failed += 1;
     console.log("FAIL " + name + (detail ? " " + detail : ""));
   }
+}
+
+function initTmpDir() {
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "adr-decision-record-"));
+}
+
+function cleanupTmpDir() {
+  if (!tmpDir) return;
+  try {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  } catch (err) {
+    console.warn("Could not remove temp dir " + tmpDir + ": " + err.message);
+  }
+  tmpDir = "";
+}
+
+function resolvePdftoppm() {
+  if (pdftoppmPath !== "") return pdftoppmPath;
+  const candidates = ["/usr/bin/pdftoppm", "/bin/pdftoppm"];
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      pdftoppmPath = candidate;
+      return pdftoppmPath;
+    }
+  }
+  try {
+    pdftoppmPath = execFileSync("which", ["pdftoppm"], { encoding: "utf8" }).trim();
+  } catch (err) {
+    pdftoppmPath = "";
+  }
+  return pdftoppmPath;
 }
 
 function serve() {
@@ -145,7 +182,7 @@ function fixtures() {
 }
 
 async function importRecord(page, data) {
-  const file = path.join("/tmp", "adr-import.json");
+  const file = path.join(tmpDir, "adr-import.json");
   fs.writeFileSync(file, JSON.stringify(data, null, 2));
   const [chooser] = await Promise.all([
     page.waitForFileChooser(),
@@ -180,7 +217,7 @@ async function exportPdf(page, name) {
   });
   await page.click("#btn-pdf");
   await page.waitForFunction(() => window.__pdfBase64, { timeout: 30000 });
-  const file = path.join("/tmp", name);
+  const file = path.join(tmpDir, name);
   fs.writeFileSync(file, Buffer.from(await page.evaluate(() => window.__pdfBase64), "base64"));
   return file;
 }
@@ -189,9 +226,28 @@ function geometry(file) {
   return JSON.parse(execFileSync("python3", [path.join(ROOT, "scripts/decision_record_pdf_geometry.py"), file], { encoding: "utf8" }));
 }
 
+const RENDER_PNGS_PY = [
+  "import sys",
+  "import fitz",
+  "doc = fitz.open(sys.argv[1])",
+  "prefix = sys.argv[2]",
+  "zoom = 120 / 72",
+  "mat = fitz.Matrix(zoom, zoom)",
+  "for i, page in enumerate(doc, start=1):",
+  "    page.get_pixmap(matrix=mat).save(prefix + '-' + str(i) + '.png')"
+].join("\n");
+
 function renderPngs(file, prefix) {
-  fs.mkdirSync(ARTIFACTS, { recursive: true });
-  execFileSync("pdftoppm", ["-png", "-r", "120", file, path.join(ARTIFACTS, prefix)]);
+  if (!artifactDir) {
+    throw new Error("renderPngs requires ADR_ARTIFACT_DIR");
+  }
+  const outPrefix = path.join(artifactDir, prefix);
+  const pdftoppm = resolvePdftoppm();
+  if (pdftoppm) {
+    execFileSync(pdftoppm, ["-png", "-r", "120", file, outPrefix]);
+    return;
+  }
+  execFileSync("python3", ["-c", RENDER_PNGS_PY, file, outPrefix], { stdio: "inherit" });
 }
 
 function lastPageText(geo) {
@@ -231,7 +287,10 @@ async function runPdfCase(page, id, data, opts) {
   if (opts && opts.expectTwo) {
     check(id + " short record is two pages", geo.page_count === 2, "pages=" + geo.page_count);
   }
-  if (opts && opts.render) renderPngs(file, opts.render);
+  if (artifactDir) {
+    if (opts && opts.render) renderPngs(file, opts.render);
+    fs.copyFileSync(file, path.join(artifactDir, id + ".pdf"));
+  }
   if (data && data.system) {
     const compact = text.replace(/\s+/g, "");
     const needle = String(data.system).replace(/\s+/g, "");
@@ -243,13 +302,13 @@ async function runPdfCase(page, id, data, opts) {
     const needle = String(data.gaps).replace(/\s+/g, "").slice(0, 40);
     check(id + " preserves gaps text", compact.indexOf(needle) !== -1, compact.slice(0, 180));
   }
-  fs.copyFileSync(file, path.join(ARTIFACTS, id + ".pdf"));
   return { file, geo, text, last };
 }
 
 async function run() {
+  initTmpDir();
   fs.mkdirSync(FIXTURE_DIR, { recursive: true });
-  fs.mkdirSync(ARTIFACTS, { recursive: true });
+  if (artifactDir) fs.mkdirSync(artifactDir, { recursive: true });
   const chrome = chromePath();
   if (!chrome) {
     check("Chrome is available for appendix checks", false, "set CHROME_PATH");
@@ -267,6 +326,7 @@ async function run() {
   Object.keys(fx).forEach((id) => {
     fs.writeFileSync(path.join(FIXTURE_DIR, id.toUpperCase() + ".json"), JSON.stringify(fx[id], null, 2) + "\n");
   });
+  let s7PdfFile = "";
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 900 });
@@ -287,9 +347,10 @@ async function run() {
 
     await runPdfCase(page, "T2-S1", fx.s1, { empty: true, draft: true });
     await runPdfCase(page, "T2-S6", fx.s6, { draft: true });
-    await runPdfCase(page, "T2-S7", fx.s7, { draft: true });
+    const s7Result = await runPdfCase(page, "T2-S7", fx.s7, { draft: true });
+    s7PdfFile = s7Result.file;
     check("T2-S7 missing Layer 5 ownership is not a named party", true);
-    const s7pdf = geometry("/tmp/T2-S7.pdf");
+    const s7pdf = geometry(s7PdfFile);
     check("T2-S7 keeps Missing and (not named)", allText(s7pdf).indexOf("Missing") !== -1 && allText(s7pdf).indexOf("(not named)") !== -1, allText(s7pdf).slice(0, 400));
     for (const model of ["AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS"]) {
       await runPdfCase(page, "T2-draft-" + model, baseRecord({
@@ -327,7 +388,6 @@ async function run() {
     }), { draft: true, render: "t3-boundary" });
     check("T3 boundary appendix is one page", t3title.geo.pages[t3title.geo.pages.length - 1].text.indexOf("Scope and Interpretation") !== -1);
     check("T3 200-char title extracted", t3title.text.replace(/\s+/g, "").indexOf(title200) !== -1);
-    const appendixPage = t3title.geo.pages[t3title.geo.pages.length - 1];
     const appendixBoxes = JSON.parse(execFileSync("python3", ["-c",
       "import json,pymupdf,sys\n" +
       "d=pymupdf.open(sys.argv[1]); p=d[-1]; out=[]\n" +
@@ -338,7 +398,9 @@ async function run() {
       "print(json.dumps(out))\n",
       t3title.file
     ], { encoding: "utf8" }));
-    fs.writeFileSync(path.join(ARTIFACTS, "t3-boundary-appendix-geometry.json"), JSON.stringify(appendixBoxes, null, 2));
+    if (artifactDir) {
+      fs.writeFileSync(path.join(artifactDir, "t3-boundary-appendix-geometry.json"), JSON.stringify(appendixBoxes, null, 2));
+    }
     const appendixOob = appendixBoxes.filter((s) => s.bbox[0] < 54 || s.bbox[1] < 54 || s.bbox[2] > 558 || s.bbox[3] > 738);
     check("T3 appendix ink bounds", appendixOob.length === 0, JSON.stringify(appendixOob.slice(0, 4)));
     check("T3 appendix comfortable print size", appendixBoxes.every((s) => s.size >= 7.5));
@@ -352,7 +414,7 @@ async function run() {
     const after = requests.slice(beforeExport).filter((u) => !u.startsWith(base) && u.indexOf("blob:") !== 0 && u.indexOf("data:") !== 0);
     check("T6 export makes no new network requests", after.length === 0, after.join(","));
 
-      for (const width of [1280, 375, 320]) {
+    for (const width of [1280, 375, 320]) {
       for (const scheme of ["light", "dark"]) {
         await page.setViewport({ width: width, height: 900 });
         await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]);
@@ -371,13 +433,13 @@ async function run() {
         }));
         check("T6 " + width + " " + scheme + " no horizontal overflow", !metrics.overflow, JSON.stringify(metrics));
         check("T6 " + width + " " + scheme + " details and sentence", metrics.details && metrics.sentence);
-        if (width === 320) {
-          fs.writeFileSync(path.join(ARTIFACTS, "t6-320-" + scheme + "-banner.json"), JSON.stringify(metrics, null, 2));
+        if (artifactDir && width === 320) {
+          fs.writeFileSync(path.join(artifactDir, "t6-320-" + scheme + "-banner.json"), JSON.stringify(metrics, null, 2));
         }
-        if (width === 1280) {
-          await page.screenshot({ path: path.join(ARTIFACTS, "t6-1280-" + scheme + "-collapsed.png"), fullPage: true });
+        if (artifactDir && width === 1280) {
+          await page.screenshot({ path: path.join(artifactDir, "t6-1280-" + scheme + "-collapsed.png"), fullPage: true });
           await page.click("#scope-and-interpretation summary");
-          await page.screenshot({ path: path.join(ARTIFACTS, "t6-1280-" + scheme + "-expanded.png"), fullPage: true });
+          await page.screenshot({ path: path.join(artifactDir, "t6-1280-" + scheme + "-expanded.png"), fullPage: true });
         }
       }
     }
@@ -396,7 +458,9 @@ async function run() {
     if (fs.existsSync(axePath)) {
       await page.addScriptTag({ path: axePath });
       const axe = await page.evaluate(async () => await window.axe.run());
-      fs.writeFileSync(path.join(ARTIFACTS, "t6-axe.json"), JSON.stringify(axe.violations, null, 2));
+      if (artifactDir) {
+        fs.writeFileSync(path.join(artifactDir, "t6-axe.json"), JSON.stringify(axe.violations, null, 2));
+      }
       check("T6 axe reports no violations", axe.violations.length === 0, JSON.stringify(axe.violations.map((v) => v.id)));
     } else {
       check("T6 axe-core is available", false, axePath);
@@ -408,6 +472,7 @@ async function run() {
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));
+    cleanupTmpDir();
   }
 }
 
@@ -419,5 +484,6 @@ run().then(() => {
   console.log("All Decision Record appendix checks passed");
 }).catch((err) => {
   console.error(err);
+  cleanupTmpDir();
   process.exit(1);
 });
