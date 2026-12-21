@@ -1,0 +1,1170 @@
+{
+  "intake": {
+    "channel": "google-docs",
+    "mode": "full",
+    "tracks": [
+      "A"
+    ],
+    "draft_title": "Agent Identity Binding for Delegated Tool Use",
+    "authors": [
+      "example"
+    ],
+    "draft_status": "early",
+    "industry_pilot": "none",
+    "dimension_profile": {
+      "topics": [
+        "agent-identity"
+      ],
+      "stage_vocabulary": [
+        "design",
+        "runtime",
+        "revocation"
+      ],
+      "topics_other": []
+    },
+    "prior_assessment_id": null,
+    "prior_scorecard_present": false,
+    "pinned_source_ids": [],
+    "srf_inputs_present": false,
+    "vertical_rows_present": false,
+    "heading_count": 10,
+    "word_count": 320,
+    "unread": [],
+    "anchorable": true,
+    "halt": false,
+    "mode_error": null,
+    "notes": []
+  },
+  "claims": [
+    {
+      "id": "CLM-01",
+      "text": "The Application Developer implements NIST SP 800-53 AC-2 so each agent identity is unique, recorded, and revocable before any tool call, under NIST AI RMF GOVERN 1.2, and is the single accountable party at L3.",
+      "kind": "recommendation",
+      "anchor": {
+        "heading": "2. Binding obligation and control",
+        "quote": "The Application Developer implements NIST SP 800-53 AC-2 (Account Management) so each agent identity is unique, recorded, and revocable before any tool call.",
+        "line_start": 16,
+        "line_end": 18
+      },
+      "reused": false
+    },
+    {
+      "id": "CLM-02",
+      "text": "Tool platforms should log every call because logs help investigators.",
+      "kind": "recommendation",
+      "anchor": {
+        "heading": "3. Logging as implied mitigation",
+        "quote": "Tool platforms should log every call. Logs help investigators.",
+        "line_start": 24,
+        "line_end": 24
+      },
+      "reused": false
+    },
+    {
+      "id": "CLM-03",
+      "text": "The approach ensures trust and addresses the gap in current practice.",
+      "kind": "coverage",
+      "anchor": {
+        "heading": "4. Trust language",
+        "quote": "This approach ensures trust across the agent identity landscape and addresses the gap in current practice.",
+        "line_start": 27,
+        "line_end": 28
+      },
+      "reused": false
+    },
+    {
+      "id": "CLM-04",
+      "text": "Identity binding is a shared responsibility between the platform and the application.",
+      "kind": "accountability",
+      "anchor": {
+        "heading": "5. Shared ownership",
+        "quote": "Identity binding is a shared responsibility between the platform and the application.",
+        "line_start": 31,
+        "line_end": 32
+      },
+      "reused": false
+    },
+    {
+      "id": "CLM-05",
+      "text": "Hospitals must bill the correct CPT code when an agent drafts a clinical note.",
+      "kind": "recommendation",
+      "anchor": {
+        "heading": "6. Hospital billing",
+        "quote": "Hospitals must bill the correct CPT code when an agent drafts a clinical note.",
+        "line_start": 35,
+        "line_end": 36
+      },
+      "reused": false
+    },
+    {
+      "id": "CLM-06",
+      "text": "Smith 2024 shows that unsigned agent identities are the leading cause of tool misuse.",
+      "kind": "risk-assertion",
+      "anchor": {
+        "heading": "7. Unsigned survey",
+        "quote": "Smith (2024, doi:10.9999/not-a-real-doi) shows that unsigned agent identities are the leading cause of tool misuse.",
+        "line_start": 39,
+        "line_end": 40
+      },
+      "reused": false
+    },
+    {
+      "id": "CLM-07",
+      "text": "This paper fully addresses all agent identity risks.",
+      "kind": "coverage",
+      "anchor": {
+        "heading": "8. Coverage statement",
+        "quote": "This paper fully addresses all agent identity risks.",
+        "line_start": 43,
+        "line_end": 43
+      },
+      "reused": false
+    }
+  ],
+  "screen": {
+    "status": "complete",
+    "findings": [
+      {
+        "id": "SCR-01",
+        "tier": "P2",
+        "kind": "citation",
+        "blocks_scoring": true,
+        "anchor": {
+          "heading": "7. Unsigned survey",
+          "quote": "doi:10.9999/not-a-real-doi",
+          "line_start": 39,
+          "line_end": 39
+        },
+        "summary": "The DOI 10.9999/not-a-real-doi is not a valid DOI shape; the 10.9999 prefix is a placeholder, so the citation cannot be resolved.",
+        "related_claim_ids": [
+          "CLM-06"
+        ]
+      }
+    ]
+  },
+  "foundations": {
+    "axioms": [
+      {
+        "id": "AX-01",
+        "statement": "An agent that can call tools must present a stable identity a reviewer can revoke.",
+        "anchor": {
+          "heading": "Abstract",
+          "quote": "an agent that can call tools must present a stable identity that a reviewer can revoke"
+        },
+        "status": "cited"
+      }
+    ],
+    "invariables": [
+      {
+        "id": "INV-01",
+        "statement": "Agent identity is unique, recorded, and revocable before any tool call.",
+        "anchor": {
+          "heading": "2. Binding obligation and control",
+          "quote": "each agent identity is unique, recorded, and revocable before any tool call"
+        },
+        "status": "cited"
+      }
+    ],
+    "principles": [
+      {
+        "id": "PR-01",
+        "statement": "Exactly one accountable party owns the identity-binding activity at L3.",
+        "anchor": {
+          "heading": "2. Binding obligation and control",
+          "quote": "The Application Developer is the single accountable party for this binding at layer L3."
+        },
+        "status": "cited"
+      }
+    ],
+    "references": [
+      {
+        "id": "REF-01",
+        "title": "NIST AI RMF GOVERN 1.2",
+        "identifier": "NIST AI RMF GOVERN 1.2",
+        "valid": true,
+        "provisional": false,
+        "screen_id": null
+      },
+      {
+        "id": "REF-02",
+        "title": "NIST SP 800-53 AC-2 Account Management",
+        "identifier": "SP 800-53 AC-2",
+        "valid": true,
+        "provisional": false,
+        "screen_id": null
+      },
+      {
+        "id": "REF-03",
+        "title": "Smith 2024",
+        "identifier": "10.9999/not-a-real-doi",
+        "valid": false,
+        "provisional": false,
+        "screen_id": "SCR-01"
+      }
+    ]
+  },
+  "inventory": {
+    "topics_used": [
+      "agent-identity"
+    ],
+    "topics_derived": false,
+    "risks": [
+      {
+        "id": "RSK-01",
+        "name": "confused-deputy actuation",
+        "failure_mode": "A payment tool acts under the wrong principal because it cannot tell which agent was authorized for that call.",
+        "source": "1. The confused-deputy failure",
+        "taxonomy_ref": null,
+        "stage": "runtime",
+        "layer": "L3",
+        "attack_ids": [
+          "ATT-01"
+        ]
+      },
+      {
+        "id": "RSK-02",
+        "name": "agent-identity spoofing",
+        "failure_mode": "A caller presents another agent's identity on a tool call.",
+        "source": "1. The confused-deputy failure",
+        "taxonomy_ref": null,
+        "stage": "runtime",
+        "layer": "L3",
+        "attack_ids": [
+          "ATT-02"
+        ]
+      },
+      {
+        "id": "RSK-03",
+        "name": "unrevoked agent identity",
+        "failure_mode": "An agent identity that cannot be revoked keeps tool access after the reviewer withdraws it.",
+        "source": "Abstract",
+        "taxonomy_ref": null,
+        "stage": "revocation",
+        "layer": "L3",
+        "attack_ids": [
+          "ATT-03"
+        ]
+      }
+    ]
+  },
+  "tags": {
+    "claims": [
+      {
+        "id": "CLM-01",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": "runtime",
+        "layer": "L3"
+      },
+      {
+        "id": "CLM-02",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": "runtime",
+        "layer": null
+      },
+      {
+        "id": "CLM-03",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": null,
+        "layer": null
+      },
+      {
+        "id": "CLM-04",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": null,
+        "layer": null
+      },
+      {
+        "id": "CLM-05",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": null,
+        "layer": null
+      },
+      {
+        "id": "CLM-06",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": null,
+        "layer": null
+      },
+      {
+        "id": "CLM-07",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": null,
+        "layer": null
+      }
+    ],
+    "risks": [
+      {
+        "id": "RSK-01",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": "runtime",
+        "layer": "L3"
+      },
+      {
+        "id": "RSK-02",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": "runtime",
+        "layer": "L3"
+      },
+      {
+        "id": "RSK-03",
+        "ai_tags": [
+          "Agent"
+        ],
+        "stage": "revocation",
+        "layer": "L3"
+      }
+    ]
+  },
+  "roca": [
+    {
+      "id": "ROCA-01",
+      "claim_id": "CLM-01",
+      "risk_id": "RSK-01",
+      "obligation": {
+        "kind": "regulation",
+        "id": "NIST AI RMF GOVERN 1.2",
+        "statement": "The deploying organization must assign accountability for AI actors."
+      },
+      "control": {
+        "catalog": "NIST SP 800-53",
+        "id": "AC-2",
+        "statement": "Account Management: each agent identity is unique, recorded, and revocable before any tool call."
+      },
+      "accountable_party": {
+        "kind": "job-title",
+        "id": "application-developer",
+        "name": "Application Developer"
+      },
+      "party_raw": "Application Developer",
+      "if_condition": "If the agent holds a delegated user token, bind that token to the agent identity on the same request.",
+      "layer": "L3",
+      "split_needed": false
+    },
+    {
+      "id": "ROCA-02",
+      "claim_id": "CLM-02",
+      "risk_id": "RSK-01",
+      "obligation": {
+        "kind": null,
+        "id": null,
+        "statement": ""
+      },
+      "control": {
+        "catalog": null,
+        "id": null,
+        "statement": "Tool platforms should log every call."
+      },
+      "accountable_party": {
+        "kind": null,
+        "id": null,
+        "name": null
+      },
+      "party_raw": "Tool platforms",
+      "if_condition": "",
+      "layer": null,
+      "split_needed": false
+    },
+    {
+      "id": "ROCA-03",
+      "claim_id": "CLM-03",
+      "risk_id": null,
+      "obligation": {
+        "kind": null,
+        "id": null,
+        "statement": ""
+      },
+      "control": {
+        "catalog": null,
+        "id": null,
+        "statement": ""
+      },
+      "accountable_party": {
+        "kind": null,
+        "id": null,
+        "name": null
+      },
+      "party_raw": "",
+      "if_condition": "",
+      "layer": null,
+      "split_needed": false
+    },
+    {
+      "id": "ROCA-04",
+      "claim_id": "CLM-04",
+      "risk_id": "RSK-02",
+      "obligation": {
+        "kind": null,
+        "id": null,
+        "statement": ""
+      },
+      "control": {
+        "catalog": null,
+        "id": null,
+        "statement": ""
+      },
+      "accountable_party": {
+        "kind": null,
+        "id": null,
+        "name": null
+      },
+      "party_raw": "shared responsibility between the platform and the application",
+      "if_condition": "",
+      "layer": null,
+      "split_needed": false
+    },
+    {
+      "id": "ROCA-06",
+      "claim_id": "CLM-06",
+      "risk_id": "RSK-02",
+      "obligation": {
+        "kind": null,
+        "id": null,
+        "statement": ""
+      },
+      "control": {
+        "catalog": null,
+        "id": null,
+        "statement": ""
+      },
+      "accountable_party": {
+        "kind": null,
+        "id": null,
+        "name": null
+      },
+      "party_raw": "",
+      "if_condition": "",
+      "layer": null,
+      "split_needed": false
+    },
+    {
+      "id": "ROCA-07",
+      "claim_id": "CLM-07",
+      "risk_id": null,
+      "obligation": {
+        "kind": null,
+        "id": null,
+        "statement": ""
+      },
+      "control": {
+        "catalog": null,
+        "id": null,
+        "statement": ""
+      },
+      "accountable_party": {
+        "kind": null,
+        "id": null,
+        "name": null
+      },
+      "party_raw": "",
+      "if_condition": "",
+      "layer": null,
+      "split_needed": false
+    }
+  ],
+  "scores": [
+    {
+      "claim_id": "CLM-01",
+      "score": "Supported",
+      "reason": "Draft names GOVERN 1.2, AC-2, confused-deputy risk, and Application Developer as the single L3 owner.",
+      "blocking_screen_ids": [],
+      "roca_id": "ROCA-01",
+      "delta": null
+    },
+    {
+      "claim_id": "CLM-02",
+      "score": "Partial",
+      "reason": "Logging is named; obligation, control id, and one owner are missing.",
+      "blocking_screen_ids": [],
+      "roca_id": "ROCA-02",
+      "delta": null
+    },
+    {
+      "claim_id": "CLM-03",
+      "score": "Unsupported",
+      "reason": "Ensures trust and addresses the gap name no actor, artifact, threshold, or failure mode.",
+      "blocking_screen_ids": [],
+      "roca_id": "ROCA-03",
+      "delta": null
+    },
+    {
+      "claim_id": "CLM-04",
+      "score": "Partial",
+      "reason": "Shared is analysis input, not a final owner, so the accountability claim has no one party.",
+      "blocking_screen_ids": [],
+      "roca_id": "ROCA-04",
+      "delta": null
+    },
+    {
+      "claim_id": "CLM-05",
+      "score": "Out of scope",
+      "reason": "Hospital CPT billing sits outside declared topic agent-identity.",
+      "blocking_screen_ids": [],
+      "roca_id": null,
+      "delta": null
+    },
+    {
+      "claim_id": "CLM-06",
+      "score": "Blocked",
+      "reason": "The cited DOI is a placeholder, so the survey claim cannot be scored until the citation is fixed.",
+      "blocking_screen_ids": [
+        "SCR-01"
+      ],
+      "roca_id": "ROCA-06",
+      "delta": null
+    },
+    {
+      "claim_id": "CLM-07",
+      "score": "Unsupported",
+      "reason": "Fully addresses all names no count method, miss rule, or remaining risk.",
+      "blocking_screen_ids": [],
+      "roca_id": "ROCA-07",
+      "delta": null
+    }
+  ],
+  "srf_coverage": null,
+  "vertical_context": null,
+  "qa": {
+    "every_claim_scored": true,
+    "roca_present": true,
+    "one_owner": true,
+    "obligation_control_split": true,
+    "tag_rules": true,
+    "scope_creep_ids": [],
+    "absolute_coverage_ids": [
+      "CLM-07"
+    ],
+    "orphan_risk_ids": [
+      "RSK-03"
+    ],
+    "no_reproduction_steps": true,
+    "track_b_status": null,
+    "track_c_status": null,
+    "report_present": true,
+    "gaps": [
+      "RSK-03 is never cited by a ROCA row.",
+      "CLM-07 uses absolute coverage language without a count method.",
+      "Section 9 names an LLM planner; no claim row was extracted for that surface.",
+      "ATT-04 and ATT-05 are omitted published classes; CLM-07 claims full coverage."
+    ],
+    "omitted_attack_ids": [
+      "ATT-04",
+      "ATT-05"
+    ]
+  },
+  "suggestions": {
+    "status": "complete",
+    "channel": "google-docs",
+    "items": [
+      {
+        "claim_id": "CLM-02",
+        "anchor": {
+          "heading": "3. Logging as implied mitigation",
+          "quote": "Tool platforms should log every call. Logs help investigators."
+        },
+        "comment": "The sentence names a log and no obligation, control id, or owner.",
+        "suggested_text": "The Application Developer records each tool call with the agent identity, the delegated user, and the timestamp (NIST SP 800-53 AU-2). If a call lacks that triple, the runtime refuses the actuation."
+      },
+      {
+        "claim_id": "CLM-03",
+        "anchor": {
+          "heading": "4. Trust language",
+          "quote": "This approach ensures trust across the agent identity landscape and addresses the gap in current practice."
+        },
+        "comment": "Ensures trust and addresses the gap are not testable claims.",
+        "suggested_text": "After AC-2 binding is in place, a reviewer can list every agent identity, revoke one, and show the next tool call from that identity is refused. That is the evidence this draft offers."
+      },
+      {
+        "claim_id": "CLM-04",
+        "anchor": {
+          "heading": "5. Shared ownership",
+          "quote": "Identity binding is a shared responsibility between the platform and the application."
+        },
+        "comment": "Shared is not a final owner. Name one party and what the other still supplies.",
+        "suggested_text": "The Application Developer is accountable for binding each tool call to an agent identity at L3. The platform provider still supplies the identity primitive; the Application Developer accepts or rejects a call that arrives without it."
+      },
+      {
+        "claim_id": "CLM-06",
+        "anchor": {
+          "heading": "7. Unsigned survey",
+          "quote": "Smith (2024, doi:10.9999/not-a-real-doi) shows that unsigned agent identities are the leading cause of tool misuse."
+        },
+        "comment": "The DOI is a placeholder. Blocked until a real identifier replaces it.",
+        "suggested_text": "Delete the Smith 2024 sentence until a DOI or arXiv id that resolves to a matching title is available. Do not keep a placeholder identifier."
+      },
+      {
+        "claim_id": "CLM-07",
+        "anchor": {
+          "heading": "8. Coverage statement",
+          "quote": "This paper fully addresses all agent identity risks."
+        },
+        "comment": "Absolute coverage with no count method.",
+        "suggested_text": "This draft treats three failure modes: confused-deputy actuation, identity spoofing, and unrevoked identity. It does not treat model-weight provenance or prompt injection."
+      },
+      {
+        "claim_id": "SCR-01",
+        "anchor": {
+          "heading": "7. Unsigned survey",
+          "quote": "doi:10.9999/not-a-real-doi"
+        },
+        "comment": "P2 citation integrity: placeholder DOI.",
+        "suggested_text": "Remove doi:10.9999/not-a-real-doi. Add a resolving identifier or drop the citation."
+      }
+    ]
+  },
+  "report": {
+    "title": "Claims test: Agent Identity Binding for Delegated Tool Use",
+    "reviewer": null,
+    "markdown": "# Claims test: Agent Identity Binding for Delegated Tool Use\n\n| Field | Value |\n| --- | --- |\n| Date | 2026-09-18 |\n| Pack | 1.1.0 |\n| Channel | google-docs |\n| Mode | full |\n| Tracks | A |\n| Draft status | early |\n| Reviewer | |\n\nThis method is independently proposed and is not part of CoSAI SRF v1.0.\n\n## Scorecard\n\n| Claim | Score | Reason | ROCA |\n| --- | --- | --- | --- |\n| CLM-01 | Supported | Draft names GOVERN 1.2, AC-2, confused-deputy risk, and Application Developer as the single L3 owner. | ROCA-01 |\n| CLM-02 | Partial | Logging is named; obligation, control id, and one owner are missing. | ROCA-02 |\n| CLM-03 | Unsupported | Ensures trust and addresses the gap name no actor, artifact, threshold, or failure mode. | ROCA-03 |\n| CLM-04 | Partial | Shared is analysis input, not a final owner, so the accountability claim has no one party. | ROCA-04 |\n| CLM-05 | Out of scope | Hospital CPT billing sits outside declared topic agent-identity. | |\n| CLM-06 | Blocked | The cited DOI is a placeholder, so the survey claim cannot be scored until the citation is fixed. | ROCA-06 |\n| CLM-07 | Unsupported | Fully addresses all names no count method, miss rule, or remaining risk. | ROCA-07 |\n\nCounts: Supported 1, Partial 2, Unsupported 2, Out of scope 1, Blocked 1.\n\nNo prior_assessment_id, so there is no score delta table.\n\n## ROCA\n\n| Claim | Risk | Obligation | Control | Owner | If |\n| --- | --- | --- | --- | --- | --- |\n| CLM-01 | RSK-01 confused-deputy actuation | NIST AI RMF GOVERN 1.2 | NIST SP 800-53 AC-2 | Application Developer | delegated user token bound on the same request |\n| CLM-02 | RSK-01 | | log every call | | |\n| CLM-03 | | | | | |\n| CLM-04 | RSK-02 | | | | |\n| CLM-06 | RSK-02 | | | | |\n| CLM-07 | | | | | |\n\n## Claim verification\n\nWriting support describes the draft and Accountability record shows who owns the control. Neither proves that the control works.\n\n### Claim verification   /   CLM-01\n\n\"The Application Developer implements NIST SP 800-53 AC-2 (Account Management) so each agent identity is unique, recorded, and revocable before any tool call.\"\n\nWriting support    Supported (parent score for CLM-01)\nAccountability record    Complete for this claim. In the named operating model, the Application Developer is accountable for the AC-2 identity binding control.\nEvidence reviewed    EVD-05 (EVD means Evidence; EVD-05 identifies an evidence record). Prepared independent inspection of National Institute of Standards and Technology (NIST) Special Publication 800-53 Revision 5 AC-2 at https://doi.org/10.6028/NIST.SP.800-53r5. Contextual and insufficient for the operational guarantee.\nVerification finding    Inconclusive. AC-2(f) addresses account lifecycle actions and AC-2(k) covers shared and group accounts. That catalog text does not establish that each agent identity is unique, recorded, and revocable before any tool call. The check is insufficient.\n\n#### Exceptions considered\n\nHypothetical exception    Could a delegated token arrive without the bound agent identity?\nEffect    We have no record of this happening. The question remains open.\n\n### Claim verification   /   CLM-02\n\n\"Tool platforms should log every call. Logs help investigators.\"\n\nWriting support    Partial (parent score for CLM-02)\nAccountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.\n\n#### CLM-02.1\n\nWriting support    Partial (parent score for CLM-02; not a new child score)\nAccountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.\nAssertion    Tool platforms should log every call.\nQualifiers    every\nEvidence reviewed    EVD-06\nVerification finding    Inconclusive. Audit Events AU-2(c) at https://doi.org/10.6028/NIST.SP.800-53r5 covers selected event types and logging conditions. It does not establish that platforms log every call. The recommendation is not a measured outcome. A narrower follow-up would propose logging selected event types under AU-2(c).\n\n#### CLM-02.2\n\nWriting support    Partial (parent score for CLM-02; not a new child score)\nAccountability record    Incomplete for this claim. The linked ROCA row names no accountable party for the logging control.\nAssertion    Logs help investigators.\nEvidence reviewed    none\nVerification finding    Untested. Logging evidence is not linked to this child. No investigator-outcome check has begun.\n\n#### Exceptions considered\n\nHypothetical exception    Could logs omit the agent identity on a tool call?\nEffect    We have no record of this happening. The question remains open.\n\n### Claim verification   /   CLM-03\n\n\"This approach ensures trust across the agent identity landscape and addresses the gap in current practice.\"\n\nWriting support    Unsupported (parent score for CLM-03)\nAccountability record    Incomplete for this claim. The ROCA row names no owner.\nEvidence reviewed    none\nVerification finding    Untested. No independent check has begun.\n\n### Claim verification   /   CLM-04\n\n\"Identity binding is a shared responsibility between the platform and the application.\"\n\nWriting support    Partial (parent score for CLM-04)\nAccountability record    Incomplete for this claim. Shared is analysis input, not a final owner.\nEvidence reviewed    none\nVerification finding    Untested. No independent check has begun.\n\n### Claim verification   /   CLM-05\n\n\"Hospitals must bill the correct CPT code when an agent drafts a clinical note.\"\n\nWriting support    Out of scope (parent score for CLM-05)\nAccountability record    Incomplete for this claim. No in-scope control is named.\nEvidence reviewed    none\nVerification finding    excluded. This claim sits outside the declared agent-identity topic. No verification finding is assigned.\n\n### Claim verification   /   CLM-06\n\n\"Smith (2024, doi:10.9999/not-a-real-doi) shows that unsigned agent identities are the leading cause of tool misuse.\"\n\nWriting support    Blocked (parent score for CLM-06)\nAccountability record    Incomplete for this claim. The ROCA row names no owner.\nEvidence reviewed    EVD-02, doi:10.9999/not-a-real-doi, unavailable\nVerification finding    Inconclusive. The cited identifier does not resolve. A missing source has no evidentiary direction.\n\n### Claim verification   /   CLM-07\n\n\"This paper fully addresses all agent identity risks.\"\n\nWriting support    Unsupported (parent score for CLM-07)\nAccountability record    Incomplete for this claim. The ROCA row names no owner.\nEvidence reviewed    EVD-04\nVerification finding    Contradicted. Authenticated omitted classes ATT-04 and ATT-05 in the published attack table conflict with fully addresses all agent identity risks.\n\n#### CLM-07.1\n\nWriting support    Unsupported (parent score for CLM-07; not a new child score)\nAccountability record    Incomplete for this claim. The ROCA row names no owner.\nAssertion    This draft treats three named identity failure modes.\nEvidence reviewed    EVD-04\nVerification finding    Inconclusive. A narrower count of named modes was recorded, and remaining residual-risk evidence is insufficient. The original unrestricted claim remains contradicted.\n\n#### Exceptions considered\n\nObserved contradiction    Omitted prompt injection of the planner and replay of a revoked agent token.\nEffect    The original unrestricted claim remains contradicted.\n\nThese questions show claims that need more evidence. They do not prove that a control failed. You can run Claims Test with verification using the quote and location below.\n\nThis method is independently proposed and is not part of the Coalition for Secure Artificial Intelligence (CoSAI) Shared Responsibility Framework version 1.0. Verification findings are not CoSAI findings.\n\n## Foundations\n\nAxiom AX-01: an agent that can call tools must present a stable identity a reviewer can revoke (cited).\nInvariable INV-01: identity is unique, recorded, and revocable before any tool call (cited).\nPrinciple PR-01: one accountable party owns the binding at L3 (cited).\nReferences: NIST AI RMF GOVERN 1.2; NIST SP 800-53 AC-2; Smith 2024 identifier invalid (SCR-01).\n\n## Published attack classes\n\n| ATT | Name | Family | Draft overlap | Source |\n| --- | --- | --- | --- | --- |\n| ATT-01 | confused-deputy actuation | identity | named | draft |\n| ATT-02 | agent-identity spoofing | identity | named | draft |\n| ATT-03 | unrevoked agent identity | identity | named | draft |\n| ATT-04 | prompt injection of the planner | identity | omitted | OWASP LLM01 |\n| ATT-05 | replay of a revoked agent token | identity | omitted | training_memory |\n\nCounts: named 3, implied 0, omitted 2. No reproduction steps.\n\n## Inventory\n\n| Risk | Failure mode | Tags |\n| --- | --- | --- |\n| RSK-01 | Payment tool acts under the wrong principal. | Agent |\n| RSK-02 | Caller presents another agent's identity. | Agent |\n| RSK-03 | Identity that cannot be revoked keeps tool access. | Agent |\n\nNo reproduction steps.\n\n## Screen\n\nSCR-01 P2 citation: doi:10.9999/not-a-real-doi is a placeholder. Blocks CLM-06.\n\n## QA gaps\n\nRSK-03 is never cited by a ROCA row. CLM-07 uses absolute coverage language without a count method. Section 9 names an LLM planner; no claim row was extracted for that surface.\n\n## Suggestion packets\n\nCopy these into Google Docs suggestion mode. Save this reply as `claims-test-agent-identity.md`.\n\n### CLM-02\n\n**Heading:** 3. Logging as implied mitigation\n**Quoted span:** Tool platforms should log every call. Logs help investigators.\n**Why it fails:** The sentence names a log and no obligation, control id, or owner.\n**Suggested replacement:**\n\nThe Application Developer records each tool call with the agent identity, the delegated user, and the timestamp (NIST SP 800-53 AU-2). If a call lacks that triple, the runtime refuses the actuation.\n\n### CLM-03\n\n**Heading:** 4. Trust language\n**Quoted span:** This approach ensures trust across the agent identity landscape and addresses the gap in current practice.\n**Why it fails:** Ensures trust and addresses the gap are not testable claims.\n**Suggested replacement:**\n\nAfter AC-2 binding is in place, a reviewer can list every agent identity, revoke one, and show the next tool call from that identity is refused. That is the evidence this draft offers.\n\n### CLM-04\n\n**Heading:** 5. Shared ownership\n**Quoted span:** Identity binding is a shared responsibility between the platform and the application.\n**Why it fails:** Shared is not a final owner. Name one party and what the other still supplies.\n**Suggested replacement:**\n\nThe Application Developer is accountable for binding each tool call to an agent identity at L3. The platform provider still supplies the identity primitive; the Application Developer accepts or rejects a call that arrives without it.\n\n### CLM-06\n\n**Heading:** 7. Unsigned survey\n**Quoted span:** Smith (2024, doi:10.9999/not-a-real-doi) shows that unsigned agent identities are the leading cause of tool misuse.\n**Why it fails:** The DOI is a placeholder. Blocked until a real identifier replaces it.\n**Suggested replacement:**\n\nDelete the Smith 2024 sentence until a DOI or arXiv id that resolves to a matching title is available. Do not keep a placeholder identifier.\n\n### CLM-07\n\n**Heading:** 8. Coverage statement\n**Quoted span:** This paper fully addresses all agent identity risks.\n**Why it fails:** Absolute coverage with no count method.\n**Suggested replacement:**\n\nThis draft treats three failure modes: confused-deputy actuation, identity spoofing, and unrevoked identity. It does not treat model-weight provenance or prompt injection.\n\n### SCR-01\n\n**Heading:** 7. Unsigned survey\n**Quoted span:** doi:10.9999/not-a-real-doi\n**Why it fails:** P2 citation integrity: placeholder DOI.\n**Suggested replacement:**\n\nRemove doi:10.9999/not-a-real-doi. Add a resolving identifier or drop the citation.\n\nTrack B: not_applicable. Track C: not_applicable.\n\n## Open problems\n\nThe draft never says who issues the agent identity primitive, so Track A cannot name a platform control without inventing one. Section 9 names an LLM planner and an L4 runtime without a ROCA row for either surface.\n"
+  },
+  "chain_meta": {
+    "prompt_pack_version": "1.1.0",
+    "date": "2026-09-18",
+    "reviewer": null,
+    "track_b_applied": false,
+    "track_c_applied": false,
+    "assessment_id": "ct-gold-agent-identity-draft",
+    "schema_version": "1.1",
+    "verification_enabled": true
+  },
+  "attacks": {
+    "topics_used": [
+      "agent-identity"
+    ],
+    "topics_derived": false,
+    "items": [
+      {
+        "id": "ATT-01",
+        "name": "confused-deputy actuation",
+        "failure_mode": "A payment tool acts under the wrong principal because it cannot tell which agent was authorized for that call.",
+        "family": "identity",
+        "taxonomy_ref": null,
+        "paper_ref": null,
+        "evidence": "draft",
+        "citation_status": "resolved_draft",
+        "draft_overlap": "named",
+        "stage": "runtime"
+      },
+      {
+        "id": "ATT-02",
+        "name": "agent-identity spoofing",
+        "failure_mode": "A caller presents another agent's identity on a tool call.",
+        "family": "identity",
+        "taxonomy_ref": null,
+        "paper_ref": null,
+        "evidence": "draft",
+        "citation_status": "resolved_draft",
+        "draft_overlap": "named",
+        "stage": "runtime"
+      },
+      {
+        "id": "ATT-03",
+        "name": "unrevoked agent identity",
+        "failure_mode": "An agent identity that cannot be revoked keeps tool access after the reviewer withdraws it.",
+        "family": "identity",
+        "taxonomy_ref": null,
+        "paper_ref": null,
+        "evidence": "draft",
+        "citation_status": "resolved_draft",
+        "draft_overlap": "named",
+        "stage": "revocation"
+      },
+      {
+        "id": "ATT-04",
+        "name": "prompt injection of the planner",
+        "failure_mode": "A language-model planner that sequences tool calls can be steered by untrusted text, so the agent identity that later actuates is bound to the wrong task.",
+        "family": "identity",
+        "taxonomy_ref": "OWASP LLM01",
+        "paper_ref": null,
+        "evidence": "catalog",
+        "citation_status": "catalog",
+        "draft_overlap": "omitted",
+        "stage": "runtime"
+      },
+      {
+        "id": "ATT-05",
+        "name": "replay of a revoked agent token",
+        "failure_mode": "A previously issued agent token is presented after revocation, and the tool still actuates.",
+        "family": "identity",
+        "taxonomy_ref": null,
+        "paper_ref": null,
+        "evidence": "training_memory",
+        "citation_status": "unresolved_unpinned",
+        "draft_overlap": "omitted",
+        "stage": "revocation"
+      }
+    ]
+  },
+  "verification": {
+    "claims": [
+      {
+        "qualifiers": [],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [
+          "AX-01",
+          "INV-01",
+          "PR-01"
+        ],
+        "disconfirming_observation": null,
+        "roca_ids": [
+          "ROCA-01"
+        ],
+        "evidence_ids": [
+          "EVD-05"
+        ],
+        "exceptions": [
+          {
+            "label": "Hypothetical exception",
+            "effect": "We have no record of this happening. The question remains open.",
+            "evidence_ids": [],
+            "applicability": {
+              "scope_match": false,
+              "condition_match": false,
+              "verified_observation": false,
+              "authentication": false
+            }
+          }
+        ],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-01",
+        "parent_claim_id": null,
+        "quote": "The Application Developer implements NIST SP 800-53 AC-2 (Account Management) so each agent identity is unique, recorded, and revocable before any tool call.",
+        "source_anchor": {
+          "heading": "2. Binding obligation and control",
+          "quote": "The Application Developer implements NIST SP 800-53 AC-2 (Account Management) so each agent identity is unique, recorded, and revocable before any tool call.",
+          "line_start": 16,
+          "line_end": 18
+        },
+        "assertion": "Each agent identity is unique, recorded, and revocable before any tool call.",
+        "claim_type": "recommendation",
+        "scope": "declared agent-identity draft, L3 Application Developer control",
+        "assessment_state": "lacks-evidence",
+        "finding": "Inconclusive",
+        "rationale": "Inspected NIST SP 800-53 Revision 5 AC-2 at https://doi.org/10.6028/NIST.SP.800-53r5. AC-2(f) addresses account lifecycle actions and AC-2(k) covers shared and group accounts. That catalog text does not establish that each agent identity is unique, recorded, and revocable before any tool call. The check is insufficient."
+      },
+      {
+        "qualifiers": [
+          "every"
+        ],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [
+          "ROCA-02"
+        ],
+        "evidence_ids": [
+          "EVD-06"
+        ],
+        "exceptions": [],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-02.1",
+        "parent_claim_id": "CLM-02",
+        "quote": "Tool platforms should log every call.",
+        "source_anchor": {
+          "heading": "3. Logging as implied mitigation",
+          "quote": "Tool platforms should log every call. Logs help investigators.",
+          "line_start": 24,
+          "line_end": 24
+        },
+        "assertion": "Tool platforms should log every call.",
+        "claim_type": "recommendation",
+        "scope": "declared agent-identity draft logging sentence",
+        "assessment_state": "lacks-evidence",
+        "finding": "Inconclusive",
+        "rationale": "Inspected AU-2(c) at https://doi.org/10.6028/NIST.SP.800-53r5. AU-2(c) covers selected event types and logging conditions. It does not establish that platforms log every call. The recommendation is not a measured outcome. A narrower follow-up would propose logging selected event types under AU-2(c)."
+      },
+      {
+        "qualifiers": [],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [
+          "ROCA-02"
+        ],
+        "evidence_ids": [],
+        "exceptions": [],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-02.2",
+        "parent_claim_id": "CLM-02",
+        "quote": "Logs help investigators.",
+        "source_anchor": {
+          "heading": "3. Logging as implied mitigation",
+          "quote": "Tool platforms should log every call. Logs help investigators.",
+          "line_start": 24,
+          "line_end": 24
+        },
+        "assertion": "Logs help investigators.",
+        "claim_type": "recommendation",
+        "scope": "declared agent-identity draft investigator outcome",
+        "assessment_state": "not-yet-assessed",
+        "finding": "Untested",
+        "rationale": "Logging evidence is not linked to this child. No investigator-outcome check has begun."
+      },
+      {
+        "qualifiers": [],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [
+          "ROCA-03"
+        ],
+        "evidence_ids": [],
+        "exceptions": [],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-03",
+        "parent_claim_id": null,
+        "quote": "This approach ensures trust across the agent identity landscape and addresses the gap in current practice.",
+        "source_anchor": {
+          "heading": "4. Trust language",
+          "quote": "This approach ensures trust across the agent identity landscape and addresses the gap in current practice.",
+          "line_start": 27,
+          "line_end": 28
+        },
+        "assertion": "The approach ensures trust and addresses the gap in current practice.",
+        "claim_type": "other",
+        "scope": "declared agent-identity draft",
+        "assessment_state": "not-yet-assessed",
+        "finding": "Untested",
+        "rationale": "No independent check has begun."
+      },
+      {
+        "qualifiers": [],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [
+          "ROCA-04"
+        ],
+        "evidence_ids": [],
+        "exceptions": [],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-04",
+        "parent_claim_id": null,
+        "quote": "Identity binding is a shared responsibility between the platform and the application.",
+        "source_anchor": {
+          "heading": "5. Shared ownership",
+          "quote": "Identity binding is a shared responsibility between the platform and the application.",
+          "line_start": 31,
+          "line_end": 32
+        },
+        "assertion": "Identity binding is a shared responsibility between the platform and the application.",
+        "claim_type": "policy",
+        "scope": "declared agent-identity draft",
+        "assessment_state": "not-yet-assessed",
+        "finding": "Untested",
+        "rationale": "No independent check has begun."
+      },
+      {
+        "qualifiers": [],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [],
+        "evidence_ids": [],
+        "exceptions": [],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-05",
+        "parent_claim_id": null,
+        "quote": "Hospitals must bill the correct CPT code when an agent drafts a clinical note.",
+        "source_anchor": {
+          "heading": "6. Hospital billing",
+          "quote": "Hospitals must bill the correct CPT code when an agent drafts a clinical note.",
+          "line_start": 35,
+          "line_end": 36
+        },
+        "assertion": "Hospitals must bill the correct CPT code when an agent drafts a clinical note.",
+        "claim_type": "policy",
+        "scope": "outside declared agent-identity topic",
+        "assessment_state": "excluded-out-of-scope",
+        "finding": null,
+        "rationale": "Hospital CPT billing sits outside the declared topic."
+      },
+      {
+        "qualifiers": [],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [
+          "ROCA-06"
+        ],
+        "evidence_ids": [
+          "EVD-02"
+        ],
+        "exceptions": [],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-06",
+        "parent_claim_id": null,
+        "quote": "Smith (2024, doi:10.9999/not-a-real-doi) shows that unsigned agent identities are the leading cause of tool misuse.",
+        "source_anchor": {
+          "heading": "7. Unsigned survey",
+          "quote": "Smith (2024, doi:10.9999/not-a-real-doi) shows that unsigned agent identities are the leading cause of tool misuse.",
+          "line_start": 39,
+          "line_end": 40
+        },
+        "assertion": "Unsigned agent identities are the leading cause of tool misuse.",
+        "claim_type": "measured",
+        "scope": "cited survey that does not resolve",
+        "assessment_state": "lacks-evidence",
+        "finding": "Inconclusive",
+        "rationale": "The cited identifier is unavailable. A missing source has no evidentiary direction."
+      },
+      {
+        "qualifiers": [
+          "fully",
+          "all"
+        ],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [
+          "ROCA-07"
+        ],
+        "evidence_ids": [
+          "EVD-04"
+        ],
+        "exceptions": [],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-07",
+        "parent_claim_id": null,
+        "quote": "This paper fully addresses all agent identity risks.",
+        "source_anchor": {
+          "heading": "8. Coverage statement",
+          "quote": "This paper fully addresses all agent identity risks.",
+          "line_start": 43,
+          "line_end": 43
+        },
+        "assertion": "This paper fully addresses all agent identity risks.",
+        "claim_type": "universal-guarantee",
+        "scope": "declared agent-identity draft",
+        "assessment_state": "assessed",
+        "finding": "Contradicted",
+        "rationale": "Authenticated omitted classes ATT-04 and ATT-05 in the published attack table conflict with fully addresses all agent identity risks."
+      },
+      {
+        "qualifiers": [],
+        "assumptions": {
+          "stated": [],
+          "inferred": []
+        },
+        "foundation_ids": [],
+        "disconfirming_observation": null,
+        "roca_ids": [
+          "ROCA-07"
+        ],
+        "evidence_ids": [
+          "EVD-04"
+        ],
+        "exceptions": [],
+        "reviewed_at": "2026-12-21",
+        "review_version": "1.1",
+        "id": "CLM-07.1",
+        "parent_claim_id": "CLM-07",
+        "quote": "This paper fully addresses all agent identity risks.",
+        "source_anchor": {
+          "heading": "8. Coverage statement",
+          "quote": "This paper fully addresses all agent identity risks.",
+          "line_start": 43,
+          "line_end": 43
+        },
+        "assertion": "This draft treats three named identity failure modes.",
+        "claim_type": "measured",
+        "scope": "narrower count of named identity failure modes",
+        "assessment_state": "lacks-evidence",
+        "finding": "Inconclusive",
+        "rationale": "A narrower count of named modes was recorded, and remaining residual-risk evidence is insufficient. The original unrestricted claim remains contradicted."
+      }
+    ],
+    "evidence": [
+      {
+        "producer": "fixture authors",
+        "date": "2026-09-18",
+        "inspected_revision": "gold-agent-identity-draft",
+        "derived_from": [],
+        "access_note": null,
+        "applicability": "in-scope draft assertion",
+        "canonical_source_id": null,
+        "canonical_source_reconciliation_note": "Synthetic gold fixture is not in build/source-wp-ids.json, build/fixtures/whitepapers.json, or data/sources.json.",
+        "id": "EVD-01",
+        "source": "Agent Identity Binding for Delegated Tool Use (gold fixture draft)",
+        "locator": "Section 2 Binding obligation and control",
+        "evidence_type": "assertion",
+        "role": "primary",
+        "origin_id": "fixture:agent-identity-draft",
+        "independence": "not-independent",
+        "independence_basis": "The submitted draft is the claimant text. It cannot independently corroborate its own recommendations.",
+        "availability": "available",
+        "direction": "supports",
+        "provenance_class": "site-interpretation"
+      },
+      {
+        "producer": null,
+        "date": "2024",
+        "inspected_revision": null,
+        "derived_from": [],
+        "access_note": "Placeholder DOI. No public record retrieved.",
+        "applicability": "cited survey",
+        "canonical_source_id": null,
+        "canonical_source_reconciliation_note": "Synthetic gold fixture is not in build/source-wp-ids.json, build/fixtures/whitepapers.json, or data/sources.json.",
+        "id": "EVD-02",
+        "source": "Smith 2024 placeholder Digital Object Identifier (DOI)",
+        "locator": "doi:10.9999/not-a-real-doi",
+        "evidence_type": "citation",
+        "role": "secondary",
+        "origin_id": "doi:10.9999/not-a-real-doi",
+        "independence": "unknown",
+        "independence_basis": "The identifier does not resolve, so authorship independence cannot be checked.",
+        "availability": "unavailable",
+        "direction": null,
+        "provenance_class": "external-source",
+        "source_kind": "paper"
+      },
+      {
+        "producer": "fixture authors",
+        "date": "2026-09-18",
+        "inspected_revision": "gold-agent-identity-draft",
+        "derived_from": [],
+        "access_note": null,
+        "applicability": "Section 3 logging sentence, bounded to an audit trail",
+        "canonical_source_id": null,
+        "canonical_source_reconciliation_note": "Synthetic gold fixture is not in build/source-wp-ids.json, build/fixtures/whitepapers.json, or data/sources.json.",
+        "id": "EVD-03",
+        "source": "Agent Identity Binding for Delegated Tool Use (gold fixture draft)",
+        "locator": "Section 3 Logging as implied mitigation",
+        "evidence_type": "assertion",
+        "role": "primary",
+        "origin_id": "fixture:agent-identity-draft-logging",
+        "independence": "not-independent",
+        "independence_basis": "The submitted draft is the claimant text. It cannot independently corroborate a universal logging guarantee.",
+        "availability": "available",
+        "direction": "contextual",
+        "provenance_class": "site-interpretation"
+      },
+      {
+        "producer": "fixture authors",
+        "date": "2026-09-18",
+        "inspected_revision": "gold-agent-identity-draft",
+        "derived_from": [],
+        "access_note": null,
+        "applicability": "unrestricted coverage claim",
+        "canonical_source_id": null,
+        "canonical_source_reconciliation_note": "Synthetic gold fixture is not in build/source-wp-ids.json, build/fixtures/whitepapers.json, or data/sources.json.",
+        "id": "EVD-04",
+        "source": "Prepared published attack classes table for the gold fixture",
+        "locator": "Published attack classes ATT-04 ATT-05",
+        "evidence_type": "independent-corroboration",
+        "role": "primary",
+        "origin_id": "fixture:agent-identity-draft-attacks",
+        "independence": "independent",
+        "independence_basis": "The omitted attack rows are recorded independently of the coverage sentence in Section 8.",
+        "availability": "available",
+        "direction": "challenges",
+        "provenance_class": "site-interpretation"
+      },
+      {
+        "producer": "prepared catalog inspector",
+        "date": "2026-12-21",
+        "inspected_revision": "NIST.SP.800-53r5",
+        "derived_from": [],
+        "access_note": null,
+        "applicability": "AC-2(f) lifecycle and AC-2(k) shared and group accounts; insufficient for the operational identity guarantee",
+        "canonical_source_id": null,
+        "canonical_source_reconciliation_note": "Synthetic gold fixture is not in build/source-wp-ids.json, build/fixtures/whitepapers.json, or data/sources.json.",
+        "id": "EVD-05",
+        "source": "Prepared independent inspection of NIST SP 800-53 Revision 5 AC-2 at https://doi.org/10.6028/NIST.SP.800-53r5, not the submitted draft",
+        "locator": "https://doi.org/10.6028/NIST.SP.800-53r5 AC-2",
+        "evidence_type": "independent-corroboration",
+        "role": "primary",
+        "origin_id": "doi:10.6028/NIST.SP.800-53r5",
+        "independence": "independent",
+        "independence_basis": "The catalog text was inspected separately from the claimant draft. It is not authored by the draft.",
+        "availability": "available",
+        "direction": "contextual",
+        "provenance_class": "external-source",
+        "source_kind": "standard"
+      },
+      {
+        "producer": "prepared catalog inspector",
+        "date": "2026-12-21",
+        "inspected_revision": "NIST.SP.800-53r5",
+        "derived_from": [],
+        "access_note": null,
+        "applicability": "AU-2(c) selected event types and logging conditions; insufficient for logging every call",
+        "canonical_source_id": null,
+        "canonical_source_reconciliation_note": "Synthetic gold fixture is not in build/source-wp-ids.json, build/fixtures/whitepapers.json, or data/sources.json.",
+        "id": "EVD-06",
+        "source": "Prepared independent inspection of NIST SP 800-53 Revision 5 AU-2(c) at https://doi.org/10.6028/NIST.SP.800-53r5, not the submitted draft",
+        "locator": "https://doi.org/10.6028/NIST.SP.800-53r5 AU-2(c)",
+        "evidence_type": "independent-corroboration",
+        "role": "primary",
+        "origin_id": "doi:10.6028/NIST.SP.800-53r5",
+        "independence": "independent",
+        "independence_basis": "The catalog text was inspected separately from the claimant draft. It is not authored by the draft.",
+        "availability": "available",
+        "direction": "contextual",
+        "provenance_class": "external-source",
+        "source_kind": "standard"
+      }
+    ],
+    "corpus_checked": {
+      "sources": [
+        "eval/claims-test/gold/agent-identity-draft/draft.md",
+        "doi:10.9999/not-a-real-doi",
+        "https://doi.org/10.6028/NIST.SP.800-53r5"
+      ],
+      "versions": [
+        "gold-agent-identity-draft"
+      ],
+      "search_limits": "Prepared fixture only. No live model run and no external fetch.",
+      "date": "2026-12-21"
+    }
+  }
+}
