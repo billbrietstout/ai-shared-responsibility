@@ -1835,6 +1835,8 @@
   function activeExportState() {
     var level = state.autonomyLevel || state.autonomy || "";
     var out = {
+      artifact_type: "srf-redteam-scope",
+      schema_version: "1.0",
       system: state.system, org: state.org, vendor: state.vendor, testers: state.testers,
       model: state.model, vertical: state.vertical, window: state.window,
       layers: state.layers, evidenceNotes: state.evidenceNotes, gaps: state.gaps,
@@ -1875,6 +1877,81 @@
     return trimmed;
   }
 
+  var REDTEAM_ARTIFACT_TYPE = "srf-redteam-scope";
+  var REDTEAM_NATIVE_KEYS = [
+    "testers", "window", "evidenceNotes", "autonomyLevel", "autonomy_level",
+    "overrideTier", "interventionContact", "deploymentCharacteristics",
+    "providerEnforcedTermination", "oversightLevelsVersion",
+    "includedExcludedThreats", "inventoryRef", "inventoryLastReviewed",
+    "contractClauseRef"
+  ];
+
+  function isPlainObject(v) {
+    return !!v && typeof v === "object" && !Array.isArray(v);
+  }
+
+  function layerMapHasKey(layers, key) {
+    if (!isPlainObject(layers)) return false;
+    var ids = Object.keys(layers);
+    for (var i = 0; i < ids.length; i++) {
+      var ls = layers[ids[i]];
+      if (isPlainObject(ls) && Object.prototype.hasOwnProperty.call(ls, key)) return true;
+    }
+    return false;
+  }
+
+  function hasRedTeamNativeMarker(data) {
+    for (var i = 0; i < REDTEAM_NATIVE_KEYS.length; i++) {
+      if (Object.prototype.hasOwnProperty.call(data, REDTEAM_NATIVE_KEYS[i])) return true;
+    }
+    return layerMapHasKey(data.layers, "authRef");
+  }
+
+  function looksLikeDecisionRecord(data) {
+    if (Object.prototype.hasOwnProperty.call(data, "override")) return true;
+    return layerMapHasKey(data.layers, "supporting");
+  }
+
+  function looksLikeThreatModel(data) {
+    if (data.system != null && typeof data.system === "object") return true;
+    if (Array.isArray(data.components) || Array.isArray(data.relationships)) return true;
+    if (Object.prototype.hasOwnProperty.call(data, "tm_schema_version")) return true;
+    return false;
+  }
+
+  function looksLikeRegulationDiscovery(data) {
+    return Object.prototype.hasOwnProperty.call(data, "version") &&
+      Object.prototype.hasOwnProperty.call(data, "inputs");
+  }
+
+  function validateRedteamImport(data) {
+    if (!isPlainObject(data)) {
+      return "This file is not a Red Team Scoping record. Import needs one JavaScript Object Notation (JSON) object saved from this tool. This form was left unchanged.";
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "artifact_type")) {
+      if (typeof data.artifact_type !== "string" || data.artifact_type !== REDTEAM_ARTIFACT_TYPE) {
+        return "This file is not a Red Team Scoping record. Its artifact type does not match this tool. Use a file saved with Save JSON in Red Team Scoping. This form was left unchanged.";
+      }
+    }
+    if (looksLikeThreatModel(data) || looksLikeRegulationDiscovery(data)) {
+      return "This file is not a Red Team Scoping record. It does not include the fields Save JSON writes, such as the testing party, the engagement window, and evidence notes. This form was left unchanged.";
+    }
+    if (data.system != null && typeof data.system !== "string") {
+      return "This file is not a Red Team Scoping record. The system name must be text. Use a file saved with Save JSON. This form was left unchanged.";
+    }
+    if (data.layers != null && !isPlainObject(data.layers)) {
+      return "This file is not a Red Team Scoping record. The layers entry must be a set of layers. Use a file saved with Save JSON. This form was left unchanged.";
+    }
+    if (data.artifact_type === REDTEAM_ARTIFACT_TYPE) return "";
+    if (looksLikeDecisionRecord(data) && !hasRedTeamNativeMarker(data)) {
+      return "This file is an Accountability Decision Record (ADR), not a Red Team Scoping record. Open it in the Accountability Decision Record tool. This form was left unchanged.";
+    }
+    if (looksLikeDecisionRecord(data) || !hasRedTeamNativeMarker(data)) {
+      return "This file is not a Red Team Scoping record. It does not include the fields Save JSON writes, such as the testing party, the engagement window, and evidence notes. This form was left unchanged.";
+    }
+    return "";
+  }
+
   function importJSON(file) {
     var reader = new FileReader();
     reader.onload = function () {
@@ -1883,6 +1960,17 @@
         data = JSON.parse(reader.result);
       } catch (e) {
         alert("That file is not a valid Red Team Scoping Record JSON export.");
+        return;
+      }
+      var message;
+      try {
+        message = validateRedteamImport(data);
+      } catch (e) {
+        alert("This file is not a Red Team Scoping record. Import needs one JavaScript Object Notation (JSON) object saved from this tool. This form was left unchanged.");
+        return;
+      }
+      if (message) {
+        alert(message);
         return;
       }
       if (recordHasEntries() && !window.confirm("Replace this scoping record with the imported file? You cannot undo this.")) return;

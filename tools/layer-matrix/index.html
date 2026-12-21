@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark" />
 <title>Layer Integration Matrix | AI Shared Responsibility</title>
@@ -484,15 +485,15 @@ body {
     <p class="view-note" style="margin-bottom:16px">Use this explorer to see who is accountable for each slice of the AI stack, how that maps to the MLOps lifecycle, and what each layer is for. Named accountable parties clarify procurement and vendor boundaries and tie stage-gate evidence to those parties. The SRF complements NIST AI RMF, ISO/IEC 42001, and the EU AI Act.</p>
     <div class="tab-row" role="tablist" aria-label="Layer matrix views">
       <button type="button" class="tab active" role="tab" id="tab-matrix" aria-controls="matrix" aria-selected="true" tabindex="0" data-view="matrix" onclick="showView('matrix')" aria-label="Responsibility matrix: nine components by SRF layer, primary versus supporting">responsibility matrix</button>
-      <button type="button" class="tab" role="tab" id="tab-supply" aria-controls="supply" aria-selected="false" tabindex="-1" data-view="supply" onclick="showView('supply')" aria-label="Lifecycle view: CRISP-ML Q phases and which layer is primarily accountable">lifecycle × accountable layer</button>
+      <button type="button" class="tab" role="tab" id="tab-supply" aria-controls="supply" aria-selected="false" tabindex="-1" data-view="supply" onclick="showView('supply')" aria-label="Lifecycle view: CRISP-ML Q phases and which layer is the primary architectural locus">lifecycle × primary layer</button>
       <button type="button" class="tab" role="tab" id="tab-gaps" aria-controls="gaps" aria-selected="false" tabindex="-1" data-view="gaps" onclick="showView('gaps')" aria-label="SRF benefit: why layering accountability speeds triage, scaling, and vendor handoffs; what each layer is for">value of layered accountability</button>
     </div>
     <p class="view-note" style="margin-top:-10px;margin-bottom:14px;font-size:11px;color:var(--color-text-tertiary)">Three views of one idea: <strong>decompose AI accountability by enterprise layer</strong> so obligations land on a <strong>named owner</strong>. Generic risk frameworks do not spell that out for AI-native, multi-vendor stacks.</p>
 
     <div id="matrix" class="view active" role="tabpanel" aria-labelledby="tab-matrix">
-      <p class="view-note">AI responsibility components mapped to the five layers of the <strong>CoSAI AI Shared Responsibility Framework</strong> (V1.0). Cells follow the responsibility matrices in §A.1.2 through §A.1.4 of the whitepaper. ROCA = Risk, Obligation, Control, Accountable. In this matrix, <em>Primary</em> = accountable owner. <em>Supporting</em> = does part of the work or supplies evidence, and may be accountable for a narrower piece; the Primary layer stays accountable for the component. <em>Inherited</em> = not directly involved, or inherited from an upstream layer.</p>
+      <p class="view-note">AI responsibility components mapped to the five layers of the <strong>CoSAI AI Shared Responsibility Framework</strong> (V1.0). Cells follow the responsibility matrices in §A.1.2 through §A.1.4 of the whitepaper. ROCA = Risk, Obligation, Control, Accountable. In this matrix, <em>Primary</em> = primary architectural layer where accountability for the component's controls sits (named to one SRF persona and concrete party per operating model). <em>Supporting</em> = contributing layer that performs supporting work or supplies evidence; primary control location remains at the Primary layer. <em>Inherited</em> = not directly implemented at this layer, or inherited from an upstream layer.</p>
       <div class="legend-row">
-        <div class="leg"><div class="leg-sq" style="background:#185FA5"></div> primary (accountable)</div>
+        <div class="leg"><div class="leg-sq" style="background:#185FA5"></div> primary layer (primary control locus)</div>
         <div class="leg"><div class="leg-sq" style="background:var(--dm-bg-9fe1cb)"></div> supporting (does part of the work or supplies evidence)</div>
         <div class="leg"><div class="leg-sq" style="background:var(--dm-bg-d3d1c7)"></div> inherited / not involved</div>
       </div>
@@ -503,7 +504,7 @@ body {
     </div>
 
     <div id="supply" class="view" role="tabpanel" aria-labelledby="tab-supply">
-      <p class="view-note">CRISP-ML(Q) / MLOps lifecycle, with each phase tagged to the <strong>CoSAI AI SRF</strong> layer that holds primary accountability for the controls in that phase. Useful for mapping evidence (per §A.7 of the whitepaper) to lifecycle stage gates. Click a phase to expand.</p>
+      <p class="view-note">CRISP-ML(Q) / MLOps lifecycle, with each phase tagged to the <strong>CoSAI AI SRF</strong> primary layer where the controls for that phase are located (assigned to one accountable SRF persona per operating model). Useful for mapping evidence (per §A.7 of the whitepaper) to lifecycle stage gates. Click a phase to expand.</p>
       <div class="sc-wrap" id="sc-phases"></div>
     </div>
 

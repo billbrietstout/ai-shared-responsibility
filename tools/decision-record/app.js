@@ -579,9 +579,43 @@
     }
     return false;
   }
+  var DECISION_RECORD_ARTIFACT_TYPE = "srf-decision-record";
+  var REDTEAM_IMPORT_KEYS = [
+    "overrideTier", "autonomyLevel", "autonomy_level", "testers", "window",
+    "evidenceNotes", "interventionContact", "deploymentCharacteristics",
+    "providerEnforcedTermination", "oversightLevelsVersion",
+    "includedExcludedThreats", "inventoryRef", "inventoryLastReviewed",
+    "contractClauseRef"
+  ];
+
+  function layerMapHasKey(layers, key) {
+    if (!isPlainObject(layers)) return false;
+    var ids = Object.keys(layers);
+    for (var i = 0; i < ids.length; i++) {
+      var ls = layers[ids[i]];
+      if (isPlainObject(ls) && Object.prototype.hasOwnProperty.call(ls, key)) return true;
+    }
+    return false;
+  }
+
+  function looksLikeRedteamScope(data) {
+    for (var i = 0; i < REDTEAM_IMPORT_KEYS.length; i++) {
+      if (Object.prototype.hasOwnProperty.call(data, REDTEAM_IMPORT_KEYS[i])) return true;
+    }
+    return layerMapHasKey(data.layers, "authRef");
+  }
+
   function validateRecord(data) {
     if (!isPlainObject(data)) {
       return "This file is not a Decision Record. Export JSON saves one record as a .json file.";
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "artifact_type")) {
+      if (typeof data.artifact_type !== "string" || data.artifact_type !== DECISION_RECORD_ARTIFACT_TYPE) {
+        return "This file is not an Accountability Decision Record (ADR). Its artifact type does not match this tool. Use a file saved with Export JSON. This form was left unchanged.";
+      }
+    }
+    if (looksLikeRedteamScope(data)) {
+      return "This file is a Red Team Scoping record, not an Accountability Decision Record (ADR). Open it in Red Team Scoping. This form was left unchanged.";
     }
     var missing = [];
     for (var i = 0; i < RECORD_FIELDS.length; i++) {
@@ -655,7 +689,10 @@
     return next;
   }
   function exportJSON() {
-    var payload = {};
+    var payload = {
+      artifact_type: "srf-decision-record",
+      schema_version: "1.0"
+    };
     RECORD_FIELDS.forEach(function (key) { payload[key] = state[key]; });
     if (state.model === "Self-Managed") payload.modelOwnership = state.modelOwnership || "";
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });

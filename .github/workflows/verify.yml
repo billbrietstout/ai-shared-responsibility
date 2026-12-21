@@ -98,6 +98,12 @@ jobs:
           export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
           node scripts/test_decision_record_appendix.js
 
+      - name: Cross-artifact JSON import guards
+        run: node scripts/test_ct01_import_guards.js
+
+      - name: Front-end security regression tests
+        run: node scripts/test_frontend_security.js
+
       - name: Attack inventory
         run: python3 build/verify_attack_inventory.py
 
