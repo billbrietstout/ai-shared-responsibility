@@ -719,6 +719,7 @@
     var RIGHT = W - M;
     var BOTTOM = H - M;
     var contentW = RIGHT - M;
+    var inkPad = 2;
     var navy = [15, 31, 61], slate = [71, 85, 105], line = [203, 213, 225];
     var y = M;
     var pageKind = "record";
@@ -989,12 +990,12 @@
     setF(9, "normal", navy);
     var approverW = doc.getTextWidth(approver);
     var dateW = doc.getTextWidth(dateVal);
-    var sideBySide = (M + approverLabelW + 8 + approverW + 16 + dateLabelW + 8 + dateW) <= RIGHT;
+    var sideBySide = (M + approverLabelW + 8 + approverW + 16 + dateLabelW + 8 + dateW) <= (RIGHT - inkPad);
     if (sideBySide) {
       ensureSpace(16, 9);
       setF(9, "bold", slate); doc.text("Approver:", M, y);
       setF(9, "normal", navy); doc.text(approver, M + approverLabelW + 8, y);
-      var dateX = Math.max(M + 300, RIGHT - dateLabelW - 8 - dateW);
+      var dateX = Math.max(M + 300, RIGHT - inkPad - dateLabelW - 8 - dateW);
       setF(9, "bold", slate); doc.text("Date:", dateX, y);
       setF(9, "normal", navy); doc.text(dateVal, dateX + dateLabelW + 8, y);
       y += 16;
@@ -1107,7 +1108,7 @@
       setF(pageNumSize, "normal", slate);
       var pageLabel = "Page " + p + " of " + total;
       var pageW = doc.getTextWidth(pageLabel);
-      doc.text(pageLabel, RIGHT - pageW, BOTTOM - descent(pageNumSize));
+      doc.text(pageLabel, RIGHT - inkPad - pageW, BOTTOM - descent(pageNumSize) - inkPad);
     }
 
     doc.save(fileSlug() + ".pdf");

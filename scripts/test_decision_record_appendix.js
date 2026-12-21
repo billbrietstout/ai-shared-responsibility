@@ -339,7 +339,7 @@ async function run() {
       t3title.file
     ], { encoding: "utf8" }));
     fs.writeFileSync(path.join(ARTIFACTS, "t3-boundary-appendix-geometry.json"), JSON.stringify(appendixBoxes, null, 2));
-    const appendixOob = appendixBoxes.filter((s) => s.bbox[0] < 54 - 0.6 || s.bbox[1] < 54 - 0.6 || s.bbox[2] > 558 + 0.6 || s.bbox[3] > 738 + 0.6);
+    const appendixOob = appendixBoxes.filter((s) => s.bbox[0] < 54 || s.bbox[1] < 54 || s.bbox[2] > 558 || s.bbox[3] > 738);
     check("T3 appendix ink bounds", appendixOob.length === 0, JSON.stringify(appendixOob.slice(0, 4)));
     check("T3 appendix comfortable print size", appendixBoxes.every((s) => s.size >= 7.5));
     check("T3 S3 no comma-joined wrap", t3.text.indexOf("WWWW,WWWW") === -1);

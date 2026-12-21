@@ -11,7 +11,7 @@ LEFT = 54.0
 RIGHT = 558.0
 TOP = 54.0
 BOTTOM = 738.0
-EPS = 0.6
+EPS = 0.05
 
 
 def inspect(path: str) -> dict:
