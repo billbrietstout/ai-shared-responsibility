@@ -1,0 +1,2058 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/eval/claims-test/schema-v1.1.json",
+  "title": "Draft whitepaper claims-test assessment v1.1",
+  "description": "JSON Schema Draft 2020-12 for claims-test exports. Version 1.1 keeps the version 1.0 Track A shape, selects suggestion item definitions by suggestions.channel for every populated items array, and adds an optional verification envelope. When chain_meta.verification_enabled is absent or false, omit verification and emit a legacy-compatible export. Version 1.0 schema.json is unchanged.",
+  "type": "object",
+  "required": [
+    "intake",
+    "claims",
+    "screen",
+    "foundations",
+    "attacks",
+    "inventory",
+    "tags",
+    "roca",
+    "scores",
+    "qa",
+    "suggestions",
+    "report"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "intake": {
+      "$ref": "#/$defs/intake"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/claim"
+      }
+    },
+    "screen": {
+      "$ref": "#/$defs/screen"
+    },
+    "foundations": {
+      "$ref": "#/$defs/foundations"
+    },
+    "attacks": {
+      "$ref": "#/$defs/attacks"
+    },
+    "inventory": {
+      "$ref": "#/$defs/inventory"
+    },
+    "tags": {
+      "$ref": "#/$defs/tags"
+    },
+    "roca": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/roca_row"
+      }
+    },
+    "scores": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/score_row"
+      }
+    },
+    "srf_coverage": {
+      "$ref": "#/$defs/srf_coverage"
+    },
+    "vertical_context": {
+      "$ref": "#/$defs/vertical_context"
+    },
+    "qa": {
+      "$ref": "#/$defs/qa"
+    },
+    "suggestions": {
+      "$ref": "#/$defs/suggestions"
+    },
+    "report": {
+      "$ref": "#/$defs/report"
+    },
+    "chain_meta": {
+      "$ref": "#/$defs/chain_meta"
+    },
+    "verification": {
+      "$ref": "#/$defs/verification"
+    }
+  },
+  "$defs": {
+    "intake": {
+      "type": "object",
+      "required": [
+        "channel",
+        "mode",
+        "tracks",
+        "anchorable",
+        "halt"
+      ],
+      "properties": {
+        "channel": {
+          "type": "string",
+          "enum": [
+            "google-docs",
+            "github-md",
+            "published"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "full",
+            "map-only",
+            "suggest-only"
+          ]
+        },
+        "tracks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "A",
+              "B",
+              "C"
+            ]
+          }
+        },
+        "draft_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "draft_status": {
+          "type": "string",
+          "enum": [
+            "early",
+            "advanced",
+            "published"
+          ]
+        },
+        "industry_pilot": {
+          "type": "string",
+          "enum": [
+            "none",
+            "streaming",
+            "advanced-driver-assistance",
+            "call-center",
+            "critical-infrastructure",
+            "healthcare",
+            "finance",
+            "insurance",
+            "manufacturing",
+            "defense",
+            "public-sector",
+            "retail",
+            "telecom",
+            "aviation",
+            "physical-security",
+            "education",
+            "legal"
+          ]
+        },
+        "dimension_profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "topics": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "agent-identity",
+                  "multimodal",
+                  "MCP",
+                  "model-signing",
+                  "shared-responsibility",
+                  "persona-assignment",
+                  "oversight-tiers",
+                  "supply-chain",
+                  "telemetry",
+                  "tool-calling",
+                  "business-process"
+                ]
+              },
+              "description": "Known subject surfaces. Do not use bare accountability; use shared-responsibility, persona-assignment, or oversight-tiers when that is the draft subject."
+            },
+            "topics_other": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "description": "Extension topics not in the known enum. Kebab-case only."
+            },
+            "stage_vocabulary": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "prior_assessment_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prior_scorecard_present": {
+          "type": "boolean"
+        },
+        "pinned_source_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "srf_inputs_present": {
+          "type": "boolean"
+        },
+        "vertical_rows_present": {
+          "type": "boolean"
+        },
+        "heading_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "word_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unread": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "anchorable": {
+          "type": "boolean"
+        },
+        "halt": {
+          "type": "boolean"
+        },
+        "mode_error": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "properties": {
+        "heading": {
+          "type": "string"
+        },
+        "quote": {
+          "type": "string"
+        },
+        "line_start": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "line_end": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    },
+    "claim": {
+      "type": "object",
+      "required": [
+        "id",
+        "text",
+        "anchor"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^CLM-[0-9]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "recommendation",
+            "coverage",
+            "accountability",
+            "risk-assertion",
+            "other"
+          ]
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "reused": {
+          "type": "boolean"
+        }
+      }
+    },
+    "screen": {
+      "type": "object",
+      "required": [
+        "status",
+        "findings"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "skipped_map_only",
+            "skipped_suggest_only"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/screen_finding"
+          }
+        }
+      }
+    },
+    "screen_finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "tier",
+        "kind",
+        "blocks_scoring",
+        "summary"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^SCR-[0-9]+$"
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ]
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "citation",
+            "definition",
+            "embedded-instruction",
+            "unpinned-dependency",
+            "unsupported-figure",
+            "mechanics",
+            "disclosure"
+          ]
+        },
+        "blocks_scoring": {
+          "type": "boolean"
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "related_claim_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "foundations": {
+      "type": "object",
+      "required": [
+        "axioms",
+        "invariables",
+        "principles",
+        "references"
+      ],
+      "properties": {
+        "axioms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/foundation_entry"
+          }
+        },
+        "invariables": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/foundation_entry"
+          }
+        },
+        "principles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/foundation_entry"
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reference_entry"
+          }
+        }
+      }
+    },
+    "foundation_entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "statement",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "cited",
+            "provisional"
+          ]
+        }
+      }
+    },
+    "reference_entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "valid"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "identifier": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valid": {
+          "type": "boolean"
+        },
+        "provisional": {
+          "type": "boolean"
+        },
+        "screen_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "attacks": {
+      "type": "object",
+      "required": [
+        "items"
+      ],
+      "properties": {
+        "topics_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "topics_derived": {
+          "type": "boolean"
+        },
+        "inventory_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/attack"
+          }
+        }
+      }
+    },
+    "attack": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "failure_mode",
+        "draft_overlap"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ATT-"
+        },
+        "name": {
+          "type": "string"
+        },
+        "failure_mode": {
+          "type": "string"
+        },
+        "family": {
+          "type": "string"
+        },
+        "taxonomy_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paper_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "pinned",
+            "catalog",
+            "training_memory"
+          ]
+        },
+        "citation_status": {
+          "type": "string",
+          "enum": [
+            "resolved_draft",
+            "resolved_pinned",
+            "catalog",
+            "unresolved_unpinned"
+          ]
+        },
+        "draft_overlap": {
+          "type": "string",
+          "enum": [
+            "named",
+            "implied",
+            "omitted"
+          ]
+        },
+        "stage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inventory_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^atk-"
+        }
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "required": [
+        "risks"
+      ],
+      "properties": {
+        "topics_used": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "topics_derived": {
+          "type": "boolean"
+        },
+        "risks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/risk"
+          }
+        }
+      }
+    },
+    "risk": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "failure_mode"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^RSK-"
+        },
+        "name": {
+          "type": "string"
+        },
+        "failure_mode": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "attack_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "taxonomy_ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "tags": {
+      "type": "object",
+      "required": [
+        "claims",
+        "risks"
+      ],
+      "properties": {
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag_row"
+          }
+        },
+        "risks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tag_row"
+          }
+        }
+      }
+    },
+    "tag_row": {
+      "type": "object",
+      "required": [
+        "id",
+        "ai_tags"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "ai_tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "GenAI",
+              "LLM",
+              "AI",
+              "ML",
+              "Agent"
+            ]
+          }
+        },
+        "stage": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "layer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "roca_row": {
+      "type": "object",
+      "required": [
+        "id",
+        "claim_id"
+      ],
+      "additionalProperties": false,
+      "description": "When the linked score is Supported, risk_id, obligation.statement, control.statement, and accountable_party.name are required (enforced by run_eval and C-qa).",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ROCA-"
+        },
+        "claim_id": {
+          "type": "string"
+        },
+        "risk_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "obligation": {
+          "$ref": "#/$defs/obligation"
+        },
+        "control": {
+          "$ref": "#/$defs/control"
+        },
+        "accountable_party": {
+          "$ref": "#/$defs/party"
+        },
+        "party_raw": {
+          "type": "string"
+        },
+        "if_condition": {
+          "type": "string"
+        },
+        "layer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "split_needed": {
+          "type": "boolean"
+        },
+        "srf": {
+          "type": "object"
+        }
+      }
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "statute",
+            "regulation",
+            "contract",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "statement": {
+          "type": "string"
+        }
+      }
+    },
+    "control": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "catalog": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "statement": {
+          "type": "string"
+        }
+      }
+    },
+    "party": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "persona",
+            "job-title",
+            null
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "score_row": {
+      "type": "object",
+      "required": [
+        "claim_id",
+        "score",
+        "reason"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string"
+        },
+        "score": {
+          "type": "string",
+          "enum": [
+            "Supported",
+            "Partial",
+            "Unsupported",
+            "Out of scope",
+            "Blocked"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blocking_screen_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "roca_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "delta": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "enum": [
+                "Supported",
+                "Partial",
+                "Unsupported",
+                "Out of scope",
+                "Blocked"
+              ]
+            },
+            "to": {
+              "type": "string",
+              "enum": [
+                "Supported",
+                "Partial",
+                "Unsupported",
+                "Out of scope",
+                "Blocked"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "srf_coverage": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "incomplete",
+            "not_applicable"
+          ]
+        },
+        "operating_model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "in_scope_claims": {
+          "type": "integer"
+        },
+        "matched": {
+          "type": "integer"
+        },
+        "unmatched_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "vertical_context": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "incomplete",
+            "not_applicable"
+          ]
+        },
+        "caveat": {
+          "type": "string"
+        },
+        "joins": {
+          "type": "array"
+        }
+      }
+    },
+    "qa": {
+      "type": "object",
+      "required": [
+        "every_claim_scored",
+        "gaps"
+      ],
+      "properties": {
+        "every_claim_scored": {
+          "type": "boolean"
+        },
+        "roca_present": {
+          "type": "boolean"
+        },
+        "one_owner": {
+          "type": "boolean"
+        },
+        "obligation_control_split": {
+          "type": "boolean"
+        },
+        "tag_rules": {
+          "type": "boolean"
+        },
+        "scope_creep_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "absolute_coverage_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "orphan_risk_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "omitted_attack_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "no_reproduction_steps": {
+          "type": "boolean"
+        },
+        "track_b_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "track_c_status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "report_present": {
+          "type": "boolean"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "object",
+      "required": [
+        "status",
+        "channel",
+        "items"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "skipped_map_only",
+            "skipped_suggest_only"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "google-docs",
+            "github-md",
+            "published"
+          ]
+        },
+        "items": {
+          "type": "array"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "channel": {
+                "const": "google-docs"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "required": [
+              "channel",
+              "items"
+            ]
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/suggestion_google_docs"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "channel": {
+                "const": "github-md"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "required": [
+              "channel",
+              "items"
+            ]
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/suggestion_github_md"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "channel": {
+                "const": "published"
+              },
+              "items": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "required": [
+              "channel",
+              "items"
+            ]
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/suggestion_published"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "skipped_map_only",
+                  "skipped_suggest_only"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "items": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "markdown"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "chain_meta": {
+      "type": "object",
+      "properties": {
+        "prompt_pack_version": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "track_b_applied": {
+          "type": "boolean"
+        },
+        "track_c_applied": {
+          "type": "boolean"
+        },
+        "assessment_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable id for this run. Re-runs pass it as prior_assessment_id."
+        },
+        "schema_version": {
+          "type": "string",
+          "const": "1.1",
+          "description": "Present only on the version 1.1 envelope. Omit on the disabled legacy path."
+        },
+        "verification_enabled": {
+          "type": "boolean",
+          "description": "Defaults to false when omitted. When false or omitted, verification must be absent. When true, verification is required."
+        }
+      }
+    },
+    "suggestion_google_docs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "anchor",
+        "comment",
+        "suggested_text"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suggested_text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "suggestion_github_md": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "anchor",
+        "review_comment"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "review_comment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "diff": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "suggestion_published": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "anchor",
+        "comment"
+      ],
+      "properties": {
+        "claim_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suggested_text": {
+          "type": "string"
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claims",
+        "evidence",
+        "corpus_checked"
+      ],
+      "properties": {
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/verification_claim"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/verification_evidence"
+          }
+        },
+        "corpus_checked": {
+          "$ref": "#/$defs/corpus_checked"
+        },
+        "handoff": {
+          "$ref": "#/$defs/verification_handoff"
+        }
+      }
+    },
+    "verification_claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "parent_claim_id",
+        "quote",
+        "source_anchor",
+        "assertion",
+        "qualifiers",
+        "claim_type",
+        "scope",
+        "assumptions",
+        "foundation_ids",
+        "disconfirming_observation",
+        "roca_ids",
+        "evidence_ids",
+        "exceptions",
+        "assessment_state",
+        "finding",
+        "rationale",
+        "reviewed_at",
+        "review_version"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^CLM-[0-9]+(?:\\.[0-9]+)?$",
+          "description": "Unsplit assertions reuse CLM-NN. Split children use stable CLM-NN.N identifiers."
+        },
+        "parent_claim_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Required. null for an unsplit assertion. For a child assertion, the parent CLM-NN whose prefix matches the child id."
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_anchor": {
+          "$ref": "#/$defs/anchor"
+        },
+        "assertion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "qualifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "claim_type": {
+          "type": "string",
+          "enum": [
+            "universal-guarantee",
+            "measured",
+            "policy",
+            "recommendation",
+            "research-hypothesis",
+            "other"
+          ]
+        },
+        "scope": {
+          "type": "string"
+        },
+        "assumptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stated",
+            "inferred"
+          ],
+          "properties": {
+            "stated": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "inferred": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "foundation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disconfirming_observation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roca_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ROCA-[0-9]+$"
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^EVD-[0-9]+$"
+          }
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/verification_exception"
+          }
+        },
+        "assessment_state": {
+          "type": "string",
+          "enum": [
+            "excluded-out-of-scope",
+            "not-yet-assessed",
+            "lacks-evidence",
+            "assessed"
+          ]
+        },
+        "finding": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Untested",
+            "Inconclusive",
+            "Conditional",
+            "Confirmed within scope",
+            "Contradicted",
+            null
+          ]
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "wa_ref": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^WA-REF-[0-9]+$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "id": {
+                "pattern": "^CLM-[0-9]+\\.[0-9]+$"
+              }
+            },
+            "required": [
+              "id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "parent_claim_id": {
+                "type": "string",
+                "pattern": "^CLM-[0-9]+$"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "parent_claim_id": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assessment_state": {
+                "const": "excluded-out-of-scope"
+              }
+            },
+            "required": [
+              "assessment_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "finding": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assessment_state": {
+                "const": "not-yet-assessed"
+              }
+            },
+            "required": [
+              "assessment_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "finding": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "Untested",
+                  null
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "assessment_state": {
+                "const": "lacks-evidence"
+              }
+            },
+            "required": [
+              "assessment_state"
+            ]
+          },
+          "then": {
+            "properties": {
+              "finding": {
+                "const": "Inconclusive"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "verification_exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "effect",
+        "applicability"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "enum": [
+            "Hypothetical exception",
+            "Observed exception, outside scope",
+            "Observed exception, in scope, not authenticated",
+            "Observed contradiction"
+          ]
+        },
+        "effect": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^EVD-[0-9]+$"
+          }
+        },
+        "applicability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scope_match",
+            "condition_match",
+            "verified_observation",
+            "authentication"
+          ],
+          "properties": {
+            "scope_match": {
+              "type": "boolean"
+            },
+            "condition_match": {
+              "type": "boolean"
+            },
+            "verified_observation": {
+              "type": "boolean"
+            },
+            "authentication": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "verification_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "source",
+        "locator",
+        "producer",
+        "date",
+        "inspected_revision",
+        "evidence_type",
+        "role",
+        "origin_id",
+        "derived_from",
+        "independence",
+        "independence_basis",
+        "availability",
+        "access_note",
+        "applicability",
+        "direction",
+        "provenance_class",
+        "canonical_source_id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^EVD-[0-9]+$",
+          "description": "Canonical evidence id. Sample copy uses EVD-01, never E-01."
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string"
+        },
+        "producer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "inspected_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Edition or version actually inspected. Separate from stable origin_id. Unknown stays null; never invent a revision."
+        },
+        "evidence_type": {
+          "type": "string",
+          "enum": [
+            "assertion",
+            "citation",
+            "empirical-demonstration",
+            "independent-corroboration",
+            "machine-checked-proof"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "primary",
+            "secondary"
+          ]
+        },
+        "origin_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable origin shared by editions and summaries. Example: arxiv:2510.09023 without a version suffix. Other origins use namespace:key."
+        },
+        "derived_from": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "independence": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "not-independent",
+            "unknown"
+          ]
+        },
+        "independence_basis": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why independence has that value (authorship, affiliation, lineage, or date/version)."
+        },
+        "availability": {
+          "type": "string",
+          "enum": [
+            "available",
+            "unavailable",
+            "unreadable"
+          ]
+        },
+        "access_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "applicability": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "supports",
+            "challenges",
+            "contextual",
+            null
+          ]
+        },
+        "provenance_class": {
+          "type": "string",
+          "enum": [
+            "official-srf",
+            "external-source",
+            "srf-extension",
+            "site-interpretation"
+          ]
+        },
+        "source_kind": {
+          "type": "string",
+          "enum": [
+            "web-summary",
+            "preprint",
+            "proceedings",
+            "dataset",
+            "policy-document",
+            "paper",
+            "other"
+          ],
+          "description": "Required when provenance_class is external-source. web-summary is the proposed term for secondary wiki or case-page summaries pending Data Architecture confirmation of an existing catalog term."
+        },
+        "canonical_source_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "description": "Resolved crosswalk id, or null when unmatched. Never a placeholder string. Put a reconciliation note in canonical_source_reconciliation_note."
+        },
+        "canonical_source_reconciliation_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "provenance_class": {
+                "const": "external-source"
+              }
+            },
+            "required": [
+              "provenance_class"
+            ]
+          },
+          "then": {
+            "required": [
+              "source_kind"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "availability": {
+                "enum": [
+                  "unavailable",
+                  "unreadable"
+                ]
+              }
+            },
+            "required": [
+              "availability"
+            ]
+          },
+          "then": {
+            "properties": {
+              "direction": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "origin_id": {
+                "pattern": "^arxiv:"
+              }
+            },
+            "required": [
+              "origin_id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "origin_id": {
+                "pattern": "^arxiv:[0-9]{4}\\.[0-9]+$"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "canonical_source_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "canonical_source_id"
+            ]
+          },
+          "then": {
+            "properties": {
+              "canonical_source_id": {
+                "type": "string",
+                "minLength": 1,
+                "not": {
+                  "enum": [
+                    "pending reconciliation",
+                    "pending-reconciliation",
+                    "pending",
+                    "placeholder",
+                    "TODO",
+                    "TBD",
+                    "todo",
+                    "tbd"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "corpus_checked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sources",
+        "versions",
+        "search_limits",
+        "date"
+      ],
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "search_limits": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        }
+      }
+    },
+    "verification_handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "referrals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/wa_referral"
+          }
+        }
+      }
+    },
+    "wa_referral": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "quote",
+        "locator",
+        "resolving_question"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^WA-REF-[0-9]+$"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "principle_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "cited_evidence": {
+          "type": "string"
+        },
+        "resolving_question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "existing_finding_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "pattern": "^fnd\\."
+            },
+            "description": "Existing canonical finding ids only. Newly minted fnd.<source-id>.<nn> values are forbidden."
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "chain_meta": {
+            "type": "object",
+            "properties": {
+              "verification_enabled": {
+                "const": true
+              }
+            },
+            "required": [
+              "verification_enabled"
+            ]
+          }
+        },
+        "required": [
+          "chain_meta"
+        ]
+      },
+      "then": {
+        "required": [
+          "verification"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "verification"
+          ]
+        }
+      }
+    }
+  ]
+}
