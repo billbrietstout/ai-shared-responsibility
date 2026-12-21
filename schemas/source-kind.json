@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/source-kind.json",
+  "title": "Shared source_kind categories",
+  "description": "Canonical source_kind values shared by the site catalog field kind in data/sources.json and Claims Test verification schema version 1.1. This is not the regulations.json source_kind field, which classifies binding instruments, voluntary standards, and catalogs.",
+  "type": "string",
+  "enum": [
+    "law-regulation",
+    "standard",
+    "framework-guidance",
+    "paper",
+    "talk",
+    "secondary-web-summary"
+  ],
+  "labels": {
+    "law-regulation": "Law or regulation",
+    "standard": "Standard",
+    "framework-guidance": "Framework or guidance",
+    "paper": "Paper",
+    "talk": "Talk",
+    "secondary-web-summary": "Secondary web summary"
+  },
+  "input_aliases": {
+    "web-summary": {
+      "maps_to": "secondary-web-summary",
+      "note": "Earlier Claims Test samples used web-summary as a proposed term for secondary wiki or case-page summaries. Map those samples to secondary-web-summary. Keep the original description text and lineage fields derived_from, origin_id, and independence. Do not treat web-summary as a seventh canonical value."
+    }
+  },
+  "publication_editions": {
+    "note": "A preprint and a proceedings version of one study both use paper. They share origin_id. Record each edition in inspected_revision. Do not mint preprint or proceedings as source_kind values.",
+    "rejected_edition_labels": [
+      "preprint",
+      "proceedings"
+    ]
+  },
+  "unmatched_types": {
+    "values": [
+      "web-summary",
+      "preprint",
+      "proceedings",
+      "dataset",
+      "policy-document",
+      "other"
+    ],
+    "note": "Reject unmatched types in the strict canonical enum. Keep original descriptions and lineage. Flag unmatched types for review before conversion. Never silently drop existing evidence. Never convert dataset, policy-document, or other unmatched material to paper."
+  }
+}

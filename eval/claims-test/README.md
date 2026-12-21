@@ -48,6 +48,35 @@ envelope. Keep `schema.json` unchanged. The pre-existing version 1.0
 python3 eval/claims-test/test_schema_v1_1.py
 ```
 
+Version 1.1 `verification.evidence[].source_kind` uses the same six
+canonical values as the site catalog `kind` field (`data/sources.json`,
+`schemas/source-kind.json`): `law-regulation`, `standard`,
+`framework-guidance`, `paper`, `talk`, and `secondary-web-summary`.
+Earlier samples that used `web-summary` map to `secondary-web-summary`
+while keeping original descriptions and lineage
+(`derived_from`, `origin_id`, `independence`). `web-summary` is not a
+seventh canonical value. A preprint and a proceedings version of one
+study both use `paper`, share an `origin_id`, and record editions in
+`inspected_revision`. Count each underlying work once by `origin_id`.
+Unmatched types (`web-summary`, `preprint`, `proceedings`, `dataset`,
+`policy-document`, `other`) are rejected; keep original descriptions,
+flag them for review, and never silently drop evidence. Never convert
+`dataset`, `policy-document`, or other unmatched material to `paper`.
+
+A `secondary-web-summary` row must set `role` to `secondary`,
+`independence` to `not-independent`, and recorded lineage: a non-empty
+`derived_from` array and/or a non-empty `origin_id`.
+
+When `canonical_source_id` is `null`, `canonical_source_reconciliation_note`
+is required and must contain at least one non-whitespace character.
+Every `origin_id`, each `derived_from` entry, and every non-null
+`canonical_source_id` must also contain at least one non-whitespace
+character. An empty `derived_from` list stays valid when `origin_id` is
+nonblank.
+Leave unmatched ids as `null` and explain them against
+`build/source-wp-ids.json`, `build/fixtures/whitepapers.json`, and
+`data/sources.json`.
+
 After Track A,
 optional Track B and Track C run only when those inputs were in the first
 message. A chain run replies with the markdown report. C-export-json is

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""OWNER-003 / GPT-004: Claims Test schema v1.1 compatibility tests.
+"""OWNER-005 / GPT-006: Claims Test schema v1.1 whitespace and source_kind tests.
 
 Runs strict JSON Schema Draft 2020-12 validation alongside the existing
-eval/claims-test/run_eval.py evaluator. Does not modify schema.json or
-gold/agent-identity-draft/expected.json.
+eval/claims-test/run_eval.py evaluator. Does not modify schema.json,
+gold/agent-identity-draft/expected.json, run_eval.py, or assess/claims-test/.
 """
 from __future__ import annotations
 
@@ -23,6 +23,30 @@ SCHEMA_V10 = HERE / "schema.json"
 SCHEMA_V11 = HERE / "schema-v1.1.json"
 GOLD_EXPECTED = HERE / "gold" / "agent-identity-draft" / "expected.json"
 RUN_EVAL = HERE / "run_eval.py"
+SOURCE_KIND_SPEC = ROOT / "schemas" / "source-kind.json"
+ASSESS_CLAIMS = ROOT / "assess" / "claims-test"
+CANONICAL_SOURCE_KINDS = [
+    "law-regulation",
+    "standard",
+    "framework-guidance",
+    "paper",
+    "talk",
+    "secondary-web-summary",
+]
+UNMATCHED_SOURCE_KINDS = [
+    "web-summary",
+    "preprint",
+    "proceedings",
+    "dataset",
+    "policy-document",
+    "other",
+]
+V10_UNTOUCHED = [
+    "eval/claims-test/schema.json",
+    "eval/claims-test/gold/agent-identity-draft/expected.json",
+    "eval/claims-test/run_eval.py",
+    "assess/claims-test",
+]
 
 GOOGLE_DOCS_ITEM = {
     "claim_id": "CLM-02",
@@ -115,7 +139,7 @@ class SchemaV11Tests(unittest.TestCase):
         self.assertIn('"suggestion_item"', v10_text)
         self.assertIn('"oneOf"', v10_text)
         proc = subprocess.run(
-            ["git", "diff", "--exit-code", "--", str(SCHEMA_V10.relative_to(ROOT)), str(GOLD_EXPECTED.relative_to(ROOT))],
+            ["git", "diff", "--exit-code", "--", *V10_UNTOUCHED],
             cwd=ROOT,
             capture_output=True,
             text=True,
@@ -123,7 +147,7 @@ class SchemaV11Tests(unittest.TestCase):
         self.assertEqual(
             proc.returncode,
             0,
-            "version 1.0 schema.json and expected.json must stay unchanged:\n"
+            "version 1.0 files and assess/claims-test/ must stay unchanged:\n"
             + proc.stdout
             + proc.stderr,
         )
@@ -373,6 +397,259 @@ class SchemaV11Tests(unittest.TestCase):
         errors = error_paths(self.v11, doc)
         self.assertTrue(errors)
 
+    def test_shared_source_kind_enum_matches_site_catalog(self):
+        spec = load_json(SOURCE_KIND_SPEC)
+        self.assertEqual(spec["enum"], CANONICAL_SOURCE_KINDS)
+        self.assertEqual(
+            self.schema_v11["$defs"]["verification_evidence"]["properties"]["source_kind"]["enum"],
+            CANONICAL_SOURCE_KINDS,
+        )
+        self.assertNotIn(
+            "web-summary",
+            self.schema_v11["$defs"]["verification_evidence"]["properties"]["source_kind"]["enum"],
+        )
+        self.assertEqual(spec["input_aliases"]["web-summary"]["maps_to"], "secondary-web-summary")
+
+    def test_all_six_canonical_source_kinds_pass(self):
+        for kind in CANONICAL_SOURCE_KINDS:
+            extra = {}
+            if kind == "secondary-web-summary":
+                extra = {
+                    "role": "secondary",
+                    "independence": "not-independent",
+                    "derived_from": ["EVD-02"],
+                    "origin_id": "arxiv:2510.09023",
+                }
+            elif kind == "paper":
+                extra = {
+                    "role": "primary",
+                    "independence": "independent",
+                    "origin_id": "arxiv:2510.09023",
+                    "inspected_revision": "2510.09023v1",
+                }
+            else:
+                extra = {
+                    "role": "primary",
+                    "independence": "independent",
+                    "origin_id": f"site:{kind}",
+                }
+            doc = _verification_doc(source_kind=kind, **extra)
+            self.assert_v11_ok(doc, msg=f"canonical source_kind {kind} should pass")
+
+    def test_secondary_web_summary_rejects_non_secondary_role(self):
+        doc = _verification_doc(
+            source_kind="secondary-web-summary",
+            role="primary",
+            independence="not-independent",
+            derived_from=["EVD-02"],
+            origin_id="arxiv:2510.09023",
+        )
+        errors = error_paths(self.v11, doc)
+        self.assertTrue(errors)
+
+    def test_secondary_web_summary_rejects_independent_flag(self):
+        doc = _verification_doc(
+            source_kind="secondary-web-summary",
+            role="secondary",
+            independence="independent",
+            derived_from=["EVD-02"],
+            origin_id="arxiv:2510.09023",
+        )
+        errors = error_paths(self.v11, doc)
+        self.assertTrue(errors)
+
+    def test_secondary_web_summary_rejects_missing_lineage(self):
+        doc = _verification_doc(
+            source_kind="secondary-web-summary",
+            role="secondary",
+            independence="not-independent",
+            derived_from=[],
+            origin_id="",
+        )
+        errors = error_paths(self.v11, doc)
+        self.assertTrue(errors)
+
+    def test_secondary_web_summary_accepts_origin_id_without_derived_from(self):
+        doc = _verification_doc(
+            source_kind="secondary-web-summary",
+            role="secondary",
+            independence="not-independent",
+            derived_from=[],
+            origin_id="arxiv:2510.09023",
+        )
+        self.assert_v11_ok(doc)
+
+    def test_underlying_works_counted_once_by_origin_id(self):
+        preprint = _evidence(
+            id="EVD-01",
+            source_kind="paper",
+            role="primary",
+            independence="independent",
+            origin_id="arxiv:2510.09023",
+            inspected_revision="2510.09023v1",
+            canonical_source_id="src-paper-attacker-moves-second",
+            canonical_source_reconciliation_note=None,
+        )
+        proceedings = _evidence(
+            id="EVD-02",
+            source_kind="paper",
+            role="primary",
+            independence="independent",
+            origin_id="arxiv:2510.09023",
+            inspected_revision="USENIX-2026",
+            canonical_source_id="src-paper-attacker-moves-second",
+            canonical_source_reconciliation_note=None,
+        )
+        summary = _evidence(
+            id="EVD-03",
+            source_kind="secondary-web-summary",
+            role="secondary",
+            independence="not-independent",
+            derived_from=["EVD-01"],
+            origin_id="arxiv:2510.09023",
+        )
+        other = _evidence(
+            id="EVD-04",
+            source_kind="talk",
+            role="primary",
+            independence="independent",
+            origin_id="talk:unprompted-2026",
+            canonical_source_id="src-talk-unprompted",
+            canonical_source_reconciliation_note=None,
+        )
+        self.assertEqual(count_underlying_works([preprint, proceedings]), 1)
+        self.assertEqual(count_underlying_works([preprint, proceedings, summary]), 1)
+        self.assertEqual(count_underlying_works([preprint, other]), 2)
+        doc = _verification_doc()
+        doc["verification"]["evidence"] = [preprint, proceedings, summary]
+        self.assert_v11_ok(doc)
+
+    def test_unmatched_source_kinds_are_rejected(self):
+        for kind in UNMATCHED_SOURCE_KINDS:
+            doc = _verification_doc(source_kind=kind, origin_id="keep-original-lineage")
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(
+                errors,
+                msg=f"unmatched source_kind {kind} must fail the canonical enum",
+            )
+
+    def test_null_canonical_source_id_rejects_missing_note(self):
+        doc = _verification_doc(canonical_source_id=None)
+        del doc["verification"]["evidence"][0]["canonical_source_reconciliation_note"]
+        errors = error_paths(self.v11, doc)
+        self.assertTrue(errors)
+
+    def test_null_canonical_source_id_rejects_null_note(self):
+        doc = _verification_doc(
+            canonical_source_id=None,
+            canonical_source_reconciliation_note=None,
+        )
+        errors = error_paths(self.v11, doc)
+        self.assertTrue(errors)
+
+    def test_null_canonical_source_id_rejects_empty_note(self):
+        doc = _verification_doc(
+            canonical_source_id=None,
+            canonical_source_reconciliation_note="",
+        )
+        errors = error_paths(self.v11, doc)
+        self.assertTrue(errors)
+
+    def test_null_canonical_source_id_rejects_whitespace_only_note(self):
+        for note in ("   ", "   \t\n"):
+            doc = _verification_doc(
+                canonical_source_id=None,
+                canonical_source_reconciliation_note=note,
+            )
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(errors, msg=repr(note))
+
+    def test_null_canonical_source_id_accepts_nonblank_note(self):
+        doc = _verification_doc(
+            canonical_source_id=None,
+            canonical_source_reconciliation_note="Unmatched against build/source-wp-ids.json.",
+        )
+        self.assert_v11_ok(doc)
+
+    def test_whitespace_rejected_on_origin_id_derived_from_and_canonical_source_id(self):
+        blanks = ("", "   ", "\t", "\u00a0")
+        evidence_props = self.schema_v11["$defs"]["verification_evidence"]["properties"]
+        self.assertEqual(evidence_props["origin_id"]["pattern"], "\\S")
+        self.assertEqual(evidence_props["derived_from"]["items"]["pattern"], "\\S")
+        self.assertEqual(evidence_props["canonical_source_id"]["pattern"], "\\S")
+        self.assertEqual(
+            evidence_props["source_kind"]["enum"],
+            CANONICAL_SOURCE_KINDS,
+        )
+        for blank in blanks:
+            doc = _verification_doc(origin_id=blank)
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(errors, msg=f"origin_id {blank!r} must fail")
+            doc = _verification_doc(
+                origin_id="arxiv:2510.09023",
+                derived_from=[blank],
+            )
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(errors, msg=f"derived_from entry {blank!r} must fail")
+            doc = _verification_doc(
+                canonical_source_id=blank,
+                canonical_source_reconciliation_note=None,
+            )
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(errors, msg=f"canonical_source_id {blank!r} must fail")
+
+    def test_empty_derived_from_valid_when_origin_id_is_nonblank(self):
+        doc = _verification_doc(
+            origin_id="arxiv:2510.09023",
+            derived_from=[],
+        )
+        self.assert_v11_ok(doc)
+
+
+def count_underlying_works(evidence: list[dict]) -> int:
+    """Count each underlying work once by origin_id."""
+    keys = set()
+    for item in evidence:
+        oid = (item.get("origin_id") or "").strip()
+        keys.add(oid or item["id"])
+    return len(keys)
+
+
+def _evidence(**overrides) -> dict:
+    row = {
+        "id": "EVD-01",
+        "source": "The Attacker Moves Second",
+        "locator": "arXiv:2510.09023v1 §5.4",
+        "producer": "paper authors",
+        "date": "2025-10-10",
+        "inspected_revision": "2510.09023v1",
+        "evidence_type": "citation",
+        "role": "secondary",
+        "origin_id": "arxiv:2510.09023",
+        "derived_from": [],
+        "independence": "not-independent",
+        "independence_basis": "Secondary summary of a single origin; inspected revision stored separately.",
+        "availability": "available",
+        "access_note": None,
+        "applicability": "in-scope citation",
+        "direction": "contextual",
+        "provenance_class": "external-source",
+        "source_kind": "secondary-web-summary",
+        "canonical_source_id": None,
+        "canonical_source_reconciliation_note": "Canonical crosswalk not yet named.",
+    }
+    row.update(overrides)
+    return row
+
+
+def _verification_doc(**evidence_overrides) -> dict:
+    gold = load_json(GOLD_EXPECTED)
+    gold["chain_meta"]["schema_version"] = "1.1"
+    gold["chain_meta"]["verification_enabled"] = True
+    gold["verification"] = _minimal_verification()
+    gold["verification"]["evidence"][0].update(evidence_overrides)
+    return gold
+
 
 def _minimal_verification() -> dict:
     return {
@@ -418,7 +695,7 @@ def _minimal_verification() -> dict:
                 "applicability": "in-scope citation",
                 "direction": "contextual",
                 "provenance_class": "external-source",
-                "source_kind": "web-summary",
+                "source_kind": "secondary-web-summary",
                 "canonical_source_id": None,
                 "canonical_source_reconciliation_note": "Canonical crosswalk not yet named.",
             }

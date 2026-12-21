@@ -1747,13 +1747,16 @@
         "origin_id": {
           "type": "string",
           "minLength": 1,
-          "description": "Stable origin shared by editions and summaries. Example: arxiv:2510.09023 without a version suffix. Other origins use namespace:key."
+          "pattern": "\\S",
+          "description": "Stable origin shared by editions and summaries. Example: arxiv:2510.09023 without a version suffix. Other origins use namespace:key. Must contain at least one non-whitespace character."
         },
         "derived_from": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": "Evidence ids this row summarizes or depends on. Count each underlying work once by origin_id, including when a secondary-web-summary and the inspected paper share an origin."
         },
         "independence": {
           "type": "string",
@@ -1812,15 +1815,14 @@
         "source_kind": {
           "type": "string",
           "enum": [
-            "web-summary",
-            "preprint",
-            "proceedings",
-            "dataset",
-            "policy-document",
+            "law-regulation",
+            "standard",
+            "framework-guidance",
             "paper",
-            "other"
+            "talk",
+            "secondary-web-summary"
           ],
-          "description": "Required when provenance_class is external-source. web-summary is the proposed term for secondary wiki or case-page summaries pending Data Architecture confirmation of an existing catalog term."
+          "description": "Required when provenance_class is external-source. Same six canonical values as the site catalog kind in data/sources.json and schemas/source-kind.json. web-summary is an input alias for earlier samples: map it to secondary-web-summary and keep original descriptions and lineage. A preprint and a proceedings version of one study both use paper, share origin_id, and record editions in inspected_revision. dataset, policy-document, and other unmatched types are rejected; keep original descriptions, flag them for review, and never silently drop evidence."
         },
         "canonical_source_id": {
           "type": [
@@ -1828,13 +1830,15 @@
             "null"
           ],
           "minLength": 1,
-          "description": "Resolved crosswalk id, or null when unmatched. Never a placeholder string. Put a reconciliation note in canonical_source_reconciliation_note."
+          "pattern": "\\S",
+          "description": "Resolved crosswalk id, or null when unmatched. Never a placeholder string. A non-null value must contain at least one non-whitespace character. Put a reconciliation note in canonical_source_reconciliation_note."
         },
         "canonical_source_reconciliation_note": {
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "description": "Required and nonblank when canonical_source_id is null. Leave unmatched ids null and record the note against interim registries build/source-wp-ids.json, build/fixtures/whitepapers.json, and data/sources.json."
         }
       },
       "allOf": [
@@ -1912,6 +1916,7 @@
               "canonical_source_id": {
                 "type": "string",
                 "minLength": 1,
+                "pattern": "\\S",
                 "not": {
                   "enum": [
                     "pending reconciliation",
@@ -1926,6 +1931,80 @@
                 }
               }
             }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "canonical_source_id": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "canonical_source_id"
+            ]
+          },
+          "then": {
+            "required": [
+              "canonical_source_reconciliation_note"
+            ],
+            "properties": {
+              "canonical_source_reconciliation_note": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source_kind": {
+                "const": "secondary-web-summary"
+              }
+            },
+            "required": [
+              "source_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "role",
+              "independence"
+            ],
+            "properties": {
+              "role": {
+                "const": "secondary"
+              },
+              "independence": {
+                "const": "not-independent"
+              }
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "derived_from": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "derived_from"
+                ]
+              },
+              {
+                "properties": {
+                  "origin_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "origin_id"
+                ]
+              }
+            ]
           }
         }
       ]
