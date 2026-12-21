@@ -7,11 +7,12 @@
     <title>AI Accountability Decision Record | CoSAI SRF</title>
     <meta
       name="description"
-      content="Turn the CoSAI AI Shared Responsibility Framework into a signed one-page approval. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device."
+      content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device."
     />
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="styles.css" />
     <script defer src="/shared/vendor/jspdf-2.5.1.umd.min.js"></script>
+    <script defer src="appendix-content.js"></script>
     <script defer src="app.js"></script>
 
     <script type="application/ld+json">
@@ -20,7 +21,7 @@
   "@type": "WebApplication",
   "name": "CoSAI SRF Accountability Decision Record",
   "url": "https://aisharedresponsibility.com/tools/decision-record/",
-  "description": "Generates a signable one-page accountability decision record for a specific AI deployment. Records one accountable party per SRF layer as a layer summary, records the operating model and residual gaps, and exports to PDF and JSON.",
+  "description": "Generates a signable decision record with a one-page Scope and Interpretation appendix for a specific AI deployment. Records one accountable party per SRF layer as a layer summary, records the operating model and residual gaps, and exports to PDF and JSON.",
   "applicationCategory": "BusinessApplication",
   "publisher": {
     "@type": "Organization",
@@ -42,7 +43,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="AI Accountability Decision Record | CoSAI SRF" />
-    <meta property="og:description" content="Turn the CoSAI AI Shared Responsibility Framework into a signed one-page approval. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device." />
+    <meta property="og:description" content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/decision-record/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -110,9 +111,32 @@
         <h1 id="intro-heading" class="page-hero__title">Accountability Decision Record</h1>
         <p class="intro-block__lede">
           The framework tells you who <em>should</em> be accountable. This turns that into the
-          artifact your organization keeps: a one-page record that names one accountable party for each SRF layer of one specific deployment as a layer summary, captures residual gaps, and carries a sign-off. Document activity-level assignments separately; this summary is not evidence that every activity is owned or every control is effective.
+          artifact your organization keeps: a short record that names one accountable party for each SRF layer of one specific deployment as a layer summary, captures residual gaps, and carries a sign-off. Document activity-level assignments separately; this summary is not evidence that every activity is owned or every control is effective.
+        </p>
+        <p class="intro-block__lede intro-block__appendix">
+          The PDF export and the offline template end with a Scope and Interpretation page that explains these limits.
         </p>
       </section>
+
+      <details class="scope-details" id="scope-and-interpretation">
+        <summary>Scope and Interpretation</summary>
+<!-- appendix:start -->
+        <div class="scope-details__body">
+          <p>Appendix to the Artificial Intelligence (AI) Accountability Decision Record named below. Read this page with the record.</p>
+          <h2>Purpose</h2>
+          <p>This Decision Record documents a management decision about the named AI deployment: its selected operating model, a layer-level summary of accountability, recorded residual risks or gaps, and sign-off. It does not replace a detailed security or compliance assessment. A draft does not establish that a decision has been approved.</p>
+          <h2>Layer-level summary</h2>
+          <p>The five Shared Responsibility Framework (SRF) layers organize dependencies and responsibility. Naming one accountable party for a selected layer is a summary. It does not mean that the same party owns every activity in that layer. Document activity-level assignments separately. When duties are shared, split them into distinct activities, and assign exactly one accountable party to each activity, consistent with its accountable SRF persona. Unknown or disputed ownership is a gap to resolve, not an assignment to mark as shared.</p>
+          <h2>ROCA</h2>
+          <p>Risk (why): what can go wrong or what needs treatment. Obligation (what): what must be met. Control (how): the measure used to meet it. Accountable (who): the single accountable party for the activity. ROCA links these four parts so each activity can be traced from risk to owner. This record is not a complete ROCA or activity-level accountability assignment.</p>
+          <h2>Autonomy and intervention</h2>
+          <p>More autonomy can change how duties are divided, how much oversight is needed, and when people must step in. Autonomy alone does not move accountability to an AI agent, and it does not change who is accountable for an existing activity. Record decisions and any unresolved intervention or oversight gaps separately.</p>
+          <h2>Limitations and supporting evidence</h2>
+          <p>This record is not proof that every activity has an owner, that controls work, or that the deployment meets laws or standards. It does not by itself transfer contractual or legal liability. Keep supporting activity-level assignments, risk assessments, control evidence, relevant policies and approvals with the deployment record.</p>
+          <p>Framework: Coalition for Secure AI (CoSAI) AI Shared Responsibility Framework v1.0. ROCA (Risk, Obligation, Control, Accountable) is this site's traceability method. Self-Managed is a site operating-model extension, not a CoSAI v1.0 operating model. Reference: https://aisharedresponsibility.com/tools/decision-record/</p>
+        </div>
+        <!-- appendix:end -->
+      </details>
 
       <div class="privacy-strip" role="note">
         <svg class="privacy-strip__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">

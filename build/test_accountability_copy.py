@@ -6,6 +6,21 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
+def _normalize_ws(text):
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _docx_xml(path):
+    import zipfile
+    with zipfile.ZipFile(ROOT / path) as zf:
+        return zf.read("word/document.xml").decode("utf-8")
+
+
+def _docx_text(path):
+    xml = _docx_xml(path)
+    return re.sub(r"<[^>]+>", "", xml)
+
 PHRASE = "not a complete ROCA or activity-level accountability assignment"
 
 PART_B_HTML_PAGES = (
@@ -92,6 +107,52 @@ class AccountabilityCopyTests(unittest.TestCase):
 
     def test_decision_record_activity_level_note(self):
         self.assertIn("activity-level assignments separately", read("tools/decision-record/index.html"))
+
+    def test_decision_record_appendix_parity_and_version(self):
+        source = json.loads(read("tools/decision-record/scope-and-interpretation.json"))
+        framework = json.loads(read("export/framework.json"))
+        version = framework["srf_version"]
+        self.assertEqual(version, "1.0")
+        self.assertNotEqual(json.loads(read("data/layers.json"))["version"], version)
+        footer = source["footer_template"].replace("{srf_version}", version)
+        self.assertNotIn("(bind to srf_version at build time)", footer)
+        self.assertIn("Coalition for Secure AI (CoSAI)", footer)
+        self.assertIn("accountable SRF persona", source["sections"][1]["body"])
+        self.assertIn(PHRASE, source["sections"][2]["body"])
+        bundle = read("tools/decision-record/appendix-content.js")
+        page = read("tools/decision-record/index.html")
+        app_js = read("tools/decision-record/app.js")
+        self.assertIn("appendix-content.js", page)
+        self.assertLess(page.index("appendix-content.js"), page.index("app.js"))
+        self.assertIn("a short record", page)
+        self.assertIn(source["web_intro_sentence"], page)
+        self.assertIn("<details", page)
+        self.assertIn("Scope and Interpretation", page)
+        self.assertNotIn("a one-page record", page)
+        self.assertNotIn("one-page attestation", read("tools/index.html").lower())
+        self.assertNotIn("signed one-page", read("tools/index.html"))
+        for path in ("llms.txt", "llms-full.txt"):
+            text = read(path)
+            self.assertNotIn("signable one-page decision record", text)
+            self.assertIn("signable decision record with a one-page Scope and Interpretation appendix", text)
+        for fragment in [source["title"], source["intro"], footer] + [s["heading"] for s in source["sections"]] + [s["body"] for s in source["sections"]]:
+            self.assertIn(fragment, bundle)
+            self.assertIn(fragment, page)
+        self.assertIn("Accountable party (layer summary)", bundle)
+        self.assertIn("ACCOUNTABLE PARTY (LAYER SUMMARY)", app_js)
+        self.assertIn(source["layer_summary_note_record"], bundle)
+        self.assertIn(source["layer_summary_note_web"], bundle)
+        docx_text = _docx_text("tools/decision-record/srf-decision-record-template.docx")
+        self.assertIn("Accountable party (layer summary)", docx_text)
+        self.assertIn(source["layer_summary_note_record"], docx_text)
+        self.assertIn(source["record_cue"]["docx_record_line"], docx_text)
+        self.assertIn(source["title"], docx_text)
+        self.assertIn(footer, _normalize_ws(docx_text))
+        for section in source["sections"]:
+            self.assertIn(section["heading"], docx_text)
+            self.assertIn(_normalize_ws(section["body"]), _normalize_ws(docx_text))
+        self.assertIn("Heading1", _docx_xml("tools/decision-record/srf-decision-record-template.docx"))
+        self.assertIn("pageBreakBefore", _docx_xml("tools/decision-record/srf-decision-record-template.docx"))
 
     def test_shared_and_autonomy_guidance(self):
         for path in ("tools/prompts/index.html", "developers/skills/srf-accountability/SKILL.md"):
