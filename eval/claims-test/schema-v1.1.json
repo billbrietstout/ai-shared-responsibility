@@ -2091,10 +2091,8 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "not": {
-              "pattern": "^fnd\\."
-            },
-            "description": "Existing canonical finding ids only. Newly minted fnd.<source-id>.<nn> values are forbidden."
+            "pattern": "^fnd\\.[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\\.[0-9]+$",
+            "description": "Existing canonical finding ids only. Each item must match fnd.<source-id>.<nn>. Whether a matching id already exists is a lookup against canonical finding records, not a prefix exclusion."
           }
         }
       }
