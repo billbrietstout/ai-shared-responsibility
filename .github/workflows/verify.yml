@@ -60,6 +60,9 @@ jobs:
       - name: Activity-level accountability copy tests
         run: python3 build/test_accountability_copy.py
 
+      - name: Decision Record appendix regeneration
+        run: python3 build/sync_decision_record_appendix.py --check
+
       - name: Claims-test page matches build_page.py
         run: python3 assess/claims-test/build_page.py --check
 
@@ -87,6 +90,13 @@ jobs:
 
       - name: Decision Record Self-Managed ownership round trip
         run: node scripts/test_decision_record.js
+
+      - name: Decision Record appendix and PDF layout
+        run: |
+          python3 -m pip install pypdf pymupdf
+          npm install --prefix /tmp/axe-core --no-save axe-core
+          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
+          node scripts/test_decision_record_appendix.js
 
       - name: Attack inventory
         run: python3 build/verify_attack_inventory.py

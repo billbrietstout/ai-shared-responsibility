@@ -1,7 +1,7 @@
 /* Accountability Decision Record
  * Records one accountable party per SRF layer as a layer summary for a single
- * deployment, then exports a signable one-page record. No backend, no tracking;
- * all state lives in localStorage. */
+ * deployment, then exports a signable record with a Scope and Interpretation
+ * appendix. No backend, no tracking; all state lives in localStorage. */
 (function () {
   "use strict";
 
@@ -25,6 +25,10 @@
 
   var DATA = { layers: null, models: null, oversight: null };
   var state = null;
+
+  function appendixContent() {
+    return window.SRF_DECISION_RECORD_APPENDIX || {};
+  }
 
   /* ---------- helpers ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -433,7 +437,7 @@
     var table = el("div", "rec-table");
     var thead = el("div", "rec-row rec-row--head");
     thead.appendChild(el("span", "rec-cell rec-cell--layer", "Layer"));
-    thead.appendChild(el("span", "rec-cell rec-cell--owner", "Accountable party"));
+    thead.appendChild(el("span", "rec-cell rec-cell--owner", appendixContent().layer_table_heading || "Accountable party (layer summary)"));
     table.appendChild(thead);
 
     DATA.layers.forEach(function (layer) {
@@ -455,6 +459,8 @@
       table.appendChild(row);
     });
     r.appendChild(table);
+    r.appendChild(el("p", "rec-scope-note", appendixContent().layer_summary_note_web ||
+      "This table is a layer summary. It does not show that every activity in a layer has an owner. See the Scope and Interpretation guidance on this page."));
 
     if (state.gaps) {
       var g = el("div", "rec-block");
@@ -694,33 +700,156 @@
   function exportPDF() {
     var jsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
     if (!jsPDF) { alert("PDF library did not load. Reload the page and try again."); return; }
+    var appendix = appendixContent();
+    if (!appendix.title || !appendix.sections) {
+      alert("Scope and Interpretation text did not load. Reload the page and try again.");
+      return;
+    }
     var unresolvedN = countUnresolved();
     if (unresolvedN) {
       var noun = unresolvedN === 1 ? "layer has" : "layers have";
       var proceed = confirm(unresolvedN + " " + noun + " no named party. The PDF will be marked DRAFT. Download it anyway?");
       if (!proceed) return;
     }
-    var doc = new jsPDF({ unit: "pt", format: "letter" });
-    var M = 54, W = doc.internal.pageSize.getWidth(), y = M;
-    var navy = [15, 31, 61], slate = [71, 85, 105], line = [203, 213, 225];
 
-    function text(s, x, yy, opt) { doc.text(s == null ? "" : String(s), x, yy, opt); }
+    var doc = new jsPDF({ unit: "pt", format: "letter" });
+    var M = 54;
+    var W = doc.internal.pageSize.getWidth();
+    var H = doc.internal.pageSize.getHeight();
+    var RIGHT = W - M;
+    var BOTTOM = H - M;
+    var contentW = RIGHT - M;
+    var inkPad = 2;
+    var navy = [15, 31, 61], slate = [71, 85, 105], line = [203, 213, 225];
+    var y = M;
+    var pageKind = "record";
+
     function setF(size, style, color) {
       doc.setFontSize(size);
       doc.setFont("helvetica", style || "normal");
       doc.setTextColor.apply(doc, color || navy);
     }
+    function ascent(size) { return size * 0.92; }
+    function descent(size) { return size * 0.28; }
+    function wrapText(value, maxWidth) {
+      var raw = value == null ? "" : String(value);
+      var paragraphs = raw.split(/\r\n|\n|\r/);
+      var lines = [];
+      paragraphs.forEach(function (para) {
+        if (para === "") {
+          lines.push("");
+          return;
+        }
+        var tokens = para.split(/(\s+)/);
+        var current = "";
+        function pushCurrent() {
+          if (current !== "") {
+            lines.push(current.replace(/\s+$/, ""));
+            current = "";
+          }
+        }
+        tokens.forEach(function (tok) {
+          if (!tok) return;
+          var trial = current + tok;
+          if (doc.getTextWidth(trial) <= maxWidth) {
+            current = trial;
+            return;
+          }
+          if (current.replace(/\s+/g, "") !== "") pushCurrent();
+          var piece = tok.replace(/^\s+/, "");
+          if (!piece) return;
+          if (doc.getTextWidth(piece) <= maxWidth) {
+            current = piece;
+            return;
+          }
+          var chunk = "";
+          for (var i = 0; i < piece.length; i++) {
+            var next = chunk + piece.charAt(i);
+            if (chunk && doc.getTextWidth(next) > maxWidth) {
+              lines.push(chunk);
+              chunk = piece.charAt(i);
+            } else {
+              chunk = next;
+            }
+          }
+          current = chunk;
+        });
+        pushCurrent();
+      });
+      return lines.length ? lines : [""];
+    }
+    function wrapAt(value, maxWidth, size, style) {
+      setF(size, style || "normal");
+      return wrapText(value, maxWidth);
+    }
 
+    var footText = "Generated " + new Date().toLocaleString() + " via aisharedresponsibility.com. Applies the CoSAI AI Shared Responsibility Framework rule of one accountable party per activity. Governance artifact, not legal advice; does not by itself transfer liability.";
+    var footSize = 7.5;
+    var footLeading = 10;
+    setF(footSize, "normal", slate);
+    var wrapPad = 10;
+    var footLines = wrapText(footText, contentW - wrapPad);
+    var pageNumSize = 8;
+    var footerBlock = footLines.length * footLeading + pageNumSize + 8;
+    var contentLimit = BOTTOM - footerBlock - 6;
+
+    function newPageTop(size) {
+      return M + (size || 12) + 4;
+    }
+    function ensureSpace(needed, size) {
+      if (y + needed <= contentLimit) return false;
+      doc.addPage();
+      y = newPageTop(size || 12);
+      if (pageKind === "record") drawRecordContinuation();
+      return true;
+    }
+    function drawLines(lines, x, size, leading, style, color) {
+      setF(size, style, color);
+      lines.forEach(function (ln) {
+        ensureSpace(descent(size) + 1, size);
+        if (y < M + size + 4) y = M + size + 4;
+        doc.text(ln, x, y);
+        y += leading;
+      });
+    }
+    function drawRecordContinuation() {
+      if (unresolvedN) {
+        setF(12, "bold", [185, 28, 28]);
+        y = Math.max(y, M + 16);
+        doc.text(appendix.draft_label || "DRAFT: unresolved layers", M, y);
+        y += 20;
+      }
+      setF(8, "bold", slate);
+      y = Math.max(y, M + 12);
+      doc.text("AI ACCOUNTABILITY DECISION RECORD (continued)", M, y);
+      y += 18;
+    }
+    function drawTableHeader() {
+      ensureSpace(22, 8);
+      doc.setDrawColor.apply(doc, line);
+      setF(8, "bold", slate);
+      y = Math.max(y, M + 12);
+      doc.text("LAYER", M, y);
+      doc.text("ACCOUNTABLE PARTY (LAYER SUMMARY)", M + 150, y);
+      y += 8;
+      doc.line(M, y, RIGHT, y);
+      y += 16;
+    }
+
+    y = newPageTop(12);
     if (unresolvedN) {
       setF(12, "bold", [185, 28, 28]);
-      text("DRAFT: unresolved layers", M, y);
-      y += 20;
+      doc.text(appendix.draft_label || "DRAFT: unresolved layers", M, y);
+      y += 22;
     }
     setF(8, "bold", slate);
-    text("AI ACCOUNTABILITY DECISION RECORD", M, y); y += 18;
+    y = Math.max(y, M + 12);
+    doc.text("AI ACCOUNTABILITY DECISION RECORD", M, y);
+    y += 22;
+    var title = state.system || (appendix.record_cue && appendix.record_cue.pdf_untitled) || "Untitled deployment";
     setF(18, "bold", navy);
-    var titleLines = doc.splitTextToSize(state.system || "Untitled deployment", W - M * 2);
-    text(titleLines, M, y); y += titleLines.length * 20 + 4;
+    drawLines(wrapAt(title, contentW - wrapPad, 18, "bold"), M, 18, 26, "bold", navy);
+    y += 6;
 
     var metaPairs = [
       ["Accountable org", state.org], ["Provider", state.vendor],
@@ -732,90 +861,182 @@
     }
     if (state.autonomy) metaPairs.push(["Autonomy", state.autonomy]);
     if (state.override) metaPairs.push(["Override tier", state.override]);
-    setF(9, "normal", slate);
     metaPairs.forEach(function (p) {
-      setF(9, "bold", slate); text(p[0] + ":", M, y);
-      setF(9, "normal", navy); text(metaText(p[1]), M + 96, y);
-      y += 14;
+      var label = p[0] + ":";
+      setF(9, "bold", slate);
+      var labelW = doc.getTextWidth(label);
+      var valueX = M + Math.max(labelW + 10, 96);
+      var valueW = RIGHT - valueX;
+      setF(9, "normal", navy);
+      var valueLines = wrapAt(metaText(p[1]), Math.max(80, valueW - wrapPad), 9, "normal");
+      var stacked = labelW + 10 + doc.getTextWidth(metaText(p[1])) > contentW || valueX + 40 > RIGHT;
+      if (stacked) {
+        drawLines([label], M, 9, 14, "bold", slate);
+        drawLines(wrapAt(metaText(p[1]), contentW - wrapPad, 9, "normal"), M, 9, 14, "normal", navy);
+        y += 2;
+      } else {
+        var blockH = Math.max(1, valueLines.length) * 14;
+        ensureSpace(blockH + 2, 9);
+        setF(9, "bold", slate);
+        doc.text(label, M, y);
+        setF(9, "normal", navy);
+        valueLines.forEach(function (ln, i) {
+          doc.text(ln, valueX, y + i * 14);
+        });
+        y += blockH + 2;
+      }
     });
     if (!isSelectableModel(state.model)) {
       setF(9, "bold", [185, 28, 28]);
-      var modelNoteLines = doc.splitTextToSize(nonCoreNote(state.model), W - M * 2);
-      modelNoteLines.forEach(function (line, i) {
-        doc.text(line, M, y + i * 12);
-      });
-      y += modelNoteLines.length * 12 + 6;
+      drawLines(wrapAt(nonCoreNote(state.model), contentW - wrapPad, 9, "bold"), M, 9, 14, "bold", [185, 28, 28]);
+      y += 6;
     }
     y += 8;
 
-    // layer table
-    doc.setDrawColor.apply(doc, line);
-    setF(8, "bold", slate);
-    text("LAYER", M, y); text("ACCOUNTABLE PARTY", M + 150, y); y += 6;
-    doc.line(M, y, W - M, y); y += 14;
+    drawTableHeader();
     DATA.layers.forEach(function (layer) {
-      setF(10, "bold", navy); text(layer.id, M, y);
-      setF(9, "normal", slate); text(recordLayerLabel(layer), M + 24, y);
       var owner = resolveOwner(layer.id);
+      if (layer.id === "L5" && state.l5OwnerNeedsReconfirmation && state.model === "Self-Managed") {
+        owner = owner + " (Needs reconfirmation)";
+      }
+      var ownerW = RIGHT - (M + 150) - wrapPad;
       setF(10, layerUnresolved(layer) ? "bolditalic" : "normal", layerUnresolved(layer) ? [185, 28, 28] : navy);
-      var ol = doc.splitTextToSize(owner, W - M - (M + 150));
-      text(ol, M + 150, y);
+      var ol = wrapAt(owner, ownerW, 10, layerUnresolved(layer) ? "bolditalic" : "normal");
+      var sl = [];
       var sup = (state.layers[layer.id] || {}).supporting;
-      var rows = ol.length;
       if (sup) {
         setF(8, "italic", slate);
-        var sl = doc.splitTextToSize("supporting: " + sup, W - M - (M + 150));
-        text(sl, M + 150, y + rows * 12);
-        rows += sl.length;
+        sl = wrapAt("supporting: " + sup, ownerW, 8, "italic");
       }
-      y += Math.max(16, rows * 12 + 4);
-      doc.setDrawColor(235, 238, 243); doc.line(M, y - 8, W - M, y - 8);
+      setF(9, "normal", slate);
+      var layerLines = wrapAt(recordLayerLabel(layer), 118, 9, "normal");
+      var rows = Math.max(ol.length + sl.length, layerLines.length, 1);
+      var rowH = Math.max(20, rows * 15 + 8);
+      if (y + rowH > contentLimit) {
+        doc.addPage();
+        y = newPageTop(12);
+        drawRecordContinuation();
+        drawTableHeader();
+      }
+      setF(10, "bold", navy);
+      doc.text(layer.id, M, y);
+      setF(9, "normal", slate);
+      layerLines.forEach(function (ln, i) {
+        doc.text(ln, M + 24, y + i * 15);
+      });
+      setF(10, layerUnresolved(layer) ? "bolditalic" : "normal", layerUnresolved(layer) ? [185, 28, 28] : navy);
+      ol.forEach(function (ln, i) {
+        doc.text(ln, M + 150, y + i * 15);
+      });
+      if (sl.length) {
+        setF(8, "italic", slate);
+        sl.forEach(function (ln, i) {
+          doc.text(ln, M + 150, y + (ol.length + i) * 15);
+        });
+      }
+      y += rowH;
+      doc.setDrawColor(235, 238, 243);
+      doc.line(M, y - 8, RIGHT, y - 8);
     });
     y += 6;
 
+    drawLines(wrapAt(appendix.layer_summary_note_record, contentW - wrapPad, 9, "normal"), M, 9, 14, "normal", slate);
+    y += 6;
+
     if (state.gaps) {
-      setF(8, "bold", slate); text("OPEN GAPS / ACCEPTED RESIDUAL RISK", M, y); y += 14;
+      ensureSpace(28, 8);
+      drawLines(["OPEN GAPS / ACCEPTED RESIDUAL RISK"], M, 8, 14, "bold", slate);
       setF(10, "normal", navy);
-      var gl = doc.splitTextToSize(state.gaps, W - M * 2);
-      text(gl, M, y); y += gl.length * 13 + 8;
+      var gapLines = wrapAt(state.gaps, contentW - wrapPad, 10, "normal");
+      gapLines.forEach(function (ln, idx) {
+        if (idx > 0 && y + 14 > contentLimit) {
+          doc.addPage();
+          y = newPageTop(12);
+          drawRecordContinuation();
+          drawLines(["OPEN GAPS / ACCEPTED RESIDUAL RISK (continued)"], M, 8, 14, "bold", slate);
+        }
+        ensureSpace(14, 10);
+        setF(10, "normal", navy);
+        doc.text(ln, M, y);
+        y += 14;
+      });
+      y += 8;
     }
 
-    // decision strip
     var decColors = { approved: [21, 128, 61], approvedwithconditions: [161, 98, 7], deferred: [161, 98, 7], rejected: [185, 28, 28], notdecided: [71, 85, 105] };
     var dc = decColors[state.decision.replace(/[^a-z]/gi, "").toLowerCase()] || navy;
-    doc.setFillColor.apply(doc, dc);
-    doc.rect(M, y, W - M * 2, 26, "F");
     setF(11, "bold", [255, 255, 255]);
-    text("DECISION:  " + state.decision.toUpperCase(), M + 12, y + 17);
-    y += 42;
+    var decLines = wrapAt("DECISION:  " + state.decision.toUpperCase(), contentW - 24 - wrapPad, 11, "bold");
+    var stripH = Math.max(26, decLines.length * 14 + 12);
+    ensureSpace(stripH + 8, 11);
+    var stripTop = y - ascent(11);
+    if (stripTop < M) {
+      y = M + ascent(11);
+      stripTop = M;
+    }
+    doc.setFillColor.apply(doc, dc);
+    doc.rect(M, stripTop, contentW, stripH, "F");
+    setF(11, "bold", [255, 255, 255]);
+    decLines.forEach(function (ln, i) {
+      doc.text(ln, M + 12, stripTop + 17 + i * 14);
+    });
+    y = stripTop + stripH + 16;
 
-    setF(9, "bold", slate); text("Approver:", M, y);
-    setF(9, "normal", navy); text(state.approver || "________________________", M + 64, y);
-    setF(9, "bold", slate); text("Date:", M + 300, y);
-    setF(9, "normal", navy); text(state.date || "__________", M + 332, y);
-    y += 16;
+    var approver = state.approver || "________________________";
+    var dateVal = state.date || "__________";
+    setF(9, "bold", slate);
+    var approverLabelW = doc.getTextWidth("Approver:");
+    var dateLabelW = doc.getTextWidth("Date:");
+    setF(9, "normal", navy);
+    var approverW = doc.getTextWidth(approver);
+    var dateW = doc.getTextWidth(dateVal);
+    var sideBySide = (M + approverLabelW + 8 + approverW + 16 + dateLabelW + 8 + dateW) <= (RIGHT - inkPad);
+    if (sideBySide) {
+      ensureSpace(16, 9);
+      setF(9, "bold", slate); doc.text("Approver:", M, y);
+      setF(9, "normal", navy); doc.text(approver, M + approverLabelW + 8, y);
+      var dateX = Math.max(M + 300, RIGHT - inkPad - dateLabelW - 8 - dateW);
+      setF(9, "bold", slate); doc.text("Date:", dateX, y);
+      setF(9, "normal", navy); doc.text(dateVal, dateX + dateLabelW + 8, y);
+      y += 16;
+    } else {
+      drawLines(["Approver:"], M, 9, 14, "bold", slate);
+      drawLines(wrapAt(approver, contentW - wrapPad, 9, "normal"), M, 9, 14, "normal", navy);
+      drawLines(["Date:"], M, 9, 13, "bold", slate);
+      drawLines(wrapAt(dateVal, contentW - wrapPad, 9, "normal"), M, 9, 14, "normal", navy);
+    }
     if (state.review) {
-      setF(9, "bold", slate); text("Next review:", M, y);
-      setF(9, "normal", navy); text(state.review, M + 70, y); y += 16;
+      setF(9, "bold", slate);
+      var reviewLabelW = doc.getTextWidth("Next review:");
+      setF(9, "normal", navy);
+      if (reviewLabelW + 8 + doc.getTextWidth(state.review) <= contentW) {
+        ensureSpace(16, 9);
+        setF(9, "bold", slate); doc.text("Next review:", M, y);
+        setF(9, "normal", navy); doc.text(state.review, M + reviewLabelW + 8, y);
+        y += 16;
+      } else {
+        drawLines(["Next review:"], M, 9, 12, "bold", slate);
+        drawLines(wrapAt(state.review, contentW - wrapPad, 9, "normal"), M, 9, 14, "normal", navy);
+      }
     }
 
-    function drawSignLine(pdf, yPos) {
+    function drawSignLine(yPos) {
       var labels = ["Signature", "Name", "Date"];
       var gap = 12;
       var pad = 4;
       setF(9, "bold", slate);
-      var widths = labels.map(function (label) { return pdf.getTextWidth(label); });
+      var widths = labels.map(function (label) { return doc.getTextWidth(label); });
       var used = gap * (labels.length - 1);
       widths.forEach(function (w) { used += w + pad; });
       var lineW = Math.floor((contentW - used) / labels.length);
       var x = M;
-      pdf.setDrawColor(71, 85, 105);
-      pdf.setLineWidth(0.6);
+      doc.setDrawColor(71, 85, 105);
+      doc.setLineWidth(0.6);
       labels.forEach(function (label, i) {
         setF(9, "bold", slate);
-        pdf.text(label, x, yPos);
+        doc.text(label, x, yPos);
         var x1 = x + widths[i] + pad;
-        pdf.line(x1, yPos + 3, x1 + lineW, yPos + 3);
+        doc.line(x1, yPos + 3, x1 + lineW, yPos + 3);
         x = x1 + lineW + gap;
       });
     }
@@ -824,47 +1045,71 @@
     DATA.layers.forEach(function (layer) {
       if (layerUnresolved(layer)) unresolvedCount++;
     });
-
-    var contentW = W - M * 2;
-    var H = doc.internal.pageSize.getHeight();
-    var footText = "Generated " + new Date().toLocaleString() + " via aisharedresponsibility.com. Applies the CoSAI AI Shared Responsibility Framework rule of one accountable party per activity. Governance artifact, not legal advice; does not by itself transfer liability.";
-    var footLeading = 10;
-    setF(7.5, "normal", slate);
-    // Inset the wrap. The drawn glyph box runs a few points past splitTextToSize,
-    // and text() would join these lines into one string that runs past the right margin.
-    var foot = doc.splitTextToSize(footText, contentW - 12);
-    // Keep the last line's ink inside the bottom margin.
-    var lastFoot = H - M - 4;
-    var firstFoot = lastFoot - (foot.length - 1) * footLeading;
-
     var warnLines = [];
-    var warnLeading = 12;
     if (unresolvedCount) {
       var warn = unresolvedCount + " layer" + (unresolvedCount > 1 ? "s" : "") + " still unresolved. Shared is not a valid final answer.";
       setF(9, "bold", [185, 28, 28]);
-      warnLines = doc.splitTextToSize(warn, contentW);
+      warnLines = wrapAt(warn, contentW - wrapPad, 9, "bold");
     }
-    var closingH = (warnLines.length ? warnLines.length * warnLeading + 8 : 0) + 20;
-    if (y + 8 + closingH > firstFoot - 12) {
-      doc.addPage();
-      y = M;
-    }
-
+    var closingH = (warnLines.length ? warnLines.length * 12 + 8 : 0) + 22;
+    ensureSpace(closingH, 9);
     y += 8;
     if (warnLines.length) {
-      setF(9, "bold", [185, 28, 28]);
-      warnLines.forEach(function (line, i) {
-        doc.text(line, M, y + i * warnLeading);
-      });
-      y += warnLines.length * warnLeading + 8;
+      drawLines(warnLines, M, 9, 12, "bold", [185, 28, 28]);
+      y += 8;
     }
+    ensureSpace(18, 9);
+    drawSignLine(y);
 
-    drawSignLine(doc, y);
-
-    setF(7.5, "normal", slate);
-    foot.forEach(function (line, i) {
-      doc.text(line, M, firstFoot + i * footLeading);
+    pageKind = "appendix";
+    doc.addPage();
+    y = newPageTop(12);
+    if (unresolvedN) {
+      setF(12, "bold", [185, 28, 28]);
+      doc.text(appendix.draft_label || "DRAFT: unresolved layers", M, y);
+      y += 20;
+    }
+    setF(8, "bold", slate);
+    doc.text("AI ACCOUNTABILITY DECISION RECORD", M, y);
+    y += 20;
+    setF(16, "bold", navy);
+    doc.text(appendix.title, M, y);
+    y += 20;
+    var cue = appendix.record_cue || {};
+    var recordTitle = state.system || cue.pdf_untitled || "Untitled deployment";
+    var formLimit = cue.form_title_limit || 200;
+    var cueTitle = recordTitle;
+    if (recordTitle.length > formLimit) {
+      cueTitle = recordTitle.slice(0, formLimit) + (cue.pdf_long_import_suffix || " (full title is on the record pages)");
+    }
+    setF(10, "normal", navy);
+    drawLines(wrapAt((cue.pdf_record_prefix || "Record: ") + cueTitle, contentW - wrapPad, 10, "normal"), M, 10, 14, "normal", navy);
+    var dateText = (state.date && String(state.date).trim()) ? state.date : (cue.pdf_date_missing || "Not entered");
+    drawLines([(cue.pdf_date_prefix || "Decision date: ") + dateText], M, 10, 15, "normal", navy);
+    y += 4;
+    drawLines(wrapAt(appendix.intro, contentW - wrapPad, 10, "normal"), M, 10, 14, "normal", navy);
+    y += 4;
+    appendix.sections.forEach(function (section) {
+      drawLines([section.heading], M, 10, 15, "bold", navy);
+      drawLines(wrapAt(section.body, contentW - wrapPad, 10, "normal"), M, 10, 14, "normal", navy);
+      y += 3;
     });
+    drawLines(wrapAt(appendix.footer, contentW - wrapPad, 9, "normal"), M, 9, 13, "normal", slate);
+
+    var total = doc.getNumberOfPages();
+    var lastFoot = BOTTOM - descent(footSize) - pageNumSize - 4;
+    var firstFoot = lastFoot - (footLines.length - 1) * footLeading;
+    for (var p = 1; p <= total; p++) {
+      doc.setPage(p);
+      setF(footSize, "normal", slate);
+      footLines.forEach(function (ln, i) {
+        doc.text(ln, M, firstFoot + i * footLeading);
+      });
+      setF(pageNumSize, "normal", slate);
+      var pageLabel = "Page " + p + " of " + total;
+      var pageW = doc.getTextWidth(pageLabel);
+      doc.text(pageLabel, RIGHT - inkPad - pageW, BOTTOM - descent(pageNumSize) - inkPad);
+    }
 
     doc.save(fileSlug() + ".pdf");
   }
