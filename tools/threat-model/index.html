@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="Prototype for one AI system across the five SRF layers. Holistic starts at L1 and shows how a failure spreads. Scoped assesses L2 AI Information or L5 AI Model Provider on its own. Those results feed the holistic view. Separate from the threat model prompt pack. Every owner is a placeholder. Not part of CoSAI SRF v1.0.">
@@ -24160,6 +24161,97 @@ if (typeof module !== "undefined") module.exports = TM;
   var STATE_FILL = { failed: "#fecaca", impacted: "#fde68a", exposed: "#bfdbfe" };
   function $(id) { return doc.getElementById(id); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  var SAFE_ID = /^[A-Za-z0-9_.:-]+$/;
+  var CONTROL_STATUSES = { in_place: 1, planned: 1, missing: 1 };
+  var LAYER_IDS = { L1: 1, L2: 1, L3: 1, L4: 1, L5: 1 };
+  var CASCADE_VALUES = { hard: 1, soft: 1 };
+  var SEVERITY_VALUES = { high: 1, medium: 1, low: 1, info: 1 };
+  function classToken(value, fallback) {
+    var s = String(value == null ? "" : value);
+    return /^[A-Za-z0-9_-]+$/.test(s) ? s : fallback;
+  }
+  function safeRefHref(value) {
+    if (typeof value !== "string") return "";
+    var raw = value.trim();
+    if (!raw || /[\u0000-\u001F\u007F]/.test(raw) || raw.indexOf("\\") !== -1) return "";
+    if (raw.indexOf("//") === 0) return "";
+    var hasScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw);
+    try {
+      if (!hasScheme) {
+        var rel = new URL(raw, location.href);
+        return rel.origin === location.origin ? raw : "";
+      }
+      var abs = new URL(raw);
+      return abs.protocol === "https:" ? raw : "";
+    } catch (e) {
+      return "";
+    }
+  }
+  function requireSafeId(id) {
+    if (typeof id !== "string" || !SAFE_ID.test(id)) {
+      throw new Error("An identifier uses characters that are not allowed. Use only letters, numbers, periods, underscores, colons, and hyphens.");
+    }
+  }
+  function normalizeImportedModel(m) {
+    var notices = [];
+    function note(text) { if (notices.indexOf(text) === -1) notices.push(text); }
+    (m.components || []).forEach(function (c) {
+      if (!c || typeof c !== "object") return;
+      requireSafeId(c.id);
+      if (!LAYER_IDS[c.layer]) {
+        c.layer = "L1";
+        note("Some component layers were not L1, L2, L3, L4, or L5. Those layers were set to L1.");
+      }
+    });
+    (m.relationships || []).forEach(function (r) {
+      if (!r || typeof r !== "object") return;
+      if (r.id != null) requireSafeId(r.id);
+      if (r.type && !TM.REL_INFO[r.type]) {
+        r.type = "";
+        r.unclassified = true;
+        note("Some relationship types were not on the allowed list. Those links were marked unclassified.");
+      }
+      if (r.cascade != null && r.cascade !== "" && !CASCADE_VALUES[r.cascade]) {
+        r.cascade = "hard";
+        note("Some cascade values were not hard or soft. Those values were set to hard.");
+      }
+    });
+    (m.controls || []).forEach(function (c) {
+      if (!c || typeof c !== "object") return;
+      if (c.id != null) requireSafeId(c.id);
+      if (!CONTROL_STATUSES[c.status]) {
+        c.status = "planned";
+        note("Some control status values were not in place, planned, or missing. Those values were set to planned.");
+      }
+    });
+    (m.threats || []).forEach(function (t) {
+      if (!t || typeof t !== "object") return;
+      requireSafeId(t.id);
+      if (t.severity != null && t.severity !== "" && !SEVERITY_VALUES[t.severity]) {
+        t.severity = "medium";
+        note("Some severity values were not high, medium, low, or info. Those values were set to medium.");
+      }
+      (t.external_refs || []).forEach(function (ref) {
+        if (!ref || typeof ref !== "object" || ref.url == null || ref.url === "") return;
+        if (!safeRefHref(ref.url)) {
+          ref.url = "";
+          note("Some catalog reference addresses were not https or a same-site path. Those addresses are shown as text.");
+        }
+      });
+    });
+    (m.obligations || []).forEach(function (o) {
+      if (!o || typeof o !== "object") return;
+      if (o.id != null) requireSafeId(o.id);
+    });
+    (m.multiplicity_rules || []).forEach(function (rule) {
+      if (!rule || typeof rule !== "object") return;
+      if (rule.severity != null && rule.severity !== "" && !SEVERITY_VALUES[rule.severity]) {
+        rule.severity = "medium";
+        note("Some severity values were not high, medium, low, or info. Those values were set to medium.");
+      }
+    });
+    return notices.join(" ");
+  }
   function clone(x) { return JSON.parse(JSON.stringify(x)); }
   function compName(id) { var c = TM.byId(STATE.model.components)[id]; return c ? c.name : id; }
 
@@ -25382,12 +25474,13 @@ if (typeof module !== "undefined") module.exports = TM;
       var len = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) || 1;
       var cx = mx - (p2[1] - p1[1]) / len * bend, cy = my + (p2[0] - p1[0]) / len * bend;
       var hot = cas && (onPath[r.id + "|" + r.from] || onPath[r.id + "|" + r.to]);
-      var st = REL_STYLE[r.unclassified ? "unclassified" : r.derived ? "derived" : rkey];
+      var st = REL_STYLE[r.unclassified ? "unclassified" : r.derived ? "derived" : rkey] || REL_STYLE.unclassified;
+      var markerName = r.derived ? "derived" : (r.type && REL_STYLE[r.type] ? r.type : "");
       var pqcTp = pqcLinks[r.id];
       var edgeOpacity = (pqcDraw && !pqcTp) ? 0.25 : (cas && !hot ? 0.25 : r.derived ? 0.6 : 0.85);
       if (pqcTp) svg.push(pqcHaloSVG(p1, p2, cx, cy, pqcTp, r.id, pqcHiLinks));
       svg.push('<path class="edge' + (hot ? " hot" : "") + '" data-rel="' + esc(r.id) + '" d="M' + p1[0].toFixed(1) + "," + p1[1].toFixed(1) + " Q" + cx.toFixed(1) + "," + cy.toFixed(1) + " " + p2[0].toFixed(1) + "," + p2[1].toFixed(1) +
-        '" stroke="' + st.color + '" stroke-dasharray="' + st.dash + '" stroke-width="' + (hot ? 3 : r.derived ? 0.8 : r.cascade === "soft" ? 0.9 : 1.4) + '" fill="none" opacity="' + edgeOpacity + '"' + (r.type ? ' marker-end="url(#arr-' + (r.derived ? "derived" : r.type) + ')"' : "") + "><title>" + esc((r.derived ? "derived " : "") + (r.unclassified ? "unclassified, needs review" + (r.type ? " (tentative " + r.type + ")" : "") : r.type) + (r.cascade ? " (" + r.cascade + ")" : "") + ": " + compName(r.from) + " \u2192 " + compName(r.to) + (bd === "crosses" ? ". Crosses the customer-provider boundary." : "") + (r.derived ? ". Derived from " + (r.derived_from || []).join(" + ") + "; the cascade uses that chain." : "")) + "</title></path>");
+        '" stroke="' + st.color + '" stroke-dasharray="' + st.dash + '" stroke-width="' + (hot ? 3 : r.derived ? 0.8 : r.cascade === "soft" ? 0.9 : 1.4) + '" fill="none" opacity="' + edgeOpacity + '"' + (markerName ? ' marker-end="url(#arr-' + esc(markerName) + ')"' : "") + "><title>" + esc((r.derived ? "derived " : "") + (r.unclassified ? "unclassified, needs review" + (r.type ? " (tentative " + r.type + ")" : "") : r.type) + (r.cascade ? " (" + r.cascade + ")" : "") + ": " + compName(r.from) + " \u2192 " + compName(r.to) + (bd === "crosses" ? ". Crosses the customer-provider boundary." : "") + (r.derived ? ". Derived from " + (r.derived_from || []).join(" + ") + "; the cascade uses that chain." : "")) + "</title></path>");
       if (bd === "crosses") svg.push('<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="4" fill="#fff" stroke="' + st.color + '" stroke-width="1.5"><title>Crosses the customer-provider boundary</title></circle>');
       if (pqcTp) svg.push(pqcLinkChipSVG(p1, p2, cx, cy, pqcTp));
     });
@@ -25506,7 +25599,9 @@ if (typeof module !== "undefined") module.exports = TM;
   function ctlRow(c, extra) {
     var s = TM.controlStatus(STATE.model, c.id);
     var links = (c.obligation_links || []).map(function (link) { return statusBadge(link); }).join(" ");
-    return "<li><b>" + esc(c.title) + "</b> " + (c.record_status ? statusBadge(c) + " " : "") + '<span class="pill st-' + c.status + '">' + c.status.replace("_", " ") + '</span> <span class="pill req">' + esc(s.label) + "</span>" +
+    var statusText = String(c.status == null ? "" : c.status);
+    var statusClass = classToken(statusText, "planned");
+    return "<li><b>" + esc(c.title) + "</b> " + (c.record_status ? statusBadge(c) + " " : "") + '<span class="pill st-' + esc(statusClass) + '">' + esc(statusText.replace("_", " ")) + '</span> <span class="pill req">' + esc(s.label) + "</span>" +
       (c.catalog_control_id ? ' <span class="muted">CoSAI Risk Map id ' + esc(c.catalog_control_id) + ". Proposed. Not in this site's control data.</span>" : "") +
       (links ? " " + links : "") +
       (extra ? ' <span class="muted">' + extra + "</span>" : "") +
@@ -25540,10 +25635,10 @@ if (typeof module !== "undefined") module.exports = TM;
     var pqcBlock = pqcDrawerHTML(c.id);
     if (pqcBlock) h.push(pqcBlock);
     h.push("<h3>" + esc(c.name) + "</h3>");
-    h.push('<table class="kv"><tr><th>ID</th><td>' + esc(c.id) + "</td></tr><tr><th>Layer</th><td>" + c.layer + " " + esc(TM.layerName(c.layer)) + "</td></tr>");
+    h.push('<table class="kv"><tr><th>ID</th><td>' + esc(c.id) + "</td></tr><tr><th>Layer</th><td>" + esc(c.layer) + " " + esc(TM.layerName(c.layer)) + "</td></tr>");
     h.push("<tr><th>Type</th><td>" + esc(c.type) + "</td></tr><tr><th>SRF component</th><td>" + esc(c.srf_component || "not set") + "</td></tr>");
     h.push("<tr><th>Owner</th><td>" + (TM.ownerIsGap(o) ? '<span class="bad">' + esc(TM.ownerLabel(o)) + "</span> " + statusBadge(o) : esc(o.name) + " " + statusBadge(o) + "<br><span class=muted>" + esc(TM.personaName(o.persona_id)) + ", " + esc(o.party) + " side</span>") + "</td></tr>");
-    h.push("<tr><th>SRF matrix</th><td>" + c.layer + " under " + esc(om) + ": <b>" + esc(mv) + "</b>" + (mv === "Shared" ? '<div class="muted small">Shared means both sides do work. One person is still accountable, so this component still needs one owner on one side.</div>' : mv === "N/A" ? '<div class="muted small">N/A: the SRF matrix gives the customer no duty at this layer under ' + esc(om) + ". The provider manages it.</div>" : "") + "</td></tr>");
+    h.push("<tr><th>SRF matrix</th><td>" + esc(c.layer) + " under " + esc(om) + ": <b>" + esc(mv) + "</b>" + (mv === "Shared" ? '<div class="muted small">Shared means both sides do work. One person is still accountable, so this component still needs one owner on one side.</div>' : mv === "N/A" ? '<div class="muted small">N/A: the SRF matrix gives the customer no duty at this layer under ' + esc(om) + ". The provider manages it.</div>" : "") + "</td></tr>");
     if (EVIDENCE_HELP[c.layer]) h.push('<tr><th>Evidence to ask for</th><td class="small">' + EVIDENCE_HELP[c.layer] + "</td></tr>");
     if (c.logic) h.push("<tr><th>Logic version</th><td>" + esc(c.logic.version || "none") + ", approved by " + esc(c.logic.approved_by || "nobody") + (c.logic.approved_on ? " on " + esc(c.logic.approved_on) : "") + "</td></tr>");
     if (c.settings) h.push("<tr><th>Settings</th><td>Model version: " + esc(c.settings.model_version) + "<br>Reasoning effort: " + esc(c.settings.reasoning_effort) + "<br>Fallback: " + esc(c.settings.fallback) + "<br>L1 change approver: " + (c.settings.change_approver ? esc(c.settings.change_approver) : '<span class="bad">none</span>') + "</td></tr>");
@@ -25580,7 +25675,7 @@ if (typeof module !== "undefined") module.exports = TM;
     }).join("") + "</ul>");
     var thr = m.threats.filter(function (t) { return t.target_component_id === c.id; });
     if (TM.componentControlGap(m, c.id)) h.push('<p class="gap-line"><span class="badge badge-gap">' + esc(TM.CONTROL_GAP_MARK) + "</span> " + esc(TM.CONTROL_GAP_LINE) + "</p>");
-    if (thr.length) h.push("<h4>Threats on this component</h4><ul>" + thr.map(function (t) { return '<li><a href="#" data-thr="' + t.id + '">' + esc(t.title) + "</a>" + (t.control_ownership_gap ? ' <span class="badge badge-gap">' + esc(TM.CONTROL_GAP_MARK) + "</span>" : "") + "</li>"; }).join("") + "</ul>");
+    if (thr.length) h.push("<h4>Threats on this component</h4><ul>" + thr.map(function (t) { return '<li><a href="#" data-thr="' + esc(t.id) + '">' + esc(t.title) + "</a>" + (t.control_ownership_gap ? ' <span class="badge badge-gap">' + esc(TM.CONTROL_GAP_MARK) + "</span>" : "") + "</li>"; }).join("") + "</ul>");
     return h.join("");
   }
   function cascadeHTML() {
@@ -25607,7 +25702,7 @@ if (typeof module !== "undefined") module.exports = TM;
     h.push("</table>");
     h.push('<h4>How it travels</h4><ol class="small" id="cascade-paths">');
     cas.reached.filter(function (n) { return n.hops > 0; }).sort(function (a, b) { return a.hops - b.hops; }).forEach(function (n) {
-      h.push("<li><b>" + esc(comps[n.id].name) + "</b> (" + comps[n.id].layer + ", " + n.state + ", " + n.hops + " hop" + (n.hops > 1 ? "s" : "") + "): via <i>" + n.via.rel + "</i> from " + esc(compName(n.via.from)) + ". " + esc(n.via.rule) + ".</li>");
+      h.push("<li><b>" + esc(comps[n.id].name) + "</b> (" + esc(comps[n.id].layer) + ", " + n.state + ", " + n.hops + " hop" + (n.hops > 1 ? "s" : "") + "): via <i>" + esc(n.via.rel) + "</i> from " + esc(compName(n.via.from)) + ". " + esc(n.via.rule) + ".</li>");
     });
     h.push("</ol>");
     if (cas.lowered.length) {
@@ -25633,7 +25728,8 @@ if (typeof module !== "undefined") module.exports = TM;
     if (!t.catalog_threat_id) return '<span class="muted">No match in /data/threats.json.' + (t.catalog_note ? " " + esc(t.catalog_note) : "") + "</span>";
     return statusBadge({ record_status: t.catalog_match_status }) + " Matches <code>" + esc(t.catalog_threat_id) + "</code> in /data/threats.json" + ((t.external_refs || []).length ? '<ul class="small" id="catalog-refs">' + t.external_refs.map(function (r) {
       var label = esc(REF_SOURCE[r.source] || r.source) + ": " + esc(r.id);
-      return "<li>" + (r.url ? '<a href="' + esc(r.url) + '" rel="noopener">' + label + "</a>" : label) + "</li>";
+      var href = safeRefHref(r.url);
+      return "<li>" + (href ? '<a href="' + esc(href) + '" rel="noopener noreferrer">' + label + "</a>" : label) + "</li>";
     }).join("") + "</ul>" : "") + (t.catalog_note ? '<div class="small muted">' + esc(t.catalog_note) + "</div>" : "");
   }
   function threatsHTML() {
@@ -25641,7 +25737,7 @@ if (typeof module !== "undefined") module.exports = TM;
     h.push('<ul class="threats" id="threat-list">');
     m.threats.forEach(function (t) {
       var sel = t.id === STATE.selectedThreat;
-      h.push('<li class="' + (sel ? "sel" : "") + '" data-thr-row="' + t.id + '"><a href="#" data-thr="' + t.id + '">' + esc(t.title) + "</a>" + (t.vertical ? ' <span class="pill ov">' + esc(t.vertical) + "</span>" : "") +
+      h.push('<li class="' + (sel ? "sel" : "") + '" data-thr-row="' + esc(t.id) + '"><a href="#" data-thr="' + esc(t.id) + '">' + esc(t.title) + "</a>" + (t.vertical ? ' <span class="pill ov">' + esc(t.vertical) + "</span>" : "") +
         (t.control_ownership_gap ? ' <span class="badge badge-gap">' + esc(TM.CONTROL_GAP_MARK) + "</span>" : "") +
         ' <span class="muted small">' + esc((comps[t.target_component_id] || {}).layer || "?") + ", " + esc(t.failure_class) + "</span></li>");
     });
@@ -25672,7 +25768,7 @@ if (typeof module !== "undefined") module.exports = TM;
   }
   function dataflowHTML() {
     var f = TM.dataFlows(STATE.model), m = TM.active(STATE.model), comps = TM.byId(m.components), h = [];
-    function nm(id) { return esc(comps[id].name) + ' <span class="muted">(' + comps[id].layer + ")</span>"; }
+    function nm(id) { return esc(comps[id].name) + ' <span class="muted">(' + esc(comps[id].layer) + ")</span>"; }
     h.push("<p>Data in motion across L1 to L5, from flow links and access links (read moves data to the reader; write moves it to the data). " + f.moves.length + " moves; " +
       f.moves.filter(function (x) { return x.boundary === "crosses"; }).length + " cross the customer-provider boundary.</p>");
     h.push('<p><button id="df-graph">Show only data links in the graph</button> <button id="df-all">Show all links</button></p>');
@@ -25695,7 +25791,7 @@ if (typeof module !== "undefined") module.exports = TM;
     h.push('<table class="grid" id="gap-table"><tr><th>Rule</th><th>Severity</th><th>Finding</th></tr>');
     g.forEach(function (x) {
       var link = x.refs.filter(function (r) { return /^cmp\./.test(r); })[0];
-      h.push('<tr class="sev-' + x.severity + '"><td>' + x.rule + "</td><td>" + x.severity + "</td><td>" + esc(x.message) + (link ? ' <a href="#" data-cmp="' + link + '">show</a>' : "") + "</td></tr>");
+      h.push('<tr class="sev-' + esc(classToken(x.severity, "info")) + '"><td>' + esc(x.rule) + "</td><td>" + esc(x.severity) + "</td><td>" + esc(x.message) + (link ? ' <a href="#" data-cmp="' + esc(link) + '">show</a>' : "") + "</td></tr>");
     });
     h.push("</table>");
     h.push('<p class="small muted">Rules: G01 no owner; G02 shared owner; G03 persona check; G04 logic and execution owners differ on a realization link; G05 threat with no single accountable; G06 accountable differs from target owner; G07 no obligation finding; G08 broken reference; G09 model settings without an L1 approver; G10 logic without an approved version; G11 parent-child cycle; G12 no control in place; G13 unverified obligations; G14 parent-child link across layers; G15 placeholder owners; G16 no relationships; G17 owner side conflicts with the SRF matrix; G18 multiplicity out of range (a default rule MD-01 to MD-05, or a range on a link); G19 L1 step with no realizing component; G20 realization runs a logic version other than the approved one; G21 customer-provider boundary; G22 unclassified link; G23 snapshot pins a version that does not exist; G24 threat reaches L1 but lists no stakeholders; G25 candidate L4 type; G26 default multiplicity rule overridden; G27 derived link.</p>');
@@ -25829,7 +25925,7 @@ if (typeof module !== "undefined") module.exports = TM;
     });
     var di = $("do-import");
     if (di) di.addEventListener("click", function () {
-      try { var m = JSON.parse($("import-text").value); if (!m.components || !m.relationships || !m.system) throw new Error("missing system, components or relationships"); ["obligations", "controls", "threats"].forEach(function (k) { m[k] = m[k] || []; }); load(m); }
+      try { var m = JSON.parse($("import-text").value); if (!m.components || !m.relationships || !m.system) throw new Error("missing system, components or relationships"); ["obligations", "controls", "threats"].forEach(function (k) { m[k] = m[k] || []; }); var notice = normalizeImportedModel(m); load(m); $("import-msg").textContent = notice || ""; }
       catch (err) { $("import-msg").textContent = "Could not load: " + err.message; }
     });
     var rs = $("reset"); if (rs) rs.addEventListener("click", function () { load(EXAMPLE()); });
