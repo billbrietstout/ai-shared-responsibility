@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
@@ -44,6 +46,11 @@ jobs:
 
       - name: Knowledge layer integrity
         run: python3 build/verify_knowledge_layer.py
+
+      - name: Finding routing reference checks
+        run: |
+          python3 build/verify_finding_routing.py
+          python3 build/verify_finding_routing.py --mutate
 
       - name: Page metadata and chunk markers
         run: python3 build/verify_pages.py

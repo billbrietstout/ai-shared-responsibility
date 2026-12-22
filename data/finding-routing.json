@@ -1,47 +1,111 @@
 {
-  "$schema_version": "0.1",
+  "$schema_version": "0.2.0",
   "srf_version": "1.0",
-  "updated": "2026-12-19",
-  "description": "Finding routing reference for the CoSAI AI Shared Responsibility Framework. Severity scoring rates how bad a finding is. This file adds whose queue it goes in and what happens at each severity band. It does not score severity itself. That belongs to the OWASP AIVSS (AI Vulnerability Scoring System) for agentic and AI-specific findings, or CVSS for conventional vulnerabilities in the same stack. A finding scored there, or pre-assigned by the threat-to-accountability crosswalk (/data/threats.json) and the red team scoping tool (/tools/redteam-scope/), routes by SRF layer and operating model to one named persona and one breach action.",
+  "updated": "2026-12-22",
+  "description": "Finding routing reference for the CoSAI AI Shared Responsibility Framework. Severity scoring rates how bad a finding is. This file adds whose queue it goes in and what happens at each severity band. It does not score severity itself. That belongs to the OWASP AIVSS (Agentic AI Vulnerability Scoring System) for agentic findings. Findings that do not meet the AIVSS applicability criteria (AIVSS v1.0 Section 3.4), including conventional vulnerabilities in the same stack, are scored with CVSS v4.0 alone. A finding scored by either method, or pre-assigned by the threat-to-accountability crosswalk (/data/threats.json) and the red team scoping tool (/tools/redteam-scope/), routes by SRF layer and operating model to one named persona and one breach action.",
   "accountability_convention": "One accountable persona per layer per operating model, consistent with /data/threats.json and /data/layers.json. Where the layer's operating-model default is \"shared\" or \"model-evaluation\", the note records the counterparty obligation, because shared is not a valid final answer. breach_action strings follow the kebab-case convention used in /thresholds/gap-register.json and are illustrative escalation ladders, not a fixed controlled vocabulary; adapt them to your own incident and change-management tooling.",
   "severity_bands": [
     {
       "id": "critical",
       "label": "Critical",
       "cvss_style_range": "9.0–10.0",
-      "note": "Score-band cut point follows the CVSS v4.0 qualitative scale that AIVSS v0.8 extends with agentic risk-amplification factors (autonomy, tool use, dynamic identity, persistent memory, self-modification). AIVSS's own published band boundaries are TBD pending the full v0.8 scoring calculator documentation; the qualitative label (Critical/High/Medium/Low/None) is what this routing table keys on, independent of the exact numeric cutoff."
+      "note": "cvss_style_range records the FIRST CVSS v4.0 qualitative band for this label (None 0.0, Low 0.1-3.9, Medium 4.0-6.9, High 7.0-8.9, Critical 9.0-10.0; AIVSS v1.0 Section 3.3). AIVSS v1.0 uses the FIRST band of cvss_score as a row key in Lookup Table AIVSS (Table 12). FIRST bands do not rate AIVSS values, and AIVSS v1.0 publishes no qualitative bands for the AIVSS value itself. Site interpretation: the assessing organization assigns a routing priority band (critical, high, medium, or low). It is not a FIRST rating and AIVSS does not publish it. It is never lower than the FIRST band of cvss_score. For provisional findings, base it on aivss_max. When one vulnerability has several scored paths, use finding_aivss_max (AIVSS v1.0 Section 3.2). This routing table keys on that routing priority band, supplied with the finding, not on a numeric cutoff."
     },
     {
       "id": "high",
       "label": "High",
       "cvss_style_range": "7.0–8.9",
-      "note": "See critical band note on source and TBD numeric precision."
+      "note": "See critical band note on source and band basis."
     },
     {
       "id": "medium",
       "label": "Medium",
       "cvss_style_range": "4.0–6.9",
-      "note": "See critical band note on source and TBD numeric precision."
+      "note": "See critical band note on source and band basis."
     },
     {
       "id": "low",
       "label": "Low",
       "cvss_style_range": "0.1–3.9",
-      "note": "See critical band note on source and TBD numeric precision."
+      "note": "See critical band note on source and band basis."
     }
   ],
   "sources": {
     "aivss": {
-      "name": "OWASP AI Vulnerability Scoring System (AIVSS)",
+      "name": "OWASP Agentic AI Vulnerability Scoring System (AIVSS)",
       "url": "https://aivss.owasp.org/",
-      "version": "v0.8 (released March 2026)",
-      "note": "Extends CVSS v4.0 with agentic risk-amplification factors, producing a contextual 0-10 severity score for agentic AI vulnerabilities. Use for agentic and AI-specific findings; conventional application or infrastructure findings in the same stack may still score under plain CVSS."
+      "document_url": "https://aivss.owasp.org/assets/OWASP-AIVSS-v1.0.pdf",
+      "version": "1.0",
+      "published": "2026-12-22",
+      "publisher": "Jointly published by OWASP AIVSS, AIUC-1, OWASP AI Exchange, and OWASP Citizen Development Top 10",
+      "reference_calculator": "aivss-calc 1.5.0",
+      "lifecycle_status": "active",
+      "verified_on": "2026-12-22",
+      "previous_version": {
+        "version": "0.8",
+        "published": "2026-03-19",
+        "lifecycle_status": "superseded",
+        "superseded_by": "1.0"
+      },
+      "scoring_model": {
+        "base": "CVSS v4.0 cvss_score, computed by the unmodified FIRST algorithm and published unchanged beside AIVSS",
+        "agentic_metrics": [
+          "LC",
+          "CP",
+          "AP",
+          "RH",
+          "ES"
+        ],
+        "effect_classes": [
+          "A2",
+          "A1",
+          "AX",
+          "A0"
+        ],
+        "lookup_tables": [
+          "Lookup Table U (Table 11)",
+          "Lookup Table AIVSS (Table 12)"
+        ],
+        "arithmetic": false,
+        "aivss_floor": "AIVSS is never lower than cvss_score"
+      },
+      "missing_evidence": {
+        "marker": "X",
+        "reported_range": [
+          "aivss_min",
+          "aivss_max"
+        ],
+        "triage_rule": "Triage at aivss_max only when provisional_class is true (AIVSS v1.0 Section 6.9)",
+        "sole_basis_rule": "A provisional_class result must not be the sole basis for accepting risk or approving a release (AIVSS v1.0 Section 6.9)"
+      },
+      "conformance_level_2": {
+        "basis": "SSVC and CISA BOD 26-04 decision table (AIVSS v1.0 Sections 7.3 and 9.1)",
+        "outcomes": [
+          "FSU",
+          "60D",
+          "14D",
+          "3D",
+          "3DF"
+        ],
+        "a2_overlay": "When Effect Class is A2, advance the recommended timeline one tier; never create or remove 3DF",
+        "scope_limit": "BOD 26-04 binds Federal Civilian Executive Branch agencies for in-scope systems; outside that scope the table result is an adopted reference timeline, not BOD compliance (AIVSS v1.0 Section 7.3)",
+        "baseline_rule": "Always report the unmodified BOD baseline beside the AIVSS recommendation (AIVSS v1.0 Section 7.3)",
+        "non_cve_rule": "For findings without a CVE identifier, the table is an informative organizational analogy only, with compliance_applicable=false (AIVSS v1.0 Section 7.3)",
+        "site_note": "Site interpretation: breach_action ladders in this file are illustrative and are not BOD 26-04 timelines."
+      },
+      "note": "AIVSS v1.0 rates the cybersecurity severity of agentic vulnerabilities. It replaces the previous version's arithmetic factors with five categorical agentic metrics, an ordered Effect Class ladder, and two lookup tables. The AIVSS value derives from the FIRST band of cvss_score and an Effect Class set by four metrics (LC, CP, AP, RH); ES affects only the informative uplift value U. AIVSS is never lower than cvss_score. Table 12 is the AIVSS baseline; a report scored under a domain profile must name the profile. Use for agentic findings; findings that do not meet the AIVSS applicability criteria (AIVSS v1.0 Section 3.4), and conventional application or infrastructure findings in the same stack, score under CVSS v4.0 alone."
     },
     "nist_ai_100_2": {
       "name": "NIST AI 100-2 E2023: Adversarial Machine Learning, A Taxonomy and Terminology of Attacks and Mitigations",
       "url": "https://csrc.nist.gov/pubs/ai/100/2/e2023/final",
       "note": "Attack taxonomy referenced by the red team scoping tool; not a severity scorer."
     }
+  },
+  "routing_basis": {
+    "provenance": "site_defined",
+    "band_input": "Site interpretation: the assessing organization assigns a routing priority band. It is not a FIRST rating and AIVSS does not publish it. It is never lower than the FIRST band of cvss_score. For provisional findings, base it on aivss_max. When one vulnerability has several scored paths, use finding_aivss_max (AIVSS v1.0 Section 3.2). Routing keys on that routing priority band, supplied with the finding as a severity_bands id.",
+    "provisional_findings": "Site interpretation: when an AIVSS v1.0 finding has provisional_class true, base the routing priority band on aivss_max, and keep the finding marked provisional. A provisional result must not be the sole basis for accepting risk or approving a release.",
+    "separation": "AIVSS and CVSS own severity. This file owns routing to one accountable persona per layer per operating model and an illustrative breach action."
   },
   "entries": [
     {
