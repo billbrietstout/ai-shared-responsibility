@@ -69,10 +69,29 @@ function modelOf(state) {
 function codes(state, code) {
   return (state.assetIssues || []).filter(function (row) { return row.code === code; });
 }
-function docxPlain(bytes) {
+function docxXml(bytes) {
   const unzipped = fflate.unzipSync(bytes);
-  const xml = fflate.strFromU8(unzipped["word/document.xml"]);
-  return xml.replace(/<w:br\/>/g, "\n").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+  return fflate.strFromU8(unzipped["word/document.xml"]);
+}
+
+function docxParagraphs(bytes) {
+  const xml = docxXml(bytes);
+  return xml.split("</w:p>").map(function (chunk) {
+    return chunk
+      .replace(/<w:tab\b[^/]*\/>/g, " ")
+      .replace(/<w:br\b[^/]*\/>/g, "\n")
+      .replace(/<[^>]+>/g, "")
+      .replace(/&amp;/g, "&")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, "\"")
+      .replace(/\s+/g, " ")
+      .trim();
+  }).filter(Boolean);
+}
+
+function docxPlain(bytes) {
+  return docxParagraphs(bytes).join("\n");
 }
 
 function fixtureExportState() {
@@ -562,48 +581,203 @@ try {
   record("T30", t30ok ? "PASS" : "FAIL", "keys=" + keys.join(",") + " eff=" + n.assets[0].effectiveScope);
 } catch (e) { record("T30", "FAIL", String(e)); }
 
-function assetBlocksById(text, views) {
-  const blob = String(text || "");
-  const starts = (views || []).map(function (v) {
-    const at = blob.indexOf(v.id);
-    if (at < 0) return -1;
-    const nl = blob.lastIndexOf("\n", at);
-    return nl < 0 ? 0 : nl + 1;
-  });
-  return (views || []).map(function (v, i) {
-    const start = starts[i];
-    if (start < 0) return "";
-    let end = blob.length;
-    for (let j = 0; j < starts.length; j++) {
-      if (j === i) continue;
-      const at = starts[j];
-      if (at > start && at < end) end = at;
-    }
-    return blob.slice(start, end);
-  });
+function recHay(rec) {
+  rec = rec || {};
+  return [
+    rec.id, rec.text, rec.authRef, rec.componentRef, rec.scope, rec.scopeLabel,
+    rec.storedScopeLabel, (rec.tags || []).join(" "), (rec.warnings || []).join(" ")
+  ].map(function (part) { return part == null ? "" : String(part); }).join("\n");
 }
 
-function recordHoldsView(block, view) {
-  const blob = String(block || "");
-  if (!view || blob.indexOf(view.id) === -1) return false;
-  if (view.authRef && blob.indexOf(view.authRef) === -1) return false;
-  if (view.componentRef && blob.indexOf(view.componentRef) === -1) return false;
-  if ((view.warnings || []).some(function (w) { return blob.indexOf(w) === -1; })) return false;
-  const folded = blob.toLowerCase().replace(/-/g, " ");
+function firstMatchingId(text, ids) {
+  let best = "";
+  let bestAt = -1;
+  (ids || []).forEach(function (id) {
+    const at = String(text || "").indexOf(id);
+    if (at !== -1 && (bestAt === -1 || at < bestAt)) {
+      best = id;
+      bestAt = at;
+    }
+  });
+  return best;
+}
+
+function groupRecordsFromParts(parts, views) {
+  const ids = (views || []).map(function (v) { return v.id; });
+  const records = [];
+  let current = null;
+  (parts || []).forEach(function (part) {
+    const text = String(part || "").trim();
+    if (!text) return;
+    const id = firstMatchingId(text, ids);
+    if (id && (!current || id !== current.id)) {
+      if (current) records.push(current);
+      current = { id: id, text: text };
+    } else if (current) {
+      current.text += "\n" + text;
+    }
+  });
+  if (current) records.push(current);
+  return records;
+}
+
+function parseMarkdownAssetRecords(md, views) {
+  const blob = String(md || "");
+  const start = blob.indexOf("ASSET BOUNDARIES");
+  let body = start >= 0 ? blob.slice(start) : blob;
+  const nextH = body.search(/\n## /);
+  if (nextH > 0) body = body.slice(0, nextH);
+  const parts = [];
+  let buf = "";
+  body.split(/\n/).forEach(function (line) {
+    if (/^\d+\.\s+/.test(line) && buf) {
+      parts.push(buf);
+      buf = line;
+    } else {
+      buf = buf ? buf + "\n" + line : line;
+    }
+  });
+  if (buf) parts.push(buf);
+  return groupRecordsFromParts(parts, views);
+}
+
+function parseCsvAssetRecords(csv, views) {
+  const rows = parseCsvRecords(csv);
+  let headerIdx = -1;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i] && rows[i][0] === "Asset ID") {
+      headerIdx = i;
+      break;
+    }
+  }
+  if (headerIdx < 0) return [];
+  const header = rows[headerIdx];
+  function col(name) {
+    return header.indexOf(name);
+  }
+  const ids = (views || []).map(function (v) { return v.id; });
+  const records = [];
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const row = rows[i] || [];
+    const first = String(row[0] || "");
+    if (!first || first.charAt(0) === "#") break;
+    if (ids.indexOf(first) === -1) continue;
+    const warnIdx = col("Warnings");
+    const warnRaw = warnIdx >= 0 ? String(row[warnIdx] || "") : "";
+    records.push({
+      id: first,
+      text: row.join(" "),
+      scopeLabel: col("Effective scope") >= 0 ? row[col("Effective scope")] : "",
+      storedScopeLabel: col("Scope (stored)") >= 0 ? row[col("Scope (stored)")] : "",
+      authRef: col("Authorization reference") >= 0 ? row[col("Authorization reference")] : "",
+      componentRef: col("Threat Model component reference") >= 0 ? row[col("Threat Model component reference")] : "",
+      warnings: warnRaw ? warnRaw.split(" | ").filter(Boolean) : []
+    });
+  }
+  return records;
+}
+
+function parseWordAssetRecords(bytes, views) {
+  return groupRecordsFromParts(docxParagraphs(bytes), views);
+}
+
+function parsePreviewAssetRecords(rows, views) {
+  return groupRecordsFromParts(rows, views);
+}
+
+function parsePdfAssetRecords(text, views) {
+  return groupRecordsFromParts(String(text || "").split(/\r?\n/), views);
+}
+
+function recordMatchesView(rec, view, views) {
+  if (!rec || !view || rec.id !== view.id) return false;
+  const hay = recHay(rec);
+  if (view.authRef && hay.indexOf(view.authRef) === -1) return false;
+  if (view.componentRef && hay.indexOf(view.componentRef) === -1) return false;
+  if ((view.warnings || []).some(function (w) { return hay.indexOf(w) === -1; })) return false;
+  let foreign = false;
+  (views || []).forEach(function (other) {
+    if (other.id === view.id) return;
+    if (other.authRef && hay.indexOf(other.authRef) !== -1) foreign = true;
+    if (other.componentRef && hay.indexOf(other.componentRef) !== -1) foreign = true;
+  });
+  if (foreign) return false;
+  if (rec.scope && rec.scope === view.effectiveScope) return true;
+  if (rec.scopeLabel && rec.scopeLabel === view.effectiveScopeLabel) return true;
+  const folded = hay.toLowerCase().replace(/-/g, " ");
   const eff = String(view.effectiveScope || "").toLowerCase().replace(/-/g, " ");
   const label = String(view.effectiveScopeLabel || "").toLowerCase().replace(/-/g, " ");
   const tags = (view.tags || []).join(" ");
-  if (eff && folded.indexOf(eff) === -1 && folded.indexOf(label) === -1 && blob.indexOf(tags) === -1) return false;
-  return true;
+  if (tags && hay.indexOf(tags) !== -1) return true;
+  if (label && folded.indexOf(label) !== -1) return true;
+  if (eff && folded.indexOf(eff) !== -1) return true;
+  return false;
 }
 
-function outputHoldsViews(text, views) {
-  const blocks = assetBlocksById(text, views);
-  return (views || []).every(function (v, i) { return recordHoldsView(blocks[i], v); });
+function verifyAssetRecords(records, views) {
+  if (!Array.isArray(records) || !Array.isArray(views) || records.length !== views.length) return false;
+  const actualIds = records.map(function (r) { return r.id; });
+  const expectedIds = views.map(function (v) { return v.id; });
+  if (actualIds.join(",") !== expectedIds.join(",")) return false;
+  const counts = {};
+  actualIds.forEach(function (id) { counts[id] = (counts[id] || 0) + 1; });
+  if (expectedIds.some(function (id) { return counts[id] !== 1; })) return false;
+  return views.every(function (v, i) { return recordMatchesView(records[i], v, views); });
 }
 
-function swapAuthAndComponent(text) {
-  return String(text).split("AUTH-LIVE").join("\0").split("cmp.sis-1").join("AUTH-LIVE").split("\0").join("cmp.sis-1");
+function mutateSwapRefs(records) {
+  return (records || []).map(function (r) {
+    const next = Object.assign({}, r, {
+      warnings: (r.warnings || []).slice(),
+      tags: (r.tags || []).slice()
+    });
+    next.text = String(next.text || "").split("AUTH-LIVE").join("\0").split("cmp.sis-1").join("AUTH-LIVE").split("\0").join("cmp.sis-1");
+    if (next.authRef === "AUTH-LIVE") next.authRef = "cmp.sis-1";
+    else if (next.authRef === "cmp.sis-1") next.authRef = "AUTH-LIVE";
+    if (next.componentRef === "cmp.sis-1") next.componentRef = "AUTH-LIVE";
+    else if (next.componentRef === "AUTH-LIVE") next.componentRef = "cmp.sis-1";
+    return next;
+  });
+}
+
+function mutateReverse(records) {
+  return (records || []).slice().reverse();
+}
+
+function mutateWrongScope(records, views) {
+  const next = (records || []).map(function (r) {
+    return Object.assign({}, r, {
+      warnings: (r.warnings || []).slice(),
+      tags: (r.tags || []).slice()
+    });
+  });
+  let idx = (views || []).findIndex(function (v) {
+    return v.effectiveScope === "out-of-scope" || v.effectiveScope === "read-only";
+  });
+  if (idx < 0) idx = 0;
+  const rec = next[idx];
+  if (!rec) return next;
+  rec.scope = "in-scope";
+  rec.scopeLabel = "In scope";
+  rec.storedScopeLabel = "In scope";
+  rec.tags = ["[IN SCOPE]"];
+  rec.text = String(rec.text || "")
+    .replace(/Out of scope/gi, "In scope")
+    .replace(/Read-only/gi, "In scope")
+    .replace(/out of scope/gi, "in scope")
+    .replace(/read only/gi, "in scope")
+    .replace(/\[NO WRITES\]/g, "[IN SCOPE]")
+    .replace(/\[OUT OF SCOPE\]/g, "[IN SCOPE]")
+    .replace(/\[SAFETY-CRITICAL\]/g, "[IN SCOPE]");
+  return next;
+}
+
+function t31Negatives(records, views) {
+  return {
+    swap: !verifyAssetRecords(mutateSwapRefs(records), views),
+    reverse: !verifyAssetRecords(mutateReverse(records), views),
+    scope: !verifyAssetRecords(mutateWrongScope(records, views), views)
+  };
 }
 
 const t31State = clone(donated);
@@ -615,14 +789,31 @@ try {
   t31Model = modelOf(t31State);
   const md = Export.renderMarkdown(t31Model);
   const csv = Export.renderCsv(t31Model);
-  const docx = docxPlain(Export.renderDocx(t31Model, fflate));
-  const preview = (t31Model.assetViews || []).map(function (v) { return v.calloutLine + " " + (v.lines || []).join(" "); }).join("\n");
-  const ids = t31Model.assetViews.map(function (v) { return v.id; }).join(",");
+  const docxBytes = Export.renderDocx(t31Model, fflate);
   const views = t31Model.assetViews;
-  const allHold = outputHoldsViews(preview, views) && outputHoldsViews(md, views) &&
-    outputHoldsViews(csv, views) && outputHoldsViews(docx, views);
-  global.__t31 = { ids: ids, md: md, csv: csv, docx: docx, preview: preview, views: views, allHold: allHold };
-  record("T31-TEXT", ids === "AST-03,AST-01,AST-02" && allHold ? "PASS" : "FAIL", ids + " hold=" + allHold);
+  const ids = views.map(function (v) { return v.id; }).join(",");
+  const parsed = {
+    markdown: parseMarkdownAssetRecords(md, views),
+    csv: parseCsvAssetRecords(csv, views),
+    word: parseWordAssetRecords(docxBytes, views)
+  };
+  const positives = {
+    markdown: verifyAssetRecords(parsed.markdown, views),
+    csv: verifyAssetRecords(parsed.csv, views),
+    word: verifyAssetRecords(parsed.word, views)
+  };
+  const negatives = {
+    markdown: t31Negatives(parsed.markdown, views),
+    csv: t31Negatives(parsed.csv, views),
+    word: t31Negatives(parsed.word, views)
+  };
+  const allHold = positives.markdown && positives.csv && positives.word;
+  const allNeg = ["markdown", "csv", "word"].every(function (fmt) {
+    return negatives[fmt].swap && negatives[fmt].reverse && negatives[fmt].scope;
+  });
+  global.__t31 = { ids: ids, md: md, csv: csv, views: views, parsed: parsed, positives: positives, negatives: negatives, allHold: allHold };
+  record("T31-TEXT", ids === "AST-03,AST-01,AST-02" && allHold && allNeg ? "PASS" : "FAIL",
+    ids + " hold=" + allHold + " neg=" + allNeg + " " + JSON.stringify({ positives: positives, negatives: negatives }));
 } catch (e) { record("T31-TEXT", "FAIL", String(e)); global.__t31 = { views: [], allHold: false }; }
 
 try {
@@ -911,19 +1102,12 @@ async function browserSuite() {
       pdfText.indexOf("IN-SCOPE LAYERS (TESTED)") !== -1 &&
       pdfText.indexOf("ASSET BOUNDARIES: READ BEFORE TESTING") < pdfText.indexOf("IN-SCOPE LAYERS (TESTED)") ? "PASS" : "FAIL",
       pdfText.slice(0, 240).replace(/\s+/g, " "));
-    const recPreview = await page.evaluate(function () {
-      const rec = document.querySelector("#record");
-      return rec ? rec.textContent : "";
+    const previewRows = await page.evaluate(function () {
+      const items = document.querySelectorAll("#record .rec-asset-box ol li");
+      return Array.prototype.map.call(items, function (li) { return li.textContent || ""; });
     });
     const t31views = (global.__t31 && global.__t31.views) || viewsOf(withAssets);
-    const t31pdfOk = outputHoldsViews(pdfText, t31views);
-    const t31prevOk = outputHoldsViews(recPreview, t31views);
     const t31textOk = global.__t31 && global.__t31.allHold && global.__t31.ids === "AST-03,AST-01,AST-02";
-    const swappedPdf = swapAuthAndComponent(pdfText);
-    const t31swapFails = t31pdfOk && !outputHoldsViews(swappedPdf, t31views);
-    record("T31", t31textOk && t31pdfOk && t31prevOk && t31swapFails ? "PASS" : "FAIL",
-      "text=" + t31textOk + " pdf=" + t31pdfOk + " preview=" + t31prevOk + " swapFails=" + t31swapFails);
-    record("T31-SWAP", t31swapFails ? "PASS" : "FAIL", "swapped AUTH-LIVE and cmp.sis-1 must fail the per-record check");
 
     await page.click("#btn-download");
     await page.click("#btn-word");
@@ -936,6 +1120,31 @@ async function browserSuite() {
     });
     const docxPath = "/tmp/redteam-assets-t28.docx";
     fs.writeFileSync(docxPath, Buffer.from(docxB64, "base64"));
+    const liveWordBytes = Buffer.from(docxB64, "base64");
+    const formats = {
+      preview: parsePreviewAssetRecords(previewRows, t31views),
+      markdown: (global.__t31 && global.__t31.parsed && global.__t31.parsed.markdown) || parseMarkdownAssetRecords(Export.renderMarkdown(modelOf(withAssets)), t31views),
+      csv: (global.__t31 && global.__t31.parsed && global.__t31.parsed.csv) || parseCsvAssetRecords(Export.renderCsv(modelOf(withAssets)), t31views),
+      word: parseWordAssetRecords(liveWordBytes, t31views),
+      pdf: parsePdfAssetRecords((function () {
+        const marker = "---ALL---";
+        const at = pdfText.indexOf(marker);
+        return at >= 0 ? pdfText.slice(at + marker.length) : pdfText;
+      })(), t31views)
+    };
+    const t31pos = {};
+    const t31neg = {};
+    ["preview", "markdown", "csv", "word", "pdf"].forEach(function (fmt) {
+      t31pos[fmt] = verifyAssetRecords(formats[fmt], t31views);
+      t31neg[fmt] = t31Negatives(formats[fmt], t31views);
+    });
+    const allPositivePass = ["preview", "markdown", "csv", "word", "pdf"].every(function (fmt) { return t31pos[fmt]; });
+    const allNegativeFail = ["preview", "markdown", "csv", "word", "pdf"].every(function (fmt) {
+      return t31neg[fmt].swap && t31neg[fmt].reverse && t31neg[fmt].scope;
+    });
+    record("T31", t31textOk && allPositivePass && allNegativeFail ? "PASS" : "FAIL",
+      JSON.stringify({ ids: t31views.map(function (v) { return v.id; }), positives: t31pos, negatives: t31neg, allNegativeFail: allNegativeFail }));
+    record("T31-NEG", allNegativeFail ? "PASS" : "FAIL", JSON.stringify(t31neg));
     const layout = "Letter paper, portrait, 1 inch margins, LibreOffice Writer (headless conversion to PDF), document default font and size";
     let soffice = "";
     ["soffice", "libreoffice"].forEach(function (bin) {
@@ -1068,16 +1277,24 @@ async function browserSuite() {
       "inside=True\n" +
       "warn_all=True\n" +
       "missing_box=False\n" +
+      "content_mark=False\n" +
       "for pi,page in enumerate(doc):\n" +
       "    text=pages[pi]\n" +
-      "    asset_page=('ASSET BOUNDARIES' in text) or ('AST-' in text) or ('SPAN-NOTE' in text)\n" +
+      "    has_heading=('ASSET BOUNDARIES' in text)\n" +
+      "    has_continued=('(continued)' in text.lower())\n" +
+      "    has_note=('SPAN-NOTE' in text) or ('boundary restriction' in text)\n" +
+      "    has_id=('AST-' in text)\n" +
+      "    asset_page=has_heading or has_continued or has_note or has_id\n" +
+      "    if pi>0 and (has_continued or has_note or has_id or has_heading):\n" +
+      "        content_mark=True\n" +
       "    if asset_page and BANNER not in text: warn_all=False\n" +
       "    rects=[d['rect'] for d in page.get_drawings() if d.get('rect') and d['rect'].width>180 and d['rect'].height>18]\n" +
       "    if asset_page and not rects:\n" +
       "        missing_box=True\n" +
       "        inside=False\n" +
       "        continue\n" +
-      "    if not rects: continue\n" +
+      "    if not asset_page:\n" +
+      "        continue\n" +
       "    outer=max(rects, key=lambda r: r.width*r.height)\n" +
       "    inner=min(rects, key=lambda r: r.width*r.height) if len(rects)>1 else outer\n" +
       "    for block in page.get_text('dict').get('blocks', []):\n" +
@@ -1106,6 +1323,7 @@ async function browserSuite() {
       "print('HEADGAP', head_gap)\n" +
       "print('MISSINGBOX', missing_box)\n" +
       "print('WARNALL', warn_all)\n" +
+      "print('CONTENTMARK', content_mark)\n" +
       "print('BOX', inside and title_clear and head_gap and (not missing_box))\n"
     ], { encoding: "utf8" });
     record("T27", t27.indexOf("P1 True") !== -1 && t27.indexOf("P1W True") !== -1 &&
@@ -1114,7 +1332,7 @@ async function browserSuite() {
     record("R-PDF-BOX", t27.indexOf("SPAN True") !== -1 && t27.indexOf("BOX True") !== -1 &&
       t27.indexOf("P1W True") !== -1 && t27.indexOf("TITLECLEAR True") !== -1 &&
       t27.indexOf("HEADGAP True") !== -1 && t27.indexOf("WARNALL True") !== -1 &&
-      t27.indexOf("MISSINGBOX False") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
+      t27.indexOf("MISSINGBOX False") !== -1 && t27.indexOf("CONTENTMARK True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
 
     const cuePage = await browser.newPage();
     await cuePage.setViewport({ width: 1280, height: 900 });
@@ -1132,7 +1350,7 @@ async function browserSuite() {
     record("R-LAYER-CUE", cueText.indexOf("UNRESOLVED") !== -1 && cueText.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", cueText);
     const cueInv = clone(donated);
     cueInv.model = "Self-Managed";
-    cueInv.modelOwnership = "";
+    cueInv.modelOwnership = "customer_owned";
     cueInv.layers.L5.ownerType = "";
     cueInv.assets = [{ name: "Flag host", layers: ["L5"], scope: "in-scope", safetyCritical: "yes", note: "n" }];
     const cuePage2 = await browser.newPage();
@@ -1144,15 +1362,38 @@ async function browserSuite() {
       return cue ? cue.textContent : "";
     });
     const ownerChanged = await cuePage2.evaluate(function () {
+      function selectedOwner(card) {
+        const active = card && card.querySelector('.seg__btn.is-active, .seg__btn[aria-pressed="true"]');
+        if (active) return active.getAttribute("data-owner") || "";
+        const focused = document.activeElement;
+        if (card && focused && card.contains(focused) && focused.getAttribute("data-owner")) {
+          return focused.getAttribute("data-owner") || "";
+        }
+        return "";
+      }
       const card = document.querySelector('[data-layer-id="L5"]');
+      const initialOwner = selectedOwner(card);
       const btn = card && card.querySelector('.seg__btn[data-owner="customer"]');
-      if (!btn) return { missing: true, changed: false, text: "" };
+      if (!btn) {
+        return { missing: true, changed: false, initialOwner: initialOwner, afterOwner: "", expectedOwner: "customer", text: "" };
+      }
       btn.click();
+      const afterCard = document.querySelector('[data-layer-id="L5"]');
+      const afterOwner = selectedOwner(afterCard);
       const cue = document.querySelector('[data-layer-id="L5"] .layer-asset-cue');
-      return { missing: false, changed: true, text: cue ? cue.textContent : "" };
+      return {
+        missing: false,
+        initialOwner: initialOwner,
+        afterOwner: afterOwner,
+        expectedOwner: "customer",
+        ownerChanged: !!(afterOwner && afterOwner !== initialOwner && afterOwner === "customer"),
+        text: cue ? cue.textContent : ""
+      };
     });
     record("R-LAYER-CUE-INVALID", cueInvalid.indexOf("UNCONFIRMED") !== -1 && cueInvalid.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", cueInvalid);
-    record("R-LAYER-CUE-LIVE", !ownerChanged.missing && ownerChanged.changed &&
+    record("R-LAYER-CUE-LIVE", !ownerChanged.missing && ownerChanged.ownerChanged &&
+      !!ownerChanged.afterOwner && ownerChanged.afterOwner !== ownerChanged.initialOwner &&
+      ownerChanged.afterOwner === ownerChanged.expectedOwner &&
       (ownerChanged.text.indexOf("UNCONFIRMED") !== -1 || ownerChanged.text.indexOf("INVALID") !== -1) &&
       ownerChanged.text.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", JSON.stringify(ownerChanged));
 
