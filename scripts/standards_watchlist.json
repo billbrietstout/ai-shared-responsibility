@@ -1,0 +1,95 @@
+{
+  "updated": "2026-12-22",
+  "description": "Pinned bibliographic watch list for non-regulation standards cited outside data/regulations.json. Public metadata only. No proprietary standard text.",
+  "stale_threshold_days": 180,
+  "effective_date_lookahead_days": 180,
+  "owner": "standards-catalog",
+  "items": [
+    {
+      "id": "aivss",
+      "name": "OWASP AI Vulnerability Scoring System (AIVSS)",
+      "body": "OWASP",
+      "url": "https://aivss.owasp.org/",
+      "feed_url": "https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system/commits/master.atom",
+      "pinned_version": "0.8",
+      "cadence": "fast",
+      "cited_in": ["data/finding-routing.json"],
+      "owner": "standards-catalog",
+      "lifecycle": "active",
+      "last_verified": "2026-12-19",
+      "srf_layers": [],
+      "scope": "severity-scoring",
+      "check_signals": [
+        "link",
+        "version",
+        "feed",
+        "superseded",
+        "etag",
+        "hash"
+      ],
+      "version_pattern": "(?i)\\bv?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)\\b",
+      "superseded_patterns": [
+        "superseded",
+        "withdrawn",
+        "deprecated",
+        "replaced by"
+      ]
+    },
+    {
+      "id": "cvss-v4",
+      "name": "Common Vulnerability Scoring System v4.0",
+      "body": "FIRST",
+      "url": "https://www.first.org/cvss/v4.0/specification-document",
+      "pinned_version": "4.0",
+      "cadence": "slow",
+      "cited_in": ["data/finding-routing.json"],
+      "owner": "standards-catalog",
+      "lifecycle": "active",
+      "last_verified": "2026-12-19",
+      "srf_layers": [],
+      "scope": "severity-scoring",
+      "check_signals": [
+        "link",
+        "version",
+        "superseded",
+        "etag",
+        "hash"
+      ],
+      "version_pattern": "(?i)\\bv?([0-9]+\\.[0-9]+)\\b",
+      "superseded_patterns": [
+        "superseded",
+        "withdrawn",
+        "deprecated",
+        "replaced by"
+      ]
+    },
+    {
+      "id": "nist-ai-100-2",
+      "name": "NIST AI 100-2 E2023: Adversarial Machine Learning, A Taxonomy and Terminology of Attacks and Mitigations",
+      "body": "NIST",
+      "url": "https://csrc.nist.gov/pubs/ai/100/2/e2023/final",
+      "pinned_version": "e2023",
+      "cadence": "fast",
+      "cited_in": ["data/finding-routing.json"],
+      "owner": "standards-catalog",
+      "lifecycle": "active",
+      "last_verified": "2026-12-19",
+      "srf_layers": [],
+      "scope": "attack-taxonomy",
+      "check_signals": [
+        "link",
+        "version",
+        "superseded",
+        "etag",
+        "hash"
+      ],
+      "version_pattern": "(?i)\\b(e20[0-9]{2})\\b",
+      "superseded_patterns": [
+        "superseded",
+        "withdrawn",
+        "deprecated",
+        "replaced by"
+      ]
+    }
+  ]
+}

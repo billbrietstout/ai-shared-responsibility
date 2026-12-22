@@ -1,0 +1,59 @@
+name: Standards monitor
+
+# Weekly read-only check of data/regulations.json instruments plus the
+# pinned watch list in scripts/standards_watchlist.json. Writes a dated
+# JSON report and Markdown summary. Opens or updates one GitHub Issue
+# only when actionable findings exist. Never edits data/. Zero bot
+# tokens: uses the default GITHUB_TOKEN.
+# Schedule: 15:00 UTC Monday (one hour before the threat link check).
+
+on:
+  schedule:
+    - cron: "0 15 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Write the report and print the summary. Do not open or edit a GitHub Issue."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: standards-monitor
+  cancel-in-progress: false
+
+jobs:
+  standards-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run standards update check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          extra=()
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            extra+=(--dry-run)
+          else
+            extra+=(--open-issue)
+          fi
+          python3 scripts/standards_update_check.py \
+            --out-dir reports/standards-monitor \
+            "${extra[@]}"
+
+      - name: Upload standards monitor report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standards-monitor-report
+          path: reports/standards-monitor/
