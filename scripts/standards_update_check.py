@@ -107,6 +107,16 @@ def version_tuple(value: str) -> tuple[int, ...]:
     return tuple(parts) if parts else (0,)
 
 
+def version_key(value: str | None) -> str:
+    return (value or "").strip().lower().lstrip("v")
+
+
+def versions_differ(left: str | None, right: str | None) -> bool:
+    if not left or not right:
+        return bool(left or right)
+    return version_key(left) != version_key(right)
+
+
 def extract_versions(text: str, pattern: str | None) -> list[str]:
     if not pattern or not text:
         return []
@@ -116,7 +126,7 @@ def extract_versions(text: str, pattern: str | None) -> list[str]:
     for item in found:
         value = item if isinstance(item, str) else item[0]
         value = value.strip()
-        key = value.lower()
+        key = version_key(value)
         if value and key not in seen:
             seen.add(key)
             versions.append(value)
@@ -124,32 +134,53 @@ def extract_versions(text: str, pattern: str | None) -> list[str]:
 
 
 def pick_current_version(pinned: str | None, found: list[str]) -> str | None:
+    """Pick the highest name-anchored match. Never use an unscoped decimal from the page."""
     if not found:
         return None
-    if pinned:
-        pinned_key = pinned.lower().lstrip("v")
-        others = [
-            item
-            for item in found
-            if item.lower().lstrip("v") != pinned_key
-        ]
-        if others:
-            return max(others, key=version_tuple)
-        for item in found:
-            if item.lower().lstrip("v") == pinned_key:
-                return item
-    return max(found, key=version_tuple)
+    unique = []
+    seen: set[str] = set()
+    for item in found:
+        key = version_key(item)
+        if key and key not in seen:
+            seen.add(key)
+            unique.append(item)
+    if not unique:
+        return None
+    return max(unique, key=version_tuple)
 
 
-def notice_hits(text: str, patterns: list[str] | tuple[str, ...]) -> list[str]:
+def compile_notice_pattern(pattern: str) -> re.Pattern[str]:
+    token = (pattern or "").strip()
+    if not token:
+        return re.compile(r"(?!x)x")
+    if token.startswith("(?") or "\\" in token or token.startswith("^"):
+        return re.compile(token, re.IGNORECASE)
+    escaped = re.escape(token)
+    if " " in token:
+        return re.compile(escaped, re.IGNORECASE)
+    return re.compile(r"\b" + escaped + r"\b", re.IGNORECASE)
+
+
+def notice_hits(
+    text: str,
+    patterns: list[str] | tuple[str, ...],
+    context_terms: list[str] | tuple[str, ...] | None = None,
+    window: int = 96,
+) -> list[str]:
     if not text:
         return []
-    lowered = text.lower()
     hits = []
     for pattern in patterns:
-        token = pattern.lower()
-        if token and token in lowered:
-            hits.append(pattern)
+        rx = compile_notice_pattern(pattern)
+        for match in rx.finditer(text):
+            if context_terms:
+                start = max(0, match.start() - window)
+                end = min(len(text), match.end() + window)
+                snippet = text[start:end].lower()
+                if not any(term.lower() in snippet for term in context_terms):
+                    continue
+            hits.append(match.group(0))
+            break
     return hits
 
 
@@ -567,6 +598,7 @@ def load_watch_targets(
                 "check_signals": ["link", "freshness", "lifecycle"],
                 "version_pattern": None,
                 "superseded_patterns": list(DEFAULT_SUPERSEDED_PATTERNS),
+                "superseded_context": [],
                 "sources_anchor": (source_row or {}).get("anchor"),
                 "sources_url": (source_row or {}).get("url"),
             }
@@ -604,6 +636,7 @@ def load_watch_targets(
                 "superseded_patterns": list(
                     item.get("superseded_patterns") or DEFAULT_SUPERSEDED_PATTERNS
                 ),
+                "superseded_context": list(item.get("superseded_context") or []),
                 "sources_anchor": None,
                 "sources_url": None,
             }
@@ -679,28 +712,16 @@ def check_target(
             found = extract_versions(text, target["version_pattern"])
             extracted = pick_current_version(target.get("pinned_version"), found)
             pinned = target.get("pinned_version")
-            prev = (previous.get(url) or {}).get("extracted_version")
-            if extracted and pinned:
-                if extracted.lower().lstrip("v") != str(pinned).lower().lstrip("v"):
-                    findings.append(
-                        finding(
-                            source_id=source_id,
-                            url=url,
-                            observed_signal="version_changed",
-                            previous_value=prev or pinned,
-                            current_value=extracted,
-                            owner=owner,
-                            layer=layer,
-                            scope=scope,
-                        )
-                    )
-            elif prev and extracted and prev != extracted:
+            prev_raw = (previous.get(url) or {}).get("extracted_version") or ""
+            prev = prev_raw or None
+            comparison = prev if prev else pinned
+            if extracted and comparison and versions_differ(comparison, extracted):
                 findings.append(
                     finding(
                         source_id=source_id,
                         url=url,
                         observed_signal="version_changed",
-                        previous_value=prev,
+                        previous_value=prev if prev else pinned,
                         current_value=extracted,
                         owner=owner,
                         layer=layer,
@@ -709,7 +730,11 @@ def check_target(
                 )
             snapshot[url]["extracted_version"] = extracted or ""
         if "superseded" in signals:
-            notice = notice_hits(text, target.get("superseded_patterns") or [])
+            notice = notice_hits(
+                text,
+                target.get("superseded_patterns") or [],
+                context_terms=target.get("superseded_context") or None,
+            )
             if notice:
                 findings.append(
                     finding(
@@ -968,6 +993,7 @@ def build_report(
     transport: Transport,
     previous: dict[str, dict[str, Any]],
     force_slow_content: bool,
+    watchlist_only: bool = False,
 ) -> dict[str, Any]:
     stale_threshold_days = int(
         watchlist.get("stale_threshold_days")
@@ -976,6 +1002,8 @@ def build_report(
     )
     lookahead_days = int(watchlist.get("effective_date_lookahead_days") or 180)
     targets = load_watch_targets(regulations, sources, watchlist)
+    if watchlist_only:
+        targets = [row for row in targets if row["layer"] == "watchlist"]
     observations: list[dict[str, Any]] = []
     findings: list[dict[str, Any]] = []
     warnings: list[dict[str, Any]] = []
@@ -1091,81 +1119,91 @@ def render_issue_body(report: dict[str, Any]) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def open_or_update_issue(body: str, *, dry_run: bool) -> int:
-    if dry_run:
-        print("Dry run: skipping GitHub Issue create/update.")
-        return 0
+def default_gh_runner(args: list[str]) -> subprocess.CompletedProcess[str]:
     env = os.environ.copy()
     env["GH_PROMPT_DISABLED"] = "1"
     env.setdefault("GH_NO_UPDATE_NOTIFIER", "1")
-    listed = subprocess.run(
+    return subprocess.run(
+        ["gh", *args],
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
+
+
+def open_or_update_issue(
+    body: str,
+    *,
+    dry_run: bool,
+    runner: Callable[[list[str]], subprocess.CompletedProcess[str]] | None = None,
+) -> int:
+    if dry_run:
+        print("Dry run: skipping GitHub Issue create/update.")
+        return 0
+    run_gh = runner or default_gh_runner
+    listed = run_gh(
         [
-            "gh",
             "issue",
             "list",
             "--state",
             "open",
             "--search",
             ISSUE_TITLE,
+            "--limit",
+            "200",
             "--json",
             "title,number",
-        ],
-        check=False,
-        capture_output=True,
-        text=True,
-        env=env,
+        ]
     )
+    if listed.returncode != 0:
+        print(listed.stderr or listed.stdout, file=sys.stderr)
+        print("Could not list open standards monitor issues.")
+        return 1
+    try:
+        rows = json.loads(listed.stdout or "[]")
+    except json.JSONDecodeError as exc:
+        print(f"issue list was not JSON: {exc}", file=sys.stderr)
+        return 1
+    if not isinstance(rows, list):
+        print("issue list was not a JSON array.", file=sys.stderr)
+        return 1
     existing_number = None
-    if listed.returncode == 0:
-        try:
-            rows = json.loads(listed.stdout or "[]")
-        except json.JSONDecodeError:
-            rows = []
-        for row in rows:
-            if row.get("title") == ISSUE_TITLE:
-                existing_number = row.get("number")
-                break
+    for row in rows:
+        if isinstance(row, dict) and row.get("title") == ISSUE_TITLE:
+            existing_number = row.get("number")
+            break
     with _temp_body(body) as body_path:
         if existing_number is not None:
-            edited = subprocess.run(
+            edited = run_gh(
                 [
-                    "gh",
                     "issue",
                     "edit",
                     str(existing_number),
                     "--body-file",
                     str(body_path),
-                ],
-                check=False,
-                capture_output=True,
-                text=True,
-                env=env,
+                ]
             )
             if edited.returncode != 0:
                 print(edited.stderr or edited.stdout, file=sys.stderr)
                 print("Could not update the standards monitor issue.")
-                return 0
+                return 1
             print(f"Updated issue #{existing_number}")
             return 0
-        created = subprocess.run(
+        created = run_gh(
             [
-                "gh",
                 "issue",
                 "create",
                 "--title",
                 ISSUE_TITLE,
                 "--body-file",
                 str(body_path),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
-            env=env,
+            ]
         )
         if created.returncode != 0:
             print(created.stderr or created.stdout, file=sys.stderr)
             print("Could not open the standards monitor issue.")
-            return 0
+            return 1
         print(created.stdout.strip())
     return 0
 
@@ -1222,6 +1260,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--timeout", type=float, default=25)
     parser.add_argument("--user-agent", default=USER_AGENT)
     parser.add_argument("--include-slow-content", action="store_true")
+    parser.add_argument(
+        "--watchlist-only",
+        action="store_true",
+        help="Check scripts/standards_watchlist.json only. Skip data/regulations.json.",
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--open-issue", action="store_true")
     parser.add_argument(
@@ -1232,7 +1275,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def run(args: argparse.Namespace, transport: Transport | None = None) -> int:
+def run(
+    args: argparse.Namespace,
+    transport: Transport | None = None,
+    gh_runner: Callable[[list[str]], subprocess.CompletedProcess[str]] | None = None,
+) -> int:
     root = args.repo_root.resolve()
     regulations_path = args.regulations or (root / "data" / "regulations.json")
     sources_path = args.sources or (root / "data" / "sources.json")
@@ -1262,6 +1309,7 @@ def run(args: argparse.Namespace, transport: Transport | None = None) -> int:
         transport=transport,
         previous=previous,
         force_slow_content=args.include_slow_content,
+        watchlist_only=args.watchlist_only,
     )
     json_path, md_path = write_outputs(args.out_dir, report)
     issue_body = render_issue_body(report)
@@ -1276,7 +1324,9 @@ def run(args: argparse.Namespace, transport: Transport | None = None) -> int:
     print(f"Wrote {json_path}")
     print(f"Wrote {md_path}")
     if args.open_issue and report["has_actionable_findings"]:
-        return open_or_update_issue(issue_body, dry_run=args.dry_run)
+        return open_or_update_issue(
+            issue_body, dry_run=args.dry_run, runner=gh_runner
+        )
     if args.open_issue and args.dry_run:
         print("Dry run: no actionable findings, no issue.")
     elif args.open_issue:

@@ -10,7 +10,7 @@
       "name": "OWASP AI Vulnerability Scoring System (AIVSS)",
       "body": "OWASP",
       "url": "https://aivss.owasp.org/",
-      "feed_url": "https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system/commits/master.atom",
+      "feed_url": "https://github.com/OWASP/www-project-artificial-intelligence-vulnerability-scoring-system/commits/main.atom",
       "pinned_version": "0.8",
       "cadence": "fast",
       "cited_in": ["data/finding-routing.json"],
@@ -27,13 +27,14 @@
         "etag",
         "hash"
       ],
-      "version_pattern": "(?i)\\bv?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)\\b",
+      "version_pattern": "(?i)\\bAIVSS\\s+v?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)\\b",
       "superseded_patterns": [
-        "superseded",
-        "withdrawn",
-        "deprecated",
-        "replaced by"
-      ]
+        "\\bsuperseded\\b",
+        "\\bwithdrawn\\b",
+        "\\bdeprecated\\b",
+        "\\breplaced by\\b"
+      ],
+      "superseded_context": ["AIVSS", "AI Vulnerability Scoring"]
     },
     {
       "id": "cvss-v4",
@@ -51,17 +52,10 @@
       "check_signals": [
         "link",
         "version",
-        "superseded",
         "etag",
         "hash"
       ],
-      "version_pattern": "(?i)\\bv?([0-9]+\\.[0-9]+)\\b",
-      "superseded_patterns": [
-        "superseded",
-        "withdrawn",
-        "deprecated",
-        "replaced by"
-      ]
+      "version_pattern": "(?i)\\bCVSS\\s+v?([0-9]+\\.[0-9]+)\\b"
     },
     {
       "id": "nist-ai-100-2",
@@ -83,13 +77,14 @@
         "etag",
         "hash"
       ],
-      "version_pattern": "(?i)\\b(e20[0-9]{2})\\b",
+      "version_pattern": "(?i)\\b(?:NIST\\s+)?AI\\s*100[- ]?2\\s*(E20[0-9]{2})\\b",
       "superseded_patterns": [
-        "superseded",
-        "withdrawn",
-        "deprecated",
-        "replaced by"
-      ]
+        "\\bsuperseded\\b",
+        "\\bwithdrawn\\b",
+        "\\bdeprecated\\b",
+        "\\breplaced by\\b"
+      ],
+      "superseded_context": ["AI 100-2", "NIST AI"]
     }
   ]
 }

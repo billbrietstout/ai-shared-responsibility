@@ -15,6 +15,7 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from types import SimpleNamespace
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +30,7 @@ WATCHLIST = ROOT / "scripts" / "standards_watchlist.json"
 AIVSS_URL = "https://aivss.owasp.org/"
 AIVSS_FEED = (
     "https://github.com/OWASP/www-project-artificial-intelligence-"
-    "vulnerability-scoring-system/commits/master.atom"
+    "vulnerability-scoring-system/commits/main.atom"
 )
 CVSS_URL = "https://www.first.org/cvss/v4.0/specification-document"
 NIST_URL = "https://csrc.nist.gov/pubs/ai/100/2/e2023/final"
@@ -74,12 +75,12 @@ def aivss_table(*, version: str, feed: str, extra: dict | None = None) -> dict:
         CVSS_URL: {
             "status": 200,
             "headers": {"ETag": 'W/"cvss-4.0"'},
-            "body": "<html><body>CVSS v4.0 specification</body></html>",
+            "body": read(FIXTURES / "cvss-live-excerpt.html"),
         },
         NIST_URL: {
             "status": 200,
             "headers": {"ETag": 'W/"e2023"'},
-            "body": "<html><body>NIST AI 100-2 e2023 final</body></html>",
+            "body": read(FIXTURES / "nist-live-excerpt.html"),
         },
     }
     if extra:
@@ -515,15 +516,17 @@ class StandardsMonitorTests(unittest.TestCase):
         self.assertIn("dry_run", parsed["on"]["workflow_dispatch"]["inputs"])
         self.assertEqual(parsed["permissions"]["contents"], "read")
         self.assertEqual(parsed["permissions"]["issues"], "write")
+        self.assertEqual(parsed["permissions"]["actions"], "read")
         job = parsed["jobs"]["standards-monitor"]
         run_steps = [
             step.get("run", "")
             for step in job["steps"]
             if isinstance(step, dict)
         ]
-        self.assertTrue(
-            any("scripts/standards_update_check.py" in item for item in run_steps)
-        )
+        joined = "\n".join(run_steps)
+        self.assertIn("scripts/standards_update_check.py", joined)
+        self.assertIn("gh run download", joined)
+        self.assertIn("--baseline", joined)
         self.assertTrue(
             any("upload-artifact" in json.dumps(step) for step in job["steps"])
         )
@@ -537,6 +540,144 @@ class StandardsMonitorTests(unittest.TestCase):
         ]
         for path in paths:
             self.assert_no_dashes(read(path), str(path))
+
+    def test_live_excerpts_do_not_pick_arxiv_or_802_11(self):
+        watchlist = load_json(WATCHLIST)
+        patterns = {item["id"]: item["version_pattern"] for item in watchlist["items"]}
+        aivss_text = monitor.normalize_page_text(read(FIXTURES / "aivss-live-excerpt.html"))
+        cvss_text = monitor.normalize_page_text(read(FIXTURES / "cvss-live-excerpt.html"))
+        nist_text = monitor.normalize_page_text(read(FIXTURES / "nist-live-excerpt.html"))
+        aivss_found = monitor.extract_versions(aivss_text, patterns["aivss"])
+        cvss_found = monitor.extract_versions(cvss_text, patterns["cvss-v4"])
+        nist_found = monitor.extract_versions(nist_text, patterns["nist-ai-100-2"])
+        self.assertNotIn("2608.23858", aivss_found)
+        self.assertEqual(monitor.pick_current_version("0.8", aivss_found), "1.0")
+        self.assertNotIn("802.11", cvss_found)
+        self.assertEqual(monitor.pick_current_version("4.0", cvss_found), "4.0")
+        self.assertEqual(
+            monitor.pick_current_version("4.0", ["4.0", "3.1", "3.0"]),
+            "4.0",
+        )
+        self.assertEqual(
+            monitor.version_key(monitor.pick_current_version("e2023", nist_found)),
+            "e2023",
+        )
+        table = aivss_table(
+            version="0.8",
+            feed="old",
+            extra={
+                AIVSS_URL: {
+                    "status": 200,
+                    "headers": {"ETag": 'W/"1.0"'},
+                    "body": read(FIXTURES / "aivss-live-excerpt.html"),
+                }
+            },
+        )
+        report = catalog_report(table)
+        by_id = {row["source_id"]: row for row in report["sources"]}
+        self.assertEqual(by_id["aivss"]["extracted_version"], "1.0")
+        self.assertEqual(by_id["cvss-v4"]["extracted_version"], "4.0")
+        self.assertEqual(monitor.version_key(by_id["nist-ai-100-2"]["extracted_version"]), "e2023")
+        self.assertFalse(
+            any(
+                row["source_id"] == "cvss-v4" and row["observed_signal"] == "superseded_notice"
+                for row in report["findings"]
+            )
+        )
+        self.assertNotIn("802.11", json.dumps(by_id["cvss-v4"]))
+        self.assertNotIn("2608.23858", json.dumps(by_id["aivss"]))
+
+    def test_version_changed_previous_value_uses_baseline_not_x_to_x(self):
+        first = catalog_report(aivss_table(version="0.8", feed="old"))
+        aivss = next(row for row in first["sources"] if row["source_id"] == "aivss")
+        self.assertEqual(aivss["extracted_version"], "0.8")
+        second = catalog_report(aivss_table(version="1.0", feed="old"), baseline=first)
+        changed = [
+            row
+            for row in second["findings"]
+            if row["source_id"] == "aivss" and row["observed_signal"] == "version_changed"
+        ]
+        self.assertEqual(len(changed), 1)
+        self.assertEqual(changed[0]["previous_value"], "0.8")
+        self.assertEqual(changed[0]["current_value"], "1.0")
+        self.assertNotEqual(changed[0]["previous_value"], changed[0]["current_value"])
+        third = catalog_report(aivss_table(version="1.0", feed="old"), baseline=second)
+        repeat = [
+            row
+            for row in third["findings"]
+            if row["source_id"] == "aivss" and row["observed_signal"] == "version_changed"
+        ]
+        self.assertEqual(repeat, [])
+
+    def test_gh_issue_create_update_dedup_and_errors(self):
+        body = "<!-- standards-monitor -->\nfindings\n"
+
+        def runner_from(script):
+            calls = []
+
+            def runner(args):
+                calls.append(args)
+                code, stdout, stderr = script[len(calls) - 1]
+                return SimpleNamespace(returncode=code, stdout=stdout, stderr=stderr)
+
+            runner.calls = calls
+            return runner
+
+        created = runner_from(
+            [
+                (0, "[]", ""),
+                (0, "https://github.com/example/repo/issues/12\n", ""),
+            ]
+        )
+        self.assertEqual(
+            monitor.open_or_update_issue(body, dry_run=False, runner=created), 0
+        )
+        self.assertEqual(created.calls[0][0:3], ["issue", "list", "--state"])
+        self.assertIn("--limit", created.calls[0])
+        self.assertEqual(created.calls[0][created.calls[0].index("--limit") + 1], "200")
+        self.assertEqual(created.calls[1][0:2], ["issue", "create"])
+
+        updated = runner_from(
+            [
+                (0, json.dumps([{"title": monitor.ISSUE_TITLE, "number": 7}]), ""),
+                (0, "", ""),
+            ]
+        )
+        self.assertEqual(
+            monitor.open_or_update_issue(body, dry_run=False, runner=updated), 0
+        )
+        self.assertEqual(updated.calls[1][0:2], ["issue", "edit"])
+        self.assertEqual(updated.calls[1][2], "7")
+        self.assertEqual(len(updated.calls), 2)
+
+        listed_fail = runner_from([(1, "", "boom")])
+        self.assertEqual(
+            monitor.open_or_update_issue(body, dry_run=False, runner=listed_fail), 1
+        )
+        self.assertEqual(len(listed_fail.calls), 1)
+
+        bad_json = runner_from([(0, "{", "")])
+        self.assertEqual(
+            monitor.open_or_update_issue(body, dry_run=False, runner=bad_json), 1
+        )
+        self.assertEqual(len(bad_json.calls), 1)
+
+        create_fail = runner_from([(0, "[]", ""), (1, "", "create failed")])
+        self.assertEqual(
+            monitor.open_or_update_issue(body, dry_run=False, runner=create_fail), 1
+        )
+        self.assertEqual(create_fail.calls[1][0:2], ["issue", "create"])
+
+        edit_fail = runner_from(
+            [
+                (0, json.dumps([{"title": monitor.ISSUE_TITLE, "number": 9}]), ""),
+                (1, "", "edit failed"),
+            ]
+        )
+        self.assertEqual(
+            monitor.open_or_update_issue(body, dry_run=False, runner=edit_fail), 1
+        )
+        self.assertEqual(edit_fail.calls[1][0:2], ["issue", "edit"])
 
     def test_report_never_stores_page_bodies(self):
         report = catalog_report(aivss_table(version="0.8", feed="old"))
