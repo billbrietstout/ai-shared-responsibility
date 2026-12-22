@@ -66,6 +66,12 @@ jobs:
       - name: Claims-test page matches build_page.py
         run: python3 assess/claims-test/build_page.py --check
 
+      - name: Claims-test schema v1.1 compatibility
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 eval/claims-test/test_schema_v1_1.py
+          python3 eval/claims-test/test_run_eval_v1_1.py
+
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
@@ -87,6 +93,16 @@ jobs:
 
       - name: Red team Word, Markdown, and CSV exports
         run: node scripts/test_redteam_exports.js
+
+      - name: Red team optional per-asset scope boundaries
+        run: |
+          git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
+          python3 -m pip install pypdf pymupdf
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer
+          npm install --prefix /tmp/axe-core --no-save axe-core
+          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
+          node scripts/test_redteam_assets.js
 
       - name: Decision Record Self-Managed ownership round trip
         run: node scripts/test_decision_record.js

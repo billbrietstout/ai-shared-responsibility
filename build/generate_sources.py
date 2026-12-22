@@ -23,20 +23,19 @@ from datetime import date
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://aisharedresponsibility.com"
 
-KIND_ORDER = [
-    "law-regulation",
-    "standard",
-    "framework-guidance",
-    "paper",
-    "talk",
-]
-KIND_LABELS = {
-    "law-regulation": "Law or regulation",
-    "standard": "Standard",
-    "framework-guidance": "Framework or guidance",
-    "paper": "Paper",
-    "talk": "Talk",
-}
+def load_source_kinds() -> dict:
+    """Load the shared source_kind enum used by the site catalog and Claims Test v1.1."""
+    path = os.path.join(ROOT, "schemas", "source-kind.json")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+_SOURCE_KINDS = load_source_kinds()
+KIND_ORDER = list(_SOURCE_KINDS["enum"])
+KIND_LABELS = dict(_SOURCE_KINDS["labels"])
+# Catalog kind is the shared source_kind enum. Do not mint unmatched Claims Test
+# labels (web-summary, preprint, proceedings, dataset, policy-document, other)
+# and do not silently map those labels to paper. Flag unmatched types for review.
 
 ISO_NUM_RE = re.compile(r"^(ISO/IEC\s+\d+(?::\d+)?)")
 YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
@@ -473,7 +472,7 @@ def render_html(entries: list[dict]) -> str:
     <title>Sources | AI Shared Responsibility</title>
     <meta
       name="description"
-      content="Canonical list of every regulation, standard, framework, paper, and talk cited on this site, with stable anchor ids and links to the official documents."
+      content="Canonical list of every regulation, standard, framework, paper, talk, and secondary web summary cited on this site, with stable anchor ids and links to the official documents."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="{SITE}/sources/" />
@@ -580,9 +579,9 @@ def render_html(entries: list[dict]) -> str:
         <span class="page-hero__eyebrow">Reference</span>
         <h1 class="page-hero__title">Sources</h1>
         <p class="page-hero__lede">
-          Every regulation, standard, framework, paper, and talk this site cites,
-          with a link to the original. Each entry has its own link you can share
-          or cite. {total} entries.
+          Every regulation, standard, framework, paper, talk, and secondary web
+          summary this site cites, with a link to the original. Each entry has
+          its own link you can share or cite. {total} entries.
         </p>
       </div>
     </header>

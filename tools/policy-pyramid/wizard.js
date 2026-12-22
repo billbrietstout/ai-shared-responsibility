@@ -102,7 +102,9 @@
     const emptyEl = document.querySelector('[data-empty]');
     if (emptyEl) emptyEl.textContent = DATA.copy.emptyState;
     const noteEl = document.getElementById('privacy-note');
-    if (noteEl) noteEl.textContent = DATA.copy.privacy;
+    if (noteEl && noteEl.textContent !== DATA.copy.privacy) {
+      noteEl.textContent = DATA.copy.privacy;
+    }
   }
 
   function renderPyramidShell() {

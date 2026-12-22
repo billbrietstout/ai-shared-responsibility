@@ -24,6 +24,31 @@ class SourcesCatalogTest(unittest.TestCase):
             entries, _ = gs.collect_entries()
             cls.catalog = {"entries": entries}
 
+    def test_shared_source_kind_enum_has_six_canonical_values(self):
+        spec = json.load(open(os.path.join(ROOT, "schemas", "source-kind.json"), encoding="utf-8"))
+        expected = [
+            "law-regulation",
+            "standard",
+            "framework-guidance",
+            "paper",
+            "talk",
+            "secondary-web-summary",
+        ]
+        self.assertEqual(spec["enum"], expected)
+        self.assertEqual(gs.KIND_ORDER, expected)
+        self.assertEqual(list(self.catalog.get("kind_labels") or {}), expected)
+        self.assertEqual(list(self.catalog.get("counts_by_kind") or {}), expected)
+        self.assertEqual(self.catalog["kind_labels"], gs.KIND_LABELS)
+        v11 = json.load(
+            open(os.path.join(ROOT, "eval", "claims-test", "schema-v1.1.json"), encoding="utf-8")
+        )
+        self.assertEqual(
+            v11["$defs"]["verification_evidence"]["properties"]["source_kind"]["enum"],
+            expected,
+        )
+        self.assertNotIn("web-summary", spec["enum"])
+        self.assertEqual(spec["input_aliases"]["web-summary"]["maps_to"], "secondary-web-summary")
+
     def test_one_entry_per_source_with_url(self):
         entries = self.catalog.get("entries") or []
         self.assertGreater(len(entries), 0)

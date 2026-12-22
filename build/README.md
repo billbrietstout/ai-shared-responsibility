@@ -118,7 +118,15 @@ hand-edit a parallel edges file under `/data/`.
 ## Cited sources catalog
 
 `generate_sources.py` aggregates regulations, security-principles frameworks,
-agentic synthesis sources, and prior-art references into:
+agentic synthesis sources, and prior-art references into a catalog whose `kind`
+values are the shared `source_kind` enum in `schemas/source-kind.json`
+(`law-regulation`, `standard`, `framework-guidance`, `paper`, `talk`,
+`secondary-web-summary`). Claims Test schema version 1.1 uses the same six
+values. `web-summary` is an input alias for earlier samples, not a seventh
+canonical value. Unmatched types such as `dataset` or `policy-document` stay
+rejected until review; they are never silently mapped to `paper`. This catalog
+`kind` is not `data/regulations.json` `source_kind`, which classifies binding
+instruments, voluntary standards, and catalogs.
 
 | Output | Purpose |
 |---|---|
