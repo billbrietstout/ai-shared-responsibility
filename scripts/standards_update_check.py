@@ -712,16 +712,13 @@ def check_target(
             found = extract_versions(text, target["version_pattern"])
             extracted = pick_current_version(target.get("pinned_version"), found)
             pinned = target.get("pinned_version")
-            prev_raw = (previous.get(url) or {}).get("extracted_version") or ""
-            prev = prev_raw or None
-            comparison = prev if prev else pinned
-            if extracted and comparison and versions_differ(comparison, extracted):
+            if extracted and pinned and versions_differ(pinned, extracted):
                 findings.append(
                     finding(
                         source_id=source_id,
                         url=url,
                         observed_signal="version_changed",
-                        previous_value=prev if prev else pinned,
+                        previous_value=pinned,
                         current_value=extracted,
                         owner=owner,
                         layer=layer,

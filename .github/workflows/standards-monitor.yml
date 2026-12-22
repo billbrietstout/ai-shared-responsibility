@@ -48,14 +48,14 @@ jobs:
             --status success \
             --limit 5 \
             --json databaseId \
-            --jq '.[0].databaseId // empty' || true)"
+            --jq '.[0].databaseId // empty')"
           if [ -z "${run_id}" ]; then
             echo "No previous successful run; starting without a baseline."
             exit 0
           fi
           mkdir -p /tmp/standards-monitor-baseline
           if gh run download "${run_id}" --name standards-monitor-report --dir /tmp/standards-monitor-baseline; then
-            json="$(find /tmp/standards-monitor-baseline -name 'standards-monitor-*.json' | sort | tail -n 1 || true)"
+            json="$(find /tmp/standards-monitor-baseline -name 'standards-monitor-*.json' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)"
             if [ -n "${json}" ]; then
               cp "${json}" /tmp/standards-monitor-baseline.json
               echo "Restored baseline from run ${run_id}: ${json}"

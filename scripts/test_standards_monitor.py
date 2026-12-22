@@ -587,7 +587,7 @@ class StandardsMonitorTests(unittest.TestCase):
         self.assertNotIn("802.11", json.dumps(by_id["cvss-v4"]))
         self.assertNotIn("2608.23858", json.dumps(by_id["aivss"]))
 
-    def test_version_changed_previous_value_uses_baseline_not_x_to_x(self):
+    def test_version_changed_stays_open_against_pinned_until_pin_updates(self):
         first = catalog_report(aivss_table(version="0.8", feed="old"))
         aivss = next(row for row in first["sources"] if row["source_id"] == "aivss")
         self.assertEqual(aivss["extracted_version"], "0.8")
@@ -607,7 +607,30 @@ class StandardsMonitorTests(unittest.TestCase):
             for row in third["findings"]
             if row["source_id"] == "aivss" and row["observed_signal"] == "version_changed"
         ]
-        self.assertEqual(repeat, [])
+        self.assertEqual(len(repeat), 1)
+        self.assertEqual(repeat[0]["previous_value"], "0.8")
+        self.assertEqual(repeat[0]["current_value"], "1.0")
+        watchlist = load_json(WATCHLIST)
+        watchlist = dict(watchlist)
+        items = [dict(item) for item in watchlist["items"]]
+        items[0] = dict(items[0])
+        items[0]["pinned_version"] = "1.0"
+        watchlist["items"] = items
+        cleared = monitor.build_report(
+            run_date=date(2026, 12, 22),
+            regulations=load_json(ROOT / "data" / "regulations.json"),
+            sources=load_json(ROOT / "data" / "sources.json"),
+            watchlist=watchlist,
+            transport=monitor.ScriptedTransport(aivss_table(version="1.0", feed="old")),
+            previous=monitor.baseline_by_url(second),
+            force_slow_content=True,
+        )
+        cleared_version = [
+            row
+            for row in cleared["findings"]
+            if row["source_id"] == "aivss" and row["observed_signal"] == "version_changed"
+        ]
+        self.assertEqual(cleared_version, [])
 
     def test_gh_issue_create_update_dedup_and_errors(self):
         body = "<!-- standards-monitor -->\nfindings\n"
