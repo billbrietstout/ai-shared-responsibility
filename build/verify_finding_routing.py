@@ -113,6 +113,11 @@ TAG_RE = re.compile(r"<[^>]+>")
 WS_RE = re.compile(r"\s+")
 V08_RE = re.compile(r"v0\.8", re.I)
 STALE_NAME_RE = re.compile(r"(?<!Agentic )AI Vulnerability Scoring System")
+COUNT_LIFECYCLE = "full set of 26 layer-by-operating-model entries"
+COUNT_LLMS = "26 layer-by-operating-model entries"
+COUNT_LLMS_FULL = "26 entries:"
+COUNT_INDEX = "26 layer-by-operating-model entries"
+CHANGELOG_ENTRY_SPLIT = re.compile(r'<div class="rel__entry">')
 CHANGED_PATHS = [
     ROUTING_REL,
     BASELINE_REL,
@@ -206,6 +211,18 @@ def added_lines(old: str, new: str) -> list[str]:
     old_set = set(old_lines)
     # A rewritten line is a new-file line that did not exist in the old file.
     return [line for line in new_lines if line not in old_set]
+
+
+def changelog_entry_blocks(html: str) -> list[str]:
+    parts = CHANGELOG_ENTRY_SPLIT.split(html)
+    return parts[1:] if len(parts) > 1 else []
+
+
+def changelog_entry_names_schema(html: str, schema: str) -> bool:
+    for block in changelog_entry_blocks(html):
+        if "finding-routing.json" in block and schema in block:
+            return True
+    return False
 
 
 def within_window(text: str, needle: str, anchors: list[str], window: int = 200) -> bool:
@@ -383,10 +400,13 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
     except OSError as exc:
         fail(10, f"cannot read changelog: {exc}")
         changelog = ""
-    if "finding-routing.json" not in changelog:
-        fail(10, "changelog/index.html does not name data/finding-routing.json")
-    if SCHEMA_VERSION not in changelog:
-        fail(10, f"changelog/index.html does not name $schema_version {SCHEMA_VERSION}")
+    if not changelog_entry_names_schema(changelog, SCHEMA_VERSION):
+        fail(
+            10,
+            "changelog/index.html has no dated entry that names both "
+            "finding-routing.json and $schema_version "
+            f"{SCHEMA_VERSION}",
+        )
 
     # Check 11
     try:
@@ -452,24 +472,28 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
                 fail(11, "data/index.json record_count does not equal len(entries)")
             if rec.get("record_count") != 26:
                 fail(11, f"data/index.json record_count is {rec.get('record_count')}, expected 26")
-            if "26" not in str(rec.get("description") or ""):
-                fail(11, "data/index.json finding-routing description missing 26")
+            if COUNT_INDEX not in str(rec.get("description") or ""):
+                fail(11, "data/index.json finding-routing description missing exact count phrase")
 
-        # Count statements in the other three files.
-        if "26" not in lifecycle or "layer-by-operating-model" not in lifecycle:
-            fail(11, "lifecycle routing paragraph missing 26 count statement")
-        if "26" not in llms or "Finding Routing Reference" not in llms:
-            fail(11, "llms.txt Finding Routing Reference line missing 26")
-        # llms-full finding routing entry
+        if COUNT_LIFECYCLE not in lifecycle:
+            fail(11, "lifecycle routing paragraph missing exact count phrase")
+        llms_raw = ctx.read_text(LLMS_REL)
+        routing_lines = [
+            line for line in llms_raw.splitlines()
+            if line.startswith("- [Finding Routing Reference]")
+        ]
+        if not routing_lines:
+            fail(11, "llms.txt missing Finding Routing Reference line")
+        elif COUNT_LLMS not in routing_lines[0]:
+            fail(11, "llms.txt Finding Routing Reference line missing exact count phrase")
         marker = "### Finding Routing Reference"
-        chunk = llms_full
-        raw_full = ctx.read_text(LLMS_FULL_REL)
-        if marker in raw_full:
-            after = raw_full.split(marker, 1)[1]
+        chunk = ctx.read_text(LLMS_FULL_REL)
+        if marker in chunk:
+            after = chunk.split(marker, 1)[1]
             next_head = after.find("\n### ")
-            chunk = normalize_text(after if next_head < 0 else after[:next_head])
-        if "26" not in chunk:
-            fail(11, "llms-full.txt finding routing entry missing 26")
+            chunk = after if next_head < 0 else after[:next_head]
+        if COUNT_LLMS_FULL not in chunk:
+            fail(11, "llms-full.txt finding routing entry missing exact count phrase")
 
     # Check 12
     base = resolve_base(ctx.root)
@@ -672,6 +696,47 @@ def run_mutations(ctx: Ctx) -> int:
                 break
         overlays[PERSONAS_REL] = json.dumps(personas, indent=2, ensure_ascii=False) + "\n"
 
+    def m23(overlays, routing):
+        overlays[LIFECYCLE_REL] = ctx.read_text(LIFECYCLE_REL).replace(
+            "The full set of 26",
+            "The full set of 24",
+            1,
+        )
+
+    def m24(overlays, routing):
+        overlays[LLMS_REL] = ctx.read_text(LLMS_REL).replace(
+            COUNT_LLMS,
+            "24 layer-by-operating-model entries",
+            1,
+        )
+
+    def m25(overlays, routing):
+        overlays[LLMS_FULL_REL] = ctx.read_text(LLMS_FULL_REL).replace(
+            COUNT_LLMS_FULL,
+            "24 entries:",
+            1,
+        )
+
+    def m26(overlays, routing):
+        index = json.loads(ctx.read_text(INDEX_REL))
+        for rec in index["files"]:
+            if rec.get("file") == "finding-routing.json":
+                rec["description"] = rec["description"].replace(
+                    COUNT_INDEX,
+                    "24 layer-by-operating-model entries",
+                    1,
+                )
+        overlays[INDEX_REL] = json.dumps(index, indent=1, ensure_ascii=False) + "\n"
+
+    def m27(overlays, routing):
+        html = ctx.read_text(CHANGELOG_REL)
+        rebuilt = [CHANGELOG_ENTRY_SPLIT.split(html)[0]]
+        for block in changelog_entry_blocks(html):
+            if "finding-routing.json" in block:
+                block = block.replace(SCHEMA_VERSION, "9.9.9")
+            rebuilt.append(block)
+        overlays[CHANGELOG_REL] = '<div class="rel__entry">'.join(rebuilt)
+
     sequence = [
         (1, {1}, m1),
         (2, {2}, m2),
@@ -695,6 +760,11 @@ def run_mutations(ctx: Ctx) -> int:
         (20, {11}, m20),
         (21, {12}, m21),
         (22, {13}, m22),
+        (23, {11}, m23),
+        (24, {11}, m24),
+        (25, {11}, m25),
+        (26, {11}, m26),
+        (27, {10}, m27),
     ]
 
     passed = 0
@@ -702,8 +772,9 @@ def run_mutations(ctx: Ctx) -> int:
     for n, expected, fn in sequence:
         if mutate_and_expect(ctx, n, expected, fn):
             passed += 1
-    print(f"{passed}/22 mutation tests passed")
-    return 22 - passed
+    total = len(sequence)
+    print(f"{passed}/{total} mutation tests passed")
+    return total - passed
 
 
 def main() -> int:
