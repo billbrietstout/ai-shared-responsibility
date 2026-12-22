@@ -1,7 +1,7 @@
 {
  "description": "Machine-readable data index for aisharedresponsibility.com. All files are static JSON served from /data/. Framework concepts (layers, personas, operating models) are defined in the CoSAI AI Shared Responsibility Framework v1.0.",
  "framework_reference": "https://aisharedresponsibility.com/framework/",
- "updated": "2026-12-15",
+ "updated": "2026-12-22",
  "files": [
   {
    "file": "layers.json",
@@ -436,7 +436,7 @@
   {
    "file": "finding-routing.json",
    "url": "https://aisharedresponsibility.com/data/finding-routing.json",
-   "description": "Finding routing reference. Twenty layer-by-operating-model entries resolving an AIVSS- or CVSS-scored finding to one accountable persona and a kebab-case breach-action escalation ladder across four severity bands (critical, high, medium, low). Closes the loop opened by the threat crosswalk and the red team scoping tool. The SRF does not score severity; AIVSS and CVSS own that.",
+   "description": "Finding routing reference. 26 layer-by-operating-model entries, including six Self-Managed entries, resolving an AIVSS- or CVSS-scored finding to one accountable persona and a kebab-case breach-action escalation ladder across four severity bands (critical, high, medium, low). Closes the loop opened by the threat crosswalk and the red team scoping tool. The SRF does not score severity; AIVSS and CVSS own that.",
    "schema_keys": [
     "srf_layer",
     "layer_name",
@@ -446,7 +446,7 @@
     "note",
     "breach_action"
    ],
-   "record_count": 20,
+   "record_count": 26,
    "srf_version": "1.0",
    "related_page": "https://aisharedresponsibility.com/framework/security-lifecycle/#routing"
   },
