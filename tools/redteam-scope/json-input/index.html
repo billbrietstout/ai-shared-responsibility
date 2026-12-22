@@ -136,9 +136,16 @@
         The default download name starts with <code>srf-redteam-scope-</code> and uses the target system name when you entered one.
       </p>
       <p>
-        The export includes engagement fields, per-layer finding owner choices, evidence notes,
-        rules of engagement, and sign-off fields. It does not include framework reference data such as layer definitions or threat catalogs.
+        The export includes engagement fields, per-layer finding owner choices, optional asset boundaries,
+        evidence notes, rules of engagement, and sign-off fields. It does not include framework reference data such as layer definitions or threat catalogs.
         Those load from the site when you open the tool.
+      </p>
+      <p>
+        Spreadsheet download stays one Comma-Separated Values (CSV) file. When asset boundaries are present, the file keeps the original 12-column layer table, then a blank line, the marker
+        <code># ASSET SCOPE BOUNDARIES</code>, a 10-column asset table, and a trailing
+        <code># AUTHORIZATION REMINDER:</code> line. The combined file is not guaranteed to work with every older or strict single-table CSV reader.
+        Read it with a parser that understands quoted fields, including quoted notes that contain commas, quotes, or line breaks. Do not split the file on raw blank lines.
+        The layer table is the header row and the rows that follow it, up to the first completely empty record. The asset table starts after the marker and ends before the authorization reminder record.
       </p>
     </section>
 
@@ -153,6 +160,10 @@
       <p>
         After a successful import, the tool saves the merged record to <code>localStorage</code> under the key
         <code>srf-redteam-scope-v1</code> and refreshes the form.
+      </p>
+      <p>
+        Optional <code>assets</code> entries are local scope descriptors for one engagement. They can narrow testing inside a layer. They cannot widen an out-of-scope layer or reassign layer accountability.
+        A malformed <code>assets</code> value is kept for correction and is never treated as cleared for testing.
       </p>
       <p>
         If the form already has entries and differs from a fresh default record, the tool asks you to confirm
@@ -337,6 +348,20 @@
               <td>string</td>
               <td><code>"unknown"</code></td>
               <td>Whether the model provider runtime enforces execution halt: <code>true</code>, <code>false</code>, or <code>unknown</code>.</td>
+            </tr>
+            <tr>
+              <td><code>assets</code></td>
+              <td>array</td>
+              <td>omitted (treat as <code>[]</code>)</td>
+              <td>
+                Optional tool-local per-asset scope boundaries. Each item may include
+                <code>id</code>, <code>name</code>, <code>layers</code>, <code>scope</code>
+                (<code>in-scope</code>, <code>read-only</code>, or <code>out-of-scope</code>),
+                <code>safetyCritical</code>, <code>note</code>, <code>authRef</code>,
+                <code>componentRef</code>, and <code>source</code>.
+                The field does not change layer finding owners. Older tool versions ignore it and drop it on the next Save JSON.
+                Save JSON omits the key when the list is empty. A missing key is the same as an empty list.
+              </td>
             </tr>
           </tbody>
         </table>
