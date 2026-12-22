@@ -97,7 +97,7 @@ jobs:
       - name: Red team optional per-asset scope boundaries
         run: |
           git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
-          python3 -m pip install pypdf
+          python3 -m pip install pypdf pymupdf
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libreoffice-writer
           npm install --prefix /tmp/axe-core --no-save axe-core

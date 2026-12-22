@@ -576,23 +576,24 @@ function outputHoldsView(text, view) {
   return true;
 }
 
+const t31State = clone(donated);
+t31State.assets = clone(ILLUSTRATIVE);
+t31State.assets[0].authRef = "AUTH-LIVE";
+t31State.assets[2].componentRef = "cmp.sis-1";
+let t31Model = null;
 try {
-  const st = clone(donated);
-  st.assets = clone(ILLUSTRATIVE);
-  st.assets[0].authRef = "AUTH-LIVE";
-  st.assets[2].componentRef = "cmp.sis-1";
-  const m = modelOf(st);
-  const md = Export.renderMarkdown(m);
-  const csv = Export.renderCsv(m);
-  const docx = docxPlain(Export.renderDocx(m, fflate));
-  const preview = (m.assetViews || []).map(function (v) { return v.calloutLine + " " + (v.lines || []).join(" "); }).join("\n");
-  const ids = m.assetViews.map(function (v) { return v.id; }).join(",");
-  const allHold = m.assetViews.every(function (v) {
+  t31Model = modelOf(t31State);
+  const md = Export.renderMarkdown(t31Model);
+  const csv = Export.renderCsv(t31Model);
+  const docx = docxPlain(Export.renderDocx(t31Model, fflate));
+  const preview = (t31Model.assetViews || []).map(function (v) { return v.calloutLine + " " + (v.lines || []).join(" "); }).join("\n");
+  const ids = t31Model.assetViews.map(function (v) { return v.id; }).join(",");
+  const allHold = t31Model.assetViews.every(function (v) {
     return outputHoldsView(preview, v) && outputHoldsView(md, v) && outputHoldsView(csv, v) && outputHoldsView(docx, v);
   });
-  const t31ok = ids === "AST-03,AST-01,AST-02" && allHold;
-  record("T31", t31ok ? "PASS" : "FAIL", ids + " hold=" + allHold);
-} catch (e) { record("T31", "FAIL", String(e)); }
+  global.__t31 = { ids: ids, md: md, csv: csv, docx: docx, preview: preview, views: t31Model.assetViews, allHold: allHold };
+  record("T31-TEXT", ids === "AST-03,AST-01,AST-02" && allHold ? "PASS" : "FAIL", ids + " hold=" + allHold);
+} catch (e) { record("T31-TEXT", "FAIL", String(e)); global.__t31 = { views: [], allHold: false }; }
 
 try {
   let st = { assets: "none", system: "x" };
@@ -606,24 +607,39 @@ try {
   const st = clone(donated);
   st.assets = "none";
   let n = norm(st);
-  const orig = n.assetsOriginal;
-  n.assets = (Assets.workingAssetList(n) || []).concat([Assets.blankAssetRow()]);
-  n._assetsNormalized = false;
-  Assets.normalizeAssets(n);
-  Assets.restoreNonArrayOriginal(n, orig);
+  const locked = Assets.malformedListLocked(n);
   const saved = Assets.serializeAssetsForSave(n);
-  const t13add = n.assetImportFailed && saved.value === "none" &&
-    (n.assetIssues || []).some(function (row) { return row.code === "ASSET_IMPORT_FAILED"; });
-  n.assets = Assets.workingAssetList(n);
-  if (n.assets[0] && typeof n.assets[0] === "object") n.assets[0].name = "Added after failed import";
-  n._assetsNormalized = false;
-  Assets.normalizeAssets(n);
-  Assets.restoreNonArrayOriginal(n, orig);
-  const saved2 = Assets.serializeAssetsForSave(n);
-  const reloaded = serializeLikeSave({ assets: saved2.value, system: "x" });
-  record("R-T13-ADD", t13add && saved2.value === "none" && reloaded.assets === "none" && n.assetImportFailed ? "PASS" : "FAIL",
-    "saved=" + JSON.stringify(saved2.value) + " failed=" + n.assetImportFailed);
+  const reloaded = serializeLikeSave({ assets: saved.value, system: "x" });
+  record("R-T13-ADD", locked && saved.value === "none" && reloaded.assets === "none" && n.assetImportFailed ? "PASS" : "FAIL",
+    "locked=" + locked + " saved=" + JSON.stringify(saved.value));
 } catch (e) { record("R-T13-ADD", "FAIL", String(e)); }
+
+try {
+  const st = clone(donated);
+  st.assets = [{ name: "", layers: [], scope: "", userDraft: true }];
+  const n = norm(st);
+  const saved = Assets.serializeAssetsForSave(n);
+  const reloaded = serializeLikeSave({ assets: saved.value, system: st.system });
+  record("R-BLANK-DRAFT", n.assetImportFailed !== true && saved.value[0].userDraft === true &&
+    reloaded.assets[0].userDraft === true && !norm(reloaded).assetImportFailed ? "PASS" : "FAIL",
+    "failed=" + n.assetImportFailed + " savedDraft=" + (saved.value && saved.value[0] && saved.value[0].userDraft));
+} catch (e) { record("R-BLANK-DRAFT", "FAIL", String(e)); }
+
+try {
+  const polluted = { nested: { ok: 1 } };
+  Object.defineProperty(polluted, "__proto__", { value: { polluted: true }, enumerable: true });
+  polluted.constructor = { x: 1 };
+  polluted.prototype = { y: 1 };
+  polluted.nested.prototype = { z: 1 };
+  const st = { assets: polluted };
+  const n = norm(st);
+  const saved = Assets.serializeAssetsForSave(n);
+  const raw = JSON.stringify(saved.value);
+  const protoClean = !Object.prototype.hasOwnProperty.call(Object.prototype, "polluted") && Object.prototype.polluted !== true;
+  const stripped = raw.indexOf("__proto__") === -1 && raw.indexOf("\"constructor\"") === -1 && raw.indexOf("\"prototype\"") === -1;
+  record("R-N3-POLLUTE", protoClean && stripped && n.assetImportFailed ? "PASS" : "FAIL",
+    "protoClean=" + protoClean + " stripped=" + stripped);
+} catch (e) { record("R-N3-POLLUTE", "FAIL", String(e)); }
 
 try {
   const st = { model: "AI-SaaS", layers: { L2: { ownerType: "customer" }, L3: { ownerType: "na" } }, assets: [{ name: "Mixed", layers: ["l3", "L2"], scope: "in-scope" }] };
@@ -741,8 +757,7 @@ async function browserSuite() {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 900 });
-    const withAssets = clone(donated);
-    withAssets.assets = clone(ILLUSTRATIVE);
+    const withAssets = clone(t31State);
     await loadState(page, withAssets);
     await page.evaluate(function () {
       const box = document.querySelector("#asset-boundaries");
@@ -812,6 +827,16 @@ async function browserSuite() {
       pdfText.indexOf("IN-SCOPE LAYERS (TESTED)") !== -1 &&
       pdfText.indexOf("ASSET BOUNDARIES: READ BEFORE TESTING") < pdfText.indexOf("IN-SCOPE LAYERS (TESTED)") ? "PASS" : "FAIL",
       pdfText.slice(0, 240).replace(/\s+/g, " "));
+    const recPreview = await page.evaluate(function () {
+      const rec = document.querySelector("#record");
+      return rec ? rec.textContent : "";
+    });
+    const t31views = (global.__t31 && global.__t31.views) || viewsOf(withAssets);
+    const t31pdfOk = t31views.every(function (v) { return outputHoldsView(pdfText, v); });
+    const t31prevOk = t31views.every(function (v) { return outputHoldsView(recPreview, v); });
+    const t31textOk = global.__t31 && global.__t31.allHold && global.__t31.ids === "AST-03,AST-01,AST-02";
+    record("T31", t31textOk && t31pdfOk && t31prevOk ? "PASS" : "FAIL",
+      "text=" + t31textOk + " pdf=" + t31pdfOk + " preview=" + t31prevOk);
 
     await page.click("#btn-download");
     await page.click("#btn-word");
@@ -934,21 +959,45 @@ async function browserSuite() {
     const overPath = "/tmp/redteam-assets-t27.pdf";
     fs.writeFileSync(overPath, Buffer.from(overB64, "base64"));
     const t27 = execFileSync("python3", ["-c",
-      "from pypdf import PdfReader\n" +
-      "r=PdfReader(" + JSON.stringify(overPath) + ")\n" +
-      "pages=[(p.extract_text() or '') for p in r.pages]\n" +
+      "import fitz, sys\n" +
+      "path=" + JSON.stringify(overPath) + "\n" +
+      "doc=fitz.open(path)\n" +
+      "pages=[p.get_text() or '' for p in doc]\n" +
       "print('PAGES', len(pages))\n" +
       "p1=pages[0] if pages else ''\n" +
+      "p2=pages[1] if len(pages)>1 else ''\n" +
       "print('P1', 'ASSET BOUNDARIES: READ BEFORE TESTING' in p1)\n" +
       "print('P1W', 'WARNING: THIS ENGAGEMENT INCLUDES A SAFETY-CRITICAL ASSET' in p1)\n" +
-      "later=pages[1:] if len(pages)>1 else []\n" +
-      "cont=[i for i,t in enumerate(later, start=2) if 'ASSET BOUNDARIES' in t]\n" +
-      "contw=[i for i,t in enumerate(later, start=2) if 'WARNING: THIS ENGAGEMENT INCLUDES A SAFETY-CRITICAL ASSET' in t or 'WARNING:' in t]\n" +
-      "print('CONT', len(cont), 'CONTW', len(contw))\n" +
-      "print('SPAN', any('SPAN-NOTE' in t for t in pages))\n"
+      "print('P2H', 'ASSET BOUNDARIES' in p2)\n" +
+      "print('P2W', 'WARNING: THIS ENGAGEMENT INCLUDES A SAFETY-CRITICAL ASSET' in p2)\n" +
+      "def footer_only(t):\n" +
+      "    body=[ln.strip() for ln in t.splitlines() if ln.strip() and not ln.strip().startswith('Page ') and 'Generated' not in ln]\n" +
+      "    return len(body) <= 1\n" +
+      "print('FOOTERONLY', any(footer_only(t) for t in pages))\n" +
+      "warn_pages=[i+1 for i,t in enumerate(pages) if 'WARNING: THIS ENGAGEMENT INCLUDES A SAFETY-CRITICAL ASSET' in t]\n" +
+      "print('WARNPAGES', warn_pages)\n" +
+      "print('WARNJUMP', warn_pages[-1]>=4 if warn_pages else True)\n" +
+      "print('SPAN', any('SPAN-NOTE' in t for t in pages))\n" +
+      "inside=True\n" +
+      "for page in doc:\n" +
+      "    rects=[d['rect'] for d in page.get_drawings() if d.get('rect') and d['rect'].width>180 and d['rect'].height>18]\n" +
+      "    if not rects: continue\n" +
+      "    for block in page.get_text('dict').get('blocks', []):\n" +
+      "        for line in block.get('lines', []):\n" +
+      "            for span in line.get('spans', []):\n" +
+      "                txt=span.get('text') or ''\n" +
+      "                callout=('SPAN-NOTE' in txt) or ('boundary restriction' in txt) or txt.startswith('Warning: Asset') or ('AST-' in txt and '[' in txt)\n" +
+      "                if not callout or 'ASSET BOUNDARIES' in txt: continue\n" +
+      "                bbox=fitz.Rect(span['bbox'])\n" +
+      "                hit=any((r.x0-2<=bbox.x0 and bbox.x1<=r.x1+2 and r.y0-3<=bbox.y0 and bbox.y1<=r.y1+3) for r in rects)\n" +
+      "                if not hit: inside=False\n" +
+      "print('BOX', inside)\n"
     ], { encoding: "utf8" });
-    record("T27", t27.indexOf("P1 True") !== -1 && t27.indexOf("P1W True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
-    record("R-PDF-BOX", t27.indexOf("SPAN True") !== -1 && t27.indexOf("P1W True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
+    record("T27", t27.indexOf("P1 True") !== -1 && t27.indexOf("P1W True") !== -1 &&
+      t27.indexOf("P2H True") !== -1 && t27.indexOf("P2W True") !== -1 &&
+      t27.indexOf("FOOTERONLY False") !== -1 && t27.indexOf("WARNJUMP False") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
+    record("R-PDF-BOX", t27.indexOf("SPAN True") !== -1 && t27.indexOf("BOX True") !== -1 &&
+      t27.indexOf("P1W True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
 
     const cuePage = await browser.newPage();
     await cuePage.setViewport({ width: 1280, height: 900 });
@@ -964,6 +1013,29 @@ async function browserSuite() {
       return cue ? cue.textContent : "";
     });
     record("R-LAYER-CUE", cueText.indexOf("UNRESOLVED") !== -1 && cueText.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", cueText);
+    const cueInv = clone(donated);
+    cueInv.model = "Self-Managed";
+    cueInv.modelOwnership = "";
+    cueInv.layers.L5.ownerType = "";
+    cueInv.assets = [{ name: "Flag host", layers: ["L5"], scope: "in-scope", safetyCritical: "yes", note: "n" }];
+    const cuePage2 = await browser.newPage();
+    await cuePage2.setViewport({ width: 1280, height: 900 });
+    await loadState(cuePage2, cueInv);
+    const cueInvalid = await cuePage2.evaluate(function () {
+      const card = document.querySelector('[data-layer-id="L5"]');
+      const cue = card && card.querySelector(".layer-asset-cue");
+      return cue ? cue.textContent : "";
+    });
+    const ownerChanged = await cuePage2.evaluate(function () {
+      const card = document.querySelector('[data-layer-id="L5"]');
+      const btn = card && card.querySelector('.seg__btn[data-owner="customer"]');
+      if (btn) btn.click();
+      const cue = document.querySelector('[data-layer-id="L5"] .layer-asset-cue');
+      return { changed: !!btn, text: cue ? cue.textContent : "" };
+    });
+    record("R-LAYER-CUE-INVALID", cueInvalid.indexOf("UNCONFIRMED") !== -1 && cueInvalid.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", cueInvalid);
+    record("R-LAYER-CUE-LIVE", (ownerChanged.text.indexOf("UNCONFIRMED") !== -1 || ownerChanged.text.indexOf("INVALID") !== -1) &&
+      ownerChanged.text.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", JSON.stringify(ownerChanged));
 
     const typePage = await browser.newPage();
     typePage.on("dialog", function (d) { d.accept(); });
@@ -1041,6 +1113,132 @@ async function browserSuite() {
       return { hiddenBefore: hiddenBefore, hiddenAfter: after ? after.hidden : true, text: after ? after.textContent.slice(0, 80) : "" };
     });
     record("R-ADD-NO-ALERT", addAlert.hiddenAfter ? "PASS" : "FAIL", JSON.stringify(addAlert));
+    const savedDraft = await cleanAddPage.evaluate(function () {
+      return window.localStorage.getItem("srf-redteam-scope-v1");
+    });
+    const reloadDraft = await browser.newPage();
+    await reloadDraft.setViewport({ width: 1280, height: 900 });
+    await reloadDraft.evaluateOnNewDocument(function (raw) {
+      localStorage.setItem("srf-redteam-scope-v1", raw);
+    }, savedDraft);
+    await reloadDraft.goto(base + "/tools/redteam-scope/", { waitUntil: "networkidle0", timeout: 120000 });
+    await reloadDraft.waitForFunction(function () {
+      return window.SrfRedteamExport && document.querySelector("#layers") && document.querySelector("#layers").children.length;
+    }, { timeout: 60000 });
+    const reloadWarn = await reloadDraft.evaluate(function () {
+      const warn = document.querySelector("#asset-import-warning");
+      return { hidden: warn ? warn.hidden : true, text: warn ? warn.textContent.slice(0, 60) : "" };
+    });
+    record("R-BLANK-RELOAD", reloadWarn.hidden ? "PASS" : "FAIL", JSON.stringify(reloadWarn));
+
+    const lockPage = await browser.newPage();
+    lockPage.on("dialog", function (d) { d.dismiss(); });
+    await lockPage.setViewport({ width: 1280, height: 900 });
+    const lockState = clone(donated);
+    lockState.assets = "none";
+    await loadState(lockPage, lockState);
+    const lockUi = await lockPage.evaluate(function () {
+      const box = document.querySelector("#asset-boundaries");
+      if (box) box.open = true;
+      const add = document.querySelector("#btn-add-asset");
+      const blocked = document.querySelector("#asset-add-blocked");
+      const replace = document.querySelector("#btn-replace-original-assets");
+      const warn = document.querySelector("#asset-import-warning");
+      add.click();
+      return {
+        addDisabled: add.disabled,
+        blockedShown: blocked && !blocked.hidden,
+        replaceShown: replace && !replace.hidden,
+        warnShown: warn && !warn.hidden,
+        rows: document.querySelectorAll("#asset-rows .asset-row").length
+      };
+    });
+    record("R-N2-LOCK", lockUi.addDisabled && lockUi.blockedShown && lockUi.replaceShown && lockUi.warnShown && lockUi.rows === 0 ? "PASS" : "FAIL", JSON.stringify(lockUi));
+
+    const invLayer = clone(donated);
+    invLayer.assets = [{ name: "Mixed", layers: ["l3", "L2"], scope: "in-scope" }];
+    const invPage = await browser.newPage();
+    await invPage.setViewport({ width: 1280, height: 900 });
+    await loadState(invPage, invLayer);
+    const invWarn = await invPage.evaluate(function () {
+      const box = document.querySelector("#asset-boundaries");
+      if (box) box.open = true;
+      const warnBefore = document.querySelector("#asset-import-warning");
+      const hiddenBefore = warnBefore ? warnBefore.hidden : true;
+      const l1 = document.querySelector("#asset-rows input[type=checkbox]");
+      if (l1) {
+        l1.checked = !l1.checked;
+        l1.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      const warn = document.querySelector("#asset-import-warning");
+      return { hiddenBefore: hiddenBefore, hiddenAfter: warn ? warn.hidden : true };
+    });
+    record("R-N2-TOGGLE-WARN", invWarn.hiddenBefore === false && invWarn.hiddenAfter === false ? "PASS" : "FAIL", JSON.stringify(invWarn));
+
+    const keyFail = await browser.newPage();
+    await keyFail.setViewport({ width: 1280, height: 900 });
+    await loadState(keyFail, lockState);
+    await keyFail.evaluate(function () {
+      const details = document.querySelector("#asset-boundaries");
+      details.open = false;
+    });
+    await keyFail.focus("#btn-goto-asset-error");
+    await keyFail.keyboard.press("Enter");
+    const openedHidden = await keyFail.evaluate(function () {
+      const details = document.querySelector("#asset-boundaries");
+      return { open: details.open, active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : "" };
+    });
+    await keyFail.focus("#btn-add-asset");
+    await keyFail.keyboard.press("Enter");
+    const failFocus = await keyFail.evaluate(function () {
+      return {
+        addDisabled: document.querySelector("#btn-add-asset").disabled,
+        active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : "",
+        blocked: document.querySelector("#asset-add-blocked") && !document.querySelector("#asset-add-blocked").hidden
+      };
+    });
+    const keyPage = await browser.newPage();
+    keyPage.on("dialog", function (d) { d.accept(); });
+    await keyPage.setViewport({ width: 1280, height: 900 });
+    await loadState(keyPage, clone(t31State));
+    await keyPage.evaluate(function () {
+      const box = document.querySelector("#asset-boundaries");
+      if (box) box.open = true;
+      const note = document.querySelector("#asset-rows input.asset-row__note");
+      if (note) note.focus();
+    });
+    await keyPage.keyboard.type(" extra");
+    const keyNote = await keyPage.evaluate(function () {
+      const note = document.querySelector("#asset-rows input.asset-row__note");
+      return note ? note.value : "";
+    });
+    await keyPage.focus("#btn-add-asset");
+    const addFocus = await keyPage.evaluate(function () {
+      return document.activeElement && document.activeElement.id === "btn-add-asset";
+    });
+    await keyPage.keyboard.press("Enter");
+    const afterAdd = await keyPage.evaluate(function () {
+      return {
+        rows: document.querySelectorAll("#asset-rows .asset-row").length,
+        active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : ""
+      };
+    });
+    await keyPage.evaluate(function () {
+      const rms = document.querySelectorAll("#asset-rows button");
+      const rm = Array.prototype.filter.call(rms, function (b) { return (b.textContent || "").indexOf("Remove asset") !== -1; }).pop();
+      if (rm) rm.id = "btn-remove-last-asset";
+    });
+    await keyPage.focus("#btn-remove-last-asset");
+    await keyPage.keyboard.press("Enter");
+    const afterRemove = await keyPage.evaluate(function () {
+      return {
+        rows: document.querySelectorAll("#asset-rows .asset-row").length,
+        active: document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : ""
+      };
+    });
+    record("R-KEYBOARD", openedHidden.open && failFocus.addDisabled && failFocus.blocked && addFocus &&
+      afterAdd.rows >= 4 && afterRemove.rows === 3 && keyNote.indexOf("extra") !== -1 ? "PASS" : "FAIL",
+      JSON.stringify({ openedHidden: openedHidden, keyNote: keyNote, afterAdd: afterAdd, afterRemove: afterRemove, failFocus: failFocus }));
 
     const layoutPage = await browser.newPage();
     const longAsset = clone(donated);

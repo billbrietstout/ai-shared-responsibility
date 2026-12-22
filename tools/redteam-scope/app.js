@@ -1517,10 +1517,13 @@
 
   function applyAssetList(list, opts) {
     opts = opts || {};
-    var keptOriginal = (state.assetImportFailed && state.assetsOriginal != null && !Array.isArray(state.assetsOriginal))
-      ? state.assetsOriginal
-      : null;
+    var locked = assetApi().malformedListLocked && assetApi().malformedListLocked(state);
+    var keptOriginal = (!opts.replaceOriginal && locked) ? state.assetsOriginal : null;
     var beforeNotes = noteMissingIds();
+    if (opts.replaceOriginal) {
+      state.assetsOriginal = null;
+      state.assetImportFailed = false;
+    }
     state.assets = list;
     state._assetsNormalized = false;
     RT().normalizeAssets(state);
@@ -1540,7 +1543,7 @@
     var list = A.workingAssetList ? A.workingAssetList(state) : [];
     if (!list[index] || typeof list[index] !== "object" || Array.isArray(list[index])) return;
     Object.keys(patch).forEach(function (key) { list[index][key] = patch[key]; });
-    if (patch.name || patch.scope || (patch.layers && patch.layers.length)) list[index].userDraft = true;
+    if (list[index].userDraft) list[index].userDraft = true;
     applyAssetList(list, { keepFocus: true, index: index });
   }
 
@@ -1554,11 +1557,30 @@
 
   function addAssetRow() {
     var A = assetApi();
+    if (A.malformedListLocked && A.malformedListLocked(state)) {
+      var blocked = $("#asset-add-blocked");
+      if (blocked) {
+        blocked.hidden = false;
+        try { blocked.focus({ preventScroll: true }); } catch (err) { blocked.focus(); }
+      }
+      announceAsset("Fix or replace the original asset list before adding rows. The original data is kept.");
+      openAssetSubsection(true);
+      return;
+    }
     var list = A.workingAssetList ? A.workingAssetList(state) : [];
     list.push(A.blankAssetRow());
     applyAssetList(list, { focusNew: true });
     announceAsset("Asset added");
     openAssetSubsection(false);
+  }
+
+  function replaceOriginalAssetList() {
+    var A = assetApi();
+    if (!(A.malformedListLocked && A.malformedListLocked(state))) return;
+    if (!window.confirm("Replace the original unreadable asset list with a new empty list?")) return;
+    applyAssetList([A.blankAssetRow()], { focusNew: true, replaceOriginal: true });
+    announceAsset("Original asset list replaced. Add and correct rows from here.");
+    openAssetSubsection(true);
   }
 
   function buildAssetRow(item, index, total) {
@@ -1764,6 +1786,17 @@
     if (!details || !rowsHost) return;
     if (prompt) prompt.hidden = !A.showAssetScopePrompt(state);
     if (warn) warn.hidden = !state.assetImportFailed;
+    var locked = A.malformedListLocked && A.malformedListLocked(state);
+    var addBtn = $("#btn-add-asset");
+    if (addBtn) {
+      addBtn.disabled = !!locked;
+      if (locked) addBtn.setAttribute("aria-describedby", "asset-add-blocked");
+      else addBtn.removeAttribute("aria-describedby");
+    }
+    var blocked = $("#asset-add-blocked");
+    if (blocked) blocked.hidden = !locked;
+    var replaceBtn = $("#btn-replace-original-assets");
+    if (replaceBtn) replaceBtn.hidden = !locked;
     if (summary) summary.textContent = "Asset boundaries (optional)" + assetCountLabel();
     var listIssuesCodes = { ASSET_LIST_NOT_ARRAY: true, ASSET_ITEM_NOT_OBJECT: true, ASSET_ID_DUPLICATE: true, ASSET_LIMIT: true };
     var globalIssues = (state.assetIssues || []).filter(function (row) { return listIssuesCodes[row.code]; });
@@ -2757,30 +2790,51 @@
       return warnLines;
     }
 
-    function drawAssetWarnings(continued, extraInnerLines) {
-      if (!model.showAssetCallout) return;
-      extraInnerLines = extraInnerLines || [];
+    function assetCalloutHeaderRows(continued) {
+      var boxInner = contentWidth - 16;
+      var heading = model.assetHeading + (continued ? " (continued)" : "");
+      var rows = [];
+      wrapText(heading, boxInner, 9, "bold", navy).forEach(function (line) {
+        rows.push({ text: line, size: 9, style: "bold", color: navy, indent: 8, lineH: LH_SM });
+      });
+      assetWarnLines(continued).forEach(function (line) {
+        wrapText(line, boxInner, 8, "bold", warnRed).forEach(function (part) {
+          rows.push({ text: part, size: 8, style: "bold", color: warnRed, indent: 8, lineH: LH_SM });
+        });
+      });
+      return rows;
+    }
+
+    function assetCalloutItemRows() {
+      var rows = [];
+      (model.assetViews || []).forEach(function (view) {
+        wrapText(view.calloutLine, contentWidth - 24, 9, "normal", navy).forEach(function (p) {
+          rows.push({ text: p, size: 9, style: "normal", color: navy, indent: 8, lineH: LH_SM });
+        });
+        (view.lines || []).forEach(function (extra) {
+          wrapText(extra, contentWidth - 32, 8, "normal", slate).forEach(function (p) {
+            rows.push({ text: p, size: 8, style: "normal", color: slate, indent: 16, lineH: LH_SM });
+          });
+        });
+        rows.push({ spacer: true, lineH: 4 });
+      });
+      return rows;
+    }
+
+    function rowsHeight(rows) {
+      var h = 0;
+      (rows || []).forEach(function (row) { h += row.lineH || LH_SM; });
+      return h;
+    }
+
+    function drawAssetBox(rows) {
+      var padTop = 8;
+      var padBottom = 10;
+      var innerH = rowsHeight(rows);
+      var boxH = padTop + innerH + padBottom;
       var boxX = M;
       var boxW = contentWidth;
-      var heading = model.assetHeading + (continued ? " (continued)" : "");
-      var warnLines = assetWarnLines(continued);
-      var headLines = wrapText(heading, boxW - 16, 9, "bold", navy);
-      var wrappedWarn = [];
-      warnLines.forEach(function (line) {
-        wrapText(line, boxW - 16, 8, "bold", warnRed).forEach(function (part) { wrappedWarn.push(part); });
-      });
-      var innerCount = headLines.length + wrappedWarn.length + extraInnerLines.length;
-      var boxH = 14 + innerCount * LH_SM + 10;
-      var pageBefore = pageIndex();
-      var yBefore = y;
-      ensureSpace(boxH);
-      if (mode === "paged" && (pageIndex() > pageBefore || y < yBefore) && continued) {
-        heading = model.assetHeading + " (continued)";
-        headLines = wrapText(heading, boxW - 16, 9, "bold", navy);
-        innerCount = headLines.length + wrappedWarn.length + extraInnerLines.length;
-        boxH = 14 + innerCount * LH_SM + 10;
-      }
-      var boxTop = y - 8;
+      var boxTop = y - padTop;
       doc.setDrawColor(0, 0, 0);
       if (model.assetSafetyBanner) {
         doc.setLineWidth(1.2);
@@ -2791,59 +2845,80 @@
         doc.rect(boxX, boxTop, boxW, boxH, "S");
       }
       var cursor = y;
-      setF(9, "bold", navy);
-      headLines.forEach(function (line) { text(line, boxX + 8, cursor); cursor += LH_SM; });
-      setF(8, "bold", warnRed);
-      wrappedWarn.forEach(function (line) { text(line, boxX + 8, cursor); cursor += LH_SM; });
-      extraInnerLines.forEach(function (row) {
-        setF(row.size || 9, row.style || "normal", row.color || navy);
-        text(row.text, boxX + (row.indent || 8), cursor);
-        cursor += LH_SM;
+      rows.forEach(function (row) {
+        if (!row.spacer) {
+          setF(row.size || 9, row.style || "normal", row.color || navy);
+          text(row.text, boxX + (row.indent || 8), cursor);
+        }
+        cursor += row.lineH || LH_SM;
       });
       y = boxTop + boxH + 6;
     }
 
-    function drawAssetList() {
+    function drawAssetWarnings(continued) {
       if (!model.showAssetCallout) return;
-      assetListActive = true;
-      (model.assetViews || []).forEach(function (view, index) {
-        var line = view.calloutLine;
-        var extras = view.lines || [];
-        var parts = wrapText(line, contentWidth - 24, 9, "normal", navy);
-        var extraParts = [];
-        extras.forEach(function (extra) {
-          wrapText(extra, contentWidth - 32, 8, "normal", slate).forEach(function (p) { extraParts.push(p); });
-        });
-        var rows = [];
-        parts.forEach(function (p) { rows.push({ text: p, size: 9, style: "normal", color: navy, indent: 8 }); });
-        extraParts.forEach(function (p) { rows.push({ text: p, size: 8, style: "normal", color: slate, indent: 16 }); });
+      var header = assetCalloutHeaderRows(continued);
+      var padBottom = 10;
+      var afterGap = 6;
+      var need = rowsHeight(header) + padBottom + afterGap;
+      var pageBefore = pageIndex();
+      var yBefore = y;
+      ensureSpace(need);
+      if (mode === "paged" && (pageIndex() > pageBefore || y < yBefore) && continued) {
+        header = assetCalloutHeaderRows(true);
+      }
+      drawAssetBox(header);
+    }
+
+    function drawAssetCallout() {
+      if (!model.showAssetCallout) return;
+      var remaining = assetCalloutItemRows();
+      var continued = false;
+      var padBottom = 10;
+      var afterGap = 6;
+      var guard = 0;
+      while (guard < 40) {
+        guard += 1;
+        var header = assetCalloutHeaderRows(continued);
+        var headerH = rowsHeight(header);
+        var needMin = headerH + LH_SM + padBottom + afterGap;
         var pageBefore = pageIndex();
         var yBefore = y;
-        var need = Math.max(LH_SM * 2, rows.length * LH_SM + 8);
-        ensureSpace(Math.min(need, LH_SM * 4));
+        ensureSpace(needMin);
         if (mode === "paged" && (pageIndex() > pageBefore || y < yBefore)) {
-          drawAssetWarnings(true);
+          continued = true;
+          header = assetCalloutHeaderRows(true);
+          headerH = rowsHeight(header);
         }
-        var chunk = [];
-        rows.forEach(function (row, ri) {
-          var p0 = pageIndex();
-          var y0 = y;
-          ensureSpace(LH_SM + 8);
-          if (mode === "paged" && (pageIndex() > p0 || y < y0)) {
-            if (chunk.length) {
-              y = y0;
-            }
-            drawAssetWarnings(true);
-            chunk = [];
-          }
-          setF(row.size, row.style, row.color);
-          text(row.text, M + row.indent, y);
-          y += LH_SM;
-          chunk.push(row);
-        });
-        y += 4;
-      });
-      assetListActive = false;
+        var maxInner = contentBottom() - y - padBottom - afterGap;
+        if (mode !== "paged" || measurePass) maxInner = headerH + rowsHeight(remaining) + 24;
+        if (maxInner < headerH + LH_SM) maxInner = headerH + LH_SM;
+        var chunk = header.slice();
+        var used = headerH;
+        var take = 0;
+        while (take < remaining.length) {
+          var nextH = remaining[take].lineH || LH_SM;
+          if (used + nextH > maxInner && take > 0) break;
+          chunk.push(remaining[take]);
+          used += nextH;
+          take += 1;
+        }
+        remaining = remaining.slice(take);
+        drawAssetBox(chunk);
+        if (!remaining.length) break;
+        if (mode !== "paged" || measurePass) {
+          overflow = true;
+          break;
+        }
+        continued = true;
+        doc.addPage();
+        y = M;
+        H = doc.internal.pageSize.getHeight();
+      }
+    }
+
+    function drawAssetList() {
+      drawAssetCallout();
     }
 
     function drawMetaTable() {
@@ -2868,10 +2943,9 @@
       metaH += Math.max(14, valLines.length * LH + 2);
     });
     var warningsFirst = !!(model.showAssetCallout && mode === "paged" && (y + metaH + 90 > contentBottom()));
-    if (warningsFirst) drawAssetWarnings(false);
+    if (warningsFirst) drawAssetCallout();
     drawMetaTable();
-    if (model.showAssetCallout && !warningsFirst) drawAssetWarnings(false);
-    if (model.showAssetCallout) drawAssetList();
+    if (model.showAssetCallout && !warningsFirst) drawAssetCallout();
 
     var inScope = model.inScope;
     var outScope = model.outScope;
@@ -3954,12 +4028,23 @@
     });
     var addAsset = $("#btn-add-asset");
     if (addAsset) addAsset.addEventListener("click", addAssetRow);
+    var replaceOrig = $("#btn-replace-original-assets");
+    if (replaceOrig) replaceOrig.addEventListener("click", replaceOriginalAssetList);
     var gapsTo = $("#btn-gaps-to-assets");
     if (gapsTo) gapsTo.addEventListener("click", function () {
       openAssetSubsection(true);
     });
-    var gotoErr = $("#btn-goto-asset-error");
-    if (gotoErr) gotoErr.addEventListener("click", function () {
+    function bindActivate(node, handler) {
+      if (!node) return;
+      node.addEventListener("click", handler);
+      node.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handler(e);
+        }
+      });
+    }
+    bindActivate($("#btn-goto-asset-error"), function () {
       openAssetSubsection(true);
       var first = (state.assetIssues || []).filter(function (row) { return row.severity === "error" && row.assetId; })[0];
       if (first) goToAssetError(first.assetId, first.field);

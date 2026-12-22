@@ -349,8 +349,12 @@
                   <div id="asset-original-wrap" class="asset-original-wrap" hidden>
                     <button type="button" class="btn btn--ghost" id="btn-show-original-assets">Show original asset data</button>
                     <button type="button" class="btn btn--ghost" id="btn-download-original-assets">Download original asset data</button>
+                    <button type="button" class="btn btn--ghost" id="btn-replace-original-assets" hidden>Replace original with a new asset list</button>
                     <pre id="asset-original-json" class="asset-original-json" hidden></pre>
                   </div>
+                  <p id="asset-add-blocked" class="asset-row__warn" hidden tabindex="-1">
+                    Fix or replace the original asset list before adding rows. The original data is kept.
+                  </p>
                   <div id="asset-rows" class="asset-rows"></div>
                   <button type="button" class="btn btn--ghost" id="btn-add-asset">+ Add asset</button>
                 </details>

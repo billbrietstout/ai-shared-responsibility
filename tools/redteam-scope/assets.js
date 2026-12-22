@@ -97,13 +97,31 @@
     return typeof value === "string" ? value.trim() : value;
   }
 
-  function cloneValue(value) {
+  function isDangerousKey(key) {
+    return key === "__proto__" || key === "constructor" || key === "prototype";
+  }
+
+  function sanitizeValue(value) {
     if (value == null || typeof value !== "object") return value;
-    try {
-      return JSON.parse(JSON.stringify(value));
-    } catch (e) {
-      return value;
+    if (Array.isArray(value)) {
+      return value.map(function (entry) { return sanitizeValue(entry); });
     }
+    var out = {};
+    Object.keys(value).forEach(function (key) {
+      if (isDangerousKey(key)) return;
+      if (!Object.prototype.hasOwnProperty.call(value, key)) return;
+      Object.defineProperty(out, key, {
+        value: sanitizeValue(value[key]),
+        enumerable: true,
+        writable: true,
+        configurable: true
+      });
+    });
+    return out;
+  }
+
+  function cloneValue(value) {
+    return sanitizeValue(value);
   }
 
   function layerRank(code) {
@@ -165,6 +183,7 @@
     Object.keys(item).forEach(function (key) {
       if (keys.indexOf(key) !== -1) return;
       if (key.charAt(0) === "_") return;
+      if (isDangerousKey(key)) return;
       if (FORBIDDEN_KEYS.indexOf(key) !== -1) return;
       if (COMPUTED_KEYS[key]) return;
       if (key === "userDraft") return;
@@ -203,7 +222,15 @@
     var item = {};
     var originalKeys = Object.keys(raw);
     originalKeys.forEach(function (key) {
-      if (FORBIDDEN_KEYS.indexOf(key) === -1) item[key] = cloneValue(raw[key]);
+      if (isDangerousKey(key)) return;
+      if (FORBIDDEN_KEYS.indexOf(key) === -1) {
+        Object.defineProperty(item, key, {
+          value: cloneValue(raw[key]),
+          enumerable: true,
+          writable: true,
+          configurable: true
+        });
+      }
     });
     FORBIDDEN_KEYS.forEach(function (key) {
       if (Object.prototype.hasOwnProperty.call(raw, key)) {
@@ -473,12 +500,12 @@
       issues.push(issue("ASSET_LIMIT", "warning", "", "assets", "Asset list has " + raw.length + " items, over the advisory " + COUNT_ADVISORY + ". All rows are kept."));
     }
     var failed = items.some(function (item) {
-      if (item.userDraft) return false;
+      if (isIncompleteDraft(item)) return false;
       return item._invalid || item._unreadable || item._safetyUnconfirmed;
     }) ||
       issues.some(function (row) {
         var item = typeof row._itemIndex === "number" ? items[row._itemIndex] : null;
-        if (item && item.userDraft) return false;
+        if (item && isIncompleteDraft(item)) return false;
         return row.severity === "error" && (
           row.code === "ASSET_NAME_REQUIRED" ||
           row.code === "ASSET_LAYERS_REQUIRED" ||
@@ -497,6 +524,21 @@
     next.assets = items;
     next._assetsNormalized = true;
     return next;
+  }
+
+  function isIncompleteDraft(item) {
+    if (!item || !item.userDraft || item._unreadable) return false;
+    var nameOk = typeof item.name === "string" && item.name.trim();
+    var layers = Array.isArray(item.layers) ? item.layers : [];
+    var layersOk = layers.length > 0 && layers.every(function (code) {
+      return !!parseLayerHint(code) || VALID_LAYERS[code];
+    });
+    var scopeOk = !!SCOPE_VALUES[item.scope];
+    return !nameOk || !layersOk || !scopeOk;
+  }
+
+  function malformedListLocked(state) {
+    return !!(state && state.assetImportFailed && state.assetsOriginal != null && !Array.isArray(state.assetsOriginal));
   }
 
   function treatsAsSafetyCritical(item) {
@@ -855,7 +897,14 @@
     }
     var list = state.assets || [];
     if (!list.length && !state.assetImportFailed) return { include: false, value: undefined };
-    return { include: true, value: list.map(exportableItem) };
+    return {
+      include: true,
+      value: list.map(function (item) {
+        var row = exportableItem(item);
+        if (item && item.userDraft) row.userDraft = true;
+        return row;
+      })
+    };
   }
 
   function cueBoundLabel(view) {
@@ -928,6 +977,9 @@
     blankAssetRow: blankAssetRow,
     workingAssetList: workingAssetList,
     restoreNonArrayOriginal: restoreNonArrayOriginal,
+    malformedListLocked: malformedListLocked,
+    isIncompleteDraft: isIncompleteDraft,
+    sanitizeValue: sanitizeValue,
     cueBoundLabel: cueBoundLabel,
     affectedLayerCodes: affectedLayerCodes,
     treatsAsSafetyCritical: treatsAsSafetyCritical,
