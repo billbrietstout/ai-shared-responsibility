@@ -2838,15 +2838,23 @@ async function browserSuite() {
         record("S37-15-AXE", "FAIL", String(axeErr && axeErr.message || axeErr));
       }
 
-      await s37Page.evaluate(function () {
-        const sec = document.querySelector("#section-6");
-        if (sec) sec.classList.remove("is-collapsed");
-        const body = document.querySelector("#section-6-body");
-        if (body) body.style.display = "block";
-        const toggle = document.querySelector("#section-6-toggle");
-        if (toggle) toggle.setAttribute("aria-expanded", "true");
-      });
       await s37Page.setViewport({ width: 1280, height: 900 });
+      await s37Page.evaluate(function () {
+        const nav = document.querySelector("#section-nav-desktop-list");
+        const btn = nav && Array.prototype.find.call(nav.querySelectorAll("button"), function (b) {
+          return (b.textContent || "").indexOf("6. Evidence") !== -1;
+        });
+        if (btn) btn.click();
+      });
+      await new Promise(function (resolve) { setTimeout(resolve, 200); });
+      await s37Page.evaluate(function () {
+        const preview = document.querySelector("aside.preview");
+        const signoff = document.querySelector(".summary-rows__row--signoff");
+        if (preview && signoff) {
+          const top = signoff.offsetTop - 24;
+          preview.scrollTop = top > 0 ? top : 0;
+        }
+      });
       const uxShot = "/cursor/stores/bc-e5457e68-5d13-5ec1-8fb3-a2191416b1b4/artifacts/s37-ux-fix-1280.png";
       try {
         fs.mkdirSync(path.dirname(uxShot), { recursive: true });
