@@ -1119,6 +1119,9 @@ async function browserSuite() {
     for (const width of [1024, 1280, 1440]) {
       await layoutPage.setViewport({ width: width, height: 900 });
       await layoutPage.evaluate(function () {
+        window.dispatchEvent(new Event("resize"));
+        const close = document.querySelector("#btn-mobile-summary-close");
+        if (close) close.click();
         const note = document.querySelector(".asset-row__note");
         if (note) {
           note.value = "";
@@ -1134,19 +1137,25 @@ async function browserSuite() {
         const cr = cue ? cue.getBoundingClientRect() : { right: 0 };
         const row = document.querySelector(".asset-row");
         const rr = row ? row.getBoundingClientRect() : { right: 0 };
+        const hardLi = document.querySelector("#hard-boundaries-list li");
+        const hl = hardLi ? hardLi.getBoundingClientRect() : { right: 0 };
+        const previewInner = preview ? preview.getBoundingClientRect() : { right: 0 };
         return {
           warnW: Math.round(wr.width),
           warnH: Math.round(wr.height),
           warnRight: Math.round(wr.right),
           previewLeft: Math.round(pr.left),
+          previewRight: Math.round(previewInner.right),
           cueRight: Math.round(cr.right),
-          rowRight: Math.round(rr.right)
+          rowRight: Math.round(rr.right),
+          hardLiRight: Math.round(hl.right)
         };
       });
       const noOverlap = boxes.warnRight <= boxes.previewLeft + 1 && boxes.cueRight <= boxes.previewLeft + 1 &&
         boxes.rowRight <= boxes.previewLeft + 1;
       const warnWide = boxes.warnW >= 280 && boxes.warnH < 200;
-      record("R-LAYOUT-" + width, noOverlap && warnWide ? "PASS" : "FAIL", JSON.stringify(boxes));
+      const hardInside = boxes.hardLiRight > boxes.previewLeft && boxes.hardLiRight <= boxes.previewRight + 1;
+      record("R-LAYOUT-" + width, noOverlap && warnWide && hardInside ? "PASS" : "FAIL", JSON.stringify(boxes));
     }
     await layoutPage.setViewport({ width: 1280, height: 900 });
     await layoutPage.screenshot({ path: "/opt/cursor/artifacts/redteam-asset-boundaries-1280.png", fullPage: true });

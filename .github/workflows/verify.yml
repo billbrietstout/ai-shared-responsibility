@@ -96,6 +96,7 @@ jobs:
 
       - name: Red team optional per-asset scope boundaries
         run: |
+          git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
           python3 -m pip install pypdf
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends libreoffice-writer

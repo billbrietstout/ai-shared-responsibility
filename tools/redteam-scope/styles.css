@@ -209,6 +209,9 @@ body {
   top: calc(var(--rt-sticky-offset, 120px) + 16px);
   max-height: calc(100vh - var(--rt-sticky-offset, 105px) - 32px);
   overflow-y: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 .preview:focus-visible { outline: 2px solid var(--cosai-blue); outline-offset: 2px; }
 @media (max-width: 880px) {
@@ -500,6 +503,11 @@ textarea.field__input { resize: vertical; }
 .badge-unresolved { background: var(--status-warn-bg); color: var(--status-warn); border-color: var(--status-warn-br); }
 .threat-chip { font-size: 0.68rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--slate-100); color: var(--slate-600); border: 1px solid var(--slate-200); }
 
+.engagement-summary {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .engagement-summary__title { margin: 0 0 6px; font-size: 1.05rem; color: var(--cosai-navy); }
 .mobile-summary-sheet .engagement-summary__title { display: none; }
 .summary-rows { margin: 0 0 6px; }
@@ -906,7 +914,20 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
   border-top: 1px solid var(--slate-200);
 }
 .hard-boundaries__title { margin: 0 0 6px; font-size: var(--text-sm); }
-.hard-boundaries__list { margin: 0; padding-left: 1.1rem; overflow-wrap: anywhere; }
+.hard-boundaries__list {
+  margin: 0;
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
+.hard-boundaries__list li {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
 .rec-asset-box,
 .layer-asset-cue {
   margin: 10px 0;
