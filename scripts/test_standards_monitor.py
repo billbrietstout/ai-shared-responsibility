@@ -95,6 +95,7 @@ def catalog_report(
     baseline: dict | None = None,
     include_slow: bool = True,
     extra_regulations: list | None = None,
+    watchlist: dict | None = None,
 ) -> dict:
     regulations = load_json(ROOT / "data" / "regulations.json")
     if extra_regulations:
@@ -105,11 +106,21 @@ def catalog_report(
         run_date=monitor.parse_day(run_date),
         regulations=regulations,
         sources=load_json(ROOT / "data" / "sources.json"),
-        watchlist=load_json(WATCHLIST),
+        watchlist=watchlist if watchlist is not None else load_json(WATCHLIST),
         transport=transport,
         previous=monitor.baseline_by_url(baseline),
         force_slow_content=include_slow,
     )
+
+
+def watchlist_with_aivss_pin(pinned: str) -> dict:
+    data = load_json(WATCHLIST)
+    data = dict(data)
+    items = [dict(item) for item in data["items"]]
+    items[0] = dict(items[0])
+    items[0]["pinned_version"] = pinned
+    data["items"] = items
+    return data
 
 
 def finding_signals(report: dict) -> list[tuple]:
@@ -236,7 +247,7 @@ class StandardsMonitorTests(unittest.TestCase):
                 self.assertNotEqual(feed["link_status"], "blocked")
 
     def test_loads_all_regulations_and_watchlist(self):
-        report = catalog_report(aivss_table(version="0.8", feed="old"))
+        report = catalog_report(aivss_table(version="1.0", feed="old"))
         self.assertEqual(report["summary"]["regulation_count"], 69)
         self.assertEqual(report["summary"]["watchlist_count"], 3)
         ids = {row["source_id"] for row in report["sources"]}
@@ -248,7 +259,11 @@ class StandardsMonitorTests(unittest.TestCase):
         watch = load_json(WATCHLIST)
         self.assertEqual([item["id"] for item in watch["items"]], ["aivss", "cvss-v4", "nist-ai-100-2"])
         aivss = next(item for item in watch["items"] if item["id"] == "aivss")
-        self.assertEqual(aivss["pinned_version"], "0.8")
+        self.assertEqual(aivss["pinned_version"], "1.0")
+        self.assertEqual(
+            aivss["name"],
+            "OWASP Agentic AI Vulnerability Scoring System (AIVSS)",
+        )
         self.assertEqual(aivss["url"], AIVSS_URL)
         self.assertEqual(aivss["feed_url"], AIVSS_FEED)
         cvss = next(item for item in watch["items"] if item["id"] == "cvss-v4")
@@ -302,7 +317,7 @@ class StandardsMonitorTests(unittest.TestCase):
             },
         ]
         table = aivss_table(
-            version="0.8",
+            version="1.0",
             feed="old",
             extra={
                 "https://example.test/ok": {"status": 200, "body": "ok"},
@@ -341,22 +356,30 @@ class StandardsMonitorTests(unittest.TestCase):
         )
 
     def test_aivss_version_feed_etag_and_hash_changes(self):
-        first = catalog_report(aivss_table(version="0.8", feed="old"))
+        first = catalog_report(aivss_table(version="1.0", feed="old"))
         aivss = next(row for row in first["sources"] if row["source_id"] == "aivss")
-        self.assertEqual(aivss["extracted_version"], "0.8")
-        second = catalog_report(
-            aivss_table(version="1.0", feed="new"),
-            baseline=first,
+        self.assertEqual(aivss["extracted_version"], "1.0")
+        second_table = aivss_table(
+            version="1.0",
+            feed="new",
+            extra={
+                AIVSS_URL: {
+                    "status": 200,
+                    "headers": {
+                        "ETag": 'W/"1.0-b"',
+                        "Last-Modified": "Tue, 22 Dec 2026 00:00:00 GMT",
+                    },
+                    "body": read(FIXTURES / "aivss-live-excerpt.html"),
+                }
+            },
         )
+        second = catalog_report(second_table, baseline=first)
         signals = {
             (row["source_id"], row["observed_signal"]): row
             for row in second["findings"]
         }
-        self.assertIn(("aivss", "version_changed"), signals)
-        version = signals[("aivss", "version_changed")]
-        self.assertEqual(version["previous_value"], "0.8")
-        self.assertEqual(version["current_value"], "1.0")
-        self.assertIn(("aivss", "superseded_notice"), signals)
+        self.assertNotIn(("aivss", "version_changed"), signals)
+        self.assertNotIn(("aivss", "superseded_notice"), signals)
         self.assertIn(("aivss", "feed_updated"), signals)
         feed = signals[("aivss", "feed_updated")]
         self.assertEqual(feed["previous_value"], "tag:github.com,2008:Grit::Commit/oldcommit")
@@ -401,7 +424,7 @@ class StandardsMonitorTests(unittest.TestCase):
                 "effective_date": "2027-01-15",
             },
         ]
-        table = aivss_table(version="0.8", feed="old")
+        table = aivss_table(version="1.0", feed="old")
         report = catalog_report(table, extra_regulations=extra)
         by_signal = {}
         for row in report["findings"]:
@@ -427,7 +450,7 @@ class StandardsMonitorTests(unittest.TestCase):
         items[0]["lifecycle"] = None
         items[0]["check_signals"] = list(items[0]["check_signals"]) + ["lifecycle"]
         watchlist["items"] = items
-        transport = monitor.ScriptedTransport(aivss_table(version="0.8", feed="old"))
+        transport = monitor.ScriptedTransport(aivss_table(version="1.0", feed="old"))
         report = monitor.build_report(
             run_date=date(2026, 12, 22),
             regulations=load_json(ROOT / "data" / "regulations.json"),
@@ -446,7 +469,7 @@ class StandardsMonitorTests(unittest.TestCase):
         self.assert_findings_shape(report)
 
     def test_no_change_run_has_no_actionable_findings(self):
-        report = catalog_report(aivss_table(version="0.8", feed="old"))
+        report = catalog_report(aivss_table(version="1.0", feed="old"))
         self.assertFalse(report["has_actionable_findings"])
         self.assertEqual(report["findings"], [])
         self.assert_link_statuses(report)
@@ -472,7 +495,7 @@ class StandardsMonitorTests(unittest.TestCase):
             out_dir = Path(tmp) / "out"
             issue_body = Path(tmp) / "issue.md"
             scripted = Path(tmp) / "http.json"
-            scripted.write_text(json.dumps(aivss_table(version="0.8", feed="old")), encoding="utf-8")
+            scripted.write_text(json.dumps(aivss_table(version="1.0", feed="old")), encoding="utf-8")
             code = monitor.main(
                 [
                     "--repo-root",
@@ -588,10 +611,17 @@ class StandardsMonitorTests(unittest.TestCase):
         self.assertNotIn("2608.23858", json.dumps(by_id["aivss"]))
 
     def test_version_changed_stays_open_against_pinned_until_pin_updates(self):
-        first = catalog_report(aivss_table(version="0.8", feed="old"))
+        older = watchlist_with_aivss_pin("0.8")
+        first = catalog_report(
+            aivss_table(version="0.8", feed="old"), watchlist=older
+        )
         aivss = next(row for row in first["sources"] if row["source_id"] == "aivss")
         self.assertEqual(aivss["extracted_version"], "0.8")
-        second = catalog_report(aivss_table(version="1.0", feed="old"), baseline=first)
+        second = catalog_report(
+            aivss_table(version="1.0", feed="old"),
+            baseline=first,
+            watchlist=older,
+        )
         changed = [
             row
             for row in second["findings"]
@@ -601,7 +631,11 @@ class StandardsMonitorTests(unittest.TestCase):
         self.assertEqual(changed[0]["previous_value"], "0.8")
         self.assertEqual(changed[0]["current_value"], "1.0")
         self.assertNotEqual(changed[0]["previous_value"], changed[0]["current_value"])
-        third = catalog_report(aivss_table(version="1.0", feed="old"), baseline=second)
+        third = catalog_report(
+            aivss_table(version="1.0", feed="old"),
+            baseline=second,
+            watchlist=older,
+        )
         repeat = [
             row
             for row in third["findings"]
@@ -610,20 +644,10 @@ class StandardsMonitorTests(unittest.TestCase):
         self.assertEqual(len(repeat), 1)
         self.assertEqual(repeat[0]["previous_value"], "0.8")
         self.assertEqual(repeat[0]["current_value"], "1.0")
-        watchlist = load_json(WATCHLIST)
-        watchlist = dict(watchlist)
-        items = [dict(item) for item in watchlist["items"]]
-        items[0] = dict(items[0])
-        items[0]["pinned_version"] = "1.0"
-        watchlist["items"] = items
-        cleared = monitor.build_report(
-            run_date=date(2026, 12, 22),
-            regulations=load_json(ROOT / "data" / "regulations.json"),
-            sources=load_json(ROOT / "data" / "sources.json"),
-            watchlist=watchlist,
-            transport=monitor.ScriptedTransport(aivss_table(version="1.0", feed="old")),
-            previous=monitor.baseline_by_url(second),
-            force_slow_content=True,
+        cleared = catalog_report(
+            aivss_table(version="1.0", feed="old"),
+            baseline=second,
+            watchlist=watchlist_with_aivss_pin("1.0"),
         )
         cleared_version = [
             row
@@ -631,6 +655,28 @@ class StandardsMonitorTests(unittest.TestCase):
             if row["source_id"] == "aivss" and row["observed_signal"] == "version_changed"
         ]
         self.assertEqual(cleared_version, [])
+
+    def test_historical_superseded_text_ignored_when_pin_matches_current(self):
+        report = catalog_report(aivss_table(version="1.0", feed="old"))
+        aivss = next(row for row in report["sources"] if row["source_id"] == "aivss")
+        self.assertEqual(aivss["extracted_version"], "1.0")
+        self.assertTrue(aivss["superseded_notice"])
+        self.assertFalse(
+            any(
+                row["source_id"] == "aivss" and row["observed_signal"] == "superseded_notice"
+                for row in report["findings"]
+            )
+        )
+        older = catalog_report(
+            aivss_table(version="1.0", feed="old"),
+            watchlist=watchlist_with_aivss_pin("0.8"),
+        )
+        self.assertTrue(
+            any(
+                row["source_id"] == "aivss" and row["observed_signal"] == "superseded_notice"
+                for row in older["findings"]
+            )
+        )
 
     def test_gh_issue_create_update_dedup_and_errors(self):
         body = "<!-- standards-monitor -->\nfindings\n"
@@ -703,7 +749,7 @@ class StandardsMonitorTests(unittest.TestCase):
         self.assertEqual(edit_fail.calls[1][0:2], ["issue", "edit"])
 
     def test_report_never_stores_page_bodies(self):
-        report = catalog_report(aivss_table(version="0.8", feed="old"))
+        report = catalog_report(aivss_table(version="1.0", feed="old"))
         dumped = monitor.dump_json(report)
         self.assertNotIn("<html>", dumped)
         self.assertNotIn("<h1>", dumped)

@@ -732,7 +732,13 @@ def check_target(
                 target.get("superseded_patterns") or [],
                 context_terms=target.get("superseded_context") or None,
             )
-            if notice:
+            pinned = target.get("pinned_version")
+            on_pinned_current = bool(
+                extracted
+                and pinned
+                and not versions_differ(pinned, extracted)
+            )
+            if notice and not on_pinned_current:
                 findings.append(
                     finding(
                         source_id=source_id,
