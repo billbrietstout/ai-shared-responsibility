@@ -79,6 +79,8 @@
   var PLANNING_SAVE_UI = "You can still save and export for planning.";
   var CHOOSE_LAYER5_OWNER = "Choose the Layer 5 owner first.";
   var CORRECT_SAFETY_STATUS = "Correct the safety status first: choose Yes or No.";
+  var INDEPENDENCE_REVIEW_TEXT =
+    "Review: two or more safety-critical assets are in this engagement. If one of them is a Safety Instrumented System (SIS), confirm with the asset owner that it is independent of the process control system before testing. This is a review reminder, not a finding.";
 
   function isPlainObject(v) {
     return !!v && typeof v === "object" && !Array.isArray(v);
@@ -1166,6 +1168,9 @@
     NOTE_MISSING_UI: NOTE_MISSING_UI,
     SAFETY_AUTH_NOTE_UI: SAFETY_AUTH_NOTE_UI,
     PLANNING_SAVE_UI: PLANNING_SAVE_UI,
+    CHOOSE_LAYER5_OWNER: CHOOSE_LAYER5_OWNER,
+    CORRECT_SAFETY_STATUS: CORRECT_SAFETY_STATUS,
+    INDEPENDENCE_REVIEW_TEXT: INDEPENDENCE_REVIEW_TEXT,
     LAYER_ORDER: LAYER_ORDER,
     normalizeAssets: normalizeAssets,
     computeAssets: computeAssets,
@@ -1186,6 +1191,11 @@
     cueText: cueText,
     calloutBody: calloutBody,
     needsDoNotTest: needsDoNotTest,
+    safetyMissingPhrase: safetyMissingPhrase,
+    layer5OwnerUnset: layer5OwnerUnset,
+    formRowNumber: formRowNumber,
+    incompleteMissingFields: incompleteMissingFields,
+    incompleteCopy: incompleteCopy,
     affectedLayerCodes: affectedLayerCodes,
     treatsAsSafetyCritical: treatsAsSafetyCritical,
     sortedAssets: sortedAssets,

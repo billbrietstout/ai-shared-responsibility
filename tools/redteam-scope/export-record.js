@@ -818,12 +818,14 @@
     if (state.model === "Self-Managed" && !ownership) layer5++;
     if (state.model === "Self-Managed" && state.l5OwnerNeedsReconfirmation) layer5++;
     var autonomy = autonomyProblemCount(state);
+    var assets = assetBlockerJumpItems(state, layers).length;
     return {
       unresolved: unresolved,
       missingAuth: missingAuth,
       autonomy: autonomy,
       layer5: layer5,
-      total: unresolved + missingAuth + autonomy + layer5
+      assets: assets,
+      total: unresolved + missingAuth + autonomy + layer5 + assets
     };
   }
 
@@ -845,21 +847,379 @@
     if (counts.layer5) {
       parts.push(countPhrase(counts.layer5, "Layer 5 item", "Layer 5 items"));
     }
+    if (counts.assets) {
+      parts.push(countPhrase(counts.assets, "asset that is not ready to test", "assets that are not ready to test"));
+    }
     return "Missing required items: " + counts.total + ". " + parts.join(", ") + ".";
   }
 
   var MISSING_RESOLVED_LINE = "Do not begin testing until all missing items are resolved.";
   var MISSING_SUCCESS_LINE = "Every required item is recorded: finding owners, authorization references where required, and autonomy declarations where required.";
+  var PERMISSION_DISCLAIMER = "This record alone does not grant permission to test.";
+  var APPROVED_STATUSES = { "Approved": true, "Approved with conditions": true };
+
+  function authorizationStatusOf(state) {
+    var status = state && state.decision ? String(state.decision).trim() : "";
+    return status || "Not decided";
+  }
+
+  function isApprovedStatus(status) {
+    return !!APPROVED_STATUSES[status];
+  }
+
+  function naturalAssetName(name) {
+    var raw = String(name || "").trim();
+    if (/^live process$/i.test(raw)) return "the live process";
+    if (/^sis$/i.test(raw) || /safety instrumented system/i.test(raw)) return "SIS";
+    return raw;
+  }
+
+  function joinOrList(items) {
+    if (!items.length) return "";
+    if (items.length === 1) return items[0];
+    if (items.length === 2) return items[0] + " or " + items[1];
+    return items.slice(0, -1).join(", ") + ", or " + items[items.length - 1];
+  }
+
+  function assetComputeHelpers(state, layers) {
+    return {
+      layerStatus: function (code) {
+        return assetLayerStatus(state, layers || [], code);
+      }
+    };
+  }
+
+  function assetViewsForState(state, layers) {
+    state = state || {};
+    if (Assets && typeof Assets.normalizeAssets === "function") Assets.normalizeAssets(state);
+    if (!Assets || typeof Assets.computeAssets !== "function") return [];
+    return Assets.computeAssets(state, assetComputeHelpers(state, layers));
+  }
+
+  function unreadableAssetList(state) {
+    if (!state) return false;
+    if (Assets && typeof Assets.malformedListLocked === "function" && Assets.malformedListLocked(state)) return true;
+    if (state.assetImportFailed && state.assetsOriginal != null && !Array.isArray(state.assetsOriginal)) return true;
+    if (Object.prototype.hasOwnProperty.call(state, "assets") && state.assets != null && !Array.isArray(state.assets) && !state._assetsNormalized) return true;
+    return false;
+  }
+
+  function safetyGapsForItem(item) {
+    if (!item || (Assets.isIncompleteDraft && Assets.isIncompleteDraft(item))) return { auth: false, note: false };
+    if (item.effectiveScope === "out-of-scope") return { auth: false, note: false };
+    var stored = item.scope;
+    if (stored !== "in-scope" && stored !== "read-only") return { auth: false, note: false };
+    if (item.safetyCritical !== true || item._safetyUnconfirmed) return { auth: false, note: false };
+    return {
+      auth: typeof item.authRef !== "string" || !item.authRef.trim(),
+      note: typeof item.note !== "string" || !item.note.trim()
+    };
+  }
+
+  function displayAssetName(item) {
+    if (!item) return "";
+    if (Assets.isIncompleteDraft && Assets.isIncompleteDraft(item)) {
+      var n = Assets.formRowNumber ? Assets.formRowNumber(item) : 1;
+      return "Asset " + n;
+    }
+    var name = typeof item.name === "string" ? item.name.trim() : "";
+    if (name) return name;
+    return item.id || "unnamed asset";
+  }
+
+  function firstIncompleteField(item) {
+    var missing = Assets.incompleteMissingFields ? Assets.incompleteMissingFields(item) : [];
+    if (missing.indexOf("asset name") !== -1) return "name";
+    if (missing.indexOf("layers") !== -1) return "layers";
+    if (missing.indexOf("boundary") !== -1) return "scope";
+    return "name";
+  }
+
+  function assetBlockerJumpItems(state, layers) {
+    state = state || {};
+    var items = [];
+    if (unreadableAssetList(state)) {
+      items.push({
+        key: "asset-list-unreadable",
+        label: "Asset list could not be fully read",
+        targetId: "asset-import-warning",
+        category: "asset",
+        section: 5,
+        field: "list"
+      });
+      return items;
+    }
+    var views = assetViewsForState(state, layers);
+    views.forEach(function (view) {
+      var item = view.sourceItem || {};
+      var id = item.id || view.id || "";
+      var name = displayAssetName(item);
+      if (item._unreadable) {
+        items.push({
+          key: "asset-" + id + "-unreadable",
+          label: (id || name) + ": invalid entry; fix before use.",
+          targetId: "asset-import-warning",
+          category: "asset",
+          section: 5,
+          assetId: id,
+          field: "name"
+        });
+        return;
+      }
+      if (Assets.isIncompleteDraft && Assets.isIncompleteDraft(item)) {
+        var field = firstIncompleteField(item);
+        var copy = Assets.incompleteCopy ? Assets.incompleteCopy(item, { withName: false, withLayers: false }) : (name + ", incomplete.");
+        items.push({
+          key: "asset-" + id + "-incomplete",
+          label: copy,
+          targetId: "asset-" + id + "-" + (field === "scope" ? "in-scope" : field === "layers" ? "L1" : field),
+          category: "asset",
+          section: 5,
+          assetId: id,
+          field: field
+        });
+        return;
+      }
+      if (item._safetyUnconfirmed) {
+        items.push({
+          key: "asset-" + id + "-safety",
+          label: name + ": has an invalid safety status; correct it first: choose Yes or No",
+          targetId: "asset-" + id + "-safety",
+          category: "asset",
+          section: 5,
+          assetId: id,
+          field: "safetyCritical"
+        });
+        return;
+      }
+      if (item._invalid) {
+        items.push({
+          key: "asset-" + id + "-invalid",
+          label: (id || name) + ": invalid entry; fix before use.",
+          targetId: "asset-" + id + "-name",
+          category: "asset",
+          section: 5,
+          assetId: id,
+          field: "name"
+        });
+        return;
+      }
+      var gaps = safetyGapsForItem(item);
+      if (gaps.auth) {
+        items.push({
+          key: "asset-" + id + "-auth",
+          label: name + ": lacks an authorization reference",
+          targetId: "asset-" + id + "-auth",
+          category: "asset",
+          section: 5,
+          assetId: id,
+          field: "authRef"
+        });
+      }
+      if (gaps.note) {
+        items.push({
+          key: "asset-" + id + "-note",
+          label: name + ": lacks safety limits (boundary note)",
+          targetId: "asset-" + id + "-note",
+          category: "asset",
+          section: 5,
+          assetId: id,
+          field: "note"
+        });
+      }
+    });
+    return items;
+  }
+
+  function engagementMissingItems(state, layers) {
+    return missingRequiredItems(state, layers);
+  }
+
+  function allMissingItems(state, layers) {
+    return engagementMissingItems(state, layers).concat(assetBlockerJumpItems(state, layers));
+  }
+
+  function resolveSentenceFor(status, hasAssetsNamed) {
+    if (isApprovedStatus(status)) {
+      return hasAssetsNamed
+        ? "Resolve the listed issues and reconfirm authorization before testing those assets."
+        : "Resolve the listed issues and reconfirm authorization before testing.";
+    }
+    return "Resolve the listed issues. Testing is not authorized while the status is " + status + ".";
+  }
+
+  function completeConclusion(status) {
+    var lead = "Recorded authorization status: " + status + ". Required fields complete. " + PERMISSION_DISCLAIMER;
+    if (status === "Approved") return lead;
+    if (status === "Approved with conditions") return lead + " Follow the recorded conditions.";
+    if (status === "Rejected") {
+      return "Recorded authorization status: Rejected. Required fields complete. Do not test. " + PERMISSION_DISCLAIMER;
+    }
+    return lead + " Testing is not authorized while the status is " + status + ".";
+  }
+
+  function buildSignOffResult(state, layers) {
+    state = state || {};
+    layers = layers || [];
+    if (Assets && typeof Assets.normalizeAssets === "function") Assets.normalizeAssets(state);
+    var status = authorizationStatusOf(state);
+    var engagementItems = engagementMissingItems(state, layers);
+    var engagementCounts = missingRequiredCounts(state, layers);
+    var assetItems = assetBlockerJumpItems(state, layers);
+    var views = unreadableAssetList(state) ? [] : assetViewsForState(state, layers);
+    var issueSentences = [];
+    var affectedNames = [];
+    var seenName = {};
+    function addName(label) {
+      if (!label || seenName[label]) return;
+      seenName[label] = true;
+      affectedNames.push(label);
+    }
+
+    var unreadable = unreadableAssetList(state);
+    if (unreadable) {
+      addName("any asset");
+      issueSentences.push("Do not test any asset. Asset boundaries could not be fully read; original data kept for correction.");
+    }
+
+    var both = [];
+    var authOnly = [];
+    var noteOnly = [];
+    var invalidSafety = [];
+    var incomplete = [];
+    var invalidImported = [];
+    var layer5Needed = false;
+
+    views.forEach(function (view) {
+      var item = view.sourceItem || {};
+      if (item._unreadable) {
+        invalidImported.push(item);
+        addName("any asset whose boundary is not fixed");
+        return;
+      }
+      if (Assets.isIncompleteDraft && Assets.isIncompleteDraft(item)) {
+        incomplete.push(item);
+        addName("Asset " + (Assets.formRowNumber ? Assets.formRowNumber(item) : 1));
+        return;
+      }
+      if (item._safetyUnconfirmed) {
+        invalidSafety.push(item);
+        addName(naturalAssetName(displayAssetName(item)));
+        return;
+      }
+      if (item._invalid) {
+        invalidImported.push(item);
+        addName("any asset whose boundary is not fixed");
+        return;
+      }
+      if (Assets.layer5OwnerUnset && Assets.layer5OwnerUnset(item)) layer5Needed = true;
+      var gaps = safetyGapsForItem(item);
+      if (gaps.auth && gaps.note) {
+        both.push(item);
+        addName(naturalAssetName(displayAssetName(item)));
+      } else if (gaps.auth) {
+        authOnly.push(item);
+        addName(naturalAssetName(displayAssetName(item)));
+      } else if (gaps.note) {
+        noteOnly.push(item);
+        addName(naturalAssetName(displayAssetName(item)));
+      } else if (Assets.needsDoNotTest && Assets.needsDoNotTest(item)) {
+        addName(naturalAssetName(displayAssetName(item)));
+      }
+    });
+
+    invalidImported.forEach(function (item) {
+      var id = item.id || displayAssetName(item);
+      issueSentences.push("Do not test any asset whose boundary is not fixed. " + id + ": invalid entry; fix before use.");
+    });
+    incomplete.forEach(function (item) {
+      issueSentences.push(Assets.incompleteCopy
+        ? Assets.incompleteCopy(item, { withName: false, withLayers: false })
+        : "Asset incomplete.");
+    });
+    if (invalidSafety.length) {
+      var safetyLead = invalidSafety.length === 1 ? "It has " : "Each has ";
+      issueSentences.push(safetyLead + "an invalid safety status; correct it first: choose Yes or No.");
+    }
+    function pushLacks(group, missing) {
+      if (!group.length) return;
+      var lead = group.length === 1 ? "It lacks " : "Each lacks ";
+      issueSentences.push(lead + missing + ".");
+    }
+    pushLacks(both, "an authorization reference and safety limits (boundary note)");
+    pushLacks(authOnly, "an authorization reference");
+    pushLacks(noteOnly, "safety limits (boundary note)");
+    if (layer5Needed) {
+      issueSentences.push("Choose the Layer 5 owner first. Missing required items: Layer 5 model ownership.");
+    }
+
+    var assetBlockers = !!(unreadable || assetItems.length || both.length || authOnly.length || noteOnly.length ||
+      invalidSafety.length || incomplete.length || invalidImported.length || layer5Needed);
+    var engagementOnlyLabels = engagementItems.map(function (item) { return item.label; });
+    if (assetBlockers && engagementItems.length) {
+      var extra = engagementItems.filter(function (item) {
+        return item.key !== "l5-ownership" || !layer5Needed;
+      });
+      if (extra.length) {
+        issueSentences.push("Missing required items: " + extra.map(function (item) { return item.label; }).join("; ") + ".");
+      }
+    }
+
+    var counts = engagementCounts;
+    var incompleteRecord = counts.total > 0 || assetBlockers;
+    var conclusion;
+    if (!incompleteRecord) {
+      conclusion = completeConclusion(status);
+    } else if (!assetBlockers) {
+      conclusion = "Recorded authorization status: " + status + ". Record incomplete. Missing required items: " +
+        engagementOnlyLabels.join("; ") + ". " + MISSING_RESOLVED_LINE;
+      if (!isApprovedStatus(status)) {
+        conclusion += " " + resolveSentenceFor(status, false);
+      }
+    } else {
+      var bits = ["Recorded authorization status: " + status + ".", "Record incomplete."];
+      var issueHasDoNotTest = issueSentences.some(function (sentence) {
+        return sentence.indexOf("Do not test") === 0;
+      });
+      if (affectedNames.length && !issueHasDoNotTest) {
+        bits.push("Do not test " + joinOrList(affectedNames) + ".");
+      }
+      issueSentences.forEach(function (sentence) { bits.push(sentence); });
+      bits.push(resolveSentenceFor(status, affectedNames.length > 0));
+      conclusion = bits.join(" ").replace(/\s+/g, " ").trim();
+    }
+
+    var independenceCount = 0;
+    views.forEach(function (view) {
+      var item = view.sourceItem || {};
+      if (item.safetyCritical === true && !item._safetyUnconfirmed &&
+          (view.effectiveScope === "in-scope" || view.effectiveScope === "read-only")) {
+        independenceCount += 1;
+      }
+    });
+    var independencePrompt = independenceCount >= 2 ? (Assets.INDEPENDENCE_REVIEW_TEXT || "") : "";
+
+    return {
+      incomplete: incompleteRecord,
+      authorizationStatus: status,
+      counts: counts,
+      missingItems: allMissingItems(state, layers),
+      assetBlockers: assetBlockers,
+      affectedNames: affectedNames,
+      issueSentences: issueSentences,
+      conclusion: conclusion,
+      warningStyle: incompleteRecord || !isApprovedStatus(status),
+      independencePrompt: independencePrompt,
+      independenceCount: independenceCount
+    };
+  }
 
   function missingRequiredBannerText(state, layers) {
-    var counts = missingRequiredCounts(state, layers);
-    if (!counts.total) return MISSING_SUCCESS_LINE;
-    var labels = missingRequiredItems(state, layers).map(function (item) { return item.label; });
-    return missingRequiredSummaryLine(counts) + " Missing: " + labels.join("; ") + ". " + MISSING_RESOLVED_LINE;
+    return buildSignOffResult(state, layers).conclusion;
   }
 
   function jumpListItems(state, layers) {
-    return missingRequiredItems(state, layers);
+    return allMissingItems(state, layers);
   }
 
   function coverageNotes(threat, vertical, includedExcludedThreats) {
@@ -1045,9 +1405,10 @@
     var showThreatLegend = !!(links && inScopeViews.some(function (view) {
       return view.threats.length > 0;
     }));
-    var missingCounts = missingRequiredCounts(state, layers);
+    var signOff = buildSignOffResult(state, layers);
+    var missingCounts = signOff.counts;
     var problemCount = missingCounts.total;
-    var bannerText = missingRequiredBannerText(state, layers);
+    var bannerText = signOff.conclusion;
     var title = state.system || "Untitled engagement";
     var authorizationLine = "AUTHORIZATION:  " + (state.decision || "Not decided").toUpperCase();
     var recordCsv = recordLevelCsv(state, threats);
@@ -1072,6 +1433,9 @@
     var assetProj = buildAssetProjection(ctx);
     if (assetProj.showAssetCallout) {
       blocks.push(assetCalloutBlock(assetProj));
+    }
+    if (signOff.independencePrompt) {
+      blocks.push({ type: "paragraph", text: signOff.independencePrompt, independenceReview: true });
     }
     blocks.push({ type: "heading", text: HEADINGS.inScope });
     if (!inScopeViews.length) {
@@ -1107,7 +1471,7 @@
     blocks.push({ type: "paragraph", text: "Authorizer: " + (state.approver || "________________________") });
     blocks.push({ type: "paragraph", text: "Date: " + (state.date || "__________") });
     if (state.review) blocks.push({ type: "paragraph", text: "Re-scope by: " + state.review });
-    blocks.push({ type: "paragraph", text: bannerText });
+    blocks.push({ type: "conclusion", text: bannerText, warning: signOff.warningStyle });
     if (sources.sourceEntries.length) {
       blocks.push({ type: "heading", text: HEADINGS.sources });
       sources.sourceEntries.forEach(function (entry) {
@@ -1134,6 +1498,9 @@
       missingAuthCount: missingAuthCount,
       problemCount: problemCount,
       bannerText: bannerText,
+      signOff: signOff,
+      signOffWarningStyle: signOff.warningStyle,
+      independencePrompt: signOff.independencePrompt,
       headings: HEADINGS,
       emptyInScope: EMPTY_IN,
       emptyOutScope: EMPTY_OUT,
@@ -1289,7 +1656,7 @@
           });
         });
         lines.push("");
-      } else if (block.type === "paragraph" || block.type === "footer") {
+      } else if (block.type === "paragraph" || block.type === "footer" || block.type === "conclusion") {
         lines.push(block.text);
         lines.push("");
       } else if (block.type === "metaTable" || block.type === "fieldTable") {
@@ -1430,6 +1797,8 @@
         body.push(wParagraph(wRun(block.text, { bold: true, size: 20 }), null));
       } else if (block.type === "paragraph" || block.type === "footer") {
         body.push(wParagraph(wTextRuns(block.text), null));
+      } else if (block.type === "conclusion") {
+        body.push(wParagraph(wTextRuns(block.text, { bold: !!block.warning }), null));
       } else if (block.type === "metaTable" || block.type === "fieldTable") {
         body.push(wTable(block.rows));
       } else if (block.type === "threat") {
@@ -1518,8 +1887,11 @@
     missingRequiredSummaryLine: missingRequiredSummaryLine,
     missingRequiredBannerText: missingRequiredBannerText,
     jumpListItems: jumpListItems,
+    buildSignOffResult: buildSignOffResult,
     MISSING_RESOLVED_LINE: MISSING_RESOLVED_LINE,
     MISSING_SUCCESS_LINE: MISSING_SUCCESS_LINE,
+    PERMISSION_DISCLAIMER: PERMISSION_DISCLAIMER,
+    INDEPENDENCE_REVIEW_TEXT: Assets.INDEPENDENCE_REVIEW_TEXT,
     autonomyDeclarationLines: autonomyDeclarationLines,
     providerTerminationLines: providerTerminationLines,
     scenarioLines: scenarioLines,

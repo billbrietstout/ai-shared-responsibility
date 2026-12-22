@@ -849,6 +849,29 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
 }
 .asset-boundaries[open] > summary { list-style: disclosure-open; }
 .asset-rows { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; min-width: 0; }
+.asset-independence-review {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--slate-800);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
+.signoff-conclusion {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--slate-800);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
 .asset-row {
   display: flex;
   flex-direction: column;

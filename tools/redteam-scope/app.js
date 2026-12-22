@@ -407,6 +407,8 @@
 
   function sectionForItem(item) {
     if (!item) return 1;
+    if (item.section) return item.section;
+    if (item.category === "asset") return 5;
     if (SECTION_FOR_KEY[item.key]) return SECTION_FOR_KEY[item.key];
     if (item.layerId) return 5;
     return 1;
@@ -457,6 +459,25 @@
 
   function focusMissingTarget(item) {
     if (!item) return null;
+    if (item.category === "asset") {
+      openAssetSubsection(false);
+      if (item.field === "list" || item.key === "asset-list-unreadable") {
+        var warn = $("#asset-import-warning");
+        if (warn) {
+          warn.setAttribute("tabindex", "-1");
+          return warn;
+        }
+      }
+      if (item.assetId && item.field) {
+        if (item.field === "authRef") {
+          var row = document.getElementById("asset-row-" + item.assetId);
+          var auth = row && row.querySelector("details.asset-row__auth");
+          if (auth) auth.open = true;
+        }
+        return firstAssetIssueField(item.assetId, item.field);
+      }
+      if (item.targetId) return document.getElementById(item.targetId);
+    }
     if (item.key === "l5-ownership") {
       var checkedOwn = document.querySelector('input[name="model-ownership"]:checked');
       return checkedOwn || $("#f-ownership-customer");
@@ -487,6 +508,9 @@
         var invSub = target.closest(".inventory-subfield");
         if (invSub) return invSub;
       }
+    }
+    if (item.category === "asset" && item.assetId) {
+      return document.getElementById("asset-row-" + item.assetId) || target;
     }
     if (target && target.closest) {
       return target.closest(".field") || target.closest(".layer-card") || target.closest("fieldset") || target;
@@ -1845,6 +1869,13 @@
     (state.assets || []).forEach(function (item, index) {
       rowsHost.appendChild(buildAssetRow(item, index, (state.assets || []).length));
     });
+    var independence = $("#asset-independence-review");
+    if (independence && RT() && DATA.layers) {
+      var signOffAssets = RT().buildSignOffResult(state, DATA.layers);
+      var prompt = signOffAssets && signOffAssets.independencePrompt;
+      independence.hidden = !prompt;
+      independence.textContent = prompt || "";
+    }
     if (opts.focusNew) {
       var last = state.assets && state.assets[state.assets.length - 1];
       if (last) {
@@ -1980,6 +2011,9 @@
     });
     box.appendChild(ol);
     root.appendChild(box);
+    if (model.independencePrompt) {
+      root.appendChild(el("p", "rec-block__p rec-independence-review", model.independencePrompt));
+    }
   }
 
   /* ---------- live record ---------- */
@@ -2054,7 +2088,8 @@
       table.appendChild(row);
     });
     r.appendChild(table);
-    appendPreviewAssetCallout(r, RT().buildExportModel(exportContext("")));
+    var exportModel = RT().buildExportModel(exportContext(""));
+    appendPreviewAssetCallout(r, exportModel);
     var autonomyLines = RT().autonomyDeclarationLines(state);
     if (autonomyLines.length) {
       var autoBlock = el("div", "rec-block");
@@ -2071,7 +2106,7 @@
       r.appendChild(depBlock);
     }
     appendRecordThreats(r, detailsOpen);
-    var modelPreview = RT().buildExportModel(exportContext(""));
+    var modelPreview = exportModel;
     (modelPreview.narrativeBlocks || []).forEach(function (block) {
       if (block.type === "heading" && (block.text.indexOf("Testing emphasis") === 0 || block.text.indexOf("Test scenarios") === 0 || block.text.indexOf("Threats limited") === 0)) {
         var nb = el("div", "rec-block");
@@ -2107,9 +2142,8 @@
       r.appendChild(ev);
     }
 
-    var modelForAuth = RT().buildExportModel(exportContext(""));
-    if (modelForAuth.assetAuthorizationReminder) {
-      r.appendChild(el("p", "rec-block__p", modelForAuth.assetAuthorizationReminder));
+    if (exportModel.assetAuthorizationReminder) {
+      r.appendChild(el("p", "rec-block__p", exportModel.assetAuthorizationReminder));
     }
     var decKey = decisionCssKey(state.decision);
     var dec = el("div", "rec-decision rec-decision--" + decKey);
@@ -2123,16 +2157,12 @@
     if (state.review) sign.appendChild(metaRow("Re-scope by", state.review));
     r.appendChild(sign);
 
-    var missingCounts = RT().missingRequiredCounts(state, DATA.layers);
-    var problems = missingCounts.total;
-    var banner = el("div", "rec-valid " + (problems ? "rec-valid--bad" : "rec-valid--ok"));
-    if (problems) {
-      banner.appendChild(el("p", "rec-valid__summary", RT().missingRequiredSummaryLine(missingCounts)));
-      banner.appendChild(el("p", "rec-valid__close", RT().MISSING_RESOLVED_LINE));
-    } else {
-      banner.textContent = RT().MISSING_SUCCESS_LINE;
-    }
+    var signOff = exportModel.signOff || RT().buildSignOffResult(state, DATA.layers);
+    var banner = el("div", "rec-valid " + (signOff.warningStyle ? "rec-valid--bad" : "rec-valid--ok"));
+    banner.appendChild(el("p", "rec-valid__summary", signOff.conclusion));
     r.appendChild(banner);
+    var formConclusion = $("#signoff-conclusion");
+    if (formConclusion) formConclusion.textContent = signOff.conclusion;
     applyRequiredAndMissingStates();
     renderMissingJumpList();
     renderEngagementSummary();
@@ -2951,6 +2981,11 @@
         y = M;
         H = doc.internal.pageSize.getHeight();
       }
+      if (model.independencePrompt) {
+        setF(9, "normal", navy);
+        writeWrapped(wrapText(model.independencePrompt, contentWidth, 9, "normal", navy), M, LH);
+        y += 4;
+      }
     }
 
     function drawAssetList() {
@@ -3085,7 +3120,7 @@
       y += revH;
     }
 
-    var problems = model.problemCount;
+    var problems = model.signOffWarningStyle || model.problemCount;
     var bannerStyle = problems ? "bold" : "normal";
     var bannerColor = problems ? warnRed : [21, 128, 61];
     y += 8;
@@ -3316,8 +3351,10 @@
     rows.appendChild(summaryRow("Applicable threats", String(applicable.length)));
     rows.appendChild(summaryRow("Excluded threats", String(excluded.length)));
     rows.appendChild(summaryRow("Authorization status", state.decision || "Not decided"));
-    var counts = RT().missingRequiredCounts(state, DATA.layers);
+    var signOffSummary = RT().buildSignOffResult(state, DATA.layers);
+    var counts = signOffSummary.counts;
     rows.appendChild(summaryRow("Required items remaining", String(counts.total)));
+    rows.appendChild(summaryRow("Sign-off conclusion", signOffSummary.conclusion));
     body.innerHTML = "";
     DATA.layers.forEach(function (layer) {
       var tr = el("tr");
@@ -3328,7 +3365,7 @@
       body.appendChild(tr);
     });
     var prohibit = $("#summary-prohibit");
-    if (prohibit) prohibit.hidden = counts.total === 0;
+    if (prohibit) prohibit.hidden = !signOffSummary.incomplete;
     var mobileCount = $("#mobile-summary-count");
     if (mobileCount) mobileCount.textContent = "Required items left: " + counts.total;
     var summaryBtn = $("#rt-missing-summary-btn");
