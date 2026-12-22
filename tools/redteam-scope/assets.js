@@ -192,7 +192,7 @@
     return out;
   }
 
-  function normalizeOneItem(raw, index, issues) {
+  function normalizeOneItem(raw, index, issues, opts) {
     if (!isPlainObject(raw)) {
       issues.push(issue(
         "ASSET_ITEM_NOT_OBJECT",
@@ -223,6 +223,7 @@
     var originalKeys = Object.keys(raw);
     originalKeys.forEach(function (key) {
       if (isDangerousKey(key)) return;
+      if (key.charAt(0) === "_") return;
       if (FORBIDDEN_KEYS.indexOf(key) === -1) {
         Object.defineProperty(item, key, {
           value: cloneValue(raw[key]),
@@ -256,7 +257,8 @@
     item.note = item.note == null ? "" : item.note;
     item.authRef = item.authRef == null ? "" : item.authRef;
     item.componentRef = item.componentRef == null ? "" : item.componentRef;
-    if (raw.userDraft) item.userDraft = true;
+    if (opts && opts.imported) delete item.userDraft;
+    else if (raw.userDraft) item.userDraft = true;
 
     var nameCheck = typeof item.name === "string" ? item.name.trim() : "";
     if (item.name == null || typeof item.name !== "string" || !nameCheck) {
@@ -383,6 +385,8 @@
       item.source = "entered";
     }
 
+    if (item.userDraft && !isIncompleteDraft(item)) delete item.userDraft;
+
     return item;
   }
 
@@ -458,8 +462,9 @@
     });
   }
 
-  function normalizeAssets(next) {
+  function normalizeAssets(next, opts) {
     next = next || {};
+    opts = opts || {};
     if (next._assetsNormalized) return next;
     next.assetIssues = [];
     next.assetImportFailed = false;
@@ -490,7 +495,7 @@
     var items = [];
     raw.forEach(function (entry, index) {
       var before = issues.length;
-      var item = normalizeOneItem(entry, index, issues);
+      var item = normalizeOneItem(entry, index, issues, opts);
       for (var i = before; i < issues.length; i++) issues[i]._itemIndex = index;
       items.push(item);
     });
@@ -890,7 +895,8 @@
     return state;
   }
 
-  function serializeAssetsForSave(state) {
+  function serializeAssetsForSave(state, opts) {
+    opts = opts || {};
     if (!state) return { include: false, value: undefined };
     if (state.assetImportFailed && state.assetsOriginal != null && !Array.isArray(state.assetsOriginal)) {
       return { include: true, value: cloneValue(state.assetsOriginal) };
@@ -901,7 +907,7 @@
       include: true,
       value: list.map(function (item) {
         var row = exportableItem(item);
-        if (item && item.userDraft) row.userDraft = true;
+        if (item && item.userDraft && opts.keepUserDraft) row.userDraft = true;
         return row;
       })
     };

@@ -102,7 +102,7 @@
       if (key === "assetIssues" || key === "assetImportFailed" || key === "assetsOriginal") return;
       copy[key] = state[key];
     });
-    var ser = RT() && RT().serializeAssetsForSave ? RT().serializeAssetsForSave(state) : { include: false };
+    var ser = RT() && RT().serializeAssetsForSave ? RT().serializeAssetsForSave(state, { keepUserDraft: true }) : { include: false };
     if (ser.include) copy.assets = ser.value;
     else delete copy.assets;
     return copy;
@@ -113,7 +113,7 @@
   }
 
   function renormalizeAssets() {
-    var ser = RT().serializeAssetsForSave(state);
+    var ser = RT().serializeAssetsForSave(state, { keepUserDraft: true });
     state._assetsNormalized = false;
     if (ser.include) state.assets = ser.value;
     else state.assets = [];
@@ -126,8 +126,9 @@
     return RT().activeModelOwnership(state);
   }
 
-  function normalizeState(next) {
+  function normalizeState(next, opts) {
     next = next || defaultState();
+    opts = opts || {};
     var aliases = [];
     if (next.autonomyLevel) aliases.push(String(next.autonomyLevel));
     if (next.autonomy) aliases.push(String(next.autonomy));
@@ -144,7 +145,7 @@
       next.includedExcludedThreats = [];
       next.includedExcludedVertical = next.vertical || "";
     }
-    if (RT() && RT().normalizeAssets) RT().normalizeAssets(next);
+    if (RT() && RT().normalizeAssets) RT().normalizeAssets(next, opts);
     return next;
   }
 
@@ -1543,7 +1544,11 @@
     var list = A.workingAssetList ? A.workingAssetList(state) : [];
     if (!list[index] || typeof list[index] !== "object" || Array.isArray(list[index])) return;
     Object.keys(patch).forEach(function (key) { list[index][key] = patch[key]; });
-    if (list[index].userDraft) list[index].userDraft = true;
+    if (list[index].userDraft && A.isIncompleteDraft && !A.isIncompleteDraft(list[index])) {
+      delete list[index].userDraft;
+    } else if (list[index].userDraft) {
+      list[index].userDraft = true;
+    }
     applyAssetList(list, { keepFocus: true, index: index });
   }
 
@@ -2509,7 +2514,8 @@
       }
       if (recordHasEntries() && !window.confirm("Replace this scoping record with the imported file? You cannot undo this.")) return;
       var trimmedLabels = trimImportFields(data);
-      state = normalizeState(Object.assign(defaultState(), data));
+      delete data._assetsNormalized;
+      state = normalizeState(Object.assign(defaultState(), data), { imported: true });
       save();
       var details = $("#asset-boundaries");
       if (details) delete details.dataset.assetInit;
@@ -2609,6 +2615,11 @@
     var y = M;
     var navy = [15, 31, 61], slate = [71, 85, 105], warnRed = [185, 28, 28];
     var LH = 12, LH_SM = 11, SECTION = 14;
+    var TITLE_LINE_H = 22;
+    var TITLE_BOX_GAP = 14;
+    var BOX_PAD_TOP = 16;
+    var BOX_PAD_BOTTOM = 10;
+    var BOX_AFTER = 6;
     var footLineH = 9;
     var contentWidth = W - M * 2;
 
@@ -2779,8 +2790,8 @@
     text(model.eyebrow, M, y); y += 18;
     setF(18, "bold", navy);
     var titleLines = wrapText(model.title, contentWidth, 18, "bold", navy);
-    ensureSpace(titleLines.length * 20 + 4);
-    text(titleLines, M, y); y += titleLines.length * 20 + 4;
+    ensureSpace(titleLines.length * TITLE_LINE_H + TITLE_BOX_GAP);
+    text(titleLines, M, y); y += titleLines.length * TITLE_LINE_H + TITLE_BOX_GAP;
 
     function assetWarnLines(continued) {
       var warnLines = [];
@@ -2828,13 +2839,13 @@
     }
 
     function drawAssetBox(rows) {
-      var padTop = 8;
-      var padBottom = 10;
+      var padTop = BOX_PAD_TOP;
+      var padBottom = BOX_PAD_BOTTOM;
       var innerH = rowsHeight(rows);
       var boxH = padTop + innerH + padBottom;
       var boxX = M;
       var boxW = contentWidth;
-      var boxTop = y - padTop;
+      var boxTop = y;
       doc.setDrawColor(0, 0, 0);
       if (model.assetSafetyBanner) {
         doc.setLineWidth(1.2);
@@ -2844,7 +2855,7 @@
         doc.setLineWidth(1.6);
         doc.rect(boxX, boxTop, boxW, boxH, "S");
       }
-      var cursor = y;
+      var cursor = y + padTop;
       rows.forEach(function (row) {
         if (!row.spacer) {
           setF(row.size || 9, row.style || "normal", row.color || navy);
@@ -2852,15 +2863,13 @@
         }
         cursor += row.lineH || LH_SM;
       });
-      y = boxTop + boxH + 6;
+      y = boxTop + boxH + BOX_AFTER;
     }
 
     function drawAssetWarnings(continued) {
       if (!model.showAssetCallout) return;
       var header = assetCalloutHeaderRows(continued);
-      var padBottom = 10;
-      var afterGap = 6;
-      var need = rowsHeight(header) + padBottom + afterGap;
+      var need = BOX_PAD_TOP + rowsHeight(header) + BOX_PAD_BOTTOM + BOX_AFTER;
       var pageBefore = pageIndex();
       var yBefore = y;
       ensureSpace(need);
@@ -2874,14 +2883,12 @@
       if (!model.showAssetCallout) return;
       var remaining = assetCalloutItemRows();
       var continued = false;
-      var padBottom = 10;
-      var afterGap = 6;
       var guard = 0;
       while (guard < 40) {
         guard += 1;
         var header = assetCalloutHeaderRows(continued);
         var headerH = rowsHeight(header);
-        var needMin = headerH + LH_SM + padBottom + afterGap;
+        var needMin = BOX_PAD_TOP + headerH + LH_SM + BOX_PAD_BOTTOM + BOX_AFTER;
         var pageBefore = pageIndex();
         var yBefore = y;
         ensureSpace(needMin);
@@ -2890,7 +2897,7 @@
           header = assetCalloutHeaderRows(true);
           headerH = rowsHeight(header);
         }
-        var maxInner = contentBottom() - y - padBottom - afterGap;
+        var maxInner = contentBottom() - y - BOX_PAD_TOP - BOX_PAD_BOTTOM - BOX_AFTER;
         if (mode !== "paged" || measurePass) maxInner = headerH + rowsHeight(remaining) + 24;
         if (maxInner < headerH + LH_SM) maxInner = headerH + LH_SM;
         var chunk = header.slice();

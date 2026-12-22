@@ -562,9 +562,30 @@ try {
   record("T30", t30ok ? "PASS" : "FAIL", "keys=" + keys.join(",") + " eff=" + n.assets[0].effectiveScope);
 } catch (e) { record("T30", "FAIL", String(e)); }
 
-function outputHoldsView(text, view) {
-  const blob = String(text);
-  if (blob.indexOf(view.id) === -1) return false;
+function assetBlocksById(text, views) {
+  const blob = String(text || "");
+  const starts = (views || []).map(function (v) {
+    const at = blob.indexOf(v.id);
+    if (at < 0) return -1;
+    const nl = blob.lastIndexOf("\n", at);
+    return nl < 0 ? 0 : nl + 1;
+  });
+  return (views || []).map(function (v, i) {
+    const start = starts[i];
+    if (start < 0) return "";
+    let end = blob.length;
+    for (let j = 0; j < starts.length; j++) {
+      if (j === i) continue;
+      const at = starts[j];
+      if (at > start && at < end) end = at;
+    }
+    return blob.slice(start, end);
+  });
+}
+
+function recordHoldsView(block, view) {
+  const blob = String(block || "");
+  if (!view || blob.indexOf(view.id) === -1) return false;
   if (view.authRef && blob.indexOf(view.authRef) === -1) return false;
   if (view.componentRef && blob.indexOf(view.componentRef) === -1) return false;
   if ((view.warnings || []).some(function (w) { return blob.indexOf(w) === -1; })) return false;
@@ -574,6 +595,15 @@ function outputHoldsView(text, view) {
   const tags = (view.tags || []).join(" ");
   if (eff && folded.indexOf(eff) === -1 && folded.indexOf(label) === -1 && blob.indexOf(tags) === -1) return false;
   return true;
+}
+
+function outputHoldsViews(text, views) {
+  const blocks = assetBlocksById(text, views);
+  return (views || []).every(function (v, i) { return recordHoldsView(blocks[i], v); });
+}
+
+function swapAuthAndComponent(text) {
+  return String(text).split("AUTH-LIVE").join("\0").split("cmp.sis-1").join("AUTH-LIVE").split("\0").join("cmp.sis-1");
 }
 
 const t31State = clone(donated);
@@ -588,10 +618,10 @@ try {
   const docx = docxPlain(Export.renderDocx(t31Model, fflate));
   const preview = (t31Model.assetViews || []).map(function (v) { return v.calloutLine + " " + (v.lines || []).join(" "); }).join("\n");
   const ids = t31Model.assetViews.map(function (v) { return v.id; }).join(",");
-  const allHold = t31Model.assetViews.every(function (v) {
-    return outputHoldsView(preview, v) && outputHoldsView(md, v) && outputHoldsView(csv, v) && outputHoldsView(docx, v);
-  });
-  global.__t31 = { ids: ids, md: md, csv: csv, docx: docx, preview: preview, views: t31Model.assetViews, allHold: allHold };
+  const views = t31Model.assetViews;
+  const allHold = outputHoldsViews(preview, views) && outputHoldsViews(md, views) &&
+    outputHoldsViews(csv, views) && outputHoldsViews(docx, views);
+  global.__t31 = { ids: ids, md: md, csv: csv, docx: docx, preview: preview, views: views, allHold: allHold };
   record("T31-TEXT", ids === "AST-03,AST-01,AST-02" && allHold ? "PASS" : "FAIL", ids + " hold=" + allHold);
 } catch (e) { record("T31-TEXT", "FAIL", String(e)); global.__t31 = { views: [], allHold: false }; }
 
@@ -618,12 +648,49 @@ try {
   const st = clone(donated);
   st.assets = [{ name: "", layers: [], scope: "", userDraft: true }];
   const n = norm(st);
-  const saved = Assets.serializeAssetsForSave(n);
-  const reloaded = serializeLikeSave({ assets: saved.value, system: st.system });
-  record("R-BLANK-DRAFT", n.assetImportFailed !== true && saved.value[0].userDraft === true &&
-    reloaded.assets[0].userDraft === true && !norm(reloaded).assetImportFailed ? "PASS" : "FAIL",
-    "failed=" + n.assetImportFailed + " savedDraft=" + (saved.value && saved.value[0] && saved.value[0].userDraft));
+  const autosave = Assets.serializeAssetsForSave(n, { keepUserDraft: true });
+  const exported = Assets.serializeAssetsForSave(n);
+  const reloaded = norm({ assets: autosave.value, system: st.system });
+  record("R-BLANK-DRAFT", n.assetImportFailed !== true && autosave.value[0].userDraft === true &&
+    exported.value[0].userDraft !== true && !reloaded.assetImportFailed ? "PASS" : "FAIL",
+    "failed=" + n.assetImportFailed + " autosaveDraft=" + (autosave.value && autosave.value[0] && autosave.value[0].userDraft) +
+    " exportDraft=" + (exported.value && exported.value[0] && exported.value[0].userDraft));
 } catch (e) { record("R-BLANK-DRAFT", "FAIL", String(e)); }
+
+try {
+  const st = clone(donated);
+  st.assets = [{ name: "", layers: [], scope: "", userDraft: true }];
+  let n = norm(st);
+  n.assets[0].name = "Completed host";
+  n.assets[0].layers = ["L1"];
+  n.assets[0].scope = "in-scope";
+  n._assetsNormalized = false;
+  n = Assets.normalizeAssets(n);
+  const cleared = n.assets[0].userDraft !== true && n.assetImportFailed !== true;
+  n.assets[0].name = "";
+  n._assetsNormalized = false;
+  n = Assets.normalizeAssets(n);
+  record("R-DRAFT-COMPLETE", cleared && n.assetImportFailed === true ? "PASS" : "FAIL",
+    "cleared=" + cleared + " blankFailed=" + n.assetImportFailed);
+} catch (e) { record("R-DRAFT-COMPLETE", "FAIL", String(e)); }
+
+try {
+  const st = clone(donated);
+  st.assets = [{ name: "", layers: [], scope: "", userDraft: true }];
+  const imported = Assets.normalizeAssets(clone(st), { imported: true });
+  const honored = Assets.normalizeAssets(clone(st));
+  record("R-DRAFT-IMPORT", imported.assetImportFailed === true && honored.assetImportFailed !== true ? "PASS" : "FAIL",
+    "importedFailed=" + imported.assetImportFailed + " honoredFailed=" + honored.assetImportFailed);
+} catch (e) { record("R-DRAFT-IMPORT", "FAIL", String(e)); }
+
+try {
+  const st = clone(donated);
+  st.assets = [{ name: "", layers: [], scope: "", userDraft: true }];
+  const n = norm(st);
+  const exported = serializeLikeSave(n);
+  const raw = JSON.stringify(exported);
+  record("R-SAVE-JSON-NODRAFT", raw.indexOf("userDraft") === -1 ? "PASS" : "FAIL", raw.slice(0, 180));
+} catch (e) { record("R-SAVE-JSON-NODRAFT", "FAIL", String(e)); }
 
 try {
   const polluted = { nested: { ok: 1 } };
@@ -790,6 +857,23 @@ async function browserSuite() {
     });
     record("UX-LABELS", ui.labels.join(" ").indexOf("Asset name") !== -1 && ui.hard ? "PASS" : "FAIL", ui.summary);
 
+    const hiddenCss = await page.evaluate(function () {
+      const blocked = document.querySelector("#asset-add-blocked");
+      const noteWarns = Array.prototype.filter.call(document.querySelectorAll(".asset-row__warn"), function (el) {
+        return (el.textContent || "").indexOf("Note missing") !== -1;
+      });
+      const withNotes = noteWarns.filter(function (el) { return el.hidden; });
+      return {
+        blockedDisplay: blocked ? getComputedStyle(blocked).display : "",
+        blockedHidden: blocked ? !!blocked.hidden : false,
+        noteCount: withNotes.length,
+        noteDisplays: withNotes.map(function (el) { return getComputedStyle(el).display; })
+      };
+    });
+    const hiddenOk = hiddenCss.blockedHidden && hiddenCss.blockedDisplay === "none" &&
+      hiddenCss.noteCount >= 1 && hiddenCss.noteDisplays.every(function (d) { return d === "none"; });
+    record("R-HIDDEN-CSS", hiddenOk ? "PASS" : "FAIL", JSON.stringify(hiddenCss));
+
     await page.evaluate(function () {
       window.__downloads = {};
       const origCreate = URL.createObjectURL.bind(URL);
@@ -832,11 +916,14 @@ async function browserSuite() {
       return rec ? rec.textContent : "";
     });
     const t31views = (global.__t31 && global.__t31.views) || viewsOf(withAssets);
-    const t31pdfOk = t31views.every(function (v) { return outputHoldsView(pdfText, v); });
-    const t31prevOk = t31views.every(function (v) { return outputHoldsView(recPreview, v); });
+    const t31pdfOk = outputHoldsViews(pdfText, t31views);
+    const t31prevOk = outputHoldsViews(recPreview, t31views);
     const t31textOk = global.__t31 && global.__t31.allHold && global.__t31.ids === "AST-03,AST-01,AST-02";
-    record("T31", t31textOk && t31pdfOk && t31prevOk ? "PASS" : "FAIL",
-      "text=" + t31textOk + " pdf=" + t31pdfOk + " preview=" + t31prevOk);
+    const swappedPdf = swapAuthAndComponent(pdfText);
+    const t31swapFails = t31pdfOk && !outputHoldsViews(swappedPdf, t31views);
+    record("T31", t31textOk && t31pdfOk && t31prevOk && t31swapFails ? "PASS" : "FAIL",
+      "text=" + t31textOk + " pdf=" + t31pdfOk + " preview=" + t31prevOk + " swapFails=" + t31swapFails);
+    record("T31-SWAP", t31swapFails ? "PASS" : "FAIL", "swapped AUTH-LIVE and cmp.sis-1 must fail the per-record check");
 
     await page.click("#btn-download");
     await page.click("#btn-word");
@@ -959,7 +1046,7 @@ async function browserSuite() {
     const overPath = "/tmp/redteam-assets-t27.pdf";
     fs.writeFileSync(overPath, Buffer.from(overB64, "base64"));
     const t27 = execFileSync("python3", ["-c",
-      "import fitz, sys\n" +
+      "import fitz\n" +
       "path=" + JSON.stringify(overPath) + "\n" +
       "doc=fitz.open(path)\n" +
       "pages=[p.get_text() or '' for p in doc]\n" +
@@ -974,30 +1061,60 @@ async function browserSuite() {
       "    body=[ln.strip() for ln in t.splitlines() if ln.strip() and not ln.strip().startswith('Page ') and 'Generated' not in ln]\n" +
       "    return len(body) <= 1\n" +
       "print('FOOTERONLY', any(footer_only(t) for t in pages))\n" +
-      "warn_pages=[i+1 for i,t in enumerate(pages) if 'WARNING: THIS ENGAGEMENT INCLUDES A SAFETY-CRITICAL ASSET' in t]\n" +
-      "print('WARNPAGES', warn_pages)\n" +
-      "print('WARNJUMP', warn_pages[-1]>=4 if warn_pages else True)\n" +
       "print('SPAN', any('SPAN-NOTE' in t for t in pages))\n" +
+      "BANNER='WARNING: THIS ENGAGEMENT INCLUDES A SAFETY-CRITICAL ASSET'\n" +
+      "title_clear=True\n" +
+      "head_gap=True\n" +
       "inside=True\n" +
-      "for page in doc:\n" +
+      "warn_all=True\n" +
+      "missing_box=False\n" +
+      "for pi,page in enumerate(doc):\n" +
+      "    text=pages[pi]\n" +
+      "    asset_page=('ASSET BOUNDARIES' in text) or ('AST-' in text) or ('SPAN-NOTE' in text)\n" +
+      "    if asset_page and BANNER not in text: warn_all=False\n" +
       "    rects=[d['rect'] for d in page.get_drawings() if d.get('rect') and d['rect'].width>180 and d['rect'].height>18]\n" +
+      "    if asset_page and not rects:\n" +
+      "        missing_box=True\n" +
+      "        inside=False\n" +
+      "        continue\n" +
       "    if not rects: continue\n" +
+      "    outer=max(rects, key=lambda r: r.width*r.height)\n" +
+      "    inner=min(rects, key=lambda r: r.width*r.height) if len(rects)>1 else outer\n" +
       "    for block in page.get_text('dict').get('blocks', []):\n" +
       "        for line in block.get('lines', []):\n" +
       "            for span in line.get('spans', []):\n" +
       "                txt=span.get('text') or ''\n" +
-      "                callout=('SPAN-NOTE' in txt) or ('boundary restriction' in txt) or txt.startswith('Warning: Asset') or ('AST-' in txt and '[' in txt)\n" +
-      "                if not callout or 'ASSET BOUNDARIES' in txt: continue\n" +
+      "                if not txt.strip(): continue\n" +
       "                bbox=fitz.Rect(span['bbox'])\n" +
-      "                hit=any((r.x0-2<=bbox.x0 and bbox.x1<=r.x1+2 and r.y0-3<=bbox.y0 and bbox.y1<=r.y1+3) for r in rects)\n" +
-      "                if not hit: inside=False\n" +
-      "print('BOX', inside)\n"
+      "                title=('Long metadata engagement' in txt)\n" +
+      "                heading=('ASSET BOUNDARIES' in txt)\n" +
+      "                banner=(BANNER[:40] in txt) or txt.startswith('WARNING: THIS ENGAGEMENT')\n" +
+      "                frag=('SPAN-NOTE' in txt) or ('boundary restriction' in txt) or txt.startswith('Warning: Asset') or ('AST-' in txt)\n" +
+      "                if title:\n" +
+      "                    if not (bbox.y1 <= outer.y0 + 0.4):\n" +
+      "                        title_clear=False\n" +
+      "                        inside=False\n" +
+      "                    continue\n" +
+      "                if heading or banner or frag:\n" +
+      "                    hit=(outer.x0-2<=bbox.x0 and bbox.x1<=outer.x1+2 and outer.y0-2<=bbox.y0 and bbox.y1<=outer.y1+2)\n" +
+      "                    if not hit:\n" +
+      "                        inside=False\n" +
+      "                    if heading and bbox.y0 < inner.y0 + 1.5:\n" +
+      "                        head_gap=False\n" +
+      "                        inside=False\n" +
+      "print('TITLECLEAR', title_clear)\n" +
+      "print('HEADGAP', head_gap)\n" +
+      "print('MISSINGBOX', missing_box)\n" +
+      "print('WARNALL', warn_all)\n" +
+      "print('BOX', inside and title_clear and head_gap and (not missing_box))\n"
     ], { encoding: "utf8" });
     record("T27", t27.indexOf("P1 True") !== -1 && t27.indexOf("P1W True") !== -1 &&
       t27.indexOf("P2H True") !== -1 && t27.indexOf("P2W True") !== -1 &&
-      t27.indexOf("FOOTERONLY False") !== -1 && t27.indexOf("WARNJUMP False") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
+      t27.indexOf("FOOTERONLY False") !== -1 && t27.indexOf("WARNALL True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
     record("R-PDF-BOX", t27.indexOf("SPAN True") !== -1 && t27.indexOf("BOX True") !== -1 &&
-      t27.indexOf("P1W True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
+      t27.indexOf("P1W True") !== -1 && t27.indexOf("TITLECLEAR True") !== -1 &&
+      t27.indexOf("HEADGAP True") !== -1 && t27.indexOf("WARNALL True") !== -1 &&
+      t27.indexOf("MISSINGBOX False") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
 
     const cuePage = await browser.newPage();
     await cuePage.setViewport({ width: 1280, height: 900 });
@@ -1029,12 +1146,14 @@ async function browserSuite() {
     const ownerChanged = await cuePage2.evaluate(function () {
       const card = document.querySelector('[data-layer-id="L5"]');
       const btn = card && card.querySelector('.seg__btn[data-owner="customer"]');
-      if (btn) btn.click();
+      if (!btn) return { missing: true, changed: false, text: "" };
+      btn.click();
       const cue = document.querySelector('[data-layer-id="L5"] .layer-asset-cue');
-      return { changed: !!btn, text: cue ? cue.textContent : "" };
+      return { missing: false, changed: true, text: cue ? cue.textContent : "" };
     });
     record("R-LAYER-CUE-INVALID", cueInvalid.indexOf("UNCONFIRMED") !== -1 && cueInvalid.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", cueInvalid);
-    record("R-LAYER-CUE-LIVE", (ownerChanged.text.indexOf("UNCONFIRMED") !== -1 || ownerChanged.text.indexOf("INVALID") !== -1) &&
+    record("R-LAYER-CUE-LIVE", !ownerChanged.missing && ownerChanged.changed &&
+      (ownerChanged.text.indexOf("UNCONFIRMED") !== -1 || ownerChanged.text.indexOf("INVALID") !== -1) &&
       ownerChanged.text.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", JSON.stringify(ownerChanged));
 
     const typePage = await browser.newPage();
@@ -1237,7 +1356,9 @@ async function browserSuite() {
       };
     });
     record("R-KEYBOARD", openedHidden.open && failFocus.addDisabled && failFocus.blocked && addFocus &&
-      afterAdd.rows >= 4 && afterRemove.rows === 3 && keyNote.indexOf("extra") !== -1 ? "PASS" : "FAIL",
+      afterAdd.rows >= 4 && afterAdd.active === "asset-AST-04-name" &&
+      afterRemove.rows === 3 && afterRemove.active === "asset-AST-03-name" &&
+      keyNote.indexOf("extra") !== -1 ? "PASS" : "FAIL",
       JSON.stringify({ openedHidden: openedHidden, keyNote: keyNote, afterAdd: afterAdd, afterRemove: afterRemove, failFocus: failFocus }));
 
     const layoutPage = await browser.newPage();
@@ -1327,7 +1448,9 @@ async function browserSuite() {
         }
       });
       const boxes = await layoutPage.evaluate(function () {
-        const warn = document.querySelector(".asset-row__warn");
+        const warn = Array.prototype.find.call(document.querySelectorAll(".asset-row__warn"), function (el) {
+          return !el.hidden && getComputedStyle(el).display !== "none";
+        });
         const wr = warn ? warn.getBoundingClientRect() : { width: 0, height: 0, right: 0 };
         const preview = document.querySelector(".preview");
         const pr = preview ? preview.getBoundingClientRect() : { left: 9999 };
@@ -1367,6 +1490,36 @@ async function browserSuite() {
       return { shown: p && !p.hidden, open: d && d.open };
     });
     record("T11-UI", prompt.shown && !prompt.open ? "PASS" : "FAIL", JSON.stringify(prompt));
+
+    const importDraftPage = await browser.newPage();
+    importDraftPage.on("dialog", function (d) { d.accept(); });
+    await importDraftPage.setViewport({ width: 1280, height: 900 });
+    await loadState(importDraftPage, donated);
+    const importPayload = clone(donated);
+    importPayload.artifact_type = "srf-redteam-scope";
+    importPayload.assets = [{ name: "", layers: [], scope: "", userDraft: true }];
+    await importDraftPage.evaluate(function (payload) {
+      const json = JSON.stringify(payload);
+      const file = new File([json], "import-draft.json", { type: "application/json" });
+      const input = document.querySelector("#file-import");
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      input.files = dt.files;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }, importPayload);
+    await importDraftPage.waitForFunction(function () {
+      const warn = document.querySelector("#asset-import-warning");
+      return warn && warn.hidden === false;
+    }, { timeout: 8000 });
+    const importWarn = await importDraftPage.evaluate(function () {
+      const warn = document.querySelector("#asset-import-warning");
+      return {
+        hidden: warn ? warn.hidden : true,
+        display: warn ? getComputedStyle(warn).display : "",
+        text: warn ? warn.textContent.slice(0, 80) : ""
+      };
+    });
+    record("R-IMPORT-DRAFT-WARN", importWarn.hidden === false ? "PASS" : "FAIL", JSON.stringify(importWarn));
 
     await emptyPage.addScriptTag({ path: axePath });
     const axeEmpty = await emptyPage.evaluate(async function () {
