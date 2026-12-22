@@ -54,6 +54,24 @@
     unresolved: "Unresolved: choose Layer 5 model ownership",
     invalid: "Invalid entry: fix before use"
   };
+  var CUE_BOUND_LABELS = {
+    "read-only": "NO WRITES",
+    "out-of-scope": "OUT OF SCOPE",
+    unresolved: "UNRESOLVED",
+    invalid: "INVALID",
+    "in-scope": "IN SCOPE"
+  };
+  var COMPUTED_KEYS = {
+    effectiveScope: true,
+    conflicts: true,
+    tags: true,
+    warnings: true,
+    issues: true,
+    layerCodes: true,
+    calloutLine: true,
+    noteDisplay: true,
+    safetyCriticalText: true
+  };
   var NOTE_MISSING_UI =
     "Note missing: Add a short note that says why this asset has this limit. You can still save and export without it.";
   var SAFETY_AUTH_NOTE_UI =
@@ -121,17 +139,35 @@
     }
   }
 
+  function trimString(value) {
+    return typeof value === "string" ? value.trim() : value;
+  }
+
   function exportableItem(item) {
-    if (item && item._writeOriginal) return cloneValue(item._originalValue);
+    if (!item) return item;
+    if (item._unreadable) return cloneValue(item._originalValue);
     var out = {};
     var keys = ["id", "name", "layers", "scope", "safetyCritical", "note", "authRef", "componentRef", "source"];
     keys.forEach(function (key) {
-      if (Object.prototype.hasOwnProperty.call(item, key)) out[key] = cloneValue(item[key]);
+      if (key === "layers" && item._keptLayersOriginal) {
+        out.layers = cloneValue(item._layersOriginal != null ? item._layersOriginal : item.layers);
+        return;
+      }
+      if (Object.prototype.hasOwnProperty.call(item, key)) {
+        var val = cloneValue(item[key]);
+        if ((key === "name" || key === "note" || key === "authRef" || key === "id" || key === "componentRef") && typeof val === "string") {
+          out[key] = val.trim();
+        } else {
+          out[key] = val;
+        }
+      }
     });
     Object.keys(item).forEach(function (key) {
       if (keys.indexOf(key) !== -1) return;
       if (key.charAt(0) === "_") return;
       if (FORBIDDEN_KEYS.indexOf(key) !== -1) return;
+      if (COMPUTED_KEYS[key]) return;
+      if (key === "userDraft") return;
       out[key] = cloneValue(item[key]);
     });
     return out;
@@ -188,28 +224,26 @@
     item._safetyUnconfirmed = false;
     item._textUnreadable = {};
 
-    item.id = trimIfString(item.id);
-    item.name = trimIfString(item.name);
+    item.id = typeof item.id === "string" ? item.id : item.id;
+    item.name = item.name == null ? "" : item.name;
     item.note = item.note == null ? "" : item.note;
     item.authRef = item.authRef == null ? "" : item.authRef;
     item.componentRef = item.componentRef == null ? "" : item.componentRef;
-    ["id", "name"].forEach(function (field) {
-      if (typeof item[field] === "string") item[field] = item[field].trim();
-    });
+    if (raw.userDraft) item.userDraft = true;
 
-    if (item.name == null || typeof item.name !== "string" || !item.name) {
+    var nameCheck = typeof item.name === "string" ? item.name.trim() : "";
+    if (item.name == null || typeof item.name !== "string" || !nameCheck) {
       if (typeof item.name !== "string") item.name = "";
-      else item.name = item.name;
       item._invalid = true;
       issues.push(issue("ASSET_NAME_REQUIRED", "error", "", "name", "Asset name is required."));
     }
 
     var layersRaw = raw.layers;
-    if (layersRaw == null || !Array.isArray(layersRaw)) {
+    if (layersRaw == null || !Array.isArray(layersRaw) || layersRaw.length === 0) {
       item._invalid = true;
-      item._writeOriginal = true;
-      item._keptLayersOriginal = true;
-      item.layers = Array.isArray(item.layers) ? item.layers : [];
+      item._writeOriginal = !Array.isArray(layersRaw);
+      item._keptLayersOriginal = !Array.isArray(layersRaw);
+      item.layers = Array.isArray(layersRaw) ? [] : (Array.isArray(item.layers) ? item.layers : []);
       item._layersOriginal = cloneValue(layersRaw);
       issues.push(issue("ASSET_LAYERS_REQUIRED", "error", "", "layers", "Asset layers must be an array of layer codes."));
     } else {
@@ -280,7 +314,7 @@
         issues.push(issue("ASSET_TEXT_TYPE", "error", "", field, "Unreadable value kept for correction"));
         return;
       }
-      item[field] = value.trim();
+      item[field] = value;
     });
 
     if (typeof item.name === "string" && item.name.length > NAME_ADVISORY) {
@@ -307,7 +341,7 @@
         "warning",
         "",
         "authRef",
-        "Asset authRef has " + item.authRef.length + " characters, over the advisory " + AUTH_ADVISORY + ". The full text is kept."
+        "Authorization reference has " + item.authRef.length + " characters, over the advisory " + AUTH_ADVISORY + ". The full text is kept."
       ));
     }
 
@@ -391,7 +425,7 @@
     issues.forEach(function (row) {
       if (!row.assetId) return;
       if (row.code === "ASSET_TEXT_OVER_LIMIT" && row.message.indexOf("Asset " + row.assetId + ":") !== 0) {
-        var rest = row.message.replace(/^Asset note /, "note ").replace(/^Asset name /, "name ").replace(/^Asset authRef /, "authRef ");
+        var rest = row.message.replace(/^Asset note /, "note ").replace(/^Asset name /, "name ").replace(/^Authorization reference /, "Authorization reference ");
         if (rest.indexOf("has ") !== -1) row.message = "Asset " + row.assetId + ": " + rest;
       }
     });
@@ -438,8 +472,13 @@
     if (raw.length > COUNT_ADVISORY) {
       issues.push(issue("ASSET_LIMIT", "warning", "", "assets", "Asset list has " + raw.length + " items, over the advisory " + COUNT_ADVISORY + ". All rows are kept."));
     }
-    var failed = items.some(function (item) { return item._invalid || item._unreadable || item._safetyUnconfirmed; }) ||
+    var failed = items.some(function (item) {
+      if (item.userDraft) return false;
+      return item._invalid || item._unreadable || item._safetyUnconfirmed;
+    }) ||
       issues.some(function (row) {
+        var item = typeof row._itemIndex === "number" ? items[row._itemIndex] : null;
+        if (item && item.userDraft) return false;
         return row.severity === "error" && (
           row.code === "ASSET_NAME_REQUIRED" ||
           row.code === "ASSET_LAYERS_REQUIRED" ||
@@ -559,8 +598,8 @@
 
   function addSoftIssues(item, issues) {
     if (item._unreadable) return;
-    var noteEmpty = typeof item.note !== "string" || item.note === "";
-    var authEmpty = typeof item.authRef !== "string" || item.authRef === "";
+    var noteEmpty = typeof item.note !== "string" || !item.note.trim();
+    var authEmpty = typeof item.authRef !== "string" || !item.authRef.trim();
     var safety = treatsAsSafetyCritical(item);
     var scope = storedScope(item);
     if (safety && (scope === "in-scope" || scope === "read-only") && (authEmpty || noteEmpty)) {
@@ -783,6 +822,32 @@
     return dep.indexOf("on-premises") !== -1 || dep.indexOf("air-gapped-disconnected") !== -1;
   }
 
+  function workingAssetList(state) {
+    return (state.assets || []).map(function (item) {
+      if (item && item._unreadable) return cloneValue(item._originalValue);
+      var row = exportableItem(item);
+      if (item && item.userDraft) row.userDraft = true;
+      if (item && typeof item.name === "string") row.name = item.name;
+      if (item && typeof item.note === "string") row.note = item.note;
+      if (item && typeof item.authRef === "string") row.authRef = item.authRef;
+      if (item && item._keptLayersOriginal && Array.isArray(item.layers)) row.layers = cloneValue(item.layers);
+      return row;
+    });
+  }
+
+  function restoreNonArrayOriginal(state, original) {
+    if (original == null || Array.isArray(original)) return state;
+    state.assetsOriginal = cloneValue(original);
+    state.assetImportFailed = true;
+    var has = (state.assetIssues || []).some(function (row) { return row.code === "ASSET_IMPORT_FAILED"; });
+    if (!has) {
+      state.assetIssues = state.assetIssues || [];
+      state.assetIssues.push(issue("ASSET_LIST_NOT_ARRAY", "error", "", "assets", "assets is not an array."));
+      state.assetIssues.push(issue("ASSET_IMPORT_FAILED", "error", "", "assets", IMPORT_WARNING));
+    }
+    return state;
+  }
+
   function serializeAssetsForSave(state) {
     if (!state) return { include: false, value: undefined };
     if (state.assetImportFailed && state.assetsOriginal != null && !Array.isArray(state.assetsOriginal)) {
@@ -791,6 +856,15 @@
     var list = state.assets || [];
     if (!list.length && !state.assetImportFailed) return { include: false, value: undefined };
     return { include: true, value: list.map(exportableItem) };
+  }
+
+  function cueBoundLabel(view) {
+    view = view || {};
+    if (view.safetyUnconfirmed && view.effectiveScope !== "read-only" && view.effectiveScope !== "out-of-scope") {
+      return "UNCONFIRMED";
+    }
+    if (CUE_BOUND_LABELS[view.effectiveScope]) return CUE_BOUND_LABELS[view.effectiveScope];
+    return "INVALID";
   }
 
   function hasAssetEntries(state) {
@@ -823,7 +897,8 @@
       note: "",
       authRef: "",
       componentRef: "",
-      source: "entered"
+      source: "entered",
+      userDraft: true
     };
   }
 
@@ -851,6 +926,9 @@
     mapThreatModelCandidate: mapThreatModelCandidate,
     recordHasAssetsOnly: recordHasAssetsOnly,
     blankAssetRow: blankAssetRow,
+    workingAssetList: workingAssetList,
+    restoreNonArrayOriginal: restoreNonArrayOriginal,
+    cueBoundLabel: cueBoundLabel,
     affectedLayerCodes: affectedLayerCodes,
     treatsAsSafetyCritical: treatsAsSafetyCritical,
     sortedAssets: sortedAssets,

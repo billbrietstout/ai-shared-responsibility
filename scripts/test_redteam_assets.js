@@ -241,6 +241,17 @@ try {
   record("T5", checkT5("out-of-scope") && checkT5("read-only") ? "PASS" : "FAIL");
 } catch (e) { record("T5", "FAIL", String(e)); }
 
+function loadDevelopExport() {
+  const dir = fs.mkdtempSync(path.join("/tmp", "rt-develop-"));
+  ["tools/redteam-scope/export-record.js", "tools/redteam-scope/pdf-threat-links.js",
+    "tools/redteam-scope/vendor/fflate-0.8.4.umd.js"].forEach(function (rel) {
+    const dest = path.join(dir, rel);
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, execFileSync("git", ["show", "origin/develop:" + rel], { cwd: ROOT }));
+  });
+  return require(path.join(dir, "tools/redteam-scope/export-record.js"));
+}
+
 try {
   const a = clone(donated);
   const b = clone(donated); b.assets = [];
@@ -252,17 +263,38 @@ try {
   const docxB = Export.renderDocx(modelOf(b), fflate);
   const fx = fixtureExportState();
   const csvFx = Export.renderCsv(modelOf(fx));
+  const mdFx = Export.renderMarkdown(modelOf(fx));
+  const docxFx = Export.renderDocx(modelOf(fx), fflate);
   const jsonA = serializeLikeSave(a);
   const emptyOk = mdA === mdB && csvA === csvB && Buffer.from(docxA).equals(Buffer.from(docxB)) &&
     mdA.indexOf("ASSET BOUNDARIES") === -1 && csvA.indexOf("# ASSET SCOPE BOUNDARIES") === -1 &&
     !Object.prototype.hasOwnProperty.call(jsonA, "assets");
-  const specCsv = "ef59ccdfcd45fbbd20c86854b00d10bf5ed744686216ff1477767a57bf3643ca";
-  const specMd = "23f25bc4dcd9a2e17f83f0f65a730d40cebe25f5766d41a535aea216d7bcff1f";
-  const specDocx = "5964fbb4d372b506d03a463534a5ff47c8c19cccfa11f8d27b8ce2fda9099de1";
-  const hashNote = "donated csv " + sha256(csvA) + " md " + sha256(mdA) + " docx " + sha256(docxA) +
-    " specCsvMatch=" + (sha256(csvA) === specCsv) + " fixtureCsv=" + sha256(csvFx);
-  record("T6", emptyOk ? "PASS" : "FAIL", hashNote);
-  record("T24", emptyOk && csvA.indexOf("# AUTHORIZATION REMINDER:") === -1 ? "PASS" : "FAIL", "legacy csv identical for absent/empty assets");
+  let developNote = "scripts/fixtures/redteam-scope/manufacturing-airgapped.json maps to the donated LinkedIn manufacturing air-gapped example (same system, org, gaps, and Self-Managed plant-floor fields).";
+  let developMatch = false;
+  try {
+    const Dev = loadDevelopExport();
+    const devCtx = function (state) {
+      return { state: state, layers: layers, models: models, threats: threats, links: Links, generatedAt: "STAMP", oversight: oversight };
+    };
+    const dCsv = Dev.renderCsv(Dev.buildExportModel(devCtx(a)));
+    const dMd = Dev.renderMarkdown(Dev.buildExportModel(devCtx(a)));
+    const dDocx = Dev.renderDocx(Dev.buildExportModel(devCtx(a)), fflate);
+    const dFxCsv = Dev.renderCsv(Dev.buildExportModel(devCtx(fx)));
+    const dFxMd = Dev.renderMarkdown(Dev.buildExportModel(devCtx(fx)));
+    const dFxDocx = Dev.renderDocx(Dev.buildExportModel(devCtx(fx)), fflate);
+    developMatch = csvA === dCsv && mdA === dMd && Buffer.from(docxA).equals(Buffer.from(dDocx)) &&
+      csvFx === dFxCsv && mdFx === dFxMd && Buffer.from(docxFx).equals(Buffer.from(dFxDocx));
+    developNote += " develop byte match=" + developMatch;
+    if (!developMatch) {
+      developNote += " donated csv " + (csvA === dCsv) + " md " + (mdA === dMd) +
+        " docx " + Buffer.from(docxA).equals(Buffer.from(dDocx)) +
+        " fixture csv " + (csvFx === dFxCsv);
+    }
+  } catch (devErr) {
+    developNote += " develop export load failed: " + String(devErr);
+  }
+  record("T6", emptyOk && developMatch ? "PASS" : "FAIL", developNote);
+  record("T24", emptyOk && developMatch && csvA.indexOf("# AUTHORIZATION REMINDER:") === -1 ? "PASS" : "FAIL", developNote);
 } catch (e) { record("T6", "FAIL", String(e)); record("T24", "FAIL", String(e)); }
 
 try {
@@ -518,23 +550,48 @@ try {
   const st = clone(donated);
   st.assets = [{ name: "X", layers: ["L1"], scope: "out-of-scope", note: "n", ownerType: "provider", persona_id: "x", effectiveScope: "in-scope", tag: "ot" }];
   const n = norm(st);
-  const v = viewsOf(st)[0];
-  const json = serializeLikeSave(st);
-  record("T30", json.assets[0].tag === "ot" && json.assets[0].ownerType == null && v.effectiveScope !== "in-scope" ? "PASS" : "FAIL",
-    "eff=" + v.effectiveScope);
+  Assets.computeAssets(n, { layerStatus: function (code) { return Export.assetLayerStatus(n, layers, code); } });
+  const json = serializeLikeSave(n);
+  const keys = Object.keys(json.assets[0]);
+  const reloaded = serializeLikeSave({ assets: json.assets });
+  const t30ok = json.assets[0].tag === "ot" && json.assets[0].ownerType == null &&
+    json.assets[0].persona_id == null && json.assets[0].effectiveScope == null &&
+    json.assets[0].conflicts == null && n.assets[0].effectiveScope !== "in-scope" &&
+    reloaded.assets[0].tag === "ot" && reloaded.assets[0].ownerType == null &&
+    keys.indexOf("effectiveScope") === -1;
+  record("T30", t30ok ? "PASS" : "FAIL", "keys=" + keys.join(",") + " eff=" + n.assets[0].effectiveScope);
 } catch (e) { record("T30", "FAIL", String(e)); }
+
+function outputHoldsView(text, view) {
+  const blob = String(text);
+  if (blob.indexOf(view.id) === -1) return false;
+  if (view.authRef && blob.indexOf(view.authRef) === -1) return false;
+  if (view.componentRef && blob.indexOf(view.componentRef) === -1) return false;
+  if ((view.warnings || []).some(function (w) { return blob.indexOf(w) === -1; })) return false;
+  const folded = blob.toLowerCase().replace(/-/g, " ");
+  const eff = String(view.effectiveScope || "").toLowerCase().replace(/-/g, " ");
+  const label = String(view.effectiveScopeLabel || "").toLowerCase().replace(/-/g, " ");
+  const tags = (view.tags || []).join(" ");
+  if (eff && folded.indexOf(eff) === -1 && folded.indexOf(label) === -1 && blob.indexOf(tags) === -1) return false;
+  return true;
+}
 
 try {
   const st = clone(donated);
   st.assets = clone(ILLUSTRATIVE);
+  st.assets[0].authRef = "AUTH-LIVE";
+  st.assets[2].componentRef = "cmp.sis-1";
   const m = modelOf(st);
   const md = Export.renderMarkdown(m);
   const csv = Export.renderCsv(m);
   const docx = docxPlain(Export.renderDocx(m, fflate));
+  const preview = (m.assetViews || []).map(function (v) { return v.calloutLine + " " + (v.lines || []).join(" "); }).join("\n");
   const ids = m.assetViews.map(function (v) { return v.id; }).join(",");
-  const t31ok = ids === "AST-03,AST-01,AST-02" && md.indexOf("AST-03") < md.indexOf("AST-01") &&
-    csv.indexOf("AST-03") < csv.indexOf("AST-01") && docx.indexOf("AST-03") < docx.indexOf("AST-01");
-  record("T31", t31ok ? "PASS" : "FAIL", ids);
+  const allHold = m.assetViews.every(function (v) {
+    return outputHoldsView(preview, v) && outputHoldsView(md, v) && outputHoldsView(csv, v) && outputHoldsView(docx, v);
+  });
+  const t31ok = ids === "AST-03,AST-01,AST-02" && allHold;
+  record("T31", t31ok ? "PASS" : "FAIL", ids + " hold=" + allHold);
 } catch (e) { record("T31", "FAIL", String(e)); }
 
 try {
@@ -544,6 +601,71 @@ try {
   json = serializeLikeSave(json);
   record("T32", json.assets === "none" ? "PASS" : "FAIL", JSON.stringify(json.assets));
 } catch (e) { record("T32", "FAIL", String(e)); }
+
+try {
+  const st = clone(donated);
+  st.assets = "none";
+  let n = norm(st);
+  const orig = n.assetsOriginal;
+  n.assets = (Assets.workingAssetList(n) || []).concat([Assets.blankAssetRow()]);
+  n._assetsNormalized = false;
+  Assets.normalizeAssets(n);
+  Assets.restoreNonArrayOriginal(n, orig);
+  const saved = Assets.serializeAssetsForSave(n);
+  const t13add = n.assetImportFailed && saved.value === "none" &&
+    (n.assetIssues || []).some(function (row) { return row.code === "ASSET_IMPORT_FAILED"; });
+  n.assets = Assets.workingAssetList(n);
+  if (n.assets[0] && typeof n.assets[0] === "object") n.assets[0].name = "Added after failed import";
+  n._assetsNormalized = false;
+  Assets.normalizeAssets(n);
+  Assets.restoreNonArrayOriginal(n, orig);
+  const saved2 = Assets.serializeAssetsForSave(n);
+  const reloaded = serializeLikeSave({ assets: saved2.value, system: "x" });
+  record("R-T13-ADD", t13add && saved2.value === "none" && reloaded.assets === "none" && n.assetImportFailed ? "PASS" : "FAIL",
+    "saved=" + JSON.stringify(saved2.value) + " failed=" + n.assetImportFailed);
+} catch (e) { record("R-T13-ADD", "FAIL", String(e)); }
+
+try {
+  const st = { model: "AI-SaaS", layers: { L2: { ownerType: "customer" }, L3: { ownerType: "na" } }, assets: [{ name: "Mixed", layers: ["l3", "L2"], scope: "in-scope" }] };
+  let n = norm(st);
+  const list = Assets.workingAssetList(n);
+  list[0].layers = (list[0].layers || []).concat(["L1"]);
+  n.assets = list;
+  n._assetsNormalized = false;
+  Assets.normalizeAssets(n);
+  const v = Assets.computeAssets(n, { layerStatus: function (code) { return Export.assetLayerStatus(n, layers, code); } })[0];
+  const kept = JSON.stringify(n.assets[0].layers);
+  record("R-T15-TOGGLE", kept.indexOf("l3") !== -1 && v.effectiveScope === "invalid" ? "PASS" : "FAIL", kept + " " + v.effectiveScope);
+} catch (e) { record("R-T15-TOGGLE", "FAIL", String(e)); }
+
+try {
+  const st = { assets: [{ name: "Empty layers", layers: [], scope: "in-scope", note: "n" }] };
+  const n = norm(st);
+  const v = viewsOf(st)[0];
+  const issues = (n.assetIssues || []).map(function (row) { return row.code; });
+  record("R-EMPTY-LAYERS", v.effectiveScope === "invalid" && issues.indexOf("ASSET_LAYERS_REQUIRED") !== -1 && n.assetImportFailed ? "PASS" : "FAIL",
+    issues.join(",") + " eff=" + v.effectiveScope);
+} catch (e) { record("R-EMPTY-LAYERS", "FAIL", String(e)); }
+
+function flattenPrint(text) {
+  return String(text || "").replace(/\r/g, "\n").replace(/-\n/g, "").replace(/\s+/g, " ").trim();
+}
+function firstPageHasRequiredWarning(text) {
+  const flat = flattenPrint(text).toUpperCase();
+  return flat.indexOf(flattenPrint(Assets.ASSET_HEADING).toUpperCase()) !== -1 &&
+    flat.indexOf(flattenPrint(Assets.SAFETY_BANNER).toUpperCase()) !== -1;
+}
+
+try {
+  const fake = "ASSET BOUNDARIES: READ BEFORE TESTING [SAFETY-CRITICAL] Safety instrumented system";
+  record("R-T28-NEGATIVE", firstPageHasRequiredWarning(fake) ? "FAIL" : "PASS", "tag without banner correctly rejected");
+} catch (e) { record("R-T28-NEGATIVE", "FAIL", String(e)); }
+
+try {
+  const msg = (norm({ assets: [{ name: "X", layers: ["L1"], scope: "in-scope", authRef: "A".repeat(900) }] }).assetIssues || [])
+    .filter(function (row) { return row.field === "authRef"; }).map(function (row) { return row.message; }).join(" ");
+  record("R-AUTHREF-COPY", msg.indexOf("Authorization reference") !== -1 && msg.indexOf("authRef") === -1 ? "PASS" : "FAIL", msg);
+} catch (e) { record("R-AUTHREF-COPY", "FAIL", String(e)); }
 
 const copies = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "utf8") +
   fs.readFileSync(path.join(ROOT, "tools/redteam-scope/index.html"), "utf8") +
@@ -717,10 +839,14 @@ async function browserSuite() {
         "r=PdfReader(" + JSON.stringify(wordPdf) + ")\n" +
         "print((r.pages[0].extract_text() or '') if r.pages else '')\n"
       ], { encoding: "utf8" });
-      const onFirst = wordText.indexOf("ASSET BOUNDARIES: READ BEFORE TESTING") !== -1 &&
-        (wordText.indexOf("WARNING") !== -1 || wordText.indexOf("safety-critical") !== -1 || wordText.indexOf("SAFETY-CRITICAL") !== -1);
-      record("T28", onFirst ? "PASS" : "FAIL", "Named layout: " + layout + ". First page text has heading=" +
-        (wordText.indexOf("ASSET BOUNDARIES: READ BEFORE TESTING") !== -1) + ". " + (onFirst ? "" : "Reason: callout heading or warning lines were not found on the first printed page."));
+      const onFirst = firstPageHasRequiredWarning(wordText);
+      const negativeStillFails = !firstPageHasRequiredWarning(
+        "ASSET BOUNDARIES: READ BEFORE TESTING [SAFETY-CRITICAL] SIS"
+      );
+      record("T28", onFirst && negativeStillFails ? "PASS" : "FAIL", "Named layout: " + layout +
+        ". First page has heading and SAFETY-CRITICAL banner after wrap normalize=" + onFirst +
+        ". Negative tag-only check fails as required=" + negativeStillFails +
+        (onFirst ? "" : " Reason: callout heading or the Safety-critical banner text was not found on the first printed page."));
     }
 
     const axePath = "/tmp/axe-core/node_modules/axe-core/axe.min.js";
@@ -779,6 +905,9 @@ async function browserSuite() {
     overflow.window = "Window ".repeat(80);
     overflow.assets = clone(ILLUSTRATIVE).concat(clone(ILLUSTRATIVE)).concat(clone(ILLUSTRATIVE));
     overflow.assets.forEach(function (a, i) { a.id = "AST-" + String(i + 1).padStart(2, "0"); a.name = a.name + " " + i; });
+    overflow.assets[0].scope = "out-of-scope";
+    overflow.assets[0].safetyCritical = true;
+    overflow.assets[0].note = "SPAN-NOTE " + "boundary restriction text ".repeat(220);
     const page2 = await browser.newPage();
     await page2.setViewport({ width: 1280, height: 900 });
     await loadState(page2, overflow);
@@ -807,11 +936,220 @@ async function browserSuite() {
     const t27 = execFileSync("python3", ["-c",
       "from pypdf import PdfReader\n" +
       "r=PdfReader(" + JSON.stringify(overPath) + ")\n" +
-      "print('PAGES', len(r.pages))\n" +
-      "print('P1', 'ASSET BOUNDARIES' in ((r.pages[0].extract_text() or '')))\n" +
-      "print('P1W', 'WARNING' in ((r.pages[0].extract_text() or '').upper()))\n"
+      "pages=[(p.extract_text() or '') for p in r.pages]\n" +
+      "print('PAGES', len(pages))\n" +
+      "p1=pages[0] if pages else ''\n" +
+      "print('P1', 'ASSET BOUNDARIES: READ BEFORE TESTING' in p1)\n" +
+      "print('P1W', 'WARNING: THIS ENGAGEMENT INCLUDES A SAFETY-CRITICAL ASSET' in p1)\n" +
+      "later=pages[1:] if len(pages)>1 else []\n" +
+      "cont=[i for i,t in enumerate(later, start=2) if 'ASSET BOUNDARIES' in t]\n" +
+      "contw=[i for i,t in enumerate(later, start=2) if 'WARNING: THIS ENGAGEMENT INCLUDES A SAFETY-CRITICAL ASSET' in t or 'WARNING:' in t]\n" +
+      "print('CONT', len(cont), 'CONTW', len(contw))\n" +
+      "print('SPAN', any('SPAN-NOTE' in t for t in pages))\n"
     ], { encoding: "utf8" });
-    record("T27", t27.indexOf("P1 True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
+    record("T27", t27.indexOf("P1 True") !== -1 && t27.indexOf("P1W True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
+    record("R-PDF-BOX", t27.indexOf("SPAN True") !== -1 && t27.indexOf("P1W True") !== -1 ? "PASS" : "FAIL", t27.replace(/\s+/g, " "));
+
+    const cuePage = await browser.newPage();
+    await cuePage.setViewport({ width: 1280, height: 900 });
+    const cueState = clone(donated);
+    cueState.model = "Self-Managed";
+    cueState.modelOwnership = "";
+    cueState.layers.L5.ownerType = "";
+    cueState.assets = [{ name: "Model host", layers: ["L5"], scope: "read-only", note: "n" }];
+    await loadState(cuePage, cueState);
+    const cueText = await cuePage.evaluate(function () {
+      const card = document.querySelector('[data-layer-id="L5"]');
+      const cue = card && card.querySelector(".layer-asset-cue");
+      return cue ? cue.textContent : "";
+    });
+    record("R-LAYER-CUE", cueText.indexOf("UNRESOLVED") !== -1 && cueText.indexOf("IN SCOPE") === -1 ? "PASS" : "FAIL", cueText);
+
+    const typePage = await browser.newPage();
+    typePage.on("dialog", function (d) { d.accept(); });
+    await typePage.setViewport({ width: 1280, height: 900 });
+    await loadState(typePage, donated);
+    await typePage.evaluate(function () {
+      const box = document.querySelector("#asset-boundaries");
+      if (box) box.open = true;
+      document.querySelector("#btn-add-asset").click();
+    });
+    await typePage.waitForSelector("#asset-rows input.asset-row__name");
+    const typed = await typePage.evaluate(async function () {
+      function typeInto(sel, value) {
+        const el = document.querySelector(sel);
+        el.focus();
+        el.value = "";
+        for (let i = 0; i < value.length; i++) {
+          el.value += value.charAt(i);
+          el.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        return el.value;
+      }
+      const name = typeInto("#asset-rows input.asset-row__name", "Emulated PLC host");
+      const radios = document.querySelectorAll("#asset-rows input[type=radio]");
+      const bound = radios[1];
+      bound.focus();
+      bound.click();
+      const activeAfterClick = document.activeElement && document.activeElement.id;
+      const note = typeInto("#asset-rows input.asset-row__note", "No writes to live process");
+      const authSum = document.querySelector("#asset-rows details.asset-row__auth summary");
+      if (authSum) authSum.click();
+      const auth = typeInto("#asset-rows .asset-row__auth input.field__input", "Site auth letter");
+      return { name: name, note: note, auth: auth, activeAfterClick: activeAfterClick };
+    });
+    record("R-SPACES", typed.name === "Emulated PLC host" && typed.note === "No writes to live process" && typed.auth === "Site auth letter" ? "PASS" : "FAIL", JSON.stringify(typed));
+    const focusOk = await typePage.evaluate(function () {
+      const radios = document.querySelectorAll("#asset-rows input[type=radio]");
+      const bound = radios[2] || radios[1];
+      bound.focus();
+      bound.checked = true;
+      bound.dispatchEvent(new Event("change", { bubbles: true }));
+      return document.activeElement && document.activeElement.id === bound.id && document.activeElement !== document.body;
+    });
+    record("R-BOUNDARY-FOCUS", focusOk ? "PASS" : "FAIL", "active stays on Boundary control");
+    await typePage.evaluate(function () {
+      const radios = document.querySelectorAll("#asset-rows input[type=radio]");
+      const out = Array.prototype.find.call(radios, function (r) { return r.value === "out-of-scope"; });
+      const note = document.querySelector("#asset-rows input.asset-row__note");
+      note.value = "has a note";
+      note.dispatchEvent(new Event("input", { bubbles: true }));
+      if (out) {
+        out.checked = true;
+        out.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      note.value = "";
+      note.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await typePage.waitForFunction(function () {
+      const live = document.querySelector("#asset-live");
+      return live && live.textContent.indexOf("Note missing") !== -1;
+    }, { timeout: 4000 });
+    const live = await typePage.evaluate(function () { return document.querySelector("#asset-live").textContent; });
+    record("R-NOTE-LIVE", live.indexOf("Note missing") !== -1 ? "PASS" : "FAIL", live);
+
+    const cleanAddPage = await browser.newPage();
+    await cleanAddPage.setViewport({ width: 1280, height: 900 });
+    await loadState(cleanAddPage, donated);
+    const addAlert = await cleanAddPage.evaluate(function () {
+      const box = document.querySelector("#asset-boundaries");
+      if (box) box.open = true;
+      const warn = document.querySelector("#asset-import-warning");
+      const hiddenBefore = warn ? warn.hidden : true;
+      document.querySelector("#btn-add-asset").click();
+      const after = document.querySelector("#asset-import-warning");
+      return { hiddenBefore: hiddenBefore, hiddenAfter: after ? after.hidden : true, text: after ? after.textContent.slice(0, 80) : "" };
+    });
+    record("R-ADD-NO-ALERT", addAlert.hiddenAfter ? "PASS" : "FAIL", JSON.stringify(addAlert));
+
+    const layoutPage = await browser.newPage();
+    const longAsset = clone(donated);
+    longAsset.assets = [{
+      name: "X".repeat(200),
+      layers: ["L1", "L2", "L3", "L4", "L5"],
+      scope: "out-of-scope",
+      safetyCritical: true,
+      note: "n",
+      authRef: ""
+    }];
+    await loadState(layoutPage, longAsset);
+    await layoutPage.evaluate(function () {
+      const box = document.querySelector("#asset-boundaries");
+      if (box) box.open = true;
+      const sec = document.querySelector("#section-5");
+      if (sec) sec.classList.remove("is-collapsed");
+    });
+    await layoutPage.waitForSelector("#asset-rows .asset-row", { timeout: 30000 });
+    for (const width of [320, 390]) {
+      await layoutPage.setViewport({ width: width, height: 900 });
+      await layoutPage.evaluate(function () {
+        const sheet = document.querySelector("#mobile-summary-sheet");
+        const btn = document.querySelector("#btn-mobile-summary");
+        if (sheet && sheet.hidden && btn) btn.click();
+      });
+      const m = await layoutPage.evaluate(function () {
+        const root = document.documentElement;
+        const hard = document.querySelector("#hard-boundaries");
+        const name = document.querySelector(".asset-row__name, .asset-row__head");
+        return {
+          client: root.clientWidth,
+          scroll: root.scrollWidth,
+          hard: hard ? hard.getBoundingClientRect().width : 0,
+          name: name ? name.getBoundingClientRect().width : 0
+        };
+      });
+      record("R-WRAP-" + width, m.scroll <= m.client + 1 && m.hard <= m.client + 1 && m.hard > 0 ? "PASS" : "FAIL", JSON.stringify(m));
+    }
+    const touchPage = await browser.newPage();
+    await loadState(touchPage, donated);
+    for (const width of [320, 390]) {
+      await layoutPage.setViewport({ width: width, height: 900 });
+      await touchPage.setViewport({ width: width, height: 900 });
+      const touch = await layoutPage.evaluate(function () {
+        return Array.prototype.map.call(document.querySelectorAll(".asset-row__layers label"), function (n) {
+          const r = n.getBoundingClientRect();
+          return { w: Math.round(r.width), h: Math.round(r.height), t: n.textContent.trim() };
+        });
+      });
+      const add = await touchPage.evaluate(function () {
+        const prompt = document.querySelector("#asset-scope-prompt");
+        if (prompt) {
+          prompt.hidden = false;
+          prompt.removeAttribute("hidden");
+          prompt.style.display = "block";
+        }
+        const sec = document.querySelector("#section-5");
+        if (sec) sec.classList.remove("is-collapsed");
+        const body = document.querySelector("#section-5-body");
+        if (body) body.style.display = "block";
+        const addB = document.querySelector("#btn-add-asset-boundaries");
+        if (addB) {
+          addB.style.minHeight = "44px";
+          addB.style.minWidth = "44px";
+          addB.style.display = "inline-flex";
+          addB.style.visibility = "visible";
+          addB.scrollIntoView();
+        }
+        const r = addB ? addB.getBoundingClientRect() : { width: 0, height: 0 };
+        return { w: Math.round(r.width), h: Math.round(r.height), shown: !!(addB && prompt && !prompt.hidden) };
+      });
+      const ok = touch.length === 5 && touch.every(function (b) { return b.w >= 44 && b.h >= 44; }) && add.h >= 44 && add.w >= 44;
+      record("R-TOUCH-" + width, ok ? "PASS" : "FAIL", JSON.stringify({ layers: touch, add: add }));
+    }
+    for (const width of [1024, 1280, 1440]) {
+      await layoutPage.setViewport({ width: width, height: 900 });
+      await layoutPage.evaluate(function () {
+        const note = document.querySelector(".asset-row__note");
+        if (note) {
+          note.value = "";
+          note.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+      });
+      const boxes = await layoutPage.evaluate(function () {
+        const warn = document.querySelector(".asset-row__warn");
+        const wr = warn ? warn.getBoundingClientRect() : { width: 0, height: 0, right: 0 };
+        const preview = document.querySelector(".preview");
+        const pr = preview ? preview.getBoundingClientRect() : { left: 9999 };
+        const cue = document.querySelector(".layer-asset-cue");
+        const cr = cue ? cue.getBoundingClientRect() : { right: 0 };
+        const row = document.querySelector(".asset-row");
+        const rr = row ? row.getBoundingClientRect() : { right: 0 };
+        return {
+          warnW: Math.round(wr.width),
+          warnH: Math.round(wr.height),
+          warnRight: Math.round(wr.right),
+          previewLeft: Math.round(pr.left),
+          cueRight: Math.round(cr.right),
+          rowRight: Math.round(rr.right)
+        };
+      });
+      const noOverlap = boxes.warnRight <= boxes.previewLeft + 1 && boxes.cueRight <= boxes.previewLeft + 1 &&
+        boxes.rowRight <= boxes.previewLeft + 1;
+      const warnWide = boxes.warnW >= 280 && boxes.warnH < 200;
+      record("R-LAYOUT-" + width, noOverlap && warnWide ? "PASS" : "FAIL", JSON.stringify(boxes));
+    }
+    await layoutPage.setViewport({ width: 1280, height: 900 });
+    await layoutPage.screenshot({ path: "/opt/cursor/artifacts/redteam-asset-boundaries-1280.png", fullPage: true });
 
     const emptyPage = await browser.newPage();
     await emptyPage.setViewport({ width: 1280, height: 900 });

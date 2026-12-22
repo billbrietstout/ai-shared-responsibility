@@ -1506,47 +1506,59 @@
     return n === 1 ? " (1 asset)" : " (" + n + " assets)";
   }
 
-  function updateAssetRow(index, patch) {
-    var ser = RT().serializeAssetsForSave(state);
-    var list = ser.include && Array.isArray(ser.value) ? ser.value.slice() : [];
-    if (!list[index] || typeof list[index] !== "object" || Array.isArray(list[index])) return;
-    Object.keys(patch).forEach(function (key) { list[index][key] = patch[key]; });
+  function noteMissingIds() {
+    var A = assetApi();
+    return (state.assets || []).filter(function (item) {
+      if (!item || item._unreadable) return false;
+      var noteEmpty = !(typeof item.note === "string" && item.note.trim());
+      return noteEmpty && (item.scope === "read-only" || item.scope === "out-of-scope" || item.safetyCritical === true || item._safetyUnconfirmed);
+    }).map(function (item) { return item.id; });
+  }
+
+  function applyAssetList(list, opts) {
+    opts = opts || {};
+    var keptOriginal = (state.assetImportFailed && state.assetsOriginal != null && !Array.isArray(state.assetsOriginal))
+      ? state.assetsOriginal
+      : null;
+    var beforeNotes = noteMissingIds();
     state.assets = list;
     state._assetsNormalized = false;
     RT().normalizeAssets(state);
+    if (keptOriginal != null && assetApi().restoreNonArrayOriginal) {
+      assetApi().restoreNonArrayOriginal(state, keptOriginal);
+    }
     save();
-    renderLayers({ keepFocus: true, index: index });
+    var afterNotes = noteMissingIds();
+    var appeared = afterNotes.filter(function (id) { return beforeNotes.indexOf(id) === -1; });
+    if (appeared.length) announceAsset("Note missing");
+    renderLayers(opts);
     renderRecord();
+  }
+
+  function updateAssetRow(index, patch) {
+    var A = assetApi();
+    var list = A.workingAssetList ? A.workingAssetList(state) : [];
+    if (!list[index] || typeof list[index] !== "object" || Array.isArray(list[index])) return;
+    Object.keys(patch).forEach(function (key) { list[index][key] = patch[key]; });
+    if (patch.name || patch.scope || (patch.layers && patch.layers.length)) list[index].userDraft = true;
+    applyAssetList(list, { keepFocus: true, index: index });
   }
 
   function removeAssetAt(index) {
-    var ser = RT().serializeAssetsForSave(state);
-    var list = ser.include && Array.isArray(ser.value) ? ser.value.slice() : [];
+    var A = assetApi();
+    var list = A.workingAssetList ? A.workingAssetList(state) : [];
     list.splice(index, 1);
-    state.assets = list;
-    state._assetsNormalized = false;
-    if (state.assetsOriginal && !Array.isArray(state.assetsOriginal) && !list.length) {
-      /* keep failed non-array original until explicitly cleared */
-    }
-    RT().normalizeAssets(state);
-    save();
+    applyAssetList(list, { focusAfterRemove: index });
     announceAsset("Asset removed");
-    renderLayers({ focusAfterRemove: index });
-    renderRecord();
   }
 
   function addAssetRow() {
-    var ser = RT().serializeAssetsForSave(state);
-    var list = ser.include && Array.isArray(ser.value) ? ser.value.slice() : [];
-    list.push(assetApi().blankAssetRow());
-    state.assets = list;
-    state._assetsNormalized = false;
-    RT().normalizeAssets(state);
-    save();
+    var A = assetApi();
+    var list = A.workingAssetList ? A.workingAssetList(state) : [];
+    list.push(A.blankAssetRow());
+    applyAssetList(list, { focusNew: true });
     announceAsset("Asset added");
     openAssetSubsection(false);
-    renderLayers({ focusNew: true });
-    renderRecord();
   }
 
   function buildAssetRow(item, index, total) {
@@ -1597,9 +1609,13 @@
       box.id = lid;
       box.checked = (item.layers || []).indexOf(code) !== -1;
       box.addEventListener("change", function () {
-        var next = (item.layers || []).filter(function (c) { return c === "L1" || c === "L2" || c === "L3" || c === "L4" || c === "L5"; });
-        next = next.filter(function (c) { return c !== code; });
-        if (box.checked) next.push(code);
+        var next = (item.layers || []).slice();
+        var at = next.indexOf(code);
+        if (box.checked) {
+          if (at === -1) next.push(code);
+        } else if (at !== -1) {
+          next.splice(at, 1);
+        }
         updateAssetRow(index, { layers: next });
       });
       lab.appendChild(box);
@@ -1619,6 +1635,7 @@
       var radio = el("input");
       radio.type = "radio";
       radio.name = "asset-scope-" + item.id;
+      radio.id = "asset-" + item.id + "-scope-" + pair[0];
       radio.value = pair[0];
       radio.checked = item.scope === pair[0];
       radio.addEventListener("change", function () {
@@ -1663,7 +1680,7 @@
     nInp.addEventListener("input", function () { updateAssetRow(index, { note: nInp.value }); });
     noteWrap.appendChild(nLab);
     noteWrap.appendChild(nInp);
-    var noteEmpty = !(typeof item.note === "string" && item.note);
+    var noteEmpty = !(typeof item.note === "string" && item.note.trim());
     var needsNote = noteEmpty && (item.scope === "read-only" || item.scope === "out-of-scope" || item.safetyCritical === true || item._safetyUnconfirmed);
     var noteWarn = el("p", "asset-row__warn");
     noteWarn.id = noteWarnId;
@@ -1826,8 +1843,11 @@
   function appendLayerAssetCue(card, layer) {
     var model = currentAssetModel();
     var views = (model.assetViews || []).filter(function (view) {
-      return (view.layerCodes || []).indexOf(layer.id) !== -1 &&
-        (view.effectiveScope === "out-of-scope" || view.effectiveScope === "read-only" || view.safetyCritical);
+      var eff = view.effectiveScope;
+      return (view.layerCodes || []).indexOf(layer.id) !== -1 && (
+        eff === "out-of-scope" || eff === "read-only" || eff === "unresolved" ||
+        eff === "invalid" || view.safetyCritical || view.safetyUnconfirmed
+      );
     });
     var failedLayers = assetApi().affectedLayerCodes(state);
     var failed = model.assetImportFailed && failedLayers.indexOf(layer.id) !== -1;
@@ -1842,7 +1862,7 @@
     var na = (state.layers[layer.id] || {}).ownerType === "na";
     var lead = na ? "Not tested (asset limits also listed)" : (cueLead[tier.key] || (tier.label + " (has exclusions)"));
     var bits = views.map(function (view) {
-      var bound = view.effectiveScope === "read-only" ? "NO WRITES" : (view.effectiveScope === "out-of-scope" ? "OUT OF SCOPE" : "IN SCOPE");
+      var bound = assetApi().cueBoundLabel ? assetApi().cueBoundLabel(view) : String(view.effectiveScope || "INVALID").toUpperCase();
       return view.name + ": " + bound + ".";
     });
     if (views.some(function (view) { return view.safetyCritical; })) bits.push("Includes a safety-critical asset.");
@@ -2599,12 +2619,22 @@
       y += gapAfter == null ? 10 : gapAfter;
     }
 
+    function pageIndex() {
+      return doc.internal.getNumberOfPages();
+    }
+
+    var assetListActive = false;
     function writeWrapped(lines, x, lineH) {
       if (!lines.length) return 0;
       if (mode === "paged") {
         var drawn = 0;
         for (var wi = 0; wi < lines.length; wi++) {
+          var pageBefore = pageIndex();
+          var yBefore = y;
           ensureSpace(lineH);
+          if (assetListActive && (pageIndex() > pageBefore || y < yBefore)) {
+            drawAssetWarnings(true);
+          }
           text(lines[wi], x, y);
           y += lineH;
           drawn++;
@@ -2719,60 +2749,101 @@
     ensureSpace(titleLines.length * 20 + 4);
     text(titleLines, M, y); y += titleLines.length * 20 + 4;
 
-    function drawAssetWarnings(continued) {
-      if (!model.showAssetCallout) return;
-      var boxX = M;
-      var boxW = contentWidth;
-      var heading = model.assetHeading + (continued ? " (continued)" : "");
+    function assetWarnLines(continued) {
       var warnLines = [];
       if (model.assetImportWarning) warnLines.push("WARNING: " + model.assetImportWarning);
       if (model.assetSafetyBanner) warnLines.push(model.assetSafetyBanner);
       if (model.assetStandardLine && !continued) warnLines.push(model.assetStandardLine);
+      return warnLines;
+    }
+
+    function drawAssetWarnings(continued, extraInnerLines) {
+      if (!model.showAssetCallout) return;
+      extraInnerLines = extraInnerLines || [];
+      var boxX = M;
+      var boxW = contentWidth;
+      var heading = model.assetHeading + (continued ? " (continued)" : "");
+      var warnLines = assetWarnLines(continued);
       var headLines = wrapText(heading, boxW - 16, 9, "bold", navy);
       var wrappedWarn = [];
       warnLines.forEach(function (line) {
         wrapText(line, boxW - 16, 8, "bold", warnRed).forEach(function (part) { wrappedWarn.push(part); });
       });
-      var boxH = 10 + headLines.length * LH_SM + wrappedWarn.length * LH_SM + 12;
+      var innerCount = headLines.length + wrappedWarn.length + extraInnerLines.length;
+      var boxH = 14 + innerCount * LH_SM + 10;
+      var pageBefore = pageIndex();
+      var yBefore = y;
       ensureSpace(boxH);
+      if (mode === "paged" && (pageIndex() > pageBefore || y < yBefore) && continued) {
+        heading = model.assetHeading + " (continued)";
+        headLines = wrapText(heading, boxW - 16, 9, "bold", navy);
+        innerCount = headLines.length + wrappedWarn.length + extraInnerLines.length;
+        boxH = 14 + innerCount * LH_SM + 10;
+      }
+      var boxTop = y - 8;
       doc.setDrawColor(0, 0, 0);
-      doc.setLineWidth(model.assetSafetyBanner ? 2.2 : 1.6);
       if (model.assetSafetyBanner) {
         doc.setLineWidth(1.2);
-        doc.rect(boxX, y - 8, boxW, boxH, "S");
-        doc.rect(boxX + 2.5, y - 6, boxW - 5, boxH - 4, "S");
+        doc.rect(boxX, boxTop, boxW, boxH, "S");
+        doc.rect(boxX + 2.5, boxTop + 2, boxW - 5, boxH - 4, "S");
       } else {
-        doc.rect(boxX, y - 8, boxW, boxH, "S");
+        doc.setLineWidth(1.6);
+        doc.rect(boxX, boxTop, boxW, boxH, "S");
       }
+      var cursor = y;
       setF(9, "bold", navy);
-      writeWrapped(headLines, boxX + 8, LH_SM);
+      headLines.forEach(function (line) { text(line, boxX + 8, cursor); cursor += LH_SM; });
       setF(8, "bold", warnRed);
-      writeWrapped(wrappedWarn, boxX + 8, LH_SM);
-      y += 6;
+      wrappedWarn.forEach(function (line) { text(line, boxX + 8, cursor); cursor += LH_SM; });
+      extraInnerLines.forEach(function (row) {
+        setF(row.size || 9, row.style || "normal", row.color || navy);
+        text(row.text, boxX + (row.indent || 8), cursor);
+        cursor += LH_SM;
+      });
+      y = boxTop + boxH + 6;
     }
 
     function drawAssetList() {
       if (!model.showAssetCallout) return;
+      assetListActive = true;
       (model.assetViews || []).forEach(function (view, index) {
         var line = view.calloutLine;
         var extras = view.lines || [];
-        var parts = wrapText(line, contentWidth - 16, 9, "normal", navy);
+        var parts = wrapText(line, contentWidth - 24, 9, "normal", navy);
         var extraParts = [];
         extras.forEach(function (extra) {
-          wrapText(extra, contentWidth - 24, 8, "normal", slate).forEach(function (p) { extraParts.push(p); });
+          wrapText(extra, contentWidth - 32, 8, "normal", slate).forEach(function (p) { extraParts.push(p); });
         });
-        var need = (parts.length + extraParts.length) * LH_SM + 8;
-        var beforeY = y;
-        ensureSpace(need);
-        if (mode === "paged" && y < beforeY && index > 0) {
+        var rows = [];
+        parts.forEach(function (p) { rows.push({ text: p, size: 9, style: "normal", color: navy, indent: 8 }); });
+        extraParts.forEach(function (p) { rows.push({ text: p, size: 8, style: "normal", color: slate, indent: 16 }); });
+        var pageBefore = pageIndex();
+        var yBefore = y;
+        var need = Math.max(LH_SM * 2, rows.length * LH_SM + 8);
+        ensureSpace(Math.min(need, LH_SM * 4));
+        if (mode === "paged" && (pageIndex() > pageBefore || y < yBefore)) {
           drawAssetWarnings(true);
         }
-        setF(9, "normal", navy);
-        writeWrapped(parts, M + 8, LH_SM);
-        setF(8, "normal", slate);
-        writeWrapped(extraParts, M + 16, LH_SM);
+        var chunk = [];
+        rows.forEach(function (row, ri) {
+          var p0 = pageIndex();
+          var y0 = y;
+          ensureSpace(LH_SM + 8);
+          if (mode === "paged" && (pageIndex() > p0 || y < y0)) {
+            if (chunk.length) {
+              y = y0;
+            }
+            drawAssetWarnings(true);
+            chunk = [];
+          }
+          setF(row.size, row.style, row.color);
+          text(row.text, M + row.indent, y);
+          y += LH_SM;
+          chunk.push(row);
+        });
         y += 4;
       });
+      assetListActive = false;
     }
 
     function drawMetaTable() {
