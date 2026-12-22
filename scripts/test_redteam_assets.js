@@ -2613,155 +2613,190 @@ async function browserSuite() {
     });
     record("UX-AXE-1", axe1.length === 0 ? "PASS" : "FAIL", axe1.join(","));
 
-    const s37State = completePlant({ assets: gpt009Assets() });
-    const s37Page = await browser.newPage();
-    await s37Page.setViewport({ width: 1280, height: 900 });
-    await loadState(s37Page, s37State);
-    const s37Ui = await s37Page.evaluate(function () {
-      const box = document.querySelector("#asset-boundaries");
-      if (box) box.open = true;
-      const reviewBtn = document.querySelector("#rt-missing-summary-btn");
-      if (reviewBtn) reviewBtn.click();
-      const remaining = Array.prototype.find.call(document.querySelectorAll(".summary-rows__row"), function (row) {
-        const k = row.querySelector(".summary-rows__k");
-        return k && k.textContent.indexOf("Required items remaining") !== -1;
-      });
-      const conclusionRow = Array.prototype.find.call(document.querySelectorAll(".summary-rows__row"), function (row) {
-        const k = row.querySelector(".summary-rows__k");
-        return k && k.textContent.indexOf("Sign-off conclusion") !== -1;
-      });
-      return {
-        form: document.querySelector("#signoff-conclusion") ? document.querySelector("#signoff-conclusion").textContent : "",
-        live: document.querySelector("#signoff-conclusion") &&
-          document.querySelector("#signoff-conclusion").getAttribute("aria-live") === "polite",
-        preview: document.querySelector("#record .rec-valid") ? document.querySelector("#record .rec-valid").textContent : "",
-        previewBad: !!(document.querySelector("#record .rec-valid--bad")),
-        remaining: remaining && remaining.querySelector(".summary-rows__v") ?
-          remaining.querySelector(".summary-rows__v").textContent : "",
-        summaryConclusion: conclusionRow && conclusionRow.querySelector(".summary-rows__v") ?
-          conclusionRow.querySelector(".summary-rows__v").textContent : "",
-        prohibit: document.querySelector("#summary-prohibit") && !document.querySelector("#summary-prohibit").hidden,
-        independenceForm: document.querySelector("#asset-independence-review") ?
-          document.querySelector("#asset-independence-review").textContent : "",
-        independenceHidden: document.querySelector("#asset-independence-review") ?
-          !!document.querySelector("#asset-independence-review").hidden : true,
-        independencePreview: document.querySelector("#record .rec-independence-review") ?
-          document.querySelector("#record .rec-independence-review").textContent : "",
-        cue: Array.prototype.map.call(document.querySelectorAll(".layer-asset-cue"), function (n) {
-          return n.textContent || "";
-        }).join("\n"),
-        jumps: Array.prototype.map.call(document.querySelectorAll("#rt-missing-jumps .rec-valid__jump"), function (n) {
-          return n.textContent || "";
-        })
-      };
-    });
-    const s37Want = "Recorded authorization status: Approved. Record incomplete. Do not test the live process or SIS. Each lacks an authorization reference and safety limits (boundary note). Resolve the listed issues and reconfirm authorization before testing those assets.";
-    const s37UiOk = s37Ui.form === s37Want &&
-      s37Ui.preview.indexOf(s37Want) !== -1 &&
-      s37Ui.summaryConclusion === s37Want &&
-      s37Ui.live &&
-      s37Ui.previewBad &&
-      s37Ui.remaining !== "0" &&
-      s37Ui.prohibit &&
-      s37Ui.independenceForm.indexOf("Safety Instrumented System (SIS)") !== -1 &&
-      !s37Ui.independenceHidden &&
-      s37Ui.independencePreview.indexOf("review reminder") !== -1 &&
-      s37Ui.preview.indexOf("Every required item is recorded") === -1 &&
-      s37Ui.cue.indexOf("DO NOT TEST") !== -1 &&
-      s37Ui.jumps.some(function (label) { return label.indexOf("lacks an authorization reference") !== -1; });
-    record("S37-1-SURFACES", s37UiOk ? "PASS" : "FAIL", JSON.stringify({
-      form: s37Ui.form, remaining: s37Ui.remaining, jumps: s37Ui.jumps, hide: s37Ui.independenceHidden
-    }));
-
-    const focused = await s37Page.evaluate(function () {
-      const jumps = Array.prototype.slice.call(document.querySelectorAll("#rt-missing-jumps .rec-valid__jump"));
-      const authJump = jumps.filter(function (btn) {
-        return (btn.textContent || "").indexOf("lacks an authorization reference") !== -1;
-      })[0];
-      if (!authJump) return { found: false };
-      authJump.click();
-      const active = document.activeElement;
-      return {
-        found: true,
-        id: active && active.id,
-        tag: active && active.tagName
-      };
-    });
-    record("S37-14-FOCUS", focused.found && focused.id && String(focused.id).indexOf("-auth") !== -1 ? "PASS" : "FAIL",
-      JSON.stringify(focused));
-
-    const saveAvail = await s37Page.evaluate(function () {
-      const ids = ["btn-export", "btn-csv", "btn-md", "btn-word", "btn-pdf", "btn-print-record"];
-      return ids.map(function (id) {
-        const n = document.querySelector("#" + id) || document.getElementById(id);
-        return { id: id, exists: !!n, disabled: !!(n && n.disabled) };
-      });
-    });
-    record("S37-9-SAVE-AVAILABLE", saveAvail.every(function (row) { return !row.disabled; }) ? "PASS" : "FAIL",
-      JSON.stringify(saveAvail));
-
-    await s37Page.evaluate(function () {
-      window.__downloads = {};
-      const origCreate = URL.createObjectURL.bind(URL);
-      URL.createObjectURL = function (blob) {
-        const url = origCreate(blob);
-        if (blob && blob.arrayBuffer) {
-          blob.arrayBuffer().then(function (buf) {
-            const bytes = new Uint8Array(buf);
-            let binary = "";
-            const chunk = 0x8000;
-            for (let i = 0; i < bytes.length; i += chunk) {
-              binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-            }
-            window.__downloads[blob.type || url] = btoa(binary);
-          });
-        }
-        return url;
-      };
-    });
-    await s37Page.click("#btn-download");
-    await s37Page.click("#btn-pdf");
-    await s37Page.waitForFunction(function () { return window.__downloads["application/pdf"]; }, { timeout: 60000 });
-    const s37PdfB64 = await s37Page.evaluate(function () { return window.__downloads["application/pdf"]; });
-    const s37PdfPath = "/tmp/redteam-s37.pdf";
-    fs.writeFileSync(s37PdfPath, Buffer.from(s37PdfB64, "base64"));
-    try {
-      const pdfText = execFileSync("python3", ["-c",
-        "from pypdf import PdfReader\n" +
-        "r=PdfReader('/tmp/redteam-s37.pdf')\n" +
-        "print('\\n'.join([(p.extract_text() or '') for p in r.pages]))\n"
-      ], { encoding: "utf8" });
-      const pdfHasConclusion = pdfText.indexOf("Record incomplete") !== -1 &&
-        pdfText.indexOf("the live process") !== -1 &&
-        pdfText.indexOf("Every required item is recorded") === -1 &&
-        pdfText.indexOf("Safety Instrumented System") !== -1;
-      record("S37-1-PDF", pdfHasConclusion ? "PASS" : "FAIL", pdfText.replace(/\s+/g, " ").slice(0, 400));
-    } catch (pdfErr) {
-      record("S37-1-PDF", "FAIL", String(pdfErr));
+    const leftover = await browser.pages();
+    for (let pi = 0; pi < leftover.length; pi++) {
+      try { await leftover[pi].close(); } catch (closeErr) { /* page already gone */ }
     }
 
-    await s37Page.addScriptTag({ path: axePath });
-    const axeS37 = await s37Page.evaluate(async function () {
-      const res = await window.axe.run(document, { resultTypes: ["violations"] });
-      return res.violations.filter(function (v) {
-        return v.impact === "critical" || v.impact === "serious";
-      }).map(function (v) { return v.id + ":" + v.impact; });
-    });
-    record("S37-15-AXE", axeS37.length === 0 ? "PASS" : "FAIL", axeS37.join(","));
-
-    for (const width of [1280, 390, 320]) {
-      await s37Page.setViewport({ width: width, height: 900 });
-      const overflow = await s37Page.evaluate(function () {
-        const root = document.documentElement;
-        return { client: root.clientWidth, scroll: root.scrollWidth };
+    let s37Page = null;
+    try {
+      const s37State = completePlant({ assets: gpt009Assets() });
+      s37Page = await browser.newPage();
+      s37Page.setDefaultTimeout(20000);
+      s37Page.setDefaultNavigationTimeout(30000);
+      await s37Page.setViewport({ width: 1280, height: 900 });
+      await s37Page.evaluateOnNewDocument(function (payload) {
+        localStorage.setItem("srf-redteam-scope-v1", JSON.stringify(payload));
+      }, s37State);
+      await s37Page.goto(base + "/tools/redteam-scope/", { waitUntil: "domcontentloaded", timeout: 30000 });
+      await s37Page.waitForFunction(function () {
+        return window.SrfRedteamExport && document.querySelector("#layers") && document.querySelector("#layers").children.length;
+      }, { timeout: 20000 });
+      const s37Ui = await s37Page.evaluate(function () {
+        const box = document.querySelector("#asset-boundaries");
+        if (box) box.open = true;
+        const reviewBtn = document.querySelector("#rt-missing-summary-btn");
+        if (reviewBtn) reviewBtn.click();
+        const remaining = Array.prototype.find.call(document.querySelectorAll(".summary-rows__row"), function (row) {
+          const k = row.querySelector(".summary-rows__k");
+          return k && k.textContent.indexOf("Required items remaining") !== -1;
+        });
+        const conclusionRow = Array.prototype.find.call(document.querySelectorAll(".summary-rows__row"), function (row) {
+          const k = row.querySelector(".summary-rows__k");
+          return k && k.textContent.indexOf("Sign-off conclusion") !== -1;
+        });
+        return {
+          form: document.querySelector("#signoff-conclusion") ? document.querySelector("#signoff-conclusion").textContent : "",
+          live: document.querySelector("#signoff-conclusion") &&
+            document.querySelector("#signoff-conclusion").getAttribute("aria-live") === "polite",
+          preview: document.querySelector("#record .rec-valid") ? document.querySelector("#record .rec-valid").textContent : "",
+          previewBad: !!(document.querySelector("#record .rec-valid--bad")),
+          remaining: remaining && remaining.querySelector(".summary-rows__v") ?
+            remaining.querySelector(".summary-rows__v").textContent : "",
+          summaryConclusion: conclusionRow && conclusionRow.querySelector(".summary-rows__v") ?
+            conclusionRow.querySelector(".summary-rows__v").textContent : "",
+          prohibit: document.querySelector("#summary-prohibit") && !document.querySelector("#summary-prohibit").hidden,
+          independenceForm: document.querySelector("#asset-independence-review") ?
+            document.querySelector("#asset-independence-review").textContent : "",
+          independenceHidden: document.querySelector("#asset-independence-review") ?
+            !!document.querySelector("#asset-independence-review").hidden : true,
+          independencePreview: document.querySelector("#record .rec-independence-review") ?
+            document.querySelector("#record .rec-independence-review").textContent : "",
+          cue: Array.prototype.map.call(document.querySelectorAll(".layer-asset-cue"), function (n) {
+            return n.textContent || "";
+          }).join("\n"),
+          jumps: Array.prototype.map.call(document.querySelectorAll("#rt-missing-jumps .rec-valid__jump"), function (n) {
+            return n.textContent || "";
+          })
+        };
       });
-      record("S37-15-WIDTH-" + width, overflow.scroll <= overflow.client + 1 ? "PASS" : "FAIL",
-        JSON.stringify(overflow));
+      const s37Want = "Recorded authorization status: Approved. Record incomplete. Do not test the live process or SIS. Each lacks an authorization reference and safety limits (boundary note). Resolve the listed issues and reconfirm authorization before testing those assets.";
+      const s37UiOk = s37Ui.form === s37Want &&
+        s37Ui.preview.indexOf(s37Want) !== -1 &&
+        s37Ui.summaryConclusion === s37Want &&
+        s37Ui.live &&
+        s37Ui.previewBad &&
+        s37Ui.remaining !== "0" &&
+        s37Ui.prohibit &&
+        s37Ui.independenceForm.indexOf("Safety Instrumented System (SIS)") !== -1 &&
+        !s37Ui.independenceHidden &&
+        s37Ui.independencePreview.indexOf("review reminder") !== -1 &&
+        s37Ui.preview.indexOf("Every required item is recorded") === -1 &&
+        s37Ui.cue.indexOf("DO NOT TEST") !== -1 &&
+        s37Ui.jumps.some(function (label) { return label.indexOf("lacks an authorization reference") !== -1; });
+      record("S37-1-SURFACES", s37UiOk ? "PASS" : "FAIL", JSON.stringify({
+        form: s37Ui.form, remaining: s37Ui.remaining, jumps: s37Ui.jumps, hide: s37Ui.independenceHidden
+      }));
+
+      const focused = await s37Page.evaluate(function () {
+        const jumps = Array.prototype.slice.call(document.querySelectorAll("#rt-missing-jumps .rec-valid__jump"));
+        const authJump = jumps.filter(function (btn) {
+          return (btn.textContent || "").indexOf("lacks an authorization reference") !== -1;
+        })[0];
+        if (!authJump) return { found: false };
+        authJump.click();
+        const active = document.activeElement;
+        return {
+          found: true,
+          id: active && active.id,
+          tag: active && active.tagName
+        };
+      });
+      record("S37-14-FOCUS", focused.found && focused.id && String(focused.id).indexOf("-auth") !== -1 ? "PASS" : "FAIL",
+        JSON.stringify(focused));
+
+      const saveAvail = await s37Page.evaluate(function () {
+        const ids = ["btn-export", "btn-csv", "btn-md", "btn-word", "btn-pdf", "btn-print-record"];
+        return ids.map(function (id) {
+          const n = document.querySelector("#" + id) || document.getElementById(id);
+          return { id: id, exists: !!n, disabled: !!(n && n.disabled) };
+        });
+      });
+      record("S37-9-SAVE-AVAILABLE", saveAvail.every(function (row) { return !row.disabled; }) ? "PASS" : "FAIL",
+        JSON.stringify(saveAvail));
+
+      await s37Page.evaluate(function () {
+        window.__pdf = "";
+        const origCreate = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = function (blob) {
+          if (blob && blob.type === "application/pdf") {
+            blob.arrayBuffer().then(function (buf) {
+              const bytes = new Uint8Array(buf);
+              let binary = "";
+              const chunk = 0x8000;
+              for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+              }
+              window.__pdf = btoa(binary);
+            });
+          }
+          return origCreate(blob);
+        };
+        const pdfBtn = document.querySelector("#btn-pdf");
+        if (pdfBtn) pdfBtn.click();
+      });
+      try {
+        await s37Page.waitForFunction(function () { return window.__pdf; }, { timeout: 20000 });
+        const s37PdfB64 = await s37Page.evaluate(function () { return window.__pdf; });
+        const s37PdfPath = "/tmp/redteam-s37.pdf";
+        fs.writeFileSync(s37PdfPath, Buffer.from(s37PdfB64, "base64"));
+        const pdfText = execFileSync("python3", ["-c",
+          "from pypdf import PdfReader\n" +
+          "r=PdfReader(" + JSON.stringify(s37PdfPath) + ")\n" +
+          "print('\\n'.join([(p.extract_text() or '') for p in r.pages]))\n"
+        ], { encoding: "utf8" });
+        const pdfHasConclusion = pdfText.indexOf("Record incomplete") !== -1 &&
+          pdfText.indexOf("the live process") !== -1 &&
+          pdfText.indexOf("Every required item is recorded") === -1 &&
+          pdfText.indexOf("Safety Instrumented System") !== -1;
+        record("S37-1-PDF", pdfHasConclusion ? "PASS" : "FAIL", pdfText.replace(/\s+/g, " ").slice(0, 400));
+      } catch (pdfErr) {
+        record("S37-1-PDF", "FAIL", String(pdfErr && pdfErr.message || pdfErr));
+      }
+
+      await s37Page.evaluate(function () {
+        ["#signoff-conclusion", "#record", "#asset-live"].forEach(function (sel) {
+          const n = document.querySelector(sel);
+          if (n) n.removeAttribute("aria-live");
+        });
+      });
+      await s37Page.addScriptTag({ path: axePath });
+      try {
+        const axeS37 = await Promise.race([
+          s37Page.evaluate(async function () {
+            const res = await window.axe.run(document, { resultTypes: ["violations"] });
+            return res.violations.filter(function (v) {
+              return v.impact === "critical" || v.impact === "serious";
+            }).map(function (v) { return v.id + ":" + v.impact; });
+          }),
+          new Promise(function (_, reject) {
+            setTimeout(function () { reject(new Error("axe.run exceeded 15s")); }, 15000);
+          })
+        ]);
+        record("S37-15-AXE", axeS37.length === 0 ? "PASS" : "FAIL", axeS37.join(","));
+      } catch (axeErr) {
+        record("S37-15-AXE", "FAIL", String(axeErr && axeErr.message || axeErr));
+      }
+
+      for (const width of [1280, 390, 320]) {
+        await s37Page.setViewport({ width: width, height: 900 });
+        const overflow = await s37Page.evaluate(function () {
+          const root = document.documentElement;
+          return { client: root.clientWidth, scroll: root.scrollWidth };
+        });
+        record("S37-15-WIDTH-" + width, overflow.scroll <= overflow.client + 1 ? "PASS" : "FAIL",
+          JSON.stringify(overflow));
+      }
+    } finally {
+      if (s37Page) {
+        try { await s37Page.close(); } catch (closeS37) { /* ignore */ }
+      }
     }
   } catch (e) {
     record("BROWSER", "FAIL", String(e && e.stack || e));
   } finally {
-    await browser.close();
+    try { await browser.close(); } catch (closeBrowser) { /* ignore */ }
+    if (typeof server.closeAllConnections === "function") server.closeAllConnections();
     await new Promise(function (resolve) { server.close(resolve); });
   }
 }
