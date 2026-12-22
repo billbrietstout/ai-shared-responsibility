@@ -2314,6 +2314,44 @@ PRINCIPLE_EXTRA = {
             "SRF position, theoretical: Zero Trust access control does not stop an agent from taking an unintended action that the user is permitted to take, so the SRF treats fine-grained policy and contingent authorization, such as human approval before sensitive data leaves the organization, as separate controls. The source is CoSAI Zero Trust for AI Systems (September 2026), a position paper, not a clause.",
         ],
     },
+    "agents-amplify-not-new-vuln-class": {
+        "risks": [
+            "Agents mostly amplify existing large language model (LLM) vulnerabilities by giving a model that cannot reliably tell instructions apart from surrounding untrusted content the ability to act on the world, rather than introducing an entirely new class of vulnerability (synthesis, agentic-ai-security/agentic-security.md, section 7, citing the Open Worldwide Application Security Project (OWASP) Top 10 for Agentic Applications 2026, December 9, 2025). Site interpretation: a risk review that treats agents as a wholly new vulnerability class, or that checks only one OWASP list, can miss risks carried over from LLM applications. The OWASP generative artificial intelligence (GenAI) LLM Top 10 2026 organizes the same idea across two lists: model-as-component risks stay on the LLM Top 10, and model-as-actor risks pair with the Agentic Top 10 (August 3, 2026).",
+        ],
+        "obligations": [
+            "Closest clause, indirect: National Institute of Standards and Technology (NIST) Special Publication (SP) 800-53 Revision 5 RA-3 Risk Assessment (September 2020): conduct a risk assessment, including identifying threats to and vulnerabilities in the system, and update the risk assessment when there are significant changes to the system, its environment of operation, or other conditions that may impact the security or privacy state of the system. Site interpretation: adding agentic capability is such a change, so the updated assessment covers both the LLM-level vulnerabilities the agent amplifies and the risks that arise when the model acts. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations. The clause does not mention agents or either OWASP list.",
+        ],
+    },
+
+    "guidance-is-explicitly-point-in-time": {
+        "risks": [
+            "Artificial intelligence (AI) security guidance ages quickly, so guidance written as a stable, long-lived standard can stay in use after the conditions it describes have changed. The SANS Institute lists \"The AI security landscape changes constantly; guidance is point-in-time\" among the axioms of Critical AI Security Guidelines v1.0 (March 31, 2025, monitor extract WP-0038), and the synthesis describes this as a candid acknowledgment that a guidelines document in this space has a shorter useful shelf life than most security guidance historically has (agentic-ai-security/agentic-security.md, section 19).",
+        ],
+        "obligations": [
+            "Closest guidance, indirect: National Institute of Standards and Technology (NIST) AI Risk Management Framework (AI RMF) 1.0 GOVERN 1.5 (January 2023): ongoing monitoring and periodic review of the risk management process and its outcomes are planned and organizational roles and responsibilities clearly defined, including determining the frequency of periodic review. NIST AI RMF 1.0 is voluntary guidance, not a legal duty. The subcategory requires periodic review of the organization's risk management process. It does not say that published AI security guidance is point-in-time.",
+            "Closest clause, indirect: NIST Special Publication (SP) 800-53 Revision 5 RA-3 Risk Assessment (September 2020): review risk assessment results, and update the risk assessment on an organization-defined schedule or when there are significant changes to the system, its environment of operation, or other conditions that may impact the security or privacy state of the system. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations. The clause covers risk assessments. It does not cover published guidance documents.",
+        ],
+    },
+
+    "three-track-governance-model": {
+        "risks": [
+            "When protecting artificial intelligence (AI), utilizing AI, and governing AI are run as one undifferentiated effort, weak governance can go unnoticed. The SANS Institute organizes its guidance around a three-track accountability model, protect AI, utilize AI, and govern AI, run as distinct but coordinated tracks rather than folded into a single undifferentiated AI security effort (Own AI Securely: The SANS Secure AI Blueprint, 2025, as described in the synthesis, agentic-ai-security/agentic-security.md, section 19). The SANS AI Security Maturity Model states that governance acts as a ceiling, that overall maturity cannot exceed the Govern score, and that self-reported capabilities without documentary evidence are capped at Stage 2 (SANS AI Security Maturity Model eBook, May 11, 2026, monitor extract WP-0047).",
+        ],
+        "obligations": [
+            "National Institute of Standards and Technology (NIST) AI Risk Management Framework (AI RMF) 1.0 GOVERN 2.1 (January 2023): roles and responsibilities and lines of communication related to mapping, measuring, and managing AI risks are documented and are clear to individuals and teams throughout the organization. NIST AI RMF 1.0 is voluntary guidance, not a legal duty. The subcategory asks for documented roles and responsibilities. It does not name the three SANS tracks or a maturity ceiling.",
+            "Closest guidance, indirect: NIST AI RMF 1.0 GOVERN 1.4 (January 2023): the risk management process and its outcomes are established through transparent policies, procedures, and other controls based on organizational risk priorities. NIST AI RMF 1.0 GOVERN 4.2 (January 2023): organizational teams document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use. Site interpretation: documented policies and documented risks are the kind of documentary evidence a governance stage claim rests on. Neither subcategory sets a maturity ceiling or caps self-reported capability.",
+        ],
+    },
+
+    "simpler-architecture-easier-to-operate-correctly": {
+        "risks": [
+            "A more complex architecture is harder for the people who run it to understand and operate correctly, which the synthesis treats as one reason a simpler system is easier to secure. The synthesis draws this from the SANS Institute Critical AI Security Guidelines v1.0 axiom \"Complexity is the enemy of security\" and states that the guidelines frame simplicity as an architectural virtue rather than a direct statement about control adoption or operator burnout (agentic-ai-security/agentic-security.md, section 22, Human Factors and the Limits of Technical Controls; SANS, March 31, 2025). The same section records that classic security engineering warns that a control too painful for a real operator to live with gets bypassed, and that almost none of the corpus engages with that warning directly.",
+        ],
+        "obligations": [
+            "Closest clause, indirect: National Institute of Standards and Technology (NIST) Special Publication (SP) 800-53 Revision 5 SA-8(7) Reduced Complexity (September 2020): implement the security design principle of reduced complexity in organization-defined systems or system components. The discussion says a small and simple design is more understandable, more analyzable, and less prone to error. Scope: NIST SP 800-53r5 is a control catalog for federal systems and for organizations that adopt it. It is not a legal duty on other organizations. The discussion addresses analysis of the design. It does not report a study of control adoption or bypass by operators.",
+            "Closest principle, indirect: National Institute of Standards and Technology (NIST) Special Publication (SP) 800-27 Revision A, Engineering Principles for Information Technology Security (June 2004), principle \"Strive for operational ease of use,\" as recorded in security_principles_reference.oscal.json (nist-p15). The repository records SP 800-27 Revision A as withdrawn and superseded by NIST SP 800-160 (2016). It is a design principle, not a requirement. It supports ease of operation as a design goal. It does not state that a simpler architecture is easier to operate correctly.",
+        ],
+    },
 }
 
 
