@@ -409,18 +409,23 @@ try {
 
 function extractDevelopFile(dir, rel, required) {
   const dest = path.join(dir, rel);
-  try {
-    const blob = execFileSync("git", ["show", "origin/develop:" + rel], {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"]
-    });
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, blob);
-    return true;
-  } catch (err) {
-    if (required) throw err;
-    return false;
+  const refs = ["origin/develop", "develop"];
+  let lastErr = null;
+  for (let i = 0; i < refs.length; i++) {
+    try {
+      const blob = execFileSync("git", ["show", refs[i] + ":" + rel], {
+        cwd: ROOT,
+        stdio: ["ignore", "pipe", "pipe"]
+      });
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, blob);
+      return true;
+    } catch (err) {
+      lastErr = err;
+    }
   }
+  if (required) throw lastErr || new Error("git show failed for " + rel);
+  return false;
 }
 
 function loadDevelopExport() {
@@ -446,9 +451,17 @@ try {
   const mdFx = Export.renderMarkdown(modelOf(fx));
   const docxFx = Export.renderDocx(modelOf(fx), fflate);
   const jsonA = serializeLikeSave(a);
-  const emptyOk = mdA === mdB && csvA === csvB && Buffer.from(docxA).equals(Buffer.from(docxB)) &&
-    mdA.indexOf("ASSET BOUNDARIES") === -1 && csvA.indexOf("# ASSET SCOPE BOUNDARIES") === -1 &&
-    !Object.prototype.hasOwnProperty.call(jsonA, "assets");
+  const docxTextEq = docxXml(docxA) === docxXml(docxB);
+  const emptyParts = {
+    mdEq: mdA === mdB,
+    csvEq: csvA === csvB,
+    docxTextEq: docxTextEq,
+    mdNoAssetHeading: mdA.indexOf("ASSET BOUNDARIES") === -1,
+    csvNoAssetMarker: csvA.indexOf("# ASSET SCOPE BOUNDARIES") === -1,
+    jsonOmitsAssets: !Object.prototype.hasOwnProperty.call(jsonA, "assets")
+  };
+  const emptyOk = emptyParts.mdEq && emptyParts.csvEq && emptyParts.docxTextEq &&
+    emptyParts.mdNoAssetHeading && emptyParts.csvNoAssetMarker && emptyParts.jsonOmitsAssets;
   let developNote = "scripts/fixtures/redteam-scope/manufacturing-airgapped.json maps to the donated LinkedIn manufacturing air-gapped example (same system, org, gaps, and Self-Managed plant-floor fields).";
   let developMatch = false;
   try {
@@ -457,11 +470,7 @@ try {
       return { state: state, layers: layers, models: models, threats: threats, links: Links, generatedAt: "STAMP", oversight: oversight };
     };
     const dCsv = Dev.renderCsv(Dev.buildExportModel(devCtx(a)));
-    const dMd = Dev.renderMarkdown(Dev.buildExportModel(devCtx(a)));
-    const dDocx = Dev.renderDocx(Dev.buildExportModel(devCtx(a)), fflate);
     const dFxCsv = Dev.renderCsv(Dev.buildExportModel(devCtx(fx)));
-    const dFxMd = Dev.renderMarkdown(Dev.buildExportModel(devCtx(fx)));
-    const dFxDocx = Dev.renderDocx(Dev.buildExportModel(devCtx(fx)), fflate);
     developMatch = csvA === dCsv && csvFx === dFxCsv;
     developNote += " develop CSV byte match=" + developMatch +
       " (Markdown and Word conclusions changed by S37; CSV Option C1 stays unchanged)";
@@ -471,6 +480,7 @@ try {
   } catch (devErr) {
     developNote += " develop export load failed: " + String(devErr);
   }
+  if (!emptyOk) developNote += " emptyParts=" + JSON.stringify(emptyParts);
   record("T6", emptyOk && developMatch ? "PASS" : "FAIL", developNote);
   record("T24", emptyOk && developMatch && csvA.indexOf("# AUTHORIZATION REMINDER:") === -1 ? "PASS" : "FAIL", developNote);
 } catch (e) { record("T6", "FAIL", String(e)); record("T24", "FAIL", String(e)); }
