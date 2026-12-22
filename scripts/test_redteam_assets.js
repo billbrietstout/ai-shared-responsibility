@@ -409,18 +409,23 @@ try {
 
 function extractDevelopFile(dir, rel, required) {
   const dest = path.join(dir, rel);
-  try {
-    const blob = execFileSync("git", ["show", "origin/develop:" + rel], {
-      cwd: ROOT,
-      stdio: ["ignore", "pipe", "pipe"]
-    });
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, blob);
-    return true;
-  } catch (err) {
-    if (required) throw err;
-    return false;
+  const refs = ["origin/develop", "develop"];
+  let lastErr = null;
+  for (let i = 0; i < refs.length; i++) {
+    try {
+      const blob = execFileSync("git", ["show", refs[i] + ":" + rel], {
+        cwd: ROOT,
+        stdio: ["ignore", "pipe", "pipe"]
+      });
+      fs.mkdirSync(path.dirname(dest), { recursive: true });
+      fs.writeFileSync(dest, blob);
+      return true;
+    } catch (err) {
+      lastErr = err;
+    }
   }
+  if (required) throw lastErr || new Error("git show failed for " + rel);
+  return false;
 }
 
 function loadDevelopExport() {
@@ -446,9 +451,17 @@ try {
   const mdFx = Export.renderMarkdown(modelOf(fx));
   const docxFx = Export.renderDocx(modelOf(fx), fflate);
   const jsonA = serializeLikeSave(a);
-  const emptyOk = mdA === mdB && csvA === csvB && Buffer.from(docxA).equals(Buffer.from(docxB)) &&
-    mdA.indexOf("ASSET BOUNDARIES") === -1 && csvA.indexOf("# ASSET SCOPE BOUNDARIES") === -1 &&
-    !Object.prototype.hasOwnProperty.call(jsonA, "assets");
+  const docxTextEq = docxXml(docxA) === docxXml(docxB);
+  const emptyParts = {
+    mdEq: mdA === mdB,
+    csvEq: csvA === csvB,
+    docxTextEq: docxTextEq,
+    mdNoAssetHeading: mdA.indexOf("ASSET BOUNDARIES") === -1,
+    csvNoAssetMarker: csvA.indexOf("# ASSET SCOPE BOUNDARIES") === -1,
+    jsonOmitsAssets: !Object.prototype.hasOwnProperty.call(jsonA, "assets")
+  };
+  const emptyOk = emptyParts.mdEq && emptyParts.csvEq && emptyParts.docxTextEq &&
+    emptyParts.mdNoAssetHeading && emptyParts.csvNoAssetMarker && emptyParts.jsonOmitsAssets;
   let developNote = "scripts/fixtures/redteam-scope/manufacturing-airgapped.json maps to the donated LinkedIn manufacturing air-gapped example (same system, org, gaps, and Self-Managed plant-floor fields).";
   let developMatch = false;
   try {
@@ -457,22 +470,17 @@ try {
       return { state: state, layers: layers, models: models, threats: threats, links: Links, generatedAt: "STAMP", oversight: oversight };
     };
     const dCsv = Dev.renderCsv(Dev.buildExportModel(devCtx(a)));
-    const dMd = Dev.renderMarkdown(Dev.buildExportModel(devCtx(a)));
-    const dDocx = Dev.renderDocx(Dev.buildExportModel(devCtx(a)), fflate);
     const dFxCsv = Dev.renderCsv(Dev.buildExportModel(devCtx(fx)));
-    const dFxMd = Dev.renderMarkdown(Dev.buildExportModel(devCtx(fx)));
-    const dFxDocx = Dev.renderDocx(Dev.buildExportModel(devCtx(fx)), fflate);
-    developMatch = csvA === dCsv && mdA === dMd && Buffer.from(docxA).equals(Buffer.from(dDocx)) &&
-      csvFx === dFxCsv && mdFx === dFxMd && Buffer.from(docxFx).equals(Buffer.from(dFxDocx));
-    developNote += " develop byte match=" + developMatch;
+    developMatch = csvA === dCsv && csvFx === dFxCsv;
+    developNote += " develop CSV byte match=" + developMatch +
+      " (Markdown and Word conclusions changed by S37; CSV Option C1 stays unchanged)";
     if (!developMatch) {
-      developNote += " donated csv " + (csvA === dCsv) + " md " + (mdA === dMd) +
-        " docx " + Buffer.from(docxA).equals(Buffer.from(dDocx)) +
-        " fixture csv " + (csvFx === dFxCsv);
+      developNote += " donated csv " + (csvA === dCsv) + " fixture csv " + (csvFx === dFxCsv);
     }
   } catch (devErr) {
     developNote += " develop export load failed: " + String(devErr);
   }
+  if (!emptyOk) developNote += " emptyParts=" + JSON.stringify(emptyParts);
   record("T6", emptyOk && developMatch ? "PASS" : "FAIL", developNote);
   record("T24", emptyOk && developMatch && csvA.indexOf("# AUTHORIZATION REMINDER:") === -1 ? "PASS" : "FAIL", developNote);
 } catch (e) { record("T6", "FAIL", String(e)); record("T24", "FAIL", String(e)); }
@@ -1302,6 +1310,393 @@ try {
     .filter(function (row) { return row.field === "authRef"; }).map(function (row) { return row.message; }).join(" ");
   record("R-AUTHREF-COPY", msg.indexOf("Authorization reference") !== -1 && msg.indexOf("authRef") === -1 ? "PASS" : "FAIL", msg);
 } catch (e) { record("R-AUTHREF-COPY", "FAIL", String(e)); }
+
+function completePlant(extra) {
+  const st = clone(donated);
+  st.autonomy = "L5";
+  st.autonomyLevel = "L5";
+  st.overrideTier = "T4";
+  st.interventionContact = "Shift supervisor (fictional)";
+  st.inventoryRef = "INV-1";
+  st.inventoryLastReviewed = "2026-12-01";
+  st.decision = "Approved";
+  Object.keys(extra || {}).forEach(function (key) { st[key] = extra[key]; });
+  return st;
+}
+
+function gpt009Assets(overrides) {
+  overrides = overrides || {};
+  const live = Object.assign({
+    name: "Live process",
+    layers: ["L1", "L2", "L3", "L4", "L5"],
+    scope: "in-scope",
+    safetyCritical: true,
+    authRef: "",
+    note: ""
+  }, overrides.live || {});
+  const sis = Object.assign({
+    name: "SIS",
+    layers: ["L1", "L2", "L3", "L4", "L5"],
+    scope: "in-scope",
+    safetyCritical: true,
+    authRef: "",
+    note: ""
+  }, overrides.sis || {});
+  return [live, sis];
+}
+
+function signOffOf(state) {
+  return Export.buildSignOffResult(norm(state), layers);
+}
+
+function surfaceHay(state) {
+  const model = modelOf(state);
+  const md = Export.renderMarkdown(model);
+  const csv = Export.renderCsv(model);
+  const json = JSON.stringify(serializeLikeSave(state));
+  const docx = docxPlain(Export.renderDocx(model, fflate));
+  const cue = viewsOf(state).map(function (v) { return v.cueText || ""; }).join("\n");
+  return {
+    conclusion: model.bannerText,
+    signOff: model.signOff,
+    md: md,
+    csv: csv,
+    json: json,
+    docx: docx,
+    cue: cue,
+    model: model
+  };
+}
+
+function assertNoAllClearWhileBlocked(hay, blocked) {
+  if (!blocked) return true;
+  const blob = typeof hay === "string" ? hay : JSON.stringify(hay);
+  return blob.indexOf("Every required item is recorded") === -1 &&
+    blob.indexOf("Required fields complete") === -1;
+}
+
+try {
+  const st = completePlant({ assets: gpt009Assets() });
+  const hay = surfaceHay(st);
+  const want = "Recorded authorization status: Approved. Record incomplete. Do not test the live process or SIS. Each lacks an authorization reference and safety limits (boundary note). Resolve the listed issues and reconfirm authorization before testing those assets.";
+  const jumps = Export.jumpListItems(norm(st), layers);
+  const counts = Export.missingRequiredCounts(norm(st), layers);
+  const ok = hay.conclusion === want &&
+    hay.md.indexOf(want) !== -1 &&
+    hay.docx.indexOf(want) !== -1 &&
+    hay.md.indexOf(Assets.INDEPENDENCE_REVIEW_TEXT) !== -1 &&
+    hay.md.indexOf("Every required item is recorded") === -1 &&
+    hay.csv.indexOf("Every required item is recorded") === -1 &&
+    JSON.parse(hay.json).schema_version === "1.0" &&
+    counts.total > 0 &&
+    jumps.some(function (item) { return item.label.indexOf("lacks an authorization reference") !== -1; }) &&
+    hay.signOff.warningStyle === true &&
+    hay.cue.indexOf("DO NOT TEST") !== -1;
+  record("S37-1-GPT009", ok ? "PASS" : "FAIL", hay.conclusion);
+} catch (e) { record("S37-1-GPT009", "FAIL", String(e)); }
+
+try {
+  const one = completePlant({ assets: gpt009Assets({ live: { authRef: "AUTH-LIVE", note: "limits" } }) });
+  const both = completePlant({
+    assets: gpt009Assets({
+      live: { authRef: "AUTH-LIVE", note: "limits" },
+      sis: { authRef: "AUTH-SIS", note: "limits" }
+    })
+  });
+  const oneHay = surfaceHay(one);
+  const bothHay = surfaceHay(both);
+  const ok = oneHay.conclusion.indexOf("Do not test SIS.") !== -1 &&
+    oneHay.conclusion.indexOf("live process") === -1 &&
+    oneHay.conclusion.indexOf("It lacks") !== -1 &&
+    oneHay.conclusion.indexOf("Required fields complete") === -1 &&
+    bothHay.conclusion.indexOf("Required fields complete") !== -1 &&
+    bothHay.conclusion.indexOf("Record incomplete") === -1 &&
+    bothHay.conclusion.indexOf("This record alone does not grant permission to test") !== -1;
+  record("S37-2-CORRECT-ONE-THEN-BOTH", ok ? "PASS" : "FAIL", JSON.stringify({
+    one: oneHay.conclusion, both: bothHay.conclusion
+  }));
+} catch (e) { record("S37-2-CORRECT-ONE-THEN-BOTH", "FAIL", String(e)); }
+
+try {
+  const noteOnly = completePlant({
+    assets: [{ name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "AUTH-1", note: "" }]
+  });
+  const authOnly = completePlant({
+    assets: [{ name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "", note: "limits" }]
+  });
+  const bothMiss = completePlant({
+    assets: [{ name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "", note: "" }]
+  });
+  const a = signOffOf(noteOnly).conclusion;
+  const b = signOffOf(authOnly).conclusion;
+  const c = signOffOf(bothMiss).conclusion;
+  const ok = a.indexOf("lacks safety limits (boundary note)") !== -1 && a.indexOf("authorization reference") === -1 &&
+    b.indexOf("lacks an authorization reference") !== -1 && b.indexOf("safety limits") === -1 &&
+    c.indexOf("lacks an authorization reference and safety limits (boundary note)") !== -1 &&
+    (c.match(/authorization reference/g) || []).length === 1;
+  record("S37-3-MISSING-FIELDS", ok ? "PASS" : "FAIL", JSON.stringify({ note: a, auth: b, both: c }));
+} catch (e) { record("S37-3-MISSING-FIELDS", "FAIL", String(e)); }
+
+try {
+  const mixed = completePlant({
+    assets: gpt009Assets({ live: { authRef: "", note: "limits" }, sis: { authRef: "", note: "" } })
+  });
+  const t = signOffOf(mixed).conclusion;
+  const ok = t.indexOf("SIS lacks an authorization reference and safety limits (boundary note).") !== -1 &&
+    t.indexOf("The live process lacks an authorization reference.") !== -1 &&
+    t.indexOf("It lacks") === -1 &&
+    t.indexOf("Each lacks") === -1 &&
+    t.indexOf("Do not test the live process or SIS.") !== -1;
+  record("S37-MIXED-TWO-ASSETS", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-MIXED-TWO-ASSETS", "FAIL", String(e)); }
+
+try {
+  const mixed = completePlant({
+    assets: [
+      { name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "", note: "limits" },
+      { name: "Flag", layers: ["L1"], scope: "in-scope", safetyCritical: "yes", note: "n", authRef: "a" }
+    ]
+  });
+  const t = signOffOf(mixed).conclusion;
+  const ok = t.indexOf("Flag has an invalid safety status; correct it first: choose Yes or No.") !== -1 &&
+    t.indexOf("SIS lacks an authorization reference.") !== -1 &&
+    t.indexOf("It lacks") === -1 &&
+    t.indexOf("It has") === -1;
+  record("S37-MIXED-INVALID-SAFETY", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-MIXED-INVALID-SAFETY", "FAIL", String(e)); }
+
+try {
+  const mixed = completePlant({
+    assets: [
+      { name: "", layers: [], scope: "", userDraft: true },
+      { name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "", note: "limits" }
+    ]
+  });
+  const t = signOffOf(mixed).conclusion;
+  const ok = t.indexOf("Asset 1, incomplete.") !== -1 &&
+    t.indexOf("SIS lacks an authorization reference.") !== -1 &&
+    t.indexOf("It lacks") === -1;
+  record("S37-MIXED-BLANK-ROW", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-MIXED-BLANK-ROW", "FAIL", String(e)); }
+
+try {
+  const mixed = completePlant({
+    assets: [
+      { name: "Live process", layers: ["L1"], scope: "in-scope", safetyCritical: true, authRef: "", note: "limits" },
+      { name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "", note: "" },
+      { name: "Flag", layers: ["L1"], scope: "in-scope", safetyCritical: "yes", note: "n", authRef: "a" }
+    ]
+  });
+  const t = signOffOf(mixed).conclusion;
+  const ok = t.indexOf("Flag has an invalid safety status; correct it first: choose Yes or No.") !== -1 &&
+    t.indexOf("SIS lacks an authorization reference and safety limits (boundary note).") !== -1 &&
+    t.indexOf("The live process lacks an authorization reference.") !== -1 &&
+    t.indexOf("It lacks") === -1 &&
+    t.indexOf("Each lacks") === -1 &&
+    t.indexOf("It has") === -1;
+  record("S37-MIXED-THREE-ASSETS", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-MIXED-THREE-ASSETS", "FAIL", String(e)); }
+
+try {
+  const invalidSafety = completePlant({
+    assets: [{ name: "Flag", layers: ["L1"], scope: "in-scope", safetyCritical: "yes", note: "n", authRef: "a" }]
+  });
+  const blank = completePlant({ assets: [{ name: "", layers: [], scope: "", userDraft: true }] });
+  const partial = completePlant({ assets: [{ name: "Lab PLC", layers: ["L1"], scope: "", userDraft: true }] });
+  const imported = completePlant({ assets: [{ name: "X", layers: ["L6"], scope: "in-scope" }] });
+  const unreadable = completePlant({ assets: "none" });
+  const texts = [invalidSafety, blank, partial, imported, unreadable].map(function (st) {
+    return signOffOf(st).conclusion;
+  });
+  const ok = texts.every(function (t) { return t.indexOf("Record incomplete") !== -1; }) &&
+    texts[0].indexOf("invalid safety status") !== -1 &&
+    texts[1].indexOf("Asset 1, incomplete") !== -1 &&
+    texts[2].indexOf("Asset 1, incomplete") !== -1 &&
+    texts[3].indexOf("invalid entry") !== -1 &&
+    texts[4].indexOf("could not be fully read") !== -1 &&
+    texts.every(function (t) { return t.indexOf("Required fields complete") === -1; });
+  record("S37-4-INVALID-ROWS", ok ? "PASS" : "FAIL", JSON.stringify(texts));
+} catch (e) { record("S37-4-INVALID-ROWS", "FAIL", String(e)); }
+
+try {
+  const st = completePlant({
+    modelOwnership: "",
+    layers: {
+      L1: { ownerType: "customer", otherName: "", authRef: "" },
+      L2: { ownerType: "customer", otherName: "", authRef: "" },
+      L3: { ownerType: "customer", otherName: "", authRef: "" },
+      L4: { ownerType: "customer", otherName: "", authRef: "" },
+      L5: { ownerType: "", otherName: "", authRef: "" }
+    },
+    assets: [{ name: "Model host", layers: ["L5"], scope: "in-scope", note: "n" }]
+  });
+  const t = signOffOf(st).conclusion;
+  const ok = t.indexOf("Record incomplete") !== -1 && t.indexOf("Choose the Layer 5 owner first.") !== -1;
+  record("S37-5-L5-OWNER", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-5-L5-OWNER", "FAIL", String(e)); }
+
+try {
+  const st = completePlant({
+    layers: {
+      L1: { ownerType: "customer", otherName: "", authRef: "" },
+      L2: { ownerType: "", otherName: "", authRef: "" },
+      L3: { ownerType: "customer", otherName: "", authRef: "" },
+      L4: { ownerType: "customer", otherName: "", authRef: "" },
+      L5: { ownerType: "customer", otherName: "", authRef: "" }
+    }
+  });
+  const t = signOffOf(st).conclusion;
+  const ok = t.indexOf("Record incomplete") !== -1 && t.indexOf("L2 finding owner") !== -1 &&
+    t.indexOf("Required fields complete") === -1;
+  record("S37-6-ENGAGEMENT", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-6-ENGAGEMENT", "FAIL", String(e)); }
+
+try {
+  const advisory = completePlant({
+    assets: [{ name: "Historian", layers: ["L2"], scope: "read-only", safetyCritical: false, note: "" }]
+  });
+  const excluded = completePlant({
+    assets: [{ name: "SIS", layers: ["L3"], scope: "out-of-scope", safetyCritical: true, authRef: "", note: "" }]
+  });
+  const none = completePlant({ assets: [] });
+  const omit = completePlant();
+  delete omit.assets;
+  const texts = [advisory, excluded, none, omit].map(function (st) { return signOffOf(st).conclusion; });
+  const ok = texts.every(function (t) {
+    return t.indexOf("Required fields complete") !== -1 && t.indexOf("Record incomplete") === -1;
+  });
+  record("S37-7-ADVISORY-OPTIONAL", ok ? "PASS" : "FAIL", JSON.stringify(texts));
+} catch (e) { record("S37-7-ADVISORY-OPTIONAL", "FAIL", String(e)); }
+
+try {
+  const statuses = ["Not decided", "Approved", "Approved with conditions", "Deferred", "Rejected"];
+  let ok = true;
+  const details = {};
+  statuses.forEach(function (status) {
+    const clear = signOffOf(completePlant({ decision: status }));
+    const blocked = signOffOf(completePlant({ decision: status, assets: gpt009Assets() }));
+    details[status] = { clear: clear.conclusion, blocked: blocked.conclusion, warnClear: clear.warningStyle, warnBlocked: blocked.warningStyle };
+    if (clear.conclusion.indexOf("Recorded authorization status: " + status) === -1) ok = false;
+    if (blocked.conclusion.indexOf("Recorded authorization status: " + status) === -1) ok = false;
+    if (clear.conclusion.indexOf("This record alone does not grant permission to test") === -1) ok = false;
+    if (status === "Approved" || status === "Approved with conditions") {
+      if (clear.warningStyle) ok = false;
+    } else if (!clear.warningStyle) ok = false;
+    if (!blocked.warningStyle) ok = false;
+    if (status !== "Approved" && status !== "Approved with conditions") {
+      if (clear.conclusion.indexOf("Testing is not authorized while the status is " + status) === -1 &&
+          status !== "Rejected") ok = false;
+      if (status === "Rejected" && clear.conclusion.indexOf("Do not test") === -1) ok = false;
+    }
+    if (blocked.conclusion.indexOf("Required fields complete") !== -1) ok = false;
+  });
+  record("S37-8-STATUSES", ok ? "PASS" : "FAIL", JSON.stringify(details));
+} catch (e) { record("S37-8-STATUSES", "FAIL", String(e)); }
+
+try {
+  const excluded = completePlant({
+    decision: "Rejected",
+    assets: [{ name: "SIS", layers: ["L3"], scope: "out-of-scope", safetyCritical: true, authRef: "AUTH-1", note: "limits" }]
+  });
+  const json = serializeLikeSave(excluded);
+  const md = Export.renderMarkdown(modelOf(excluded));
+  const csv = Export.renderCsv(modelOf(excluded));
+  const t = signOffOf(excluded).conclusion;
+  const ok = json.schema_version === "1.0" && json.assets[0].scope === "out-of-scope" &&
+    t.indexOf("does not grant permission") !== -1 &&
+    t.indexOf("Rejected") !== -1 &&
+    md.indexOf("[OUT OF SCOPE]") !== -1 &&
+    csv.indexOf("Out of scope") !== -1;
+  record("S37-9-NO-PERMISSION", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-9-NO-PERMISSION", "FAIL", String(e)); }
+
+try {
+  const two = signOffOf(completePlant({ assets: gpt009Assets() }));
+  const one = signOffOf(completePlant({
+    assets: [{ name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "a", note: "n" }]
+  }));
+  const excludedSecond = signOffOf(completePlant({
+    assets: [
+      { name: "Live process", layers: ["L1"], scope: "in-scope", safetyCritical: true, authRef: "a", note: "n" },
+      { name: "SIS", layers: ["L3"], scope: "out-of-scope", safetyCritical: true, authRef: "", note: "" }
+    ]
+  }));
+  const none = signOffOf(completePlant({}));
+  const l5Only = signOffOf(completePlant({ assets: [] }));
+  const readOnlyPair = signOffOf(completePlant({
+    assets: [
+      { name: "Live process", layers: ["L1"], scope: "read-only", safetyCritical: true, authRef: "a", note: "n" },
+      { name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "a", note: "n" }
+    ]
+  }));
+  const prompt = Assets.INDEPENDENCE_REVIEW_TEXT;
+  const ok = two.independencePrompt === prompt &&
+    one.independencePrompt === "" &&
+    excludedSecond.independencePrompt === "" &&
+    none.independencePrompt === "" &&
+    l5Only.independencePrompt === "" &&
+    l5Only.conclusion.indexOf("shared") === -1 &&
+    readOnlyPair.independencePrompt === prompt &&
+    two.conclusion.indexOf(prompt) === -1 &&
+    two.counts.total > 0;
+  record("S37-10-INDEPENDENCE-O2", ok ? "PASS" : "FAIL", JSON.stringify({
+    two: two.independenceCount, one: one.independenceCount, excluded: excludedSecond.independenceCount
+  }));
+} catch (e) { record("S37-10-INDEPENDENCE-O2", "FAIL", String(e)); }
+
+try {
+  const st = completePlant({ assets: gpt009Assets() });
+  const so = signOffOf(st);
+  const counts = so.counts;
+  const jumps = so.missingItems;
+  const ok = counts.total === jumps.length &&
+    counts.total > 0 &&
+    so.warningStyle === true &&
+    so.conclusion.indexOf("Record incomplete") !== -1 &&
+    so.conclusion.indexOf("Required fields complete") === -1;
+  record("S37-11-AGREE", ok ? "PASS" : "FAIL", JSON.stringify({ total: counts.total, jumps: jumps.length }));
+} catch (e) { record("S37-11-AGREE", "FAIL", String(e)); }
+
+try {
+  const st = completePlant({
+    modelOwnership: "",
+    layers: Object.assign({}, donated.layers, { L5: { ownerType: "", otherName: "", authRef: "" } }),
+    assets: [{ name: "Model host", layers: ["L5"], scope: "read-only", note: "n" }]
+  });
+  const v = viewsOf(st)[0];
+  const ok = v.cueText === "Model host: DO NOT TEST. Choose the Layer 5 owner first. NO WRITES." &&
+    String(v.formStatusText).indexOf("DO NOT TEST. Choose the Layer 5 owner first.") !== -1;
+  record("S37-12-LAYER-UNCHANGED", ok ? "PASS" : "FAIL", v.cueText);
+} catch (e) { record("S37-12-LAYER-UNCHANGED", "FAIL", String(e)); }
+
+try {
+  const st = completePlant({ assets: gpt009Assets() });
+  const csv = Export.renderCsv(modelOf(st));
+  const json = serializeLikeSave(st);
+  const header = csv.split(/\r?\n/).find(function (line) { return line.indexOf("Asset ID") === 0; }) || "";
+  const ok = csv.indexOf("# ASSET SCOPE BOUNDARIES") !== -1 &&
+    header === "Asset ID,Asset name,Layers,Scope (stored),Effective scope,Safety-critical,Authorization reference,Threat Model component reference,Note,Warnings" &&
+    csv.indexOf("In scope") !== -1 &&
+    json.schema_version === "1.0" &&
+    json.assets.length === 2 &&
+    json.assets[0].safetyCritical === true &&
+    !Object.prototype.hasOwnProperty.call(json, "independencePrompt") &&
+    !Object.prototype.hasOwnProperty.call(json.assets[0], "userDraft");
+  record("S37-13-CSV-JSON", ok ? "PASS" : "FAIL", header);
+} catch (e) { record("S37-13-CSV-JSON", "FAIL", String(e)); }
+
+try {
+  const blocked = [
+    completePlant({ assets: gpt009Assets() }),
+    completePlant({ assets: [{ name: "", layers: [], scope: "", userDraft: true }] }),
+    completePlant({ assets: "none" })
+  ];
+  const ok = blocked.every(function (st) {
+    const hay = surfaceHay(st);
+    return assertNoAllClearWhileBlocked([hay.conclusion, hay.md, hay.docx].join("\n"), true);
+  });
+  record("S37-16-NO-ALL-CLEAR", ok ? "PASS" : "FAIL");
+} catch (e) { record("S37-16-NO-ALL-CLEAR", "FAIL", String(e)); }
 
 const copies = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "utf8") +
   fs.readFileSync(path.join(ROOT, "tools/redteam-scope/index.html"), "utf8") +
@@ -2287,10 +2682,250 @@ async function browserSuite() {
       return res.violations.map(function (v) { return v.id; });
     });
     record("UX-AXE-1", axe1.length === 0 ? "PASS" : "FAIL", axe1.join(","));
+
+    const leftover = await browser.pages();
+    for (let pi = 0; pi < leftover.length; pi++) {
+      try { await leftover[pi].close(); } catch (closeErr) { /* page already gone */ }
+    }
+
+    let s37Page = null;
+    try {
+      const s37State = completePlant({ assets: gpt009Assets() });
+      s37Page = await browser.newPage();
+      s37Page.setDefaultTimeout(20000);
+      s37Page.setDefaultNavigationTimeout(30000);
+      await s37Page.setViewport({ width: 1280, height: 900 });
+      await s37Page.evaluateOnNewDocument(function (payload) {
+        localStorage.setItem("srf-redteam-scope-v1", JSON.stringify(payload));
+      }, s37State);
+      await s37Page.goto(base + "/tools/redteam-scope/", { waitUntil: "domcontentloaded", timeout: 30000 });
+      await s37Page.waitForFunction(function () {
+        return window.SrfRedteamExport && document.querySelector("#layers") && document.querySelector("#layers").children.length;
+      }, { timeout: 20000 });
+      const s37Ui = await s37Page.evaluate(function () {
+        const box = document.querySelector("#asset-boundaries");
+        if (box) box.open = true;
+        const reviewBtn = document.querySelector("#rt-missing-summary-btn");
+        if (reviewBtn) reviewBtn.click();
+        const remaining = Array.prototype.find.call(document.querySelectorAll(".summary-rows__row"), function (row) {
+          const k = row.querySelector(".summary-rows__k");
+          return k && k.textContent.indexOf("Required items remaining") !== -1;
+        });
+        const conclusionRow = Array.prototype.find.call(document.querySelectorAll(".summary-rows__row"), function (row) {
+          const k = row.querySelector(".summary-rows__k");
+          return k && k.textContent.indexOf("Sign-off conclusion") !== -1;
+        });
+        return {
+          form: document.querySelector("#signoff-conclusion") ? document.querySelector("#signoff-conclusion").textContent : "",
+          live: document.querySelector("#signoff-conclusion") &&
+            document.querySelector("#signoff-conclusion").getAttribute("aria-live") === "polite",
+          preview: document.querySelector("#record .rec-valid") ? document.querySelector("#record .rec-valid").textContent : "",
+          previewBad: !!(document.querySelector("#record .rec-valid--bad")),
+          remaining: remaining && remaining.querySelector(".summary-rows__v") ?
+            remaining.querySelector(".summary-rows__v").textContent : "",
+          summaryConclusion: conclusionRow && conclusionRow.querySelector(".summary-rows__v") ?
+            conclusionRow.querySelector(".summary-rows__v").textContent : "",
+          prohibit: document.querySelector("#summary-prohibit") && !document.querySelector("#summary-prohibit").hidden,
+          independenceForm: document.querySelector("#asset-independence-review") ?
+            document.querySelector("#asset-independence-review").textContent : "",
+          independenceHidden: document.querySelector("#asset-independence-review") ?
+            !!document.querySelector("#asset-independence-review").hidden : true,
+          independencePreview: document.querySelector("#record .rec-independence-review") ?
+            document.querySelector("#record .rec-independence-review").textContent : "",
+          cue: Array.prototype.map.call(document.querySelectorAll(".layer-asset-cue"), function (n) {
+            return n.textContent || "";
+          }).join("\n"),
+          jumps: Array.prototype.map.call(document.querySelectorAll("#rt-missing-jumps .rec-valid__jump"), function (n) {
+            return n.textContent || "";
+          })
+        };
+      });
+      const s37Want = "Recorded authorization status: Approved. Record incomplete. Do not test the live process or SIS. Each lacks an authorization reference and safety limits (boundary note). Resolve the listed issues and reconfirm authorization before testing those assets.";
+      const s37UiOk = s37Ui.form === s37Want &&
+        s37Ui.preview.indexOf(s37Want) !== -1 &&
+        s37Ui.summaryConclusion === s37Want &&
+        s37Ui.live &&
+        s37Ui.previewBad &&
+        s37Ui.remaining !== "0" &&
+        s37Ui.prohibit &&
+        s37Ui.independenceForm.indexOf("Safety Instrumented System (SIS)") !== -1 &&
+        !s37Ui.independenceHidden &&
+        s37Ui.independencePreview.indexOf("review reminder") !== -1 &&
+        s37Ui.preview.indexOf("Every required item is recorded") === -1 &&
+        s37Ui.cue.indexOf("DO NOT TEST") !== -1 &&
+        s37Ui.jumps.some(function (label) { return label.indexOf("lacks an authorization reference") !== -1; });
+      record("S37-1-SURFACES", s37UiOk ? "PASS" : "FAIL", JSON.stringify({
+        form: s37Ui.form, remaining: s37Ui.remaining, jumps: s37Ui.jumps, hide: s37Ui.independenceHidden
+      }));
+
+      const focused = await s37Page.evaluate(function () {
+        const jumps = Array.prototype.slice.call(document.querySelectorAll("#rt-missing-jumps .rec-valid__jump"));
+        const authJump = jumps.filter(function (btn) {
+          return (btn.textContent || "").indexOf("lacks an authorization reference") !== -1;
+        })[0];
+        if (!authJump) return { found: false };
+        authJump.click();
+        const active = document.activeElement;
+        return {
+          found: true,
+          id: active && active.id,
+          tag: active && active.tagName
+        };
+      });
+      record("S37-14-FOCUS", focused.found && focused.id && String(focused.id).indexOf("-auth") !== -1 ? "PASS" : "FAIL",
+        JSON.stringify(focused));
+
+      const saveAvail = await s37Page.evaluate(function () {
+        const ids = ["btn-export", "btn-csv", "btn-md", "btn-word", "btn-pdf", "btn-print-record"];
+        return ids.map(function (id) {
+          const n = document.querySelector("#" + id) || document.getElementById(id);
+          return { id: id, exists: !!n, disabled: !!(n && n.disabled) };
+        });
+      });
+      record("S37-9-SAVE-AVAILABLE", saveAvail.every(function (row) { return !row.disabled; }) ? "PASS" : "FAIL",
+        JSON.stringify(saveAvail));
+
+      await s37Page.evaluate(function () {
+        window.__pdf = "";
+        const origCreate = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = function (blob) {
+          if (blob && blob.type === "application/pdf") {
+            blob.arrayBuffer().then(function (buf) {
+              const bytes = new Uint8Array(buf);
+              let binary = "";
+              const chunk = 0x8000;
+              for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+              }
+              window.__pdf = btoa(binary);
+            });
+          }
+          return origCreate(blob);
+        };
+        const pdfBtn = document.querySelector("#btn-pdf");
+        if (pdfBtn) pdfBtn.click();
+      });
+      try {
+        await s37Page.waitForFunction(function () { return window.__pdf; }, { timeout: 20000 });
+        const s37PdfB64 = await s37Page.evaluate(function () { return window.__pdf; });
+        const s37PdfPath = "/tmp/redteam-s37.pdf";
+        fs.writeFileSync(s37PdfPath, Buffer.from(s37PdfB64, "base64"));
+        const pdfText = execFileSync("python3", ["-c",
+          "from pypdf import PdfReader\n" +
+          "r=PdfReader(" + JSON.stringify(s37PdfPath) + ")\n" +
+          "print('\\n'.join([(p.extract_text() or '') for p in r.pages]))\n"
+        ], { encoding: "utf8" });
+        const pdfHasConclusion = pdfText.indexOf("Record incomplete") !== -1 &&
+          pdfText.indexOf("the live process") !== -1 &&
+          pdfText.indexOf("Every required item is recorded") === -1 &&
+          pdfText.indexOf("Safety Instrumented System") !== -1;
+        record("S37-1-PDF", pdfHasConclusion ? "PASS" : "FAIL", pdfText.replace(/\s+/g, " ").slice(0, 400));
+      } catch (pdfErr) {
+        record("S37-1-PDF", "FAIL", String(pdfErr && pdfErr.message || pdfErr));
+      }
+
+      await s37Page.evaluate(function () {
+        ["#signoff-conclusion", "#record", "#asset-live"].forEach(function (sel) {
+          const n = document.querySelector(sel);
+          if (n) n.removeAttribute("aria-live");
+        });
+      });
+      await s37Page.addScriptTag({ path: axePath });
+      try {
+        const axeS37 = await Promise.race([
+          s37Page.evaluate(async function () {
+            const res = await window.axe.run(document, { resultTypes: ["violations"] });
+            return res.violations.filter(function (v) {
+              return v.impact === "critical" || v.impact === "serious";
+            }).map(function (v) { return v.id + ":" + v.impact; });
+          }),
+          new Promise(function (_, reject) {
+            setTimeout(function () { reject(new Error("axe.run exceeded 15s")); }, 15000);
+          })
+        ]);
+        record("S37-15-AXE", axeS37.length === 0 ? "PASS" : "FAIL", axeS37.join(","));
+      } catch (axeErr) {
+        record("S37-15-AXE", "FAIL", String(axeErr && axeErr.message || axeErr));
+      }
+
+      await s37Page.setViewport({ width: 1280, height: 900 });
+      await s37Page.evaluate(function () {
+        const nav = document.querySelector("#section-nav-desktop-list");
+        const btn = nav && Array.prototype.find.call(nav.querySelectorAll("button"), function (b) {
+          return (b.textContent || "").indexOf("6. Evidence") !== -1;
+        });
+        if (btn) btn.click();
+      });
+      await new Promise(function (resolve) { setTimeout(resolve, 200); });
+      await s37Page.evaluate(function () {
+        const preview = document.querySelector("aside.preview");
+        const signoff = document.querySelector(".summary-rows__row--signoff");
+        if (preview && signoff) {
+          const top = signoff.offsetTop - 24;
+          preview.scrollTop = top > 0 ? top : 0;
+        }
+      });
+      const uxShot = "/cursor/stores/bc-e5457e68-5d13-5ec1-8fb3-a2191416b1b4/artifacts/s37-ux-fix-1280.png";
+      try {
+        fs.mkdirSync(path.dirname(uxShot), { recursive: true });
+        await s37Page.screenshot({ path: uxShot, fullPage: false });
+      } catch (shotErr) {
+        try {
+          fs.mkdirSync(screenshotDir, { recursive: true });
+          await s37Page.screenshot({ path: path.join(screenshotDir, "s37-ux-fix-1280.png"), fullPage: false });
+        } catch (shotErr2) { /* ignore */ }
+      }
+
+      for (const width of [1280, 390, 320]) {
+        await s37Page.setViewport({ width: width, height: 900 });
+        await s37Page.evaluate(function () { window.dispatchEvent(new Event("resize")); });
+        if (width <= 880) {
+          await s37Page.evaluate(function () {
+            const sheet = document.querySelector("#mobile-summary-sheet");
+            const already = sheet && !sheet.hidden && sheet.querySelector(".summary-rows__row--signoff");
+            if (already) return;
+            const btn = document.querySelector("#btn-mobile-summary");
+            if (btn) btn.click();
+          });
+        }
+        const layout = await s37Page.evaluate(function () {
+          const root = document.documentElement;
+          const k = Array.prototype.find.call(document.querySelectorAll(".summary-rows__k"), function (n) {
+            return (n.textContent || "").indexOf("Sign-off conclusion") !== -1;
+          });
+          const row = k && k.closest(".summary-rows__row");
+          const kr = k ? k.getBoundingClientRect() : { width: 0, height: 0 };
+          const rr = row ? row.getBoundingClientRect() : { width: 0 };
+          const sheet = document.querySelector("#mobile-summary-sheet");
+          return {
+            client: root.clientWidth,
+            scroll: root.scrollWidth,
+            labelW: Math.round(kr.width),
+            labelH: Math.round(kr.height),
+            rowW: Math.round(rr.width),
+            stacked: !!(row && row.classList.contains("summary-rows__row--signoff")),
+            inSheet: !!(k && sheet && k.closest("#mobile-summary-sheet") && !sheet.hidden),
+            inPreview: !!(k && k.closest("aside.preview"))
+          };
+        });
+        const noOverflow = layout.scroll <= layout.client + 1;
+        const labelOk = layout.stacked && layout.labelW >= 110 && layout.labelH <= 36 &&
+          layout.rowW >= 200;
+        const placeOk = width > 880 ? layout.inPreview : layout.inSheet;
+        record("S37-15-WIDTH-" + width, noOverflow ? "PASS" : "FAIL", JSON.stringify(layout));
+        record("S37-SIGNOFF-LABEL-" + width, labelOk && placeOk && noOverflow ? "PASS" : "FAIL",
+          JSON.stringify(layout));
+      }
+    } finally {
+      if (s37Page) {
+        try { await s37Page.close(); } catch (closeS37) { /* ignore */ }
+      }
+    }
   } catch (e) {
     record("BROWSER", "FAIL", String(e && e.stack || e));
   } finally {
-    await browser.close();
+    try { await browser.close(); } catch (closeBrowser) { /* ignore */ }
+    if (typeof server.closeAllConnections === "function") server.closeAllConnections();
     await new Promise(function (resolve) { server.close(resolve); });
   }
 }

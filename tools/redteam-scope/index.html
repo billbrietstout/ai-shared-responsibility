@@ -356,6 +356,7 @@
                     Fix or replace the original asset list before adding rows. The original data is kept.
                   </p>
                   <div id="asset-rows" class="asset-rows"></div>
+                  <p id="asset-independence-review" class="asset-independence-review" hidden></p>
                   <button type="button" class="btn btn--ghost" id="btn-add-asset">+ Add asset</button>
                 </details>
                 <p id="asset-live" class="visually-hidden" aria-live="polite"></p>
@@ -392,13 +393,14 @@
                 <div class="field-row">
                   <div class="field">
                     <label class="field__label" for="f-decision">Authorization status</label>
-                    <select id="f-decision" class="field__input">
+                    <select id="f-decision" class="field__input" aria-describedby="signoff-conclusion">
                       <option value="Not decided">Not decided</option>
                       <option value="Approved">Approved</option>
                       <option value="Approved with conditions">Approved with conditions</option>
                       <option value="Deferred">Deferred</option>
                       <option value="Rejected">Rejected</option>
                     </select>
+                    <p id="signoff-conclusion" class="signoff-conclusion" aria-live="polite"></p>
                   </div>
                   <div class="field">
                     <label class="field__label" for="f-date">Authorization date</label>

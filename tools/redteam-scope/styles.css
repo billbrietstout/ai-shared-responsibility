@@ -514,6 +514,36 @@ textarea.field__input { resize: vertical; }
 .summary-rows__row { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8125rem; margin: 0 0 2px; }
 .summary-rows__k { color: var(--slate-600); }
 .summary-rows__v { font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+.summary-rows__row--signoff {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 8px 0 6px;
+}
+.summary-rows__row--signoff .summary-rows__k {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  flex: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+  font-weight: 600;
+  color: var(--slate-600);
+}
+.summary-rows__row--signoff .summary-rows__v {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .summary-layers { width: 100%; border-collapse: collapse; font-size: 0.75rem; margin: 0 0 6px; }
 .summary-layers caption { text-align: left; font-weight: 700; margin-bottom: 4px; }
 .summary-layers th, .summary-layers td { border-bottom: 1px solid var(--slate-200); padding: 4px 4px; text-align: left; vertical-align: top; }
@@ -849,6 +879,29 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
 }
 .asset-boundaries[open] > summary { list-style: disclosure-open; }
 .asset-rows { display: flex; flex-direction: column; gap: 12px; margin: 12px 0; min-width: 0; }
+.asset-independence-review {
+  margin: 8px 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--slate-800);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
+.signoff-conclusion {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--slate-800);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  min-width: 0;
+  max-width: 100%;
+}
 .asset-row {
   display: flex;
   flex-direction: column;

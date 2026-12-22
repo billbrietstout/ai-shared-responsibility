@@ -696,14 +696,16 @@ check("L3 blank inventory date is one missing autonomy item",
   billItems[0].label === "Inventory last reviewed (autonomy L3)",
   JSON.stringify({ counts: billCounts, items: billItems }));
 check("preview and export banner name the missing inventory date",
-  billModel.bannerText.indexOf("Missing required items: 1. 1 missing autonomy declaration.") === 0 &&
+  billModel.bannerText.indexOf("Recorded authorization status: Approved with conditions") === 0 &&
+  billModel.bannerText.indexOf("Record incomplete") !== -1 &&
   billModel.bannerText.indexOf("Inventory last reviewed (autonomy L3)") !== -1 &&
   billModel.bannerText.indexOf("Do not begin testing until all missing items are resolved.") !== -1 &&
+  billModel.bannerText.indexOf("Every required item is recorded") === -1 &&
   billModel.bannerText.indexOf("both are resolved") === -1,
   billModel.bannerText);
 check("banner omits categories whose count is 0",
   billModel.bannerText.indexOf("no named finding owner") === -1 &&
-  billModel.bannerText.indexOf("no authorization reference") === -1,
+  billModel.bannerText.indexOf("layers with no authorization reference") === -1,
   billModel.bannerText);
 
 const selfBlank = fixtureState();
@@ -728,9 +730,13 @@ completeState.autonomyLevel = "";
 completeState.layers.L1.authRef = "Auth-1";
 completeState.layers.L3.authRef = "Auth-3";
 completeState.layers.L4.authRef = "Auth-4";
-check("complete non-agentic record uses the new success line",
-  Export.buildExportModel(context(completeState)).bannerText === Export.MISSING_SUCCESS_LINE,
-  Export.buildExportModel(context(completeState)).bannerText);
+const completeBanner = Export.buildExportModel(context(completeState)).bannerText;
+check("complete non-agentic record uses the recorded-status complete line",
+  completeBanner === "Recorded authorization status: Approved with conditions. Required fields complete. This record alone does not grant permission to test. Follow the recorded conditions.",
+  completeBanner);
+check("complete record no longer uses the old all-clear line",
+  completeBanner.indexOf("Every required item is recorded") === -1,
+  completeBanner);
 check("tool sources no longer say both are resolved",
   fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "utf8").indexOf("both are resolved") === -1 &&
   fs.readFileSync(path.join(ROOT, "tools/redteam-scope/export-record.js"), "utf8").indexOf("both are resolved") === -1);
