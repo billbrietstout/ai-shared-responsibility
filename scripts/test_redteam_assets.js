@@ -263,14 +263,28 @@ try {
   record("T5", checkT5("out-of-scope") && checkT5("read-only") ? "PASS" : "FAIL");
 } catch (e) { record("T5", "FAIL", String(e)); }
 
+function extractDevelopFile(dir, rel, required) {
+  const dest = path.join(dir, rel);
+  try {
+    const blob = execFileSync("git", ["show", "origin/develop:" + rel], {
+      cwd: ROOT,
+      stdio: ["ignore", "pipe", "pipe"]
+    });
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, blob);
+    return true;
+  } catch (err) {
+    if (required) throw err;
+    return false;
+  }
+}
+
 function loadDevelopExport() {
   const dir = fs.mkdtempSync(path.join("/tmp", "rt-develop-"));
-  ["tools/redteam-scope/export-record.js", "tools/redteam-scope/pdf-threat-links.js",
-    "tools/redteam-scope/vendor/fflate-0.8.4.umd.js"].forEach(function (rel) {
-    const dest = path.join(dir, rel);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, execFileSync("git", ["show", "origin/develop:" + rel], { cwd: ROOT }));
-  });
+  extractDevelopFile(dir, "tools/redteam-scope/export-record.js", true);
+  extractDevelopFile(dir, "tools/redteam-scope/pdf-threat-links.js", true);
+  extractDevelopFile(dir, "tools/redteam-scope/vendor/fflate-0.8.4.umd.js", true);
+  extractDevelopFile(dir, "tools/redteam-scope/assets.js", false);
   return require(path.join(dir, "tools/redteam-scope/export-record.js"));
 }
 
