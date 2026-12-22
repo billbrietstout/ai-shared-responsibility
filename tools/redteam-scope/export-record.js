@@ -874,11 +874,34 @@
     return raw;
   }
 
+  function capitalizePhrase(text) {
+    var raw = String(text || "");
+    if (!raw) return raw;
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
+
   function joinOrList(items) {
     if (!items.length) return "";
     if (items.length === 1) return items[0];
     if (items.length === 2) return items[0] + " or " + items[1];
     return items.slice(0, -1).join(", ") + ", or " + items[items.length - 1];
+  }
+
+  function joinAndList(items) {
+    if (!items.length) return "";
+    if (items.length === 1) return items[0];
+    if (items.length === 2) return items[0] + " and " + items[1];
+    return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
+  }
+
+  function namedGroupLead(group, singularVerb, pluralVerb) {
+    var labels = (group || []).map(function (item, index) {
+      var name = naturalAssetName(displayAssetName(item));
+      return index === 0 ? capitalizePhrase(name) : name;
+    }).filter(Boolean);
+    if (!labels.length) return "";
+    if (labels.length === 1) return labels[0] + " " + singularVerb + " ";
+    return joinAndList(labels) + " " + pluralVerb + " ";
   }
 
   function assetComputeHelpers(state, layers) {
@@ -1137,13 +1160,27 @@
         ? Assets.incompleteCopy(item, { withName: false, withLayers: false })
         : "Asset incomplete.");
     });
+    var distinctIssueGroups = 0;
+    if (unreadable) distinctIssueGroups += 1;
+    if (invalidImported.length) distinctIssueGroups += 1;
+    if (incomplete.length) distinctIssueGroups += 1;
+    if (invalidSafety.length) distinctIssueGroups += 1;
+    if (both.length) distinctIssueGroups += 1;
+    if (authOnly.length) distinctIssueGroups += 1;
+    if (noteOnly.length) distinctIssueGroups += 1;
+    if (layer5Needed) distinctIssueGroups += 1;
+    var nameAssetsInIssues = distinctIssueGroups > 1;
     if (invalidSafety.length) {
-      var safetyLead = invalidSafety.length === 1 ? "It has " : "Each has ";
+      var safetyLead = nameAssetsInIssues
+        ? namedGroupLead(invalidSafety, "has", "have")
+        : (invalidSafety.length === 1 ? "It has " : "Each has ");
       issueSentences.push(safetyLead + "an invalid safety status; correct it first: choose Yes or No.");
     }
     function pushLacks(group, missing) {
       if (!group.length) return;
-      var lead = group.length === 1 ? "It lacks " : "Each lacks ";
+      var lead = nameAssetsInIssues
+        ? namedGroupLead(group, "lacks", "lack")
+        : (group.length === 1 ? "It lacks " : "Each lacks ");
       issueSentences.push(lead + missing + ".");
     }
     pushLacks(both, "an authorization reference and safety limits (boundary note)");

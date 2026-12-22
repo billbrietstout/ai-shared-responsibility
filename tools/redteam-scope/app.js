@@ -3354,7 +3354,10 @@
     var signOffSummary = RT().buildSignOffResult(state, DATA.layers);
     var counts = signOffSummary.counts;
     rows.appendChild(summaryRow("Required items remaining", String(counts.total)));
-    rows.appendChild(summaryRow("Sign-off conclusion", signOffSummary.conclusion));
+    var signoffRow = el("div", "summary-rows__row summary-rows__row--signoff");
+    signoffRow.appendChild(el("dt", "summary-rows__k", "Sign-off conclusion"));
+    signoffRow.appendChild(el("dd", "summary-rows__v", signOffSummary.conclusion));
+    rows.appendChild(signoffRow);
     body.innerHTML = "";
     DATA.layers.forEach(function (layer) {
       var tr = el("tr");

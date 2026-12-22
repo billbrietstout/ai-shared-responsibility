@@ -1428,6 +1428,66 @@ try {
 } catch (e) { record("S37-3-MISSING-FIELDS", "FAIL", String(e)); }
 
 try {
+  const mixed = completePlant({
+    assets: gpt009Assets({ live: { authRef: "", note: "limits" }, sis: { authRef: "", note: "" } })
+  });
+  const t = signOffOf(mixed).conclusion;
+  const ok = t.indexOf("SIS lacks an authorization reference and safety limits (boundary note).") !== -1 &&
+    t.indexOf("The live process lacks an authorization reference.") !== -1 &&
+    t.indexOf("It lacks") === -1 &&
+    t.indexOf("Each lacks") === -1 &&
+    t.indexOf("Do not test the live process or SIS.") !== -1;
+  record("S37-MIXED-TWO-ASSETS", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-MIXED-TWO-ASSETS", "FAIL", String(e)); }
+
+try {
+  const mixed = completePlant({
+    assets: [
+      { name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "", note: "limits" },
+      { name: "Flag", layers: ["L1"], scope: "in-scope", safetyCritical: "yes", note: "n", authRef: "a" }
+    ]
+  });
+  const t = signOffOf(mixed).conclusion;
+  const ok = t.indexOf("Flag has an invalid safety status; correct it first: choose Yes or No.") !== -1 &&
+    t.indexOf("SIS lacks an authorization reference.") !== -1 &&
+    t.indexOf("It lacks") === -1 &&
+    t.indexOf("It has") === -1;
+  record("S37-MIXED-INVALID-SAFETY", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-MIXED-INVALID-SAFETY", "FAIL", String(e)); }
+
+try {
+  const mixed = completePlant({
+    assets: [
+      { name: "", layers: [], scope: "", userDraft: true },
+      { name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "", note: "limits" }
+    ]
+  });
+  const t = signOffOf(mixed).conclusion;
+  const ok = t.indexOf("Asset 1, incomplete.") !== -1 &&
+    t.indexOf("SIS lacks an authorization reference.") !== -1 &&
+    t.indexOf("It lacks") === -1;
+  record("S37-MIXED-BLANK-ROW", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-MIXED-BLANK-ROW", "FAIL", String(e)); }
+
+try {
+  const mixed = completePlant({
+    assets: [
+      { name: "Live process", layers: ["L1"], scope: "in-scope", safetyCritical: true, authRef: "", note: "limits" },
+      { name: "SIS", layers: ["L3"], scope: "in-scope", safetyCritical: true, authRef: "", note: "" },
+      { name: "Flag", layers: ["L1"], scope: "in-scope", safetyCritical: "yes", note: "n", authRef: "a" }
+    ]
+  });
+  const t = signOffOf(mixed).conclusion;
+  const ok = t.indexOf("Flag has an invalid safety status; correct it first: choose Yes or No.") !== -1 &&
+    t.indexOf("SIS lacks an authorization reference and safety limits (boundary note).") !== -1 &&
+    t.indexOf("The live process lacks an authorization reference.") !== -1 &&
+    t.indexOf("It lacks") === -1 &&
+    t.indexOf("Each lacks") === -1 &&
+    t.indexOf("It has") === -1;
+  record("S37-MIXED-THREE-ASSETS", ok ? "PASS" : "FAIL", t);
+} catch (e) { record("S37-MIXED-THREE-ASSETS", "FAIL", String(e)); }
+
+try {
   const invalidSafety = completePlant({
     assets: [{ name: "Flag", layers: ["L1"], scope: "in-scope", safetyCritical: "yes", note: "n", authRef: "a" }]
   });
@@ -2778,14 +2838,65 @@ async function browserSuite() {
         record("S37-15-AXE", "FAIL", String(axeErr && axeErr.message || axeErr));
       }
 
+      await s37Page.evaluate(function () {
+        const sec = document.querySelector("#section-6");
+        if (sec) sec.classList.remove("is-collapsed");
+        const body = document.querySelector("#section-6-body");
+        if (body) body.style.display = "block";
+        const toggle = document.querySelector("#section-6-toggle");
+        if (toggle) toggle.setAttribute("aria-expanded", "true");
+      });
+      await s37Page.setViewport({ width: 1280, height: 900 });
+      const uxShot = "/cursor/stores/bc-e5457e68-5d13-5ec1-8fb3-a2191416b1b4/artifacts/s37-ux-fix-1280.png";
+      try {
+        fs.mkdirSync(path.dirname(uxShot), { recursive: true });
+        await s37Page.screenshot({ path: uxShot, fullPage: false });
+      } catch (shotErr) {
+        try {
+          fs.mkdirSync(screenshotDir, { recursive: true });
+          await s37Page.screenshot({ path: path.join(screenshotDir, "s37-ux-fix-1280.png"), fullPage: false });
+        } catch (shotErr2) { /* ignore */ }
+      }
+
       for (const width of [1280, 390, 320]) {
         await s37Page.setViewport({ width: width, height: 900 });
-        const overflow = await s37Page.evaluate(function () {
+        await s37Page.evaluate(function () { window.dispatchEvent(new Event("resize")); });
+        if (width <= 880) {
+          await s37Page.evaluate(function () {
+            const sheet = document.querySelector("#mobile-summary-sheet");
+            const already = sheet && !sheet.hidden && sheet.querySelector(".summary-rows__row--signoff");
+            if (already) return;
+            const btn = document.querySelector("#btn-mobile-summary");
+            if (btn) btn.click();
+          });
+        }
+        const layout = await s37Page.evaluate(function () {
           const root = document.documentElement;
-          return { client: root.clientWidth, scroll: root.scrollWidth };
+          const k = Array.prototype.find.call(document.querySelectorAll(".summary-rows__k"), function (n) {
+            return (n.textContent || "").indexOf("Sign-off conclusion") !== -1;
+          });
+          const row = k && k.closest(".summary-rows__row");
+          const kr = k ? k.getBoundingClientRect() : { width: 0, height: 0 };
+          const rr = row ? row.getBoundingClientRect() : { width: 0 };
+          const sheet = document.querySelector("#mobile-summary-sheet");
+          return {
+            client: root.clientWidth,
+            scroll: root.scrollWidth,
+            labelW: Math.round(kr.width),
+            labelH: Math.round(kr.height),
+            rowW: Math.round(rr.width),
+            stacked: !!(row && row.classList.contains("summary-rows__row--signoff")),
+            inSheet: !!(k && sheet && k.closest("#mobile-summary-sheet") && !sheet.hidden),
+            inPreview: !!(k && k.closest("aside.preview"))
+          };
         });
-        record("S37-15-WIDTH-" + width, overflow.scroll <= overflow.client + 1 ? "PASS" : "FAIL",
-          JSON.stringify(overflow));
+        const noOverflow = layout.scroll <= layout.client + 1;
+        const labelOk = layout.stacked && layout.labelW >= 110 && layout.labelH <= 36 &&
+          layout.rowW >= 200;
+        const placeOk = width > 880 ? layout.inPreview : layout.inSheet;
+        record("S37-15-WIDTH-" + width, noOverflow ? "PASS" : "FAIL", JSON.stringify(layout));
+        record("S37-SIGNOFF-LABEL-" + width, labelOk && placeOk && noOverflow ? "PASS" : "FAIL",
+          JSON.stringify(layout));
       }
     } finally {
       if (s37Page) {
