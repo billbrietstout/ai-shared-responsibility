@@ -74,9 +74,8 @@ function docxXml(bytes) {
   return fflate.strFromU8(unzipped["word/document.xml"]);
 }
 
-function docxParagraphs(bytes) {
-  const xml = docxXml(bytes);
-  return xml.split("</w:p>").map(function (chunk) {
+function xmlToParagraphs(xml) {
+  return String(xml || "").split("</w:p>").map(function (chunk) {
     return chunk
       .replace(/<w:tab\b[^/]*\/>/g, " ")
       .replace(/<w:br\b[^/]*\/>/g, "\n")
@@ -88,6 +87,10 @@ function docxParagraphs(bytes) {
       .replace(/\s+/g, " ")
       .trim();
   }).filter(Boolean);
+}
+
+function docxParagraphs(bytes) {
+  return xmlToParagraphs(docxXml(bytes));
 }
 
 function docxPlain(bytes) {
@@ -602,6 +605,21 @@ function firstMatchingId(text, ids) {
   return best;
 }
 
+function isAssetRecordStart(text, ids) {
+  const firstLine = String(text || "").split(/\n/)[0].trim();
+  if (!firstLine) return false;
+  if (/^\s*(Authorization reference|Threat Model component reference|Stored scope|Warning:)/i.test(firstLine)) {
+    return false;
+  }
+  const id = firstMatchingId(firstLine, ids);
+  if (!id) return false;
+  if (/^\d+\.\s+/.test(firstLine)) return true;
+  if (firstLine.indexOf(id + ":") !== -1) return true;
+  if (firstLine.indexOf(id + ",") !== -1) return true;
+  if (/\[[^\]]+\]/.test(firstLine) && firstLine.indexOf(id) !== -1) return true;
+  return firstLine.indexOf(id) !== -1;
+}
+
 function groupRecordsFromParts(parts, views) {
   const ids = (views || []).map(function (v) { return v.id; });
   const records = [];
@@ -609,10 +627,9 @@ function groupRecordsFromParts(parts, views) {
   (parts || []).forEach(function (part) {
     const text = String(part || "").trim();
     if (!text) return;
-    const id = firstMatchingId(text, ids);
-    if (id && (!current || id !== current.id)) {
+    if (isAssetRecordStart(text, ids)) {
       if (current) records.push(current);
-      current = { id: id, text: text };
+      current = { id: firstMatchingId(text, ids), text: text };
     } else if (current) {
       current.text += "\n" + text;
     }
@@ -681,12 +698,56 @@ function parseWordAssetRecords(bytes, views) {
   return groupRecordsFromParts(docxParagraphs(bytes), views);
 }
 
+function parseWordXmlAssetRecords(xml, views) {
+  return groupRecordsFromParts(xmlToParagraphs(xml), views);
+}
+
 function parsePreviewAssetRecords(rows, views) {
   return groupRecordsFromParts(rows, views);
 }
 
 function parsePdfAssetRecords(text, views) {
   return groupRecordsFromParts(String(text || "").split(/\r?\n/), views);
+}
+
+function normScope(value) {
+  return String(value || "").toLowerCase().replace(/[\[\]*]/g, "").replace(/-/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function extractLeadingScopeTag(rec) {
+  const text = String(rec && rec.text || "");
+  const idAt = rec && rec.id ? text.indexOf(rec.id) : -1;
+  const head = idAt >= 0 ? text.slice(0, idAt) : String(text.split(/\n/)[0] || "");
+  const tags = [];
+  const re = /\[([^\]]+)\]/g;
+  let m;
+  while ((m = re.exec(head))) tags.push(String(m[1] || "").replace(/\*+/g, "").trim());
+  const scopeTags = tags.filter(function (tag) {
+    const n = tag.toUpperCase();
+    return n.indexOf("SAFETY-CRITICAL") === -1 && n !== "INVALID ENTRY";
+  });
+  return scopeTags.length ? scopeTags[scopeTags.length - 1] : "";
+}
+
+function scopeTagMatchesView(tag, view) {
+  const got = normScope(tag);
+  if (!got) return false;
+  const expect = {
+    "out-of-scope": ["out of scope"],
+    "in-scope": ["in scope"],
+    "read-only": ["no writes", "read only"]
+  }[view.effectiveScope] || [normScope(view.effectiveScopeLabel)];
+  return expect.indexOf(got) !== -1;
+}
+
+function effectiveScopeMatches(rec, view) {
+  if (rec && Object.prototype.hasOwnProperty.call(rec, "scopeLabel")) {
+    if (!rec.scopeLabel) return false;
+    return normScope(rec.scopeLabel) === normScope(view.effectiveScopeLabel);
+  }
+  const tag = extractLeadingScopeTag(rec);
+  if (!tag) return false;
+  return scopeTagMatchesView(tag, view);
 }
 
 function recordMatchesView(rec, view, views) {
@@ -702,16 +763,8 @@ function recordMatchesView(rec, view, views) {
     if (other.componentRef && hay.indexOf(other.componentRef) !== -1) foreign = true;
   });
   if (foreign) return false;
-  if (rec.scope && rec.scope === view.effectiveScope) return true;
-  if (rec.scopeLabel && rec.scopeLabel === view.effectiveScopeLabel) return true;
-  const folded = hay.toLowerCase().replace(/-/g, " ");
-  const eff = String(view.effectiveScope || "").toLowerCase().replace(/-/g, " ");
-  const label = String(view.effectiveScopeLabel || "").toLowerCase().replace(/-/g, " ");
-  const tags = (view.tags || []).join(" ");
-  if (tags && hay.indexOf(tags) !== -1) return true;
-  if (label && folded.indexOf(label) !== -1) return true;
-  if (eff && folded.indexOf(eff) !== -1) return true;
-  return false;
+  if (!effectiveScopeMatches(rec, view)) return false;
+  return true;
 }
 
 function verifyAssetRecords(records, views) {
@@ -744,39 +797,188 @@ function mutateReverse(records) {
   return (records || []).slice().reverse();
 }
 
-function mutateWrongScope(records, views) {
-  const next = (records || []).map(function (r) {
-    return Object.assign({}, r, {
-      warnings: (r.warnings || []).slice(),
-      tags: (r.tags || []).slice()
-    });
-  });
-  let idx = (views || []).findIndex(function (v) {
-    return v.effectiveScope === "out-of-scope" || v.effectiveScope === "read-only";
-  });
-  if (idx < 0) idx = 0;
-  const rec = next[idx];
-  if (!rec) return next;
-  rec.scope = "in-scope";
-  rec.scopeLabel = "In scope";
-  rec.storedScopeLabel = "In scope";
-  rec.tags = ["[IN SCOPE]"];
-  rec.text = String(rec.text || "")
-    .replace(/Out of scope/gi, "In scope")
-    .replace(/Read-only/gi, "In scope")
-    .replace(/out of scope/gi, "in scope")
-    .replace(/read only/gi, "in scope")
-    .replace(/\[NO WRITES\]/g, "[IN SCOPE]")
-    .replace(/\[OUT OF SCOPE\]/g, "[IN SCOPE]")
-    .replace(/\[SAFETY-CRITICAL\]/g, "[IN SCOPE]");
-  return next;
+function csvEscapeCell(value) {
+  const s = String(value == null ? "" : value);
+  if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+  return s;
 }
 
-function t31Negatives(records, views) {
+function rowsToCsv(rows) {
+  return (rows || []).map(function (row) {
+    return (row || []).map(csvEscapeCell).join(",");
+  }).join("\n");
+}
+
+function mutateFirstScopeTag(text) {
+  const src = String(text || "");
+  const needle = "[OUT OF SCOPE]";
+  const at = src.indexOf(needle);
+  if (at < 0) return src;
+  return src.slice(0, at) + "[IN SCOPE]" + src.slice(at + needle.length);
+}
+
+function mutateCsvScopeOnly(csv) {
+  const rows = parseCsvRecords(csv);
+  let headerIdx = -1;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i] && rows[i][0] === "Asset ID") {
+      headerIdx = i;
+      break;
+    }
+  }
+  if (headerIdx < 0) return csv;
+  const header = rows[headerIdx];
+  const effIdx = header.indexOf("Effective scope");
+  const idIdx = header.indexOf("Asset ID");
+  if (effIdx < 0) return csv;
+  for (let i = headerIdx + 1; i < rows.length; i++) {
+    const row = rows[i] || [];
+    if (String(row[idIdx] || "") === "AST-03") {
+      row[effIdx] = "In scope";
+      break;
+    }
+  }
+  return rowsToCsv(rows);
+}
+
+function mutateCsvDuplicateFirst(csv) {
+  const rows = parseCsvRecords(csv);
+  let headerIdx = -1;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i] && rows[i][0] === "Asset ID") {
+      headerIdx = i;
+      break;
+    }
+  }
+  if (headerIdx < 0 || headerIdx + 1 >= rows.length) return csv;
+  const first = (rows[headerIdx + 1] || []).slice();
+  rows.splice(headerIdx + 2, 0, first);
+  return rowsToCsv(rows);
+}
+
+function splitMarkdownAssetParts(md) {
+  const blob = String(md || "");
+  const start = blob.indexOf("ASSET BOUNDARIES");
+  const head = start >= 0 ? blob.slice(0, start) : "";
+  let body = start >= 0 ? blob.slice(start) : blob;
+  let tail = "";
+  const nextH = body.search(/\n## /);
+  if (nextH > 0) {
+    tail = body.slice(nextH);
+    body = body.slice(0, nextH);
+  }
+  const parts = [];
+  let buf = "";
+  body.split(/\n/).forEach(function (line) {
+    if (/^\d+\.\s+/.test(line) && buf) {
+      parts.push(buf);
+      buf = line;
+    } else {
+      buf = buf ? buf + "\n" + line : line;
+    }
+  });
+  if (buf) parts.push(buf);
+  return { head: head, parts: parts, tail: tail };
+}
+
+function mutateMarkdownDuplicateFirst(md) {
+  const split = splitMarkdownAssetParts(md);
+  let firstIdx = -1;
+  for (let i = 0; i < split.parts.length; i++) {
+    if (/^\d+\.\s+/.test(String(split.parts[i] || ""))) {
+      firstIdx = i;
+      break;
+    }
+  }
+  if (firstIdx < 0) return md;
+  split.parts.splice(firstIdx, 0, split.parts[firstIdx]);
+  return split.head + split.parts.join("\n") + split.tail;
+}
+
+function wordParagraphChunks(xml) {
+  const chunks = [];
+  const re = /<w:p(?:\s[^>]*)?>[\s\S]*?<\/w:p>/g;
+  let m;
+  while ((m = re.exec(String(xml || "")))) {
+    chunks.push({ xml: m[0], start: m.index });
+  }
+  return chunks;
+}
+
+function mutateWordXmlDuplicateFirst(xml, views) {
+  const ids = (views || []).map(function (v) { return v.id; });
+  const chunks = wordParagraphChunks(xml);
+  const starts = [];
+  chunks.forEach(function (chunk, i) {
+    const text = (xmlToParagraphs(chunk.xml)[0] || "");
+    if (isAssetRecordStart(text, ids)) starts.push(i);
+  });
+  if (!starts.length) return xml;
+  const a = starts[0];
+  const b = starts.length > 1 ? starts[1] : a + 1;
+  const firstXml = chunks.slice(a, b).map(function (chunk) { return chunk.xml; }).join("");
+  const insertAt = chunks[a].start;
+  return String(xml).slice(0, insertAt) + firstXml + String(xml).slice(insertAt);
+}
+
+function mutateLinePartsDuplicateFirst(text, views) {
+  const parts = String(text || "").split(/\r?\n/);
+  const ids = (views || []).map(function (v) { return v.id; });
+  const starts = [];
+  parts.forEach(function (part, i) {
+    if (isAssetRecordStart(part, ids)) starts.push(i);
+  });
+  if (!starts.length) return text;
+  const a = starts[0];
+  const b = starts.length > 1 ? starts[1] : parts.length;
+  const first = parts.slice(a, b);
+  return parts.slice(0, a).concat(first, first, parts.slice(b)).join("\n");
+}
+
+function parseFormatSource(fmt, source, views) {
+  if (fmt === "csv") return parseCsvAssetRecords(source, views);
+  if (fmt === "markdown") return parseMarkdownAssetRecords(source, views);
+  if (fmt === "word") return parseWordXmlAssetRecords(source, views);
+  if (fmt === "preview") return parsePreviewAssetRecords(source, views);
+  if (fmt === "pdf") return parsePdfAssetRecords(source, views);
+  return [];
+}
+
+function mutateScopeOnlySource(fmt, source) {
+  if (fmt === "csv") return mutateCsvScopeOnly(source);
+  if (fmt === "preview") {
+    const rows = Array.isArray(source) ? source.slice() : [];
+    for (let i = 0; i < rows.length; i++) {
+      if (String(rows[i]).indexOf("[OUT OF SCOPE]") !== -1) {
+        rows[i] = String(rows[i]).replace("[OUT OF SCOPE]", "[IN SCOPE]");
+        break;
+      }
+    }
+    return rows;
+  }
+  return mutateFirstScopeTag(source);
+}
+
+function mutateDuplicateSource(fmt, source, views) {
+  if (fmt === "csv") return mutateCsvDuplicateFirst(source);
+  if (fmt === "preview") {
+    const rows = Array.isArray(source) ? source.slice() : [];
+    if (rows.length) rows.splice(0, 0, rows[0]);
+    return rows;
+  }
+  if (fmt === "markdown") return mutateMarkdownDuplicateFirst(source);
+  if (fmt === "word") return mutateWordXmlDuplicateFirst(source, views);
+  if (fmt === "pdf") return mutateLinePartsDuplicateFirst(source, views);
+  return source;
+}
+
+function t31NegativesFor(fmt, source, views) {
+  const records = parseFormatSource(fmt, source, views);
   return {
+    scope: !verifyAssetRecords(parseFormatSource(fmt, mutateScopeOnlySource(fmt, source), views), views),
+    duplicate: !verifyAssetRecords(parseFormatSource(fmt, mutateDuplicateSource(fmt, source, views), views), views),
     swap: !verifyAssetRecords(mutateSwapRefs(records), views),
-    reverse: !verifyAssetRecords(mutateReverse(records), views),
-    scope: !verifyAssetRecords(mutateWrongScope(records, views), views)
+    reverse: !verifyAssetRecords(mutateReverse(records), views)
   };
 }
 
@@ -790,12 +992,14 @@ try {
   const md = Export.renderMarkdown(t31Model);
   const csv = Export.renderCsv(t31Model);
   const docxBytes = Export.renderDocx(t31Model, fflate);
+  const wordXml = docxXml(docxBytes);
   const views = t31Model.assetViews;
   const ids = views.map(function (v) { return v.id; }).join(",");
+  const sources = { markdown: md, csv: csv, word: wordXml };
   const parsed = {
     markdown: parseMarkdownAssetRecords(md, views),
     csv: parseCsvAssetRecords(csv, views),
-    word: parseWordAssetRecords(docxBytes, views)
+    word: parseWordXmlAssetRecords(wordXml, views)
   };
   const positives = {
     markdown: verifyAssetRecords(parsed.markdown, views),
@@ -803,15 +1007,15 @@ try {
     word: verifyAssetRecords(parsed.word, views)
   };
   const negatives = {
-    markdown: t31Negatives(parsed.markdown, views),
-    csv: t31Negatives(parsed.csv, views),
-    word: t31Negatives(parsed.word, views)
+    markdown: t31NegativesFor("markdown", sources.markdown, views),
+    csv: t31NegativesFor("csv", sources.csv, views),
+    word: t31NegativesFor("word", sources.word, views)
   };
   const allHold = positives.markdown && positives.csv && positives.word;
   const allNeg = ["markdown", "csv", "word"].every(function (fmt) {
-    return negatives[fmt].swap && negatives[fmt].reverse && negatives[fmt].scope;
+    return negatives[fmt].swap && negatives[fmt].reverse && negatives[fmt].scope && negatives[fmt].duplicate;
   });
-  global.__t31 = { ids: ids, md: md, csv: csv, views: views, parsed: parsed, positives: positives, negatives: negatives, allHold: allHold };
+  global.__t31 = { ids: ids, md: md, csv: csv, wordXml: wordXml, views: views, parsed: parsed, positives: positives, negatives: negatives, allHold: allHold };
   record("T31-TEXT", ids === "AST-03,AST-01,AST-02" && allHold && allNeg ? "PASS" : "FAIL",
     ids + " hold=" + allHold + " neg=" + allNeg + " " + JSON.stringify({ positives: positives, negatives: negatives }));
 } catch (e) { record("T31-TEXT", "FAIL", String(e)); global.__t31 = { views: [], allHold: false }; }
@@ -1121,26 +1325,28 @@ async function browserSuite() {
     const docxPath = "/tmp/redteam-assets-t28.docx";
     fs.writeFileSync(docxPath, Buffer.from(docxB64, "base64"));
     const liveWordBytes = Buffer.from(docxB64, "base64");
-    const formats = {
-      preview: parsePreviewAssetRecords(previewRows, t31views),
-      markdown: (global.__t31 && global.__t31.parsed && global.__t31.parsed.markdown) || parseMarkdownAssetRecords(Export.renderMarkdown(modelOf(withAssets)), t31views),
-      csv: (global.__t31 && global.__t31.parsed && global.__t31.parsed.csv) || parseCsvAssetRecords(Export.renderCsv(modelOf(withAssets)), t31views),
-      word: parseWordAssetRecords(liveWordBytes, t31views),
-      pdf: parsePdfAssetRecords((function () {
-        const marker = "---ALL---";
-        const at = pdfText.indexOf(marker);
-        return at >= 0 ? pdfText.slice(at + marker.length) : pdfText;
-      })(), t31views)
+    const pdfBody = (function () {
+      const marker = "---ALL---";
+      const at = pdfText.indexOf(marker);
+      return at >= 0 ? pdfText.slice(at + marker.length) : pdfText;
+    })();
+    const liveWordXml = docxXml(liveWordBytes);
+    const t31sources = {
+      preview: previewRows,
+      markdown: (global.__t31 && global.__t31.md) || Export.renderMarkdown(modelOf(withAssets)),
+      csv: (global.__t31 && global.__t31.csv) || Export.renderCsv(modelOf(withAssets)),
+      word: liveWordXml,
+      pdf: pdfBody
     };
     const t31pos = {};
     const t31neg = {};
     ["preview", "markdown", "csv", "word", "pdf"].forEach(function (fmt) {
-      t31pos[fmt] = verifyAssetRecords(formats[fmt], t31views);
-      t31neg[fmt] = t31Negatives(formats[fmt], t31views);
+      t31pos[fmt] = verifyAssetRecords(parseFormatSource(fmt, t31sources[fmt], t31views), t31views);
+      t31neg[fmt] = t31NegativesFor(fmt, t31sources[fmt], t31views);
     });
     const allPositivePass = ["preview", "markdown", "csv", "word", "pdf"].every(function (fmt) { return t31pos[fmt]; });
     const allNegativeFail = ["preview", "markdown", "csv", "word", "pdf"].every(function (fmt) {
-      return t31neg[fmt].swap && t31neg[fmt].reverse && t31neg[fmt].scope;
+      return t31neg[fmt].swap && t31neg[fmt].reverse && t31neg[fmt].scope && t31neg[fmt].duplicate;
     });
     record("T31", t31textOk && allPositivePass && allNegativeFail ? "PASS" : "FAIL",
       JSON.stringify({ ids: t31views.map(function (v) { return v.id; }), positives: t31pos, negatives: t31neg, allNegativeFail: allNegativeFail }));
