@@ -41,6 +41,20 @@ UNMATCHED_SOURCE_KINDS = [
     "policy-document",
     "other",
 ]
+CANONICAL_FINDING_ID_PATTERN = (
+    r"^fnd\.[A-Za-z0-9](?:[A-Za-z0-9_-]*[A-Za-z0-9])?\.[0-9]+$"
+)
+CANONICAL_FINDING_IDS = [
+    "fnd.src-paper-attacker-moves-second.01",
+    "fnd.src-reg-nist-ai-rmf.1",
+    "fnd.src-OWASP-AIEXCHANGE.12",
+]
+NON_CANONICAL_FINDING_IDS = [
+    "WA-REF-01",
+    "not-a-finding",
+    "",
+    "fnd.",
+]
 V10_UNTOUCHED = [
     "eval/claims-test/schema.json",
     "eval/claims-test/gold/agent-identity-draft/expected.json",
@@ -611,6 +625,33 @@ class SchemaV11Tests(unittest.TestCase):
         self.assertTrue(doc["chain_meta"]["verification_enabled"])
         self.assertEqual(doc["scores"], self.gold["scores"])
 
+    def test_existing_finding_ids_schema_requires_canonical_fnd_pattern(self):
+        items = self.schema_v11["$defs"]["wa_referral"]["properties"][
+            "existing_finding_ids"
+        ]["items"]
+        self.assertEqual(items["pattern"], CANONICAL_FINDING_ID_PATTERN)
+        self.assertNotIn("not", items)
+
+    def test_existing_finding_ids_accepts_canonical_fnd_values(self):
+        for finding_id in CANONICAL_FINDING_IDS:
+            doc = _referral_doc([finding_id])
+            self.assert_v11_ok(
+                doc, msg=f"canonical existing_finding_ids value {finding_id!r} must pass"
+            )
+
+    def test_existing_finding_ids_rejects_non_canonical_values(self):
+        for finding_id in NON_CANONICAL_FINDING_IDS:
+            doc = _referral_doc([finding_id])
+            errors = error_paths(self.v11, doc)
+            self.assertTrue(
+                errors,
+                msg=f"non-canonical existing_finding_ids value {finding_id!r} must fail",
+            )
+            self.assertTrue(
+                any("existing_finding_ids" in e or "pattern" in e for e in errors),
+                msg="; ".join(errors[:8]),
+            )
+
 
 def count_underlying_works(evidence: list[dict]) -> int:
     """Count each underlying work once by origin_id."""
@@ -655,6 +696,22 @@ def _verification_doc(**evidence_overrides) -> dict:
     gold["verification"] = _minimal_verification()
     gold["verification"]["evidence"][0].update(evidence_overrides)
     return gold
+
+
+def _referral_doc(finding_ids: list[str]) -> dict:
+    doc = _verification_doc()
+    doc["verification"]["handoff"] = {
+        "referrals": [
+            {
+                "id": "WA-REF-01",
+                "quote": "Tool platforms should log every call. Logs help investigators.",
+                "locator": "3. Logging as implied mitigation",
+                "resolving_question": "Who owns the log retention obligation?",
+                "existing_finding_ids": finding_ids,
+            }
+        ]
+    }
+    return doc
 
 
 def _minimal_verification() -> dict:
