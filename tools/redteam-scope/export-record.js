@@ -1276,10 +1276,13 @@
           lines.push("");
         }
         (block.items || []).forEach(function (view, index) {
-          var tags = (view.tags || []).map(function (tag) { return "**" + tag + "**"; }).join(" ");
-          var line = (index + 1) + ". " + (tags ? tags + " " : "") + view.id + ": " + view.name;
-          if (view.layersText) line += " (" + view.layersText + ")";
-          if (view.noteDisplay) line += ": " + view.noteDisplay;
+          var line = view.calloutLine || ((index + 1) + ". " + (view.calloutBody || (
+            ((view.tags || []).map(function (tag) { return "**" + tag + "**"; }).join(" ") + " " +
+              view.id + ": " + view.name +
+              (view.layersText ? " (" + view.layersText + ")" : "") +
+              (view.noteDisplay ? ": " + view.noteDisplay : "")
+            ).replace(/\s+/g, " ").trim()
+          )));
           lines.push(line);
           (view.lines || []).forEach(function (extra) {
             lines.push("   " + extra);

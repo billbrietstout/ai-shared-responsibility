@@ -1744,26 +1744,49 @@
     var high = issues.filter(function (rowIssue) {
       return rowIssue.assetId === item.id && rowIssue.code === "ASSET_SAFETY_AUTH_NOTE_REQUIRED";
     })[0];
-    if (high) {
-      var highP = el("p", "asset-row__warn");
-      highP.id = "asset-" + item.id + "-safety-warn";
-      highP.appendChild(document.createTextNode(A.SAFETY_AUTH_NOTE_UI + " "));
-      if (!item.authRef) {
+    var statusText = A.formStatusText ? A.formStatusText(item) : "";
+    var visibleError = false;
+    if (row.querySelector && row.querySelector(".asset-row__warn:not([hidden])")) visibleError = true;
+    if (item._safetyUnconfirmed) visibleError = true;
+    if (item._keptLayersOriginal) visibleError = true;
+    if (item._textUnreadable && item._textUnreadable.note) visibleError = true;
+    if (needsNote) visibleError = true;
+    if (statusText) {
+      var statusP = el("p", high ? "asset-row__warn" : "asset-row__status");
+      if (high) statusP.id = "asset-" + item.id + "-safety-warn";
+      statusP.appendChild(document.createTextNode(statusText + (high && !item.authRef ? " " : "")));
+      if (high && !item.authRef) {
         var openAuth = el("button", "btn-link", "Open authorization reference");
         openAuth.type = "button";
         openAuth.addEventListener("click", function () { goToAssetError(item.id, "authRef"); });
-        highP.appendChild(openAuth);
+        statusP.appendChild(openAuth);
+      }
+      row.appendChild(statusP);
+      if (high) visibleError = true;
+    } else if (high) {
+      var highP = el("p", "asset-row__warn");
+      highP.id = "asset-" + item.id + "-safety-warn";
+      highP.appendChild(document.createTextNode((A.SAFETY_AUTH_NOTE_UI || "") + " "));
+      if (!item.authRef) {
+        var openAuthFallback = el("button", "btn-link", "Open authorization reference");
+        openAuthFallback.type = "button";
+        openAuthFallback.addEventListener("click", function () { goToAssetError(item.id, "authRef"); });
+        highP.appendChild(openAuthFallback);
       }
       row.appendChild(highP);
+      visibleError = true;
     }
 
     var rowIssues = (state.assetIssues || []).filter(function (rowIssue) {
       return rowIssue.assetId === item.id && rowIssue.severity === "error";
     });
-    if (rowIssues.length) {
+    var jumpField = rowIssues[0] && rowIssues[0].field;
+    var jumpTarget = jumpField ? firstAssetIssueField(item.id, jumpField) : null;
+    var canFocus = !!(jumpTarget && typeof jumpTarget.focus === "function");
+    if (visibleError && rowIssues.length && canFocus) {
       var jump = el("button", "btn-link", "Go to error");
       jump.type = "button";
-      jump.addEventListener("click", function () { goToAssetError(item.id, rowIssues[0].field); });
+      jump.addEventListener("click", function () { goToAssetError(item.id, jumpField); });
       row.appendChild(jump);
     }
 
@@ -1871,9 +1894,10 @@
     listEl.innerHTML = "";
     views.forEach(function (view) {
       var li = el("li");
-      var tags = (view.tags || []).join(" ");
-      var note = view.noteDisplay || "";
-      li.textContent = (tags ? tags + " " : "") + view.name + (view.layersText ? " (" + view.layersText + ")" : "") + (note ? ". " + note : ".");
+      li.textContent = view.summaryLine || (
+        ((view.tags || []).join(" ") + " " + view.name + (view.layersText ? " (" + view.layersText + ")" : "")).replace(/\s+$/g, "") +
+        (view.noteDisplay ? ". " + view.noteDisplay : ".")
+      );
       listEl.appendChild(li);
     });
   }
@@ -1900,8 +1924,11 @@
     var na = (state.layers[layer.id] || {}).ownerType === "na";
     var lead = na ? "Not tested (asset limits also listed)" : (cueLead[tier.key] || (tier.label + " (has exclusions)"));
     var bits = views.map(function (view) {
+      if (view.cueText) return view.cueText;
       var bound = assetApi().cueBoundLabel ? assetApi().cueBoundLabel(view) : String(view.effectiveScope || "INVALID").toUpperCase();
-      return view.name + ": " + bound + ".";
+      var name = view.name || "";
+      if (!name) return bound + ".";
+      return name + ": " + bound + ".";
     });
     if (views.some(function (view) { return view.safetyCritical; })) bits.push("Includes a safety-critical asset.");
     var btn = el("button", "layer-asset-cue");
@@ -1941,9 +1968,11 @@
     var ol = el("ol");
     (model.assetViews || []).forEach(function (view) {
       var li = el("li");
-      li.textContent = (view.tags || []).join(" ") + " " + view.id + ": " + view.name +
+      li.textContent = view.calloutBody || (
+        (view.tags || []).join(" ") + " " + view.id + ": " + view.name +
         (view.layersText ? " (" + view.layersText + ")" : "") +
-        (view.noteDisplay ? ": " + view.noteDisplay : "");
+        (view.noteDisplay ? ": " + view.noteDisplay : "")
+      );
       (view.lines || []).forEach(function (line) {
         li.appendChild(el("div", "rec-block__p", line));
       });

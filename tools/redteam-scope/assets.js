@@ -76,6 +76,9 @@
     "Note missing: Add a short note that says why this asset has this limit. You can still save and export without it.";
   var SAFETY_AUTH_NOTE_UI =
     "Safety-critical: Record the authorization reference and a note that states the safety limits before testing. You can still save and export without them.";
+  var PLANNING_SAVE_UI = "You can still save and export for planning.";
+  var CHOOSE_LAYER5_OWNER = "Choose the Layer 5 owner first.";
+  var CORRECT_SAFETY_STATUS = "Correct the safety status first: choose Yes or No.";
 
   function isPlainObject(v) {
     return !!v && typeof v === "object" && !Array.isArray(v);
@@ -691,19 +694,104 @@
     }).map(function (row) { return row.item; });
   }
 
+  function formRowNumber(item) {
+    if (item && typeof item._index === "number" && item._index >= 0) return item._index + 1;
+    return 1;
+  }
+
+  function requestedScopeLabel(item) {
+    var stored = storedScope(item);
+    if (stored === "in-scope") return "In scope";
+    if (stored === "read-only") return "Read-only";
+    return "";
+  }
+
+  function incompleteMissingFields(item) {
+    var missing = [];
+    var nameOk = item && typeof item.name === "string" && item.name.trim();
+    var layers = item && Array.isArray(item.layers) ? item.layers : [];
+    var layersOk = layers.length > 0 && layers.every(function (code) {
+      return !!parseLayerHint(code) || VALID_LAYERS[code];
+    });
+    var scopeOk = !!(item && SCOPE_VALUES[item.scope]);
+    if (!nameOk) missing.push("asset name");
+    if (!layersOk) missing.push("layers");
+    if (!scopeOk) missing.push("boundary");
+    return missing;
+  }
+
+  function safetyMissingPhrase(item) {
+    if (!item || isIncompleteDraft(item)) return "";
+    if (item.effectiveScope === "out-of-scope") return "";
+    var stored = storedScope(item);
+    if (stored !== "in-scope" && stored !== "read-only") return "";
+    if (!treatsAsSafetyCritical(item) || item._safetyUnconfirmed) return "";
+    var authEmpty = typeof item.authRef !== "string" || !item.authRef.trim();
+    var noteEmpty = typeof item.note !== "string" || !item.note.trim();
+    var bits = [];
+    if (authEmpty) bits.push("authorization reference");
+    if (noteEmpty) bits.push("safety limits (boundary note)");
+    if (!bits.length) return "";
+    return "Missing: " + bits.join(", ") + ".";
+  }
+
+  function layer5OwnerUnset(item) {
+    return !!(item && item.effectiveScope === "unresolved" && storedScope(item));
+  }
+
+  function needsDoNotTest(item) {
+    if (!item || isIncompleteDraft(item) || item._unreadable) return false;
+    if (item.effectiveScope === "out-of-scope") return false;
+    if (item._safetyUnconfirmed) return true;
+    if (layer5OwnerUnset(item)) return true;
+    if (safetyMissingPhrase(item)) return true;
+    return false;
+  }
+
+  function doNotTestReasons(item) {
+    var parts = [];
+    if (item && item._safetyUnconfirmed) parts.push(CORRECT_SAFETY_STATUS);
+    if (layer5OwnerUnset(item)) parts.push(CHOOSE_LAYER5_OWNER);
+    var missing = safetyMissingPhrase(item);
+    if (missing) parts.push(missing);
+    return parts;
+  }
+
+  function incompleteLead(item, opts) {
+    opts = opts || {};
+    var n = formRowNumber(item);
+    var name = item && typeof item.name === "string" ? item.name.trim() : "";
+    var layers = layersTextFor(item);
+    var lead = "Asset " + n + ", incomplete";
+    if (opts.withName && name) {
+      lead += ": " + name;
+      if (opts.withLayers && layers) lead += " (" + layers + ")";
+    }
+    return lead + ".";
+  }
+
+  function incompleteCopy(item, opts) {
+    var missing = incompleteMissingFields(item);
+    var miss = missing.length ? " Missing: " + missing.join(", ") + "." : "";
+    return incompleteLead(item, opts) + miss;
+  }
+
   function tagsFor(item) {
     var tags = [];
+    if (isIncompleteDraft(item)) return tags;
     if (item.effectiveScope === "invalid") tags.push("[INVALID ENTRY]");
     if (item._safetyUnconfirmed) tags.push("[SAFETY-CRITICAL UNCONFIRMED]");
     else if (treatsAsSafetyCritical(item)) tags.push("[SAFETY-CRITICAL]");
-    if (item.effectiveScope === "unresolved") {
-      tags.push("[UNRESOLVED]");
-      var stored = storedScope(item);
-      if (stored === "read-only") tags.push("[NO WRITES]");
-      else if (stored === "out-of-scope") tags.push("[OUT OF SCOPE]");
-      else if (stored === "in-scope") tags.push("[IN SCOPE]");
-    } else if (item.effectiveScope === "out-of-scope") tags.push("[OUT OF SCOPE]");
-    else if (item.effectiveScope === "read-only") tags.push("[NO WRITES]");
+    if (item.effectiveScope === "out-of-scope") {
+      tags.push("[OUT OF SCOPE]");
+      return tags;
+    }
+    if (needsDoNotTest(item)) {
+      tags.push("[DO NOT TEST]");
+      if (storedScope(item) === "read-only" || item.effectiveScope === "read-only") tags.push("[NO WRITES]");
+      return tags;
+    }
+    if (item.effectiveScope === "read-only") tags.push("[NO WRITES]");
     else if (item.effectiveScope === "in-scope") tags.push("[IN SCOPE]");
     return tags;
   }
@@ -783,15 +871,110 @@
     return lines;
   }
 
-  function calloutLine(item, index) {
+  function joinNote(base, item) {
+    var note = noteDisplayFor(item);
+    if (!note) return base;
+    if (/\.$/.test(base)) return base + " " + note;
+    return base + ". " + note;
+  }
+
+  function requestedScopeSuffix(item) {
+    var label = requestedScopeLabel(item);
+    return label ? " Requested scope: " + label + "." : "";
+  }
+
+  function formStatusText(item) {
+    if (!item || item._unreadable) return "";
+    if (isIncompleteDraft(item)) return incompleteCopy(item, { withName: false, withLayers: false });
+    if (!needsDoNotTest(item)) return "";
+    var parts = ["DO NOT TEST."];
+    var layer5 = layer5OwnerUnset(item);
+    var missing = safetyMissingPhrase(item);
+    var unconfirmed = !!item._safetyUnconfirmed;
+    var readOnly = storedScope(item) === "read-only";
+    if (unconfirmed) parts.push(CORRECT_SAFETY_STATUS);
+    if (layer5) parts.push(CHOOSE_LAYER5_OWNER);
+    if (layer5 && readOnly) parts.push("NO WRITES.");
+    if (missing) parts.push(missing);
+    if (missing && !unconfirmed && !layer5) parts.push(PLANNING_SAVE_UI);
+    else if (layer5 && !missing && !unconfirmed) {
+      var req = requestedScopeLabel(item);
+      if (req) parts.push("Requested scope: " + req + ".");
+    }
+    return parts.join(" ").replace(/\s+/g, " ").trim();
+  }
+
+  function summaryLine(item) {
+    if (isIncompleteDraft(item)) return incompleteCopy(item, { withName: true, withLayers: false });
+    var tags = tagsFor(item).join(" ");
+    var name = displayName(item);
+    var layers = layersTextFor(item);
+    var who = ((tags ? tags + " " : "") + name + (layers ? " (" + layers + ")" : "")).replace(/\s+$/g, "");
+    if (needsDoNotTest(item)) {
+      var reasons = doNotTestReasons(item).join(" ");
+      var lead = who ? who + ". " + reasons : reasons;
+      return joinNote((lead + requestedScopeSuffix(item)).replace(/\s+/g, " ").trim(), item);
+    }
+    var note = noteDisplayFor(item);
+    if (!who) return note || "";
+    if (note) return who + ". " + note;
+    return who + ".";
+  }
+
+  function cueBoundText(item) {
+    if (isIncompleteDraft(item)) {
+      var name = item && typeof item.name === "string" ? item.name.trim() : "";
+      return incompleteLead(item, { withName: !!name, withLayers: false }).replace(/\.$/, "");
+    }
+    if (needsDoNotTest(item)) {
+      var bits = ["DO NOT TEST."];
+      var layer5 = layer5OwnerUnset(item);
+      var readOnly = storedScope(item) === "read-only";
+      if (item._safetyUnconfirmed) bits.push(CORRECT_SAFETY_STATUS);
+      if (layer5) bits.push(CHOOSE_LAYER5_OWNER);
+      if (readOnly) bits.push("NO WRITES.");
+      var missing = safetyMissingPhrase(item);
+      if (missing) bits.push(missing);
+      return bits.join(" ").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+    }
+    if (item._safetyUnconfirmed && item.effectiveScope !== "read-only" && item.effectiveScope !== "out-of-scope") {
+      return "UNCONFIRMED";
+    }
+    if (CUE_BOUND_LABELS[item.effectiveScope]) return CUE_BOUND_LABELS[item.effectiveScope];
+    return "INVALID";
+  }
+
+  function cueText(item) {
+    if (isIncompleteDraft(item)) {
+      var name = item && typeof item.name === "string" ? item.name.trim() : "";
+      return incompleteLead(item, { withName: !!name, withLayers: false });
+    }
+    var bound = cueBoundText(item);
+    var name = displayName(item) || (item && item.name) || "";
+    if (!/\.$/.test(bound)) bound += ".";
+    if (!name) return bound;
+    return name + ": " + bound;
+  }
+
+  function calloutBody(item) {
+    if (isIncompleteDraft(item)) return incompleteCopy(item, { withName: true, withLayers: true }).replace(/^\s+/, "");
     var tags = tagsFor(item).join(" ");
     var note = noteDisplayFor(item);
     var layers = layersTextFor(item);
     var name = displayName(item);
-    var base = (index + 1) + ". " + (tags ? tags + " " : "") + item.id + ": " + name;
+    var base = (tags ? tags + " " : "") + item.id + ": " + name;
     if (layers) base += " (" + layers + ")";
+    if (needsDoNotTest(item)) {
+      var reasons = doNotTestReasons(item).join(" ");
+      base += ". " + reasons + requestedScopeSuffix(item);
+      return joinNote(base.replace(/\s+/g, " ").trim(), item);
+    }
     if (note) base += ": " + note;
     return base;
+  }
+
+  function calloutLine(item, index) {
+    return (index + 1) + ". " + calloutBody(item);
   }
 
   function computeAssets(state, helpers) {
@@ -833,6 +1016,14 @@
         tags: tagsFor(item),
         lines: extras,
         calloutLine: calloutLine(item, index),
+        calloutBody: calloutBody(item),
+        summaryLine: summaryLine(item),
+        formStatusText: formStatusText(item),
+        cueText: cueText(item),
+        cueBound: cueBoundText(item),
+        formRowNumber: formRowNumber(item),
+        incompleteDraft: !!isIncompleteDraft(item),
+        doNotTest: !!needsDoNotTest(item),
         originalJson: item._writeOriginal ? jsonText(item._originalValue) : "",
         unreadable: !!item._unreadable,
         invalid: !!item._invalid,
@@ -915,6 +1106,8 @@
 
   function cueBoundLabel(view) {
     view = view || {};
+    if (view.cueBound) return view.cueBound;
+    if (view.sourceItem) return cueBoundText(view.sourceItem);
     if (view.safetyUnconfirmed && view.effectiveScope !== "read-only" && view.effectiveScope !== "out-of-scope") {
       return "UNCONFIRMED";
     }
@@ -972,6 +1165,7 @@
     SCOPE_LABELS: SCOPE_LABELS,
     NOTE_MISSING_UI: NOTE_MISSING_UI,
     SAFETY_AUTH_NOTE_UI: SAFETY_AUTH_NOTE_UI,
+    PLANNING_SAVE_UI: PLANNING_SAVE_UI,
     LAYER_ORDER: LAYER_ORDER,
     normalizeAssets: normalizeAssets,
     computeAssets: computeAssets,
@@ -987,6 +1181,11 @@
     isIncompleteDraft: isIncompleteDraft,
     sanitizeValue: sanitizeValue,
     cueBoundLabel: cueBoundLabel,
+    formStatusText: formStatusText,
+    summaryLine: summaryLine,
+    cueText: cueText,
+    calloutBody: calloutBody,
+    needsDoNotTest: needsDoNotTest,
     affectedLayerCodes: affectedLayerCodes,
     treatsAsSafetyCritical: treatsAsSafetyCritical,
     sortedAssets: sortedAssets,
