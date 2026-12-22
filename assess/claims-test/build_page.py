@@ -313,6 +313,7 @@ def main() -> None:
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/shared/styles.css" />
+    <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <style>
       .prompt-block {{
         background: var(--fill-navy);
@@ -572,11 +573,6 @@ def main() -> None:
           Editorial: Independently proposed companion method.
           Templates:
           <a href="/assess/claims-test/prompts.json">prompts.json</a>.
-          Schema (select by mode):
-          <a href="/eval/claims-test/schema.json">eval/claims-test/schema.json</a>
-          for version 1.0 when verification is off;
-          <a href="/eval/claims-test/schema-v1.1.json">eval/claims-test/schema-v1.1.json</a>
-          for version 1.1 when verification is on.
         </p>
       </div>
     </header>
@@ -594,6 +590,14 @@ def main() -> None:
         grades a paper against the principle catalogs. This pack scores draft
         claims on <a href="#roca">ROCA</a> and writes suggestion packets. Keep them as two prompts.
       </div>
+
+      <p class="section-note" id="schema-select">
+        Schema (select by mode):
+        <a href="/eval/claims-test/schema.json">eval/claims-test/schema.json</a>
+        for version 1.0 when verification is off;
+        <a href="/eval/claims-test/schema-v1.1.json">eval/claims-test/schema-v1.1.json</a>
+        for version 1.1 when verification is on.
+      </p>
 
       <h2 class="section-label">On this page</h2>
       <ul class="q-list">
