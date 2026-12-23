@@ -104,7 +104,7 @@ PAGE = """\
         margin: 0 var(--sp-2);
       }}
       .sp2400-page .page-hero__title {{
-        font-family: var(--font-serif);
+        font-family: var(--font-display);
       }}
       .sp2400 {{
         max-width: 40rem;

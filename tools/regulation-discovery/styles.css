@@ -25,10 +25,11 @@ body {
 .header-shield { width: 40px; height: 40px; flex-shrink: 0; }
 .header-title {
   font-family: var(--font-display);
-  font-size: clamp(var(--text-lg), 3vw, var(--text-xl));
+  font-size: clamp(var(--text-2xl), 4.5vw, var(--text-4xl));
   font-weight: 600;
   color: var(--ink);
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  line-height: var(--leading-tight);
 }
 .header-sub { font-size: var(--text-sm); color: var(--ink-muted); margin-top: 2px; }
 .header-badge {
