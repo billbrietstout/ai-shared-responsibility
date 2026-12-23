@@ -1,7 +1,7 @@
 {
   "header": {
     "schema_version": "research-provenance-registry/0.1",
-    "registry_version": "rpr-2026.12.23.2",
+    "registry_version": "rpr-2026.12.23.3",
     "built_on": "2026-12-23",
     "publication_hold": true,
     "gate_g10_status": "held-local-staging-only",
@@ -9,7 +9,7 @@
     "snapshot_date": "2026-12-15",
     "source_layers": [
       "data/sources.json",
-      "data/research-index/research-index.json",
+      ".github/research-index/research-index.json",
       "data/research-provenance-overlay.json",
       "data/research-provenance-schedule.json"
     ],
@@ -25,6 +25,11 @@
         "version": "rpr-2026.12.23.2",
         "change_type": "review-fix",
         "summary": "Set verified_on only on primary-source inspections, unique gap aliases, arxiv abs URLs on ext-arxiv records, human date precision, and item schemas."
+      },
+      {
+        "version": "rpr-2026.12.23.3",
+        "change_type": "g10-pages-hold",
+        "summary": "Move the held research index out of data/ into .github/research-index so GitHub Pages (repo-root plus .nojekyll) does not serve internal gap status counts."
       }
     ],
     "counts": {

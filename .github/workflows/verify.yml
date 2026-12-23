@@ -64,6 +64,9 @@ jobs:
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
 
+      # Gate G10 Pages hold: validate_research_index.py and
+      # validate_research_provenance.py fail if data/ or other Pages-served
+      # paths contain the held working internal gap status field.
       - name: Research provenance registry (S24 / S44)
         run: |
           python3 -m pip install "jsonschema>=4.0"

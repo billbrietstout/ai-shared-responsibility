@@ -33,7 +33,8 @@ class OverlayDecisionTests(unittest.TestCase):
         self.assertTrue(overlay["publication_hold"])
         self.assertIn("data/sources.json", " ".join(overlay["notes"]))
         self.assertTrue((ROOT / "data" / "sources.json").is_file())
-        self.assertTrue((ROOT / "data" / "research-index" / "research-index.json").is_file())
+        self.assertTrue((ROOT / ".github" / "research-index" / "research-index.json").is_file())
+        self.assertFalse((ROOT / "data" / "research-index").exists())
         self.assertTrue((ROOT / "data" / "research-provenance-registry.json").is_file())
 
     def test_d2_shortest_canonical(self):
@@ -101,7 +102,7 @@ class CrosswalkHelperTests(unittest.TestCase):
 
 class LiveArtifactTests(unittest.TestCase):
     def test_da_wp_aliases_unique(self):
-        ri = load_repo_json("data", "research-index", "research-index.json")
+        ri = load_repo_json(".github", "research-index", "research-index.json")
         dupes = cx.unique_alias_violations(ri["crosswalk"])
         self.assertEqual(dupes, [])
         owners = {}
@@ -113,7 +114,7 @@ class LiveArtifactTests(unittest.TestCase):
             self.assertEqual(len(cids), 1, msg=f"{wp} -> {cids}")
 
     def test_db_unprompted_not_merged(self):
-        ri = load_repo_json("data", "research-index", "research-index.json")
+        ri = load_repo_json(".github", "research-index", "research-index.json")
         amap = cx.last_match_alias_map(ri["crosswalk"])
         talks = [
             "UNPROMPTED2-BARANOVSKYI",
@@ -137,7 +138,7 @@ class LiveArtifactTests(unittest.TestCase):
         self.assertNotIn("src-4", public_ids)
 
     def test_d8_src1_not_canonical(self):
-        ri = load_repo_json("data", "research-index", "research-index.json")
+        ri = load_repo_json(".github", "research-index", "research-index.json")
         cids = {c["canonical_source_id"] for c in ri["crosswalk"]}
         self.assertNotIn("src-1", cids)
         amap = cx.last_match_alias_map(ri["crosswalk"])
@@ -145,16 +146,35 @@ class LiveArtifactTests(unittest.TestCase):
 
     def test_d6_paper_count_533(self):
         inv = load_repo_json("data", "whitepaper-inventory.slim.json")
-        ri = load_repo_json("data", "research-index", "research-index.json")
+        ri = load_repo_json(".github", "research-index", "research-index.json")
         self.assertEqual(len(inv["papers"]), 533)
         self.assertEqual(len(ri["papers"]), 533)
 
     def test_d10_hold_on_outputs(self):
-        ri = load_repo_json("data", "research-index", "research-index.json")
+        ri = load_repo_json(".github", "research-index", "research-index.json")
         reg = load_repo_json("data", "research-provenance-registry.json")
         self.assertTrue(ri["header"]["publication_hold"])
         self.assertTrue(reg["publication_hold"])
         self.assertEqual(ri["header"]["gate_g10_status"], "held-local-staging-only")
+
+    def test_g10_pages_scan_clean(self):
+        hits = cx.web_served_internal_gap_status_hits(str(ROOT))
+        self.assertEqual(hits, [])
+        ri = load_repo_json(".github", "research-index", "research-index.json")
+        self.assertIn(cx.WORKING_INTERNAL_GAP_STATUS_KEY, ri["header"]["counts"])
+
+    def test_g10_pages_scan_fails_on_data_leak(self):
+        leak = ROOT / "data" / "_g10_scan_probe.json"
+        try:
+            leak.write_text(
+                '{"%s": {"open": 1}}' % cx.WORKING_INTERNAL_GAP_STATUS_KEY,
+                encoding="utf-8",
+            )
+            hits = cx.web_served_internal_gap_status_hits(str(ROOT))
+            self.assertIn("data/_g10_scan_probe.json", hits)
+        finally:
+            if leak.exists():
+                leak.unlink()
 
     def test_verified_on_only_on_primary_inspections(self):
         reg = load_repo_json("data", "research-provenance-registry.json")
@@ -223,7 +243,7 @@ class LiveArtifactTests(unittest.TestCase):
 
 class MutationTests(unittest.TestCase):
     def setUp(self):
-        self.ri = load_repo_json("data", "research-index", "research-index.json")
+        self.ri = load_repo_json(".github", "research-index", "research-index.json")
         self.reg = load_repo_json("data", "research-provenance-registry.json")
 
     def _n_on_mutated_index(self, ri):
@@ -370,6 +390,9 @@ class ForbiddenPathTests(unittest.TestCase):
             ROOT / "build" / "validate_research_index.py",
             ROOT / "build" / "validate_research_provenance.py",
             ROOT / "build" / "test_research_provenance.py",
+            ROOT / "build" / "RESEARCH-PROVENANCE.md",
+            ROOT / ".github" / "research-index" / "README.md",
+            ROOT / ".github" / "workflows" / "verify.yml",
             ROOT / "data" / "research-provenance-overlay.json",
             ROOT / "data" / "research-provenance-schedule.json",
             ROOT / "research" / "03-gap-mapping.md",

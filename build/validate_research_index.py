@@ -20,6 +20,8 @@ DEFAULT_REPO = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import research_crosswalk as cx  # noqa: E402
+
 PROVENANCE_4 = {"official-srf", "external-source", "srf-extension", "site-interpretation"}
 SOURCE_KIND_6 = {
     "law-regulation",
@@ -114,9 +116,9 @@ def live_html_leaks_held_artifacts(repo):
 
 
 def run_all_checks(repo):
-    ri_json = os.path.join(repo, "data", "research-index", "research-index.json")
-    pub_json = os.path.join(repo, "data", "research-index", "public-summary.json")
-    delta_json = os.path.join(repo, "data", "research-index", "research-index.delta.json")
+    ri_json = cx.research_index_path("research-index.json", repo)
+    pub_json = cx.research_index_path("public-summary.json", repo)
+    delta_json = cx.research_index_path("research-index.delta.json", repo)
     inv_path = os.path.join(repo, "data", "whitepaper-inventory.slim.json")
     cc_path = os.path.join(repo, "data", "common-controls.json")
 
@@ -243,7 +245,7 @@ def run_all_checks(repo):
         and c["cited_talks"] == 14
         and c["gap_keys"] == 23
         and c["gap_question_records"] == 25
-        and c["working_internal_gap_status"] == {"open": 10, "partially_addressed": 14, "pending": 1, "closed": 0}
+        and c[cx.WORKING_INTERNAL_GAP_STATUS_KEY] == {"open": 10, "partially_addressed": 14, "pending": 1, "closed": 0}
         and c["counted_question_area_links"] == 24
         and c["questions_without_counted_area"] == 8
         and c["keys_without_counted_area"] == 10
@@ -321,6 +323,21 @@ def run_all_checks(repo):
 
     leaks = live_html_leaks_held_artifacts(repo)
     check("G10", "live HTML pages do not load held research-index or provenance registry files", leaks == [], "; ".join(leaks[:8]))
+
+    data_index = os.path.join(repo, "data", "research-index")
+    check(
+        "G10",
+        "held research-index artifacts are not under data/ (Bill Stout 22 Dec 2026 Pages ruling)",
+        not os.path.exists(data_index),
+        data_index,
+    )
+    pages_hits = cx.web_served_internal_gap_status_hits(repo)
+    check(
+        "G10",
+        "no Pages-served file contains the held working internal gap status field",
+        pages_hits == [],
+        "; ".join(pages_hits[:8]),
+    )
 
     tracked = [ri_json, pub_json, delta_json]
     before = {p: sha256_file(p) for p in tracked}

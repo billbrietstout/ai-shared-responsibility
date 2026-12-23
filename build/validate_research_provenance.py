@@ -57,8 +57,8 @@ def run_n_checks(repo, registry=None):
     sources_doc = load(os.path.join(repo, "data", "sources.json"))
     allowlist = load(os.path.join(repo, "data", "sources-url-allowlist.json"))
     kinds = load(os.path.join(repo, "schemas", "source-kind.json"))
-    ri = load(os.path.join(repo, "data", "research-index", "research-index.json"))
-    pub = load(os.path.join(repo, "data", "research-index", "public-summary.json"))
+    ri = load(cx.research_index_path("research-index.json", repo))
+    pub = load(cx.research_index_path("public-summary.json", repo))
     reg_path = os.path.join(repo, "data", "research-provenance-registry.json")
     if registry is None:
         registry = load(reg_path)
@@ -361,6 +361,14 @@ def run_n_checks(repo, registry=None):
 
     hold_ok = registry.get("publication_hold") is True and registry.get("gate_g10_status") == "held-local-staging-only"
     check_row(results, "G10", "Registry publication hold", hold_ok)
+    pages_hits = cx.web_served_internal_gap_status_hits(repo)
+    check_row(
+        results,
+        "G10-PAGES",
+        "Pages-served trees do not contain the held working internal gap status field",
+        pages_hits == [],
+        "; ".join(pages_hits[:8]),
+    )
 
     empty_urls = [r["canonical_source_id"] for r in registry.get("public_records") or [] if not (r.get("url") or "").strip()]
     check_row(results, "URL", "Public records have non-empty URLs", not empty_urls, f"empty={empty_urls[:8]}")

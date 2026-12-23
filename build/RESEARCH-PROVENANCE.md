@@ -1,9 +1,18 @@
 # Research provenance registry (held)
 
 The research source registry is a derived view over `data/sources.json` and
-`data/research-index/research-index.json`. It is not a sixth public catalog and
-it does not change `/sources/` display. Gate G10 keeps a publication hold on
-the generated files.
+`.github/research-index/research-index.json`. It is not a sixth public catalog
+and it does not change `/sources/` display. Gate G10 keeps a publication hold
+on the generated files.
+
+GitHub Pages for this repository publishes the branch root with `.nojekyll`
+and no `_config.yml`, so Jekyll does not run and `_`-prefixed folders would
+be served. Bill Stout ruled on 22 Dec 2026 (8:20 PM PT) that files containing
+internal working gap status counts stay out of the web-served `data/` folder
+before promotion. The held research index therefore lives under
+`.github/research-index/`, which GitHub Pages does not publish. Validators
+scan `data/` and every other Pages-served path and fail if that held field
+is present.
 
 ```bash
 python3 build/build_research_index.py

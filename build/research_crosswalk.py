@@ -69,6 +69,49 @@ def shortest_canonical(anchors):
     return sorted(anchors, key=lambda a: (len(a), a))[0]
 
 
+# Held research index lives under .github/ so GitHub Pages (repo-root + .nojekyll)
+# does not publish it. Pages serves the branch root, including data/ and _* paths.
+RESEARCH_INDEX_REL = os.path.join(".github", "research-index")
+WORKING_INTERNAL_GAP_STATUS_KEY = "working_" + "internal_gap_status"
+PAGES_SKIP_DIR_NAMES = {".git", ".github", "__pycache__", "node_modules"}
+
+
+def research_index_dir(root=None):
+    return os.path.join(repo_root(root), RESEARCH_INDEX_REL)
+
+
+def research_index_path(name, root=None):
+    return os.path.join(research_index_dir(root), name)
+
+
+def web_served_internal_gap_status_hits(root=None):
+    """Return relative paths under Pages-served trees that contain the held status key."""
+    repo = repo_root(root)
+    needle = WORKING_INTERNAL_GAP_STATUS_KEY
+    hits = []
+    for dirpath, dirnames, filenames in os.walk(repo):
+        dirnames[:] = [
+            d for d in dirnames if d not in PAGES_SKIP_DIR_NAMES and not d.startswith(".")
+        ]
+        rel_dir = os.path.relpath(dirpath, repo)
+        parts = [] if rel_dir == "." else rel_dir.split(os.sep)
+        if parts and (parts[0] in PAGES_SKIP_DIR_NAMES or parts[0].startswith(".")):
+            dirnames[:] = []
+            continue
+        for name in filenames:
+            if name.startswith("."):
+                continue
+            path = os.path.join(dirpath, name)
+            try:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    text = fh.read()
+            except OSError:
+                continue
+            if needle in text:
+                hits.append(os.path.relpath(path, repo).replace("\\", "/"))
+    return sorted(hits)
+
+
 def load_overlay(root=None):
     root = repo_root(root)
     return load_json(os.path.join(root, "data", "research-provenance-overlay.json"))

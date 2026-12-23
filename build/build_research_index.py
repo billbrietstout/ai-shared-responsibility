@@ -2,8 +2,9 @@
 """Deterministic builder for the working research index (research layer).
 
 Reads repository data files and research/03-gap-mapping.md. Writes held
-artifacts under data/research-index/. Does not change live site pages or
-data/sources.json. Gate G10 publication hold stays in force.
+artifacts under .github/research-index/ (not published by GitHub Pages).
+Does not change live site pages or data/sources.json. Gate G10 publication
+hold stays in force.
 
 Run: python3 build/build_research_index.py
 """
@@ -233,7 +234,7 @@ def main(argv=None):
     repo = os.path.abspath(args.repo_root)
     data_dir = os.path.join(repo, "data")
     gap_md = args.gap_md or os.path.join(repo, "research", "03-gap-mapping.md")
-    out_dir = args.out_dir or os.path.join(repo, "data", "research-index")
+    out_dir = args.out_dir or cx.research_index_dir(repo)
     os.makedirs(out_dir, exist_ok=True)
     out_index = os.path.join(out_dir, "research-index.json")
     out_public = os.path.join(out_dir, "public-summary.json")
@@ -835,7 +836,7 @@ def main(argv=None):
                 "areas": len(areas),
                 "threat_pointers": len(threat_pointers),
                 "attack_class_pointers": len(attack_class_pointers),
-                "working_internal_gap_status": working_status_counts,
+                cx.WORKING_INTERNAL_GAP_STATUS_KEY: working_status_counts,
                 "non_pending_failing_g1": g1_fail_non_pending,
                 "public_published_gap_counts": public_counts,
             },

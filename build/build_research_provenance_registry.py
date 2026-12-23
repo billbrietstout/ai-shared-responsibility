@@ -21,7 +21,7 @@ if HERE not in sys.path:
 
 import research_crosswalk as cx  # noqa: E402
 
-REGISTRY_VERSION = "rpr-2026.12.23.2"
+REGISTRY_VERSION = "rpr-2026.12.23.3"
 SCHEMA_VERSION = "research-provenance-registry/0.1"
 BUILT_ON = "2026-12-23"
 CHANGELOG = [
@@ -34,11 +34,19 @@ CHANGELOG = [
         ),
     },
     {
-        "version": REGISTRY_VERSION,
+        "version": "rpr-2026.12.23.2",
         "change_type": "review-fix",
         "summary": (
             "Set verified_on only on primary-source inspections, unique gap aliases, "
             "arxiv abs URLs on ext-arxiv records, human date precision, and item schemas."
+        ),
+    },
+    {
+        "version": REGISTRY_VERSION,
+        "change_type": "g10-pages-hold",
+        "summary": (
+            "Move the held research index out of data/ into .github/research-index so "
+            "GitHub Pages (repo-root plus .nojekyll) does not serve internal gap status counts."
         ),
     },
 ]
@@ -108,8 +116,8 @@ def main(argv=None):
     overlay = cx.load_overlay(repo)
     schedule = cx.load_schedule(repo)
     sources_doc = load_json(os.path.join(data, "sources.json"))
-    ri = load_json(os.path.join(data, "research-index", "research-index.json"))
-    pub = load_json(os.path.join(data, "research-index", "public-summary.json"))
+    ri = load_json(cx.research_index_path("research-index.json", repo))
+    pub = load_json(cx.research_index_path("public-summary.json", repo))
     commit = overlay.get("source_snapshot_commit") or subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"]).decode().strip()
     dropped = cx.d7_dropped(overlay)
     catalog = {e["anchor"]: e for e in sources_doc["entries"]}
@@ -313,7 +321,7 @@ def main(argv=None):
             "snapshot_date": ri["header"].get("snapshot_date"),
             "source_layers": [
                 "data/sources.json",
-                "data/research-index/research-index.json",
+                ".github/research-index/research-index.json",
                 "data/research-provenance-overlay.json",
                 "data/research-provenance-schedule.json",
             ],
