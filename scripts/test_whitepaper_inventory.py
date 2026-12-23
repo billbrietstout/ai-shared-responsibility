@@ -105,6 +105,19 @@ class InventoryScopeTest(unittest.TestCase):
         self.assertTrue(all(row["k"] == "org" for row in cited))
         self.assertTrue(all(row["dec"] == "include" for row in cited))
 
+    def test_not_yet_assessed_is_unassessed_blank(self):
+        code = self.mod.evidence_code
+        self.assertEqual(code("not yet assessed", "WP-0616"), "")
+        self.assertEqual(code("Not Yet Assessed", "WP-0616"), "")
+        self.assertEqual(code("  not yet assessed.  ", "WP-0616"), "")
+        self.assertEqual(
+            code("not yet assessed. Basis: intake only", "WP-0616"),
+            "",
+        )
+        with self.assertRaises(SystemExit) as raised:
+            code("bogus level", "WP-0616")
+        self.assertIn("unrecognized evidence level", str(raised.exception))
+
     def test_evidence_tags_keep_possibly_deployed_out_of_deployed(self):
         evidence = self.inventory["evidence_research"]
         self.assertGreaterEqual(evidence["deployed"], 0)

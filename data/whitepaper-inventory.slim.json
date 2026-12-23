@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-23",
   "description": "Slim index of included open papers from the whitepaper monitor. A row with a catalog code (c) is cited in the principles catalog. Cited research (k = research) is not part of that default list. x = metadata means principles have not been extracted. Those rows are not sources of principles. delete_candidate and duplicate rows are omitted here; they remain in the monitor export and the site fixture. ev is the monitor evidence tag, paraphrased on the page. possibly_deployed is the monitor tag tested, possibly deployed (needs review). It is not deployed.",
   "generated_from": [
     "build/fixtures/whitepapers.json",
@@ -23,13 +23,13 @@
   },
   "counts": {
     "cited": 70,
-    "org": 141,
+    "org": 151,
     "research": 392,
-    "all": 533,
+    "all": 543,
     "talks": 14,
     "principles": 181,
-    "org-metadata": 5,
-    "org-arxiv": 5,
+    "org-metadata": 15,
+    "org-arxiv": 15,
     "research-extracted": 66,
     "ev-research-theoretical": 72,
     "ev-research-tested": 221,
@@ -40,7 +40,7 @@
     "ev-org-tested": 10,
     "ev-org-possibly_deployed": 12,
     "ev-org-deployed": 0,
-    "ev-org-untagged": 0,
+    "ev-org-untagged": 10,
     "classic": 87,
     "sections": 23
   },
@@ -7614,6 +7614,126 @@
       "x": "metadata",
       "k": "org",
       "ev": "tested"
+    },
+    {
+      "i": "WP-0616",
+      "t": "DataSentinel: A Game-Theoretic Detection of Prompt Injection Attacks (arXiv 2504.11358)",
+      "o": "Academic paper by Yupei Liu et al. (5 authors, from the arXiv API)",
+      "dt": "April 15, 2025 (arXiv v1, updated 2025-11-12, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2504.11358",
+      "n": 658,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0617",
+      "t": "Large Language Models for Code: Security Hardening and Adversarial Testing (arXiv 2302.05319)",
+      "o": "Academic paper by Jingxuan He, Martin Vechev (from the arXiv API)",
+      "dt": "February 10, 2023 (arXiv v1, updated 2024-08-16, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2302.05319",
+      "n": 659,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0618",
+      "t": "RigorLLM: Resilient Guardrails for Large Language Models against Undesired Content (arXiv 2403.13031)",
+      "o": "Academic paper by Zhuowen Yuan et al. (7 authors, from the arXiv API)",
+      "dt": "March 19, 2024 (arXiv v1, updated 2024-07-23, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2403.13031",
+      "n": 660,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0619",
+      "t": "In-House Evaluation Is Not Enough: Towards Robust Third-Party Flaw Disclosure for General-Purpose AI (arXiv 2503.16861)",
+      "o": "Academic paper by Shayne Longpre et al. (34 authors, from the arXiv API)",
+      "dt": "March 21, 2025 (arXiv v1, updated 2025-03-25, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2503.16861",
+      "n": 661,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0620",
+      "t": "AIR-Bench 2024: A Safety Benchmark Based on Risk Categories from Regulations and Policies (arXiv 2407.17436)",
+      "o": "Academic paper by Yi Zeng et al. (12 authors, from the arXiv API)",
+      "dt": "July 11, 2024 (arXiv v1, updated 2024-08-05, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2407.17436",
+      "n": 662,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0621",
+      "t": "Dataset Security for Machine Learning: Data Poisoning, Backdoor Attacks, and Defenses (arXiv 2012.10544)",
+      "o": "Academic paper by Micah Goldblum et al. (9 authors, from the arXiv API)",
+      "dt": "December 18, 2020 (arXiv v1, updated 2021-03-31, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2012.10544",
+      "n": 663,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0622",
+      "t": "Extracting Training Data from Large Language Models (arXiv 2012.07805)",
+      "o": "Academic paper by Nicholas Carlini et al. (12 authors, from the arXiv API)",
+      "dt": "December 14, 2020 (arXiv v1, updated 2021-06-15, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2012.07805",
+      "n": 664,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0623",
+      "t": "DecodingTrust: A Comprehensive Assessment of Trustworthiness in GPT Models (arXiv 2306.11698)",
+      "o": "Academic paper by Boxin Wang et al. (19 authors, from the arXiv API)",
+      "dt": "June 20, 2023 (arXiv v1, updated 2024-02-26, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2306.11698",
+      "n": 665,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0624",
+      "t": "SWT-Bench: Testing and Validating Real-World Bug-Fixes with Code Agents (arXiv 2406.12952)",
+      "o": "Academic paper by Niels Mündler et al. (4 authors, from the arXiv API)",
+      "dt": "June 18, 2024 (arXiv v1, updated 2025-02-07, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2406.12952",
+      "n": 666,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
+    },
+    {
+      "i": "WP-0625",
+      "t": "Deduplicating Training Data Mitigates Privacy Risks in Language Models (arXiv 2202.06539)",
+      "o": "Academic paper by Nikhil Kandpal, Eric Wallace, Colin Raffel (from the arXiv API)",
+      "dt": "February 14, 2022 (arXiv v1, updated 2022-12-20, from the arXiv API)",
+      "u": "https://arxiv.org/abs/2202.06539",
+      "n": 667,
+      "dec": "include",
+      "x": "metadata",
+      "k": "org",
+      "ax": 1
     }
   ]
 }

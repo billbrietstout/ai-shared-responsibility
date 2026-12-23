@@ -81,7 +81,9 @@ def raw_evidence(notes: object) -> str:
 def evidence_code(raw: str, wp_id: str) -> str:
     if not raw:
         return ""
-    low = raw.lower()
+    low = raw.lower().strip()
+    if low.startswith("not yet assessed"):
+        return ""
     if low.startswith("tested, possibly deployed"):
         return "possibly_deployed"
     if low.startswith("tested"):
