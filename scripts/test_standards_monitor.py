@@ -250,8 +250,8 @@ class StandardsMonitorTests(unittest.TestCase):
         report = catalog_report(aivss_table(version="1.0", feed="old"))
         self.assertEqual(report["summary"]["regulation_count"], 72)
         self.assertEqual(report["summary"]["watchlist_count"], 3)
-        self.assertEqual(report["stale_threshold_days"], 90)
-        self.assertEqual(load_json(WATCHLIST)["stale_threshold_days"], 90)
+        self.assertEqual(report["stale_threshold_days"], 180)
+        self.assertEqual(load_json(WATCHLIST)["stale_threshold_days"], 180)
         ids = {row["source_id"] for row in report["sources"]}
         self.assertIn("aivss", ids)
         self.assertIn("cvss-v4", ids)
@@ -479,7 +479,7 @@ class StandardsMonitorTests(unittest.TestCase):
         }
         self.assertEqual(
             stale_ids,
-            {"nist-ai-600-1", "sr-26-2", "oecd-ai-principles", "ai-safe2"},
+            {"coso-icif-2013", "cobit-2019", "cobit-7"},
         )
         other = [
             row
@@ -487,7 +487,11 @@ class StandardsMonitorTests(unittest.TestCase):
             if row["observed_signal"] != "stale_verification"
         ]
         self.assertEqual(other, [])
-        self.assertEqual(report["stale_threshold_days"], 90)
+        self.assertEqual(report["stale_threshold_days"], 180)
+        self.assertNotIn("nist-ai-600-1", stale_ids)
+        self.assertNotIn("sr-26-2", stale_ids)
+        self.assertNotIn("oecd-ai-principles", stale_ids)
+        self.assertNotIn("ai-safe2", stale_ids)
         self.assert_link_statuses(report)
 
     def test_determinism_byte_identical_reports(self):
@@ -534,7 +538,7 @@ class StandardsMonitorTests(unittest.TestCase):
             self.assertEqual(code, 0)
             report_path = out_dir / "standards-monitor-2026-12-22.json"
             report = json.loads(report_path.read_text(encoding="utf-8"))
-            self.assertEqual(report["stale_threshold_days"], 90)
+            self.assertEqual(report["stale_threshold_days"], 180)
             stale_ids = {
                 row["source_id"]
                 for row in report["findings"]
@@ -542,7 +546,7 @@ class StandardsMonitorTests(unittest.TestCase):
             }
             self.assertEqual(
                 stale_ids,
-                {"nist-ai-600-1", "sr-26-2", "oecd-ai-principles", "ai-safe2"},
+                {"coso-icif-2013", "cobit-2019", "cobit-7"},
             )
             self.assertTrue(issue_body.exists())
             porcelain = subprocess.run(
@@ -772,6 +776,55 @@ class StandardsMonitorTests(unittest.TestCase):
             monitor.open_or_update_issue(body, dry_run=False, runner=edit_fail), 1
         )
         self.assertEqual(edit_fail.calls[1][0:2], ["issue", "edit"])
+
+    def test_coso_cobit_entries_use_90_day_review_interval(self):
+        regs = load_json(ROOT / "data" / "regulations.json")
+        self.assertEqual(regs["stale_threshold_days"], 180)
+        found = []
+        for item in regs["items"]:
+            if item["id"] in {"coso-icif-2013", "cobit-2019", "cobit-7"}:
+                self.assertEqual(item["review_interval_days"], 90)
+                self.assertIsNone(item["last_verified"])
+                found.append(item["id"])
+            else:
+                self.assertNotIn("review_interval_days", item)
+        self.assertEqual(
+            set(found),
+            {"coso-icif-2013", "cobit-2019", "cobit-7"},
+        )
+
+    def test_per_entry_review_interval_90_overrides_global_180(self):
+        extra = [
+            {
+                "id": "fixture-override-90",
+                "name": "Override 90",
+                "body": "TEST",
+                "url": "https://example.test/override-90",
+                "last_verified": "2026-09-01",
+                "review_interval_days": 90,
+                "lifecycle": "active",
+            },
+            {
+                "id": "fixture-global-180",
+                "name": "Global 180",
+                "body": "TEST",
+                "url": "https://example.test/global-180",
+                "last_verified": "2026-09-01",
+                "lifecycle": "active",
+            },
+        ]
+        report = catalog_report(
+            aivss_table(version="1.0", feed="old"),
+            extra_regulations=extra,
+        )
+        stale_ids = {
+            row["source_id"]
+            for row in report["findings"]
+            if row["observed_signal"] == "stale_verification"
+        }
+        self.assertIn("fixture-override-90", stale_ids)
+        self.assertNotIn("fixture-global-180", stale_ids)
+        self.assertEqual(report["stale_threshold_days"], 180)
 
     def test_report_never_stores_page_bodies(self):
         report = catalog_report(aivss_table(version="1.0", feed="old"))

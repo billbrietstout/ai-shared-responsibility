@@ -21,6 +21,7 @@ from sync_business_process_framework_refs import (  # noqa: E402
 
 TM_DIR = os.path.join(ROOT, "tools", "threat-model")
 CATALOG = os.path.join(ROOT, "data", "framework-reference-catalog.json")
+MAPPINGS = os.path.join(ROOT, "data", "business-process-framework-mappings.json")
 VERIFY = os.path.join(ROOT, "build", "verify_framework_references.py")
 
 
@@ -36,6 +37,7 @@ class CatalogProvenanceTests(unittest.TestCase):
             self.assertEqual(entry["provenance"], "site_synthesized")
             self.assertTrue(entry["watchlist_flag"])
             self.assertEqual(entry["review_interval_days"], 90)
+            self.assertIsNone(entry["verified_on"])
             if entry["framework_id"] == "cobit-7":
                 self.assertNotEqual(
                     entry["public_title"],
@@ -73,6 +75,30 @@ class YamlCommentPreservationTests(unittest.TestCase):
         self.assertIn("splice_framework_refs", src)
         self.assertNotIn("yaml.safe_dump(updated", src)
         self.assertNotIn("yaml.dump(updated", src)
+
+
+class UnverifiedStampAndCobit7NoteTests(unittest.TestCase):
+    def test_mappings_verified_on_null_and_cobit7_notes_omit_2019_titles(self) -> None:
+        catalog = json.loads(Path(CATALOG).read_text(encoding="utf-8"))
+        mappings = json.loads(Path(MAPPINGS).read_text(encoding="utf-8"))
+        titles_2019 = {
+            e["public_code"]: e["public_title"]
+            for e in catalog["entries"]
+            if e["framework_id"] == "cobit-2019"
+        }
+        cobit7 = [
+            m for m in mappings["mappings"] if m["framework_id"] == "cobit-7"
+        ]
+        self.assertEqual(len(cobit7), 19)
+        for mapping in mappings["mappings"]:
+            self.assertIsNone(mapping["verified_on"])
+        for mapping in cobit7:
+            note = mapping["rationale_note"]
+            self.assertLessEqual(len(note), 280)
+            title = titles_2019.get(mapping["objective_or_principle_id"])
+            if title:
+                self.assertNotIn(title, note)
+            self.assertNotIn("public COBIT objective", note)
 
 
 class ReviewIntervalMutationTests(unittest.TestCase):

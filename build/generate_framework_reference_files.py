@@ -16,7 +16,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UPDATED = "2026-12-23"
-VERIFIED_ON = "2026-12-23"
+# Unverified Wave 1 rows have no verification stamp. The 90-day catalog
+# window uses watchlist_reviewed_on until titles are confirmed.
+VERIFIED_ON = None
+WATCHLIST_REVIEWED_ON = "2026-12-23"
 REVIEW_DAYS = 90
 DISCLAIMER = (
     "Committee of Sponsoring Organizations of the Treadway Commission (COSO) "
@@ -497,6 +500,31 @@ def cobit7_unverified_title(code: str) -> str:
     return f"{code} (title pending COBIT 7 Basic Access check)"
 
 
+def cobit7_rationale(code: str, cobit_note: str) -> str:
+    """Keep the site-interpretation lead-in. Do not name COBIT 2019 titles as public COBIT 7 objectives."""
+    lead = cobit_note
+    for marker in (
+        ", so Managed",
+        ", matching Managed",
+        ". Managed ",
+        " matching Managed",
+        " so Managed",
+    ):
+        idx = lead.find(marker)
+        if idx != -1:
+            lead = lead[:idx]
+            break
+    lead = lead.rstrip(" .")
+    lead = lead.replace("Managed Data", "data-record integrity")
+    note = (
+        f"{lead}. Closest public COBIT 7 objective code is {code}. "
+        "The COBIT 7 title is pending ISACA Basic Access check."
+    )
+    if len(note) > 280:
+        raise ValueError(f"COBIT 7 rationale_note over 280: {note!r}")
+    return note
+
+
 def _entry(**kwargs):
     kwargs.setdefault("provenance", "site_synthesized")
     kwargs.setdefault("lifecycle_status", "active")
@@ -506,7 +534,7 @@ def _entry(**kwargs):
     kwargs.setdefault("review_interval_days", REVIEW_DAYS)
     kwargs.setdefault("watchlist_flag", True)
     kwargs.setdefault("watchlist_note", CATALOG_WATCHLIST_NOTE)
-    kwargs.setdefault("watchlist_reviewed_on", VERIFIED_ON)
+    kwargs.setdefault("watchlist_reviewed_on", WATCHLIST_REVIEWED_ON)
     return kwargs
 
 
@@ -641,7 +669,7 @@ def _mapping_common(title, source, framework_id, edition, code, ctype, note):
             "Watchlist: recheck if COSO or ISACA publishes an official "
             "mapping to this CoSAI SRF worked example or attack class."
         ),
-        "watchlist_reviewed_on": VERIFIED_ON,
+        "watchlist_reviewed_on": WATCHLIST_REVIEWED_ON,
         "lifecycle_status": "active",
         "effective_date": None,
         "verified_on": VERIFIED_ON,
@@ -705,7 +733,11 @@ def build_mappings() -> dict:
                     edition,
                     proc["cobit_code"],
                     proc["cobit_type"],
-                    proc["cobit_note"],
+                    (
+                        cobit7_rationale(proc["cobit_code"], proc["cobit_note"])
+                        if fw == "cobit-7"
+                        else proc["cobit_note"]
+                    ),
                 ),
             }
             mappings.append(rec)
@@ -747,7 +779,11 @@ def build_mappings() -> dict:
                     edition,
                     atk["cobit_code"],
                     atk["cobit_type"],
-                    atk["cobit_note"],
+                    (
+                        cobit7_rationale(atk["cobit_code"], atk["cobit_note"])
+                        if fw == "cobit-7"
+                        else atk["cobit_note"]
+                    ),
                 ),
             }
             mappings.append(rec)

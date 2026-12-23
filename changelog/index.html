@@ -133,9 +133,12 @@
               Intelligence (AI) guidance stay out of Wave 1. Content review
               interval is 90 days and is enforced in
               <code>build/verify_framework_references.py</code>. Weekly
-              standards-monitor stale checks use the same 90-day threshold in
+              standards-monitor stale checks keep the file-wide 180-day
+              threshold in
               <code>data/regulations.json</code> and
-              <code>scripts/standards_watchlist.json</code>. Catalog titles are
+              <code>scripts/standards_watchlist.json</code>, with a 90-day
+              <code>review_interval_days</code> override only on the COSO ICIF
+              2013, COBIT 2019, and COBIT 7 entries. Catalog titles are
               site-synthesized with a watchlist until they are checked against
               the official COSO ICIF 2013 publication, the official COBIT 2019
               publication, and ISACA COBIT 7 Basic Access. COBIT 7 titles are

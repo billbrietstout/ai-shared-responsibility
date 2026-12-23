@@ -249,7 +249,8 @@
         <p class="page-hero__lede">
           Regulations and standards referenced by the CoSAI SRF. Each entry
           shows which framework layers it touches and when it was last verified.
-          Entries with no verification date, a date older than 180 days, or an
+          Entries with no verification date, a date older than 180 days (or
+          an entry-specific <code>review_interval_days</code> when present), or an
           unverified status are flagged for review.
         </p>
       </div>
@@ -276,11 +277,17 @@
         return Math.floor((Date.now() - then.getTime()) / 86400000);
       }
 
+      function itemThreshold(item, globalThreshold) {
+        const n = item.review_interval_days;
+        if (Number.isInteger(n) && n > 0) return n;
+        return globalThreshold;
+      }
+
       function needsVerification(item, threshold) {
         if (item.verification_status === "unverified") return "unverified";
         const age = daysSince(item.last_verified);
         if (age === null) return "missing";
-        if (age > threshold) return "stale";
+        if (age > itemThreshold(item, threshold)) return "stale";
         return null;
       }
 
@@ -302,7 +309,8 @@
       }
 
       function regItem(item, threshold) {
-        const reason = needsVerification(item, threshold);
+        const itemDays = itemThreshold(item, threshold);
+        const reason = needsVerification(item, itemDays);
         const layers = item.srf_layers.map(layerPill).join(" ");
         const dateLabel = item.last_verified
           ? `Verified ${item.last_verified}`
@@ -310,7 +318,7 @@
 
         const staleBlock = reason ? `
           <div class="stale-notice">
-            ${verifyNotice(reason, threshold)}
+            ${verifyNotice(reason, itemDays)}
             <a href="${REGS_EDIT_URL}" target="_blank" rel="noopener">
               Submit a correction on GitHub
             </a>

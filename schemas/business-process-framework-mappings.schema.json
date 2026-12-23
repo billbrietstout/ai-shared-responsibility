@@ -165,7 +165,9 @@
         "effective_date": {
           "oneOf": [{ "$ref": "#/$defs/isoDate" }, { "type": "null" }]
         },
-        "verified_on": { "$ref": "#/$defs/isoDate" },
+        "verified_on": {
+          "oneOf": [{ "$ref": "#/$defs/isoDate" }, { "type": "null" }]
+        },
         "review_interval_days": { "type": "integer", "const": 90 },
         "export_kind": { "type": "string", "const": "public_canonical" }
       },

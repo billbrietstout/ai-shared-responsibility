@@ -125,6 +125,68 @@ def parse_date(value: Any) -> dt.date | None:
         return None
 
 
+def is_unverified_row(row: dict) -> bool:
+    return row.get("provenance") == "site_synthesized" or row.get("watchlist_flag") is True
+
+
+def check_freshness_window(
+    fails: list,
+    as_of: dt.date | None,
+    parsed: dt.date | None,
+    overdue_label: str,
+    future_label: str,
+) -> None:
+    if parsed is None or as_of is None:
+        return
+    if parsed > as_of:
+        add(fails, 7, future_label)
+    elif (as_of - parsed).days > REQUIRED_REVIEW_DAYS:
+        add(fails, 7, overdue_label)
+
+
+def check_verified_on_field(
+    fails: list,
+    row: dict,
+    as_of: dt.date | None,
+    row_id: str,
+    kind: str,
+) -> None:
+    verified_on = row.get("verified_on")
+    parsed = parse_date(verified_on)
+    if is_unverified_row(row) and verified_on is not None:
+        add(fails, 7, f"verified_on must be null on unverified {kind} {row_id}")
+    if verified_on is not None and parsed is None:
+        add(fails, 7, f"invalid verified_on on {kind} {row_id}")
+    check_freshness_window(
+        fails,
+        as_of,
+        parsed,
+        f"overdue {kind} verified_on on {row_id}",
+        f"future {kind} verified_on on {row_id}",
+    )
+
+
+def check_watchlist_reviewed_on(
+    fails: list,
+    row: dict,
+    as_of: dt.date | None,
+    row_id: str,
+    kind: str,
+) -> None:
+    if not is_unverified_row(row) and row.get("watchlist_flag") is not True:
+        return
+    parsed = parse_date(row.get("watchlist_reviewed_on"))
+    if parsed is None:
+        return
+    check_freshness_window(
+        fails,
+        as_of,
+        parsed,
+        f"overdue {kind} watchlist_reviewed_on on {row_id}",
+        f"future {kind} watchlist_reviewed_on on {row_id}",
+    )
+
+
 def catalog_by_id(catalog: dict) -> dict[str, dict]:
     return {e["id"]: e for e in catalog.get("entries") or []}
 
@@ -323,17 +385,14 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
         if e.get("lifecycle_status") == "pending_effective_date":
             if not parse_date(e.get("effective_date")):
                 add(fails, 7, f"M17: {e.get('id')} pending without effective_date")
-        if not parse_date(e.get("verified_on")):
-            add(fails, 7, f"invalid verified_on on catalog {e.get('id')}")
+        check_verified_on_field(fails, e, as_of, str(e.get("id")), "catalog")
+        check_watchlist_reviewed_on(fails, e, as_of, str(e.get("id")), "catalog")
         if e.get("review_interval_days") != REQUIRED_REVIEW_DAYS:
             add(
                 fails,
                 7,
                 f"catalog review_interval_days must be {REQUIRED_REVIEW_DAYS}: {e.get('id')}",
             )
-        vo = parse_date(e.get("verified_on"))
-        if vo and as_of and (as_of - vo).days > REQUIRED_REVIEW_DAYS:
-            add(fails, 7, f"overdue catalog verified_on on {e.get('id')}")
         if e.get("provenance") == "published_source":
             add(
                 fails,
@@ -411,6 +470,22 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
         low = note.lower()
         if any(tok in low for tok in PROHIBITED_MARKERS):
             add(fails, 5, f"prohibited prose marker in rationale {m.get('mapping_id')}")
+        if fw == "cobit-7":
+            labeled = (
+                "unconfirmed" in low and "2019" in note
+            ) or (
+                "pending" in low and "cobit 2019" in low
+            )
+            if not labeled:
+                for title in titles_2019.values():
+                    if title and title in note:
+                        add(
+                            fails,
+                            5,
+                            f"COBIT 7 rationale_note names a COBIT 2019 title as a "
+                            f"public COBIT 7 objective: {m.get('mapping_id')}",
+                        )
+                        break
         if m.get("provenance") != "site_synthesized":
             add(
                 fails,
@@ -426,8 +501,8 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
                 add(fails, 6, f"site_synthesized missing watchlist_reviewed_on: {m.get('mapping_id')}")
         if m.get("watchlist_flag") is True and not parse_date(m.get("watchlist_reviewed_on")):
             add(fails, 6, f"watchlist_flag true without reviewed_on: {m.get('mapping_id')}")
-        if not parse_date(m.get("verified_on")):
-            add(fails, 7, f"invalid verified_on on mapping {m.get('mapping_id')}")
+        check_verified_on_field(fails, m, as_of, str(m.get("mapping_id")), "mapping")
+        check_watchlist_reviewed_on(fails, m, as_of, str(m.get("mapping_id")), "mapping")
         if m.get("review_interval_days") != REQUIRED_REVIEW_DAYS:
             add(
                 fails,
@@ -435,9 +510,6 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
                 f"mapping review_interval_days must be {REQUIRED_REVIEW_DAYS}: "
                 f"{m.get('mapping_id')}",
             )
-        mvo = parse_date(m.get("verified_on"))
-        if mvo and as_of and (as_of - mvo).days > REQUIRED_REVIEW_DAYS:
-            add(fails, 7, f"overdue mapping verified_on on {m.get('mapping_id')}")
         if m.get("lifecycle_status") == "pending_effective_date":
             if not parse_date(m.get("effective_date")):
                 add(fails, 7, f"M17: mapping {m.get('mapping_id')} pending without effective_date")
