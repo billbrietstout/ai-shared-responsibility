@@ -250,6 +250,8 @@ class StandardsMonitorTests(unittest.TestCase):
         report = catalog_report(aivss_table(version="1.0", feed="old"))
         self.assertEqual(report["summary"]["regulation_count"], 72)
         self.assertEqual(report["summary"]["watchlist_count"], 3)
+        self.assertEqual(report["stale_threshold_days"], 90)
+        self.assertEqual(load_json(WATCHLIST)["stale_threshold_days"], 90)
         ids = {row["source_id"] for row in report["sources"]}
         self.assertIn("aivss", ids)
         self.assertIn("cvss-v4", ids)
@@ -439,7 +441,7 @@ class StandardsMonitorTests(unittest.TestCase):
             if row["source_id"] == "fixture-stale"
             and row["observed_signal"] == "stale_verification"
         )
-        self.assertGreater(int(stale["current_value"]), 180)
+        self.assertGreater(int(stale["current_value"]), 90)
         self.assert_findings_shape(report)
 
     def test_watchlist_missing_lifecycle(self):
@@ -470,8 +472,22 @@ class StandardsMonitorTests(unittest.TestCase):
 
     def test_no_change_run_has_no_actionable_findings(self):
         report = catalog_report(aivss_table(version="1.0", feed="old"))
-        self.assertFalse(report["has_actionable_findings"])
-        self.assertEqual(report["findings"], [])
+        stale_ids = {
+            row["source_id"]
+            for row in report["findings"]
+            if row["observed_signal"] == "stale_verification"
+        }
+        self.assertEqual(
+            stale_ids,
+            {"nist-ai-600-1", "sr-26-2", "oecd-ai-principles", "ai-safe2"},
+        )
+        other = [
+            row
+            for row in report["findings"]
+            if row["observed_signal"] != "stale_verification"
+        ]
+        self.assertEqual(other, [])
+        self.assertEqual(report["stale_threshold_days"], 90)
         self.assert_link_statuses(report)
 
     def test_determinism_byte_identical_reports(self):
@@ -518,7 +534,16 @@ class StandardsMonitorTests(unittest.TestCase):
             self.assertEqual(code, 0)
             report_path = out_dir / "standards-monitor-2026-12-22.json"
             report = json.loads(report_path.read_text(encoding="utf-8"))
-            self.assertFalse(report["has_actionable_findings"])
+            self.assertEqual(report["stale_threshold_days"], 90)
+            stale_ids = {
+                row["source_id"]
+                for row in report["findings"]
+                if row["observed_signal"] == "stale_verification"
+            }
+            self.assertEqual(
+                stale_ids,
+                {"nist-ai-600-1", "sr-26-2", "oecd-ai-principles", "ai-safe2"},
+            )
             self.assertTrue(issue_body.exists())
             porcelain = subprocess.run(
                 ["git", "-C", str(ROOT), "status", "--porcelain", "data/"],

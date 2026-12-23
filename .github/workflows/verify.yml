@@ -61,6 +61,9 @@ jobs:
       - name: Regulation citation format tests
         run: python3 build/test_regulation_citations.py
 
+      - name: Sector control source hygiene (S28 D5)
+        run: python3 build/test_sector_control_hygiene.py
+
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
 
@@ -72,6 +75,16 @@ jobs:
           python3 build/sync_business_process_framework_refs.py --check
           python3 build/generate_framework_reference_files.py --check
           python3 build/test_framework_references.py
+
+      # Gate G10 Pages hold: validate_research_index.py and
+      # validate_research_provenance.py fail if data/ or other Pages-served
+      # paths contain the held working internal gap status field.
+      - name: Research provenance registry (S24 / S44)
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 build/test_research_provenance.py
+          python3 build/validate_research_index.py
+          python3 build/validate_research_provenance.py
 
       - name: Standards monitor tests
         run: python3 scripts/test_standards_monitor.py
@@ -145,6 +158,9 @@ jobs:
       - name: Site tool patterns (S40)
         run: node scripts/test_site_tool_patterns.js
 
+      - name: Stress Test evaluation mode (S43 / CT-06)
+        run: node scripts/test_s43_ct06_stress.js
+
       - name: Front-end security regression tests
         run: node scripts/test_frontend_security.js
 
@@ -171,6 +187,8 @@ jobs:
           python3 build/generate_knowledge_layer.py
           python3 build/generate_sources.py
           python3 build/generate_whitepaper_inventory.py
+          python3 build/build_research_index.py
+          python3 build/build_research_provenance_registry.py
           python3 build/render_nist_sp2400_101.py
           python3 build/generate_threat_entries.py
           python3 build/generate_attack_inventory_static.py

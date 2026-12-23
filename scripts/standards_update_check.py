@@ -1001,7 +1001,7 @@ def build_report(
     stale_threshold_days = int(
         watchlist.get("stale_threshold_days")
         or regulations.get("stale_threshold_days")
-        or 180
+        or 90
     )
     lookahead_days = int(watchlist.get("effective_date_lookahead_days") or 180)
     targets = load_watch_targets(regulations, sources, watchlist)
