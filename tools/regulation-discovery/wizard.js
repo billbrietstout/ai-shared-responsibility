@@ -17,6 +17,9 @@
   // ─── 1. config / state ───────────────────────────────────────────────────
   const STEP_COUNT = 4;
   const STEP_LABELS = ['Scope', 'System', 'Impact', 'Results'];
+  const NATIVE_IMPORT_MAX_BYTES = 1048576;
+  const REGULATION_DISCOVERY_ARTIFACT_TYPE = 'srf-regulation-discovery';
+  const DEPLOYMENT_CONTEXT_ARTIFACT_TYPE = 'srf-deployment-context';
 
   let DATA = null;
   let STORAGE_KEY = null;
@@ -630,6 +633,50 @@
     return JSON.parse(JSON.stringify(i));
   }
 
+  function isPlainObject(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function isForbiddenKey(key) {
+    return key === '__proto__' || key === 'constructor' || key === 'prototype';
+  }
+
+  function copyAllowlistedInputs(inputs) {
+    const defaults = emptyState().inputs;
+    const next = emptyState().inputs;
+    if (!isPlainObject(inputs)) return next;
+    Object.keys(defaults).forEach((key) => {
+      if (isForbiddenKey(key)) return;
+      if (!Object.prototype.hasOwnProperty.call(inputs, key)) return;
+      const value = inputs[key];
+      if (Array.isArray(defaults[key])) {
+        next[key] = Array.isArray(value)
+          ? value.filter((item) => typeof item === 'string' || typeof item === 'boolean' || typeof item === 'number')
+          : defaults[key];
+      } else if (typeof defaults[key] === 'boolean') {
+        next[key] = value === true;
+      } else if (typeof defaults[key] === 'string') {
+        next[key] = typeof value === 'string' ? value : defaults[key];
+      }
+    });
+    return next;
+  }
+
+  function regulationImportError(parsed) {
+    if (!isPlainObject(parsed) || !isPlainObject(parsed.inputs)) {
+      return 'This file is not a Regulation Discovery export. Import needs a JSON object with an inputs object. This form was left unchanged.';
+    }
+    if (Object.prototype.hasOwnProperty.call(parsed, 'artifact_type')) {
+      if (parsed.artifact_type === DEPLOYMENT_CONTEXT_ARTIFACT_TYPE) {
+        return 'This file is a deployment context transfer file, not a Regulation Discovery export. This form was left unchanged.';
+      }
+      if (parsed.artifact_type !== REGULATION_DISCOVERY_ARTIFACT_TYPE) {
+        return 'This file is not a Regulation Discovery export. Its artifact type does not match this tool. This form was left unchanged.';
+      }
+    }
+    return '';
+  }
+
   function listValues(list) {
     return (list || []).map((o) => o.value);
   }
@@ -970,8 +1017,8 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) { reflectInputs(); return; }
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.inputs) {
-        state.inputs = Object.assign(emptyState().inputs, parsed.inputs);
+      if (parsed && isPlainObject(parsed.inputs)) {
+        state.inputs = copyAllowlistedInputs(parsed.inputs);
         state.step = Math.max(1, Math.min(STEP_COUNT, parsed.step || 1));
         state.maxStep = Math.max(state.step, parsed.maxStep || 1);
       }
@@ -1000,12 +1047,20 @@
   function importJson(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    if (file.size > NATIVE_IMPORT_MAX_BYTES) {
+      alert('This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged.');
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || '{}'));
-        if (parsed && parsed.inputs) {
-          state.inputs = Object.assign(emptyState().inputs, parsed.inputs);
+        const message = regulationImportError(parsed);
+        if (message) {
+          alert(message);
+        } else {
+          state.inputs = copyAllowlistedInputs(parsed.inputs);
           reflectInputs();
           persist();
           render();
