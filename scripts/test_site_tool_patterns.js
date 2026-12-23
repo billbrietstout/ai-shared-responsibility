@@ -645,6 +645,18 @@ async function run() {
       recPage.click("#btn-import")
     ]);
     await chooser.accept([tamperedPath]);
+    const started = Date.now();
+    while (Date.now() - started < 2000) {
+      const open = await recPage.evaluate(() => {
+        const d = document.getElementById("dc-confirm-dialog");
+        return !!(d && (d.open || d.hasAttribute("open")));
+      });
+      if (open) {
+        await recPage.click("#dc-confirm-ok");
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
     await recPage.waitForSelector("#btn-export");
     const afterTamper = await exportJsonClick(recPage, "#btn-export");
     check("decision record ignores imported record_status",
@@ -658,6 +670,18 @@ async function run() {
       recPage.click("#btn-import")
     ]);
     await chooser2.accept([examplePath]);
+    const started2 = Date.now();
+    while (Date.now() - started2 < 2000) {
+      const open = await recPage.evaluate(() => {
+        const d = document.getElementById("dc-confirm-dialog");
+        return !!(d && (d.open || d.hasAttribute("open")));
+      });
+      if (open) {
+        await recPage.click("#dc-confirm-ok");
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
     await recPage.waitForFunction(() => document.querySelector("#f-system") && document.querySelector("#f-system").value, { timeout: 15000 });
     check("decision record example still imports", true);
 

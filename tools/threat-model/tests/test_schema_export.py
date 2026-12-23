@@ -71,6 +71,27 @@ bad_doc = copy.deepcopy(y); bad_doc["system"]["apqc_pcf"] = [{"number": "3.5.4",
 check("an APQC match value of exact is rejected", bool(errors(bad_doc)))
 bad_doc["system"]["apqc_pcf"][0]["match"] = "partial"
 check("an optional apqc_pcf row validates, and O2C has no APQC field", not errors(bad_doc) and "apqc_pcf" not in y["system"], "; ".join(errors(bad_doc)[:3]))
+bad_doc = copy.deepcopy(y)
+row = {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS06",
+    "public_title": "Managed Business Process Controls",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "direct",
+    "rationale_note": "Site interpretation: Order to Cash relies on embedded business-process controls over order capture, credit approval, and cash application.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": True,
+    "watchlist_note": "Watchlist: recheck if ISACA publishes an official mapping.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": None,
+    "verified_on": "2026-12-23",
+}
+bad_doc["system"]["framework_references"] = [dict(row, extra_field=True)]
+check("an unknown property on system.framework_references is rejected", bool(errors(bad_doc)))
+bad_doc["system"]["framework_references"] = [row]
+check("an optional framework_references row validates", not errors(bad_doc), "; ".join(errors(bad_doc)[:3]))
 check("example has a derived link and a multiplicity override",
       any(r.get("derived") for r in y["relationships"]) and any(c.get("multiplicity_overrides") for c in y["components"]))
 

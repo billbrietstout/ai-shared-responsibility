@@ -194,6 +194,13 @@ def cadence_for_regulation(item: dict[str, Any]) -> str:
     return "fast"
 
 
+def review_interval_for(target: dict[str, Any], default: int) -> int:
+    raw = target.get("review_interval_days")
+    if isinstance(raw, int) and raw > 0:
+        return raw
+    return default
+
+
 def include_slow_content(run_date: date, force: bool) -> bool:
     if force:
         return True
@@ -590,6 +597,7 @@ def load_watch_targets(
                 "owner": "regulations-catalog",
                 "lifecycle": item.get("lifecycle"),
                 "last_verified": item.get("last_verified"),
+                "review_interval_days": item.get("review_interval_days"),
                 "effective_date": item.get("effective_date") or item.get("effective"),
                 "successor": item.get("superseded_by") or item.get("successor"),
                 "srf_layers": list(item.get("srf_layers") or []),
@@ -626,6 +634,7 @@ def load_watch_targets(
                 "owner": str(item.get("owner") or default_owner),
                 "lifecycle": item.get("lifecycle"),
                 "last_verified": item.get("last_verified"),
+                "review_interval_days": item.get("review_interval_days"),
                 "effective_date": item.get("effective_date") or item.get("effective"),
                 "successor": item.get("superseded_by") or item.get("successor"),
                 "srf_layers": list(item.get("srf_layers") or []),
@@ -849,8 +858,9 @@ def check_target(
     if "freshness" in signals or target.get("last_verified") is not None or layer == "regulations":
         verified = target.get("last_verified")
         age = age_days(verified if isinstance(verified, str) else None, run_date)
+        threshold = review_interval_for(target, stale_threshold_days)
         stale = verified in (None, "") or (
-            isinstance(age, int) and age > stale_threshold_days
+            isinstance(age, int) and age > threshold
         )
         if stale:
             findings.append(

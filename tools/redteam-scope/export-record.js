@@ -1623,8 +1623,21 @@
     return text;
   }
 
+  function mdEscapeMarks(value) {
+    var raw = stripDraftTag(value);
+    var s = raw == null ? "" : String(raw);
+    s = s.replace(/\\/g, "\\\\");
+    s = s.replace(/\|/g, "\\|").replace(/`/g, "\\`");
+    s = s.replace(/</g, "\\<").replace(/>/g, "\\>");
+    return s;
+  }
+
   function mdCell(value) {
-    return stripDraftTag(value).replace(/\|/g, "\\|").replace(/\r\n/g, "\n").replace(/\n/g, "<br>");
+    return mdEscapeMarks(value).replace(/\r\n/g, "<br>").replace(/\r/g, "<br>").replace(/\n/g, "<br>");
+  }
+
+  function mdTitle(value) {
+    return mdEscapeMarks(value).replace(/\r\n/g, " ").replace(/\r/g, " ").replace(/\n/g, " ");
   }
 
   function mdTable(rows) {
@@ -1653,7 +1666,7 @@
         lines.push(block.text);
         lines.push("");
       } else if (block.type === "title") {
-        lines.push("# " + String(block.text).replace(/\r?\n/g, " "));
+        lines.push("# " + mdTitle(block.text));
         lines.push("");
       } else if (block.type === "heading") {
         lines.push("## " + block.text);
@@ -1937,6 +1950,7 @@
     federatedNote: federatedNote,
     governanceFooter: governanceFooter,
     buildExportModel: buildExportModel,
+    mdCell: mdCell,
     renderMarkdown: renderMarkdown,
     renderCsv: renderCsv,
     renderDocx: renderDocx,

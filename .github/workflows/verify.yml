@@ -67,6 +67,15 @@ jobs:
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
 
+      - name: COSO and COBIT framework references
+        run: |
+          python3 -m pip install "jsonschema>=4.0" pyyaml
+          python3 build/verify_framework_references.py
+          python3 build/verify_framework_references.py --mutate
+          python3 build/sync_business_process_framework_refs.py --check
+          python3 build/generate_framework_reference_files.py --check
+          python3 build/test_framework_references.py
+
       # Gate G10 Pages hold: validate_research_index.py and
       # validate_research_provenance.py fail if data/ or other Pages-served
       # paths contain the held working internal gap status field.
@@ -139,6 +148,9 @@ jobs:
 
       - name: Cross-artifact JSON import guards
         run: node scripts/test_ct01_import_guards.js
+
+      - name: Phase 2 deployment context transfer (S42)
+        run: node scripts/test_deployment_context_phase2.js
 
       - name: Lifecycle Prompt Builder routing copy matches finding routing
         run: node scripts/check_lifecycle_routing_drift.js
