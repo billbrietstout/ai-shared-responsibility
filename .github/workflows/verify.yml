@@ -64,6 +64,9 @@ jobs:
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
 
+      - name: Standards monitor tests
+        run: python3 scripts/test_standards_monitor.py
+
       - name: Activity-level accountability copy tests
         run: python3 build/test_accountability_copy.py
 
