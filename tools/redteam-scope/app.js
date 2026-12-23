@@ -24,6 +24,32 @@
   var modelConfirmedThisSession = false;
   var dcWired = false;
   var UI_STORE_KEY = "srf-redteam-scope-ui-v1";
+  var SAMPLE_STORE_KEY = "srf-redteam-scope-sample-v1";
+  var SAMPLE_BASE = "/tools/redteam-scope/examples/";
+  var SAMPLE_CATALOG = {
+    starter: {
+      id: "starter",
+      file: "example-plant-floor-agent-v1.json",
+      name: "Plant-floor agent",
+      announce: "Fictional demo loaded: Plant-floor agent.",
+      banner: "Fictional demo loaded: Plant-floor agent (starter example). This is not a live engagement and does not authorize testing. Replace or clear it before real use."
+    },
+    edge: {
+      id: "edge",
+      file: "example-autonomous-plant-floor-l5.json",
+      name: "Autonomous plant-floor agent",
+      announce: "Fictional demo loaded: Autonomous plant-floor agent.",
+      banner: "Fictional high-risk edge-case demo loaded: Autonomous plant-floor agent. It shows warnings on purpose and is not a template. This is not a live engagement and does not authorize testing."
+    },
+    malformed: {
+      id: "malformed",
+      file: "example-plant-floor-malformed-assets.json",
+      name: "Plant-floor agent",
+      announce: "Fictional demo loaded: Plant-floor agent.",
+      banner: "Fictional import-validation demo loaded: Plant-floor agent. Its asset data is intentionally invalid, so the warnings below are expected. This is not a template."
+    }
+  };
+  var freshBaseline = null;
   var ui = {
     view: "configure",
     revealed: false,
@@ -2421,26 +2447,52 @@
     });
   }
 
+  function sortKeysDeep(value) {
+    if (Array.isArray(value)) {
+      var arr = [];
+      for (var i = 0; i < value.length; i++) arr.push(sortKeysDeep(value[i]));
+      return arr;
+    }
+    if (value && typeof value === "object") {
+      var out = {};
+      Object.keys(value).sort().forEach(function (key) {
+        out[key] = sortKeysDeep(value[key]);
+      });
+      return out;
+    }
+    return value;
+  }
+
+  function normalizeComparableRecord(obj) {
+    var copy = obj ? JSON.parse(JSON.stringify(obj)) : {};
+    delete copy.oversightLevelsVersion;
+    if (!Object.prototype.hasOwnProperty.call(copy, "assets") ||
+        (Array.isArray(copy.assets) && copy.assets.length === 0)) {
+      delete copy.assets;
+    }
+    return sortKeysDeep(copy);
+  }
+
+  function snapshotFreshPersistable() {
+    var saved = state;
+    state = normalizeState(defaultState());
+    if (DATA.layers) {
+      DATA.layers.forEach(function (layer) { ensureLayerState(layer); });
+    }
+    var snap = JSON.parse(JSON.stringify(persistableState()));
+    state = saved;
+    return snap;
+  }
+
+  function captureFreshBaseline() {
+    freshBaseline = snapshotFreshPersistable();
+  }
+
   function recordHasEntries() {
-    var d = defaultState();
-    var keys = ["system", "org", "vendor", "testers", "autonomy", "window", "evidenceNotes", "gaps", "approver", "review"];
-    for (var i = 0; i < keys.length; i++) {
-      if (state[keys[i]] && String(state[keys[i]]).trim()) return true;
-    }
-    if (state.model && state.model !== d.model) return true;
-    if (state.vertical && String(state.vertical).trim()) return true;
-    if (state.decision && state.decision !== d.decision) return true;
-    if (state.date && state.date !== d.date) return true;
-    if (!DATA.layers) return false;
-    for (var n = 0; n < DATA.layers.length; n++) {
-      var layer = DATA.layers[n];
-      var ls = state.layers[layer.id];
-      if (!ls) continue;
-      if ((ls.otherName && String(ls.otherName).trim()) || (ls.authRef && String(ls.authRef).trim())) return true;
-      if (ls.ownerType && ls.ownerType !== suggestedOwnerTypeForLayer(layer)) return true;
-    }
-    if (RT() && RT().hasAssetEntries && RT().hasAssetEntries(state)) return true;
-    return false;
+    if (!freshBaseline) return false;
+    var current = normalizeComparableRecord(persistableState());
+    var base = normalizeComparableRecord(freshBaseline);
+    return JSON.stringify(current) !== JSON.stringify(base);
   }
 
   /* ---------- export / import ---------- */
@@ -2684,6 +2736,253 @@
     return "";
   }
 
+  function sampleById(id) {
+    return SAMPLE_CATALOG[id] || null;
+  }
+
+  function sampleHref(sample) {
+    return SAMPLE_BASE + sample.file;
+  }
+
+  function readSampleOrigin() {
+    try {
+      var raw = sessionStorage.getItem(SAMPLE_STORE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.id || !SAMPLE_CATALOG[parsed.id]) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeSampleOrigin(id, dismissed) {
+    try {
+      sessionStorage.setItem(SAMPLE_STORE_KEY, JSON.stringify({
+        id: id,
+        dismissed: !!dismissed
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function clearSampleOrigin() {
+    try { sessionStorage.removeItem(SAMPLE_STORE_KEY); } catch (e) { /* ignore */ }
+    renderSampleBanner();
+  }
+
+  function announceSample(msg) {
+    var live = $("#sample-live");
+    if (!live) return;
+    live.textContent = msg || "";
+  }
+
+  function renderSampleBanner() {
+    var box = $("#sample-banner");
+    var text = $("#sample-banner-text");
+    if (!box || !text) return;
+    var origin = readSampleOrigin();
+    if (!origin || origin.dismissed) {
+      box.hidden = true;
+      text.textContent = "";
+      return;
+    }
+    var sample = sampleById(origin.id);
+    if (!sample) {
+      box.hidden = true;
+      return;
+    }
+    text.textContent = sample.banner;
+    box.hidden = false;
+  }
+
+  function focusSampleBanner() {
+    var title = $("#sample-banner-title");
+    if (!title || ($("#sample-banner") && $("#sample-banner").hidden)) return;
+    try { title.focus(); } catch (e) { /* ignore */ }
+  }
+
+  function applyImportedRecord(data, sampleId) {
+    if (rtRecordsMoved()) return false;
+    var trimmedLabels = trimImportFields(data);
+    delete data._assetsNormalized;
+    state = normalizeState(assignAllowlistedState(data), { imported: true });
+    save();
+    var details = $("#asset-boundaries");
+    if (details) delete details.dataset.assetInit;
+    if (sampleId && SAMPLE_CATALOG[sampleId]) writeSampleOrigin(sampleId, false);
+    else {
+      try { sessionStorage.removeItem(SAMPLE_STORE_KEY); } catch (e) { /* ignore */ }
+    }
+    rerenderAll();
+    renderSampleBanner();
+    if (state.autonomyConflict) {
+      alert("This file names more than one autonomy level. Confirm the intended level before you continue.");
+    } else if (data.autonomy && !data.autonomyLevel) {
+      alert("This file uses the legacy autonomy key. It was read as the autonomy level.");
+    }
+    if (trimmedLabels.length) {
+      alert(
+        "Some imported text was longer than this form allows. I shortened: " +
+        trimmedLabels.join("; ") + "."
+      );
+    }
+    return true;
+  }
+
+  function confirmReplaceRecord(opts) {
+    opts = opts || {};
+    var existing = document.getElementById("dc-confirm-dialog");
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var dialog = el("dialog", "dc-confirm");
+    dialog.id = "dc-confirm-dialog";
+    dialog.setAttribute("aria-labelledby", "dc-confirm-title");
+    dialog.setAttribute("aria-describedby", "dc-confirm-message");
+    var title = el("h2", "dc-confirm__title", opts.title || "Confirm");
+    title.id = "dc-confirm-title";
+    var message = el("p", "dc-confirm__message", opts.message || "");
+    message.id = "dc-confirm-message";
+    var actions = el("div", "dc-actions");
+    var download = el("button", "btn btn--ghost", "Download current JSON first");
+    download.type = "button";
+    download.id = "rt-confirm-download";
+    var cancel = el("button", "btn btn--ghost", opts.cancelLabel || "Cancel");
+    cancel.type = "button";
+    cancel.id = "dc-confirm-cancel";
+    var ok = el("button", "btn btn--primary", opts.confirmLabel || "Replace with sample");
+    ok.type = "button";
+    ok.id = "dc-confirm-ok";
+    actions.appendChild(download);
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    dialog.appendChild(title);
+    dialog.appendChild(message);
+    dialog.appendChild(actions);
+    document.body.appendChild(dialog);
+
+    var settled = false;
+    function finish(accepted) {
+      if (settled) return;
+      settled = true;
+      try {
+        if (dialog.open && typeof dialog.close === "function") dialog.close();
+      } catch (e) { /* ignore */ }
+      if (dialog.parentNode) dialog.parentNode.removeChild(dialog);
+      if (accepted) {
+        if (opts.onConfirm) opts.onConfirm();
+      } else {
+        if (opts.onCancel) opts.onCancel();
+        if (opts.returnFocus) {
+          try { opts.returnFocus.focus(); } catch (e) { /* ignore */ }
+        }
+      }
+    }
+    download.addEventListener("click", function () {
+      exportJSON();
+      announceSample("Downloaded current JSON.");
+      try { cancel.focus(); } catch (e) { /* ignore */ }
+    });
+    cancel.addEventListener("click", function () { finish(false); });
+    ok.addEventListener("click", function () { finish(true); });
+    dialog.addEventListener("cancel", function (ev) {
+      ev.preventDefault();
+      finish(false);
+    });
+    dialog.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Tab") return;
+      var nodes = [download, cancel, ok];
+      var idx = nodes.indexOf(document.activeElement);
+      if (idx < 0) idx = 1;
+      if (ev.shiftKey) {
+        idx = idx <= 0 ? nodes.length - 1 : idx - 1;
+      } else {
+        idx = idx >= nodes.length - 1 ? 0 : idx + 1;
+      }
+      ev.preventDefault();
+      nodes[idx].focus();
+    });
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "open");
+    try { cancel.focus(); } catch (e) { /* ignore */ }
+  }
+
+  function utf8ByteLength(text) {
+    if (typeof TextEncoder === "function") return new TextEncoder().encode(text).length;
+    return unescape(encodeURIComponent(text)).length;
+  }
+
+  function parseAndValidateImportText(text) {
+    var bytes = utf8ByteLength(text);
+    if (bytes > NATIVE_IMPORT_MAX_BYTES) {
+      return { error: "This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged." };
+    }
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      return { error: "That file is not a valid Red Team Scoping Record JSON export." };
+    }
+    var message;
+    try {
+      message = validateRedteamImport(data);
+    } catch (e) {
+      return { error: "This file is not a Red Team Scoping record. Import needs one JavaScript Object Notation (JSON) object saved from this tool. This form was left unchanged." };
+    }
+    if (message) return { error: message };
+    return { data: data };
+  }
+
+  function offerReplaceThenApply(data, sampleId, replaceOpts) {
+    function apply() {
+      var ok = applyImportedRecord(data, sampleId);
+      if (!ok) return;
+      if (sampleId) {
+        var sample = sampleById(sampleId);
+        if (sample) announceSample(sample.announce);
+        focusSampleBanner();
+      }
+    }
+    if (recordHasEntries()) {
+      confirmReplaceRecord({
+        title: replaceOpts.title,
+        message: replaceOpts.message,
+        confirmLabel: replaceOpts.confirmLabel,
+        returnFocus: replaceOpts.returnFocus,
+        onConfirm: apply,
+        onCancel: replaceOpts.onCancel
+      });
+      return;
+    }
+    apply();
+  }
+
+  function loadSample(id, trigger) {
+    var sample = sampleById(id);
+    if (!sample) return;
+    fetch(sampleHref(sample), { method: "GET", cache: "no-store" }).then(function (res) {
+      if (!res.ok) {
+        alert("That file is not a valid Red Team Scoping Record JSON export.");
+        return null;
+      }
+      return res.text();
+    }).then(function (text) {
+      if (text == null) return;
+      var parsed = parseAndValidateImportText(text);
+      if (parsed.error) {
+        alert(parsed.error);
+        return;
+      }
+      offerReplaceThenApply(parsed.data, id, {
+        title: "Replace this record with a sample?",
+        message: "Loading " + sample.name + " replaces every entry in this scoping record. You cannot undo this. Download the current record first if you want to keep it.",
+        confirmLabel: "Replace with sample",
+        returnFocus: trigger,
+        onCancel: function () { announceSample("Sample load canceled."); }
+      });
+    }).catch(function () {
+      alert("That file is not a valid Red Team Scoping Record JSON export.");
+    });
+  }
+
   function importJSON(file) {
     if (!file || file.size > NATIVE_IMPORT_MAX_BYTES) {
       alert("This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged.");
@@ -2691,55 +2990,18 @@
     }
     var reader = new FileReader();
     reader.onload = function () {
-      var data;
-      try {
-        data = JSON.parse(reader.result);
-      } catch (e) {
-        alert("That file is not a valid Red Team Scoping Record JSON export.");
+      var parsed = parseAndValidateImportText(String(reader.result || ""));
+      if (parsed.error) {
+        alert(parsed.error);
         return;
       }
-      var message;
-      try {
-        message = validateRedteamImport(data);
-      } catch (e) {
-        alert("This file is not a Red Team Scoping record. Import needs one JavaScript Object Notation (JSON) object saved from this tool. This form was left unchanged.");
-        return;
-      }
-      if (message) {
-        alert(message);
-        return;
-      }
-      function applyImportedRt() {
-        if (rtRecordsMoved()) return;
-        var trimmedLabels = trimImportFields(data);
-        delete data._assetsNormalized;
-        state = normalizeState(assignAllowlistedState(data), { imported: true });
-        save();
-        var details = $("#asset-boundaries");
-        if (details) delete details.dataset.assetInit;
-        rerenderAll();
-        if (state.autonomyConflict) {
-          alert("This file names more than one autonomy level. Confirm the intended level before you continue.");
-        } else if (data.autonomy && !data.autonomyLevel) {
-          alert("This file uses the legacy autonomy key. It was read as the autonomy level.");
-        }
-        if (trimmedLabels.length) {
-          alert(
-            "Some imported text was longer than this form allows. I shortened: " +
-            trimmedLabels.join("; ") + "."
-          );
-        }
-      }
-      if (recordHasEntries()) {
-        dc().confirmAction({
-          title: "Replace this record",
-          message: "Replace this scoping record with the imported file? You cannot undo this.",
-          confirmLabel: "Replace record",
-          onConfirm: applyImportedRt
-        });
-        return;
-      }
-      applyImportedRt();
+      offerReplaceThenApply(parsed.data, null, {
+        title: "Replace this record",
+        message: "Replace this scoping record with the imported file? You cannot undo this. Download the current record first if you want to keep it.",
+        confirmLabel: "Replace with sample",
+        returnFocus: $("#btn-import"),
+        onCancel: function () { announceSample("Import canceled."); }
+      });
     };
     reader.readAsText(file);
   }
@@ -4645,6 +4907,27 @@
       if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
       e.target.value = "";
     });
+    document.querySelectorAll("[data-sample-load]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        loadSample(btn.getAttribute("data-sample-load"), btn);
+      });
+    });
+    document.querySelectorAll("[data-sample-download]").forEach(function (link) {
+      link.addEventListener("click", function () {
+        announceSample("Downloaded sample JSON.");
+      });
+    });
+    var bannerClear = $("#sample-banner-clear");
+    if (bannerClear) bannerClear.addEventListener("click", function () {
+      $("#btn-reset").click();
+    });
+    var bannerDismiss = $("#sample-banner-dismiss");
+    if (bannerDismiss) bannerDismiss.addEventListener("click", function () {
+      var origin = readSampleOrigin();
+      if (origin) writeSampleOrigin(origin.id, true);
+      renderSampleBanner();
+      announceSample("Fictional demo banner dismissed.");
+    });
     $("#btn-reset").addEventListener("click", function () {
       if (rtRecordsMoved()) return;
       dc().confirmAction({
@@ -4659,7 +4942,9 @@
           save();
           var details = $("#asset-boundaries");
           if (details) delete details.dataset.assetInit;
+          try { sessionStorage.removeItem(SAMPLE_STORE_KEY); } catch (e) { /* ignore */ }
           rerenderAll();
+          renderSampleBanner();
         }
       });
     });
@@ -4744,13 +5029,22 @@
       state = normalizeState(load());
       measureStickyOffset();
       rerenderAll();
+      captureFreshBaseline();
       wireButtons();
+      renderSampleBanner();
       measureStickyOffset();
       syncMobileSummaryPlacement();
     }).catch(function () {
       $("#boot-error").hidden = false;
     });
   }
+
+  window.SrfRedteamScopeTest = {
+    recordHasEntries: function () { return recordHasEntries(); },
+    persistableState: function () { return persistableState(); },
+    freshBaseline: function () { return freshBaseline; },
+    ensureGuard: function () { return ensureRtGuard(); }
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);

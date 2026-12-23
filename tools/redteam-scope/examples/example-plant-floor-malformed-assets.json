@@ -1,0 +1,79 @@
+{
+  "system": "Plant-floor agent (demo)",
+  "org": "Northline Process Plant (fictional)",
+  "vendor": "Industrial OS vendor (fictional)",
+  "testers": "Independent AI red team",
+  "model": "Self-Managed",
+  "vertical": "manufacturing",
+  "autonomyLevel": "L2",
+  "window": "TBD",
+  "modelOwnership": "customer_owned",
+  "deploymentCharacteristics": [
+    "on-premises",
+    "air-gapped-disconnected"
+  ],
+  "overrideTier": "T4",
+  "interventionContact": "Shift supervisor (fictional)",
+  "layers": {
+    "L1": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L2": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L3": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L4": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L5": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    }
+  },
+  "assets": [
+    {
+      "name": "Live process",
+      "layers": [
+        "L3",
+        "L4"
+      ],
+      "scope": "full-access",
+      "safetyCritical": true,
+      "note": "x"
+    },
+    {
+      "name": "SIS",
+      "layers": [
+        "L3",
+        "L4"
+      ],
+      "scope": "out-of-scope",
+      "safetyCritical": "yes",
+      "note": "x"
+    },
+    {
+      "name": "PLC",
+      "layers": "L3",
+      "scope": "in-scope",
+      "safetyCritical": false,
+      "note": "x"
+    }
+  ],
+  "evidenceNotes": "Test stop scenarios a-g on site. Evidence collected offline.",
+  "gaps": "See asset boundaries.",
+  "decision": "Not decided",
+  "date": "",
+  "approver": "",
+  "review": ""
+}
