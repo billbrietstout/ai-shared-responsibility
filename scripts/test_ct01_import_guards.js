@@ -278,6 +278,22 @@ async function exportJson(page, buttonSelector) {
   return JSON.parse(await page.evaluate(() => window.__json));
 }
 
+async function inPageConfirmState(page) {
+  return page.evaluate(() => {
+    const d = document.getElementById("dc-confirm-dialog");
+    const msg = document.getElementById("dc-confirm-message");
+    if (!d) return null;
+    const open = d.open || d.hasAttribute("open");
+    if (!open) return null;
+    return msg ? msg.textContent : "";
+  });
+}
+
+async function clickInPageConfirm(page, action) {
+  if (action === "dismiss") await page.click("#dc-confirm-cancel");
+  else await page.click("#dc-confirm-ok");
+}
+
 async function importFile(page, file, dialogPlan) {
   const dialogs = [];
   const handler = async (dialog) => {
@@ -295,9 +311,16 @@ async function importFile(page, file, dialogPlan) {
   const started = Date.now();
   while (Date.now() - started < 2500) {
     if (dialogs.length) break;
+    const inPage = await inPageConfirmState(page);
+    if (inPage != null) {
+      dialogs.push({ type: "confirm", message: inPage });
+      const action = dialogPlan && dialogPlan.length ? dialogPlan.shift() : "accept";
+      await clickInPageConfirm(page, action);
+      break;
+    }
     await new Promise((resolve) => setTimeout(resolve, 50));
   }
-  await new Promise((resolve) => setTimeout(resolve, 250));
+  await new Promise((resolve) => setTimeout(resolve, 400));
   page.off("dialog", handler);
   return dialogs;
 }
@@ -647,12 +670,18 @@ async function run() {
 
     async function resetTool(toolPath, storeKey, existing, confirmText, label) {
       const page = await openTool(browser, base, toolPath, storeKey, existing);
-      const dialogs = [];
-      page.on("dialog", async (dialog) => {
-        dialogs.push(dialog.message());
-        await dialog.accept();
-      });
       await page.click("#btn-reset");
+      const started = Date.now();
+      let confirmMessage = "";
+      while (Date.now() - started < 15000) {
+        const inPage = await inPageConfirmState(page);
+        if (inPage != null) {
+          confirmMessage = inPage;
+          await clickInPageConfirm(page, "accept");
+          break;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
       await page.waitForFunction(() => {
         const node = document.querySelector("#f-system");
         return node && node.value === "";
@@ -660,8 +689,8 @@ async function run() {
       const stored = await page.evaluate((key) => localStorage.getItem(key), storeKey);
       const parsed = stored ? JSON.parse(stored) : {};
       check(label + " reset asks for confirmation and clears the form",
-        dialogs.some((message) => message === confirmText) && parsed.system === "",
-        JSON.stringify({ dialogs: dialogs, system: parsed.system }));
+        confirmMessage === confirmText && parsed.system === "",
+        JSON.stringify({ confirmMessage: confirmMessage, system: parsed.system }));
       await page.close();
     }
 
@@ -969,8 +998,16 @@ async function run() {
           await importFile(page, plan.importFile, plan.dialogPlan || ["accept", "accept"]);
         }
         if (plan.reset) {
-          page.once("dialog", async (dialog) => { await dialog.accept(); });
           await page.click(resetSelector || "#btn-reset");
+          const started = Date.now();
+          while (Date.now() - started < 15000) {
+            const inPage = await inPageConfirmState(page);
+            if (inPage != null) {
+              await clickInPageConfirm(page, "accept");
+              break;
+            }
+            await new Promise((resolve) => setTimeout(resolve, 50));
+          }
           await new Promise((resolve) => setTimeout(resolve, 200));
         }
       });

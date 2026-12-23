@@ -21,6 +21,8 @@
   var state = null;
   var jspdfLoadPromise = null;
   var fieldsWired = false;
+  var modelConfirmedThisSession = false;
+  var dcWired = false;
   var UI_STORE_KEY = "srf-redteam-scope-ui-v1";
   var ui = {
     view: "configure",
@@ -109,6 +111,7 @@
   }
 
   function save() {
+    if (rtRecordsMoved()) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(persistableState())); } catch (e) { /* ignore */ }
   }
 
@@ -1606,10 +1609,17 @@
   function replaceOriginalAssetList() {
     var A = assetApi();
     if (!(A.malformedListLocked && A.malformedListLocked(state))) return;
-    if (!window.confirm("Replace the original unreadable asset list with a new empty list?")) return;
-    applyAssetList([A.blankAssetRow()], { focusNew: true, replaceOriginal: true });
-    announceAsset("Original asset list replaced. Add and correct rows from here.");
-    openAssetSubsection(true);
+    dc().confirmAction({
+      title: "Replace asset list",
+      message: "Replace the original unreadable asset list with a new empty list?",
+      confirmLabel: "Replace list",
+      onConfirm: function () {
+        if (rtRecordsMoved()) return;
+        applyAssetList([A.blankAssetRow()], { focusNew: true, replaceOriginal: true });
+        announceAsset("Original asset list replaced. Add and correct rows from here.");
+        openAssetSubsection(true);
+      }
+    });
   }
 
   function buildAssetRow(item, index, total) {
@@ -1818,7 +1828,18 @@
     rm.type = "button";
     rm.addEventListener("click", function () {
       var hasContent = (item.name || item.note || item.authRef || (item.layers && item.layers.length) || item.scope);
-      if (hasContent && !window.confirm("Remove this asset boundary?")) return;
+      if (hasContent) {
+        dc().confirmAction({
+          title: "Remove this asset",
+          message: "Remove this asset boundary?",
+          confirmLabel: "Remove asset",
+          onConfirm: function () {
+            if (rtRecordsMoved()) return;
+            removeAssetAt(index);
+          }
+        });
+        return;
+      }
       removeAssetAt(index);
     });
     row.appendChild(rm);
@@ -2317,6 +2338,7 @@
     bindField("f-vendor", "vendor", refreshLayerCardsWarnings);
     bindField("f-testers", "testers");
     bindField("f-model", "model", function () {
+      modelConfirmedThisSession = true;
       renderModelDesc();
       renderLayers();
     });
@@ -2629,7 +2651,7 @@
     }
     if (Object.prototype.hasOwnProperty.call(data, "artifact_type")) {
       if (data.artifact_type === DEPLOYMENT_CONTEXT_ARTIFACT_TYPE) {
-        return "This file is a deployment context transfer file, not a Red Team Scoping record. Use a file saved with Save JSON in Red Team Scoping. This form was left unchanged.";
+        return "This file is a deployment context transfer file, not a Red Team Scoping record. Use Preview deployment context. This form was left unchanged.";
       }
       if (typeof data.artifact_type !== "string" || data.artifact_type !== REDTEAM_ARTIFACT_TYPE) {
         return "This file is not a Red Team Scoping record. Its artifact type does not match this tool. Use a file saved with Save JSON in Red Team Scoping. This form was left unchanged.";
@@ -2687,25 +2709,37 @@
         alert(message);
         return;
       }
-      if (recordHasEntries() && !window.confirm("Replace this scoping record with the imported file? You cannot undo this.")) return;
-      var trimmedLabels = trimImportFields(data);
-      delete data._assetsNormalized;
-      state = normalizeState(assignAllowlistedState(data), { imported: true });
-      save();
-      var details = $("#asset-boundaries");
-      if (details) delete details.dataset.assetInit;
-      rerenderAll();
-      if (state.autonomyConflict) {
-        alert("This file names more than one autonomy level. Confirm the intended level before you continue.");
-      } else if (data.autonomy && !data.autonomyLevel) {
-        alert("This file uses the legacy autonomy key. It was read as the autonomy level.");
+      function applyImportedRt() {
+        if (rtRecordsMoved()) return;
+        var trimmedLabels = trimImportFields(data);
+        delete data._assetsNormalized;
+        state = normalizeState(assignAllowlistedState(data), { imported: true });
+        save();
+        var details = $("#asset-boundaries");
+        if (details) delete details.dataset.assetInit;
+        rerenderAll();
+        if (state.autonomyConflict) {
+          alert("This file names more than one autonomy level. Confirm the intended level before you continue.");
+        } else if (data.autonomy && !data.autonomyLevel) {
+          alert("This file uses the legacy autonomy key. It was read as the autonomy level.");
+        }
+        if (trimmedLabels.length) {
+          alert(
+            "Some imported text was longer than this form allows. I shortened: " +
+            trimmedLabels.join("; ") + "."
+          );
+        }
       }
-      if (trimmedLabels.length) {
-        alert(
-          "Some imported text was longer than this form allows. I shortened: " +
-          trimmedLabels.join("; ") + "."
-        );
+      if (recordHasEntries()) {
+        dc().confirmAction({
+          title: "Replace this record",
+          message: "Replace this scoping record with the imported file? You cannot undo this.",
+          confirmLabel: "Replace record",
+          onConfirm: applyImportedRt
+        });
+        return;
       }
+      applyImportedRt();
     };
     reader.readAsText(file);
   }
@@ -4164,6 +4198,412 @@
     });
   }
 
+  function dc() { return window.SrfDeploymentContext; }
+
+  function layerIds() {
+    return (DATA.layers || []).map(function (layer) { return layer.id; });
+  }
+
+  function autonomyConflict() {
+    if (state.autonomyConflict && state.autonomyConflict.length > 1) return true;
+    var vals = [];
+    ["autonomyLevel", "autonomy", "autonomy_level"].forEach(function (key) {
+      if (state[key] && String(state[key]).trim()) vals.push(String(state[key]).trim());
+    });
+    if (vals.length < 2) return false;
+    for (var i = 1; i < vals.length; i += 1) {
+      if (vals[i] !== vals[0]) return true;
+    }
+    return false;
+  }
+
+  function loadRtStore() {
+    return dc().loadRecordStore(dc().RT_RECORDS_KEY);
+  }
+
+  var rtTabGuard = null;
+  function ensureRtGuard() {
+    var DC = dc();
+    if (!DC) return null;
+    if (!rtTabGuard) {
+      rtTabGuard = DC.createTabGuard(loadRtStore());
+      DC.attachStorageGuard(DC.RT_RECORDS_KEY, rtTabGuard, showRtStale);
+    }
+    return rtTabGuard;
+  }
+
+  function rtRecordsMoved() {
+    var DC = dc();
+    if (!DC) return false;
+    var guard = ensureRtGuard();
+    var store = loadRtStore();
+    if (guard && guard.moved(store)) {
+      showRtStale();
+      return true;
+    }
+    return false;
+  }
+
+  function showRtStale() {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = dc().STALE_TAB_MESSAGE;
+  }
+
+  function hideRtStale() {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = true;
+    node.textContent = "";
+  }
+
+  function itemLabel(id, item) {
+    var sys = (item && (item.system || (item.record && item.record.system))) || "";
+    return id + (sys ? " (" + sys + ")" : "");
+  }
+
+  function refreshDeploymentUi() {
+    var DC = dc();
+    if (!DC) return;
+    var store = loadRtStore();
+    var guard = ensureRtGuard();
+    if (guard && guard.moved(store)) showRtStale();
+    DC.setWorkingBanner($("#working-record-banner"), !!store.workingFromTransfer);
+    var sel = $("#local-record-select");
+    if (sel) {
+      sel.innerHTML = "";
+      var ids = Object.keys(store.items);
+      if (!ids.length) {
+        var empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = "No saved local records";
+        sel.appendChild(empty);
+      } else {
+        ids.forEach(function (id) {
+          var opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = itemLabel(id, store.items[id]);
+          sel.appendChild(opt);
+        });
+        if (store.activeId) sel.value = store.activeId;
+      }
+    }
+    DC.renderReports($("#transfer-report-panel"), DC.loadReports(), function (reportId) {
+      var reports = DC.loadReports().filter(function (r) { return r.report_id !== reportId; });
+      DC.atomicTransaction([{ key: DC.REPORTS_KEY, value: DC.reportsPayload(reports) }]);
+      refreshDeploymentUi();
+    });
+  }
+
+  function preserveActiveInto(store) {
+    var DC = dc();
+    var guard = ensureRtGuard();
+    var ids = Object.keys(store.items);
+    var targetId = guard && guard.loadedActiveId();
+    if (!targetId) targetId = DC.newId("RT", ids);
+    if (store.items[targetId] && store.items[targetId].id && store.items[targetId].id !== targetId) {
+      return "";
+    }
+    var prev = store.items[targetId];
+    store.items[targetId] = {
+      id: targetId,
+      system: state.system || "",
+      context_id: (prev && prev.context_id) || "",
+      local_namespace: (prev && prev.local_namespace) || "",
+      workingFromTransfer: !!(prev && prev.workingFromTransfer),
+      record: persistableState()
+    };
+    return targetId;
+  }
+
+  function applyRtRecord(record) {
+    state = normalizeState(assignAllowlistedState(record));
+    save();
+    var details = $("#asset-boundaries");
+    if (details) delete details.dataset.assetInit;
+    var warn = $("#asset-import-warning");
+    if (warn) warn.hidden = true;
+    rerenderAll();
+  }
+
+  function rtOmitted() {
+    return [
+      "org", "vendor", "testers", "window", "evidenceNotes", "authRef", "decision",
+      "approver", "date", "review", "layers", "gaps", "modelOwnership",
+      "deploymentCharacteristics", "providerEnforcedTermination", "interventionContact",
+      "inventoryRef", "inventoryLastReviewed", "contractClauseRef",
+      "includedExcludedThreats", "assets"
+    ];
+  }
+
+  function openRtExport() {
+    var DC = dc();
+    var store = loadRtStore();
+    var facts = {
+      system: state.system,
+      model: state.model,
+      vertical: state.vertical,
+      autonomy: state.autonomyLevel || state.autonomy,
+      override: state.overrideTier
+    };
+    DC.renderExportPanel($("#context-export-panel"), {
+      facts: facts,
+      defaultModelUnconfirmed: state.model === "AI-SaaS" && !modelConfirmedThisSession,
+      autonomyConflict: autonomyConflict(),
+      omittedFields: rtOmitted(),
+      sourceArtifactType: "srf-redteam-scope",
+      sourceLocalRef: store.activeId || "rt-record",
+      localNamespace: "local:rt-tool",
+      oversightVersion: state.oversightLevelsVersion || "1.1",
+      onDownload: function (built) {
+        var blob = new Blob([built.text], { type: "application/json" });
+        downloadBlob(blob, "srf-deployment-context.json");
+      },
+      onCancel: function () {
+        var btn = $("#btn-download-context");
+        if (btn) btn.focus();
+      }
+    });
+  }
+
+  function commitRtTransfer(selected, envelope, live) {
+    var DC = dc();
+    var store = loadRtStore();
+    var guard = ensureRtGuard();
+    if (guard && guard.moved(store)) {
+      live.textContent = DC.STALE_TAB_MESSAGE;
+      showRtStale();
+      return;
+    }
+    var preservedId = preserveActiveInto(store);
+    if (!preservedId) {
+      live.textContent = "Could not preserve the open record. No records were changed.";
+      return;
+    }
+    var newId = DC.newId("RT", Object.keys(store.items));
+    if (store.items[newId]) {
+      live.textContent = "Could not assign a new record identifier. No records were changed.";
+      return;
+    }
+    var next = DC.cleanRtRecord(selected, layerIds());
+    var suggestedSaved = false;
+    Object.keys(next.layers).forEach(function (id) {
+      if (next.layers[id].ownerType) suggestedSaved = true;
+    });
+    if (suggestedSaved) {
+      live.textContent = "A suggested owner would have been saved. No records were changed.";
+      return;
+    }
+    next.assets = [];
+    store.items[newId] = {
+      id: newId,
+      system: next.system || "",
+      context_id: envelope.identity.context_id,
+      local_namespace: envelope.identity.local_namespace,
+      workingFromTransfer: true,
+      record: next
+    };
+    store.activeId = newId;
+    store.workingFromTransfer = true;
+    var reports = DC.loadReports();
+    reports.push({
+      report_id: "tr-" + DC.randomToken(10),
+      source_local_ref: envelope.source.source_local_ref,
+      source_artifact_type: envelope.source.source_artifact_type,
+      source_schema_version: envelope.source.source_schema_version,
+      context_id: envelope.identity.context_id,
+      context_revision: envelope.identity.context_revision,
+      matrix_version: envelope.vocabularies.matrix_version,
+      oversight_levels_version: envelope.vocabularies.oversight_levels_version,
+      snapshot_id: envelope.identity.snapshot_id || null,
+      snapshot_time: envelope.identity.snapshot_time || null,
+      destination_tool: "srf-redteam-scope",
+      new_record_id: newId,
+      created_at: DC.nowRfc3339(),
+      moved_facts: Object.keys(selected),
+      omitted_fields: envelope.omitted_fields || [],
+      result: "Created " + newId,
+      remaining_actions: ["Name finding owners per layer", "Set engagement window and testers"]
+    });
+    var wrote = DC.atomicTransaction([
+      { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+      { key: STORE_KEY, value: JSON.stringify(next) },
+      { key: DC.REPORTS_KEY, value: DC.reportsPayload(reports) }
+    ]);
+    if (!wrote.ok) {
+      live.textContent = wrote.error;
+      return;
+    }
+    if (guard) guard.capture(store);
+    hideRtStale();
+    ui.view = "configure";
+    state = next;
+    var panel = $("#context-preview-panel");
+    panel.hidden = true;
+    panel.textContent = "";
+    var warn = $("#asset-import-warning");
+    if (warn) warn.hidden = true;
+    var details = $("#asset-boundaries");
+    if (details) delete details.dataset.assetInit;
+    rerenderAll();
+  }
+
+  function openRtPreview(file) {
+    var DC = dc();
+    var liveHost = $("#context-preview-panel");
+    if (!file || file.size > DC.MAX_BYTES) {
+      liveHost.hidden = false;
+      liveHost.textContent = "";
+      var p = document.createElement("p");
+      p.setAttribute("role", "status");
+      p.setAttribute("aria-live", "polite");
+      p.textContent = "This file is larger than 65,536 bytes (64 kibibytes). Preview did not read the file. This form was left unchanged.";
+      liveHost.appendChild(p);
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var parsed = DC.parseEnvelope(String(reader.result || ""), {
+        byteSize: file.size,
+        destinationTool: "srf-redteam-scope"
+      });
+      if (!parsed.ok) {
+        liveHost.hidden = false;
+        liveHost.textContent = "";
+        var err = document.createElement("p");
+        err.id = "dc-preview-live";
+        err.setAttribute("role", "status");
+        err.setAttribute("aria-live", "polite");
+        err.textContent = parsed.error;
+        liveHost.appendChild(err);
+        return;
+      }
+      var store = loadRtStore();
+      var collision = DC.identityCollision(store, parsed.envelope.confirmed_facts.system, parsed.envelope.identity.context_id);
+      if (!collision.hit && state.system && state.system === parsed.envelope.confirmed_facts.system) {
+        collision = { hit: true, hits: [{ id: store.activeId || "(active)", context_id: "", local_namespace: "" }] };
+      }
+      DC.renderPreviewPanel(liveHost, {
+        envelope: parsed.envelope,
+        rows: DC.buildPreviewRows(parsed.envelope),
+        identityCollision: collision.hit,
+        localRef: store.activeId || "(active record)",
+        onCreate: commitRtTransfer,
+        onCancel: function () {
+          var btn = $("#btn-preview-context");
+          if (btn) btn.focus();
+        }
+      });
+    };
+    reader.readAsText(file);
+  }
+
+  function switchRtRecord(nextId) {
+    var DC = dc();
+    var store = loadRtStore();
+    var guard = ensureRtGuard();
+    if (guard && guard.moved(store)) {
+      showRtStale();
+      var selNow = $("#local-record-select");
+      if (selNow) selNow.value = guard.loadedActiveId() || "";
+      return;
+    }
+    if (!nextId || nextId === store.activeId) return;
+    if (!store.items[nextId]) return;
+    preserveActiveInto(store);
+    var incoming = store.items[nextId];
+    store.activeId = nextId;
+    store.workingFromTransfer = !!incoming.workingFromTransfer;
+    var rec = incoming.record || incoming;
+    var wrote = DC.atomicTransaction([
+      { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+      { key: STORE_KEY, value: JSON.stringify(rec) }
+    ]);
+    if (!wrote.ok) return;
+    if (guard) guard.capture(store);
+    hideRtStale();
+    applyRtRecord(rec);
+  }
+
+  function deleteRtRecord() {
+    var DC = dc();
+    var sel = $("#local-record-select");
+    var id = sel && sel.value;
+    var store = loadRtStore();
+    var guard = ensureRtGuard();
+    if (guard && guard.moved(store)) {
+      showRtStale();
+      return;
+    }
+    if (!id || !store.items[id]) return;
+    DC.confirmAction({
+      title: "Delete this local record",
+      message: "Delete this local record from this device? The active form is kept if this is not the open record.",
+      confirmLabel: "Delete record",
+      onConfirm: function () {
+        store = loadRtStore();
+        if (guard && guard.moved(store)) {
+          showRtStale();
+          return;
+        }
+        if (!id || !store.items[id]) return;
+        if (id === store.activeId) {
+          delete store.items[id];
+          var remain = Object.keys(store.items);
+          if (remain.length) {
+            store.activeId = remain[0];
+            var rec = store.items[remain[0]].record;
+            store.workingFromTransfer = !!store.items[remain[0]].workingFromTransfer;
+            DC.atomicTransaction([
+              { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: STORE_KEY, value: JSON.stringify(rec) }
+            ]);
+            if (guard) guard.capture(store);
+            hideRtStale();
+            applyRtRecord(rec);
+          } else {
+            store.activeId = "";
+            store.workingFromTransfer = false;
+            var fresh = defaultState();
+            DC.atomicTransaction([
+              { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: STORE_KEY, value: JSON.stringify(fresh) }
+            ]);
+            if (guard) guard.capture(store);
+            hideRtStale();
+            applyRtRecord(fresh);
+          }
+          return;
+        }
+        delete store.items[id];
+        DC.atomicTransaction([{ key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) }]);
+        if (guard) guard.capture(store);
+        hideRtStale();
+        refreshDeploymentUi();
+      }
+    });
+  }
+
+  function wireDeploymentContext() {
+    if (dcWired) return;
+    dcWired = true;
+    var down = $("#btn-download-context");
+    var prev = $("#btn-preview-context");
+    var file = $("#file-context-import");
+    if (down) down.addEventListener("click", openRtExport);
+    if (prev) prev.addEventListener("click", function () { if (file) file.click(); });
+    if (file) file.addEventListener("change", function (e) {
+      if (e.target.files && e.target.files[0]) openRtPreview(e.target.files[0]);
+      e.target.value = "";
+    });
+    var sel = $("#local-record-select");
+    if (sel) sel.addEventListener("change", function () { switchRtRecord(sel.value); });
+    var del = $("#btn-delete-local-record");
+    if (del) del.addEventListener("click", deleteRtRecord);
+    refreshDeploymentUi();
+  }
+
   /* ---------- lifecycle ---------- */
   function rerenderAll() {
     buildModelSelect();
@@ -4172,6 +4612,7 @@
     renderLayers();
     renderRecord();
     wireBlurReveal();
+    refreshDeploymentUi();
   }
 
   function wireButtons() {
@@ -4205,14 +4646,22 @@
       e.target.value = "";
     });
     $("#btn-reset").addEventListener("click", function () {
-      if (!confirm("Clear this scoping record and start over?")) return;
-      state = defaultState();
-      ui.revealed = false;
-      ui.touched = {};
-      save();
-      var details = $("#asset-boundaries");
-      if (details) delete details.dataset.assetInit;
-      rerenderAll();
+      if (rtRecordsMoved()) return;
+      dc().confirmAction({
+        title: "Reset this record",
+        message: "Clear this scoping record and start over?",
+        confirmLabel: "Reset record",
+        onConfirm: function () {
+          if (rtRecordsMoved()) return;
+          state = defaultState();
+          ui.revealed = false;
+          ui.touched = {};
+          save();
+          var details = $("#asset-boundaries");
+          if (details) delete details.dataset.assetInit;
+          rerenderAll();
+        }
+      });
     });
     var addBounds = $("#btn-add-asset-boundaries");
     if (addBounds) addBounds.addEventListener("click", function () {
@@ -4241,6 +4690,7 @@
       var first = (state.assetIssues || []).filter(function (row) { return row.severity === "error" && row.assetId; })[0];
       if (first) goToAssetError(first.assetId, first.field);
     });
+    wireDeploymentContext();
     var showOrig = $("#btn-show-original-assets");
     if (showOrig) showOrig.addEventListener("click", function () {
       var pre = $("#asset-original-json");
