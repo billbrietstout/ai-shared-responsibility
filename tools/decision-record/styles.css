@@ -418,6 +418,10 @@ textarea.field__input { resize: vertical; }
   border: 1px solid var(--slate-200);
   border-radius: var(--radius);
 }
+.dc-panel[hidden],
+.dc-panel:empty {
+  display: none !important;
+}
 .dc-panel__title { font-size: var(--text-lg); margin: 0 0 8px; }
 .dc-panel__note, .dc-privacy, .dc-panel__meta, .dc-panel__warn, .dc-live {
   font-size: var(--text-sm);
@@ -465,9 +469,25 @@ textarea.field__input { resize: vertical; }
   .dc-preview-row {
     grid-template-columns: 1fr;
   }
+  .dc-preview-row--head {
+    display: none !important;
+  }
+  .dc-preview-row:not(.dc-preview-row--head) {
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin: 0 0 8px;
+  }
+  .dc-preview-cell[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 700;
+    margin-bottom: 4px;
+    font-size: var(--text-sm);
+  }
 }
 @media (max-width: 360px) {
-  .dc-preview-row,
+  .dc-preview-row:not(.dc-preview-row--head),
   .dc-local-records,
   .dc-actions,
   .state-actions__context {

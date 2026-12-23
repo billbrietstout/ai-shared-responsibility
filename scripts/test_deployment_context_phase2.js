@@ -371,6 +371,8 @@ function unitTests() {
   check("SL2-N6 RT has no inline on handlers", !/\son[a-z]+\s*=/i.test(rtHtml));
   check("Shared module loaded on ADR", adrHtml.indexOf("/shared/deployment-context.js") !== -1);
   check("Shared module loaded on RT", rtHtml.indexOf("/shared/deployment-context.js") !== -1);
+  check("ADR transfer report panel starts hidden", /id="transfer-report-panel"[^>]*\bhidden\b/.test(adrHtml));
+  check("RT transfer report panel starts hidden", /id="transfer-report-panel"[^>]*\bhidden\b/.test(rtHtml));
 
   const injRows = DC.buildPreviewRows(validEnvelope({
     confirmed_facts: {
@@ -709,6 +711,19 @@ async function browserTests(tmpDir, browser, base) {
   check("CNF-01 no query or hash leak", afterNew.url.indexOf("?") === -1 && afterNew.url.indexOf("#") === -1);
   const rptId = (afterNew.reports.reports || afterNew.reports)[0] && (afterNew.reports.reports || afterNew.reports)[0].report_id;
   check("Transfer report created", !!rptId);
+  const reportShown = await newPage.evaluate(() => {
+    const el = document.getElementById("transfer-report-panel");
+    const cs = getComputedStyle(el);
+    return {
+      hidden: el.hidden,
+      display: cs.display,
+      height: el.getBoundingClientRect().height,
+      text: (el.textContent || "").slice(0, 80)
+    };
+  });
+  check("S49 transfer report visible after create",
+    reportShown.hidden === false && reportShown.display !== "none" && reportShown.height > 8,
+    JSON.stringify(reportShown));
   if (await newPage.$("#transfer-report-panel button")) {
     await newPage.click("#transfer-report-panel button");
   }
@@ -751,8 +766,9 @@ async function browserTests(tmpDir, browser, base) {
       if (blob && blob.type === "application/json") blob.text().then((t) => { window.__json = t; });
       return orig(blob);
     };
+    const btn = document.getElementById("btn-export");
+    if (btn) btn.click();
   });
-  await newPage.click("#btn-export");
   await newPage.waitForFunction(() => window.__json, { timeout: 15000 });
   const adrJson = JSON.parse(await newPage.evaluate(() => window.__json));
   check("EXP-01-ADR no transfer_report", adrJson.transfer_report == null && adrJson.duty_id == null);
@@ -937,8 +953,9 @@ async function browserTests(tmpDir, browser, base) {
       if (blob && blob.type === "application/json") blob.text().then((t) => { window.__json = t; });
       return orig(blob);
     };
+    const btn = document.getElementById("btn-export");
+    if (btn) btn.click();
   });
-  await rtPage.click("#btn-export");
   await rtPage.waitForFunction(() => window.__json, { timeout: 15000 });
   const rtJson = JSON.parse(await rtPage.evaluate(() => window.__json));
   check("EXP-01-RT no transfer_report", rtJson.transfer_report == null && rtJson.duty_id == null);
@@ -991,10 +1008,22 @@ async function browserTests(tmpDir, browser, base) {
       const cells = Array.from(row.children);
       const source = cells[1] && cells[1].getBoundingClientRect();
       const dest = cells[2] && cells[2].getBoundingClientRect();
+      const head = document.querySelector(".dc-preview-row--head");
+      const headCs = head ? getComputedStyle(head) : null;
+      const labels = cells.map((c) => {
+        const before = getComputedStyle(c, "::before");
+        return {
+          data: c.getAttribute("data-label") || "",
+          before: before && before.content ? before.content.replace(/^["']|["']$/g, "") : "",
+          display: before ? before.display : ""
+        };
+      });
       return {
         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
         stacked: dest && source ? dest.top >= source.bottom - 1 : false,
-        side: dest && source ? Math.abs(dest.top - source.top) < 8 && dest.left > source.left : false
+        side: dest && source ? Math.abs(dest.top - source.top) < 8 && dest.left > source.left : false,
+        headDisplay: headCs ? headCs.display : "",
+        labels: labels
       };
     });
   }
@@ -1004,6 +1033,19 @@ async function browserTests(tmpDir, browser, base) {
   check("UX-RESP-01 1280 side by side", l1280.side, JSON.stringify(l1280));
   check("UX-RESP-01 390 stacked", l390.stacked, JSON.stringify(l390));
   check("UX-RESP-01 320 no horizontal overflow", !l320.overflow, JSON.stringify(l320));
+  const expectedLabels = ["Field", "Source value", "Proposed destination value", "Text badge", "Include"];
+  check("S49 preview 1280 header row visible", l1280.headDisplay !== "none", JSON.stringify(l1280));
+  check("S49 preview 390 header row hidden", l390.headDisplay === "none", JSON.stringify(l390));
+  check("S49 preview 390 cell data-labels", l390.labels && expectedLabels.every(function (lab, i) {
+    return l390.labels[i] && l390.labels[i].data === lab;
+  }), JSON.stringify(l390.labels));
+  check("S49 preview 390 visible ::before labels", l390.labels && expectedLabels.every(function (lab, i) {
+    const item = l390.labels[i];
+    return item && item.display !== "none" && item.before.indexOf(lab) !== -1;
+  }), JSON.stringify(l390.labels));
+  check("S49 preview 1280 ::before not shown as block labels", !l1280.labels || l1280.labels.every(function (item) {
+    return item.display === "none" || !item.before || item.before === "none";
+  }), JSON.stringify(l1280.labels));
   const a11y = await ux.evaluate(() => {
     const cbs = Array.from(document.querySelectorAll("#context-preview-panel input[type=checkbox]"));
     const names = cbs.map((cb) => {
@@ -1026,6 +1068,46 @@ async function browserTests(tmpDir, browser, base) {
   check("N2 preview columnheader roles", a11y.headRoles.every((r) => r === "columnheader") && a11y.headRoles.length === 5, JSON.stringify(a11y.headRoles));
   check("N2 preview cell roles", a11y.cellRoles.every((r) => r === "cell") && a11y.cellRoles.length === 5, JSON.stringify(a11y.cellRoles));
   await ux.close();
+
+  const rtPhone = await openTool(browser, base, "/tools/redteam-scope/", []);
+  async function rtButtonsAt(width) {
+    await rtPhone.setViewport({ width: width, height: 844 });
+    await new Promise((r) => setTimeout(r, 200));
+    return rtPhone.evaluate(() => {
+      const dl = document.getElementById("btn-download-context");
+      const pv = document.getElementById("btn-preview-context");
+      const group = document.querySelector(".state-actions__context");
+      function box(el) {
+        const r = el.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x), y: Math.round(r.y) };
+      }
+      return {
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+        group: box(group),
+        download: box(dl),
+        preview: box(pv),
+        downloadLines: Math.round(dl.getBoundingClientRect().height / 20),
+        previewLines: Math.round(pv.getBoundingClientRect().height / 20)
+      };
+    });
+  }
+  const rt390 = await rtButtonsAt(390);
+  const rt360 = await rtButtonsAt(360);
+  await rtPhone.setViewport({ width: 1280, height: 800 });
+  const rt1280 = await rtButtonsAt(1280);
+  check("S49 RT 390 context buttons are full width",
+    rt390.download.w > 250 && rt390.preview.w > 250 && rt390.group.w > 300,
+    JSON.stringify(rt390));
+  check("S49 RT 360 context buttons are full width",
+    rt360.download.w > 220 && rt360.preview.w > 220 && !rt360.overflow,
+    JSON.stringify(rt360));
+  check("S49 RT 390 no 3-line wrap in a narrow column",
+    rt390.download.w > 94 && rt390.download.h < 80 && rt390.preview.h < 80,
+    JSON.stringify(rt390));
+  check("S49 RT 1280 context buttons stay in the desktop row",
+    rt1280.download.w > 100 && rt1280.preview.x > rt1280.download.x && !rt1280.overflow,
+    JSON.stringify(rt1280));
+  await rtPhone.close();
 
   const netPage = await openTool(browser, base, "/tools/decision-record/", []);
   const netReqs = await captureNet(netPage, async () => {
@@ -1203,6 +1285,20 @@ async function browserTests(tmpDir, browser, base) {
   async function checkFirstVisitAndReload(toolPath, label) {
     const page = await openTool(browser, base, toolPath, []);
     await page.waitForSelector("#dc-tab-status, #f-system", { timeout: 30000 });
+    const reportBox = await page.evaluate(() => {
+      const el = document.getElementById("transfer-report-panel");
+      if (!el) return { missing: true };
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        hiddenAttr: el.hidden === true || el.hasAttribute("hidden"),
+        display: cs.display,
+        height: r.height
+      };
+    });
+    check(label + " empty transfer report hidden on load",
+      !reportBox.missing && reportBox.hiddenAttr && reportBox.display === "none" && reportBox.height === 0,
+      JSON.stringify(reportBox));
     check(label + " first visit has no stale warning", await tabWarningHidden(page));
     await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
     await page.waitForSelector("#dc-tab-status, #f-system", { timeout: 30000 });

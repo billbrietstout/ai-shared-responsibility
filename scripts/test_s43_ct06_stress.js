@@ -151,6 +151,7 @@ async function overflowAt(page, width) {
 async function run() {
   fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
   const html = fs.readFileSync(PAGE_FILE, "utf8");
+  check("origin label color uses text token", /\.origin-label\s*\{[^}]*color:\s*var\(--text\)/.test(html));
   check("page has original format default radio", /id="formatModeOriginal"[^>]*checked/.test(html));
   check("page has optional evaluation radio", /id="formatModeEvaluation"/.test(html) && /Optional evaluation format/.test(html));
   check("user-facing copy does not say legacy", !/\blegacy\b/i.test(html));
@@ -482,6 +483,43 @@ async function run() {
     check("evaluation mode 390px no horizontal overflow or clipped buttons", !ov390.overflow && ov390.clipped.length === 0, JSON.stringify(ov390));
     const ov320 = await overflowAt(page, 320);
     check("evaluation mode 320px no horizontal overflow or clipped buttons", !ov320.overflow && ov320.clipped.length === 0, JSON.stringify(ov320));
+
+    async function originContrast(scheme) {
+      await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: scheme }]);
+      return page.evaluate(() => {
+        const el = document.getElementById("originLabel");
+        const cs = getComputedStyle(el);
+        function lum(color) {
+          const m = String(color).match(/[\d.]+/g);
+          if (!m || m.length < 3) return 0;
+          const rgb = m.slice(0, 3).map(function (n) {
+            var c = Number(n) / 255;
+            return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+          });
+          return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+        }
+        const hi = Math.max(lum(cs.color), lum(cs.backgroundColor));
+        const lo = Math.min(lum(cs.color), lum(cs.backgroundColor));
+        return {
+          color: cs.color,
+          bg: cs.backgroundColor,
+          ratio: (hi + 0.05) / (lo + 0.05),
+          text: el.textContent
+        };
+      });
+    }
+    await page.setViewport({ width: 1280, height: 900 });
+    const evalDark = await originContrast("dark");
+    const evalLight = await originContrast("light");
+    check("S49 evaluation origin label dark contrast AA", evalDark.ratio >= 4.5, JSON.stringify(evalDark));
+    check("S49 evaluation origin label light contrast AA", evalLight.ratio >= 4.5, JSON.stringify(evalLight));
+    await page.evaluate(() => window.__srfStressTest.setMode("original"));
+    await page.evaluate(() => window.showLocalSketch());
+    const origDark = await originContrast("dark");
+    const origLight = await originContrast("light");
+    check("S49 original origin label dark contrast AA", origDark.ratio >= 4.5, JSON.stringify(origDark));
+    check("S49 original origin label light contrast AA", origLight.ratio >= 4.5, JSON.stringify(origLight));
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "light" }]);
 
     await page.setViewport({ width: 1280, height: 900 });
     await page.goto(origin + PAGE, { waitUntil: "networkidle0", timeout: 60000 });
