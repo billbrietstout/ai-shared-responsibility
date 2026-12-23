@@ -240,7 +240,7 @@ def run_all_checks(repo):
     counts_exact = (
         c["monitored_papers"] == paper_count
         and c["monitored_papers"] == len(ri["papers"])
-        and paper_count == 533
+        and paper_count == 543
         and c["cited_papers"] == 70
         and c["cited_talks"] == 14
         and c["gap_keys"] == 23
