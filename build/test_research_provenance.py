@@ -147,11 +147,11 @@ class LiveArtifactTests(unittest.TestCase):
         amap = cx.last_match_alias_map(ri["crosswalk"])
         self.assertEqual(amap["src-1"], "src-COSAI-SRF")
 
-    def test_d6_paper_count_543(self):
+    def test_current_inventory_matches_research_index(self):
         inv = load_repo_json("data", "whitepaper-inventory.slim.json")
         ri = load_repo_json(".github", "research-index", "research-index.json")
-        self.assertEqual(len(inv["papers"]), 543)
-        self.assertEqual(len(ri["papers"]), 543)
+        self.assertEqual(len(inv["papers"]), 544)
+        self.assertEqual(len(ri["papers"]), 544)
 
     def test_d10_hold_on_outputs(self):
         public_g10 = "public-derived-view-internal-index-held"
