@@ -61,7 +61,7 @@
   function load() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (raw) return Object.assign(defaultState(), JSON.parse(raw));
+      if (raw) return assignAllowlistedRecord(JSON.parse(raw));
     } catch (e) { /* ignore */ }
     return defaultState();
   }
@@ -565,8 +565,57 @@
     review: "next review date"
   };
 
+  var NATIVE_IMPORT_MAX_BYTES = 1048576;
+  var DEPLOYMENT_CONTEXT_ARTIFACT_TYPE = "srf-deployment-context";
+
   function isPlainObject(v) {
     return !!v && typeof v === "object" && !Array.isArray(v);
+  }
+  function isForbiddenKey(key) {
+    return key === "__proto__" || key === "constructor" || key === "prototype";
+  }
+  function copyLayerMap(layers, fields) {
+    var out = {};
+    if (!isPlainObject(layers)) return out;
+    var ids = Object.getOwnPropertyNames(layers);
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      if (isForbiddenKey(id)) continue;
+      if (!Object.prototype.hasOwnProperty.call(layers, id)) continue;
+      var ls = layers[id];
+      if (!isPlainObject(ls)) continue;
+      var entry = {};
+      for (var f = 0; f < fields.length; f++) {
+        var field = fields[f];
+        if (isForbiddenKey(field)) continue;
+        if (!Object.prototype.hasOwnProperty.call(ls, field)) continue;
+        if (typeof ls[field] === "string") entry[field] = ls[field];
+      }
+      out[id] = entry;
+    }
+    return out;
+  }
+  function assignAllowlistedRecord(data) {
+    var next = defaultState();
+    if (!isPlainObject(data)) return next;
+    var keys = [
+      "system", "org", "vendor", "model", "vertical", "autonomy", "override",
+      "gaps", "decision", "date", "approver", "review", "modelOwnership"
+    ];
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      if (isForbiddenKey(key)) continue;
+      if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+      if (typeof data[key] === "string") next[key] = data[key];
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "l5OwnerNeedsReconfirmation") &&
+        typeof data.l5OwnerNeedsReconfirmation === "boolean") {
+      next.l5OwnerNeedsReconfirmation = data.l5OwnerNeedsReconfirmation;
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "layers")) {
+      next.layers = copyLayerMap(data.layers, ["ownerType", "otherName", "supporting"]);
+    }
+    return next;
   }
   function englishList(items) {
     if (items.length < 2) return items[0] || "";
@@ -610,9 +659,15 @@
       return "This file is not a Decision Record. Export JSON saves one record as a .json file.";
     }
     if (Object.prototype.hasOwnProperty.call(data, "artifact_type")) {
+      if (data.artifact_type === DEPLOYMENT_CONTEXT_ARTIFACT_TYPE) {
+        return "This file is a deployment context transfer file, not an Accountability Decision Record (ADR). Use a file saved with Export JSON. This form was left unchanged.";
+      }
       if (typeof data.artifact_type !== "string" || data.artifact_type !== DECISION_RECORD_ARTIFACT_TYPE) {
         return "This file is not an Accountability Decision Record (ADR). Its artifact type does not match this tool. Use a file saved with Export JSON. This form was left unchanged.";
       }
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "schema_version") && data.schema_version !== "1.0") {
+      return "This file uses a schema version this tool does not support. Import accepts a missing schema version or the exact text 1.0. This form was left unchanged.";
     }
     if (looksLikeRedteamScope(data)) {
       return "This file is a Red Team Scoping record, not an Accountability Decision Record (ADR). Open it in Red Team Scoping. This form was left unchanged.";
@@ -669,23 +724,12 @@
     return "";
   }
   function recordFromImport(data) {
-    var next = defaultState();
-    for (var i = 0; i < RECORD_FIELDS.length; i++) {
-      var key = RECORD_FIELDS[i];
-      if (key !== "layers") next[key] = data[key];
-    }
+    var next = assignAllowlistedRecord(data);
     if (data.modelOwnership === "customer_owned" || data.modelOwnership === "external_supplier" || data.modelOwnership === "") {
       next.modelOwnership = data.modelOwnership;
+    } else if (Object.prototype.hasOwnProperty.call(data, "modelOwnership")) {
+      next.modelOwnership = "";
     }
-    next.layers = {};
-    Object.keys(data.layers).forEach(function (id) {
-      var ls = data.layers[id];
-      next.layers[id] = {
-        ownerType: ls.ownerType,
-        otherName: typeof ls.otherName === "string" ? ls.otherName : "",
-        supporting: typeof ls.supporting === "string" ? ls.supporting : ""
-      };
-    });
     return next;
   }
   function exportJSON() {
@@ -703,6 +747,10 @@
     downloadBlob(blob, fileSlug() + ".json");
   }
   function importJSON(file) {
+    if (!file || file.size > NATIVE_IMPORT_MAX_BYTES) {
+      alert("This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged.");
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function () {
       var data;

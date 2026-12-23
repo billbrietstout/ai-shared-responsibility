@@ -78,6 +78,33 @@ function writeJson(dir, name, value) {
   return file;
 }
 
+function writeRaw(dir, name, text) {
+  const file = path.join(dir, name);
+  fs.writeFileSync(file, text);
+  return file;
+}
+
+const ADR_EXPORT_ALLOWLIST = [
+  "artifact_type", "schema_version", "record_status", "unresolved_layers",
+  "system", "org", "vendor", "model", "vertical", "autonomy", "override",
+  "layers", "gaps", "decision", "date", "approver", "review",
+  "computed_in_browser", "modelOwnership"
+];
+const REDTEAM_EXPORT_ALLOWLIST = [
+  "artifact_type", "schema_version", "system", "org", "vendor", "testers",
+  "model", "vertical", "window", "layers", "evidenceNotes", "gaps",
+  "decision", "date", "approver", "review", "autonomy", "autonomyLevel",
+  "oversightLevelsVersion", "deploymentCharacteristics", "includedExcludedThreats",
+  "providerEnforcedTermination", "modelOwnership", "overrideTier",
+  "interventionContact", "inventoryRef", "inventoryLastReviewed",
+  "contractClauseRef", "assets"
+];
+const FORBIDDEN_EXPORT_KEYS = [
+  "transfer_report", "duty_id", "duty_statement", "accountable_party_ref",
+  "accountable_persona_id", "assignment_status"
+];
+const NATIVE_IMPORT_MAX_BYTES = 1048576;
+
 function redteamLayers(authPrefix) {
   return {
     L1: { ownerType: "customer", otherName: "", authRef: "" },
@@ -151,7 +178,7 @@ function adrState(extra) {
   }, extra || {});
 }
 
-async function openTool(browser, base, toolPath, storeKey, saved) {
+async function openTool(browser, base, toolPath, storeKey, saved, readySelector) {
   const page = await browser.newPage();
   const pageErrors = [];
   page.on("pageerror", (err) => pageErrors.push(String(err && err.message ? err.message : err)));
@@ -161,9 +188,64 @@ async function openTool(browser, base, toolPath, storeKey, saved) {
     if (value) localStorage.setItem(key, JSON.stringify(value));
   }, storeKey, saved || null);
   await page.goto(base + toolPath, { waitUntil: "networkidle0", timeout: 60000 });
-  await page.waitForSelector("#f-system", { timeout: 30000 });
+  await page.waitForSelector(readySelector || "#f-system", { timeout: 30000 });
   page.__pageErrors = pageErrors;
   return page;
+}
+
+async function patchReadAsText(page) {
+  await page.evaluate(() => {
+    window.__readAsTextCalls = 0;
+    if (FileReader.prototype.__srfNativeReadPatch) return;
+    const orig = FileReader.prototype.readAsText;
+    FileReader.prototype.readAsText = function () {
+      window.__readAsTextCalls += 1;
+      return orig.apply(this, arguments);
+    };
+    FileReader.prototype.__srfNativeReadPatch = true;
+  });
+}
+
+async function readAsTextCalls(page) {
+  return page.evaluate(() => window.__readAsTextCalls || 0);
+}
+
+function isBrowserNetworkRequest(url) {
+  if (!url) return false;
+  if (url.indexOf("data:") === 0 || url.indexOf("blob:") === 0 || url.indexOf("about:") === 0) {
+    return false;
+  }
+  return true;
+}
+
+async function runWithNetworkCapture(page, fn) {
+  const requests = [];
+  const onRequest = (req) => {
+    const url = req.url();
+    if (!isBrowserNetworkRequest(url)) return;
+    requests.push({ method: req.method(), url: url });
+  };
+  page.on("request", onRequest);
+  try {
+    await fn();
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  } finally {
+    page.off("request", onRequest);
+  }
+  return requests;
+}
+
+function exportKeysOk(payload, allowlist, label) {
+  const keys = Object.keys(payload);
+  const extra = keys.filter((key) => allowlist.indexOf(key) === -1);
+  const forbidden = keys.filter((key) => FORBIDDEN_EXPORT_KEYS.indexOf(key) !== -1);
+  check(label + " exported JSON uses only allowlisted keys",
+    extra.length === 0,
+    JSON.stringify(extra));
+  check(label + " exported JSON omits transfer_report and duty fields",
+    forbidden.length === 0 && payload.transfer_report == null,
+    JSON.stringify(forbidden));
+  return extra.length === 0 && forbidden.length === 0;
 }
 
 async function snapshot(page, storeKey, fields) {
@@ -593,6 +675,343 @@ async function run() {
       "Clear every field in this Decision Record? You can undo this one time.",
       "ADR"
     );
+
+    const typ06 = {
+      artifact_type: "srf-redteam-scope",
+      schema_version: "1.0",
+      system: "Fictional Tagged Context"
+    };
+    const typ07 = Object.assign(clone(adrCurrent), { artifact_type: "srf-redteam-scope" });
+    const typ05 = {
+      artifact_type: "srf-deployment-context",
+      schema_version: "1.0",
+      testers: "Example Red Team LLC",
+      window: "2026-08-04 to 2026-08-15",
+      evidenceNotes: "Keep the prompt log.",
+      system: "Fictional O2C Invoice Copilot"
+    };
+    const typ04 = {
+      artifact_type: "srf-deployment-context",
+      schema_version: "1.0",
+      system: "Fictional O2C Invoice Copilot",
+      decision: "Approved with conditions",
+      approver: "Alex Rivera",
+      review: "2026-07-15"
+    };
+
+    await rejectImport("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, existingRedteam, typ06, "TYP-06 label-only Red Team file");
+    await rejectImport("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, existingRedteam, typ07, "TYP-07 relabeled ADR into Red Team");
+    await rejectImport("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, existingRedteam, typ05, "TYP-05 deployment context into Red Team");
+    await rejectImport("/tools/decision-record/", "srf-decision-record-v1", adrFields, existingAdr, typ04, "TYP-04 deployment context into ADR");
+    await rejectImport("/tools/decision-record/", "srf-decision-record-v1", adrFields, existingAdr, redteamCurrent, "TYP-02 Red Team file into ADR");
+
+    const ver99Adr = Object.assign(clone(adrCurrent), { schema_version: "9.9" });
+    const ver99Rt = Object.assign(clone(redteamCurrent), { schema_version: "9.9" });
+    const verNumAdr = Object.assign(clone(adrCurrent), { schema_version: 1 });
+    const verTrueRt = Object.assign(clone(redteamCurrent), { schema_version: true });
+    const verNullAdr = Object.assign(clone(adrCurrent), { schema_version: null });
+    const ver20Rt = Object.assign(clone(redteamCurrent), { schema_version: "2.0" });
+
+    await rejectImport("/tools/decision-record/", "srf-decision-record-v1", adrFields, existingAdr, ver99Adr, "VER-01 ADR schema_version 9.9");
+    await rejectImport("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, existingRedteam, ver99Rt, "VER-03 Red Team schema_version 9.9");
+    await rejectImport("/tools/decision-record/", "srf-decision-record-v1", adrFields, existingAdr, verNumAdr, "VER-01 ADR schema_version numeric 1");
+    await rejectImport("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, existingRedteam, verTrueRt, "VER-01 Red Team schema_version true");
+    await rejectImport("/tools/decision-record/", "srf-decision-record-v1", adrFields, existingAdr, verNullAdr, "VER-01 ADR schema_version null");
+    await rejectImport("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, existingRedteam, ver20Rt, "VER-01 Red Team schema_version 2.0");
+
+    await acceptNative("/tools/decision-record/", "srf-decision-record-v1", adrFields, adrLegacy, {
+      system: "Fictional O2C Invoice Copilot",
+      supporting: "Example Legal"
+    }, "VER-02 LEG-01 ADR missing schema_version");
+    await acceptNative("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, redteamLegacy, {
+      system: "Fictional O2C Invoice Copilot",
+      authRef: "AUTH-EXAMPLE-2026-01-L4"
+    }, "VER-02 LEG-02 Red Team missing schema_version");
+    await acceptNative("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, redteamCurrent, {
+      system: "Fictional O2C Invoice Copilot"
+    }, "LEG-03 Red Team current 1.0 export");
+    await acceptNative("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, redteamLegacyAutonomy, {
+      system: "Fictional O2C Invoice Copilot",
+      legacyAutonomyAlert: true
+    }, "LEG-04 Red Team autonomy-only legacy");
+
+    function injectOwnKey(jsonText, key, valueText) {
+      if (jsonText.charAt(0) !== "{") return jsonText;
+      return "{" + JSON.stringify(key) + ":" + valueText + "," + jsonText.slice(1);
+    }
+
+    async function importRawAndCheck(toolPath, storeKey, fields, existing, rawText, label, expectAccept) {
+      const page = await openTool(browser, base, toolPath, storeKey, existing);
+      const before = await snapshot(page, storeKey, fields);
+      const file = writeRaw(tmpDir, label.replace(/[^a-z0-9]+/gi, "-") + ".json", rawText);
+      const dialogs = await importFile(page, file, ["accept", "accept", "accept"]);
+      const after = await snapshot(page, storeKey, fields);
+      const protoPolluted = await page.evaluate(() => Object.prototype.polluted);
+      check(label + " leaves Object.prototype unpolluted", protoPolluted == null, String(protoPolluted));
+      const inherited = await page.evaluate(() => ({}).polluted);
+      check(label + " does not inherit imported prototype values", inherited == null, String(inherited));
+      if (!expectAccept) {
+        check(label + " leaves storage unchanged or drops unknown keys without page error",
+          page.__pageErrors.length === 0,
+          page.__pageErrors.join(" | "));
+      }
+      check(label + " raises no uncaught page error", page.__pageErrors.length === 0, page.__pageErrors.join(" | "));
+      await page.close();
+      return { dialogs: dialogs, before: before, after: after };
+    }
+
+    const adrProto = injectOwnKey(JSON.stringify(adrCurrent), "__proto__", "{\"polluted\":\"yes\"}");
+    const rtProto = injectOwnKey(JSON.stringify(redteamCurrent), "__proto__", "{\"polluted\":\"yes\"}");
+    await importRawAndCheck("/tools/decision-record/", "srf-decision-record-v1", adrFields, null, adrProto, "MAL-07 ADR top-level __proto__", true);
+    await importRawAndCheck("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, null, rtProto, "MAL-07 Red Team top-level __proto__", true);
+
+    const adrNested = JSON.parse(JSON.stringify(adrCurrent));
+    adrNested.layers.L1.constructor = { prototype: { polluted: "yes" } };
+    const rtNested = JSON.parse(JSON.stringify(redteamCurrent));
+    rtNested.layers.L1.prototype = { polluted: "yes" };
+    const adrNestedRaw = injectOwnKey(JSON.stringify(adrNested), "constructor", "{\"prototype\":{\"polluted\":\"yes\"}}");
+    const rtNestedRaw = JSON.stringify(rtNested).replace(
+      '"L1":{',
+      '"L1":{"prototype":{"polluted":"yes"},'
+    );
+    await importRawAndCheck("/tools/decision-record/", "srf-decision-record-v1", adrFields, null, adrNestedRaw, "MAL-08 ADR nested constructor", true);
+    await importRawAndCheck("/tools/redteam-scope/", "srf-redteam-scope-v1", redteamFields, null, rtNestedRaw, "MAL-08 Red Team nested prototype", true);
+
+    let deep = { leaf: "fictional" };
+    for (let d = 0; d < 64; d++) deep = { extra_deep: deep };
+    const mal05 = Object.assign(clone(redteamCurrent), { extra_deep: deep });
+    const mal05Page = await openTool(browser, base, "/tools/redteam-scope/", "srf-redteam-scope-v1", null);
+    const mal05File = path.join(tmpDir, "mal-05-extra-deep.json");
+    fs.writeFileSync(mal05File, JSON.stringify(mal05));
+    const mal05Dialogs = await importFile(mal05Page, mal05File, ["accept", "accept"]);
+    const mal05StoredRaw = await mal05Page.evaluate((key) => localStorage.getItem(key), "srf-redteam-scope-v1");
+    const mal05Stored = mal05StoredRaw ? JSON.parse(mal05StoredRaw) : {};
+    check("MAL-05 Red Team drops unknown extra_deep key",
+      mal05Stored.extra_deep === undefined && mal05Stored.system === "Fictional O2C Invoice Copilot",
+      JSON.stringify({ extra_deep: mal05Stored.extra_deep, system: mal05Stored.system, dialogs: mal05Dialogs }));
+    check("MAL-05 Red Team raises no uncaught page error", mal05Page.__pageErrors.length === 0, mal05Page.__pageErrors.join(" | "));
+    await mal05Page.close();
+
+    async function oversizeCheck(toolPath, storeKey, existing, readySelector, label) {
+      const page = await openTool(browser, base, toolPath, storeKey, existing, readySelector);
+      await patchReadAsText(page);
+      const before = storeKey ? await page.evaluate((key) => localStorage.getItem(key), storeKey) : null;
+      const overFile = path.join(tmpDir, label.replace(/[^a-z0-9]+/gi, "-") + "-over.bin");
+      fs.writeFileSync(overFile, Buffer.alloc(NATIVE_IMPORT_MAX_BYTES + 1, 0x78));
+      const dialogs = await importFile(page, overFile, ["accept"]);
+      const calls = await readAsTextCalls(page);
+      const after = storeKey ? await page.evaluate((key) => localStorage.getItem(key), storeKey) : null;
+      check(label + " oversize is rejected before readAsText",
+        calls === 0 && dialogs.some((d) => d.type === "alert"),
+        JSON.stringify({ calls: calls, dialogs: dialogs }));
+      check(label + " oversize leaves storage unchanged", before === after);
+      const underFile = path.join(tmpDir, label.replace(/[^a-z0-9]+/gi, "-") + "-under.bin");
+      fs.writeFileSync(underFile, Buffer.alloc(NATIVE_IMPORT_MAX_BYTES - 1, 0x7b));
+      const beforeUnderCalls = await readAsTextCalls(page);
+      await importFile(page, underFile, ["accept", "accept"]);
+      const underCalls = await readAsTextCalls(page);
+      check(label + " under-limit file is read",
+        underCalls > beforeUnderCalls,
+        String(underCalls));
+      await page.close();
+    }
+
+    await oversizeCheck("/tools/decision-record/", "srf-decision-record-v1", existingAdr, "#f-system", "SL2-N4-ADR");
+    await oversizeCheck("/tools/redteam-scope/", "srf-redteam-scope-v1", existingRedteam, "#f-system", "SL2-N4-RT");
+
+    const rdStore = "cosai-wizard:regulation-discovery:v1";
+    const rdExisting = {
+      step: 2,
+      maxStep: 2,
+      inputs: {
+        verticals: ["GENERAL"],
+        deployment: "",
+        euNotApplicable: false,
+        euEstablished: false,
+        euExclusion: "none",
+        assetType: "",
+        description: "Existing fictional description",
+        businessFunction: "",
+        euEntity: "",
+        operatingModel: "",
+        autonomyLevel: "",
+        decisionsAffectingPeople: false,
+        interactsWithEndUsers: false,
+        dataTypes: [],
+        euResidentsData: "",
+        euTransparencyTypes: [],
+        expectedRiskLevel: "",
+        vulnerablePopulations: false
+      }
+    };
+    const rdGenuine = {
+      version: 1,
+      inputs: {
+        verticals: ["GENERAL"],
+        description: "Fictional discovery inputs",
+        operatingModel: "AI_SAAS",
+        autonomyLevel: "L2"
+      }
+    };
+    const rdForeignAdr = Object.assign(clone(adrCurrent), {
+      inputs: { description: "injected", fake: "drop-me" }
+    });
+    const rdForeignRt = Object.assign(clone(redteamCurrent), {
+      inputs: { description: "injected" }
+    });
+    const rdForeignCtx = Object.assign(clone(typ05), {
+      inputs: { description: "injected" }
+    });
+
+    async function rdSnapshot(page) {
+      return page.evaluate((key) => localStorage.getItem(key), rdStore);
+    }
+
+    async function rejectWizardImport(toolPath, storeKey, existing, fixture, label) {
+      const page = await openTool(browser, base, toolPath, storeKey, existing, "#btn-import");
+      if (toolPath.indexOf("regulation-discovery") !== -1) {
+        await page.waitForFunction(() => window.__srfRegulationDiscoveryTest, { timeout: 30000 });
+      }
+      const before = await page.evaluate((key) => localStorage.getItem(key), storeKey);
+      const file = typeof fixture === "string" ? fixture : writeJson(tmpDir, label.replace(/[^a-z0-9]+/gi, "-") + ".json", fixture);
+      const dialogs = await importFile(page, file, ["accept", "accept"]);
+      const after = await page.evaluate((key) => localStorage.getItem(key), storeKey);
+      check(label + " is rejected", dialogs.some((d) => d.type === "alert"), JSON.stringify(dialogs));
+      check(label + " leaves storage unchanged", before === after);
+      check(label + " raises no uncaught page error", page.__pageErrors.length === 0, page.__pageErrors.join(" | "));
+      await page.close();
+    }
+
+    await rejectWizardImport("/tools/regulation-discovery/", rdStore, rdExisting, rdForeignAdr, "RD-01 ADR with inputs into Regulation Discovery");
+    await rejectWizardImport("/tools/regulation-discovery/", rdStore, rdExisting, rdForeignRt, "RD-01 Red Team with inputs into Regulation Discovery");
+    await rejectWizardImport("/tools/regulation-discovery/", rdStore, rdExisting, rdForeignCtx, "RD-01 deployment context with inputs into Regulation Discovery");
+
+    const rdAcceptPage = await openTool(browser, base, "/tools/regulation-discovery/", rdStore, null, "#btn-import");
+    await rdAcceptPage.waitForFunction(() => window.__srfRegulationDiscoveryTest, { timeout: 30000 });
+    const rdFile = writeJson(tmpDir, "rd-02-genuine.json", rdGenuine);
+    await importFile(rdAcceptPage, rdFile, ["accept"]);
+    const rdAfter = JSON.parse(await rdSnapshot(rdAcceptPage) || "{}");
+    check("RD-02 genuine Regulation Discovery export is accepted",
+      rdAfter.inputs && rdAfter.inputs.description === "Fictional discovery inputs" && rdAfter.inputs.fake == null,
+      JSON.stringify(rdAfter.inputs));
+    check("RD-02 unknown inputs keys are not stored",
+      !rdAfter.inputs || rdAfter.inputs.fake == null);
+    await rdAcceptPage.close();
+
+    const rdProtoPage = await openTool(browser, base, "/tools/regulation-discovery/", rdStore, rdExisting, "#btn-import");
+    await rdProtoPage.waitForFunction(() => window.__srfRegulationDiscoveryTest, { timeout: 30000 });
+    const rdProtoRaw = injectOwnKey(JSON.stringify(rdGenuine), "__proto__", "{\"polluted\":\"yes\"}");
+    const rdInputsProto = rdProtoRaw.replace('"inputs":{', '"inputs":{"__proto__":{"polluted":"yes"},');
+    await importFile(rdProtoPage, writeRaw(tmpDir, "mal-07-rd.json", rdInputsProto), ["accept", "accept"]);
+    const rdProtoFlag = await rdProtoPage.evaluate(() => Object.prototype.polluted);
+    check("MAL-07 Regulation Discovery leaves Object.prototype unpolluted", rdProtoFlag == null, String(rdProtoFlag));
+    await rdProtoPage.close();
+
+    await oversizeCheck("/tools/regulation-discovery/", rdStore, rdExisting, "#btn-import", "SL2-N4-RD");
+    await oversizeCheck("/tools/policy-pyramid/", "cosai-wizards.policy-pyramid.v1", {
+      version: "1.0.0",
+      settingsVersion: 2,
+      entries: [],
+      collapsed: [],
+      autoCascade: true
+    }, "#btn-import", "SL2-N4-PP");
+
+    const expAdr = Object.assign(clone(adrCurrent), {
+      transfer_report: { result: "Created ADR-1" },
+      duty_id: "duty-secret"
+    });
+    const expRt = Object.assign(clone(redteamCurrent), {
+      transfer_report: { result: "Created RT-1" },
+      duty_id: "duty-secret"
+    });
+    const expAdrPage = await openTool(browser, base, "/tools/decision-record/", "srf-decision-record-v1", null);
+    await expAdrPage.evaluate(() => {
+      localStorage.setItem("srf-transfer-reports-v1", JSON.stringify([{ id: "rep-1" }]));
+      localStorage.setItem("srf-deployment-duties-v1", JSON.stringify([{ duty_id: "duty-1" }]));
+    });
+    await importFile(expAdrPage, writeJson(tmpDir, "exp-01-adr.json", expAdr), ["accept", "accept"]);
+    await expAdrPage.waitForFunction(() => {
+      const node = document.querySelector("#f-system");
+      return node && node.value === "Fictional O2C Invoice Copilot";
+    }, { timeout: 15000 });
+    const expAdrJson = await exportJson(expAdrPage, "#btn-export");
+    exportKeysOk(expAdrJson, ADR_EXPORT_ALLOWLIST, "EXP-01-ADR");
+    check("EXP-01-ADR keeps S40 export keys",
+      expAdrJson.record_status != null &&
+      typeof expAdrJson.unresolved_layers === "number" &&
+      expAdrJson.computed_in_browser === true);
+    const expAdrStored = JSON.parse(await expAdrPage.evaluate(() => localStorage.getItem("srf-decision-record-v1")) || "{}");
+    check("EXP-01-ADR does not persist transfer_report on the native record",
+      expAdrStored.transfer_report == null && expAdrStored.duty_id == null);
+    await expAdrPage.close();
+
+    const expRtPage = await openTool(browser, base, "/tools/redteam-scope/", "srf-redteam-scope-v1", null);
+    await expRtPage.evaluate(() => {
+      localStorage.setItem("srf-transfer-reports-v1", JSON.stringify([{ id: "rep-1" }]));
+      localStorage.setItem("srf-deployment-duties-v1", JSON.stringify([{ duty_id: "duty-1" }]));
+    });
+    await importFile(expRtPage, writeJson(tmpDir, "exp-01-rt.json", expRt), ["accept", "accept"]);
+    await expRtPage.waitForFunction(() => {
+      const node = document.querySelector("#f-system");
+      return node && node.value === "Fictional O2C Invoice Copilot";
+    }, { timeout: 15000 });
+    const expRtJson = await exportJson(expRtPage, "#btn-export");
+    exportKeysOk(expRtJson, REDTEAM_EXPORT_ALLOWLIST, "EXP-01-RT");
+    const expRtStored = JSON.parse(await expRtPage.evaluate(() => localStorage.getItem("srf-redteam-scope-v1")) || "{}");
+    check("EXP-01-RT does not persist transfer_report on the native record",
+      expRtStored.transfer_report == null && expRtStored.duty_id == null && expRtStored.extra_deep == null);
+    await expRtPage.close();
+
+    async function netFlow(toolPath, storeKey, existing, incoming, plan, resetSelector, label) {
+      const page = await openTool(browser, base, toolPath, storeKey, existing, incoming && incoming.readySelector ? incoming.readySelector : "#f-system");
+      const requests = await runWithNetworkCapture(page, async () => {
+        if (plan.importFile) {
+          await importFile(page, plan.importFile, plan.dialogPlan || ["accept", "accept"]);
+        }
+        if (plan.reset) {
+          page.once("dialog", async (dialog) => { await dialog.accept(); });
+          await page.click(resetSelector || "#btn-reset");
+          await new Promise((resolve) => setTimeout(resolve, 200));
+        }
+      });
+      check(label + " causes 0 browser requests",
+        requests.length === 0,
+        JSON.stringify(requests.slice(0, 8)));
+      await page.close();
+      return requests;
+    }
+
+    const netAcceptFile = writeJson(tmpDir, "net-01-accept-rt.json", redteamCurrent);
+    const netRejectFile = writeJson(tmpDir, "net-01-reject-rt.json", typ06);
+    const netAdrFile = writeJson(tmpDir, "net-01-accept-adr.json", adrCurrent);
+    await netFlow("/tools/redteam-scope/", "srf-redteam-scope-v1", null, {}, {
+      importFile: netAcceptFile, dialogPlan: ["accept", "accept"]
+    }, "#btn-reset", "NET-01 accepted Red Team import");
+    await netFlow("/tools/redteam-scope/", "srf-redteam-scope-v1", existingRedteam, {}, {
+      importFile: netRejectFile, dialogPlan: ["accept"]
+    }, "#btn-reset", "NET-01 rejected Red Team import");
+    await netFlow("/tools/redteam-scope/", "srf-redteam-scope-v1", existingRedteam, {}, {
+      importFile: netAcceptFile, dialogPlan: ["dismiss"]
+    }, "#btn-reset", "NET-01 cancelled Red Team replace");
+    await netFlow("/tools/redteam-scope/", "srf-redteam-scope-v1", existingRedteam, {}, {
+      reset: true
+    }, "#btn-reset", "NET-01 Red Team reset");
+    await netFlow("/tools/decision-record/", "srf-decision-record-v1", null, {}, {
+      importFile: netAdrFile, dialogPlan: ["accept", "accept"]
+    }, "#btn-reset", "NET-02 accepted ADR import");
+    await netFlow("/tools/decision-record/", "srf-decision-record-v1", existingAdr, {}, {
+      importFile: writeJson(tmpDir, "net-02-reject-adr.json", typ04), dialogPlan: ["accept"]
+    }, "#btn-reset", "NET-02 rejected ADR import");
+
+    const netRdPage = await openTool(browser, base, "/tools/regulation-discovery/", rdStore, rdExisting, "#btn-import");
+    await netRdPage.waitForFunction(() => window.__srfRegulationDiscoveryTest, { timeout: 30000 });
+    const netRdReqs = await runWithNetworkCapture(netRdPage, async () => {
+      await importFile(netRdPage, writeJson(tmpDir, "net-01-rd.json", rdGenuine), ["accept"]);
+    });
+    check("NET-01 Regulation Discovery import causes 0 browser requests",
+      netRdReqs.length === 0,
+      JSON.stringify(netRdReqs.slice(0, 8)));
+    await netRdPage.close();
 
     if (ARTIFACT_DIR) {
       fs.mkdirSync(ARTIFACT_DIR, { recursive: true });

@@ -16,6 +16,7 @@
   // ─── 1. config / state ───────────────────────────────────────────────────
   const LEVEL_ORDER = ['PRINCIPLE', 'POLICY', 'STANDARD', 'GUIDELINE', 'BASELINE'];
   const SETTINGS_VERSION = 2;
+  const NATIVE_IMPORT_MAX_BYTES = 1048576;
 
   let DATA = null;
   let libraryOpener = null;
@@ -742,6 +743,32 @@
     }
   }
 
+  function isForbiddenKey(key) {
+    return key === '__proto__' || key === 'constructor' || key === 'prototype';
+  }
+
+  function copyOwnWithoutPrototype(source) {
+    const next = {};
+    if (!source || typeof source !== 'object' || Array.isArray(source)) return next;
+    Object.getOwnPropertyNames(source).forEach((key) => {
+      if (isForbiddenKey(key)) return;
+      if (!Object.prototype.hasOwnProperty.call(source, key)) return;
+      const value = source[key];
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        next[key] = copyOwnWithoutPrototype(value);
+      } else if (Array.isArray(value)) {
+        next[key] = value.map((item) =>
+          item && typeof item === 'object' && !Array.isArray(item)
+            ? copyOwnWithoutPrototype(item)
+            : item
+        );
+      } else {
+        next[key] = value;
+      }
+    });
+    return next;
+  }
+
   function isValidEntry(e) {
     return (
       e &&
@@ -774,7 +801,7 @@
     }
     const layers = knownKeys(DATA && DATA.layers);
     const drivers = knownKeys(DATA && DATA.drivers);
-    const next = Object.assign({}, e);
+    const next = copyOwnWithoutPrototype(e);
     next.primaryLayer = layers.indexOf(e.primaryLayer) === -1 ? layers[0] || 'L1_BUSINESS' : e.primaryLayer;
     next.driverType = drivers.indexOf(e.driverType) === -1 ? drivers[0] || 'COMPANY_INTEREST' : e.driverType;
     next.parentIds = Array.isArray(e.parentIds)
@@ -810,6 +837,11 @@
   function importJSON(ev) {
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
+    if (file.size > NATIVE_IMPORT_MAX_BYTES) {
+      alert('This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged.');
+      ev.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {

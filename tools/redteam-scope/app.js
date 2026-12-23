@@ -91,7 +91,7 @@
   function load() {
     try {
       var raw = localStorage.getItem(STORE_KEY);
-      if (raw) return normalizeState(Object.assign(defaultState(), JSON.parse(raw)));
+      if (raw) return normalizeState(assignAllowlistedState(JSON.parse(raw)));
     } catch (e) { /* ignore */ }
     return defaultState();
   }
@@ -2476,6 +2476,8 @@
   }
 
   var REDTEAM_ARTIFACT_TYPE = "srf-redteam-scope";
+  var DEPLOYMENT_CONTEXT_ARTIFACT_TYPE = "srf-deployment-context";
+  var NATIVE_IMPORT_MAX_BYTES = 1048576;
   var REDTEAM_NATIVE_KEYS = [
     "testers", "window", "evidenceNotes", "autonomyLevel", "autonomy_level",
     "overrideTier", "interventionContact", "deploymentCharacteristics",
@@ -2483,9 +2485,102 @@
     "includedExcludedThreats", "inventoryRef", "inventoryLastReviewed",
     "contractClauseRef"
   ];
+  var REDTEAM_LAYER_FIELDS = ["ownerType", "otherName", "authRef"];
+  var REDTEAM_STRING_KEYS = [
+    "system", "org", "vendor", "testers", "model", "vertical", "autonomy",
+    "autonomyLevel", "window", "evidenceNotes", "gaps", "decision", "date",
+    "approver", "review", "modelOwnership", "overrideTier", "interventionContact",
+    "inventoryRef", "inventoryLastReviewed", "contractClauseRef",
+    "includedExcludedVertical", "providerEnforcedTermination",
+    "oversightLevelsVersion", "autonomy_level"
+  ];
 
   function isPlainObject(v) {
     return !!v && typeof v === "object" && !Array.isArray(v);
+  }
+
+  function isForbiddenKey(key) {
+    return key === "__proto__" || key === "constructor" || key === "prototype";
+  }
+
+  function copyJsonSansPrototype(value) {
+    if (value == null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+      return value;
+    }
+    if (Array.isArray(value)) {
+      var arr = [];
+      for (var a = 0; a < value.length; a++) arr.push(copyJsonSansPrototype(value[a]));
+      return arr;
+    }
+    if (!isPlainObject(value)) return null;
+    var copy = {};
+    var names = Object.getOwnPropertyNames(value);
+    for (var n = 0; n < names.length; n++) {
+      var key = names[n];
+      if (isForbiddenKey(key)) continue;
+      if (!Object.prototype.hasOwnProperty.call(value, key)) continue;
+      copy[key] = copyJsonSansPrototype(value[key]);
+    }
+    return copy;
+  }
+
+  function copyLayerMap(layers, fields) {
+    var out = {};
+    if (!isPlainObject(layers)) return out;
+    var ids = Object.getOwnPropertyNames(layers);
+    for (var i = 0; i < ids.length; i++) {
+      var id = ids[i];
+      if (isForbiddenKey(id)) continue;
+      if (!Object.prototype.hasOwnProperty.call(layers, id)) continue;
+      var ls = layers[id];
+      if (!isPlainObject(ls)) continue;
+      var entry = {};
+      for (var f = 0; f < fields.length; f++) {
+        var field = fields[f];
+        if (isForbiddenKey(field)) continue;
+        if (!Object.prototype.hasOwnProperty.call(ls, field)) continue;
+        if (typeof ls[field] === "string") entry[field] = ls[field];
+      }
+      out[id] = entry;
+    }
+    return out;
+  }
+
+  function copyStringArray(value) {
+    if (!Array.isArray(value)) return [];
+    var out = [];
+    for (var i = 0; i < value.length; i++) {
+      if (typeof value[i] === "string") out.push(value[i]);
+    }
+    return out;
+  }
+
+  function assignAllowlistedState(data) {
+    var next = defaultState();
+    if (!isPlainObject(data)) return next;
+    for (var i = 0; i < REDTEAM_STRING_KEYS.length; i++) {
+      var key = REDTEAM_STRING_KEYS[i];
+      if (isForbiddenKey(key)) continue;
+      if (!Object.prototype.hasOwnProperty.call(data, key)) continue;
+      if (typeof data[key] === "string") next[key] = data[key];
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "l5OwnerNeedsReconfirmation") &&
+        typeof data.l5OwnerNeedsReconfirmation === "boolean") {
+      next.l5OwnerNeedsReconfirmation = data.l5OwnerNeedsReconfirmation;
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "layers")) {
+      next.layers = copyLayerMap(data.layers, REDTEAM_LAYER_FIELDS);
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "deploymentCharacteristics")) {
+      next.deploymentCharacteristics = copyStringArray(data.deploymentCharacteristics);
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "includedExcludedThreats")) {
+      next.includedExcludedThreats = copyStringArray(data.includedExcludedThreats);
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "assets")) {
+      next.assets = copyJsonSansPrototype(data.assets);
+    }
+    return next;
   }
 
   function layerMapHasKey(layers, key) {
@@ -2503,6 +2598,12 @@
       if (Object.prototype.hasOwnProperty.call(data, REDTEAM_NATIVE_KEYS[i])) return true;
     }
     return layerMapHasKey(data.layers, "authRef");
+  }
+
+  function hasCoreSaveMarkers(data) {
+    return Object.prototype.hasOwnProperty.call(data, "testers") &&
+      Object.prototype.hasOwnProperty.call(data, "window") &&
+      Object.prototype.hasOwnProperty.call(data, "evidenceNotes");
   }
 
   function looksLikeDecisionRecord(data) {
@@ -2527,9 +2628,15 @@
       return "This file is not a Red Team Scoping record. Import needs one JavaScript Object Notation (JSON) object saved from this tool. This form was left unchanged.";
     }
     if (Object.prototype.hasOwnProperty.call(data, "artifact_type")) {
+      if (data.artifact_type === DEPLOYMENT_CONTEXT_ARTIFACT_TYPE) {
+        return "This file is a deployment context transfer file, not a Red Team Scoping record. Use a file saved with Save JSON in Red Team Scoping. This form was left unchanged.";
+      }
       if (typeof data.artifact_type !== "string" || data.artifact_type !== REDTEAM_ARTIFACT_TYPE) {
         return "This file is not a Red Team Scoping record. Its artifact type does not match this tool. Use a file saved with Save JSON in Red Team Scoping. This form was left unchanged.";
       }
+    }
+    if (Object.prototype.hasOwnProperty.call(data, "schema_version") && data.schema_version !== "1.0") {
+      return "This file uses a schema version this tool does not support. Import accepts a missing schema version or the exact text 1.0. This form was left unchanged.";
     }
     if (looksLikeThreatModel(data) || looksLikeRegulationDiscovery(data)) {
       return "This file is not a Red Team Scoping record. It does not include the fields Save JSON writes, such as the testing party, the engagement window, and evidence notes. This form was left unchanged.";
@@ -2540,9 +2647,14 @@
     if (data.layers != null && !isPlainObject(data.layers)) {
       return "This file is not a Red Team Scoping record. The layers entry must be a set of layers. Use a file saved with Save JSON. This form was left unchanged.";
     }
-    if (data.artifact_type === REDTEAM_ARTIFACT_TYPE) return "";
     if (looksLikeDecisionRecord(data) && !hasRedTeamNativeMarker(data)) {
       return "This file is an Accountability Decision Record (ADR), not a Red Team Scoping record. Open it in the Accountability Decision Record tool. This form was left unchanged.";
+    }
+    if (data.artifact_type === REDTEAM_ARTIFACT_TYPE) {
+      if (!hasCoreSaveMarkers(data) && !hasRedTeamNativeMarker(data)) {
+        return "This file is not a Red Team Scoping record. It does not include the fields Save JSON writes, such as the testing party, the engagement window, and evidence notes. This form was left unchanged.";
+      }
+      return "";
     }
     if (looksLikeDecisionRecord(data) || !hasRedTeamNativeMarker(data)) {
       return "This file is not a Red Team Scoping record. It does not include the fields Save JSON writes, such as the testing party, the engagement window, and evidence notes. This form was left unchanged.";
@@ -2551,6 +2663,10 @@
   }
 
   function importJSON(file) {
+    if (!file || file.size > NATIVE_IMPORT_MAX_BYTES) {
+      alert("This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged.");
+      return;
+    }
     var reader = new FileReader();
     reader.onload = function () {
       var data;
@@ -2574,7 +2690,7 @@
       if (recordHasEntries() && !window.confirm("Replace this scoping record with the imported file? You cannot undo this.")) return;
       var trimmedLabels = trimImportFields(data);
       delete data._assetsNormalized;
-      state = normalizeState(Object.assign(defaultState(), data), { imported: true });
+      state = normalizeState(assignAllowlistedState(data), { imported: true });
       save();
       var details = $("#asset-boundaries");
       if (details) delete details.dataset.assetInit;
