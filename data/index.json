@@ -118,13 +118,14 @@
     "srf_layers",
     "verification_status",
     "last_verified",
+    "review_interval_days",
     "lifecycle",
     "superseded_by",
     "source_kind",
     "source_kind_note",
     "current_obligation"
    ],
-   "record_count": 62,
+   "record_count": 72,
    "related_page": "https://aisharedresponsibility.com/regulations/"
   },
   {
@@ -145,8 +146,48 @@
     "url",
     "origin"
    ],
-   "record_count": 165,
+   "record_count": 178,
    "related_page": "https://aisharedresponsibility.com/sources/"
+  },
+  {
+   "file": "framework-reference-catalog.json",
+   "url": "https://aisharedresponsibility.com/data/framework-reference-catalog.json",
+   "schema_url": "https://aisharedresponsibility.com/schemas/framework-reference-catalog.schema.json",
+   "description": "Public metadata catalog for Committee of Sponsoring Organizations of the Treadway Commission (COSO) Internal Control Integrated Framework (ICIF) 2013 and Control Objectives for Information and Related Technologies (COBIT) 2019 and COBIT 7. Official codes and editions. Short titles are site-synthesized pending checks against the official publications. Includes the D1 edition allowlist, 90-day content review and weekly link-check policy, and a deterministic successor_lookup table used by mutation M18.",
+   "schema_keys": [
+    "schema_version",
+    "d1_allowed_framework_ids",
+    "successor_lookup",
+    "entries",
+    "id",
+    "framework_id",
+    "public_code",
+    "public_title",
+    "lifecycle_status",
+    "successor_id"
+   ],
+   "record_count": 112,
+   "related_page": "https://aisharedresponsibility.com/tools/threat-model/"
+  },
+  {
+   "file": "business-process-framework-mappings.json",
+   "url": "https://aisharedresponsibility.com/data/business-process-framework-mappings.json",
+   "schema_url": "https://aisharedresponsibility.com/schemas/business-process-framework-mappings.schema.json",
+   "description": "Site-synthesized Wave 1 mappings from the 11 worked business-process examples and 8 business-process attack classes to COSO ICIF 2013 principles and COBIT 2019 and COBIT 7 objectives. Public metadata and site-authored rationale notes up to 280 characters. Not official COSO or ISACA crosswalks.",
+   "schema_keys": [
+    "schema_version",
+    "wave1_system_ids",
+    "wave1_attack_ids",
+    "mappings",
+    "mapping_id",
+    "target_kind",
+    "correspondence_type",
+    "rationale_note",
+    "provenance",
+    "export_kind"
+   ],
+   "record_count": 57,
+   "related_page": "https://aisharedresponsibility.com/tools/threat-model/"
   },
   {
    "file": "moral-regulatory-hierarchy.json",

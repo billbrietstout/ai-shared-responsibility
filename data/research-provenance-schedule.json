@@ -1,0 +1,54 @@
+{
+  "schema_version": "research-provenance-schedule/1.0",
+  "recorded_on": "2026-12-23",
+  "publication_hold": true,
+  "gate_g10_status": "held-local-staging-only",
+  "offline_safe": true,
+  "network_calls_in_ci": false,
+  "cadence": {
+    "link_check_interval_days": 7,
+    "link_check_scope": "weekly broken-link and redirect review for all research sources",
+    "content_review_interval_days_fast_moving_and_secondary": 7,
+    "content_review_interval_days_slow_moving_primary": 90,
+    "slow_moving_primary_kinds": [
+      "law-regulation",
+      "standard",
+      "framework-guidance"
+    ],
+    "fast_moving_or_secondary_kinds": [
+      "paper",
+      "talk",
+      "secondary-web-summary"
+    ]
+  },
+  "last_recorded_link_check": {
+    "ran_on": "2026-12-23",
+    "status": "recorded-offline",
+    "owner": "Principal site Data and Knowledge Architect",
+    "result": "No live HTTP fetch in Continuous Integration. Link status on registry records is unchecked until a scheduled offline-safe job records results.",
+    "superseded_rules": [],
+    "upcoming_effective_dates": [],
+    "broken_or_redirected_links": []
+  },
+  "last_recorded_content_review": {
+    "ran_on": "2026-12-23",
+    "status": "recorded-offline",
+    "owner": "Principal site Data and Knowledge Architect",
+    "interval_days_applied": 90
+  },
+  "n16_verification": {
+    "required_field": "verified_on",
+    "approved_interval_days": 7,
+    "compare_to_wall_clock_in_ci": false,
+    "compare_to": "last_recorded_link_check.ran_on and each public record verified_on",
+    "missing_verified_on_severity": "block-when-primary-verified",
+    "fabricated_verified_on_severity": "block",
+    "overdue_without_status_severity": "warn",
+    "unverified_inventory_uses_null": true
+  },
+  "n17_scheduled_freshness": {
+    "due_date_source": "last_recorded_link_check.ran_on plus cadence.link_check_interval_days",
+    "ci_does_not_call_network": true,
+    "require_owner_on_each_finding": true
+  }
+}

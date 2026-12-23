@@ -129,12 +129,28 @@ async function exportPdf(page, name) {
   return pdfText(file);
 }
 
+async function acceptInPageConfirmIfOpen(page) {
+  const started = Date.now();
+  while (Date.now() - started < 2000) {
+    const open = await page.evaluate(() => {
+      const d = document.getElementById("dc-confirm-dialog");
+      return !!(d && (d.open || d.hasAttribute("open")));
+    });
+    if (open) {
+      await page.click("#dc-confirm-ok");
+      return;
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+}
+
 async function importRecord(page, file) {
   const [chooser] = await Promise.all([
     page.waitForFileChooser(),
     page.click("#btn-import")
   ]);
   await chooser.accept([file]);
+  await acceptInPageConfirmIfOpen(page);
   await page.waitForFunction(() => document.querySelector("#f-model") && document.querySelector("#f-model").value === "Self-Managed", { timeout: 15000 });
 }
 
@@ -304,6 +320,7 @@ async function run() {
       page.click("#btn-import")
     ]);
     await chooser.accept([legacyPath]);
+    await acceptInPageConfirmIfOpen(page);
     await page.waitForFunction(() => document.querySelector("#f-system") && document.querySelector("#f-system").value === "Claims triage assistant", { timeout: 15000 });
     check("legacy JSON without modelOwnership still imports",
       await page.$eval("#f-model", (el) => el.value === "AI-PaaS"));

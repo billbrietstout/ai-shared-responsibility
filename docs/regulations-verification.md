@@ -3,7 +3,7 @@
 The Regulations page flags an entry in `data/regulations.json` when:
 
 - it has no `last_verified` date,
-- its `last_verified` date is older than `stale_threshold_days` (180), or
+- its `last_verified` date is older than `review_interval_days` when that field is set, otherwise older than `stale_threshold_days` (180), or
 - `verification_status` is `unverified`.
 
 The weekly GitHub Action lists those entries. A Cursor agent re-checks the

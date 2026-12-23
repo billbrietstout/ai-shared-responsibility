@@ -563,6 +563,17 @@ def render_html(entries: list[dict]) -> str:
     <script type="application/ld+json">
 {json.dumps(json_ld, indent=2)}
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Sources | AI Shared Responsibility" />
+    <meta property="og:description" content="Canonical list of every regulation, standard, framework, paper, talk, and secondary web summary cited on this site, with stable anchor ids and links to the official documents." />
+    <meta property="og:url" content="{SITE}/sources/" />
+    <meta property="og:image" content="{SITE}/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="reference" />
     <meta name="llm:canonical-id" content="srf.page.sources" />

@@ -5,8 +5,8 @@
   "srf_version": "1.0",
   "updated": "2026-09-02",
   "counts": {
-    "concepts": 752,
-    "relationships": 7735,
+    "concepts": 755,
+    "relationships": 7771,
     "definitions": 36
   },
   "concepts": [
@@ -1118,6 +1118,33 @@
       "type": "framework",
       "subtype": null,
       "url": "https://csrc.nist.gov/pubs/sp/800/63/4/final",
+      "source_kind": "voluntary_standard",
+      "current_obligation": true
+    },
+    {
+      "id": "ext.framework.coso-icif-2013",
+      "label": "COSO Internal Control Integrated Framework (2013)",
+      "type": "framework",
+      "subtype": null,
+      "url": "https://www.coso.org/internal-control",
+      "source_kind": "voluntary_standard",
+      "current_obligation": true
+    },
+    {
+      "id": "ext.framework.cobit-2019",
+      "label": "ISACA COBIT 2019 Governance and Management Objectives",
+      "type": "framework",
+      "subtype": null,
+      "url": "https://www.isaca.org/resources/cobit",
+      "source_kind": "voluntary_standard",
+      "current_obligation": true
+    },
+    {
+      "id": "ext.framework.cobit-7",
+      "label": "ISACA COBIT 7 Governance and Management Objectives",
+      "type": "framework",
+      "subtype": null,
+      "url": "https://www.isaca.org/about-us/newsroom/press-releases/2026/isaca-launches-updated-cobit-7-with-enhanced-assessment-model-and-modern-digital-platform",
       "source_kind": "voluntary_standard",
       "current_obligation": true
     },
@@ -9202,6 +9229,204 @@
     },
     {
       "source": "ext.framework.nist-sp-800-63-4",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.manufacturing",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L1"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L2"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L3"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L4"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L5"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "issued_in_jurisdiction",
+      "target": "srf.jurisdiction.international"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.finance",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.healthcare",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.insurance",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.public-sector",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.defense",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.coso-icif-2013",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.manufacturing",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L1"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L2"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L3"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L4"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L5"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "issued_in_jurisdiction",
+      "target": "srf.jurisdiction.international"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.finance",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.healthcare",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.insurance",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.public-sector",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.defense",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-2019",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.manufacturing",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L1"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L2"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L3"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L4"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L5"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "issued_in_jurisdiction",
+      "target": "srf.jurisdiction.international"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.finance",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.healthcare",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.insurance",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.public-sector",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-7",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.defense",
+      "source_of_truth": "declared-cross-cutting"
+    },
+    {
+      "source": "ext.framework.cobit-7",
       "rel": "applies_to_vertical",
       "target": "srf.vertical.manufacturing",
       "source_of_truth": "declared-cross-cutting"

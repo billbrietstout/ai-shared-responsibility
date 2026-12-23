@@ -512,6 +512,18 @@ async function browserDownloads() {
       page.click("#btn-import")
     ]);
     await fileChooser.accept([importPath]);
+    const started = Date.now();
+    while (Date.now() - started < 2000) {
+      const open = await page.evaluate(() => {
+        const d = document.getElementById("dc-confirm-dialog");
+        return !!(d && (d.open || d.hasAttribute("open")));
+      });
+      if (open) {
+        await page.click("#dc-confirm-ok");
+        break;
+      }
+      await new Promise((r) => setTimeout(r, 50));
+    }
     await page.waitForFunction(() => {
       const system = document.querySelector("#f-system");
       return system && system.value === "Trim import sample";

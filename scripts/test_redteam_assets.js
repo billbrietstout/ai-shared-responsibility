@@ -2650,6 +2650,8 @@ async function browserSuite() {
       input.files = dt.files;
       input.dispatchEvent(new Event("change", { bubbles: true }));
     }, importPayload);
+    await importDraftPage.waitForSelector("#dc-confirm-ok", { timeout: 8000 });
+    await importDraftPage.click("#dc-confirm-ok");
     await importDraftPage.waitForFunction(function () {
       const warn = document.querySelector("#asset-import-warning");
       return warn && warn.hidden === false;
