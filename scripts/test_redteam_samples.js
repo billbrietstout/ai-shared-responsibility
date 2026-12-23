@@ -15,7 +15,7 @@ const PUPPETEER = path.join(ROOT, "tools/relationship-map/tests/node_modules/pup
 const EXAMPLES = path.join(ROOT, "tools/redteam-scope/examples");
 const ARTIFACT_DIR = process.env.SAMPLE_ARTIFACT_DIR
   ? path.resolve(process.env.SAMPLE_ARTIFACT_DIR)
-  : "/opt/cursor/artifacts";
+  : path.join(os.tmpdir(), "redteam-scope-artifacts");
 
 const EXPECTED = {
   "example-plant-floor-agent-v1.json": {
