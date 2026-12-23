@@ -1255,6 +1255,31 @@
     return dc().loadRecordStore(dc().ADR_RECORDS_KEY);
   }
 
+  var adrTabGuard = null;
+  function ensureAdrGuard() {
+    var DC = dc();
+    if (!DC) return null;
+    if (!adrTabGuard) {
+      adrTabGuard = DC.createTabGuard();
+      DC.attachStorageGuard(DC.ADR_RECORDS_KEY, adrTabGuard, showAdrStale);
+    }
+    return adrTabGuard;
+  }
+
+  function showAdrStale() {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = dc().STALE_TAB_MESSAGE;
+  }
+
+  function hideAdrStale() {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = true;
+    node.textContent = "";
+  }
+
   function itemLabel(id, item) {
     var sys = (item && (item.system || (item.record && item.record.system))) || "";
     return id + (sys ? " (" + sys + ")" : "");
@@ -1264,6 +1289,8 @@
     var DC = dc();
     if (!DC) return;
     var store = loadAdrStore();
+    var guard = ensureAdrGuard();
+    if (guard && guard.moved(store)) showAdrStale();
     DC.setWorkingBanner($("#working-record-banner"), !!store.workingFromTransfer);
     var sel = $("#local-record-select");
     if (sel) {
@@ -1293,19 +1320,24 @@
   }
 
   function preserveActiveInto(store) {
+    var DC = dc();
+    var guard = ensureAdrGuard();
     var ids = Object.keys(store.items);
-    if (!store.activeId) store.activeId = dc().newId("ADR", ids);
-    if (store.items[store.activeId] && store.items[store.activeId].id !== store.activeId) {
+    var targetId = guard && guard.loadedActiveId();
+    if (!targetId) targetId = DC.newId("ADR", ids);
+    if (store.items[targetId] && store.items[targetId].id && store.items[targetId].id !== targetId) {
       return "";
     }
-    store.items[store.activeId] = {
-      id: store.activeId,
+    var prev = store.items[targetId];
+    store.items[targetId] = {
+      id: targetId,
       system: state.system || "",
-      context_id: (store.items[store.activeId] && store.items[store.activeId].context_id) || "",
-      local_namespace: (store.items[store.activeId] && store.items[store.activeId].local_namespace) || "",
+      context_id: (prev && prev.context_id) || "",
+      local_namespace: (prev && prev.local_namespace) || "",
+      workingFromTransfer: !!(prev && prev.workingFromTransfer),
       record: nativeStateCopy()
     };
-    return store.activeId;
+    return targetId;
   }
 
   function applyAdrRecord(record) {
@@ -1334,7 +1366,7 @@
       autonomyConflict: false,
       omittedFields: adrOmitted(),
       sourceArtifactType: "srf-decision-record",
-      sourceLocalRef: store.activeId || state.system || "adr-record",
+      sourceLocalRef: store.activeId || "adr-record",
       localNamespace: "local:adr-tool",
       oversightVersion: "1.1",
       onDownload: function (built) {
@@ -1351,6 +1383,12 @@
   function commitAdrTransfer(selected, envelope, live) {
     var DC = dc();
     var store = loadAdrStore();
+    var guard = ensureAdrGuard();
+    if (guard && guard.moved(store)) {
+      live.textContent = DC.STALE_TAB_MESSAGE;
+      showAdrStale();
+      return;
+    }
     var preservedId = preserveActiveInto(store);
     if (!preservedId) {
       live.textContent = "Could not preserve the open record. No records were changed.";
@@ -1375,6 +1413,7 @@
       system: next.system || "",
       context_id: envelope.identity.context_id,
       local_namespace: envelope.identity.local_namespace,
+      workingFromTransfer: true,
       record: next
     };
     store.activeId = newId;
@@ -1408,6 +1447,8 @@
       live.textContent = wrote.error;
       return;
     }
+    if (guard) guard.capture(store);
+    hideAdrStale();
     state = next;
     var panel = $("#context-preview-panel");
     panel.hidden = true;
@@ -1468,12 +1509,16 @@
   function switchAdrRecord(nextId) {
     var DC = dc();
     var store = loadAdrStore();
+    var guard = ensureAdrGuard();
+    if (guard && guard.moved(store)) {
+      showAdrStale();
+      var selNow = $("#local-record-select");
+      if (selNow) selNow.value = guard.loadedActiveId() || "";
+      return;
+    }
     if (!nextId || nextId === store.activeId) return;
     if (!store.items[nextId]) return;
     preserveActiveInto(store);
-    if (store.items[nextId] && store.items[store.activeId] && nextId !== store.activeId) {
-      /* preserved current id stays; load the other id without renaming it */
-    }
     var incoming = store.items[nextId];
     store.activeId = nextId;
     store.workingFromTransfer = !!incoming.workingFromTransfer;
@@ -1483,6 +1528,8 @@
       { key: STORE_KEY, value: JSON.stringify(rec) }
     ]);
     if (!wrote.ok) return;
+    if (guard) guard.capture(store);
+    hideAdrStale();
     applyAdrRecord(rec);
   }
 
@@ -1491,6 +1538,11 @@
     var sel = $("#local-record-select");
     var id = sel && sel.value;
     var store = loadAdrStore();
+    var guard = ensureAdrGuard();
+    if (guard && guard.moved(store)) {
+      showAdrStale();
+      return;
+    }
     if (!id || !store.items[id]) return;
     if (!window.confirm("Delete this local record from this device? The active form is kept if this is not the open record.")) return;
     if (id === store.activeId) {
@@ -1504,6 +1556,8 @@
           { key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) },
           { key: STORE_KEY, value: JSON.stringify(rec) }
         ]);
+        if (guard) guard.capture(store);
+        hideAdrStale();
         applyAdrRecord(rec);
       } else {
         store.activeId = "";
@@ -1513,12 +1567,16 @@
           { key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) },
           { key: STORE_KEY, value: JSON.stringify(fresh) }
         ]);
+        if (guard) guard.capture(store);
+        hideAdrStale();
         applyAdrRecord(fresh);
       }
       return;
     }
     delete store.items[id];
     DC.atomicTransaction([{ key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) }]);
+    if (guard) guard.capture(store);
+    hideAdrStale();
     refreshDeploymentUi();
   }
 
@@ -1539,6 +1597,8 @@
     var del = $("#btn-delete-local-record");
     if (del) del.addEventListener("click", deleteAdrRecord);
     refreshDeploymentUi();
+    var bootGuard = ensureAdrGuard();
+    if (bootGuard) bootGuard.capture(loadAdrStore());
   }
 
   function wireButtons() {

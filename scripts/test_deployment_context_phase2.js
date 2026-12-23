@@ -184,6 +184,44 @@ function unitTests() {
   check("TYP-09 adapter rejects other target_tool", !parseText(otherTarget, "srf-decision-record").ok);
   check("TYP-09 matching target_tool accepted", parseText(validEnvelope({ target_tool: "srf-decision-record" }), "srf-decision-record").ok);
 
+  const protoNames = ["toString", "constructor", "valueOf", "__proto__"];
+  protoNames.forEach(function (name) {
+    const m = validEnvelope();
+    m.confirmed_facts.model = name;
+    check("B2 model " + name + " rejected", !parseText(m).ok);
+    const v = validEnvelope();
+    v.confirmed_facts.vertical = name;
+    check("B2 vertical " + name + " rejected", !parseText(v).ok);
+    const a = validEnvelope();
+    a.confirmed_facts.autonomy = name;
+    check("B2 autonomy " + name + " rejected", !parseText(a).ok);
+    const o = validEnvelope();
+    o.confirmed_facts.override = name;
+    check("B2 override " + name + " rejected", !parseText(o).ok);
+    const om = validEnvelope();
+    om.omitted_fields = [name];
+    check("B2 omitted_fields " + name + " rejected", !parseText(om).ok);
+  });
+  const arrModel = validEnvelope();
+  arrModel.confirmed_facts.model = ["IaaS"];
+  check("B2 model array IaaS rejected", !parseText(arrModel).ok);
+  const arrVert = validEnvelope();
+  arrVert.confirmed_facts.vertical = ["finance"];
+  check("B2 vertical array rejected", !parseText(arrVert).ok);
+  const arrAuto = validEnvelope();
+  arrAuto.confirmed_facts.autonomy = ["L2"];
+  check("B2 autonomy array rejected", !parseText(arrAuto).ok);
+  const arrOver = validEnvelope();
+  arrOver.confirmed_facts.override = ["T1"];
+  check("B2 override array rejected", !parseText(arrOver).ok);
+  const arrOmit = validEnvelope();
+  arrOmit.omitted_fields = [["org"]];
+  check("B2 omitted nested array rejected", !parseText(arrOmit).ok);
+  const extraToString = "{\"toString\":\"nope\",\"artifact_type\":\"srf-deployment-context\",\"schema_version\":\"1.0\",\"identity\":{\"local_namespace\":\"local:x1\",\"context_id\":\"ctx-abcdefgh\",\"context_revision\":1,\"deployment_boundary\":\"B\",\"created_at\":\"2026-12-22T10:00:00Z\",\"as_of\":\"2026-12-22\"},\"source\":{\"source_artifact_type\":\"srf-decision-record\",\"source_schema_version\":\"1.0\",\"source_local_ref\":\"ADR-1\",\"exported_by_user_confirmed\":true},\"vocabularies\":{\"matrix_version\":\"1.1\",\"oversight_levels_version\":\"1.1\"},\"confirmed_facts\":{\"model\":\"AI-SaaS\"}}";
+  check("B2 extra toString key rejected", !DC.parseEnvelope(extraToString, { byteSize: extraToString.length }).ok);
+  check("B2 allowedValue rejects toString", !DC.allowedValue({ "AI-SaaS": true }, "toString"));
+  check("B2 allowedValue accepts IaaS string", DC.allowedValue({ IaaS: true }, "IaaS"));
+
   check("VER-01 schema_version 9.9 rejected", !parseText(validEnvelope({ schema_version: "9.9" })).ok);
   const missingVer = validEnvelope();
   delete missingVer.schema_version;
@@ -639,6 +677,29 @@ async function browserTests(tmpDir, browser, base) {
   check("RPT-DEL-01 report removed", Array.isArray(left) ? left.length === 0 : !left.length);
   check("RPT-DEL-01 working record remains", afterDel.active.system === "Northwind Order to Cash (O2C)");
 
+  const n1Ids = await newPage.evaluate(() => {
+    const store = JSON.parse(localStorage.getItem("srf-decision-record-records-v1") || "{}");
+    return { active: store.activeId, all: Object.keys(store.items || {}) };
+  });
+  const n1Other = n1Ids.all.find((id) => id !== n1Ids.active);
+  check("N1 has a second local record to switch", !!n1Other, JSON.stringify(n1Ids));
+  if (n1Other) {
+    await newPage.select("#local-record-select", n1Other);
+    await newPage.waitForFunction(() => {
+      const n = document.getElementById("working-record-banner");
+      return n && n.hidden;
+    }, { timeout: 15000 });
+    await newPage.select("#local-record-select", n1Ids.active);
+    await newPage.waitForFunction(() => {
+      const n = document.getElementById("working-record-banner");
+      return n && !n.hidden && n.textContent.indexOf("Working record. Not approved.") !== -1;
+    }, { timeout: 15000 });
+  }
+  check("N1 working banner returns after OD4 switch", await newPage.evaluate(() => {
+    const n = document.getElementById("working-record-banner");
+    return n && !n.hidden && n.textContent === "Working record. Not approved.";
+  }));
+
   await newPage.screenshot({ path: path.join(ARTIFACT_DIR, "s42-decision-record-1280.png"), fullPage: true });
   const exported = await newPage.evaluate(() => {
     window.__json = "";
@@ -806,6 +867,25 @@ async function browserTests(tmpDir, browser, base) {
   check("INJ-05 markdown escapes specials",
     mdCell.indexOf("\\|") !== -1 && mdCell.indexOf("\\<") !== -1 && mdCell.indexOf("\\`") !== -1,
     mdCell.slice(0, 400));
+  const mdTitle = await rtPage.evaluate(() => {
+    const api = window.SrfRedteamExport;
+    const state = Object.assign(JSON.parse(localStorage.getItem("srf-redteam-scope-v1")), {
+      system: "Line1\rLine2 <img src=x>"
+    });
+    return api.renderMarkdown(api.buildExportModel({
+      state: state,
+      layers: [{ id: "L1", short: "L1", name: "L1", operating_models: {} }],
+      models: [{ id: "AI-SaaS", name: "AI-SaaS" }],
+      threats: [],
+      generatedAt: "t"
+    }));
+  });
+  const titleLine = mdTitle.split("\n").find((line) => line.indexOf("# ") === 0) || "";
+  check("N3 markdown title escapes system name", titleLine.indexOf("\\<") !== -1 && titleLine.indexOf("\r") === -1, titleLine.slice(0, 200));
+  check("N3 markdown title is one heading", (mdTitle.match(/^# /gm) || []).length === 1, titleLine);
+  const mdSlash = await rtPage.evaluate(() => window.SrfRedteamExport.mdCell("\\<img src=x>\ry"));
+  check("N4 mdCell escapes leading backslash", mdSlash.indexOf("\\\\") !== -1 && mdSlash.indexOf("\\<") !== -1, mdSlash);
+  check("N4 mdCell replaces lone carriage return", mdSlash.indexOf("\r") === -1 && mdSlash.indexOf("<br>") !== -1, mdSlash);
   await rtPage.screenshot({ path: path.join(ARTIFACT_DIR, "s42-redteam-scope-1280.png"), fullPage: true });
   const rtExport = await rtPage.evaluate(() => {
     window.__json = "";
@@ -881,6 +961,27 @@ async function browserTests(tmpDir, browser, base) {
   check("UX-RESP-01 1280 side by side", l1280.side, JSON.stringify(l1280));
   check("UX-RESP-01 390 stacked", l390.stacked, JSON.stringify(l390));
   check("UX-RESP-01 320 no horizontal overflow", !l320.overflow, JSON.stringify(l320));
+  const a11y = await ux.evaluate(() => {
+    const cbs = Array.from(document.querySelectorAll("#context-preview-panel input[type=checkbox]"));
+    const names = cbs.map((cb) => {
+      if (cb.getAttribute("aria-label")) return cb.getAttribute("aria-label");
+      if (cb.labels && cb.labels[0]) return cb.labels[0].textContent;
+      return "";
+    });
+    const head = document.querySelector(".dc-preview-row--head");
+    const row = document.querySelector(".dc-preview-row:not(.dc-preview-row--head)");
+    return {
+      unlabeled: names.filter((n) => !String(n).trim()).length,
+      names: names,
+      headRow: head ? head.getAttribute("role") : "",
+      headRoles: head ? Array.from(head.children).map((c) => c.getAttribute("role")) : [],
+      cellRoles: row ? Array.from(row.children).map((c) => c.getAttribute("role")) : []
+    };
+  });
+  check("N2 preview checkboxes have accessible names", a11y.unlabeled === 0 && a11y.names.some((n) => /Include /i.test(n)), JSON.stringify(a11y.names));
+  check("N2 preview header row role", a11y.headRow === "row");
+  check("N2 preview columnheader roles", a11y.headRoles.every((r) => r === "columnheader") && a11y.headRoles.length === 5, JSON.stringify(a11y.headRoles));
+  check("N2 preview cell roles", a11y.cellRoles.every((r) => r === "cell") && a11y.cellRoles.length === 5, JSON.stringify(a11y.cellRoles));
   await ux.close();
 
   const netPage = await openTool(browser, base, "/tools/decision-record/", []);
@@ -909,6 +1010,168 @@ async function browserTests(tmpDir, browser, base) {
   });
   check("NET-02 accepted transfer 0 requests", netReqs2.length === 0, JSON.stringify(netReqs2.slice(0, 6)));
   await net2.close();
+
+  async function openSecondTab(toolPath) {
+    const page = await browser.newPage();
+    await page.setViewport({ width: 1280, height: 900 });
+    await page.goto(base + toolPath, { waitUntil: "networkidle0", timeout: 60000 });
+    await page.waitForSelector("#f-system, #btn-import", { timeout: 30000 });
+    return page;
+  }
+
+  async function createFromContext(page, file) {
+    await previewFile(page, file);
+    await page.waitForSelector("#dc-preview-fact-system", { timeout: 15000 });
+    await page.click("#dc-preview-fact-system");
+    await page.waitForFunction(() => {
+      const b = document.getElementById("dc-preview-create");
+      return b && !b.disabled;
+    });
+    await page.click("#dc-preview-create");
+  }
+
+  async function twoTabOverwrite(toolPath, recordsKey, label, sourceType) {
+    const tabA = await openTool(browser, base, toolPath, []);
+    await tabA.waitForSelector("#f-system");
+    await tabA.click("#f-system", { clickCount: 3 });
+    await tabA.keyboard.press("Backspace");
+    await tabA.type("#f-system", "Tab record X");
+    await tabA.waitForFunction(() => {
+      const n = document.querySelector("#f-system");
+      return n && n.value === "Tab record X";
+    });
+    const tabB = await openSecondTab(toolPath);
+    await tabB.bringToFront();
+    const envB = validEnvelope();
+    envB.identity.context_id = "ctx-tabb" + label.replace(/[^a-z0-9]/gi, "").slice(0, 8);
+    envB.confirmed_facts = { system: "Made in tab B" };
+    envB.source.source_artifact_type = sourceType;
+    await createFromContext(tabB, writeJson(tmpDir, label + "-b.json", envB));
+    await tabB.waitForFunction((k) => {
+      const store = JSON.parse(localStorage.getItem(k) || "{}");
+      return Object.keys(store.items || {}).some((id) => {
+        const item = store.items[id];
+        return item.system === "Made in tab B" || (item.record && item.record.system === "Made in tab B");
+      });
+    }, { timeout: 15000 }, recordsKey);
+    const envA = validEnvelope();
+    envA.identity.context_id = "ctx-taba" + label.replace(/[^a-z0-9]/gi, "").slice(0, 8);
+    envA.confirmed_facts = { system: "Made in tab A" };
+    envA.source.source_artifact_type = sourceType;
+    await tabA.bringToFront();
+    await createFromContext(tabA, writeJson(tmpDir, label + "-a.json", envA));
+    await new Promise((r) => setTimeout(r, 400));
+    const result = await tabA.evaluate((k, msg) => {
+      const store = JSON.parse(localStorage.getItem(k) || "{}");
+      const systems = Object.keys(store.items || {}).map((id) => {
+        const item = store.items[id];
+        return item.system || (item.record && item.record.system) || "";
+      });
+      const live = document.getElementById("dc-preview-live");
+      const status = document.getElementById("dc-tab-status");
+      const text = ((live && live.textContent) || "") + " " + ((status && status.textContent) || "");
+      const boot = document.getElementById("boot-error");
+      return {
+        systems: systems,
+        stale: text.indexOf("out of date") !== -1 || text.indexOf(msg) !== -1,
+        text: text,
+        bootHidden: !boot || boot.hidden
+      };
+    }, recordsKey, DC.STALE_TAB_MESSAGE);
+    check(label + " Tab B record remains", result.systems.indexOf("Made in tab B") !== -1, JSON.stringify(result.systems));
+    check(label + " Tab B record not overwritten", result.systems.filter((s) => s === "Made in tab B").length === 1, JSON.stringify(result.systems));
+    check(label + " stale Tab A aborted", result.stale, result.text);
+    check(label + " Made in tab A was not saved over Tab B", result.systems.indexOf("Made in tab A") === -1, JSON.stringify(result.systems));
+    await tabA.close();
+    await tabB.close();
+  }
+  await twoTabOverwrite("/tools/decision-record/", "srf-decision-record-records-v1", "B1-ADR", "srf-decision-record");
+  await twoTabOverwrite("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "B1-RT", "srf-redteam-scope");
+
+  async function interceptJsonDownload(page) {
+    await page.evaluate(() => {
+      window.__json = "";
+      const orig = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = function (blob) {
+        if (blob && blob.type === "application/json") blob.text().then((t) => { window.__json = t; });
+        return orig(blob);
+      };
+    });
+  }
+
+  const b3Page = await openTool(browser, base, "/tools/decision-record/", []);
+  await b3Page.waitForSelector("#f-system");
+  await b3Page.click("#f-system", { clickCount: 3 });
+  await b3Page.keyboard.press("Backspace");
+  await b3Page.type("#f-system", "Secret Fictional Codename");
+  await interceptJsonDownload(b3Page);
+  await b3Page.click("#btn-download-context");
+  await b3Page.waitForSelector("#dc-export-download", { timeout: 15000 });
+  await b3Page.type("#dc-export-boundary", "Fictional plant boundary");
+  await b3Page.evaluate(() => {
+    const asOf = document.getElementById("dc-export-asof");
+    asOf.value = "2026-12-22";
+    asOf.dispatchEvent(new Event("change", { bubbles: true }));
+    asOf.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await b3Page.click("#dc-fact-model");
+  await b3Page.waitForFunction(() => {
+    const b = document.getElementById("dc-export-download");
+    return b && !b.disabled;
+  });
+  await b3Page.click("#dc-export-download");
+  await b3Page.waitForFunction(() => window.__json, { timeout: 15000 });
+  const b3Text = await b3Page.evaluate(() => window.__json);
+  check("B3 unchecked system name absent from file", b3Text.indexOf("Secret Fictional Codename") === -1, b3Text.slice(0, 400));
+  const b3Obj = JSON.parse(b3Text);
+  check("B3 source_local_ref is opaque", b3Obj.source.source_local_ref === "adr-record" || /^ADR-\d+$/.test(b3Obj.source.source_local_ref), b3Obj.source.source_local_ref);
+  check("B3 confirmed_facts has only model", Object.keys(b3Obj.confirmed_facts).join(",") === "model", JSON.stringify(b3Obj.confirmed_facts));
+  await b3Page.close();
+
+  const b3Long = await openTool(browser, base, "/tools/decision-record/", []);
+  const longName = "Fictional " + "N".repeat(140);
+  await b3Long.waitForSelector("#f-system");
+  await b3Long.click("#f-system", { clickCount: 3 });
+  await b3Long.keyboard.press("Backspace");
+  await b3Long.type("#f-system", longName);
+  await interceptJsonDownload(b3Long);
+  await b3Long.click("#btn-download-context");
+  await b3Long.waitForSelector("#dc-export-download", { timeout: 15000 });
+  await b3Long.type("#dc-export-boundary", "Fictional plant boundary");
+  await b3Long.evaluate(() => {
+    const asOf = document.getElementById("dc-export-asof");
+    asOf.value = "2026-12-22";
+    asOf.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  await b3Long.click("#dc-fact-model");
+  await b3Long.waitForFunction(() => document.getElementById("dc-export-download") && !document.getElementById("dc-export-download").disabled);
+  await b3Long.click("#dc-export-download");
+  await b3Long.waitForFunction(() => window.__json, { timeout: 15000 });
+  const b3LongText = await b3Long.evaluate(() => window.__json);
+  check("B3 long unchecked system does not break export", b3LongText.charAt(0) === "{", b3LongText.slice(0, 120));
+  check("B3 long system name absent from file", b3LongText.indexOf(longName) === -1);
+  await b3Long.close();
+
+  const b2Page = await openTool(browser, base, "/tools/decision-record/", []);
+  const toStringEnv = validEnvelope();
+  toStringEnv.confirmed_facts.model = "toString";
+  await previewFile(b2Page, writeJson(tmpDir, "b2-tostring.json", toStringEnv));
+  await b2Page.waitForFunction(() => {
+    const n = document.getElementById("dc-preview-live") || document.querySelector("#context-preview-panel p");
+    return n && n.textContent;
+  }, { timeout: 15000 });
+  await b2Page.reload({ waitUntil: "networkidle0", timeout: 60000 });
+  await b2Page.waitForSelector("#f-system, #boot-error", { timeout: 30000 });
+  const b2Reload = await b2Page.evaluate(() => {
+    const boot = document.getElementById("boot-error");
+    return {
+      bootHidden: !boot || boot.hidden,
+      system: (document.getElementById("f-system") || {}).value || "",
+      selCount: document.querySelectorAll("#local-record-select option").length
+    };
+  });
+  check("B2 ADR reload stays clean after toString preview", b2Reload.bootHidden && b2Reload.system !== undefined, JSON.stringify(b2Reload));
+  await b2Page.close();
 
   const NATIVE_MAX = 1048576;
   async function oversize(tool, storeKey, existing, ready, label) {

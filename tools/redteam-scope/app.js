@@ -4190,6 +4190,31 @@
     return dc().loadRecordStore(dc().RT_RECORDS_KEY);
   }
 
+  var rtTabGuard = null;
+  function ensureRtGuard() {
+    var DC = dc();
+    if (!DC) return null;
+    if (!rtTabGuard) {
+      rtTabGuard = DC.createTabGuard();
+      DC.attachStorageGuard(DC.RT_RECORDS_KEY, rtTabGuard, showRtStale);
+    }
+    return rtTabGuard;
+  }
+
+  function showRtStale() {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = dc().STALE_TAB_MESSAGE;
+  }
+
+  function hideRtStale() {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = true;
+    node.textContent = "";
+  }
+
   function itemLabel(id, item) {
     var sys = (item && (item.system || (item.record && item.record.system))) || "";
     return id + (sys ? " (" + sys + ")" : "");
@@ -4199,6 +4224,8 @@
     var DC = dc();
     if (!DC) return;
     var store = loadRtStore();
+    var guard = ensureRtGuard();
+    if (guard && guard.moved(store)) showRtStale();
     DC.setWorkingBanner($("#working-record-banner"), !!store.workingFromTransfer);
     var sel = $("#local-record-select");
     if (sel) {
@@ -4227,16 +4254,24 @@
   }
 
   function preserveActiveInto(store) {
+    var DC = dc();
+    var guard = ensureRtGuard();
     var ids = Object.keys(store.items);
-    if (!store.activeId) store.activeId = dc().newId("RT", ids);
-    store.items[store.activeId] = {
-      id: store.activeId,
+    var targetId = guard && guard.loadedActiveId();
+    if (!targetId) targetId = DC.newId("RT", ids);
+    if (store.items[targetId] && store.items[targetId].id && store.items[targetId].id !== targetId) {
+      return "";
+    }
+    var prev = store.items[targetId];
+    store.items[targetId] = {
+      id: targetId,
       system: state.system || "",
-      context_id: (store.items[store.activeId] && store.items[store.activeId].context_id) || "",
-      local_namespace: (store.items[store.activeId] && store.items[store.activeId].local_namespace) || "",
+      context_id: (prev && prev.context_id) || "",
+      local_namespace: (prev && prev.local_namespace) || "",
+      workingFromTransfer: !!(prev && prev.workingFromTransfer),
       record: persistableState()
     };
-    return store.activeId;
+    return targetId;
   }
 
   function applyRtRecord(record) {
@@ -4275,7 +4310,7 @@
       autonomyConflict: autonomyConflict(),
       omittedFields: rtOmitted(),
       sourceArtifactType: "srf-redteam-scope",
-      sourceLocalRef: store.activeId || state.system || "rt-record",
+      sourceLocalRef: store.activeId || "rt-record",
       localNamespace: "local:rt-tool",
       oversightVersion: state.oversightLevelsVersion || "1.1",
       onDownload: function (built) {
@@ -4292,6 +4327,12 @@
   function commitRtTransfer(selected, envelope, live) {
     var DC = dc();
     var store = loadRtStore();
+    var guard = ensureRtGuard();
+    if (guard && guard.moved(store)) {
+      live.textContent = DC.STALE_TAB_MESSAGE;
+      showRtStale();
+      return;
+    }
     var preservedId = preserveActiveInto(store);
     if (!preservedId) {
       live.textContent = "Could not preserve the open record. No records were changed.";
@@ -4317,6 +4358,7 @@
       system: next.system || "",
       context_id: envelope.identity.context_id,
       local_namespace: envelope.identity.local_namespace,
+      workingFromTransfer: true,
       record: next
     };
     store.activeId = newId;
@@ -4350,6 +4392,8 @@
       live.textContent = wrote.error;
       return;
     }
+    if (guard) guard.capture(store);
+    hideRtStale();
     ui.view = "configure";
     state = next;
     var panel = $("#context-preview-panel");
@@ -4415,13 +4459,16 @@
   function switchRtRecord(nextId) {
     var DC = dc();
     var store = loadRtStore();
+    var guard = ensureRtGuard();
+    if (guard && guard.moved(store)) {
+      showRtStale();
+      var selNow = $("#local-record-select");
+      if (selNow) selNow.value = guard.loadedActiveId() || "";
+      return;
+    }
     if (!nextId || nextId === store.activeId) return;
     if (!store.items[nextId]) return;
-    var previousId = store.activeId;
     preserveActiveInto(store);
-    if (previousId && store.items[previousId] && previousId !== nextId) {
-      /* keep the preserved identifier */
-    }
     var incoming = store.items[nextId];
     store.activeId = nextId;
     store.workingFromTransfer = !!incoming.workingFromTransfer;
@@ -4431,6 +4478,8 @@
       { key: STORE_KEY, value: JSON.stringify(rec) }
     ]);
     if (!wrote.ok) return;
+    if (guard) guard.capture(store);
+    hideRtStale();
     applyRtRecord(rec);
   }
 
@@ -4439,6 +4488,11 @@
     var sel = $("#local-record-select");
     var id = sel && sel.value;
     var store = loadRtStore();
+    var guard = ensureRtGuard();
+    if (guard && guard.moved(store)) {
+      showRtStale();
+      return;
+    }
     if (!id || !store.items[id]) return;
     if (!window.confirm("Delete this local record from this device? The active form is kept if this is not the open record.")) return;
     if (id === store.activeId) {
@@ -4452,6 +4506,8 @@
           { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
           { key: STORE_KEY, value: JSON.stringify(rec) }
         ]);
+        if (guard) guard.capture(store);
+        hideRtStale();
         applyRtRecord(rec);
       } else {
         store.activeId = "";
@@ -4461,12 +4517,16 @@
           { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
           { key: STORE_KEY, value: JSON.stringify(fresh) }
         ]);
+        if (guard) guard.capture(store);
+        hideRtStale();
         applyRtRecord(fresh);
       }
       return;
     }
     delete store.items[id];
     DC.atomicTransaction([{ key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) }]);
+    if (guard) guard.capture(store);
+    hideRtStale();
     refreshDeploymentUi();
   }
 
@@ -4487,6 +4547,8 @@
     var del = $("#btn-delete-local-record");
     if (del) del.addEventListener("click", deleteRtRecord);
     refreshDeploymentUi();
+    var bootGuard = ensureRtGuard();
+    if (bootGuard) bootGuard.capture(loadRtStore());
   }
 
   /* ---------- lifecycle ---------- */

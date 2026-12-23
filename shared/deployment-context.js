@@ -24,6 +24,7 @@
   var DELETE_REPORT_LABEL = "Delete report";
   var DELETE_RECORD_LABEL = "Delete local record";
   var IDENTITY_ACK = "This system name already appears on a local record with a different context identifier. Create a distinct new record.";
+  var STALE_TAB_MESSAGE = "This page is out of date because another tab changed local records. Reload this page. No records were changed.";
 
   var CORE_MODELS = {
     "AI-SaaS": true,
@@ -347,7 +348,7 @@
       var names = ownNames(cur);
       for (var n = 0; n < names.length; n += 1) {
         var key = names[n];
-        if (NATIVE_MARKERS[key]) return key;
+        if (hasOwn(NATIVE_MARKERS, key)) return key;
         if (hasOwn(cur, key)) stack.push({ value: cur[key], path: item.path + "." + key });
       }
     }
@@ -379,9 +380,13 @@
     var names = ownNames(obj);
     var extra = [];
     for (var i = 0; i < names.length; i += 1) {
-      if (!allowed[names[i]]) extra.push(names[i]);
+      if (!hasOwn(allowed, names[i])) extra.push(names[i]);
     }
     return extra;
+  }
+
+  function allowedValue(set, value) {
+    return typeof value === "string" && hasOwn(set, value);
   }
 
   function validateEnvelope(data, destTool) {
@@ -496,25 +501,25 @@
       factCount += 1;
     }
     if (hasOwn(facts, "model")) {
-      if (!ALL_MODELS[facts.model]) {
+      if (!allowedValue(ALL_MODELS, facts.model)) {
         return "This file names an operating model this transfer cannot read. Reopen a corrected context file.";
       }
       factCount += 1;
     }
     if (hasOwn(facts, "vertical")) {
-      if (!VERTICALS[facts.vertical]) {
+      if (!allowedValue(VERTICALS, facts.vertical)) {
         return "This file names an industry context this transfer cannot read. Reopen a corrected context file.";
       }
       factCount += 1;
     }
     if (hasOwn(facts, "autonomy")) {
-      if (!AUTONOMY[facts.autonomy]) {
+      if (!allowedValue(AUTONOMY, facts.autonomy)) {
         return "This file names an autonomy level this transfer cannot read. Reopen a corrected context file.";
       }
       factCount += 1;
     }
     if (hasOwn(facts, "override")) {
-      if (!OVERRIDE[facts.override]) {
+      if (!allowedValue(OVERRIDE, facts.override)) {
         return "This file names an override tier this transfer cannot read. Reopen a corrected context file.";
       }
       factCount += 1;
@@ -527,7 +532,7 @@
         return "This file has an invalid omitted-fields list. Reopen a corrected context file.";
       }
       for (var om = 0; om < data.omitted_fields.length; om += 1) {
-        if (!OMITTED_ENUM[data.omitted_fields[om]]) {
+        if (!allowedValue(OMITTED_ENUM, data.omitted_fields[om])) {
           return "This file lists an omitted field name this transfer does not allow. Reopen a corrected context file.";
         }
       }
@@ -595,7 +600,7 @@
   }
 
   function badgeForModel(model) {
-    if (CORE_MODELS[model]) return { badge: "Exact match", selectable: true, reason: "" };
+    if (allowedValue(CORE_MODELS, model)) return { badge: "Exact match", selectable: true, reason: "" };
     if (model === "Self-Managed") {
       return {
         badge: "Check this",
@@ -1090,8 +1095,11 @@
     var table = el("div", "dc-preview-table");
     table.setAttribute("role", "table");
     var head = el("div", "dc-preview-row dc-preview-row--head");
+    head.setAttribute("role", "row");
     ["Field", "Source value", "Proposed destination value", "Text badge", "Include"].forEach(function (h) {
-      head.appendChild(el("div", "dc-preview-cell", h));
+      var th = el("div", "dc-preview-cell", h);
+      th.setAttribute("role", "columnheader");
+      head.appendChild(th);
     });
     table.appendChild(head);
     var boxes = {};
@@ -1099,24 +1107,30 @@
     rows.forEach(function (row, idx) {
       var r = el("div", "dc-preview-row");
       r.setAttribute("role", "row");
-      r.appendChild(el("div", "dc-preview-cell dc-preview-field", row.label || row.field));
-      r.appendChild(el("div", "dc-preview-cell dc-preview-source", row.badge === "Never moves" ? "" : (row.source || "")));
-      r.appendChild(el("div", "dc-preview-cell dc-preview-dest", row.dest || ""));
-      var badge = el("div", "dc-preview-cell dc-badge", "[" + row.badge + "]");
+      function cell(cls, text) {
+        var c = el("div", cls, text);
+        c.setAttribute("role", "cell");
+        return c;
+      }
+      r.appendChild(cell("dc-preview-cell dc-preview-field", row.label || row.field));
+      r.appendChild(cell("dc-preview-cell dc-preview-source", row.badge === "Never moves" ? "" : (row.source || "")));
+      r.appendChild(cell("dc-preview-cell dc-preview-dest", row.dest || ""));
+      var badge = cell("dc-preview-cell dc-badge", "[" + row.badge + "]");
       if (row.reason) badge.appendChild(el("p", "dc-badge__reason", row.reason));
       r.appendChild(badge);
-      var cell = el("div", "dc-preview-cell");
+      var includeCell = cell("dc-preview-cell", null);
       if (row.selectable) {
         var cb = el("input");
         cb.type = "checkbox";
         cb.id = "dc-preview-fact-" + row.field;
         cb.checked = false;
-        cell.appendChild(cb);
+        cb.setAttribute("aria-label", "Include " + (row.label || row.field));
+        includeCell.appendChild(cb);
         boxes[row.field] = cb;
       } else {
-        cell.appendChild(el("span", "dc-muted", "n/a"));
+        includeCell.appendChild(el("span", "dc-muted", "n/a"));
       }
-      r.appendChild(cell);
+      r.appendChild(includeCell);
       table.appendChild(r);
       row._index = idx;
     });
@@ -1227,6 +1241,42 @@
     };
   }
 
+  function storeFingerprint(store) {
+    return JSON.stringify({
+      activeId: store && typeof store.activeId === "string" ? store.activeId : "",
+      items: store && store.items ? store.items : {}
+    });
+  }
+
+  function createTabGuard() {
+    var loadedActiveId = "";
+    var fingerprint = "";
+    var stale = false;
+    return {
+      capture: function (store) {
+        loadedActiveId = store && typeof store.activeId === "string" ? store.activeId : "";
+        fingerprint = storeFingerprint(store);
+        stale = false;
+      },
+      loadedActiveId: function () { return loadedActiveId; },
+      markStale: function () { stale = true; },
+      moved: function (store) {
+        if (stale) return true;
+        return storeFingerprint(store) !== fingerprint;
+      }
+    };
+  }
+
+  function attachStorageGuard(recordsKey, guard, onStale) {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    window.addEventListener("storage", function (ev) {
+      if (ev.key === recordsKey || ev.key === null) {
+        guard.markStale();
+        if (typeof onStale === "function") onStale();
+      }
+    });
+  }
+
   function identityCollision(store, systemName, contextId) {
     if (!systemName) return { hit: false };
     var hits = [];
@@ -1272,6 +1322,7 @@
     CANCEL_LABEL: CANCEL_LABEL,
     DELETE_REPORT_LABEL: DELETE_REPORT_LABEL,
     DELETE_RECORD_LABEL: DELETE_RECORD_LABEL,
+    STALE_TAB_MESSAGE: STALE_TAB_MESSAGE,
     REPORTS_KEY: REPORTS_KEY,
     DUTIES_KEY: DUTIES_KEY,
     ADR_RECORDS_KEY: ADR_RECORDS_KEY,
@@ -1299,6 +1350,9 @@
     setWorkingBanner: setWorkingBanner,
     loadReports: loadReports,
     loadRecordStore: loadRecordStore,
+    createTabGuard: createTabGuard,
+    attachStorageGuard: attachStorageGuard,
+    allowedValue: allowedValue,
     identityCollision: identityCollision,
     reportsPayload: reportsPayload,
     nowRfc3339: nowRfc3339
