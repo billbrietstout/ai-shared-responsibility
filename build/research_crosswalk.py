@@ -219,16 +219,140 @@ def last_match_alias_map(crosswalk):
 
 
 def unique_alias_violations(crosswalk):
+    return global_alias_violations(crosswalk)
+
+
+def global_alias_violations(records):
+    """Every non-empty alias resolves to exactly one canonical identity."""
     seen = {}
     dupes = []
-    for c in crosswalk:
+    for c in records:
         cid = c["canonical_source_id"]
-        for a in c["aliases"]:
+        aliases = list(c.get("aliases") or [])
+        if cid not in aliases:
+            aliases.append(cid)
+        for a in aliases:
+            if not a:
+                continue
             if a in seen and seen[a] != cid:
                 dupes.append((a, seen[a], cid))
             else:
                 seen[a] = cid
     return dupes
+
+
+def d2_shortest_violations(overlay):
+    """D2: merged catalog groups use the shortest stable canonical anchor."""
+    fails = []
+    for group in overlay.get("d2_merge_shared_url_groups") or []:
+        cid = group["canonical_source_id"]
+        members = [cid, *(group.get("aliases") or [])]
+        expected = shortest_canonical(members)
+        if cid != expected:
+            fails.append((cid, expected, members))
+    return fails
+
+
+HTTP_URL_RE = re.compile(r"https?://[^\s)\]>\"']+", re.I)
+MONTH_LOOKUP = {
+    "jan": 1, "january": 1,
+    "feb": 2, "february": 2,
+    "mar": 3, "march": 3,
+    "apr": 4, "april": 4,
+    "may": 5,
+    "jun": 6, "june": 6,
+    "jul": 7, "july": 7,
+    "aug": 8, "august": 8,
+    "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10,
+    "nov": 11, "november": 11,
+    "dec": 12, "december": 12,
+}
+
+
+def first_http_url(text):
+    if not text:
+        return ""
+    m = HTTP_URL_RE.search(text)
+    return m.group(0).rstrip(".,;") if m else ""
+
+
+def arxiv_abs_url(text):
+    aid = arxiv_id_from_text(text or "")
+    if not aid:
+        return ""
+    return f"https://arxiv.org/abs/{aid}"
+
+
+def parse_publication_date(year, date_text):
+    """Return (publication_date, date_precision) without inventing unknown dates.
+
+    Recognizes ISO day, month-day-year, month-year, and year-only forms used in
+    the catalog and the research register. Unknown text stays unknown.
+    """
+    text = (date_text or "").strip()
+    year_s = str(year).strip() if year not in (None, "") else ""
+
+    iso = re.search(r"\b(\d{4})-(\d{2})-(\d{2})\b", text)
+    if iso:
+        return f"{iso.group(1)}-{iso.group(2)}-{iso.group(3)}", "day"
+
+    mdy = re.search(r"\b([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})\b", text)
+    if mdy and mdy.group(1).lower() in MONTH_LOOKUP:
+        return mdy.group(0), "day"
+
+    my = re.search(r"\b([A-Za-z]+)\s+(\d{4})\b", text)
+    if my and my.group(1).lower() in MONTH_LOOKUP:
+        return my.group(0), "month"
+
+    yonly = re.search(r"\b((?:19|20)\d{2})\b", text)
+    if yonly:
+        return yonly.group(1), "year"
+
+    if re.fullmatch(r"(?:19|20)\d{2}", year_s):
+        return year_s, "year"
+
+    if not text and not year_s:
+        return "", "unknown"
+    return text or year_s, "unknown"
+
+
+def sdp_expected_from_record(rec):
+    """N-8: derive SDP H1 from stored provenance_class and basis, never from sdp_provenance."""
+    cites = bool(rec.get("basis") == "documented-finding") or bool(
+        rec.get("record_role") == "site-synthesized-gap" and rec.get("claim_type") == "research-question" and rec.get("basis") != "editorial-position"
+    )
+    return derive_sdp_provenance(
+        rec.get("provenance_class"),
+        basis=rec.get("basis"),
+        cites_sources=cites,
+    )
+
+
+def is_primary_verified(rec, overlay):
+    """True when a stored value was confirmed against a primary source."""
+    depth = rec.get("access_depth")
+    if depth in ("passage-reviewed", "full-text-reviewed", "abstract-only") and rec.get("reviewed_on"):
+        return True
+    aid = arxiv_id_from_text(rec.get("canonical_source_id") or "") or arxiv_id_from_text(
+        " ".join(rec.get("aliases") or [])
+    )
+    row = d9_inspection_by_arxiv_id(overlay).get(aid or "")
+    if row and row.get("status") == "confirmed":
+        return True
+    return False
+
+
+def verified_on_value(rec, overlay):
+    if not is_primary_verified(rec, overlay):
+        return None
+    aid = arxiv_id_from_text(rec.get("canonical_source_id") or "") or arxiv_id_from_text(
+        " ".join(rec.get("aliases") or [])
+    )
+    row = d9_inspection_by_arxiv_id(overlay).get(aid or "")
+    if row and row.get("status") == "confirmed" and row.get("inspected_on"):
+        return row["inspected_on"]
+    return rec.get("reviewed_on") or None
 
 
 def host_of(url):

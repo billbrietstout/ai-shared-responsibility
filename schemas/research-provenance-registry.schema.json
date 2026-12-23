@@ -33,6 +33,226 @@
         "snapshot_date",
         "changelog"
       ]
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/registry_record"
+      }
+    },
+    "public_records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/public_record"
+      }
+    }
+  },
+  "$defs": {
+    "provenance_class": {
+      "type": "string",
+      "enum": [
+        "official-srf",
+        "external-source",
+        "srf-extension",
+        "site-interpretation"
+      ]
+    },
+    "sdp_provenance": {
+      "type": "string",
+      "enum": [
+        "published_source",
+        "site_defined",
+        "site_synthesized"
+      ]
+    },
+    "lifecycle_state": {
+      "type": "string",
+      "enum": [
+        "active",
+        "pending_effective_date",
+        "superseded",
+        "deprecated"
+      ]
+    },
+    "source_kind": {
+      "type": "string",
+      "enum": [
+        "law-regulation",
+        "standard",
+        "framework-guidance",
+        "paper",
+        "talk",
+        "secondary-web-summary",
+        ""
+      ]
+    },
+    "date_precision": {
+      "type": "string",
+      "enum": [
+        "year",
+        "month",
+        "day",
+        "unknown"
+      ]
+    },
+    "access_depth": {
+      "type": "string",
+      "enum": [
+        "full-text-reviewed",
+        "passage-reviewed",
+        "abstract-only",
+        "inventory-only",
+        "not-opened"
+      ]
+    },
+    "boundary_class": {
+      "type": "string",
+      "enum": [
+        "public-open",
+        "restricted-excluded",
+        "commercial-excluded"
+      ]
+    },
+    "iso_date_or_null": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "registry_record": {
+      "type": "object",
+      "required": [
+        "canonical_source_id",
+        "aliases",
+        "title",
+        "publisher",
+        "publication_date",
+        "date_precision",
+        "url",
+        "provenance_class",
+        "sdp_provenance",
+        "source_kind",
+        "access_depth",
+        "verified_on",
+        "boundary_class",
+        "lifecycle_state"
+      ],
+      "properties": {
+        "canonical_source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "title": {
+          "type": "string"
+        },
+        "publisher": {
+          "type": "string"
+        },
+        "publication_date": {
+          "type": "string"
+        },
+        "date_precision": {
+          "$ref": "#/$defs/date_precision"
+        },
+        "url": {
+          "type": "string"
+        },
+        "provenance_class": {
+          "$ref": "#/$defs/provenance_class"
+        },
+        "sdp_provenance": {
+          "$ref": "#/$defs/sdp_provenance"
+        },
+        "source_kind": {
+          "$ref": "#/$defs/source_kind"
+        },
+        "access_depth": {
+          "$ref": "#/$defs/access_depth"
+        },
+        "verified_on": {
+          "$ref": "#/$defs/iso_date_or_null"
+        },
+        "boundary_class": {
+          "$ref": "#/$defs/boundary_class"
+        },
+        "lifecycle_state": {
+          "$ref": "#/$defs/lifecycle_state"
+        }
+      },
+      "additionalProperties": true
+    },
+    "public_record": {
+      "type": "object",
+      "required": [
+        "canonical_source_id",
+        "aliases",
+        "title",
+        "publisher",
+        "publication_date",
+        "date_precision",
+        "url",
+        "provenance_class",
+        "sdp_provenance",
+        "source_kind",
+        "access_depth",
+        "verified_on",
+        "boundary_class",
+        "lifecycle_state"
+      ],
+      "properties": {
+        "canonical_source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance_class": {
+          "$ref": "#/$defs/provenance_class"
+        },
+        "sdp_provenance": {
+          "$ref": "#/$defs/sdp_provenance"
+        },
+        "source_kind": {
+          "type": "string",
+          "enum": [
+            "law-regulation",
+            "standard",
+            "framework-guidance",
+            "paper",
+            "talk",
+            "secondary-web-summary"
+          ]
+        },
+        "lifecycle_state": {
+          "$ref": "#/$defs/lifecycle_state"
+        },
+        "verified_on": {
+          "$ref": "#/$defs/iso_date_or_null"
+        },
+        "date_precision": {
+          "$ref": "#/$defs/date_precision"
+        },
+        "boundary_class": {
+          "$ref": "#/$defs/boundary_class"
+        }
+      },
+      "additionalProperties": true
     }
   }
 }

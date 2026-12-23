@@ -21,18 +21,26 @@ if HERE not in sys.path:
 
 import research_crosswalk as cx  # noqa: E402
 
-REGISTRY_VERSION = "rpr-2026.12.23.1"
+REGISTRY_VERSION = "rpr-2026.12.23.2"
 SCHEMA_VERSION = "research-provenance-registry/0.1"
 BUILT_ON = "2026-12-23"
 CHANGELOG = [
     {
-        "version": REGISTRY_VERSION,
+        "version": "rpr-2026.12.23.1",
         "change_type": "derived-view-promotion",
         "summary": (
             "First develop promotion of the derived research provenance registry. "
             "Applies S24 D1 through D10. Does not change live /sources/ display."
         ),
-    }
+    },
+    {
+        "version": REGISTRY_VERSION,
+        "change_type": "review-fix",
+        "summary": (
+            "Set verified_on only on primary-source inspections, unique gap aliases, "
+            "arxiv abs URLs on ext-arxiv records, human date precision, and item schemas."
+        ),
+    },
 ]
 
 
@@ -72,17 +80,6 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def date_precision(year, date_text):
-    text = (date_text or "").strip()
-    if text and len(text) >= 10 and text[4] == "-" and text[7] == "-":
-        return text[:10], "day"
-    if year and str(year).isdigit() and len(str(year)) == 4:
-        return str(year), "year"
-    if not text and not year:
-        return "", "unknown"
-    return text or str(year), "unknown"
-
-
 def access_for(cid, findings_by_cid, papers_by_cid, in_catalog):
     depths = [f.get("access_depth") for f in findings_by_cid.get(cid, []) if f.get("access_depth")]
     rank = {d: i for i, d in enumerate(cx.ACCESS_DEPTHS)}
@@ -115,7 +112,6 @@ def main(argv=None):
     pub = load_json(os.path.join(data, "research-index", "public-summary.json"))
     commit = overlay.get("source_snapshot_commit") or subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"]).decode().strip()
     dropped = cx.d7_dropped(overlay)
-    alias_map = cx.last_match_alias_map(ri["crosswalk"])
     catalog = {e["anchor"]: e for e in sources_doc["entries"]}
 
     findings_by_cid = {}
@@ -161,9 +157,24 @@ def main(argv=None):
             or (paper_rows[0].get("org") if paper_rows else "")
         )
         url = (cat or {}).get("url") or c.get("url") or (syn or {}).get("url") or (paper_rows[0].get("url") if paper_rows else "")
+        if not url:
+            loc = (finding_rows[0].get("locator") if finding_rows else "") or ""
+            url = cx.arxiv_abs_url(cid) or cx.arxiv_abs_url(" ".join(c.get("aliases") or [])) or cx.first_http_url(loc)
+        aid = cx.arxiv_id_from_text(cid) or cx.arxiv_id_from_text(" ".join(c.get("aliases") or []))
+        d9_meta = d9.get(aid or "") or {}
+        if d9_meta.get("title"):
+            c_title_override = d9_meta["title"]
+        else:
+            c_title_override = None
+        if d9_meta.get("publisher") and (not publisher or publisher == "External"):
+            publisher = d9_meta["publisher"]
+        if (not publisher or publisher == "External") and url and "arxiv.org" in url:
+            publisher = "arXiv"
         year = (cat or {}).get("year") or ""
         date_text = (syn or {}).get("date") or (paper_rows[0].get("date") if paper_rows else "")
-        pub_date, precision = date_precision(year, date_text)
+        if not date_text and finding_rows:
+            date_text = finding_rows[0].get("source_version") or ""
+        pub_date, precision = cx.parse_publication_date(year, date_text)
         source_kind = c.get("source_kind") or (cat or {}).get("kind") or (syn or {}).get("source_kind")
         resolved_kind = cx.kind_resolution_for(cid, overlay)
         if resolved_kind:
@@ -179,7 +190,7 @@ def main(argv=None):
         access_depth = access_for(cid, findings_by_cid, papers_by_cid, in_catalog)
         reviewed_on = ""
         if access_depth in ("full-text-reviewed", "passage-reviewed", "abstract-only"):
-            reviewed_on = (finding_rows[0].get("reviewed_on") if finding_rows else "") or "2026-12-15"
+            reviewed_on = (finding_rows[0].get("reviewed_on") if finding_rows else "") or ""
 
         catalog_origin = (cat or {}).get("origin") or ""
         aliases = sorted(set(c["aliases"]) | {cid})
@@ -190,7 +201,7 @@ def main(argv=None):
         rec = {
             "canonical_source_id": cid,
             "aliases": aliases,
-            "title": c.get("title") or (cat or {}).get("title") or "",
+            "title": c_title_override or c.get("title") or (cat or {}).get("title") or "",
             "publisher": publisher,
             "org": c.get("org") or publisher,
             "publication_date": pub_date,
@@ -202,7 +213,7 @@ def main(argv=None):
             "source_kind": source_kind,
             "access_depth": access_depth,
             "reviewed_on": reviewed_on,
-            "verified_on": BUILT_ON,
+            "verified_on": None,
             "boundary_class": "public-open",
             "lifecycle_state": "active",
             "link_status": "unchecked",
@@ -221,6 +232,7 @@ def main(argv=None):
         if provenance_class == "external-source" and source_kind not in cx.SOURCE_KIND_6:
             rec["source_kind"] = "paper"
             rec["source_kind_gap_note"] = "Defaulted to paper because no shared kind was recorded."
+        rec["verified_on"] = cx.verified_on_value(rec, overlay)
         records.append(rec)
 
     # Site-synthesized gap and area records (not external publications)
@@ -230,7 +242,8 @@ def main(argv=None):
         sdp = cx.derive_sdp_provenance(g["provenance_class"], basis=g.get("basis"), cites_sources=cites)
         item = {
             "canonical_source_id": g["id"],
-            "aliases": [g["id"], g.get("alias_set_id") or ""],
+            "alias_set_id": g.get("alias_set_id") or "",
+            "aliases": [g["id"]],
             "title": g.get("question") or g["id"],
             "publisher": "aisharedresponsibility.com",
             "org": "aisharedresponsibility.com",
@@ -243,13 +256,13 @@ def main(argv=None):
             "source_kind": "",
             "access_depth": "inventory-only",
             "reviewed_on": g.get("evidence_reviewed", {}).get("reviewed_on") or "",
-            "verified_on": BUILT_ON,
+            "verified_on": None,
             "boundary_class": "public-open",
             "lifecycle_state": "active",
             "link_status": "unchecked",
             "link_checked_on": "",
             "catalog_origin": "research-gap",
-            "in_public_registry": True,
+            "in_public_registry": False,
             "registry_exclusion_reason": "",
             "claim_type": g.get("claim_type"),
             "basis": g.get("basis"),

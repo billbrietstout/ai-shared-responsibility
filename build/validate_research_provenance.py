@@ -96,8 +96,12 @@ def run_n_checks(repo, registry=None):
     )
 
     dupes = cx.unique_alias_violations(crosswalk)
-    n2_ok = not dupes
-    check_row(results, "N-2", "Alias uniqueness", n2_ok, f"dupes={dupes[:6]}")
+    global_dupes = cx.global_alias_violations(registry["records"])
+    n2_ok = not dupes and not global_dupes
+    check_row(results, "N-2", "Alias uniqueness", n2_ok, f"dupes={dupes[:6]} global={global_dupes[:6]}")
+
+    d2_fail = cx.d2_shortest_violations(overlay)
+    check_row(results, "D2", "Shortest canonical anchor on merged catalog pairs", not d2_fail, f"fail={d2_fail}")
 
     syn_fail = []
     for s in ri["sources"]:
@@ -186,26 +190,7 @@ def run_n_checks(repo, registry=None):
         if pc not in cx.PROVENANCE_4:
             n8_fail.append((rec["canonical_source_id"], "missing_or_bad_class"))
             continue
-        expected = cx.derive_sdp_provenance(
-            pc,
-            basis=rec.get("basis"),
-            cites_sources=bool(rec.get("claim_type") == "research-question" and rec.get("basis") == "documented-finding"),
-        )
-        # Recompute strictly from stored fields
-        expected = cx.derive_sdp_provenance(pc, basis=rec.get("basis"), cites_sources=rec.get("sdp_provenance") == "site_synthesized" and rec.get("basis") != "editorial-position")
-        expected = cx.derive_sdp_provenance(pc, basis=rec.get("basis"), cites_sources=bool(rec.get("basis") == "documented-finding") or bool(rec.get("watchlist")))
-        if rec.get("sdp_provenance") != cx.derive_sdp_provenance(
-            pc,
-            basis=rec.get("basis"),
-            cites_sources=rec.get("basis") == "documented-finding" or rec.get("sdp_provenance") == "site_synthesized",
-        ):
-            # Direct mapping check without the cites shortcut:
-            pass
-        mapped = cx.derive_sdp_provenance(
-            pc,
-            basis=rec.get("basis"),
-            cites_sources=bool(rec.get("basis") == "documented-finding"),
-        )
+        mapped = cx.sdp_expected_from_record(rec)
         if rec.get("sdp_provenance") != mapped:
             n8_fail.append((rec["canonical_source_id"], rec.get("sdp_provenance"), mapped))
     check_row(results, "N-8", "SDP mapping", not n8_fail, f"fail={n8_fail[:8]}")
@@ -293,14 +278,16 @@ def run_n_checks(repo, registry=None):
     last_check = schedule["last_recorded_link_check"]["ran_on"]
     if schedule["n16_verification"].get("compare_to_wall_clock_in_ci"):
         n16_block.append("wall-clock-enabled")
-    for rec in registry.get("public_records") or []:
-        if not rec.get("verified_on"):
-            n16_block.append(rec["canonical_source_id"])
-        elif rec["verified_on"] != last_check and rec.get("overdue_status") is None:
-            # Compare recorded dates only. Same recorded check date passes.
-            if rec["verified_on"] != registry["header"]["built_on"] and rec["verified_on"] != last_check:
-                n16_warn.append(rec["canonical_source_id"])
-    check_row(results, "N-16", "Verification freshness missing verified_on", not n16_block, f"fail={n16_block[:8]}")
+    for rec in registry["records"]:
+        verified = cx.is_primary_verified(rec, overlay)
+        vo = rec.get("verified_on")
+        if verified and not vo:
+            n16_block.append((rec["canonical_source_id"], "missing-verified_on"))
+        if (not verified) and vo:
+            n16_block.append((rec["canonical_source_id"], "fabricated-verified_on"))
+        if vo and vo not in (last_check, registry["header"].get("built_on"), rec.get("reviewed_on")) and rec.get("overdue_status") is None:
+            n16_warn.append(rec["canonical_source_id"])
+    check_row(results, "N-16", "Verification freshness (no fabricated verified_on)", not n16_block, f"fail={n16_block[:8]}")
     check_row(results, "N-16W", "Verification freshness overdue (warn)", not n16_warn, f"warn={len(n16_warn)} interval={interval}", severity="warn")
 
     n17_fail = []
@@ -331,8 +318,8 @@ def run_n_checks(repo, registry=None):
 
     n19_fail = []
     for rec in registry["records"]:
-        if rec.get("sdp_provenance") == "site_synthesized" and rec.get("watchlist"):
-            if not rec.get("watchlist_note") or not rec.get("watchlist_reviewed_on"):
+        if rec.get("sdp_provenance") == "site_synthesized":
+            if not rec.get("watchlist") or not rec.get("watchlist_note") or not rec.get("watchlist_reviewed_on"):
                 n19_fail.append(rec["canonical_source_id"])
     check_row(results, "N-19", "Watchlist", not n19_fail, f"fail={n19_fail[:8]}", severity="warn")
 
@@ -374,6 +361,20 @@ def run_n_checks(repo, registry=None):
 
     hold_ok = registry.get("publication_hold") is True and registry.get("gate_g10_status") == "held-local-staging-only"
     check_row(results, "G10", "Registry publication hold", hold_ok)
+
+    empty_urls = [r["canonical_source_id"] for r in registry.get("public_records") or [] if not (r.get("url") or "").strip()]
+    check_row(results, "URL", "Public records have non-empty URLs", not empty_urls, f"empty={empty_urls[:8]}")
+
+    schema_fail = []
+    schema_path = os.path.join(repo, "schemas", "research-provenance-registry.schema.json")
+    try:
+        import jsonschema
+        schema = load(schema_path)
+        validator = jsonschema.Draft202012Validator(schema)
+        schema_fail = [f"{list(e.path)}: {e.message}" for e in validator.iter_errors(registry)]
+    except ImportError:
+        schema_fail = ["jsonschema-not-installed"]
+    check_row(results, "SCHEMA", "JSON Schema validates records and public_records", not schema_fail, f"fail={schema_fail[:6]}")
 
     return results
 

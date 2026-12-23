@@ -41,8 +41,10 @@
     "approved_interval_days": 7,
     "compare_to_wall_clock_in_ci": false,
     "compare_to": "last_recorded_link_check.ran_on and each public record verified_on",
-    "missing_verified_on_severity": "block",
-    "overdue_without_status_severity": "warn"
+    "missing_verified_on_severity": "block-when-primary-verified",
+    "fabricated_verified_on_severity": "block",
+    "overdue_without_status_severity": "warn",
+    "unverified_inventory_uses_null": true
   },
   "n17_scheduled_freshness": {
     "due_date_source": "last_recorded_link_check.ran_on plus cadence.link_check_interval_days",

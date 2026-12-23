@@ -66,6 +66,7 @@ jobs:
 
       - name: Research provenance registry (S24 / S44)
         run: |
+          python3 -m pip install "jsonschema>=4.0"
           python3 build/test_research_provenance.py
           python3 build/validate_research_index.py
           python3 build/validate_research_provenance.py

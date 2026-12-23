@@ -401,10 +401,17 @@ def main(argv=None):
             cid = alias_to_canonical[raw_sid]
         else:
             cid = f"ext-{slug_id(raw_sid)}"
+            abs_url = cx.arxiv_abs_url(raw_sid) or cx.first_http_url(loc)
+            d9_meta = d9_row or {}
             register_canonical(
                 cid,
                 [raw_sid],
-                {"title": raw_sid, "org": "External", "source_kind": sk, "url": loc if loc.startswith("http") else ""},
+                {
+                    "title": d9_meta.get("title") or raw_sid,
+                    "org": d9_meta.get("publisher") or ("arXiv" if abs_url and "arxiv.org" in abs_url else ""),
+                    "source_kind": sk,
+                    "url": abs_url,
+                },
             )
 
         sid_slug = slug_id(raw_sid)

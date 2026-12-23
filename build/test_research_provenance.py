@@ -72,6 +72,15 @@ class OverlayDecisionTests(unittest.TestCase):
 
 
 class CrosswalkHelperTests(unittest.TestCase):
+    def test_parse_publication_date_human_formats(self):
+        self.assertEqual(cx.parse_publication_date("", "June 24, 2026"), ("June 24, 2026", "day"))
+        self.assertEqual(cx.parse_publication_date("", "June 2026"), ("June 2026", "month"))
+        self.assertEqual(cx.parse_publication_date("", "2026"), ("2026", "year"))
+        self.assertEqual(cx.parse_publication_date("2026", ""), ("2026", "year"))
+        self.assertEqual(cx.parse_publication_date("", "2026-09-13"), ("2026-09-13", "day"))
+        self.assertEqual(cx.parse_publication_date("", "v1 (2026-06-08)"), ("2026-06-08", "day"))
+        self.assertEqual(cx.parse_publication_date("", ""), ("", "unknown"))
+
     def test_sdp_mapping_table(self):
         self.assertEqual(cx.derive_sdp_provenance("official-srf"), "published_source")
         self.assertEqual(cx.derive_sdp_provenance("external-source"), "published_source")
@@ -146,6 +155,62 @@ class LiveArtifactTests(unittest.TestCase):
         self.assertTrue(ri["header"]["publication_hold"])
         self.assertTrue(reg["publication_hold"])
         self.assertEqual(ri["header"]["gate_g10_status"], "held-local-staging-only")
+
+    def test_verified_on_only_on_primary_inspections(self):
+        reg = load_repo_json("data", "research-provenance-registry.json")
+        overlay = cx.load_overlay(str(ROOT))
+        verified = [r for r in reg["records"] if r.get("verified_on")]
+        unverified = [r for r in reg["records"] if r.get("verified_on") is None]
+        self.assertGreaterEqual(len(verified), 3)
+        self.assertGreater(len(unverified), 500)
+        for rec in unverified:
+            self.assertFalse(cx.is_primary_verified(rec, overlay), msg=rec["canonical_source_id"])
+        for rec in verified:
+            self.assertTrue(cx.is_primary_verified(rec, overlay), msg=rec["canonical_source_id"])
+
+    def test_gap_grouping_keys_not_aliases(self):
+        reg = load_repo_json("data", "research-provenance-registry.json")
+        grouped = [
+            "gap-zero-standing-privilege",
+            "gap-decommissioning-availability",
+            "gap-human-factors",
+            "gap-post-quantum-cryptography",
+        ]
+        for rec in reg["records"]:
+            for g in grouped:
+                self.assertNotIn(g, rec.get("aliases") or [])
+        self.assertEqual(cx.global_alias_violations(reg["records"]), [])
+
+    def test_ext_arxiv_public_urls(self):
+        reg = load_repo_json("data", "research-provenance-registry.json")
+        ext = [r for r in reg["public_records"] if r["canonical_source_id"].startswith("ext-arxiv-")]
+        self.assertEqual(len(ext), 7)
+        for rec in ext:
+            self.assertTrue(rec["url"].startswith("https://arxiv.org/abs/"), msg=rec)
+        for rec in reg["public_records"]:
+            self.assertTrue((rec.get("url") or "").strip(), msg=rec["canonical_source_id"])
+
+    def test_known_dates_not_unknown_precision(self):
+        unknown_with_text = 0
+        known = 0
+        reg = load_repo_json("data", "research-provenance-registry.json")
+        for rec in reg["records"]:
+            if rec.get("publication_date") and rec.get("date_precision") != "unknown":
+                known += 1
+            if rec.get("publication_date") and rec.get("date_precision") == "unknown":
+                unknown_with_text += 1
+        self.assertGreater(known, 400)
+        self.assertLess(unknown_with_text, 50)
+
+    def test_schema_validates_generated_registry(self):
+        import jsonschema
+        schema = load_repo_json("schemas", "research-provenance-registry.schema.json")
+        reg = load_repo_json("data", "research-provenance-registry.json")
+        jsonschema.Draft202012Validator(schema).validate(reg)
+
+    def test_d2_shortest_anchor_check(self):
+        overlay = cx.load_overlay(str(ROOT))
+        self.assertEqual(cx.d2_shortest_violations(overlay), [])
 
     def test_n_checks_pass_on_repo(self):
         results = vrp.run_n_checks(str(ROOT))
@@ -234,12 +299,59 @@ class MutationTests(unittest.TestCase):
         n11 = next(r for r in results if r["id"] == "N-11")
         self.assertFalse(n11["passed"], msg=n11)
 
-    def test_mutation_missing_verified_on_fails_n16(self):
+    def test_mutation_fabricated_verified_on_fails_n16(self):
         reg = copy.deepcopy(self.reg)
-        reg["public_records"][0]["verified_on"] = ""
+        for rec in reg["records"]:
+            if rec.get("access_depth") == "inventory-only" and not rec.get("verified_on"):
+                rec["verified_on"] = "2026-12-23"
+                break
         results = vrp.run_n_checks(str(ROOT), registry=reg)
         n16 = next(r for r in results if r["id"] == "N-16")
         self.assertFalse(n16["passed"], msg=n16)
+
+    def test_mutation_duplicate_gap_alias_fails_n2(self):
+        reg = copy.deepcopy(self.reg)
+        gaps = [r for r in reg["records"] if r["canonical_source_id"].startswith("gap-")]
+        if len(gaps) >= 2:
+            gaps[0]["aliases"].append("gap-human-factors")
+            gaps[1]["aliases"].append("gap-human-factors")
+        results = vrp.run_n_checks(str(ROOT), registry=reg)
+        n2 = next(r for r in results if r["id"] == "N-2")
+        self.assertFalse(n2["passed"], msg=n2)
+
+    def test_mutation_empty_public_url_fails(self):
+        reg = copy.deepcopy(self.reg)
+        reg["public_records"][0]["url"] = ""
+        results = vrp.run_n_checks(str(ROOT), registry=reg)
+        urlc = next(r for r in results if r["id"] == "URL")
+        self.assertFalse(urlc["passed"], msg=urlc)
+
+    def test_mutation_bad_lifecycle_fails_schema(self):
+        reg = copy.deepcopy(self.reg)
+        reg["records"][0]["lifecycle_state"] = "current"
+        results = vrp.run_n_checks(str(ROOT), registry=reg)
+        schema = next(r for r in results if r["id"] == "SCHEMA")
+        self.assertFalse(schema["passed"], msg=schema)
+
+    def test_mutation_n8_does_not_trust_stored_sdp(self):
+        reg = copy.deepcopy(self.reg)
+        for rec in reg["records"]:
+            if rec.get("provenance_class") == "external-source":
+                rec["sdp_provenance"] = "site_defined"
+                break
+        results = vrp.run_n_checks(str(ROOT), registry=reg)
+        n8 = next(r for r in results if r["id"] == "N-8")
+        self.assertFalse(n8["passed"], msg=n8)
+
+    def test_mutation_n19_requires_watchlist_on_synthesized(self):
+        reg = copy.deepcopy(self.reg)
+        for rec in reg["records"]:
+            if rec.get("sdp_provenance") == "site_synthesized":
+                rec["watchlist"] = False
+                break
+        results = vrp.run_n_checks(str(ROOT), registry=reg)
+        n19 = next(r for r in results if r["id"] == "N-19")
+        self.assertFalse(n19["passed"], msg=n19)
 
     def test_mutation_hold_lifted_fails_g10(self):
         reg = copy.deepcopy(self.reg)
