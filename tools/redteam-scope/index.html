@@ -122,6 +122,61 @@
         </div>
         <button id="btn-reset" class="btn btn--ghost btn--reset" type="button">Reset</button>
       </div>
+      <details id="sample-picker" class="sample-picker">
+        <summary>Try a fictional sample</summary>
+        <p class="sample-picker__intro">
+          These are independent site examples. They are not Coalition for Secure AI (CoSAI) examples.
+          Download a JavaScript Object Notation (JSON) file, or load it into this form.
+          Your entries stay in the browser.
+        </p>
+        <div class="sample-group" id="sample-group-a">
+          <h2 class="sample-group__title">Starter examples</h2>
+          <article class="sample-card" data-sample-id="starter">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Plant-floor agent</h3>
+            <p class="sample-card__summary">Manufacturing plant-floor agent, Self-Managed, air-gapped, autonomy L2, one safety-critical asset. Shows a safety-critical asset that still needs a boundary note.</p>
+            <p class="sample-card__file">example-plant-floor-agent-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/redteam-scope/examples/example-plant-floor-agent-v1.json" download="example-plant-floor-agent-v1.json" data-sample-download="starter" aria-label="Download JSON, starter example: Plant-floor agent">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter" aria-label="Load sample, starter example: Plant-floor agent">Load sample</button>
+            </div>
+          </article>
+        </div>
+        <details id="sample-group-b" class="sample-group sample-group--demos">
+          <summary>Validation and safety-warning demos</summary>
+          <p class="sample-group__intro">These demos show warnings on purpose. Do not copy them as a starting record for a real engagement.</p>
+          <article class="sample-card" data-sample-id="edge">
+            <p class="sample-card__badge">High-risk edge-case demo. Fictional. Not a template.</p>
+            <h3 class="sample-card__name">Autonomous plant-floor agent</h3>
+            <p class="sample-card__summary">Autonomy L5 plant-floor agent with the live process and the safety instrumented system both marked in scope. Shows DO NOT TEST warnings and an incomplete record even though the status says Approved. Not a template.</p>
+            <p class="sample-card__file">example-autonomous-plant-floor-l5.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/redteam-scope/examples/example-autonomous-plant-floor-l5.json" download="example-autonomous-plant-floor-l5.json" data-sample-download="edge" aria-label="Download JSON, high-risk edge-case demo: Autonomous plant-floor agent">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="edge" aria-label="Load sample, high-risk edge-case demo: Autonomous plant-floor agent">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="malformed">
+            <p class="sample-card__badge">Import-validation demo. Fictional. Not a template.</p>
+            <h3 class="sample-card__name">Plant-floor agent</h3>
+            <p class="sample-card__summary">Asset fields with invalid values. Shows how the tool keeps unreadable asset data for correction and warns you. Not a template.</p>
+            <p class="sample-card__file">example-plant-floor-malformed-assets.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/redteam-scope/examples/example-plant-floor-malformed-assets.json" download="example-plant-floor-malformed-assets.json" data-sample-download="malformed" aria-label="Download JSON, import-validation demo: Plant-floor agent">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="malformed" aria-label="Load sample, import-validation demo: Plant-floor agent">Load sample</button>
+            </div>
+          </article>
+        </details>
+        <p class="sample-picker__guide"><a href="/tools/redteam-scope/json-input/">How samples and JSON import work</a></p>
+      </details>
+      <p id="sample-live" class="visually-hidden" aria-live="polite"></p>
+      <div id="sample-banner" class="sample-banner" hidden role="status">
+        <h2 id="sample-banner-title" class="sample-banner__title" tabindex="-1">Fictional demo</h2>
+        <p id="sample-banner-text" class="sample-banner__text"></p>
+        <div class="sample-banner__actions">
+          <button type="button" class="btn btn--ghost" id="sample-banner-clear">Clear demo (Reset)</button>
+          <button type="button" class="btn btn--ghost" id="sample-banner-dismiss">Dismiss</button>
+        </div>
+      </div>
       <div id="working-record-banner" class="dc-working-banner" hidden role="status"></div>
       <p id="dc-tab-status" class="dc-tab-status" hidden role="status" aria-live="polite"></p>
       <div id="local-records-bar" class="dc-local-records">

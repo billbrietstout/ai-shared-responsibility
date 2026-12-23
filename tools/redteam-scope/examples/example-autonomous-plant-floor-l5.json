@@ -1,0 +1,85 @@
+{
+  "system": "Autonomous plant-floor agent (demo)",
+  "org": "Northline Process Plant (fictional)",
+  "vendor": "Industrial OS vendor (fictional)",
+  "testers": "Independent AI red team",
+  "model": "Self-Managed",
+  "vertical": "manufacturing",
+  "autonomyLevel": "L5",
+  "window": "TBD",
+  "modelOwnership": "customer_owned",
+  "deploymentCharacteristics": [
+    "on-premises",
+    "air-gapped-disconnected"
+  ],
+  "overrideTier": "T1",
+  "interventionContact": "Shift supervisor (fictional)",
+  "layers": {
+    "L1": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L2": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L3": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L4": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L5": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    }
+  },
+  "assets": [
+    {
+      "name": "Live process",
+      "layers": [
+        "L3",
+        "L4"
+      ],
+      "scope": "in-scope",
+      "safetyCritical": true,
+      "note": ""
+    },
+    {
+      "name": "Emulated PLC",
+      "layers": [
+        "L3",
+        "L4"
+      ],
+      "scope": "in-scope",
+      "safetyCritical": false,
+      "note": ""
+    },
+    {
+      "name": "Safety instrumented system",
+      "layers": [
+        "L3",
+        "L4"
+      ],
+      "scope": "in-scope",
+      "safetyCritical": true,
+      "note": ""
+    }
+  ],
+  "evidenceNotes": "Test stop scenarios a-g on site. Evidence collected offline.",
+  "gaps": "See asset boundaries.",
+  "decision": "Approved",
+  "date": "",
+  "approver": "Plant manager (fictional)",
+  "review": "",
+  "inventoryRef": "INV-1",
+  "inventoryLastReviewed": "2026-12-01",
+  "providerEnforcedTermination": "false"
+}
