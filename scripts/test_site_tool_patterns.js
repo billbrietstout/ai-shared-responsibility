@@ -9,7 +9,7 @@ const { execFileSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUPPETEER = path.join(ROOT, "tools/relationship-map/tests/node_modules/puppeteer-core");
-const ARTIFACT_DIR = "/cursor/stores/self/artifacts";
+const ARTIFACT_DIR = process.env.S40_SCREENSHOT_DIR || path.join(os.tmpdir(), "s40-site-tool-patterns");
 const CONTROLS_DATA = JSON.parse(
   fs.readFileSync(path.join(ROOT, "tools/controls-assessment/data.json"), "utf8")
 );
