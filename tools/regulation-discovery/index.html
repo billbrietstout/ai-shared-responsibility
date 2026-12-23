@@ -338,11 +338,14 @@
                 <span class="score-label">Risk score</span>
                 <span class="score-val" id="risk-score">:</span>
                 <span class="score-sub" id="risk-interp">:</span>
+                <span class="score-note" id="risk-site-note">Site estimate, not a regulatory classification.</span>
+                <span class="boundary-note" id="risk-boundary-note" hidden></span>
               </div>
               <div class="score-card">
                 <span class="score-label">Estimated maturity required</span>
                 <span class="score-val" id="maturity-level">:</span>
-                <span class="score-sub">CoSAI SRF maturity target</span>
+                <span class="score-sub" id="maturity-site-note">Site estimate of governance maturity needed</span>
+                <span class="boundary-note" id="maturity-boundary-note" hidden></span>
               </div>
               <div class="score-card">
                 <span class="score-label">Applicable regulations</span>
@@ -350,6 +353,7 @@
                 <span class="score-sub"><span id="mandatory-count">0</span> mandatory · <span id="likely-count">0</span> likely</span>
               </div>
             </div>
+            <p class="disclaimer" id="results-disclaimer">Screening aid only. The risk score, its bands, and the maturity estimate are defined by this site. They are not legal advice and not a regulatory decision. Confirm applicability with qualified counsel.</p>
 
             <section class="results-section" data-llm="applicable-regulations">
               <h3>Applicable regulations</h3>

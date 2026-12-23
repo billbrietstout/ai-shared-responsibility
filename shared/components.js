@@ -187,10 +187,19 @@ customElements.define("site-nav", SiteNav);
 customElements.define("site-footer", SiteFooter);
 
 /* --------------------------------------------------------------------------
-   Analytics (GoatCounter) — pages without this file load analytics.js directly
+   Analytics (GoatCounter) - pages without this file load analytics.js directly
+   /llm/test/ must not load analytics.
    -------------------------------------------------------------------------- */
 
 (function loadAnalytics() {
+  var path = String(location.pathname || "");
+  try { path = decodeURIComponent(path); } catch (e) { /* keep raw path */ }
+  path = path.replace(/\\/g, "/");
+  var trimmed = path.replace(/\/+$/, "") || "/";
+  var isLlmTest = trimmed === "/llm/test" ||
+    path === "/llm/test/index.html" ||
+    trimmed.slice(-"/llm/test/index.html".length) === "/llm/test/index.html";
+  if (isLlmTest) return;
   if (document.querySelector('script[data-srf-analytics]')) return;
   const s = document.createElement("script");
   s.src = "/shared/analytics.js";

@@ -62,6 +62,17 @@ body {
   .layout { grid-template-columns: 1fr; }
   .live-panel { order: -1; }
 }
+.layout,
+.live-panel,
+.score-meta {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 360px) {
+  .score-ring-wrap { flex-wrap: wrap; }
+  .header-badge { white-space: normal; }
+}
 
 /* Phase cards ------------------------------------------------------------ */
 .phase-card {
@@ -435,6 +446,23 @@ body {
 .score-interp.good { color: #4ade80; }
 .score-interp.warn { color: #fbbf24; }
 .score-interp.alert { color: var(--dm-fg-f87171); }
+.unanswered-note,
+.boundary-note {
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 8px 0 0;
+  color: #cbd5e1;
+  overflow-wrap: anywhere;
+}
+.results-unanswered,
+.results-boundary {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  margin: 10px 0 0;
+  color: var(--slate-700);
+  overflow-wrap: anywhere;
+}
 
 .layer-bars { margin-bottom: 16px; }
 .layer-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
