@@ -689,12 +689,16 @@
     return next;
   }
   function exportJSON() {
+    var unresolvedN = countUnresolved();
     var payload = {
       artifact_type: "srf-decision-record",
-      schema_version: "1.0"
+      schema_version: "1.0",
+      record_status: unresolvedN > 0 ? "incomplete" : "complete",
+      unresolved_layers: unresolvedN
     };
     RECORD_FIELDS.forEach(function (key) { payload[key] = state[key]; });
     if (state.model === "Self-Managed") payload.modelOwnership = state.modelOwnership || "";
+    payload.computed_in_browser = true;
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     downloadBlob(blob, fileSlug() + ".json");
   }

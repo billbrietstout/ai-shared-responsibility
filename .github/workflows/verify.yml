@@ -16,6 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
@@ -45,6 +47,11 @@ jobs:
       - name: Knowledge layer integrity
         run: python3 build/verify_knowledge_layer.py
 
+      - name: Finding routing reference checks
+        run: |
+          python3 build/verify_finding_routing.py
+          python3 build/verify_finding_routing.py --mutate
+
       - name: Page metadata and chunk markers
         run: python3 build/verify_pages.py
 
@@ -56,6 +63,9 @@ jobs:
 
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
+
+      - name: Standards monitor tests
+        run: python3 scripts/test_standards_monitor.py
 
       - name: Activity-level accountability copy tests
         run: python3 build/test_accountability_copy.py
@@ -116,6 +126,15 @@ jobs:
 
       - name: Cross-artifact JSON import guards
         run: node scripts/test_ct01_import_guards.js
+
+      - name: Lifecycle Prompt Builder routing copy matches finding routing
+        run: node scripts/check_lifecycle_routing_drift.js
+
+      - name: No analytics on /llm/test/
+        run: python3 scripts/check_llm_test_no_analytics.py
+
+      - name: Site tool patterns (S40)
+        run: node scripts/test_site_tool_patterns.js
 
       - name: Front-end security regression tests
         run: node scripts/test_frontend_security.js

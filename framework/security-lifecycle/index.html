@@ -664,10 +664,10 @@
           <span class="section__label">Live data</span>
           <h2 class="section__title">Finding routing reference</h2>
           <p class="section__body">
-            AIVSS (the OWASP AI Vulnerability Scoring System) or CVSS supplies
+            AIVSS (the OWASP Agentic AI Vulnerability Scoring System) or the Common Vulnerability Scoring System (CVSS) supplies
             the severity score. This table adds the accountable persona and the
-            breach action for each severity band. The full twenty
-            layer-by-operating-model set is at
+            breach action for each severity band. The full set of 26
+            layer-by-operating-model entries, including Self-Managed, is at
             <a href="/data/finding-routing.json">/data/finding-routing.json</a>.
           </p>
 
@@ -690,11 +690,24 @@
           </div>
           <p class="xwalk-note" id="routing-note"></p>
           <div class="callout">
-            AIVSS v0.8 (released March 2026) extends CVSS v4.0 with agentic
-            risk-amplification factors and produces a contextual 0-10 severity
-            score. Its own published severity-band cut points are TBD pending
-            the full scoring calculator documentation; this table routes on the
-            qualitative band (Critical/High/Medium/Low) rather than a numeric
+            AIVSS v1.0 (published December 22, 2026) rates the cybersecurity
+            severity of agentic vulnerabilities. It keeps the CVSS v4.0 score
+            unchanged and publishes it beside the AIVSS score, and AIVSS is
+            never lower than the CVSS score. The AIVSS value derives from the
+            Forum of Incident Response and Security Teams (FIRST) band of the
+            CVSS score and an Effect Class set by four categorical agentic
+            metrics (language-mediated control, context persistence, agentic
+            control propagation, and reward hacking); a fifth metric, extension
+            binding surface, affects only an informative uplift value. The band
+            ranges in the data file are the FIRST CVSS v4.0 qualitative bands,
+            which AIVSS v1.0 uses as lookup row keys. FIRST bands do not rate
+            AIVSS values, and AIVSS v1.0 publishes no qualitative bands for the
+            AIVSS value itself. Site interpretation: the assessing organization
+            assigns a routing priority band. It is not a FIRST rating and AIVSS
+            does not publish it. It is never lower than the FIRST band of the
+            CVSS score. For provisional findings, base it on the maximum AIVSS
+            value of the provisional range. This table routes on that routing
+            priority band (Critical, High, Medium, Low) rather than a numeric
             cutoff. See
             <a href="https://aivss.owasp.org/" target="_blank" rel="noopener">aivss.owasp.org</a>.
           </div>
