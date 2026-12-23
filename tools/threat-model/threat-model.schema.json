@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aisharedresponsibility.com/schema/threat-model/0.1.0-draft",
-  "title": "SRF layer-by-layer threat model (draft 0.1.0)",
+  "$id": "https://aisharedresponsibility.com/schema/threat-model/0.2.0-draft",
+  "title": "SRF layer-by-layer threat model (draft 0.2.0)",
   "description": "DRAFT, Nov 16, 2026 (PT). One system's components, typed relationships in one component graph, versions, stakeholders, obligations, controls and threats across the 5 CoSAI SRF v1.0 layers. Personas are the 8 SRF v1.0 personas. Operating models are the 4 SRF v1.0 operating models. Relationship types follow ArchiMate 4. Bill checked the 9 definitions by hand on November 18, 2026. Not part of SRF v1.0.",
   "type": "object",
   "required": [
@@ -16,7 +16,7 @@
   "additionalProperties": false,
   "properties": {
     "tm_schema_version": {
-      "const": "0.1.0-draft"
+      "const": "0.2.0-draft"
     },
     "system": {
       "$ref": "#/$defs/system"
@@ -284,6 +284,85 @@
               },
               "note": {
                 "type": "string"
+              }
+            }
+          }
+        },
+        "framework_references": {
+          "description": "Optional projected COSO Internal Control Integrated Framework (ICIF) 2013 and Control Objectives for Information and Related Technologies (COBIT) 2019 or COBIT 7 public metadata from data/business-process-framework-mappings.json. Site interpretation, not an official COSO or ISACA crosswalk. Absent on models that have not been mapped.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "framework_id",
+              "edition",
+              "objective_or_principle_id",
+              "public_title",
+              "source_anchor",
+              "correspondence_type",
+              "rationale_note",
+              "provenance",
+              "watchlist_flag",
+              "lifecycle_status",
+              "verified_on"
+            ],
+            "properties": {
+              "framework_id": {
+                "type": "string",
+                "enum": ["coso-icif-2013", "cobit-2019", "cobit-7"]
+              },
+              "edition": {
+                "type": "string",
+                "enum": ["2013", "2019", "7"]
+              },
+              "objective_or_principle_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "public_title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "source_anchor": {
+                "type": "string",
+                "minLength": 1
+              },
+              "correspondence_type": {
+                "enum": ["direct", "supporting", "partial", "closest_candidate"]
+              },
+              "rationale_note": {
+                "type": "string",
+                "minLength": 20,
+                "maxLength": 280
+              },
+              "provenance": {
+                "enum": ["published_source", "site_defined", "site_synthesized"]
+              },
+              "watchlist_flag": {
+                "type": "boolean"
+              },
+              "watchlist_note": {
+                "type": "string"
+              },
+              "watchlist_reviewed_on": {
+                "anyOf": [
+                  { "$ref": "#/$defs/date" },
+                  { "type": "null" }
+                ]
+              },
+              "lifecycle_status": {
+                "enum": ["active", "pending_effective_date", "superseded", "deprecated"]
+              },
+              "effective_date": {
+                "anyOf": [
+                  { "$ref": "#/$defs/date" },
+                  { "type": "null" }
+                ]
+              },
+              "verified_on": {
+                "$ref": "#/$defs/date"
               }
             }
           }

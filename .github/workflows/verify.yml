@@ -64,6 +64,13 @@ jobs:
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
 
+      - name: COSO and COBIT framework references
+        run: |
+          python3 -m pip install "jsonschema>=4.0" pyyaml
+          python3 build/verify_framework_references.py
+          python3 build/verify_framework_references.py --mutate
+          python3 build/sync_business_process_framework_refs.py --check
+
       - name: Standards monitor tests
         run: python3 scripts/test_standards_monitor.py
 

@@ -493,7 +493,7 @@
 </main>
 <script type="application/json" id="example-data">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.o2c-agentic",
@@ -503,7 +503,57 @@
   "operating_model_note": "Example assumption. Bill to confirm.",
   "as_of": "2026-11-16",
   "snapshot_id": null,
-  "overlays_enabled": []
+  "overlays_enabled": [],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P10",
+    "public_title": "Selects and Develops Control Activities",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "direct",
+    "rationale_note": "Site interpretation: Order to Cash relies on control activities over order capture, credit, invoicing, and cash application before an agent moves money.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS06",
+    "public_title": "Managed Business Process Controls",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "direct",
+    "rationale_note": "Site interpretation: Order to Cash embeds business-process controls over order capture, credit approval, and cash application, matching Managed Business Process Controls.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS06",
+    "public_title": "Managed Business Process Controls",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "direct",
+    "rationale_note": "Site interpretation: Order to Cash embeds business-process controls over order capture, credit approval, and cash application, matching Managed Business Process Controls.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   }
+  ]
  },
  "snapshots": [
   {
@@ -2558,7 +2608,7 @@
 </script>
 <script type="application/json" id="example-data-p2p">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.p2p-agentic",
@@ -2568,7 +2618,57 @@
   "operating_model_note": "Example assumption. Bill to confirm.",
   "as_of": "2026-11-16",
   "snapshot_id": null,
-  "overlays_enabled": []
+  "overlays_enabled": [],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P10",
+    "public_title": "Selects and Develops Control Activities",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "direct",
+    "rationale_note": "Site interpretation: Procure to Pay needs control activities over vendor setup, purchase orders, and payment release before an agent pays a third party.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "APO10",
+    "public_title": "Managed Vendors",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process selects and pays vendors, so Managed Vendors is a supporting public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "APO10",
+    "public_title": "Managed Vendors",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process selects and pays vendors, so Managed Vendors is a supporting public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   }
+  ]
  },
  "snapshots": [
   {
@@ -4571,7 +4671,7 @@
 </script>
 <script type="application/json" id="example-data-h2r">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.h2r-agentic",
@@ -4581,7 +4681,57 @@
   "operating_model_note": "Example assumption. Bill to confirm.",
   "as_of": "2026-11-16",
   "snapshot_id": null,
-  "overlays_enabled": []
+  "overlays_enabled": [],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P05",
+    "public_title": "Enforces Accountability",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Hire to Retire assigns people, roles, and workforce records, so Enforces Accountability is the closest COSO Internal Control Integrated Framework (ICIF) 2013 principle.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "APO07",
+    "public_title": "Managed Human Resources",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process manages workforce records and role assignment, so Managed Human Resources is the closest public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "APO07",
+    "public_title": "Managed Human Resources",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process manages workforce records and role assignment, so Managed Human Resources is the closest public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   }
+  ]
  },
  "snapshots": [
   {
@@ -6601,7 +6751,7 @@
 </script>
 <script type="application/json" id="example-data-r2r">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.r2r-agentic",
@@ -6611,7 +6761,57 @@
   "operating_model_note": "Example assumption. Bill to confirm.",
   "as_of": "2026-11-16",
   "snapshot_id": null,
-  "overlays_enabled": []
+  "overlays_enabled": [],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P13",
+    "public_title": "Uses Relevant Information",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Record to Report produces financial close information, so Uses Relevant Information is the closest ICIF 2013 principle at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "MEA01",
+    "public_title": "Managed Performance and Conformance Monitoring",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process monitors and reports close status, so Managed Performance and Conformance Monitoring is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "MEA01",
+    "public_title": "Managed Performance and Conformance Monitoring",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process monitors and reports close status, so Managed Performance and Conformance Monitoring is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   }
+  ]
  },
  "snapshots": [
   {
@@ -8564,7 +8764,7 @@
 </script>
 <script type="application/json" id="example-data-case">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.case-agentic",
@@ -8574,7 +8774,57 @@
   "operating_model_note": "Example assumption. Bill to confirm.",
   "as_of": "2026-11-16",
   "snapshot_id": null,
-  "overlays_enabled": []
+  "overlays_enabled": [],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P10",
+    "public_title": "Selects and Develops Control Activities",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Case to Resolution depends on selecting and running control activities over intake, identity, remedy, and escalation before an agent closes a case.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process restores service for a customer case, so Managed Service Requests and Incidents is the closest public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process restores service for a customer case, so Managed Service Requests and Incidents is the closest public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   }
+  ]
  },
  "snapshots": [
   {
@@ -10563,7 +10813,7 @@
 </script>
 <script type="application/json" id="example-data-case-saas">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.case-ai-saas",
@@ -10573,7 +10823,57 @@
   "operating_model_note": "Example assumption: the customer subscribes to a managed AI service desk and configures it. Bill to confirm.",
   "as_of": "2026-11-16",
   "snapshot_id": null,
-  "overlays_enabled": []
+  "overlays_enabled": [],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P10",
+    "public_title": "Selects and Develops Control Activities",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the AI-SaaS service desk still needs control activities the customer owns at Layer 1 for case intake, identity, and handoff, even when the vendor runs the assistant.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the AI-SaaS desk answers and routes service requests, so Managed Service Requests and Incidents is the closest public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the AI-SaaS desk answers and routes service requests, so Managed Service Requests and Incidents is the closest public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   }
+  ]
  },
  "snapshots": [
   {
@@ -12564,7 +12864,7 @@
 </script>
 <script type="application/json" id="example-data-l2o">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.l2o-agentic",
@@ -12619,6 +12919,56 @@
     "match": "clean",
     "element_id": "10185",
     "note": "Shared with Order to Cash, which also uses 3.5.4. In this example the hand-off step has one owner, Sales operations owner (placeholder). That owner releases an accepted quote. Order to Cash owns the order after the hand-off."
+   }
+  ],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P10",
+    "public_title": "Selects and Develops Control Activities",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Lead to Order needs control activities over quote, discount, and handoff to Order to Cash before an agent commits the enterprise.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "APO08",
+    "public_title": "Managed Relationships",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process manages buyer and channel relationships through to an accepted quote, so Managed Relationships is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "APO08",
+    "public_title": "Managed Relationships",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process manages buyer and channel relationships through to an accepted quote, so Managed Relationships is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
    }
   ]
  },
@@ -14610,7 +14960,7 @@
 </script>
 <script type="application/json" id="example-data-i2r">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.i2r-agentic",
@@ -14660,6 +15010,56 @@
     "match": "partial",
     "element_id": "12840",
     "note": "Same PCF element as Case to Resolution. Partial match for this example: a reported product or service break, not an account remedy."
+   }
+  ],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P16",
+    "public_title": "Conducts Ongoing and/or Separate Evaluations",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Incident to Resolution is an ongoing evaluation of a reported break, so Conducts Ongoing and/or Separate Evaluations is the closest ICIF 2013 principle.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: a customer-reported incident is restored as a service incident, so Managed Service Requests and Incidents is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: a customer-reported incident is restored as a service incident, so Managed Service Requests and Incidents is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
    }
   ]
  },
@@ -16651,7 +17051,7 @@
 </script>
 <script type="application/json" id="example-data-q2a">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.q2a-saas",
@@ -16734,6 +17134,56 @@
     "match": "none",
     "element_id": "10523",
     "note": "Closest candidate. Not a match for this process."
+   }
+  ],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P13",
+    "public_title": "Uses Relevant Information",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Question to Answer must use approved documents and cite them, so Uses Relevant Information is the closest ICIF 2013 principle.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "closest_candidate",
+    "rationale_note": "Site interpretation: the assistant answers a request from approved sources. Managed Service Requests and Incidents is a closest candidate, not a clean process match.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "closest_candidate",
+    "rationale_note": "Site interpretation: the assistant answers a request from approved sources. Managed Service Requests and Incidents is a closest candidate, not a clean process match.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
    }
   ]
  },
@@ -18752,7 +19202,7 @@
 </script>
 <script type="application/json" id="example-data-r2f">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.r2f-agentic",
@@ -18799,6 +19249,56 @@
     "name": "Manage IT user requests",
     "match": "partial",
     "element_id": "20925"
+   }
+  ],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P12",
+    "public_title": "Deploys through Policies and Procedures",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Request to Fulfill deploys internal IT request handling through policies and procedures before an agent grants access or fulfills a ticket.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process fulfills internal IT requests, so Managed Service Requests and Incidents is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process fulfills internal IT requests, so Managed Service Requests and Incidents is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
    }
   ]
  },
@@ -20790,7 +21290,7 @@
 </script>
 <script type="application/json" id="example-data-p2f">
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.p2f-agentic",
@@ -20847,6 +21347,56 @@
     "name": "Deliver last mile delivery services",
     "match": "partial",
     "element_id": "21617"
+   }
+  ],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P10",
+    "public_title": "Selects and Develops Control Activities",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Plan to Fulfill needs control activities over allocation and fulfillment before stock is handed to Order to Cash.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS01",
+    "public_title": "Managed Operations",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process runs supply and logistics operations, so Managed Operations is the closest public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS01",
+    "public_title": "Managed Operations",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process runs supply and logistics operations, so Managed Operations is the closest public COBIT objective at process level.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
    }
   ]
  },
@@ -22837,7 +23387,7 @@
 }
 </script>
 <script id="engine">
-/* Threat model engine. Pure functions, no DOM. DRAFT 0.1.0, Nov 16, 2026 (PT). */
+/* Threat model engine. Pure functions, no DOM. DRAFT 0.2.0, Nov 16, 2026 (PT). */
 var TM = (function () {
   "use strict";
   var LAYERS = [
@@ -23627,7 +24177,7 @@ var TM = (function () {
   }
   function shellScoped(id, name, om, asOf, description, layer) {
     return {
-      tm_schema_version: "0.1.0-draft",
+      tm_schema_version: "0.2.0-draft",
       system: {
         disclaimer: DISCLAIMER,
         id: id,

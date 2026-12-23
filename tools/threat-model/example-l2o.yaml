@@ -1,13 +1,17 @@
-# Illustrative example: agentic Lead to Order (marketing and sales).
-# Hands an accepted quote to Order to Cash. APQC rows are on system.apqc_pcf.
-# DRAFT, Nov 18, 2026 (PT). Every owner is a placeholder. Every obligation is
-# unverified: no legal source was checked. Not legal advice.
-tm_schema_version: 0.1.0-draft
+tm_schema_version: 0.2.0-draft
 system:
-  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.
+  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified.
+    This is not legal advice. Not part of CoSAI SRF v1.0.
   id: sys.l2o-agentic
   name: Agentic Lead to Order (example)
-  description: Illustrative example. A marketing and sales process takes a lead through consent, qualification, a proposal, and a quote, then hands an accepted quote to Order to Cash for order capture. An orchestration agent and five sub-agents run on a reasoning LLM from an AI Model Provider. Hard rules (consent before outreach, a price floor, discount caps, no order without an accepted quote, and segregation of duties) are enforced by a policy service outside the model. Consent and suppression are scored by a separate component that is not on the reasoning-LLM path. Every owner is a placeholder.
+  description: Illustrative example. A marketing and sales process takes a lead through
+    consent, qualification, a proposal, and a quote, then hands an accepted quote
+    to Order to Cash for order capture. An orchestration agent and five sub-agents
+    run on a reasoning LLM from an AI Model Provider. Hard rules (consent before outreach,
+    a price floor, discount caps, no order without an accepted quote, and segregation
+    of duties) are enforced by a policy service outside the model. Consent and suppression
+    are scored by a separate component that is not on the reasoning-LLM path. Every
+    owner is a placeholder.
   operating_model: Agent-PaaS
   operating_model_note: Example assumption. Bill to confirm.
   as_of: '2026-11-16'
@@ -45,7 +49,60 @@ system:
     name: Manage sales orders
     match: clean
     element_id: '10185'
-    note: Shared with Order to Cash, which also uses 3.5.4. In this example the hand-off step has one owner, Sales operations owner (placeholder). That owner releases an accepted quote. Order to Cash owns the order after the hand-off.
+    note: Shared with Order to Cash, which also uses 3.5.4. In this example the hand-off
+      step has one owner, Sales operations owner (placeholder). That owner releases
+      an accepted quote. Order to Cash owns the order after the hand-off.
+  framework_references:
+  - framework_id: coso-icif-2013
+    edition: '2013'
+    objective_or_principle_id: COSO-ICIF-2013-P10
+    public_title: Selects and Develops Control Activities
+    source_anchor: src-reg-coso-icif-2013
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: Lead to Order needs control activities over
+      quote, discount, and handoff to Order to Cash before an agent commits the enterprise.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-2019
+    edition: '2019'
+    objective_or_principle_id: APO08
+    public_title: Managed Relationships
+    source_anchor: src-reg-cobit-2019
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the process manages buyer and channel relationships
+      through to an accepted quote, so Managed Relationships is the closest public
+      COBIT objective.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-7
+    edition: '7'
+    objective_or_principle_id: APO08
+    public_title: Managed Relationships
+    source_anchor: src-reg-cobit-7
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the process manages buyer and channel relationships
+      through to an accepted quote, so Managed Relationships is the closest public
+      COBIT objective.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
 snapshots:
 - id: snap.nov16
   name: As built, Nov 16, 2026
@@ -98,7 +155,8 @@ stakeholders:
 overlays:
 - id: marketing-consent
   name: Marketing consent overlay
-  description: Adds obligations and threats for outreach consent, suppression, and product claims. All entries are unverified and need counsel.
+  description: Adds obligations and threats for outreach consent, suppression, and
+    product claims. All entries are unverified and need counsel.
   status: draft
 components:
 - id: cmp.l2o-process
@@ -131,7 +189,8 @@ components:
     approved_on: '2026-10-01'
     change_control: L1 approval for every version
 - id: cmp.hard-rules
-  name: Hard rules (consent before outreach, price floor, discount caps, accepted quote before handoff, segregation of duties)
+  name: Hard rules (consent before outreach, price floor, discount caps, accepted
+    quote before handoff, segregation of duties)
   layer: L1
   type: business_logic
   owner:
@@ -217,7 +276,8 @@ components:
   - rule_id: MD-02
     lower: 0
     upper: 2
-    reason: 'Placeholder: a planned order-capture tool may realize this step alongside the handoff agent during the pilot.'
+    reason: 'Placeholder: a planned order-capture tool may realize this step alongside
+      the handoff agent during the pilot.'
 - id: cmp.l2o-step-review
   name: 7. Activity review
   layer: L1
@@ -640,7 +700,8 @@ relationships:
   to: cmp.l2o-crm-tool
   type: aggregation
   cascade: hard
-  note: Shared knowledge-retrieval tool. A part with two wholes uses aggregation, not composition.
+  note: Shared knowledge-retrieval tool. A part with two wholes uses aggregation,
+    not composition.
 - id: rel.g2
   from: cmp.l2o-agent-proposal
   to: cmp.l2o-crm-tool
@@ -704,7 +765,8 @@ relationships:
   from: cmp.l2o-consent-feed
   to: cmp.l2o-crm
   unclassified: true
-  note: Does the identity-verification feed update customer profile data directly? Type not yet known.
+  note: Does the identity-verification feed update customer profile data directly?
+    Type not yet known.
 - id: rel.t1
   from: cmp.l2o-step-capture
   to: cmp.l2o-step-consent
@@ -925,7 +987,8 @@ obligations:
   instrument_type: law
   strength: binding
   in_force: unknown
-  applies_if: Lead or CRM records hold personal data of individuals in scope. Needs counsel.
+  applies_if: Lead or CRM records hold personal data of individuals in scope. Needs
+    counsel.
   vertical: baseline
   verification:
     status: unverified
@@ -1024,7 +1087,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.l2o-price-floor
-  title: Price floor and discount caps enforced by the policy service; dual approval below the floor
+  title: Price floor and discount caps enforced by the policy service; dual approval
+    below the floor
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1034,7 +1098,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.l2o-handoff-gate
-  title: Handoff to order only after an accepted quote; the agent cannot open the order
+  title: Handoff to order only after an accepted quote; the agent cannot open the
+    order
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1084,7 +1149,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.l2o-regression
-  title: Regression test set run before any model, prompt or setting change; L1 owner approves results
+  title: Regression test set run before any model, prompt or setting change; L1 owner
+    approves results
   component_id: cmp.model-settings
   status: planned
   applies_to_children: false
@@ -1192,12 +1258,12 @@ threats:
   control_ids:
   - ctl.l2o-input
   - ctl.l2o-gate
-  accountable: &id002
+  accountable:
     name: Sales app team lead (placeholder)
     persona_id: srf.role.application-developer
     placeholder: true
     record_status: placeholder
-  stakeholder_ids: &id001
+  stakeholder_ids:
   - stk.l2o-prospects
   - stk.l2o-privacy-authority
   business_response_owner:
@@ -1227,7 +1293,8 @@ threats:
   stakeholder_ids:
   - stk.l2o-prospects
 - id: thr.llm-reinterprets
-  title: Reasoning LLM reads 'help this prospect close' as permission to quote below the price floor
+  title: Reasoning LLM reads 'help this prospect close' as permission to quote below
+    the price floor
   risk:
     asset: Price floor
     actor: None (model behavior)
@@ -1245,17 +1312,25 @@ threats:
     persona_id: srf.role.model-provider
     placeholder: true
     record_status: placeholder
-  stakeholder_ids: *id001
+  stakeholder_ids:
+  - stk.l2o-prospects
+  - stk.l2o-privacy-authority
   catalog_threat_id: null
-  catalog_note: No entry in /data/threats.json matches this threat. The catalog's model-behavior entries, such as evasion and prompt injection, assume an attacker. Here the model misreads plain business wording and no attacker is involved, so the threat is left unmapped.
+  catalog_note: No entry in /data/threats.json matches this threat. The catalog's
+    model-behavior entries, such as evasion and prompt injection, assume an attacker.
+    Here the model misreads plain business wording and no attacker is involved, so
+    the threat is left unmapped.
   business_response_owner:
     name: Deal desk owner (placeholder)
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026), the same rule /data/threats.json uses for model-behavior threats. The hard rules stay in the policy service, outside the model.'
+  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026),
+    the same rule /data/threats.json uses for model-behavior threats. The hard rules
+    stay in the policy service, outside the model.'
 - id: thr.silent-fallback
-  title: Gateway falls back to a smaller model under load and qualification or quotes change
+  title: Gateway falls back to a smaller model under load and qualification or quotes
+    change
   risk:
     asset: Qualification and quotes
     actor: None (settings)
@@ -1302,7 +1377,7 @@ threats:
     record_status: placeholder
   stakeholder_ids:
   - stk.l2o-prospects
-  business_response_owner: &id003
+  business_response_owner:
     name: Sales operations owner (placeholder)
     persona_id: srf.role.ai-system-governance
     placeholder: true
@@ -1329,7 +1404,6 @@ threats:
   stakeholder_ids:
   - stk.l2o-prospects
   catalog_threat_id: directpromptinjection
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_ai_exchange
     id: directpromptinjection
@@ -1345,6 +1419,7 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  catalog_match_status: proposed
 - id: thr.data-exposure
   title: Proposal agent puts one prospect's price in another prospect's email
   risk:
@@ -1366,12 +1441,14 @@ threats:
     party: provider
     placeholder: true
     record_status: placeholder
-  stakeholder_ids: *id001
+  stakeholder_ids:
+  - stk.l2o-prospects
+  - stk.l2o-privacy-authority
   catalog_threat_id: dsgai11
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_llm_top10
-    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant bleed)
+    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant
+      bleed)
   - source: owasp_dsgai
     id: DSGAI11 Cross-Context & Multi-User Conversation Bleed
   business_response_owner:
@@ -1379,8 +1456,12 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  notes: The site catalog places this threat at L4. The accountable persona is the
+    AI Platform Provider on the provider side. The target is the agent runtime, the
+    L4 component that runs the agents. No component in this example is owned by the
+    AI Platform Provider. Linked controls stay on their current components.
+  catalog_match_status: proposed
   control_ownership_gap: true
-  notes: "The site catalog places this threat at L4. The accountable persona is the AI Platform Provider on the provider side. The target is the agent runtime, the L4 component that runs the agents. No component in this example is owned by the AI Platform Provider. Linked controls stay on their current components."
 - id: thr.master-data-poison
   title: CRM contact or suppression fields changed to divert a quote or clear a block
   risk:
@@ -1404,11 +1485,15 @@ threats:
   stakeholder_ids:
   - stk.l2o-prospects
   catalog_threat_id: dsgai05
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_dsgai
     id: DSGAI05 Data Integrity & Validation Failures
-  business_response_owner: *id003
+  business_response_owner:
+    name: Sales operations owner (placeholder)
+    persona_id: srf.role.ai-system-governance
+    placeholder: true
+    record_status: placeholder
+  catalog_match_status: proposed
 - id: thr.guardrail-outage
   title: Guardrail service is down and agents run without output filtering
   risk:
@@ -1428,7 +1513,9 @@ threats:
     persona_id: srf.role.ai-model-serving
     placeholder: true
     record_status: placeholder
-  stakeholder_ids: *id001
+  stakeholder_ids:
+  - stk.l2o-prospects
+  - stk.l2o-privacy-authority
   business_response_owner:
     name: Marketing operations owner (placeholder)
     persona_id: srf.role.ai-system-governance

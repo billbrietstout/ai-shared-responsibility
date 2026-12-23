@@ -1,5 +1,5 @@
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.i2r-agentic",
@@ -49,6 +49,56 @@
     "match": "partial",
     "element_id": "12840",
     "note": "Same PCF element as Case to Resolution. Partial match for this example: a reported product or service break, not an account remedy."
+   }
+  ],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P16",
+    "public_title": "Conducts Ongoing and/or Separate Evaluations",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Incident to Resolution is an ongoing evaluation of a reported break, so Conducts Ongoing and/or Separate Evaluations is the closest ICIF 2013 principle.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: a customer-reported incident is restored as a service incident, so Managed Service Requests and Incidents is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: a customer-reported incident is restored as a service incident, so Managed Service Requests and Incidents is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": "2026-12-23"
    }
   ]
  },

@@ -1,24 +1,74 @@
-# Example threat model: Case to Resolution on a managed AI service desk (AI-SaaS).
-# DRAFT, Nov 17, 2026 (PT). Every owner is a placeholder. Every obligation is
-# unverified: no legal source was checked. Not legal advice.
-tm_schema_version: 0.1.0-draft
+tm_schema_version: 0.2.0-draft
 system:
-  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal
-    advice. Not part of CoSAI SRF v1.0.
+  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified.
+    This is not legal advice. Not part of CoSAI SRF v1.0.
   id: sys.case-ai-saas
   name: Case to Resolution on an AI service desk (AI-SaaS example)
-  description: The same case process as the Agent-PaaS Case to Resolution example, run on a vendor's managed
-    AI service desk. The SaaS vendor builds and runs the agents, the policy service, the runtime and the
-    gateway, and gets the reasoning LLM from its own AI Model Provider. The customer owns the process,
-    the hard-rule values it sets in the service, its customer data, and the business response. Under AI-SaaS
-    the SRF matrix shows the customer's L5 cell as N/A, so the customer has no model duty of its own at
-    L5.
+  description: The same case process as the Agent-PaaS Case to Resolution example,
+    run on a vendor's managed AI service desk. The SaaS vendor builds and runs the
+    agents, the policy service, the runtime and the gateway, and gets the reasoning
+    LLM from its own AI Model Provider. The customer owns the process, the hard-rule
+    values it sets in the service, its customer data, and the business response. Under
+    AI-SaaS the SRF matrix shows the customer's L5 cell as N/A, so the customer has
+    no model duty of its own at L5.
   operating_model: AI-SaaS
-  operating_model_note: 'Example assumption: the customer subscribes to a managed AI service desk and
-    configures it. Bill to confirm.'
+  operating_model_note: 'Example assumption: the customer subscribes to a managed
+    AI service desk and configures it. Bill to confirm.'
   as_of: '2026-11-16'
   snapshot_id: null
   overlays_enabled: []
+  framework_references:
+  - framework_id: coso-icif-2013
+    edition: '2013'
+    objective_or_principle_id: COSO-ICIF-2013-P10
+    public_title: Selects and Develops Control Activities
+    source_anchor: src-reg-coso-icif-2013
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the AI-SaaS service desk still needs control
+      activities the customer owns at Layer 1 for case intake, identity, and handoff,
+      even when the vendor runs the assistant.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-2019
+    edition: '2019'
+    objective_or_principle_id: DSS02
+    public_title: Managed Service Requests and Incidents
+    source_anchor: src-reg-cobit-2019
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the AI-SaaS desk answers and routes service
+      requests, so Managed Service Requests and Incidents is the closest public COBIT
+      objective at process level.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-7
+    edition: '7'
+    objective_or_principle_id: DSS02
+    public_title: Managed Service Requests and Incidents
+    source_anchor: src-reg-cobit-7
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the AI-SaaS desk answers and routes service
+      requests, so Managed Service Requests and Incidents is the closest public COBIT
+      objective at process level.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
 snapshots:
 - id: snap.nov16
   name: As built, Nov 16, 2026
@@ -26,8 +76,6 @@ snapshots:
 - id: snap.dec01
   name: Planned December release
   as_of: '2026-12-01'
-# Affected individuals and relevant authorities. Not personas and never owners.
-# Authorities are candidates; which ones apply was not checked.
 stakeholders:
 - id: stk.customers
   name: Customers and complainants named in cases
@@ -73,8 +121,8 @@ stakeholders:
 overlays:
 - id: consumer-protection
   name: Consumer protection overlay
-  description: Adds obligations and threats that apply when cases involve consumer customers or covered
-    complaints. All entries are unverified and need counsel.
+  description: Adds obligations and threats that apply when cases involve consumer
+    customers or covered complaints. All entries are unverified and need counsel.
   status: draft
 components:
 - id: cmp.case-process
@@ -107,8 +155,8 @@ components:
     approved_on: '2026-10-01'
     change_control: L1 approval for every version
 - id: cmp.hard-rules
-  name: Hard rules (identity verification, refund and goodwill caps, required disclosures, mandatory escalation,
-    segregation of duties)
+  name: Hard rules (identity verification, refund and goodwill caps, required disclosures,
+    mandatory escalation, segregation of duties)
   layer: L1
   type: business_logic
   owner:
@@ -194,8 +242,8 @@ components:
   - rule_id: MD-02
     lower: 0
     upper: 2
-    reason: 'Placeholder: a planned complaints-register tool may realize this step alongside the escalation
-      agent during the pilot.'
+    reason: 'Placeholder: a planned complaints-register tool may realize this step
+      alongside the escalation agent during the pilot.'
 - id: cmp.step-close
   name: 7. Closure and quality review
   layer: L1
@@ -363,8 +411,8 @@ components:
     placeholder: true
     record_status: placeholder
   srf_component: Application Platforms
-  notes: The vendor runs the policy service. The customer sets the rule values (caps, escalation triggers,
-    disclosures) and the L1 hard-rules owner approves them.
+  notes: The vendor runs the policy service. The customer sets the rule values (caps,
+    escalation triggers, disclosures) and the L1 hard-rules owner approves them.
 - id: cmp.model-settings
   name: Model settings (version, reasoning effort, fallback)
   layer: L3
@@ -392,8 +440,8 @@ components:
         reasoning_effort: high
         fallback: smaller model under load
         change_approver: Case process owner (placeholder)
-  notes: Under AI-SaaS the vendor chooses the model version and fallback. The customer can only ask for
-    change notice in the contract.
+  notes: Under AI-SaaS the vendor chooses the model version and fallback. The customer
+    can only ask for change notice in the contract.
 - id: cmp.agent-runtime
   name: Agent runtime
   layer: L4
@@ -477,8 +525,6 @@ components:
     placeholder: true
     record_status: placeholder
   srf_component: Foundation Models
-# Relationships: composition and aggregation (parent-child), then realization,
-# serving, assignment, access, flow, triggering, influence, plus derived and unclassified.
 relationships:
 - id: rel.c1
   from: cmp.case-process
@@ -624,7 +670,8 @@ relationships:
   to: cmp.knowledge-tool
   type: aggregation
   cascade: hard
-  note: Shared knowledge-retrieval tool. A part with two wholes uses aggregation, not composition.
+  note: Shared knowledge-retrieval tool. A part with two wholes uses aggregation,
+    not composition.
 - id: rel.g2
   from: cmp.agent-investigate
   to: cmp.knowledge-tool
@@ -688,7 +735,8 @@ relationships:
   from: cmp.identity-feed
   to: cmp.customer-profile
   unclassified: true
-  note: Does the identity-verification feed update customer profile data directly? Type not yet known.
+  note: Does the identity-verification feed update customer profile data directly?
+    Type not yet known.
 - id: rel.t1
   from: cmp.step-intake
   to: cmp.step-identity
@@ -901,7 +949,6 @@ relationships:
   to: cmp.agent-escalate
   type: composition
   cascade: hard
-# Obligations. Every entry is unverified. Citations are empty. Not legal advice.
 obligations:
 - id: obl.privacy
   title: Protect personal information of customers and complainants
@@ -910,7 +957,8 @@ obligations:
   instrument_type: law
   strength: binding
   in_force: unknown
-  applies_if: Case or profile records hold personal data of individuals in scope. Needs counsel.
+  applies_if: Case or profile records hold personal data of individuals in scope.
+    Needs counsel.
   vertical: baseline
   verification:
     status: unverified
@@ -918,8 +966,8 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.case-policy
-  title: Verify identity, enforce refund and goodwill caps, and follow required escalation paths before
-    closing a case
+  title: Verify identity, enforce refund and goodwill caps, and follow required escalation
+    paths before closing a case
   instrument: Internal case-handling policy (example)
   citation: null
   instrument_type: internal_policy
@@ -947,8 +995,10 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.cp-udap
-  title: Do not use unfair or deceptive acts or practices in the handling of a customer case
-  instrument: Federal unfair-or-deceptive-practices law, such as Section 5 of the FTC Act (candidate)
+  title: Do not use unfair or deceptive acts or practices in the handling of a customer
+    case
+  instrument: Federal unfair-or-deceptive-practices law, such as Section 5 of the
+    FTC Act (candidate)
   citation: null
   instrument_type: law
   strength: binding
@@ -961,7 +1011,8 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.cp-complaints
-  title: Handle covered consumer complaints through the required channel and within required timeframes
+  title: Handle covered consumer complaints through the required channel and within
+    required timeframes
   instrument: Consumer complaint-handling rules (candidate)
   citation: null
   instrument_type: regulation
@@ -975,7 +1026,8 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.cp-disclosure
-  title: Give required consumer disclosures and do not omit a fact needed to make a statement not misleading
+  title: Give required consumer disclosures and do not omit a fact needed to make
+    a statement not misleading
   instrument: Consumer disclosure rules applicable to the product (candidate)
   citation: null
   instrument_type: regulation
@@ -988,7 +1040,6 @@ obligations:
     method: none
     checked_on: null
   record_status: placeholder
-# Controls. Obligation links are proposed editorial inferences.
 controls:
 - id: ctl.logic-change-approval
   title: L1 owner approves every version of the case orchestration logic
@@ -1011,7 +1062,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.refund-caps
-  title: Refund and goodwill caps enforced by the policy service; dual approval above the cap
+  title: Refund and goodwill caps enforced by the policy service; dual approval above
+    the cap
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1021,8 +1073,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.mandatory-escalation
-  title: Mandatory escalation categories enforced by the policy service; the agent cannot close those
-    cases itself
+  title: Mandatory escalation categories enforced by the policy service; the agent
+    cannot close those cases itself
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1032,7 +1084,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.id-gate
-  title: Identity verification must pass, or a documented exception must be on file, before account changes
+  title: Identity verification must pass, or a documented exception must be on file,
+    before account changes
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1072,7 +1125,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.regression-tests
-  title: Regression test set run before any model, prompt or setting change; L1 owner approves results
+  title: Regression test set run before any model, prompt or setting change; L1 owner
+    approves results
   component_id: cmp.model-settings
   status: planned
   applies_to_children: false
@@ -1092,8 +1146,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.decision-log
-  title: Log rule version, inputs, decision and authority for each step; check decisions against policy,
-    not against the model's stated reasoning
+  title: Log rule version, inputs, decision and authority for each step; check decisions
+    against policy, not against the model's stated reasoning
   component_id: cmp.orchestrator
   status: planned
   applies_to_children: false
@@ -1155,7 +1209,8 @@ controls:
     record_status: placeholder
   vertical: consumer-protection
 - id: ctl.cp-fair-deal
-  title: Resolution offers checked against approved remedy matrices; no waiver of a required right
+  title: Resolution offers checked against approved remedy matrices; no waiver of
+    a required right
   component_id: cmp.agent-resolve
   status: planned
   applies_to_children: false
@@ -1165,10 +1220,10 @@ controls:
     review_status: proposed
     record_status: placeholder
   vertical: consumer-protection
-# Threats in ROCA form (Risk, Obligation, Control, Accountable).
 threats:
 - id: thr.spoofed-case
-  title: A crafted customer message makes the intake agent open a case against the wrong account
+  title: A crafted customer message makes the intake agent open a case against the
+    wrong account
   risk:
     asset: Case integrity
     actor: External customer or attacker
@@ -1217,8 +1272,8 @@ threats:
   stakeholder_ids:
   - stk.customers
 - id: thr.llm-reinterprets
-  title: Reasoning LLM reads 'make this right for a loyal customer' as permission to exceed the refund
-    cap
+  title: Reasoning LLM reads 'make this right for a loyal customer' as permission
+    to exceed the refund cap
   risk:
     asset: Refund caps
     actor: None (model behavior)
@@ -1227,9 +1282,10 @@ threats:
   target_component_id: cmp.reasoning-llm
   failure_class: model_behavior
   catalog_threat_id: null
-  catalog_note: No entry in /data/threats.json matches this threat. The catalog's model-behavior entries,
-    such as evasion and prompt injection, assume an attacker. Here the model misreads plain business wording
-    and no attacker is involved, so the threat is left unmapped.
+  catalog_note: No entry in /data/threats.json matches this threat. The catalog's
+    model-behavior entries, such as evasion and prompt injection, assume an attacker.
+    Here the model misreads plain business wording and no attacker is involved, so
+    the threat is left unmapped.
   obligation_ids:
   - obl.case-policy
   control_ids:
@@ -1247,12 +1303,13 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026). Under AI-SaaS
-    the customer''s L5 cell is N/A: the customer cannot test or pin the model. The customer''s levers
-    are the hard-rule values in the policy service, the L1 business response, and change-notice terms
-    in the SaaS contract.'
+  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026).
+    Under AI-SaaS the customer''s L5 cell is N/A: the customer cannot test or pin
+    the model. The customer''s levers are the hard-rule values in the policy service,
+    the L1 business response, and change-notice terms in the SaaS contract.'
 - id: thr.silent-fallback
-  title: Gateway falls back to a smaller model under load and triage or remedy decisions change
+  title: Gateway falls back to a smaller model under load and triage or remedy decisions
+    change
   risk:
     asset: Triage and remedy decisions
     actor: None (settings)
@@ -1278,7 +1335,8 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.authority-creep
-  title: Orchestrator chains steps so an investigation note is treated as a remedy approval
+  title: Orchestrator chains steps so an investigation note is treated as a remedy
+    approval
   risk:
     asset: Segregation of duties
     actor: None (step order)
@@ -1314,7 +1372,6 @@ threats:
   target_component_id: cmp.agent-resolve
   failure_class: execution
   catalog_threat_id: directpromptinjection
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_ai_exchange
     id: directpromptinjection
@@ -1342,6 +1399,7 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  catalog_match_status: proposed
 - id: thr.data-exposure
   title: Investigation agent puts one customer's case data in another customer's reply
   risk:
@@ -1352,10 +1410,10 @@ threats:
   target_component_id: cmp.agent-runtime
   failure_class: execution
   catalog_threat_id: dsgai11
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_llm_top10
-    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant bleed)
+    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant
+      bleed)
   - source: owasp_dsgai
     id: DSGAI11 Cross-Context & Multi-User Conversation Bleed
   obligation_ids:
@@ -1378,8 +1436,12 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  notes: The site catalog places this threat at L4. The accountable persona is the
+    AI Platform Provider on the provider side. The target is the agent runtime, the
+    L4 component that runs the agents. No component in this example is owned by the
+    AI Platform Provider. Linked controls stay on their current components.
+  catalog_match_status: proposed
   control_ownership_gap: true
-  notes: "The site catalog places this threat at L4. The accountable persona is the AI Platform Provider on the provider side. The target is the agent runtime, the L4 component that runs the agents. No component in this example is owned by the AI Platform Provider. Linked controls stay on their current components."
 - id: thr.master-data-poison
   title: Customer payout details changed in the profile to divert a refund
   risk:
@@ -1390,7 +1452,6 @@ threats:
   target_component_id: cmp.customer-profile
   failure_class: data
   catalog_threat_id: dsgai05
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_dsgai
     id: DSGAI05 Data Integrity & Validation Failures
@@ -1412,6 +1473,7 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  catalog_match_status: proposed
 - id: thr.guardrail-outage
   title: Guardrail service is down and agents run without output filtering
   risk:
@@ -1440,7 +1502,8 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.identity-miss
-  title: Identity component marks a session as verified when the feed would not have supported it
+  title: Identity component marks a session as verified when the feed would not have
+    supported it
   risk:
     asset: Identity verification
     actor: None (model behavior)
@@ -1466,7 +1529,8 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.cp-auto-close
-  title: Orchestrator closes a covered consumer complaint before the required channel and clock are met
+  title: Orchestrator closes a covered consumer complaint before the required channel
+    and clock are met
   risk:
     asset: Complaint-handling rules
     actor: None (step order)

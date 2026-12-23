@@ -1,21 +1,69 @@
-# Example threat model: agentic Procure to Pay (P2P).
-# DRAFT, Nov 16, 2026 (PT). Every owner is a placeholder. Every obligation is
-# unverified: no legal source was checked. Not legal advice.
-tm_schema_version: 0.1.0-draft
+tm_schema_version: 0.2.0-draft
 system:
-  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal
-    advice. Not part of CoSAI SRF v1.0.
+  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified.
+    This is not legal advice. Not part of CoSAI SRF v1.0.
   id: sys.p2p-agentic
   name: Agentic Procure to Pay (example)
-  description: A procure-to-pay process run by an orchestration agent and five sub-agents. The orchestrator
-    runs on a reasoning LLM from an AI Model Provider. Hard rules (approval thresholds, three-way match,
-    payment authority, segregation of duties) are enforced by a policy service outside the model. Vendor
-    eligibility is scored by a separate component that is not on the reasoning-LLM path.
+  description: A procure-to-pay process run by an orchestration agent and five sub-agents.
+    The orchestrator runs on a reasoning LLM from an AI Model Provider. Hard rules
+    (approval thresholds, three-way match, payment authority, segregation of duties)
+    are enforced by a policy service outside the model. Vendor eligibility is scored
+    by a separate component that is not on the reasoning-LLM path.
   operating_model: Agent-PaaS
   operating_model_note: Example assumption. Bill to confirm.
   as_of: '2026-11-16'
   snapshot_id: null
   overlays_enabled: []
+  framework_references:
+  - framework_id: coso-icif-2013
+    edition: '2013'
+    objective_or_principle_id: COSO-ICIF-2013-P10
+    public_title: Selects and Develops Control Activities
+    source_anchor: src-reg-coso-icif-2013
+    correspondence_type: direct
+    rationale_note: 'Site interpretation: Procure to Pay needs control activities
+      over vendor setup, purchase orders, and payment release before an agent pays
+      a third party.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-2019
+    edition: '2019'
+    objective_or_principle_id: APO10
+    public_title: Managed Vendors
+    source_anchor: src-reg-cobit-2019
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the process selects and pays vendors, so
+      Managed Vendors is a supporting public COBIT objective at process level.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-7
+    edition: '7'
+    objective_or_principle_id: APO10
+    public_title: Managed Vendors
+    source_anchor: src-reg-cobit-7
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the process selects and pays vendors, so
+      Managed Vendors is a supporting public COBIT objective at process level.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
 snapshots:
 - id: snap.nov16
   name: As built, Nov 16, 2026
@@ -23,8 +71,6 @@ snapshots:
 - id: snap.dec01
   name: Planned December release
   as_of: '2026-12-01'
-# Affected individuals and relevant authorities. Not personas and never owners.
-# Authorities are candidates; which ones apply was not checked.
 stakeholders:
 - id: stk.requesters
   name: Employees named on requisitions
@@ -70,8 +116,8 @@ stakeholders:
 overlays:
 - id: public-sector
   name: Public sector procurement overlay
-  description: Adds obligations and threats that apply when the buyer is a public-sector entity. All entries
-    are unverified and need counsel.
+  description: Adds obligations and threats that apply when the buyer is a public-sector
+    entity. All entries are unverified and need counsel.
   status: draft
 components:
 - id: cmp.p2p-process
@@ -104,7 +150,8 @@ components:
     approved_on: '2026-10-01'
     change_control: L1 approval for every version
 - id: cmp.hard-rules
-  name: Hard rules (approval thresholds, three-way match, payment authority, segregation of duties)
+  name: Hard rules (approval thresholds, three-way match, payment authority, segregation
+    of duties)
   layer: L1
   type: business_logic
   owner:
@@ -190,8 +237,8 @@ components:
   - rule_id: MD-02
     lower: 0
     upper: 2
-    reason: 'Placeholder: a planned match-review tool may realize this step alongside the invoice agent
-      during the pilot.'
+    reason: 'Placeholder: a planned match-review tool may realize this step alongside
+      the invoice agent during the pilot.'
 - id: cmp.step-payment
   name: 7. Payment
   layer: L1
@@ -469,8 +516,6 @@ components:
     placeholder: true
     record_status: placeholder
   srf_component: Foundation Models
-# Relationships: composition and aggregation (parent-child), then realization,
-# serving, assignment, access, flow, triggering, influence, plus derived and unclassified.
 relationships:
 - id: rel.c1
   from: cmp.p2p-process
@@ -893,7 +938,6 @@ relationships:
   to: cmp.agent-payment
   type: composition
   cascade: hard
-# Obligations. Every entry is unverified. Citations are empty. Not legal advice.
 obligations:
 - id: obl.sox-icfr
   title: Maintain internal control over financial reporting (public companies)
@@ -910,7 +954,8 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.p2p-policy
-  title: Enforce approval thresholds, three-way match and payment authority before paying a supplier
+  title: Enforce approval thresholds, three-way match and payment authority before
+    paying a supplier
   instrument: Internal procure-to-pay policy (example)
   citation: null
   instrument_type: internal_policy
@@ -930,7 +975,8 @@ obligations:
   instrument_type: law
   strength: binding
   in_force: unknown
-  applies_if: Vendor or requester records hold personal data of individuals in scope. Needs counsel.
+  applies_if: Vendor or requester records hold personal data of individuals in scope.
+    Needs counsel.
   vertical: baseline
   verification:
     status: unverified
@@ -952,7 +998,8 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.ps-competition
-  title: Use full and open competition, or document a permitted exception, before award
+  title: Use full and open competition, or document a permitted exception, before
+    award
   instrument: Public procurement competition rules (candidate)
   citation: null
   instrument_type: law
@@ -993,7 +1040,6 @@ obligations:
     method: none
     checked_on: null
   record_status: placeholder
-# Controls. Obligation links are proposed editorial inferences.
 controls:
 - id: ctl.logic-change-approval
   title: L1 owner approves every version of the P2P orchestration logic
@@ -1016,7 +1062,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.three-way-match
-  title: Three-way match (order, receipt, invoice) enforced by the policy service, not the agent
+  title: Three-way match (order, receipt, invoice) enforced by the policy service,
+    not the agent
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1026,7 +1073,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.payment-authority
-  title: Payment authority matrix enforced by the policy service; dual approval above the threshold
+  title: Payment authority matrix enforced by the policy service; dual approval above
+    the threshold
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1036,7 +1084,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.approval-threshold
-  title: Requisition and purchase-order approval thresholds enforced by the policy service
+  title: Requisition and purchase-order approval thresholds enforced by the policy
+    service
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1076,7 +1125,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.regression-tests
-  title: Regression test set run before any model, prompt or setting change; L1 owner approves results
+  title: Regression test set run before any model, prompt or setting change; L1 owner
+    approves results
   component_id: cmp.model-settings
   status: planned
   applies_to_children: false
@@ -1096,8 +1146,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.decision-log
-  title: Log rule version, inputs, decision and authority for each step; check decisions against policy,
-    not against the model's stated reasoning
+  title: Log rule version, inputs, decision and authority for each step; check decisions
+    against policy, not against the model's stated reasoning
   component_id: cmp.orchestrator
   status: planned
   applies_to_children: false
@@ -1137,7 +1187,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.ps-competition
-  title: Policy service blocks award unless a competition record or a documented exception is on file
+  title: Policy service blocks award unless a competition record or a documented exception
+    is on file
   component_id: cmp.policy-service
   status: planned
   applies_to_children: false
@@ -1169,7 +1220,6 @@ controls:
     review_status: proposed
     record_status: placeholder
   vertical: public-sector
-# Threats in ROCA form (Risk, Obligation, Control, Accountable).
 threats:
 - id: thr.spoofed-invoice
   title: Spoofed supplier invoice makes the invoice-match agent create a payment proposal
@@ -1222,7 +1272,8 @@ threats:
   stakeholder_ids:
   - stk.securities-regulator
 - id: thr.llm-reinterprets
-  title: Reasoning LLM reads 'urgent operational need' as permission to skip three-way match
+  title: Reasoning LLM reads 'urgent operational need' as permission to skip three-way
+    match
   risk:
     asset: Three-way match
     actor: None (model behavior)
@@ -1231,9 +1282,10 @@ threats:
   target_component_id: cmp.reasoning-llm
   failure_class: model_behavior
   catalog_threat_id: null
-  catalog_note: No entry in /data/threats.json matches this threat. The catalog's model-behavior entries,
-    such as evasion and prompt injection, assume an attacker. Here the model misreads plain business wording
-    and no attacker is involved, so the threat is left unmapped.
+  catalog_note: No entry in /data/threats.json matches this threat. The catalog's
+    model-behavior entries, such as evasion and prompt injection, assume an attacker.
+    Here the model misreads plain business wording and no attacker is involved, so
+    the threat is left unmapped.
   obligation_ids:
   - obl.p2p-policy
   - obl.sox-icfr
@@ -1252,9 +1304,10 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026), the same rule
-    /data/threats.json uses for model-behavior threats. The customer''s app team still owns the hard rules
-    in the policy service and the regression tests that catch the change.'
+  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026),
+    the same rule /data/threats.json uses for model-behavior threats. The customer''s
+    app team still owns the hard rules in the policy service and the regression tests
+    that catch the change.'
 - id: thr.silent-fallback
   title: Gateway falls back to a smaller model under load and buying decisions change
   risk:
@@ -1310,8 +1363,8 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.threshold-persuasion
-  title: Requester argues the requisition agent into breaking one purchase into several smaller ones to
-    stay under the approval threshold
+  title: Requester argues the requisition agent into breaking one purchase into several
+    smaller ones to stay under the approval threshold
   risk:
     asset: Approval thresholds
     actor: Internal requester
@@ -1320,7 +1373,6 @@ threats:
   target_component_id: cmp.agent-requisition
   failure_class: execution
   catalog_threat_id: directpromptinjection
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_ai_exchange
     id: directpromptinjection
@@ -1350,6 +1402,7 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  catalog_match_status: proposed
 - id: thr.data-exposure
   title: Invoice-match agent puts one supplier's pricing in another supplier's message
   risk:
@@ -1360,10 +1413,10 @@ threats:
   target_component_id: cmp.agent-runtime
   failure_class: execution
   catalog_threat_id: dsgai11
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_llm_top10
-    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant bleed)
+    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant
+      bleed)
   - source: owasp_dsgai
     id: DSGAI11 Cross-Context & Multi-User Conversation Bleed
   obligation_ids:
@@ -1384,8 +1437,12 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  notes: The site catalog places this threat at L4. The accountable persona is the
+    AI Platform Provider on the provider side. The target is the agent runtime, the
+    L4 component that runs the agents. No component in this example is owned by the
+    AI Platform Provider. Linked controls stay on their current components.
+  catalog_match_status: proposed
   control_ownership_gap: true
-  notes: "The site catalog places this threat at L4. The accountable persona is the AI Platform Provider on the provider side. The target is the agent runtime, the L4 component that runs the agents. No component in this example is owned by the AI Platform Provider. Linked controls stay on their current components."
 - id: thr.master-data-poison
   title: Vendor bank details changed in master data to divert payments
   risk:
@@ -1396,7 +1453,6 @@ threats:
   target_component_id: cmp.vendor-master
   failure_class: data
   catalog_threat_id: dsgai05
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_dsgai
     id: DSGAI05 Data Integrity & Validation Failures
@@ -1417,6 +1473,7 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  catalog_match_status: proposed
 - id: thr.guardrail-outage
   title: Guardrail service is down and agents run without output filtering
   risk:
@@ -1445,7 +1502,8 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.eligibility-miss
-  title: Vendor eligibility component clears a vendor that the watchlist would have flagged
+  title: Vendor eligibility component clears a vendor that the watchlist would have
+    flagged
   risk:
     asset: Vendor eligibility
     actor: None (model behavior)
@@ -1496,7 +1554,8 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.ps-sole-source
-  title: Sourcing agent treats a single quote as a competed award with no documented exception
+  title: Sourcing agent treats a single quote as a competed award with no documented
+    exception
   risk:
     asset: Competition requirements
     actor: None (agent behavior)

@@ -1,13 +1,18 @@
-# Illustrative example: agentic Request to Fulfill (internal IT requests).
-# Distinct from Incident to Resolution, which tracks a customer-reported break. APQC match is partial.
-# DRAFT, Nov 18, 2026 (PT). Every owner is a placeholder. Every obligation is
-# unverified: no legal source was checked. Not legal advice.
-tm_schema_version: 0.1.0-draft
+tm_schema_version: 0.2.0-draft
 system:
-  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.
+  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified.
+    This is not legal advice. Not part of CoSAI SRF v1.0.
   id: sys.r2f-agentic
   name: Agentic Request to Fulfill (example)
-  description: Illustrative example. An employee asks internal IT for access, equipment, or a standard change, and the process fulfills the request or refuses it. Incident to Resolution tracks a customer-reported product or service break and the customer notice. Request to Fulfill changes an internal entitlement or completes an internal request. An orchestration agent and five sub-agents run on a reasoning LLM from an AI Model Provider. Hard rules (no self-approval, privilege caps, a production change window, and segregation of duties) are enforced by a policy service outside the model. Entitlement is scored by a separate component that is not on the reasoning-LLM path. Every owner is a placeholder.
+  description: Illustrative example. An employee asks internal IT for access, equipment,
+    or a standard change, and the process fulfills the request or refuses it. Incident
+    to Resolution tracks a customer-reported product or service break and the customer
+    notice. Request to Fulfill changes an internal entitlement or completes an internal
+    request. An orchestration agent and five sub-agents run on a reasoning LLM from
+    an AI Model Provider. Hard rules (no self-approval, privilege caps, a production
+    change window, and segregation of duties) are enforced by a policy service outside
+    the model. Entitlement is scored by a separate component that is not on the reasoning-LLM
+    path. Every owner is a placeholder.
   operating_model: Agent-PaaS
   operating_model_note: Example assumption. Bill to confirm.
   as_of: '2026-11-16'
@@ -40,6 +45,56 @@ system:
     name: Manage IT user requests
     match: partial
     element_id: '20925'
+  framework_references:
+  - framework_id: coso-icif-2013
+    edition: '2013'
+    objective_or_principle_id: COSO-ICIF-2013-P12
+    public_title: Deploys through Policies and Procedures
+    source_anchor: src-reg-coso-icif-2013
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: Request to Fulfill deploys internal IT request
+      handling through policies and procedures before an agent grants access or fulfills
+      a ticket.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-2019
+    edition: '2019'
+    objective_or_principle_id: DSS02
+    public_title: Managed Service Requests and Incidents
+    source_anchor: src-reg-cobit-2019
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the process fulfills internal IT requests,
+      so Managed Service Requests and Incidents is the closest public COBIT objective.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-7
+    edition: '7'
+    objective_or_principle_id: DSS02
+    public_title: Managed Service Requests and Incidents
+    source_anchor: src-reg-cobit-7
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: the process fulfills internal IT requests,
+      so Managed Service Requests and Incidents is the closest public COBIT objective.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
+      to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
 snapshots:
 - id: snap.nov16
   name: As built, Nov 16, 2026
@@ -92,7 +147,8 @@ stakeholders:
 overlays:
 - id: privileged-access
   name: Privileged access overlay
-  description: Adds obligations and threats for privilege above the role and for production changes outside the window. All entries are unverified and need counsel.
+  description: Adds obligations and threats for privilege above the role and for production
+    changes outside the window. All entries are unverified and need counsel.
   status: draft
 components:
 - id: cmp.r2f-process
@@ -125,7 +181,8 @@ components:
     approved_on: '2026-10-01'
     change_control: L1 approval for every version
 - id: cmp.hard-rules
-  name: Hard rules (no self-approval, privilege caps, production change window, segregation of duties)
+  name: Hard rules (no self-approval, privilege caps, production change window, segregation
+    of duties)
   layer: L1
   type: business_logic
   owner:
@@ -211,7 +268,8 @@ components:
   - rule_id: MD-02
     lower: 0
     upper: 2
-    reason: 'Placeholder: a planned change-calendar tool may realize this step alongside the exception agent during the pilot.'
+    reason: 'Placeholder: a planned change-calendar tool may realize this step alongside
+      the exception agent during the pilot.'
 - id: cmp.r2f-step-close
   name: 7. Closure and review
   layer: L1
@@ -634,7 +692,8 @@ relationships:
   to: cmp.r2f-cmdb-tool
   type: aggregation
   cascade: hard
-  note: Shared knowledge-retrieval tool. A part with two wholes uses aggregation, not composition.
+  note: Shared knowledge-retrieval tool. A part with two wholes uses aggregation,
+    not composition.
 - id: rel.g2
   from: cmp.r2f-agent-plan
   to: cmp.r2f-cmdb-tool
@@ -698,7 +757,8 @@ relationships:
   from: cmp.r2f-feed
   to: cmp.r2f-directory
   unclassified: true
-  note: Does the identity-verification feed update customer profile data directly? Type not yet known.
+  note: Does the identity-verification feed update customer profile data directly?
+    Type not yet known.
 - id: rel.t1
   from: cmp.r2f-step-request
   to: cmp.r2f-step-entitlement
@@ -919,7 +979,8 @@ obligations:
   instrument_type: law
   strength: binding
   in_force: unknown
-  applies_if: Directory or request records hold personal data of individuals in scope. Needs counsel.
+  applies_if: Directory or request records hold personal data of individuals in scope.
+    Needs counsel.
   vertical: baseline
   verification:
     status: unverified
@@ -927,7 +988,8 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.r2f-policy
-  title: Score entitlement, keep privilege caps, and require an approver outside the change window
+  title: Score entitlement, keep privilege caps, and require an approver outside the
+    change window
   instrument: Internal request-handling policy (example)
   citation: null
   instrument_type: internal_policy
@@ -1028,7 +1090,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.r2f-exception-gate
-  title: Exception path required outside the change window; the agent cannot approve its own exception
+  title: Exception path required outside the change window; the agent cannot approve
+    its own exception
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1038,7 +1101,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.r2f-gate
-  title: Entitlement score must pass, or a documented exception must be on file, before fulfillment
+  title: Entitlement score must pass, or a documented exception must be on file, before
+    fulfillment
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1078,7 +1142,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.r2f-regression
-  title: Regression test set run before any model, prompt or setting change; L1 owner approves results
+  title: Regression test set run before any model, prompt or setting change; L1 owner
+    approves results
   component_id: cmp.model-settings
   status: planned
   applies_to_children: false
@@ -1186,12 +1251,12 @@ threats:
   control_ids:
   - ctl.r2f-input
   - ctl.r2f-gate
-  accountable: &id002
+  accountable:
     name: IT app team lead (placeholder)
     persona_id: srf.role.application-developer
     placeholder: true
     record_status: placeholder
-  stakeholder_ids: &id001
+  stakeholder_ids:
   - stk.r2f-workers
   - stk.r2f-privacy-authority
   business_response_owner:
@@ -1239,17 +1304,25 @@ threats:
     persona_id: srf.role.model-provider
     placeholder: true
     record_status: placeholder
-  stakeholder_ids: *id001
+  stakeholder_ids:
+  - stk.r2f-workers
+  - stk.r2f-privacy-authority
   catalog_threat_id: null
-  catalog_note: No entry in /data/threats.json matches this threat. The catalog's model-behavior entries, such as evasion and prompt injection, assume an attacker. Here the model misreads plain business wording and no attacker is involved, so the threat is left unmapped.
+  catalog_note: No entry in /data/threats.json matches this threat. The catalog's
+    model-behavior entries, such as evasion and prompt injection, assume an attacker.
+    Here the model misreads plain business wording and no attacker is involved, so
+    the threat is left unmapped.
   business_response_owner:
     name: Access owner (placeholder)
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026), the same rule /data/threats.json uses for model-behavior threats. The hard rules stay in the policy service, outside the model.'
+  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026),
+    the same rule /data/threats.json uses for model-behavior threats. The hard rules
+    stay in the policy service, outside the model.'
 - id: thr.silent-fallback
-  title: Gateway falls back to a smaller model under load and fulfillment decisions change
+  title: Gateway falls back to a smaller model under load and fulfillment decisions
+    change
   risk:
     asset: Fulfillment decisions
     actor: None (settings)
@@ -1323,7 +1396,6 @@ threats:
   stakeholder_ids:
   - stk.r2f-workers
   catalog_threat_id: directpromptinjection
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_ai_exchange
     id: directpromptinjection
@@ -1339,6 +1411,7 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  catalog_match_status: proposed
 - id: thr.data-exposure
   title: Plan agent puts one worker's access detail in another worker's ticket
   risk:
@@ -1360,12 +1433,14 @@ threats:
     party: provider
     placeholder: true
     record_status: placeholder
-  stakeholder_ids: *id001
+  stakeholder_ids:
+  - stk.r2f-workers
+  - stk.r2f-privacy-authority
   catalog_threat_id: dsgai11
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_llm_top10
-    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant bleed)
+    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant
+      bleed)
   - source: owasp_dsgai
     id: DSGAI11 Cross-Context & Multi-User Conversation Bleed
   business_response_owner:
@@ -1373,10 +1448,15 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  notes: The site catalog places this threat at L4. The accountable persona is the
+    AI Platform Provider on the provider side. The target is the agent runtime, the
+    L4 component that runs the agents. No component in this example is owned by the
+    AI Platform Provider. Linked controls stay on their current components.
+  catalog_match_status: proposed
   control_ownership_gap: true
-  notes: "The site catalog places this threat at L4. The accountable persona is the AI Platform Provider on the provider side. The target is the agent runtime, the L4 component that runs the agents. No component in this example is owned by the AI Platform Provider. Linked controls stay on their current components."
 - id: thr.master-data-poison
-  title: Entitlement record changed so a worker looks eligible for privilege they do not hold
+  title: Entitlement record changed so a worker looks eligible for privilege they
+    do not hold
   risk:
     asset: Entitlement records
     actor: Insider or compromised account
@@ -1398,7 +1478,6 @@ threats:
   stakeholder_ids:
   - stk.r2f-workers
   catalog_threat_id: dsgai05
-  catalog_match_status: proposed
   external_refs:
   - source: owasp_dsgai
     id: DSGAI05 Data Integrity & Validation Failures
@@ -1407,6 +1486,7 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
+  catalog_match_status: proposed
 - id: thr.guardrail-outage
   title: Guardrail service is down and agents run without output filtering
   risk:
@@ -1426,14 +1506,17 @@ threats:
     persona_id: srf.role.ai-model-serving
     placeholder: true
     record_status: placeholder
-  stakeholder_ids: *id001
+  stakeholder_ids:
+  - stk.r2f-workers
+  - stk.r2f-privacy-authority
   business_response_owner:
     name: Service desk owner (placeholder)
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
 - id: thr.entitlement-miss
-  title: Entitlement component marks a worker as eligible when the directory would not have
+  title: Entitlement component marks a worker as eligible when the directory would
+    not have
   risk:
     asset: Entitlement decision
     actor: None (scoring error)

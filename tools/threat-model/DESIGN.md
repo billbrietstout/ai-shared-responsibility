@@ -7,7 +7,7 @@ Draft for Bill Stout, Nov 16, 2026 (PT), updated later the same day for Bill's d
 | File | What it is |
 |---|---|
 | `DESIGN.md` | This document |
-| `threat-model.schema.json` | JSON Schema (draft 2020-12), version `0.1.0-draft` |
+| `threat-model.schema.json` | JSON Schema (draft 2020-12), version `0.2.0-draft` |
 | `example-o2c.yaml` / `example-o2c.json` | Agentic Order to Cash (O2C). The prototype default. |
 | `example-p2p.yaml` / `example-p2p.json` | Agentic Procure to Pay (P2P) |
 | `example-h2r.yaml` / `example-h2r.json` | Agentic Hire to Retire (H2R) |
@@ -48,7 +48,7 @@ Source: "Decisions by Bill, Nov 16, 2026" in `drafts/architecture-frameworks-srf
 
 `drafts/architecture-frameworks-srf.md` (decision 11) still records the separate graphs as approved. This file follows Bill's later decision to merge them. I did not edit that file.
 
-Bill's decision 8 (raise the v1.0 layer-name differences with the workstream: not yet) and decision 9 (recheck COBIT 7 after Nov 19) do not change the tool.
+Bill's decision 8 (raise the v1.0 layer-name differences with the workstream: not yet) still does not change the tool. Decision 9 (recheck Control Objectives for Information and Related Technologies (COBIT) 7 after Nov 19) was reviewed in Wave 1 against owner decision D1 (22 December 2026): Information Systems Audit and Control Association (ISACA) launched COBIT 7 on 19 November 2026, and the site now records both COBIT 2019 and COBIT 7 as active public-metadata editions, with Committee of Sponsoring Organizations of the Treadway Commission (COSO) Internal Control Integrated Framework (ICIF) 2013. COSO Enterprise Risk Management (ERM) 2017 and COSO 2026 generative Artificial Intelligence (AI) guidance stay deferred. American Productivity and Quality Center (APQC) Process Classification Framework (PCF) backfill on the six earlier examples stays a separate card.
 
 ## Decisions by Bill, Nov 17, 2026
 
