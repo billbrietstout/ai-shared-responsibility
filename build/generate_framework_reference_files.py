@@ -481,13 +481,32 @@ ATTACKS = [
 ]
 
 
+CATALOG_WATCHLIST_NOTE = (
+    "Watchlist: the cited public landing pages do not list these component, "
+    "principle, domain, or objective titles. Recheck each title against the "
+    "official COSO Internal Control Integrated Framework (ICIF) 2013 "
+    "publication, the official Control Objectives for Information and Related "
+    "Technologies (COBIT) 2019 publication, or Information Systems Audit and "
+    "Control Association (ISACA) COBIT 7 Basic Access before marking "
+    "published_source."
+)
+
+
+def cobit7_unverified_title(code: str) -> str:
+    """Public code only. Do not copy COBIT 2019 titles as if ISACA Basic Access verified them."""
+    return f"{code} (title pending COBIT 7 Basic Access check)"
+
+
 def _entry(**kwargs):
-    kwargs.setdefault("provenance", "published_source")
+    kwargs.setdefault("provenance", "site_synthesized")
     kwargs.setdefault("lifecycle_status", "active")
     kwargs.setdefault("successor_id", None)
     kwargs.setdefault("effective_date", None)
     kwargs.setdefault("verified_on", VERIFIED_ON)
     kwargs.setdefault("review_interval_days", REVIEW_DAYS)
+    kwargs.setdefault("watchlist_flag", True)
+    kwargs.setdefault("watchlist_note", CATALOG_WATCHLIST_NOTE)
+    kwargs.setdefault("watchlist_reviewed_on", VERIFIED_ON)
     return kwargs
 
 
@@ -536,7 +555,9 @@ def build_catalog() -> dict:
                 level="domain",
                 parent_id=None,
                 public_code=code,
-                public_title=title,
+                public_title=(
+                    cobit7_unverified_title(code) if fw_id == "cobit-7" else title
+                ),
                 source_anchor=anchor,
             )
             if fw_id == "cobit-2019":
@@ -551,7 +572,9 @@ def build_catalog() -> dict:
                 level="objective",
                 parent_id=f"{id_prefix}-{parent}",
                 public_code=code,
-                public_title=title,
+                public_title=(
+                    cobit7_unverified_title(code) if fw_id == "cobit-7" else title
+                ),
                 source_anchor=anchor,
             )
             entries.append(rec)
@@ -589,11 +612,14 @@ def build_catalog() -> dict:
             "A successor exists only when successor_lookup lists "
             "predecessor_id equal to the catalog entry id. Wave 1 records "
             "Control Objectives for Information and Related Technologies "
-            "(COBIT) 2019 domain and objective codes as predecessors of the "
-            "matching COBIT 7 public codes. Owner decision D1 keeps both "
-            "editions active, so catalog rows stay lifecycle_status active "
-            "and successor_id null until an editor marks a row superseded "
-            "or deprecated. Mutation M18 uses this table, not inference."
+            "(COBIT) 2019 domain and objective codes as candidate predecessors "
+            "of the matching COBIT 7 public codes. That same-code pairing is "
+            "site-synthesized pending Information Systems Audit and Control "
+            "Association (ISACA) COBIT 7 Basic Access verification. Owner "
+            "decision D1 keeps both editions active, so catalog rows stay "
+            "lifecycle_status active and successor_id null until an editor "
+            "marks a row superseded or deprecated. Mutation M18 uses this "
+            "table, not inference."
         ),
         "successor_lookup": successor_lookup,
         "entries": entries,
@@ -669,7 +695,11 @@ def build_mappings() -> dict:
                 "mapping_id": f"bpmap.{proc['slug']}.{slug}.{proc['cobit_code'].lower()}",
                 **base,
                 **_mapping_common(
-                    _cobit_title(proc["cobit_code"]),
+                    (
+                        cobit7_unverified_title(proc["cobit_code"])
+                        if fw == "cobit-7"
+                        else _cobit_title(proc["cobit_code"])
+                    ),
                     f"src-reg-{slug}",
                     fw,
                     edition,
@@ -707,7 +737,11 @@ def build_mappings() -> dict:
                 "target_kind": "attack_class",
                 "attack_id": atk["id"],
                 **_mapping_common(
-                    _cobit_title(atk["cobit_code"]),
+                    (
+                        cobit7_unverified_title(atk["cobit_code"])
+                        if fw == "cobit-7"
+                        else _cobit_title(atk["cobit_code"])
+                    ),
                     f"src-reg-{slug}",
                     fw,
                     edition,
@@ -737,7 +771,14 @@ def write_json(rel: str, payload: dict) -> None:
     print(f"wrote {rel} ({len(json.dumps(payload))} bytes)")
 
 
+def payloads_match(rel: str, payload: dict) -> bool:
+    path = os.path.join(ROOT, rel)
+    current = json.load(open(path, encoding="utf-8"))
+    return current == payload
+
+
 def main() -> int:
+    check = "--check" in sys.argv
     catalog = build_catalog()
     mappings = build_mappings()
     for note in [m["rationale_note"] for m in mappings["mappings"]] + [
@@ -748,6 +789,19 @@ def main() -> int:
         if "\u2014" in note or "\u2013" in note:
             print("ERROR: dash in text:", note[:80])
             return 1
+    if check:
+        drift = []
+        if not payloads_match("data/framework-reference-catalog.json", catalog):
+            drift.append("data/framework-reference-catalog.json")
+        if not payloads_match(
+            "data/business-process-framework-mappings.json", mappings
+        ):
+            drift.append("data/business-process-framework-mappings.json")
+        if drift:
+            print("ERROR: generator drift:", ", ".join(drift))
+            return 1
+        print("CHECK OK: catalog and mappings match the generator")
+        return 0
     write_json("data/framework-reference-catalog.json", catalog)
     write_json("data/business-process-framework-mappings.json", mappings)
     print(

@@ -151,7 +151,7 @@
         },
         "provenance": {
           "type": "string",
-          "enum": ["published_source", "site_defined", "site_synthesized"]
+          "const": "site_synthesized"
         },
         "watchlist_flag": { "type": "boolean" },
         "watchlist_note": { "type": "string" },
@@ -166,7 +166,7 @@
           "oneOf": [{ "$ref": "#/$defs/isoDate" }, { "type": "null" }]
         },
         "verified_on": { "$ref": "#/$defs/isoDate" },
-        "review_interval_days": { "type": "integer", "minimum": 1 },
+        "review_interval_days": { "type": "integer", "const": 90 },
         "export_kind": { "type": "string", "const": "public_canonical" }
       },
       "allOf": [

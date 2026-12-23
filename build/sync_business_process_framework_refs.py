@@ -2,7 +2,8 @@
 """Project business-process mappings into threat-model examples.
 
 Writes system.framework_references on tools/threat-model/example-*.json,
-mirrors YAML, and keeps inline JSON in tools/threat-model/index.html in sync.
+updates YAML without stripping comments, and keeps inline JSON in
+tools/threat-model/index.html in sync.
 
   python3 build/sync_business_process_framework_refs.py
   python3 build/sync_business_process_framework_refs.py --check
@@ -22,6 +23,7 @@ TM_DIR = os.path.join(ROOT, "tools", "threat-model")
 MAPPINGS = os.path.join(ROOT, "data", "business-process-framework-mappings.json")
 INDEX = os.path.join(TM_DIR, "index.html")
 TM_VERSION = "0.2.0-draft"
+LEGAL_DISCLAIMER_COMMENT = "no legal source was checked. Not legal advice."
 
 SLUGS = [
     "case",
@@ -101,6 +103,64 @@ def apply_to_model(model: dict, refs: list[dict]) -> dict:
     return model
 
 
+def dump_framework_block(refs: list[dict]) -> str:
+    dumped = yaml.safe_dump(
+        {"framework_references": refs},
+        sort_keys=False,
+        allow_unicode=True,
+        default_flow_style=False,
+        width=10000,
+    ).rstrip() + "\n"
+    return "".join("  " + line if line.strip() else line for line in dumped.splitlines(True))
+
+
+def comment_lines(text: str) -> list[str]:
+    return [ln for ln in text.splitlines() if ln.lstrip().startswith("#")]
+
+
+def splice_framework_refs(text: str, refs: list[dict]) -> str:
+    """Insert or replace system.framework_references without rewriting comments."""
+    block = dump_framework_block(refs)
+    if not block.endswith("\n"):
+        block += "\n"
+    lines = text.splitlines(keepends=True)
+    start = None
+    end = None
+    for i, line in enumerate(lines):
+        if line.startswith("  framework_references:"):
+            start = i
+            continue
+        if start is not None and end is None:
+            if line.startswith("  -") or line.startswith("    ") or not line.strip():
+                continue
+            end = i
+            break
+    if start is not None:
+        if end is None:
+            end = len(lines)
+        lines[start:end] = [block]
+        out = "".join(lines)
+    else:
+        inserted = False
+        out_lines = []
+        for line in lines:
+            out_lines.append(line)
+            if not inserted and line.startswith("  overlays_enabled:"):
+                out_lines.append(block)
+                inserted = True
+        if not inserted:
+            raise SystemExit("could not find overlays_enabled to insert framework_references")
+        out = "".join(out_lines)
+    out = re.sub(
+        r"^tm_schema_version:.*$",
+        f"tm_schema_version: {TM_VERSION}",
+        out,
+        count=1,
+        flags=re.M,
+    )
+    return out
+
+
 def replace_script(html: str, script_id: str, data: dict) -> str:
     dumped = json.dumps(data, indent=1, ensure_ascii=False)
     pattern = re.compile(
@@ -130,26 +190,32 @@ def main() -> int:
         current = json.load(open(jpath, encoding="utf-8"))
         refs = project(mappings, current["system"]["id"])
         updated = apply_to_model(json.loads(json.dumps(current)), refs)
+        y_text = open(ypath, encoding="utf-8").read()
         if args.check:
             if current != updated:
                 drift.append(f"example-{slug}.json")
-            yx = yaml.safe_load(open(ypath, encoding="utf-8"))
+            yx = yaml.safe_load(y_text)
             if yx != updated:
                 drift.append(f"example-{slug}.yaml")
+            if slug == "o2c" and LEGAL_DISCLAIMER_COMMENT not in y_text:
+                drift.append("example-o2c.yaml missing legal disclaimer comment")
             continue
         dump_json(jpath, updated)
-        with open(ypath, "w", encoding="utf-8") as fh:
-            yaml.safe_dump(
-                updated,
-                fh,
-                sort_keys=False,
-                allow_unicode=True,
-                default_flow_style=False,
+        before_comments = comment_lines(y_text)
+        new_yaml = splice_framework_refs(y_text, refs)
+        after_comments = comment_lines(new_yaml)
+        if before_comments != after_comments:
+            raise SystemExit(
+                f"example-{slug}.yaml comments changed during sync "
+                f"({len(before_comments)} -> {len(after_comments)})"
             )
+        if yaml.safe_load(new_yaml) != updated:
+            raise SystemExit(f"example-{slug}.yaml parse no longer matches JSON")
+        with open(ypath, "w", encoding="utf-8") as fh:
+            fh.write(new_yaml if new_yaml.endswith("\n") else new_yaml + "\n")
         html = replace_script(html, HTML_IDS[slug], updated)
 
     if args.check:
-        # HTML parity is checked by verify_framework_references.py (M14).
         if drift:
             print("ERROR: framework_references drift:", ", ".join(drift))
             return 1

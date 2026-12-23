@@ -11,7 +11,6 @@ review_policy.link_check_interval_days; this script does not fetch URLs.
 from __future__ import annotations
 
 import argparse
-import copy
 import datetime as dt
 import json
 import os
@@ -36,6 +35,8 @@ INDEX_HTML_REL = "tools/threat-model/index.html"
 TM_VERSION = "0.2.0-draft"
 D1_ALLOWED = {"coso-icif-2013", "cobit-2019", "cobit-7"}
 D1_DEFERRED = {"coso-erm-2017", "coso-genai-2026"}
+REQUIRED_REVIEW_DAYS = 90
+LEGAL_DISCLAIMER_COMMENT = "no legal source was checked. Not legal advice."
 ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PROHIBITED_MARKERS = (
     "points of focus",
@@ -264,6 +265,25 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
     covered_systems = set()
     covered_attacks = set()
 
+    as_of = parse_date(catalog.get("updated")) or parse_date(mappings.get("updated"))
+    titles_2019 = {
+        e.get("public_code"): e.get("public_title")
+        for e in catalog.get("entries") or []
+        if e.get("framework_id") == "cobit-2019"
+    }
+    for rule in catalog.get("successor_lookup") or []:
+        pred = rule.get("predecessor_id")
+        succ = rule.get("successor_id")
+        if pred not in by_id:
+            add(fails, 4, f"successor_lookup predecessor missing: {pred}")
+        if succ not in by_id:
+            add(fails, 4, f"successor_lookup successor missing: {succ}")
+    has_2019 = any(
+        e.get("framework_id") == "cobit-2019" for e in catalog.get("entries") or []
+    )
+    if has_2019 and not (catalog.get("successor_lookup") or []):
+        add(fails, 4, "successor_lookup is empty while COBIT 2019 rows exist")
+
     for e in catalog.get("entries") or []:
         fw = e.get("framework_id")
         if fw not in D1_ALLOWED:
@@ -305,6 +325,43 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
                 add(fails, 7, f"M17: {e.get('id')} pending without effective_date")
         if not parse_date(e.get("verified_on")):
             add(fails, 7, f"invalid verified_on on catalog {e.get('id')}")
+        if e.get("review_interval_days") != REQUIRED_REVIEW_DAYS:
+            add(
+                fails,
+                7,
+                f"catalog review_interval_days must be {REQUIRED_REVIEW_DAYS}: {e.get('id')}",
+            )
+        vo = parse_date(e.get("verified_on"))
+        if vo and as_of and (as_of - vo).days > REQUIRED_REVIEW_DAYS:
+            add(fails, 7, f"overdue catalog verified_on on {e.get('id')}")
+        if e.get("provenance") == "published_source":
+            add(
+                fails,
+                6,
+                f"catalog {e.get('id')} uses published_source without a recorded "
+                f"title check on the cited page",
+            )
+        if e.get("provenance") == "site_synthesized":
+            if e.get("watchlist_flag") is not True:
+                add(fails, 6, f"catalog site_synthesized missing watchlist_flag: {e.get('id')}")
+            if not (e.get("watchlist_note") or "").strip():
+                add(fails, 6, f"catalog site_synthesized missing watchlist_note: {e.get('id')}")
+            if not parse_date(e.get("watchlist_reviewed_on")):
+                add(
+                    fails,
+                    6,
+                    f"catalog site_synthesized missing watchlist_reviewed_on: {e.get('id')}",
+                )
+        if (
+            fw == "cobit-7"
+            and e.get("public_title")
+            and e.get("public_title") == titles_2019.get(e.get("public_code"))
+        ):
+            add(
+                fails,
+                6,
+                f"COBIT 7 title copied from COBIT 2019 as if verified: {e.get('id')}",
+            )
         parent = e.get("parent_id")
         if parent and parent not in by_id:
             add(fails, 4, f"catalog parent_id missing: {parent}")
@@ -354,6 +411,12 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
         low = note.lower()
         if any(tok in low for tok in PROHIBITED_MARKERS):
             add(fails, 5, f"prohibited prose marker in rationale {m.get('mapping_id')}")
+        if m.get("provenance") != "site_synthesized":
+            add(
+                fails,
+                6,
+                f"mapping provenance must be site_synthesized: {m.get('mapping_id')}",
+            )
         if m.get("provenance") == "site_synthesized":
             if m.get("watchlist_flag") is not True:
                 add(fails, 6, f"site_synthesized missing watchlist_flag: {m.get('mapping_id')}")
@@ -365,13 +428,19 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
             add(fails, 6, f"watchlist_flag true without reviewed_on: {m.get('mapping_id')}")
         if not parse_date(m.get("verified_on")):
             add(fails, 7, f"invalid verified_on on mapping {m.get('mapping_id')}")
+        if m.get("review_interval_days") != REQUIRED_REVIEW_DAYS:
+            add(
+                fails,
+                7,
+                f"mapping review_interval_days must be {REQUIRED_REVIEW_DAYS}: "
+                f"{m.get('mapping_id')}",
+            )
+        mvo = parse_date(m.get("verified_on"))
+        if mvo and as_of and (as_of - mvo).days > REQUIRED_REVIEW_DAYS:
+            add(fails, 7, f"overdue mapping verified_on on {m.get('mapping_id')}")
         if m.get("lifecycle_status") == "pending_effective_date":
             if not parse_date(m.get("effective_date")):
                 add(fails, 7, f"M17: mapping {m.get('mapping_id')} pending without effective_date")
-        if m.get("lifecycle_status") in {"superseded", "deprecated"}:
-            # Mappings do not use successor_lookup; they must not project as current.
-            if m.get("lifecycle_status") == "active":
-                add(fails, 7, f"M12: mapping marked current while superseded {m.get('mapping_id')}")
         if m.get("target_kind") == "business_process":
             sid = m.get("system_id")
             if sid not in system_ids:
@@ -407,8 +476,13 @@ def run_checks(ctx: Ctx) -> dict[int, list[str]]:
         except Exception as exc:
             add(fails, 1, f"cannot parse {slug}: {exc}")
             continue
+        ytext = ctx.read_text(yrel)
         if yx != jx:
             add(fails, 8, f"M13: JSON vs YAML drift on example-{slug}")
+        if not any(ln.lstrip().startswith("#") for ln in ytext.splitlines()):
+            add(fails, 8, f"example-{slug}.yaml lost comments")
+        if slug == "o2c" and LEGAL_DISCLAIMER_COMMENT not in ytext:
+            add(fails, 8, "example-o2c.yaml missing legal disclaimer comment")
         terr = validate_schema(jx, tm_schema)
         for e in terr[:5]:
             add(fails, 1, f"example-{slug}.json schema: {e}")
@@ -497,190 +571,6 @@ def mutate_and_expect(ctx: Ctx, label: str, expected_sub: str, apply) -> bool:
     return True
 
 
-def run_mutations(ctx: Ctx) -> int:
-    first, idx = first_mapping(ctx)
-
-    def m01(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["objective_or_principle_id"] = "COSO-ICIF-2013-P18"
-            doc["mappings"][idx]["framework_id"] = "coso-icif-2013"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m02(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["objective_or_principle_id"] = "EDM06"
-            doc["mappings"][idx]["framework_id"] = "cobit-2019"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m02b(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["objective_or_principle_id"] = "COBIT-FAKE-99"
-            doc["mappings"][idx]["framework_id"] = "cobit-2019"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m03(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["public_title"] = "Not the catalog title"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m04(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["source_anchor"] = "src-reg-does-not-exist"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m05(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["system_id"] = "sys.not-a-worked-example"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m06(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["component_id"] = "cmp.not-in-example"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m07(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["correspondence_type"] = "exact"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m08(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["rationale_note"] = "   \n\t  "
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m09(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["rationale_note"] = "x" * 281
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m10(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["provenance"] = "site_synthesized"
-            doc["mappings"][idx]["watchlist_flag"] = False
-            doc["mappings"][idx]["watchlist_note"] = ""
-            doc["mappings"][idx]["watchlist_reviewed_on"] = None
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m11(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["verified_on"] = "yesterday"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m12(overlays):
-        def mut_cat(doc):
-            target = resolve_catalog_entry(
-                doc, first["framework_id"], first["objective_or_principle_id"]
-            )
-            for e in doc["entries"]:
-                if e["id"] == target["id"]:
-                    e["lifecycle_status"] = "superseded"
-                    e["successor_id"] = successor_exists(doc, e["id"]) or "COBIT-7-DSS06"
-                    break
-        overlays.update(overlay_json(ctx, CATALOG_REL, mut_cat))
-
-    def m13(overlays):
-        yrel = example_path("o2c", "yaml")
-        yx = yaml.safe_load(ctx.read_text(yrel))
-        yx["system"]["framework_references"] = []
-        overlays[yrel] = yaml.safe_dump(yx, sort_keys=False)
-
-    def m14(overlays):
-        html = ctx.read_text(INDEX_HTML_REL)
-        overlays[INDEX_HTML_REL] = html.replace(
-            '"tm_schema_version": "0.2.0-draft"',
-            '"tm_schema_version": "9.9.9-drift"',
-            1,
-        )
-
-    def m15(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["export_kind"] = "customer_private"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m16(overlays):
-        jrel = example_path("o2c", "json")
-        jx = json.loads(ctx.read_text(jrel))
-        refs = jx["system"].setdefault("framework_references", [])
-        if refs:
-            refs[0]["secret_extra"] = True
-        overlays[jrel] = json.dumps(jx, indent=2) + "\n"
-        overlays[example_path("o2c", "yaml")] = yaml.safe_dump(jx, sort_keys=False)
-        html = ctx.read_text(INDEX_HTML_REL)
-        # keep HTML matching JSON so M14 does not steal the signal
-        pattern = re.compile(
-            r'(<script type="application/json" id="example-data">)(.*?)(</script>)',
-            re.DOTALL,
-        )
-        dumped = json.dumps(jx, indent=1, ensure_ascii=False)
-        overlays[INDEX_HTML_REL] = pattern.sub(
-            lambda m: m.group(1) + "\n" + dumped + "\n" + m.group(3), html, count=1
-        )
-
-    def m17(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["lifecycle_status"] = "pending_effective_date"
-            doc["mappings"][idx]["effective_date"] = None
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    def m18(overlays):
-        def mut(doc):
-            for e in doc["entries"]:
-                if e["id"] == "COBIT-2019-DSS06":
-                    e["lifecycle_status"] = "superseded"
-                    e["successor_id"] = None
-                    break
-        overlays.update(overlay_json(ctx, CATALOG_REL, mut))
-
-    def m19(overlays):
-        def mut(doc):
-            doc["mappings"][idx]["framework_id"] = "coso-erm-2017"
-            doc["mappings"][idx]["edition"] = "2017"
-        overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
-
-    tests = [
-        ("M01", "COSO-ICIF-2013-P18", m01),
-        ("M02", "EDM06", m02),
-        ("M02b", "COBIT-FAKE-99", m02b),
-        ("M03", "title/id drift", m03),
-        ("M04", "src-reg-does-not-exist", m04),
-        ("M05", "sys.not-a-worked-example", m05),
-        ("M06", "cmp.not-in-example", m06),
-        ("M07", "correspondence_type", m07),
-        ("M08", "whitespace", m08),
-        ("M09", "over 280", m09),
-        ("M10", "watchlist", m10),
-        ("M11", "yesterday", m11),
-        ("M12", "M12", m12),
-        ("M13", "M13", m13),
-        ("M14", "M14", m14),
-        ("M15", "M15", m15),
-        ("M16", "M16", m16),
-        ("M17", "M17", m17),
-        ("M18", "M18", m18),
-        ("M19", "M19", m19),
-    ]
-    # M02 is the official unknown COBIT code; M02b is the invented token also named in the plan.
-    official = [t for t in tests if t[0] != "M02b"]
-    extra = [t for t in tests if t[0] == "M02b"]
-    passed = 0
-    print("Mutation tests")
-    for label, needle, fn in official + extra:
-        if mutate_and_expect(ctx, label, needle, fn):
-            passed += 1
-    total = len(official)
-    extra_ok = passed >= total
-    # Count official M01-M19 (M02b is extra coverage for the invented code).
-    official_passed = 0
-    # Re-run count from labels
-    print(f"{sum(1 for t in official if True)} official mutation IDs (M01-M19); extra M02b also required")
-    print(f"{passed}/{total + 1} mutation cases passed (19 official plus M02b invented-code case)")
-    official_fail = False
-    for label, needle, fn in official:
-        if not mutate_and_expect(ctx, f"recount-{label}", needle, fn):
-            official_fail = True
-    return 1 if official_fail else 0
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--mutate", action="store_true")
@@ -690,19 +580,6 @@ def main() -> int:
     if args.mutate:
         # run_mutations currently double-runs; keep a single pass
         first, idx = first_mapping(ctx)
-
-        def wrap(label, needle, fn):
-            return mutate_and_expect(ctx, label, needle, fn)
-
-        cases = []
-
-        def add_case(label, needle, fn):
-            cases.append((label, needle, fn))
-
-        def bind(fn):
-            return fn
-
-        # Rebuild clean list without double execution
         tests = []
 
         def mut_code(code, fw="cobit-2019"):
@@ -854,13 +731,25 @@ def main() -> int:
             overlays.update(overlay_json(ctx, MAPPINGS_REL, mut))
         tests.append(("M19", "M19", m19))
 
+        def m20(overlays):
+            def mut(doc):
+                doc["entries"][0]["verified_on"] = "2020-01-01"
+            overlays.update(overlay_json(ctx, CATALOG_REL, mut))
+        tests.append(("M20", "overdue catalog verified_on", m20))
+
+        def m21(overlays):
+            def mut(doc):
+                doc["entries"][0]["review_interval_days"] = 9999
+            overlays.update(overlay_json(ctx, CATALOG_REL, mut))
+        tests.append(("M21", "review_interval_days", m21))
+
         passed = 0
-        print("Mutation tests M01 through M19")
+        print("Mutation tests M01 through M21")
         for label, needle, fn in tests:
             if mutate_and_expect(ctx, label, needle, fn):
                 passed += 1
-        print(f"{passed}/19 mutation tests passed")
-        return 0 if passed == 19 else 1
+        print(f"{passed}/21 mutation tests passed")
+        return 0 if passed == 21 else 1
 
     fails = run_checks(ctx)
     return report(fails)

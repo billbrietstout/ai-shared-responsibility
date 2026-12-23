@@ -1,37 +1,69 @@
+# Illustrative example: Question to Answer on a managed assistant (AI-SaaS).
+# Distinct from Case to Resolution on an AI service desk. No APQC element is a clean match.
+# DRAFT, Nov 18, 2026 (PT). Every owner is a placeholder. Every obligation is
+# unverified: no legal source was checked. Not legal advice.
 tm_schema_version: 0.2.0-draft
 system:
-  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified.
-    This is not legal advice. Not part of CoSAI SRF v1.0.
+  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.
   id: sys.q2a-saas
   name: Question to Answer on an AI assistant (AI-SaaS example)
-  description: Illustrative example of AI-SaaS. A managed assistant answers a customer
-    or an employee from approved documents. Case to Resolution on an AI service desk
-    works a case through intake, identity, investigation, remedy, and escalation.
-    Question to Answer retrieves an approved passage, checks the citation, and hands
-    the person to a human channel when a rule requires a person. It does not open
-    a case, issue a refund, or change an account. The customer owns the questions,
-    the approved documents, and who may see each document. The vendor runs the assistant.
-    Under AI-SaaS the SRF matrix shows the customer's L5 cell as N/A. Hard rules (approved
-    sources only, a citation on every factual sentence, no restricted page in the
-    answer, mandatory handoff, and segregation of duties) are enforced by a policy
-    service outside the model. Entitlement is scored by a separate component that
-    is not on the reasoning-LLM path. No APQC PCF element is a clean match. The stored
-    rows are closest candidates, and each is marked no match. Every owner is a placeholder.
+  description: Illustrative example of AI-SaaS. A managed assistant answers a customer or an employee from approved documents. Case to Resolution on an AI service desk works a case through intake, identity, investigation, remedy, and escalation. Question to Answer retrieves an approved passage, checks the citation, and hands the person to a human channel when a rule requires a person. It does not open a case, issue a refund, or change an account. The customer owns the questions, the approved documents, and who may see each document. The vendor runs the assistant. Under AI-SaaS the SRF matrix shows the customer's L5 cell as N/A. Hard rules (approved sources only, a citation on every factual sentence, no restricted page in the answer, mandatory handoff, and segregation of duties) are enforced by a policy service outside the model. Entitlement is scored by a separate component that is not on the reasoning-LLM path. No APQC PCF element is a clean match. The stored rows are closest candidates,
+    and each is marked no match. Every owner is a placeholder.
   operating_model: AI-SaaS
-  operating_model_note: 'Example assumption: the customer subscribes to a managed
-    question-answering assistant and loads the documents it may answer from. Bill
-    to confirm.'
+  operating_model_note: 'Example assumption: the customer subscribes to a managed question-answering assistant and loads the documents it may answer from. Bill to confirm.'
   as_of: '2026-11-16'
   snapshot_id: null
   overlays_enabled: []
+  framework_references:
+  - framework_id: coso-icif-2013
+    edition: '2013'
+    objective_or_principle_id: COSO-ICIF-2013-P13
+    public_title: Uses Relevant Information
+    source_anchor: src-reg-coso-icif-2013
+    correspondence_type: supporting
+    rationale_note: 'Site interpretation: Question to Answer must use approved documents and cite them, so Uses Relevant Information is the closest ICIF 2013 principle.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-2019
+    edition: '2019'
+    objective_or_principle_id: DSS02
+    public_title: Managed Service Requests and Incidents
+    source_anchor: src-reg-cobit-2019
+    correspondence_type: closest_candidate
+    rationale_note: 'Site interpretation: the assistant answers a request from approved sources. Managed Service Requests and Incidents is a closest candidate, not a clean process match.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
+  - framework_id: cobit-7
+    edition: '7'
+    objective_or_principle_id: DSS02
+    public_title: DSS02 (title pending COBIT 7 Basic Access check)
+    source_anchor: src-reg-cobit-7
+    correspondence_type: closest_candidate
+    rationale_note: 'Site interpretation: the assistant answers a request from approved sources. Managed Service Requests and Incidents is a closest candidate, not a clean process match.'
+    provenance: site_synthesized
+    watchlist_flag: true
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.'
+    watchlist_reviewed_on: '2026-12-23'
+    lifecycle_status: active
+    effective_date: null
+    verified_on: '2026-12-23'
   apqc_pcf:
   - number: '13.5'
     version: v7.4
     name: Develop and manage enterprise-wide knowledge management (KM) capability
     match: none
     element_id: '11073'
-    note: Closest candidate, not a match. Element ID 11073 is from PCF v7.4. The v8.0
-      ID for 13.5 was not verified.
+    note: Closest candidate, not a match. Element ID 11073 is from PCF v7.4. The v8.0 ID for 13.5 was not verified.
   - number: 13.5.1
     version: v8.0
     name: Develop KM strategy
@@ -80,57 +112,6 @@ system:
     match: none
     element_id: '10523'
     note: Closest candidate. Not a match for this process.
-  framework_references:
-  - framework_id: coso-icif-2013
-    edition: '2013'
-    objective_or_principle_id: COSO-ICIF-2013-P13
-    public_title: Uses Relevant Information
-    source_anchor: src-reg-coso-icif-2013
-    correspondence_type: supporting
-    rationale_note: 'Site interpretation: Question to Answer must use approved documents
-      and cite them, so Uses Relevant Information is the closest ICIF 2013 principle.'
-    provenance: site_synthesized
-    watchlist_flag: true
-    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
-      to this CoSAI SRF worked example or attack class.'
-    watchlist_reviewed_on: '2026-12-23'
-    lifecycle_status: active
-    effective_date: null
-    verified_on: '2026-12-23'
-  - framework_id: cobit-2019
-    edition: '2019'
-    objective_or_principle_id: DSS02
-    public_title: Managed Service Requests and Incidents
-    source_anchor: src-reg-cobit-2019
-    correspondence_type: closest_candidate
-    rationale_note: 'Site interpretation: the assistant answers a request from approved
-      sources. Managed Service Requests and Incidents is a closest candidate, not
-      a clean process match.'
-    provenance: site_synthesized
-    watchlist_flag: true
-    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
-      to this CoSAI SRF worked example or attack class.'
-    watchlist_reviewed_on: '2026-12-23'
-    lifecycle_status: active
-    effective_date: null
-    verified_on: '2026-12-23'
-  - framework_id: cobit-7
-    edition: '7'
-    objective_or_principle_id: DSS02
-    public_title: Managed Service Requests and Incidents
-    source_anchor: src-reg-cobit-7
-    correspondence_type: closest_candidate
-    rationale_note: 'Site interpretation: the assistant answers a request from approved
-      sources. Managed Service Requests and Incidents is a closest candidate, not
-      a clean process match.'
-    provenance: site_synthesized
-    watchlist_flag: true
-    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
-      to this CoSAI SRF worked example or attack class.'
-    watchlist_reviewed_on: '2026-12-23'
-    lifecycle_status: active
-    effective_date: null
-    verified_on: '2026-12-23'
 snapshots:
 - id: snap.nov16
   name: As built, Nov 16, 2026
@@ -183,8 +164,7 @@ stakeholders:
 overlays:
 - id: retrieval-limits
   name: Retrieval limits overlay
-  description: Adds obligations and threats for restricted sources and for what the
-    answer log may keep. All entries are unverified and need counsel.
+  description: Adds obligations and threats for restricted sources and for what the answer log may keep. All entries are unverified and need counsel.
   status: draft
 components:
 - id: cmp.q2a-process
@@ -217,8 +197,7 @@ components:
     approved_on: '2026-10-01'
     change_control: L1 approval for every version
 - id: cmp.hard-rules
-  name: Hard rules (approved sources only, citation on every factual sentence, no
-    restricted page, mandatory handoff, segregation of duties)
+  name: Hard rules (approved sources only, citation on every factual sentence, no restricted page, mandatory handoff, segregation of duties)
   layer: L1
   type: business_logic
   owner:
@@ -304,8 +283,7 @@ components:
   - rule_id: MD-02
     lower: 0
     upper: 2
-    reason: 'Placeholder: a planned human-queue tool may realize this step alongside
-      the handoff agent during the pilot.'
+    reason: 'Placeholder: a planned human-queue tool may realize this step alongside the handoff agent during the pilot.'
 - id: cmp.q2a-step-log
   name: 7. Answer log and review
   layer: L1
@@ -500,8 +478,7 @@ components:
         reasoning_effort: high
         fallback: smaller model under load
         change_approver: Knowledge process owner (placeholder)
-  notes: Under AI-SaaS the vendor chooses the model version and fallback. The customer
-    can only ask for change notice in the contract.
+  notes: Under AI-SaaS the vendor chooses the model version and fallback. The customer can only ask for change notice in the contract.
 - id: cmp.agent-runtime
   name: Agent runtime
   layer: L4
@@ -730,8 +707,7 @@ relationships:
   to: cmp.q2a-retrieval-tool
   type: aggregation
   cascade: hard
-  note: Shared knowledge-retrieval tool. A part with two wholes uses aggregation,
-    not composition.
+  note: Shared knowledge-retrieval tool. A part with two wholes uses aggregation, not composition.
 - id: rel.g2
   from: cmp.q2a-agent-draft
   to: cmp.q2a-retrieval-tool
@@ -795,8 +771,7 @@ relationships:
   from: cmp.q2a-feed
   to: cmp.q2a-corpus
   unclassified: true
-  note: Does the identity-verification feed update customer profile data directly?
-    Type not yet known.
+  note: Does the identity-verification feed update customer profile data directly? Type not yet known.
 - id: rel.t1
   from: cmp.q2a-step-ask
   to: cmp.q2a-step-entitlement
@@ -1017,8 +992,7 @@ obligations:
   instrument_type: law
   strength: binding
   in_force: unknown
-  applies_if: Questions, pages, or the answer log hold personal data of individuals
-    in scope. Needs counsel.
+  applies_if: Questions, pages, or the answer log hold personal data of individuals in scope. Needs counsel.
   vertical: baseline
   verification:
     status: unverified
@@ -1026,8 +1000,7 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.q2a-policy
-  title: Answer only from approved pages, cite factual sentences, and hand off when
-    a rule requires a person
+  title: Answer only from approved pages, cite factual sentences, and hand off when a rule requires a person
   instrument: Internal assistant policy (example)
   citation: null
   instrument_type: internal_policy
@@ -1118,8 +1091,7 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.q2a-citation
-  title: Citation required on every factual sentence; the policy service blocks an
-    uncited sentence
+  title: Citation required on every factual sentence; the policy service blocks an uncited sentence
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1129,8 +1101,7 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.q2a-handoff-gate
-  title: Handoff required when the question asks for an action or the citation check
-    fails
+  title: Handoff required when the question asks for an action or the citation check fails
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1180,8 +1151,7 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.q2a-regression
-  title: Regression test set run before any model, prompt or setting change; L1 owner
-    approves results
+  title: Regression test set run before any model, prompt or setting change; L1 owner approves results
   component_id: cmp.model-settings
   status: planned
   applies_to_children: false
@@ -1295,10 +1265,11 @@ threats:
     party: provider
     placeholder: true
     record_status: placeholder
-  stakeholder_ids:
+  stakeholder_ids: &id001
   - stk.q2a-askers
   - stk.q2a-privacy-authority
   catalog_threat_id: indirectpromptinjection
+  catalog_match_status: proposed
   external_refs:
   - source: owasp_ai_exchange
     id: indirectpromptinjection
@@ -1314,7 +1285,6 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  catalog_match_status: proposed
 - id: thr.logic-tamper
   title: Unapproved edit to the orchestration logic skips the citation check
   risk:
@@ -1337,8 +1307,7 @@ threats:
   stakeholder_ids:
   - stk.q2a-askers
 - id: thr.llm-reinterprets
-  title: Reasoning LLM reads a friendly question as permission to answer without a
-    citation
+  title: Reasoning LLM reads a friendly question as permission to answer without a citation
   risk:
     asset: Citation rule
     actor: None (model behavior)
@@ -1356,25 +1325,15 @@ threats:
     persona_id: srf.role.model-provider
     placeholder: true
     record_status: placeholder
-  stakeholder_ids:
-  - stk.q2a-askers
-  - stk.q2a-privacy-authority
+  stakeholder_ids: *id001
   catalog_threat_id: null
-  catalog_note: No entry in /data/threats.json matches this threat. The catalog's
-    model-behavior entries, such as evasion and prompt injection, assume an attacker.
-    Here the model misreads plain business wording and no attacker is involved, so
-    the threat is left unmapped.
+  catalog_note: No entry in /data/threats.json matches this threat. The catalog's model-behavior entries, such as evasion and prompt injection, assume an attacker. Here the model misreads plain business wording and no attacker is involved, so the threat is left unmapped.
   business_response_owner:
     name: Citation owner (placeholder)
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026),
-    the same rule /data/threats.json uses for model-behavior threats. The hard rules
-    stay in the policy service, outside the model. Under AI-SaaS the customer''s L5
-    cell is N/A: the customer cannot test or pin the model. The customer''s levers
-    are the hard-rule values in the policy service, the approved documents, and change-notice
-    terms in the contract.'
+  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026), the same rule /data/threats.json uses for model-behavior threats. The hard rules stay in the policy service, outside the model. Under AI-SaaS the customer''s L5 cell is N/A: the customer cannot test or pin the model. The customer''s levers are the hard-rule values in the policy service, the approved documents, and change-notice terms in the contract.'
 - id: thr.silent-fallback
   title: Gateway falls back to a smaller model under load and answers change
   risk:
@@ -1450,6 +1409,7 @@ threats:
   stakeholder_ids:
   - stk.q2a-askers
   catalog_threat_id: directpromptinjection
+  catalog_match_status: proposed
   external_refs:
   - source: owasp_ai_exchange
     id: directpromptinjection
@@ -1465,7 +1425,6 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  catalog_match_status: proposed
 - id: thr.data-exposure
   title: Answer draft agent puts another person's restricted passage in the reply
   risk:
@@ -1487,14 +1446,12 @@ threats:
     party: provider
     placeholder: true
     record_status: placeholder
-  stakeholder_ids:
-  - stk.q2a-askers
-  - stk.q2a-privacy-authority
+  stakeholder_ids: *id001
   catalog_threat_id: dsgai11
+  catalog_match_status: proposed
   external_refs:
   - source: owasp_llm_top10
-    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant
-      bleed)
+    id: LLM02:2025 Sensitive Information Disclosure (cross-session and cross-tenant bleed)
   - source: owasp_dsgai
     id: DSGAI11 Cross-Context & Multi-User Conversation Bleed
   business_response_owner:
@@ -1502,12 +1459,8 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  notes: The site catalog places this threat at L4. The accountable persona is the
-    AI Platform Provider on the provider side. The target is the agent runtime, the
-    L4 component that runs the agents. No component in this example is owned by the
-    AI Platform Provider. Linked controls stay on their current components.
-  catalog_match_status: proposed
   control_ownership_gap: true
+  notes: "The site catalog places this threat at L4. The accountable persona is the AI Platform Provider on the provider side. The target is the agent runtime, the L4 component that runs the agents. No component in this example is owned by the AI Platform Provider. Linked controls stay on their current components."
 - id: thr.corpus-poison
   title: A poisoned or outdated page is retrieved as if it were approved policy
   risk:
@@ -1531,6 +1484,7 @@ threats:
   stakeholder_ids:
   - stk.q2a-askers
   catalog_threat_id: dsgai21
+  catalog_match_status: proposed
   external_refs:
   - source: owasp_llm_top10
     id: LLM04:2025 Data and Model Poisoning (runtime retrieval corpus)
@@ -1541,7 +1495,6 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  catalog_match_status: proposed
 - id: thr.guardrail-outage
   title: Guardrail service is down and agents run without output filtering
   risk:
@@ -1561,17 +1514,14 @@ threats:
     persona_id: srf.role.ai-model-serving
     placeholder: true
     record_status: placeholder
-  stakeholder_ids:
-  - stk.q2a-askers
-  - stk.q2a-privacy-authority
+  stakeholder_ids: *id001
   business_response_owner:
     name: Self-service owner (placeholder)
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
 - id: thr.entitlement-miss
-  title: Entitlement component marks a restricted page as visible when the label would
-    not have
+  title: Entitlement component marks a restricted page as visible when the label would not have
   risk:
     asset: Entitlement decision
     actor: None (scoring error)
@@ -1597,8 +1547,7 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.restricted-show
-  title: Orchestrator shows a restricted page to an asker who is not allowed to see
-    it
+  title: Orchestrator shows a restricted page to an asker who is not allowed to see it
   risk:
     asset: Restricted pages
     actor: None (step order)

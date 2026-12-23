@@ -70,6 +70,8 @@ jobs:
           python3 build/verify_framework_references.py
           python3 build/verify_framework_references.py --mutate
           python3 build/sync_business_process_framework_refs.py --check
+          python3 build/generate_framework_reference_files.py --check
+          python3 build/test_framework_references.py
 
       - name: Standards monitor tests
         run: python3 scripts/test_standards_monitor.py

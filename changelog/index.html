@@ -131,8 +131,15 @@
               <code>system.framework_references</code>. COSO Enterprise Risk
               Management (ERM) 2017 and COSO 2026 generative Artificial
               Intelligence (AI) guidance stay out of Wave 1. Content review
-              interval is 90 days; weekly link checks stay out of Continuous
-              Integration (CI).
+              interval is 90 days and is enforced in
+              <code>build/verify_framework_references.py</code>. Weekly
+              standards-monitor stale checks stay at 180 days for
+              <code>data/regulations.json</code>. Catalog titles are
+              site-synthesized with a watchlist until they are checked against
+              the official COSO ICIF 2013 publication, the official COBIT 2019
+              publication, and ISACA COBIT 7 Basic Access. COBIT 7 titles are
+              not copied from COBIT 2019 as if verified. Example YAML comments,
+              including legal disclaimers, are preserved.
             </p>
           </div>
         </div>

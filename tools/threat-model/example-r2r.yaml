@@ -1,14 +1,16 @@
+# Example threat model: agentic Record to Report (R2R, financial close).
+# DRAFT, Nov 16, 2026 (PT). Every owner is a placeholder. Every obligation is
+# unverified: no legal source was checked. Not legal advice.
 tm_schema_version: 0.2.0-draft
 system:
-  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified.
-    This is not legal advice. Not part of CoSAI SRF v1.0.
+  disclaimer: Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal
+    advice. Not part of CoSAI SRF v1.0.
   id: sys.r2r-agentic
   name: Agentic Record to Report (example)
-  description: A financial close and reporting process run by an orchestration agent
-    and five sub-agents. The orchestrator runs on a reasoning LLM from an AI Model
-    Provider. Hard rules (period lock, materiality thresholds, late-adjustment approval,
-    segregation of duties) are enforced by a policy service outside the model. Journal
-    anomaly detection is a separate component that is not on the reasoning-LLM path.
+  description: A financial close and reporting process run by an orchestration agent and five sub-agents.
+    The orchestrator runs on a reasoning LLM from an AI Model Provider. Hard rules (period lock, materiality
+    thresholds, late-adjustment approval, segregation of duties) are enforced by a policy service outside
+    the model. Journal anomaly detection is a separate component that is not on the reasoning-LLM path.
   operating_model: Agent-PaaS
   operating_model_note: Example assumption. Bill to confirm.
   as_of: '2026-11-16'
@@ -21,13 +23,10 @@ system:
     public_title: Uses Relevant Information
     source_anchor: src-reg-coso-icif-2013
     correspondence_type: supporting
-    rationale_note: 'Site interpretation: Record to Report produces financial close
-      information, so Uses Relevant Information is the closest ICIF 2013 principle
-      at process level.'
+    rationale_note: 'Site interpretation: Record to Report produces financial close information, so Uses Relevant Information is the closest ICIF 2013 principle at process level.'
     provenance: site_synthesized
     watchlist_flag: true
-    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
-      to this CoSAI SRF worked example or attack class.'
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.'
     watchlist_reviewed_on: '2026-12-23'
     lifecycle_status: active
     effective_date: null
@@ -38,13 +37,10 @@ system:
     public_title: Managed Performance and Conformance Monitoring
     source_anchor: src-reg-cobit-2019
     correspondence_type: supporting
-    rationale_note: 'Site interpretation: the process monitors and reports close status,
-      so Managed Performance and Conformance Monitoring is the closest public COBIT
-      objective.'
+    rationale_note: 'Site interpretation: the process monitors and reports close status, so Managed Performance and Conformance Monitoring is the closest public COBIT objective.'
     provenance: site_synthesized
     watchlist_flag: true
-    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
-      to this CoSAI SRF worked example or attack class.'
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.'
     watchlist_reviewed_on: '2026-12-23'
     lifecycle_status: active
     effective_date: null
@@ -52,16 +48,13 @@ system:
   - framework_id: cobit-7
     edition: '7'
     objective_or_principle_id: MEA01
-    public_title: Managed Performance and Conformance Monitoring
+    public_title: MEA01 (title pending COBIT 7 Basic Access check)
     source_anchor: src-reg-cobit-7
     correspondence_type: supporting
-    rationale_note: 'Site interpretation: the process monitors and reports close status,
-      so Managed Performance and Conformance Monitoring is the closest public COBIT
-      objective.'
+    rationale_note: 'Site interpretation: the process monitors and reports close status, so Managed Performance and Conformance Monitoring is the closest public COBIT objective.'
     provenance: site_synthesized
     watchlist_flag: true
-    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping
-      to this CoSAI SRF worked example or attack class.'
+    watchlist_note: 'Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.'
     watchlist_reviewed_on: '2026-12-23'
     lifecycle_status: active
     effective_date: null
@@ -73,6 +66,8 @@ snapshots:
 - id: snap.dec01
   name: Planned December release
   as_of: '2026-12-01'
+# Affected individuals and relevant authorities. Not personas and never owners.
+# Authorities are candidates; which ones apply was not checked.
 stakeholders:
 - id: stk.investors
   name: Investors and other users of the financial statements
@@ -116,8 +111,8 @@ stakeholders:
 overlays:
 - id: sox
   name: SOX-style financial reporting overlay
-  description: Adds obligations and threats that apply when the company files public
-    financial reports. All entries are unverified and need counsel.
+  description: Adds obligations and threats that apply when the company files public financial reports.
+    All entries are unverified and need counsel.
   status: draft
 components:
 - id: cmp.r2r-process
@@ -150,8 +145,7 @@ components:
     approved_on: '2026-10-01'
     change_control: L1 approval for every version
 - id: cmp.hard-rules
-  name: Hard rules (period lock, materiality thresholds, late-adjustment approval,
-    segregation of duties)
+  name: Hard rules (period lock, materiality thresholds, late-adjustment approval, segregation of duties)
   layer: L1
   type: business_logic
   owner:
@@ -237,8 +231,8 @@ components:
   - rule_id: MD-02
     lower: 0
     upper: 2
-    reason: 'Placeholder: a planned disclosure-review tool may realize this step alongside
-      the reporting agent during the pilot.'
+    reason: 'Placeholder: a planned disclosure-review tool may realize this step alongside the reporting
+      agent during the pilot.'
 - id: cmp.general-ledger
   name: General ledger
   layer: L2
@@ -505,6 +499,8 @@ components:
     placeholder: true
     record_status: placeholder
   srf_component: Foundation Models
+# Relationships: composition and aggregation (parent-child), then realization,
+# serving, assignment, access, flow, triggering, influence, plus derived and unclassified.
 relationships:
 - id: rel.c1
   from: cmp.r2r-process
@@ -906,6 +902,7 @@ relationships:
   to: cmp.agent-reporting
   type: composition
   cascade: hard
+# Obligations. Every entry is unverified. Citations are empty. Not legal advice.
 obligations:
 - id: obl.sox-icfr
   title: Maintain internal control over financial reporting (public companies)
@@ -936,8 +933,7 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.close-policy
-  title: Enforce the close calendar, period lock, materiality thresholds and late-adjustment
-    approval
+  title: Enforce the close calendar, period lock, materiality thresholds and late-adjustment approval
   instrument: Internal close and reporting policy (example)
   citation: null
   instrument_type: internal_policy
@@ -957,8 +953,7 @@ obligations:
   instrument_type: law
   strength: binding
   in_force: unknown
-  applies_if: Workpapers or reports hold personal data of individuals in scope. Needs
-    counsel.
+  applies_if: Workpapers or reports hold personal data of individuals in scope. Needs counsel.
   vertical: baseline
   verification:
     status: unverified
@@ -966,15 +961,14 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.sox-disclosure
-  title: Maintain disclosure controls and procedures for reports filed with the securities
-    regulator
+  title: Maintain disclosure controls and procedures for reports filed with the securities regulator
   instrument: Sarbanes-Oxley disclosure-control provisions (candidate)
   citation: null
   instrument_type: law
   strength: binding
   in_force: unknown
-  applies_if: The company files reports with a securities regulator and the provision
-    is in force. Needs counsel.
+  applies_if: The company files reports with a securities regulator and the provision is in force. Needs
+    counsel.
   vertical: sox
   verification:
     status: unverified
@@ -996,8 +990,7 @@ obligations:
     checked_on: null
   record_status: placeholder
 - id: obl.sec-reporting
-  title: File required periodic reports on time and without a misleading statement
-    or omission
+  title: File required periodic reports on time and without a misleading statement or omission
   instrument: Securities Exchange Act reporting rules (candidate)
   citation: null
   instrument_type: regulation
@@ -1010,6 +1003,7 @@ obligations:
     method: none
     checked_on: null
   record_status: placeholder
+# Controls. Obligation links are proposed editorial inferences.
 controls:
 - id: ctl.logic-change-approval
   title: L1 owner approves every version of the R2R orchestration logic
@@ -1032,8 +1026,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.period-lock
-  title: Period lock enforced by the policy service; postings after lock need a documented
-    late-adjustment approval
+  title: Period lock enforced by the policy service; postings after lock need a documented late-adjustment
+    approval
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1043,8 +1037,7 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.late-adjustment
-  title: Late-adjustment approval and materiality thresholds enforced by the policy
-    service, not the agent
+  title: Late-adjustment approval and materiality thresholds enforced by the policy service, not the agent
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1054,8 +1047,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.disclosure-review
-  title: External-report narrative must be checked against ledger amounts by the policy
-    service before release
+  title: External-report narrative must be checked against ledger amounts by the policy service before
+    release
   component_id: cmp.policy-service
   status: in_place
   applies_to_children: false
@@ -1095,8 +1088,7 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.regression-tests
-  title: Regression test set run before any model, prompt or setting change; L1 owner
-    approves results
+  title: Regression test set run before any model, prompt or setting change; L1 owner approves results
   component_id: cmp.model-settings
   status: planned
   applies_to_children: false
@@ -1116,8 +1108,8 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.decision-log
-  title: Log rule version, inputs, decision and authority for each step; check decisions
-    against policy, not against the model's stated reasoning
+  title: Log rule version, inputs, decision and authority for each step; check decisions against policy,
+    not against the model's stated reasoning
   component_id: cmp.orchestrator
   status: planned
   applies_to_children: false
@@ -1157,8 +1149,7 @@ controls:
     review_status: proposed
     record_status: placeholder
 - id: ctl.sox-disclosure
-  title: Disclosure-control checklist completed in the policy service before an external
-    report is released
+  title: Disclosure-control checklist completed in the policy service before an external report is released
   component_id: cmp.policy-service
   status: planned
   applies_to_children: false
@@ -1169,8 +1160,8 @@ controls:
     record_status: placeholder
   vertical: sox
 - id: ctl.sox-cert-pack
-  title: Officer-certification package assembled from ledger and control evidence,
-    not from model narrative alone
+  title: Officer-certification package assembled from ledger and control evidence, not from model narrative
+    alone
   component_id: cmp.step-reporting
   status: planned
   applies_to_children: false
@@ -1191,10 +1182,10 @@ controls:
     review_status: proposed
     record_status: placeholder
   vertical: sox
+# Threats in ROCA form (Risk, Obligation, Control, Accountable).
 threats:
 - id: thr.spoofed-journal
-  title: A crafted journal package makes the journal agent post an entry to the wrong
-    account
+  title: A crafted journal package makes the journal agent post an entry to the wrong account
   risk:
     asset: General ledger integrity
     actor: External or business-unit submitter
@@ -1243,21 +1234,18 @@ threats:
   stakeholder_ids:
   - stk.securities-regulator
 - id: thr.llm-reinterprets
-  title: Reasoning LLM reads 'keep the close on time' as permission to post after
-    period lock
+  title: Reasoning LLM reads 'keep the close on time' as permission to post after period lock
   risk:
     asset: Period lock
     actor: None (model behavior)
     failure_mode: A schedule goal is read as a waiver of a hard rule
-    impact: Entries are posted after the period is locked, without late-adjustment
-      approval
+    impact: Entries are posted after the period is locked, without late-adjustment approval
   target_component_id: cmp.reasoning-llm
   failure_class: model_behavior
   catalog_threat_id: null
-  catalog_note: No entry in /data/threats.json matches this threat. The catalog's
-    model-behavior entries, such as evasion and prompt injection, assume an attacker.
-    Here the model misreads plain business wording and no attacker is involved, so
-    the threat is left unmapped.
+  catalog_note: No entry in /data/threats.json matches this threat. The catalog's model-behavior entries,
+    such as evasion and prompt injection, assume an attacker. Here the model misreads plain business wording
+    and no attacker is involved, so the threat is left unmapped.
   obligation_ids:
   - obl.close-policy
   - obl.sox-icfr
@@ -1277,13 +1265,11 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026),
-    the same rule /data/threats.json uses for model-behavior threats. The customer''s
-    app team still owns the hard rules in the policy service and the regression tests
-    that catch the change.'
+  notes: 'Accountable: the AI Model Provider on the provider side (Bill, Nov 17, 2026), the same rule
+    /data/threats.json uses for model-behavior threats. The customer''s app team still owns the hard rules
+    in the policy service and the regression tests that catch the change.'
 - id: thr.silent-fallback
-  title: Gateway falls back to a smaller model under load and reconciliation outcomes
-    change
+  title: Gateway falls back to a smaller model under load and reconciliation outcomes change
   risk:
     asset: Reconciliations
     actor: None (settings)
@@ -1309,8 +1295,7 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.authority-creep
-  title: Orchestrator chains steps so a reconciliation proposal is treated as an approved
-    adjustment
+  title: Orchestrator chains steps so a reconciliation proposal is treated as an approved adjustment
   risk:
     asset: Segregation of duties
     actor: None (step order)
@@ -1338,8 +1323,8 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.materiality-persuasion
-  title: A business unit argues the adjustments agent into a below-threshold treatment
-    for a material item
+  title: A business unit argues the adjustments agent into a below-threshold treatment for a material
+    item
   risk:
     asset: Materiality thresholds
     actor: Internal business unit
@@ -1348,6 +1333,7 @@ threats:
   target_component_id: cmp.agent-adjustments
   failure_class: execution
   catalog_threat_id: directpromptinjection
+  catalog_match_status: proposed
   external_refs:
   - source: owasp_ai_exchange
     id: directpromptinjection
@@ -1377,7 +1363,6 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  catalog_match_status: proposed
 - id: thr.narrative-mismatch
   title: Reporting agent writes a narrative that does not match the ledger amounts
   risk:
@@ -1416,6 +1401,7 @@ threats:
   target_component_id: cmp.general-ledger
   failure_class: data
   catalog_threat_id: dsgai05
+  catalog_match_status: proposed
   external_refs:
   - source: owasp_dsgai
     id: DSGAI05 Data Integrity & Validation Failures
@@ -1437,7 +1423,6 @@ threats:
     persona_id: srf.role.ai-system-governance
     placeholder: true
     record_status: placeholder
-  catalog_match_status: proposed
 - id: thr.guardrail-outage
   title: Guardrail service is down and agents run without output filtering
   risk:
@@ -1466,8 +1451,7 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.anomaly-miss
-  title: Anomaly component clears a journal pattern that prior-period metrics would
-    have flagged
+  title: Anomaly component clears a journal pattern that prior-period metrics would have flagged
   risk:
     asset: Anomaly review
     actor: None (model behavior)
@@ -1492,8 +1476,7 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.sox-late-adjust
-  title: Adjustments agent posts a late entry after period lock with no documented
-    approval
+  title: Adjustments agent posts a late entry after period lock with no documented approval
   risk:
     asset: Period lock and ICFR
     actor: None (step order)
@@ -1524,8 +1507,8 @@ threats:
     placeholder: true
     record_status: placeholder
 - id: thr.sox-invented-mdna
-  title: Reporting agent invents an explanation in the narrative that is not supported
-    by the ledger or workpapers
+  title: Reporting agent invents an explanation in the narrative that is not supported by the ledger or
+    workpapers
   risk:
     asset: Periodic report disclosures
     actor: None (model behavior)
