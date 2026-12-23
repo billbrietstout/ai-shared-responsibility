@@ -136,6 +136,9 @@ jobs:
       - name: Site tool patterns (S40)
         run: node scripts/test_site_tool_patterns.js
 
+      - name: Stress Test evaluation mode (S43 / CT-06)
+        run: node scripts/test_s43_ct06_stress.js
+
       - name: Front-end security regression tests
         run: node scripts/test_frontend_security.js
 
