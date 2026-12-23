@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Live Office of the National Coordinator for Health Information Technology
 (ONC) Health Data, Technology, and Interoperability (HTI-5) checks for the
-seven healthcare controls whose mappings.onc_hti1 values cite 45 Code of
-Federal Regulations (CFR) 170.315(b)(11)(iv) through (vi), plus the
-onc-hti-1 row in data/regulations.json.
+eleven healthcare controls affected by Instruction 11 of 91 FR 67916, plus
+the onc-hti-1 row in data/regulations.json.
 
 The HTI-5 final rule (91 FR 67916, published October 28, 2026) is effective
 December 28, 2026 except amendatory instructions 7, 10, and 12, which are
 effective January 1, 2027. Instruction 11 takes effect December 28, 2026 and
-removes 45 CFR 170.315(b)(11)(ii)(B) and (b)(11)(iv) through (vi). Those
-seven mapping strings must keep the historical citation and must mark it as
-removed or superseded, so none appear as an unmarked current requirement on
-or after December 28, 2026.
+removes 45 Code of Federal Regulations (CFR) 170.315(b)(11)(ii)(B) and
+(b)(11)(iv) through (vi). Seven mapping strings cite those removed paragraphs
+and must keep the historical citation with a removed or superseded marker.
+Four more mappings cite (i), (ii), or (iii) for training data, bias, fairness,
+or source attributes; those paragraphs do not contain that content, and
+Instruction 11 does not add it back. Those four must flag the mislocated
+paragraph and mark the described content removed or superseded.
 
 Run from the repo root:
 
@@ -35,8 +37,7 @@ EFFECTIVE_DATE = "December 28, 2026"
 NOT_CONFIRMED = "not confirmed"
 
 # Seven live healthcare controls whose onc_hti1 mapping cites a paragraph
-# Instruction 11 removes. Do not include SRF-L2-DEV-001, SRF-L2-DEV-002, or
-# SRF-L5-DEV-001 (those cite (b)(11)(i), (ii), or (iii)).
+# Instruction 11 removes.
 REMOVED_CONTROL_IDS = (
     "SRF-L1-HOR-002",
     "SRF-L2-VV-001",
@@ -47,17 +48,58 @@ REMOVED_CONTROL_IDS = (
     "SRF-L5-PMS-001",
 )
 
+# Four live healthcare controls that cite (i), (ii), or (iii) for content
+# that lived in (iv) through (vi). Defect D1 (Research Lead Revision 5).
+MISLOCATED_CONTROL_IDS = (
+    "SRF-L2-DEV-001",
+    "SRF-L2-DEV-002",
+    "SRF-L2-VV-002",
+    "SRF-L5-DEV-001",
+)
+
+ALL_MARKED_CONTROL_IDS = REMOVED_CONTROL_IDS + MISLOCATED_CONTROL_IDS
+
+MISLOCATED_MAPPINGS = {
+    "SRF-L2-DEV-001": (
+        "§170.315(b)(11)(iii): Training data description "
+        "[mislocated paragraph: (iii) covers selecting interventions; "
+        "described content removed/superseded effective December 28, 2026 "
+        "by ONC HTI-5, 91 FR 67916, Instruction 11]"
+    ),
+    "SRF-L2-DEV-002": (
+        "§170.315(b)(11)(ii): Inclusivity and bias description "
+        "[mislocated paragraph: (ii) covers configuration and user feedback; "
+        "described content removed/superseded effective December 28, 2026 "
+        "by ONC HTI-5, 91 FR 67916, Instruction 11]"
+    ),
+    "SRF-L2-VV-002": (
+        "§170.315(b)(11)(ii): Bias description and fairness "
+        "[mislocated paragraph: (ii) covers configuration and user feedback; "
+        "described content removed/superseded effective December 28, 2026 "
+        "by ONC HTI-5, 91 FR 67916, Instruction 11]"
+    ),
+    "SRF-L5-DEV-001": (
+        "§170.315(b)(11)(i): DSI source attributes disclosure "
+        "[mislocated paragraph: (i) covers when an intervention appears to a user; "
+        "described content removed/superseded effective December 28, 2026 "
+        "by ONC HTI-5, 91 FR 67916, Instruction 11]"
+    ),
+}
+
 # Matches (iv), (v), and (vi), including (vi)(A). Does not match (i), (ii),
 # or (iii).
 REMOVED_PARAGRAPH_RE = re.compile(
     r"170\.315\(b\)\(11\)\((iv|vi|v)\)"
 )
 
-# Marker that must appear on every mapping that cites a removed paragraph.
+# Marker that must appear on every mapping that cites a removed paragraph
+# or mislocated described content.
 REMOVAL_MARKER_RE = re.compile(
     r"removed/superseded effective December 28, 2026.+91 FR 67916",
     re.DOTALL,
 )
+
+MISLOCATED_MARKER_RE = re.compile(r"mislocated paragraph")
 
 
 def load_json(name: str) -> dict:
@@ -103,6 +145,10 @@ def cites_removed_paragraph(value: str) -> bool:
 
 def has_removal_marker(value: str) -> bool:
     return bool(REMOVAL_MARKER_RE.search(value or ""))
+
+
+def has_mislocated_marker(value: str) -> bool:
+    return bool(MISLOCATED_MARKER_RE.search(value or ""))
 
 
 def check_healthcare_removed_mappings(controls: list) -> list[str]:
@@ -161,10 +207,51 @@ def check_healthcare_removed_mappings(controls: list) -> list[str]:
     return fails
 
 
+def check_healthcare_mislocated_mappings(controls: list) -> list[str]:
+    """Return failure messages for the four Defect D1 mislocated mappings."""
+    by_id = {c.get("id"): c for c in controls if isinstance(c, dict)}
+    fails: list[str] = []
+    missing = [cid for cid in MISLOCATED_CONTROL_IDS if cid not in by_id]
+    if missing:
+        fails.append(
+            "missing expected mislocated healthcare controls: "
+            + ", ".join(missing)
+        )
+    for cid in MISLOCATED_CONTROL_IDS:
+        control = by_id.get(cid)
+        if not control:
+            continue
+        value = onc_hti1_mapping(control)
+        expected = MISLOCATED_MAPPINGS[cid]
+        if not has_mislocated_marker(value):
+            fails.append(
+                f"{cid} does not flag the mislocated paragraph in mappings.onc_hti1"
+            )
+        if not has_removal_marker(value):
+            fails.append(
+                f"{cid} does not mark described content removed/superseded "
+                "effective December 28, 2026 (91 FR 67916, Instruction 11)"
+            )
+        if value != expected:
+            fails.append(
+                f"{cid} mappings.onc_hti1 does not match the approved "
+                "mislocated-paragraph citation"
+            )
+    return fails
+
+
+def check_healthcare_hti5_mappings(controls: list) -> list[str]:
+    """Return failure messages for all eleven HTI-5 live healthcare mappings."""
+    return (
+        check_healthcare_removed_mappings(controls)
+        + check_healthcare_mislocated_mappings(controls)
+    )
+
+
 def strip_removal_marker(value: str) -> str:
-    """Drop the HTI-5 removal annotation while keeping the historical cite."""
+    """Drop the HTI-5 annotation while keeping the historical cite."""
     return re.sub(
-        r"\s*\[removed/superseded[^\]]*\]\s*$",
+        r"\s*\[[^\]]*\]\s*$",
         "",
         value or "",
     ).rstrip()
@@ -192,6 +279,15 @@ class Hti5LiveHealthcareTest(unittest.TestCase):
     def test_seven_removed_paragraph_mappings_are_marked(self):
         fails = check_healthcare_removed_mappings(self.controls)
         self.assertEqual(fails, [], "; ".join(fails))
+
+    def test_four_mislocated_mappings_are_marked(self):
+        fails = check_healthcare_mislocated_mappings(self.controls)
+        self.assertEqual(fails, [], "; ".join(fails))
+
+    def test_eleven_hti5_mappings_are_marked(self):
+        fails = check_healthcare_hti5_mappings(self.controls)
+        self.assertEqual(fails, [], "; ".join(fails))
+        self.assertEqual(len(ALL_MARKED_CONTROL_IDS), 11)
 
     def test_mutation_register_not_confirmed_fails(self):
         mutated = copy.deepcopy(self.onc)
@@ -226,9 +322,9 @@ class Hti5LiveHealthcareTest(unittest.TestCase):
             "dropping December 28, 2026 must fail the check",
         )
 
-    def test_mutation_each_of_seven_mappings_losing_marker_fails(self):
+    def test_mutation_each_of_eleven_mappings_losing_marker_fails(self):
         by_id = {c.get("id"): c for c in self.controls}
-        for cid in REMOVED_CONTROL_IDS:
+        for cid in ALL_MARKED_CONTROL_IDS:
             mutated_controls = copy.deepcopy(self.controls)
             target = None
             for control in mutated_controls:
@@ -244,7 +340,7 @@ class Hti5LiveHealthcareTest(unittest.TestCase):
                 f"{cid} mapping has no removal marker to strip",
             )
             target["mappings"]["onc_hti1"] = stripped
-            fails = check_healthcare_removed_mappings(mutated_controls)
+            fails = check_healthcare_hti5_mappings(mutated_controls)
             self.assertTrue(
                 fails,
                 f"stripping the removal marker from {cid} must fail the check",

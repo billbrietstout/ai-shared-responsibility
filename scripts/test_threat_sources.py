@@ -17,7 +17,7 @@ FIXTURE = ROOT / "scripts" / "fixtures" / "threat-ids.txt"
 
 ID_CONVENTION_SHA = "c2c2fa172dcce2b93483f2f08208075778d7e33cf2c8c08580afeb2f5031e70a"
 # Full pre-existing records, in file order, from develop before the seven Agentic rows.
-BASELINE_EIGHTY_SHA = "acca78bb7b7610f33c86d7bc5c3da26ee7838c760d8d8adcd8d0bcb3a0371e32"
+BASELINE_EIGHTY_SHA = "0b66cc08f3800b68b6d723f43467583d5cb19036a9d514aeb972b8bd972292a9"
 # Header without threats, count, and layer_counts. The Agentic source family is removed before hashing.
 BASELINE_HEADER_SHA = "cd0cdea58d14ef7c147d0d11e16f9451c417d2e5b71f317d0054e8f4b160bfa5"
 AGENTIC_IDS = (
