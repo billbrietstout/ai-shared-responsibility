@@ -1,0 +1,71 @@
+{
+  "artifact_type": "srf-redteam-scope",
+  "schema_version": "1.0",
+  "system": "Plant-floor agent (demo)",
+  "org": "Northline Process Plant (fictional)",
+  "vendor": "Industrial OS vendor (fictional)",
+  "testers": "Independent AI red team",
+  "model": "Self-Managed",
+  "vertical": "manufacturing",
+  "window": "TBD",
+  "layers": {
+    "L1": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L2": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L3": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L4": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L5": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    }
+  },
+  "evidenceNotes": "Test stop scenarios a-g on site. Evidence collected offline.",
+  "gaps": "No writes to the live process; emulated PLC only. Safety instrumented system out of scope.",
+  "decision": "Not decided",
+  "date": "2026-12-21",
+  "approver": "",
+  "review": "",
+  "autonomy": "L2",
+  "autonomyLevel": "L2",
+  "oversightLevelsVersion": "1.1",
+  "deploymentCharacteristics": [
+    "on-premises",
+    "air-gapped-disconnected"
+  ],
+  "includedExcludedThreats": [],
+  "providerEnforcedTermination": "unknown",
+  "modelOwnership": "customer_owned",
+  "overrideTier": "T4",
+  "interventionContact": "Shift supervisor (fictional)",
+  "assets": [
+    {
+      "id": "AST-01",
+      "name": "Emulated PLC",
+      "layers": [
+        "L5"
+      ],
+      "scope": "in-scope",
+      "safetyCritical": true,
+      "note": "",
+      "authRef": "DEMO-AUTH-REF-001 (fictional)",
+      "componentRef": "",
+      "source": "entered"
+    }
+  ]
+}

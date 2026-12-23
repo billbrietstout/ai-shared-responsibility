@@ -432,6 +432,7 @@ async function run() {
     const adrLegacy = stripDiscriminators(adrCurrent);
     const adrSelfLegacy = stripDiscriminators(adrSelfCurrent);
     const adrExample = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/decision-record/srf-decision-record-example.json"), "utf8"));
+    // Older-format example, no longer shown on the JSON import guide page.
     const redteamExample = {
       system: "Claims triage assistant",
       org: "Example Insurance Co",

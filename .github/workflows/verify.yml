@@ -149,6 +149,12 @@ jobs:
           export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
           node scripts/test_decision_record_appendix.js
 
+      - name: Red team sample JSON files
+        run: |
+          npm install --prefix /tmp/axe-core --no-save axe-core
+          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
+          node scripts/test_redteam_samples.js
+
       - name: Cross-artifact JSON import guards
         run: node scripts/test_ct01_import_guards.js
 

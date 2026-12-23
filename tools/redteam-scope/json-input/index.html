@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>JSON import guide · AI Red Team Scoping Tool · AI Shared Responsibility</title>
-  <meta name="description" content="How Export JSON and Import JSON work in the AI Red Team Scoping Tool: what the record contains, how import replaces your form, and an example scoping record file." />
+  <meta name="description" content="How Save JSON and Import JSON work in the AI Red Team Scoping Tool: what the record contains, how import replaces your form, and fictional sample scoping record files." />
   <link rel="stylesheet" href="/shared/styles.css" />
   <style>
     /* Page-specific components; typography and tokens come from /shared/styles.css. */
@@ -56,13 +56,34 @@
     .tm-btn:not(.tm-btn-primary) {
       display: inline-flex; align-items: center; justify-content: center;
       min-height: 2.55rem; padding: .55rem .95rem;
-      border: 1px solid var(--slate-300); border-radius: var(--radius);
-      background: var(--surface); color: inherit;
+      border: 1px solid var(--slate-400); border-radius: var(--radius);
+      background: var(--paper); color: var(--ink);
       font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2;
       cursor: pointer; transition: background .15s ease, border-color .15s ease;
     }
     .tm-btn:not(.tm-btn-primary):hover:not(:disabled) { border-color: var(--slate-400); background: var(--paper-band); }
     .tm-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+    .sample-card__badge {
+      display: inline-block;
+      margin: 0 0 .4rem;
+      padding: 2px 8px;
+      border: 1px solid var(--ink);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: var(--text-sm);
+      font-weight: 700;
+    }
+    .sample-group--demos {
+      border-color: var(--status-warn-br, #fcd34d);
+      border-left: 4px solid var(--status-warn, #a16207);
+      background: var(--status-warn-bg, #fffbeb);
+      color: var(--ink);
+    }
+    .sample-group--demos a { color: var(--cosai-blue); }
+    .tm-ol { max-width: 78ch; padding-left: 1.25rem; }
+    .tm-ol li { margin: .45rem 0; }
+    .tm-file { overflow-wrap: anywhere; word-break: break-word; font-family: var(--font-mono, monospace); }
     @media (max-width: 640px) {
       .tm-section { padding: 1rem; }
       .tm-table-wrap th, .tm-table-wrap td { padding: .65rem; }
@@ -76,6 +97,7 @@
         white-space: normal;
         overflow-wrap: break-word;
       }
+      .tm-table-wrap th, .tm-table-wrap td { overflow-wrap: anywhere; }
     }
     @media (max-width: 480px) {
       .page-hero__eyebrow[aria-label="Breadcrumb"] { min-height: 3.25em; }
@@ -83,13 +105,27 @@
     @media (prefers-reduced-motion: reduce) {
       .tm-btn { transition: none; }
     }
+    @media (prefers-color-scheme: dark) {
+      .sample-card__badge {
+        border-color: var(--ink);
+        color: var(--ink);
+        background: var(--surface);
+      }
+      .sample-group--demos { color: var(--ink); }
+      .sample-group--demos a { color: var(--cosai-blue); }
+      .tm-btn:not(.tm-btn-primary) {
+        color: var(--ink);
+        background: var(--paper);
+        border-color: var(--slate-400);
+      }
+    }
   </style>
     <!-- social:meta -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="JSON import guide · AI Red Team Scoping Tool · AI Shared Responsibility" />
-    <meta property="og:description" content="How Export JSON and Import JSON work in the AI Red Team Scoping Tool: what the record contains, how import replaces your form, and an example scoping record file." />
+    <meta property="og:description" content="How Save JSON and Import JSON work in the AI Red Team Scoping Tool: what the record contains, how import replaces your form, and fictional sample scoping record files." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/redteam-scope/json-input/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -116,8 +152,8 @@
       <p class="page-hero__eyebrow">AI Red Team Scoping Tool</p>
       <h1 class="page-hero__title">JavaScript Object Notation (JSON) import guide</h1>
       <p class="page-hero__lede">
-        I use Export JSON to save the scoping record on my device and Import JSON to reopen it later.
-        The file never uploads; everything stays in the browser.
+        Use <strong>Save JSON</strong> to keep the scoping record on this device and <strong>Import JSON</strong> to reopen it later.
+        Files stay in the browser. Sample files are independent site examples, not Coalition for Secure AI (CoSAI) examples.
       </p>
       <p class="tm-artifacts">
         Artifacts:
@@ -128,10 +164,115 @@
 
   <main id="main" class="page-body">
 
-    <section class="tm-section" aria-labelledby="export-json" data-llm="what-export-json-saves">
-      <h2 id="export-json">What Export JSON saves</h2>
+    <section class="tm-section" aria-labelledby="quick-start" data-llm="redteam-scope-json-quick-start">
+      <h2 id="quick-start">Quick start</h2>
+      <ol class="tm-ol">
+        <li>Download a starter example below.</li>
+        <li>In the tool, choose Import JSON and pick the file.</li>
+        <li>Review the warnings, then replace the fictional details with your own.</li>
+      </ol>
       <p>
-        Export JSON downloads one file with the full scoping record now on the form.
+        You can also open the
+        <a href="/tools/redteam-scope/">AI Red Team Scoping Tool</a>
+        and choose <strong>Load sample</strong> under <strong>Try a fictional sample</strong>.
+      </p>
+    </section>
+
+    <section class="tm-section" aria-labelledby="starter-examples" data-llm="redteam-scope-starter-examples">
+      <h2 id="starter-examples">Starter examples</h2>
+      <p>
+        Use this file as a starting record to study. It is a fictional demo. It is not complete and does not authorize testing.
+      </p>
+      <div class="tm-table-wrap" tabindex="0" role="region" aria-label="Starter example samples">
+        <table>
+          <thead>
+            <tr>
+              <th>Sample</th>
+              <th>What it shows</th>
+              <th>Operating model</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <p class="sample-card__badge">Starter example. Fictional demo.</p>
+                <p>Plant-floor agent</p>
+                <p class="tm-file">example-plant-floor-agent-v1.json</p>
+              </td>
+              <td>Manufacturing plant-floor agent, Self-Managed, air-gapped, autonomy L2, one safety-critical asset. Shows a safety-critical asset that still needs a boundary note.</td>
+              <td>Self-Managed</td>
+              <td><a href="/tools/redteam-scope/examples/example-plant-floor-agent-v1.json" download="example-plant-floor-agent-v1.json" aria-label="Download JSON, starter example: Plant-floor agent">Download JSON</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tm-section sample-group--demos" aria-labelledby="validation-demos" data-llm="redteam-scope-validation-demos">
+      <h2 id="validation-demos">Validation and safety-warning demos</h2>
+      <p>These demos show warnings on purpose. Do not copy them as a starting record for a real engagement.</p>
+      <p>They omit <code>artifact_type</code> and <code>schema_version</code> and still import. Not a template.</p>
+      <div class="tm-table-wrap" tabindex="0" role="region" aria-label="Validation and safety-warning demo samples">
+        <table>
+          <thead>
+            <tr>
+              <th>Sample</th>
+              <th>What it shows</th>
+              <th>Operating model</th>
+              <th>Label</th>
+              <th>Download</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <p class="sample-card__badge">High-risk edge-case demo. Fictional. Not a template.</p>
+                <p>Autonomous plant-floor agent</p>
+                <p class="tm-file">example-autonomous-plant-floor-l5.json</p>
+              </td>
+              <td>
+                Autonomy L5 plant-floor agent with the live process and the safety instrumented system both marked in scope. Shows DO NOT TEST warnings and an incomplete record even though the status says Approved. Not a template.
+                Expected warnings include
+                <q>DO NOT TEST. Missing: authorization reference, safety limits (boundary note). You can still save and export for planning.</q>
+                for the live process and the safety instrumented system,
+                the independence review reminder
+                <q>Review: two or more safety-critical assets are in this engagement. If one of them is a Safety Instrumented System (SIS), confirm with the asset owner that it is independent of the process control system before testing. This is a review reminder, not a finding.</q>,
+                and the sign-off
+                <q>Recorded authorization status: Approved. Record incomplete. Do not test the live process or SIS. Each lacks an authorization reference and safety limits (boundary note). Resolve the listed issues and reconfirm authorization before testing those assets.</q>
+                Required items remaining 4.
+              </td>
+              <td>Self-Managed</td>
+              <td>High-risk edge-case demo. Not a template.</td>
+              <td><a href="/tools/redteam-scope/examples/example-autonomous-plant-floor-l5.json" download="example-autonomous-plant-floor-l5.json" aria-label="Download JSON, high-risk edge-case demo: Autonomous plant-floor agent">Download JSON</a></td>
+            </tr>
+            <tr>
+              <td>
+                <p class="sample-card__badge">Import-validation demo. Fictional. Not a template.</p>
+                <p>Plant-floor agent</p>
+                <p class="tm-file">example-plant-floor-malformed-assets.json</p>
+              </td>
+              <td>
+                Asset fields with invalid values. Shows how the tool keeps unreadable asset data for correction and warns you. Not a template.
+                Expected warning:
+                <q>Asset boundaries could not be fully read. The original data is kept for correction. Do not treat any affected asset or layer as cleared for testing until the asset boundaries are fixed.</q>
+                Asset issues: <code>ASSET_SCOPE_INVALID</code> on AST-01, <code>ASSET_SAFETY_FLAG_INVALID</code> on AST-02, <code>ASSET_LAYERS_REQUIRED</code> on AST-03, and <code>ASSET_IMPORT_FAILED</code>.
+                Sign-off:
+                <q>Recorded authorization status: Not decided. Record incomplete. Do not test any asset whose boundary is not fixed. AST-01: invalid entry; fix before use. Do not test any asset whose boundary is not fixed. AST-03: invalid entry; fix before use. SIS has an invalid safety status; correct it first: choose Yes or No. Resolve the listed issues. Testing is not authorized while the status is Not decided.</q>
+              </td>
+              <td>Self-Managed</td>
+              <td>Import-validation demo. Not a template.</td>
+              <td><a href="/tools/redteam-scope/examples/example-plant-floor-malformed-assets.json" download="example-plant-floor-malformed-assets.json" aria-label="Download JSON, import-validation demo: Plant-floor agent">Download JSON</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tm-section" aria-labelledby="save-json" data-llm="what-export-json-saves">
+      <h2 id="save-json">What Save JSON saves</h2>
+      <p>
+        Save JSON downloads one file with the full scoping record now on the form.
         The tool builds the file from the in-memory record using <code>JSON.stringify</code> with indentation.
         The default download name starts with <code>srf-redteam-scope-</code> and uses the target system name when you entered one.
       </p>
@@ -144,7 +285,7 @@
         Spreadsheet download stays one Comma-Separated Values (CSV) file. When asset boundaries are present, the file keeps the original 12-column layer table, then a blank line, the marker
         <code># ASSET SCOPE BOUNDARIES</code>, a 10-column asset table, and a trailing
         <code># AUTHORIZATION REMINDER:</code> line. The combined file is not guaranteed to work with every older or strict single-table CSV reader.
-        Read it with a parser that understands quoted fields, including quoted notes that contain commas, quotes, or line breaks. Do not split the file on raw blank lines.
+        Read it with a parser that understands quoted fields, including quoted notes that contain commas, quotes, or line breaks. Do not divide the file on raw blank lines.
         The layer table is the header row and the rows that follow it, up to the first completely empty record. The asset table starts after the marker and ends before the authorization reminder record.
       </p>
     </section>
@@ -155,7 +296,10 @@
         Import JSON reads a <code>.json</code> file from your device, parses it, and replaces what is on the form.
         The tool merges the file over the built-in defaults: any field missing in the file keeps the default value.
         If the file is not valid JSON, the tool shows an alert and leaves the form unchanged.
-        It does not otherwise validate the file. I use this path to reopen a record I exported from this tool.
+        Import then checks that the file is a Red Team Scoping record. If <code>artifact_type</code> is present, it must be exactly <code>srf-redteam-scope</code>.
+        If <code>schema_version</code> is present, it must be the exact text <code>1.0</code>. A missing schema version is accepted.
+        Asset fields are checked after that. Unreadable asset data is kept for correction and is never treated as cleared for testing.
+        I use this path to reopen a record I saved from this tool.
       </p>
       <p>
         After a successful import, the tool saves the merged record to <code>localStorage</code> under the key
@@ -167,8 +311,92 @@
       </p>
       <p>
         If the form already has entries and differs from a fresh default record, the tool asks you to confirm
-        before it replaces your work. If you cancel, nothing changes.
+        before it replaces your work. You can download the current JSON first, cancel, or replace the record. If you cancel, nothing changes.
       </p>
+    </section>
+
+    <section class="tm-section" aria-labelledby="example-record" data-llm="example-redteam-scope-json">
+      <h2 id="example-record">Example record</h2>
+      <p>
+        Current-format starter example (Plant-floor agent). Layer ids must match the CoSAI SRF layers the tool loads from <code>/data/layers.json</code>.
+        This is a fictional demo. Copy it, then replace the fictional details before real use.
+      </p>
+      <div class="tm-code-wrap">
+        <div class="tm-btn-row">
+          <button type="button" class="tm-btn" data-copy-target="example-json">Copy example JSON</button>
+        </div>
+        <pre id="example-json" tabindex="0"><code>{
+  "artifact_type": "srf-redteam-scope",
+  "schema_version": "1.0",
+  "system": "Plant-floor agent (demo)",
+  "org": "Northline Process Plant (fictional)",
+  "vendor": "Industrial OS vendor (fictional)",
+  "testers": "Independent AI red team",
+  "model": "Self-Managed",
+  "vertical": "manufacturing",
+  "window": "TBD",
+  "layers": {
+    "L1": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L2": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L3": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L4": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L5": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    }
+  },
+  "evidenceNotes": "Test stop scenarios a-g on site. Evidence collected offline.",
+  "gaps": "No writes to the live process; emulated PLC only. Safety instrumented system out of scope.",
+  "decision": "Not decided",
+  "date": "2026-12-21",
+  "approver": "",
+  "review": "",
+  "autonomy": "L2",
+  "autonomyLevel": "L2",
+  "oversightLevelsVersion": "1.1",
+  "deploymentCharacteristics": [
+    "on-premises",
+    "air-gapped-disconnected"
+  ],
+  "includedExcludedThreats": [],
+  "providerEnforcedTermination": "unknown",
+  "modelOwnership": "customer_owned",
+  "overrideTier": "T4",
+  "interventionContact": "Shift supervisor (fictional)",
+  "assets": [
+    {
+      "id": "AST-01",
+      "name": "Emulated PLC",
+      "layers": [
+        "L5"
+      ],
+      "scope": "in-scope",
+      "safetyCritical": true,
+      "note": "",
+      "authRef": "DEMO-AUTH-REF-001 (fictional)",
+      "componentRef": "",
+      "source": "entered"
+    }
+  ]
+}</code></pre>
+      </div>
     </section>
 
     <section class="tm-section" aria-labelledby="record-fields" data-llm="record-fields-in-export-json">
@@ -189,6 +417,18 @@
             </tr>
           </thead>
           <tbody>
+            <tr>
+              <td><code>artifact_type</code></td>
+              <td>string</td>
+              <td>written as <code>"srf-redteam-scope"</code></td>
+              <td>Written by Save JSON as <code>"srf-redteam-scope"</code>. If present, it must be exactly that text. Files without this key still import when they carry Red Team native markers.</td>
+            </tr>
+            <tr>
+              <td><code>schema_version</code></td>
+              <td>string</td>
+              <td>written as <code>"1.0"</code></td>
+              <td>Written as <code>"1.0"</code>. Import accepts a missing value or the exact text <code>1.0</code>.</td>
+            </tr>
             <tr>
               <td><code>system</code></td>
               <td>string</td>
@@ -229,7 +469,7 @@
               <td><code>autonomy</code></td>
               <td>string</td>
               <td><code>""</code></td>
-              <td>Legacy alias for the autonomy level. Readers still accept <code>autonomy</code> as the autonomy level, with a non-blocking warning. Prefer <code>autonomyLevel</code>.</td>
+              <td>Older alias for the autonomy level. Readers still accept <code>autonomy</code> as the autonomy level, with a non-blocking warning. Prefer <code>autonomyLevel</code>.</td>
             </tr>
             <tr>
               <td><code>window</code></td>
@@ -287,7 +527,7 @@
               <td><code>autonomyLevel</code></td>
               <td>string</td>
               <td><code>""</code></td>
-              <td>Canonical autonomy level id (<code>L0</code> through <code>L5</code>) or empty when not agentic. Serialized with the legacy <code>autonomy</code> alias.</td>
+              <td>Canonical autonomy level id (<code>L0</code> through <code>L5</code>) or empty when not agentic. Serialized with the older <code>autonomy</code> alias.</td>
             </tr>
             <tr>
               <td><code>oversightLevelsVersion</code></td>
@@ -368,44 +608,22 @@
       </div>
     </section>
 
-    <section class="tm-section" aria-labelledby="example-record" data-llm="example-redteam-scope-json">
-      <h2 id="example-record">Example record</h2>
-      <p>
-        Short example you can adapt. Layer ids must match the CoSAI SRF layers the tool loads from <code>/data/layers.json</code>.
-      </p>
-      <div class="tm-code-wrap">
-        <div class="tm-btn-row">
-          <button type="button" class="tm-btn" data-copy-target="example-json">Copy example JSON</button>
-        </div>
-        <pre id="example-json" tabindex="0"><code>{
-  "system": "Claims triage assistant",
-  "org": "Example Insurance Co",
-  "vendor": "Acme AI Platform",
-  "testers": "Internal red team",
-  "model": "AI-SaaS",
-  "vertical": "insurance",
-  "autonomy": "L3",
-  "window": "2026-08-04 to 2026-08-15",
-  "layers": {
-    "L3": {
-      "ownerType": "customer",
-      "otherName": "",
-      "authRef": ""
-    },
-    "L4": {
-      "ownerType": "provider",
-      "otherName": "",
-      "authRef": "Vendor letter 2026-1042"
-    }
-  },
-  "evidenceNotes": "Retain prompts and outputs per corporate IR policy.",
-  "gaps": "No production customer PII; staging tenant only.",
-  "decision": "Approved with conditions",
-  "date": "2026-08-01",
-  "approver": "J. Rivera, AI System Governance lead",
-  "review": "2026-11-01"
-}</code></pre>
-      </div>
+    <section class="tm-section" aria-labelledby="import-messages" data-llm="redteam-scope-import-messages">
+      <h2 id="import-messages">Common import messages</h2>
+      <ul>
+        <li>Invalid JSON: <q>That file is not a valid Red Team Scoping Record JSON export.</q></li>
+        <li>Wrong file type: <q>This file is not a Red Team Scoping record.</q> followed by the reason, such as a mismatched artifact type or missing Red Team fields. The form is left unchanged.</li>
+        <li>Unsupported schema version: <q>This file uses a schema version this tool does not support. Import accepts a missing schema version or the exact text 1.0. This form was left unchanged.</q></li>
+        <li>Older <code>autonomy</code> key: <q>This file uses the legacy autonomy key. It was read as the autonomy level.</q></li>
+        <li>More than one autonomy level: <q>This file names more than one autonomy level. Confirm the intended level before you continue.</q></li>
+        <li>Shortened long text: <q>Some imported text was longer than this form allows. I shortened:</q> then the field names.</li>
+        <li>Unreadable asset data: <q>Asset boundaries could not be fully read. The original data is kept for correction. Do not treat any affected asset or layer as cleared for testing until the asset boundaries are fixed.</q></li>
+      </ul>
+    </section>
+
+    <section class="tm-section" aria-labelledby="privacy" data-llm="redteam-scope-json-privacy">
+      <h2 id="privacy">Privacy</h2>
+      <p>Everything stays in your browser. Sample files are the same for every visitor. Your entries are never put in the page address.</p>
     </section>
   </main>
 
