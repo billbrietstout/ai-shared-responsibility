@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11",
+  "updated": "2026-12-23",
   "stale_threshold_days": 180,
   "items": [
     {
@@ -2293,6 +2293,126 @@
       ],
       "jurisdiction": "us-federal",
       "mapping_key": "nist_800_63"
+    },
+    {
+      "applicable_verticals": [
+        "finance",
+        "healthcare",
+        "insurance",
+        "public-sector",
+        "defense",
+        "manufacturing"
+      ],
+      "applicable_verticals_source": "declared-cross-cutting",
+      "srf_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "depth": "reference",
+      "verification_status": "unverified",
+      "last_verified": null,
+      "review_interval_days": 90,
+      "id": "coso-icif-2013",
+      "source_kind": "voluntary_standard",
+      "source_kind_note": "Public Committee of Sponsoring Organizations of the Treadway Commission (COSO) Internal Control Integrated Framework (ICIF) 2013. Voluntary. Site stores public identifiers and titles only.",
+      "name": "COSO Internal Control Integrated Framework (2013)",
+      "short": "COSO ICIF 2013",
+      "body": "COSO",
+      "url": "https://www.coso.org/internal-control",
+      "version": "2013",
+      "published": "2013-05-14",
+      "scope": "Public metadata only for the 2013 Internal Control Integrated Framework: five components and 17 principles. Not COSO Enterprise Risk Management (ERM) 2017 and not COSO 2026 generative Artificial Intelligence (AI) guidance. The site does not copy proprietary COSO prose.",
+      "tags": [
+        "governance",
+        "internal-control",
+        "voluntary",
+        "international"
+      ],
+      "jurisdiction": "international",
+      "mapping_key": "coso_icif"
+    },
+    {
+      "applicable_verticals": [
+        "finance",
+        "healthcare",
+        "insurance",
+        "public-sector",
+        "defense",
+        "manufacturing"
+      ],
+      "applicable_verticals_source": "declared-cross-cutting",
+      "srf_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "depth": "reference",
+      "verification_status": "unverified",
+      "last_verified": null,
+      "review_interval_days": 90,
+      "id": "cobit-2019",
+      "source_kind": "voluntary_standard",
+      "source_kind_note": "Public Information Systems Audit and Control Association (ISACA) Control Objectives for Information and Related Technologies (COBIT) 2019. Voluntary. Site stores public identifiers and titles only.",
+      "name": "ISACA COBIT 2019 Governance and Management Objectives",
+      "short": "COBIT 2019",
+      "body": "ISACA",
+      "url": "https://www.isaca.org/resources/cobit",
+      "version": "2019",
+      "published": "2018-11-01",
+      "scope": "Public metadata only for COBIT 2019 five domains and 40 governance and management objectives. Owner decision D1 keeps this edition active alongside COBIT 7. The site does not copy proprietary ISACA prose.",
+      "tags": [
+        "governance",
+        "it-governance",
+        "voluntary",
+        "international"
+      ],
+      "jurisdiction": "international",
+      "mapping_key": "cobit_2019"
+    },
+    {
+      "applicable_verticals": [
+        "finance",
+        "healthcare",
+        "insurance",
+        "public-sector",
+        "defense",
+        "manufacturing"
+      ],
+      "applicable_verticals_source": "declared-cross-cutting",
+      "srf_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "depth": "reference",
+      "verification_status": "unverified",
+      "last_verified": null,
+      "review_interval_days": 90,
+      "id": "cobit-7",
+      "source_kind": "voluntary_standard",
+      "source_kind_note": "Public Information Systems Audit and Control Association (ISACA) Control Objectives for Information and Related Technologies (COBIT) 7, launched 19 November 2026. Voluntary. Site stores public identifiers and titles only.",
+      "name": "ISACA COBIT 7 Governance and Management Objectives",
+      "short": "COBIT 7",
+      "body": "ISACA",
+      "url": "https://www.isaca.org/about-us/newsroom/press-releases/2026/isaca-launches-updated-cobit-7-with-enhanced-assessment-model-and-modern-digital-platform",
+      "version": "7",
+      "published": "2026-11-19",
+      "scope": "Public metadata only for COBIT 7. Domain and objective titles are pending ISACA COBIT 7 Basic Access verification. Same-code pairing with COBIT 2019 is site-synthesized and not verified against Basic Access. The site does not copy proprietary ISACA prose.",
+      "tags": [
+        "governance",
+        "it-governance",
+        "voluntary",
+        "international"
+      ],
+      "jurisdiction": "international",
+      "mapping_key": "cobit_7"
     }
   ],
   "description": "AI regulations and standards mapped to SRF layers and business verticals. The shared catalog is not one-regulation-per-vertical: sector instruments (HIPAA, NAIC, CMMC) apply to one vertical, while cross-cutting instruments (EU AI Act, NIST AI RMF) may apply to several. When vertical controls cite an instrument, applicable_verticals is the set of citing verticals (derived-from-controls). When no control cites it yet, authors declare a sector or cross-cutting scope so comparative jurisdiction queries still resolve. Join controls on mapping_key. Jurisdiction ids live in data/jurisdictions.json. Prefer ontology applies_to_vertical edges for agents. Each item has source_kind set to binding, voluntary_standard, or catalog. An item whose source_kind is catalog is a risk list or a control list, and it is not an obligation.",

@@ -84,6 +84,29 @@ class RegulationsStalePrTests(unittest.TestCase):
         self.assertEqual(stale[0].age_days, 315)
         self.assertIsNone(stale[1].age_days)
 
+    def test_per_entry_review_interval_overrides_global_threshold(self):
+        payload = {
+            "stale_threshold_days": 180,
+            "items": [
+                {
+                    "id": "global-ok",
+                    "name": "Global",
+                    "url": "https://example.com/g",
+                    "last_verified": "2026-09-01",
+                },
+                {
+                    "id": "override-stale",
+                    "name": "Override",
+                    "url": "https://example.com/o",
+                    "last_verified": "2026-09-01",
+                    "review_interval_days": 90,
+                },
+            ],
+        }
+        threshold, stale = rsp.find_stale(payload, today=date(2026, 12, 22))
+        self.assertEqual(threshold, 180)
+        self.assertEqual([row.id for row in stale], ["override-stale"])
+
     def test_ids_with_newer_verification(self):
         develop = {
             "items": [

@@ -288,7 +288,7 @@ test("one graph: parent-child links are cascade rules, not a separate pass", () 
 });
 
 const tiny = () => ({
-  tm_schema_version: "0.1.0-draft",
+  tm_schema_version: "0.2.0-draft",
   system: { id: "sys.t", name: "t", operating_model: "AI-PaaS", as_of: "2026-11-16" },
   components: ["whole", "part", "src", "data"].map((n) => ({ id: "cmp." + n, name: n, layer: "L3", type: "tool",
     owner: { status: "assigned", name: n + " owner", persona_id: "srf.role.application-developer", party: "customer" } })),
@@ -731,7 +731,7 @@ test("scoped L2 and L5 models stay on that layer, name one owner per control, an
   const l5 = TM.scopedModel("L5", "Agent-PaaS");
   const saas = TM.scopedModel("L5", "AI-SaaS");
   [l2, l5, saas].forEach((m) => {
-    assert.strictEqual(m.tm_schema_version, "0.1.0-draft");
+    assert.strictEqual(m.tm_schema_version, "0.2.0-draft");
     assert.ok(TM.OPERATING_MODELS.indexOf(m.system.operating_model) >= 0);
     assert.deepStrictEqual(generatedStatuses(m), []);
     assertScopedShape(m, m.system.assessment_layer);
@@ -1059,7 +1059,7 @@ test("UI: export JSON and YAML", () => {
   assert.deepStrictEqual(JSON.parse($("export-text").value), example);
   $("exp-yaml").click();
   const y = $("export-text").value;
-  assert.ok(y.indexOf("# " + TM.DISCLAIMER + "\ntm_schema_version: 0.1.0-draft") === 0, "YAML export starts with the disclaimer");
+  assert.ok(y.indexOf("# " + TM.DISCLAIMER + "\ntm_schema_version: 0.2.0-draft") === 0, "YAML export starts with the disclaimer");
   fs.writeFileSync(path.join(__dirname, "out-export.yaml"), y);
   fs.writeFileSync(path.join(__dirname, "out-export.json"), w.TM_EXPORT("json"));
 });
