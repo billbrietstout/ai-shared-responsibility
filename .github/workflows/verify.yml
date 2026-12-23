@@ -61,6 +61,9 @@ jobs:
       - name: Regulation citation format tests
         run: python3 build/test_regulation_citations.py
 
+      - name: ONC HTI-5 live healthcare mapping tests
+        run: python3 build/test_hti5_live_healthcare.py
+
       - name: Sector control source hygiene (S28 D5)
         run: python3 build/test_sector_control_hygiene.py
 

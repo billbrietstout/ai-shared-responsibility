@@ -608,11 +608,17 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 12px;
     font-weight: 600;
-    color: var(--navy);
+    /* Use --text (not --navy fill) so dark scheme keeps AA contrast. */
+    color: var(--text);
     background: var(--navy-light);
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 4px 8px;
+  }
+  html[data-theme="dark"] .origin-label,
+  [data-theme="dark"] .origin-label {
+    color: #e8eef6;
+    background: #1a2744;
   }
   .illustrative-note {
     display: none;

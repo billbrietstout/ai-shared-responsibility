@@ -1096,7 +1096,8 @@
     table.setAttribute("role", "table");
     var head = el("div", "dc-preview-row dc-preview-row--head");
     head.setAttribute("role", "row");
-    ["Field", "Source value", "Proposed destination value", "Text badge", "Include"].forEach(function (h) {
+    var COL_LABELS = ["Field", "Source value", "Proposed destination value", "Text badge", "Include"];
+    COL_LABELS.forEach(function (h) {
       var th = el("div", "dc-preview-cell", h);
       th.setAttribute("role", "columnheader");
       head.appendChild(th);
@@ -1107,18 +1108,19 @@
     rows.forEach(function (row, idx) {
       var r = el("div", "dc-preview-row");
       r.setAttribute("role", "row");
-      function cell(cls, text) {
+      function cell(cls, text, label) {
         var c = el("div", cls, text);
         c.setAttribute("role", "cell");
+        if (label) c.setAttribute("data-label", label);
         return c;
       }
-      r.appendChild(cell("dc-preview-cell dc-preview-field", row.label || row.field));
-      r.appendChild(cell("dc-preview-cell dc-preview-source", row.badge === "Never moves" ? "" : (row.source || "")));
-      r.appendChild(cell("dc-preview-cell dc-preview-dest", row.dest || ""));
-      var badge = cell("dc-preview-cell dc-badge", "[" + row.badge + "]");
+      r.appendChild(cell("dc-preview-cell dc-preview-field", row.label || row.field, COL_LABELS[0]));
+      r.appendChild(cell("dc-preview-cell dc-preview-source", row.badge === "Never moves" ? "" : (row.source || ""), COL_LABELS[1]));
+      r.appendChild(cell("dc-preview-cell dc-preview-dest", row.dest || "", COL_LABELS[2]));
+      var badge = cell("dc-preview-cell dc-badge", "[" + row.badge + "]", COL_LABELS[3]);
       if (row.reason) badge.appendChild(el("p", "dc-badge__reason", row.reason));
       r.appendChild(badge);
-      var includeCell = cell("dc-preview-cell", null);
+      var includeCell = cell("dc-preview-cell", null, COL_LABELS[4]);
       if (row.selectable) {
         var cb = el("input");
         cb.type = "checkbox";
@@ -1198,8 +1200,13 @@
   }
 
   function renderReports(host, reports, onDelete) {
+    if (!host) return;
     clearNode(host);
-    if (!reports || !reports.length) return;
+    if (!reports || !reports.length) {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
     host.appendChild(el("h2", "dc-panel__title", "Local transfer reports"));
     reports.forEach(function (rep) {
       var card = el("article", "dc-report");

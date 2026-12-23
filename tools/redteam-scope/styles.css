@@ -133,8 +133,6 @@ body {
 .intro-block .page-hero__title {
   margin: 0 0 2px;
   overflow-wrap: anywhere;
-  font-size: clamp(1.25rem, 2vw, 1.45rem);
-  line-height: 1.15;
 }
 .intro-block__lede { font-size: 0.875rem; color: var(--slate-600); line-height: 1.25; max-width: none; margin: 0; }
 .intro-block__lede a { font-weight: 600; }
@@ -809,7 +807,6 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
 }
 @media (max-width: 320px) {
   .rec-valid__jump { width: 100%; }
-  .intro-block .page-hero__title { font-size: 1.35rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1059,6 +1056,19 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
   gap: 8px;
   padding: 4px 0;
 }
+@media (max-width: 640px) {
+  .state-actions__context {
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .state-actions__context .btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
 .dc-tab-status {
   margin: 8px 0;
   padding: 8px 12px;
@@ -1088,6 +1098,10 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
   background: var(--surface);
   border: 1px solid var(--slate-200);
   border-radius: var(--radius);
+}
+.dc-panel[hidden],
+.dc-panel:empty {
+  display: none !important;
 }
 .dc-panel__title { font-size: var(--text-lg); margin: 0 0 8px; }
 .dc-panel__note, .dc-privacy, .dc-panel__meta, .dc-panel__warn, .dc-live {
@@ -1134,9 +1148,25 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
 .dc-field__label { font-size: var(--text-sm); font-weight: 600; display: block; margin-top: 8px; }
 @media (max-width: 900px) {
   .dc-preview-row { grid-template-columns: 1fr; }
+  .dc-preview-row--head {
+    display: none !important;
+  }
+  .dc-preview-row:not(.dc-preview-row--head) {
+    border: 1px solid var(--slate-200);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    margin: 0 0 8px;
+  }
+  .dc-preview-cell[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 700;
+    margin-bottom: 4px;
+    font-size: var(--text-sm);
+  }
 }
 @media (max-width: 360px) {
-  .dc-preview-row,
+  .dc-preview-row:not(.dc-preview-row--head),
   .dc-local-records,
   .dc-actions,
   .state-actions__context {
