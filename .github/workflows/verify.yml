@@ -23,8 +23,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Python-Markdown and Pillow
-        run: python3 -m pip install "Markdown==3.11.4" "Pillow==13.0.0"
+      - name: Install Python-Markdown, Pillow, and G10 extraction tools
+        run: |
+          python3 -m pip install \
+            "Markdown==3.11.4" \
+            "Pillow==13.0.0" \
+            "pypdf==6.4.0" \
+            "python-docx==1.2.0" \
+            "openpyxl==3.1.5" \
+            "python-pptx==1.0.2"
 
       - name: Structural check (generator --check)
         run: python3 build/generate_knowledge_layer.py --check
@@ -81,13 +88,47 @@ jobs:
 
       # Gate G10 Pages hold: validate_research_index.py and
       # validate_research_provenance.py fail if data/ or other Pages-served
-      # paths contain the held working internal gap status field.
+      # paths contain the held working internal gap status field. The
+      # fail-closed Section 7.1 scanner is check_g10_served.py; keep both.
       - name: Research provenance registry (S24 / S44)
         run: |
           python3 -m pip install "jsonschema>=4.0"
           python3 build/test_research_provenance.py
           python3 build/validate_research_index.py
           python3 build/validate_research_provenance.py
+
+      - name: Hard Gate G10 served-set scanner (Section 7.1)
+        run: python3 build/check_g10_served.py --repo-root .
+
+      - name: Inventory transition ledger (N-23d)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+            TARGET="${{ github.base_ref }}"
+            if [ "$TARGET" = "main" ]; then
+              MODE=promotion
+            else
+              MODE=pr
+            fi
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+            if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+              MODE=promotion
+            else
+              MODE=push
+            fi
+          else
+            MODE=pr
+            HEAD="$(git rev-parse HEAD)"
+            BASE="$(git rev-parse HEAD^)"
+          fi
+          echo "N-23d mode=$MODE base=$BASE head=$HEAD"
+          python3 build/inventory_transitions.py --repo-root . --mode "$MODE" --base "$BASE" --head "$HEAD"
 
       - name: Standards monitor tests
         run: python3 scripts/test_standards_monitor.py
@@ -215,6 +256,9 @@ jobs:
             exit 1
           fi
           echo "No drift. Committed artifacts match the generators."
+
+      - name: Inventory provenance two-run cleanliness (X-16)
+        run: python3 build/check_inventory_drift.py --repo-root .
 
       - name: Threat ID page entries
         run: python3 scripts/check_threat_entries.py

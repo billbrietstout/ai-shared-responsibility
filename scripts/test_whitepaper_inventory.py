@@ -64,14 +64,15 @@ class InventoryScopeTest(unittest.TestCase):
         org = [row for row in papers if row["k"] == "org" and row["dec"] == "include"]
         research = [row for row in papers if row["k"] == "research"]
         cited_codes = sum(len(row.get("cs") or []) for row in papers)
+        catalog_cited, catalog_talks = self.mod.catalog_index(self.catalog)
         self.assertEqual(counts["all"], len(papers))
         self.assertEqual(counts["org"], len(org))
         self.assertEqual(counts["research"], len(research))
         self.assertEqual(counts["cited"], cited_codes)
-        self.assertEqual(counts["cited"], 70)
-        self.assertEqual(counts["talks"], 14)
-        self.assertEqual(counts["principles"], 181)
-        self.assertEqual(counts["classic"], 87)
+        self.assertEqual(counts["cited"], sum(len(v) for v in catalog_cited.values()))
+        self.assertEqual(counts["talks"], catalog_talks)
+        self.assertEqual(counts["principles"], self.catalog["count"])
+        self.assertEqual(counts["classic"], self.classic)
         self.assertEqual(len(set(row["i"] for row in org) & set(row["i"] for row in research)), 0)
         # Slim inventory is include-only, so all == org + research.
         self.assertEqual(counts["org"] + counts["research"], counts["all"])

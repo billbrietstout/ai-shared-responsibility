@@ -85,7 +85,14 @@ def research_index_path(name, root=None):
 
 
 def web_served_internal_gap_status_hits(root=None):
-    """Return relative paths under Pages-served trees that contain the held status key."""
+    """Return relative paths under Pages-served trees that contain the held status key.
+
+    Compatibility scanner used by existing G10 checks. It skips dot-prefixed
+    files, replaces UTF-8 decode errors, and ignores read errors. Section 7.1
+    forbids that for the publication gate; build/check_g10_served.py is the
+    fail-closed scanner. Keep this function unchanged so existing callers and
+    tests stay green.
+    """
     repo = repo_root(root)
     needle = WORKING_INTERNAL_GAP_STATUS_KEY
     hits = []

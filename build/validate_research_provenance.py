@@ -20,6 +20,7 @@ DEFAULT_REPO = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import inventory_inputs  # noqa: E402
 import research_crosswalk as cx  # noqa: E402
 
 FORBIDDEN_PROV = {"research-hypothesis", "documented-finding", "editorial-position"}
@@ -356,8 +357,47 @@ def run_n_checks(repo, registry=None):
             n22_ok = json.dumps(registry_cmp, sort_keys=True) == json.dumps(rebuilt_cmp, sort_keys=True)
     check_row(results, "N-22", "Generated view parity", n22_ok)
 
-    n23_ok = bool(ri["header"].get("repo_commit")) and bool(ri["header"].get("snapshot_date")) and len(ri["papers"]) == len(inv["papers"])
-    check_row(results, "N-23", "Snapshot pinning", n23_ok, f"papers={len(ri['papers'])} commit={ri['header'].get('repo_commit')}")
+    n23a_fails = inventory_inputs.check_n23a_headers(ri.get("header"), registry.get("header"), overlay)
+    check_row(
+        results,
+        "N-23a",
+        "Baseline metadata (repo_commit pin, snapshot_date, snapshot_date_meaning)",
+        not n23a_fails,
+        "; ".join(n23a_fails[:4]),
+    )
+    n23b_fails = []
+    try:
+        expected_manifest = inventory_inputs.build_current_inventory_inputs(repo)
+        n23b_fails = inventory_inputs.check_n23b_headers(
+            ri.get("header"), registry.get("header"), expected_manifest
+        )
+    except inventory_inputs.ManifestError as exc:
+        n23b_fails = [exc.message]
+    except OSError as exc:
+        n23b_fails = [str(exc)]
+    check_row(
+        results,
+        "N-23b",
+        "Current input identity (12-path manifest)",
+        not n23b_fails,
+        "; ".join(n23b_fails[:4]),
+    )
+    n23c_detail = f"papers={len(ri['papers'])} inventory={len(inv['papers'])}"
+    n23c_ok = True
+    try:
+        inventory_inputs.check_corpus_identity(repo)
+    except inventory_inputs.IdentityError as exc:
+        n23c_ok = False
+        n23c_detail = f"{exc.stage}: {exc.message}"
+    check_row(results, "N-23c", "Current corpus identity coverage", n23c_ok, n23c_detail)
+    # N-23d is enforced by build/inventory_transitions.py (Section 5).
+    check_row(
+        results,
+        "N-23d",
+        "History and transition ledger delegated to inventory_transitions.py",
+        True,
+        "see build/inventory_transitions.py",
+    )
 
     public_g10 = "public-derived-view-internal-index-held"
     hold_ok = (
@@ -417,6 +457,19 @@ def main(argv=None):
         status = "PASS" if r["passed"] else "FAIL"
         print(f"  [{status}] {r['id']} ({r['severity']}): {r['check']}" + (f" ({r['detail']})" if r["detail"] else ""))
     if failed:
+        category = None
+        for nid, cat in (
+            ("N-23a", "N23A_BASELINE"),
+            ("N-23b", "N23B_INPUTS"),
+            ("N-23c", "N23C_IDENTITY"),
+            ("G10", "G10_HIT"),
+            ("G10-PAGES", "G10_HIT"),
+        ):
+            if any(r["id"] == nid and not r["passed"] for r in failed):
+                category = cat
+                break
+        if category:
+            print(category)
         sys.exit(1)
 
 

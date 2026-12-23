@@ -13,7 +13,6 @@ import collections
 import json
 import os
 import re
-import subprocess
 import sys
 from urllib.parse import urlparse
 
@@ -23,6 +22,7 @@ GAP_MD = os.path.join(DEFAULT_REPO, "research", "03-gap-mapping.md")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import inventory_inputs  # noqa: E402
 import research_crosswalk as cx  # noqa: E402
 
 SCHEMA_VERSION = "research-index/0.4"
@@ -31,7 +31,7 @@ BUILT_ON = "2026-12-23"
 REVIEWED_ON = "2026-12-15"
 CORPUS_CUTOFF = "2026-12-08"
 INVENTORY_DATE = "2026-12-08"
-PAPER_SNAPSHOT_DATE = "2026-12-15"
+PAPER_SNAPSHOT_DATE = inventory_inputs.SNAPSHOT_DATE
 LATEST_CITED_SOURCE_DATE = "2026-11-19"
 STAGED_FROM_VERSION = "ri-2026.12.20.1"
 
@@ -243,8 +243,9 @@ def main(argv=None):
     global GAP_MD
     GAP_MD = gap_md
 
-    overlay = cx.load_overlay(repo)
-    commit = overlay.get("source_snapshot_commit") or subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"]).decode().strip()
+    overlay = inventory_inputs.load_overlay_or_fail(repo)
+    commit = inventory_inputs.resolve_baseline_commit(overlay)
+    current_inputs = inventory_inputs.build_current_inventory_inputs(repo)
 
     inv = json.load(open(os.path.join(data_dir, "whitepaper-inventory.slim.json"), encoding="utf-8"))
     wp_full = json.load(open(os.path.join(data_dir, "whitepapers.json"), encoding="utf-8"))
@@ -799,6 +800,8 @@ def main(argv=None):
             "gate_g10_status": "held-local-staging-only",
             "repo_commit": commit,
             "snapshot_date": PAPER_SNAPSHOT_DATE,
+            "snapshot_date_meaning": inventory_inputs.SNAPSHOT_DATE_MEANING,
+            "current_inventory_inputs": current_inputs,
             "snapshot_note": "Reads current develop paper inventory (S24 D6), not the Milestone 2 524-paper snapshot.",
             "provenance_values": PROVENANCE_VALUES,
             "source_kind_values": SOURCE_KIND_VALUES,

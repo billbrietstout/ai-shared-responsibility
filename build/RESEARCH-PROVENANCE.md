@@ -28,7 +28,16 @@ python3 build/build_research_provenance_registry.py
 python3 build/test_research_provenance.py
 python3 build/validate_research_index.py
 python3 build/validate_research_provenance.py
+python3 build/check_g10_served.py
+python3 build/inventory_transitions.py --mode pr --base BASE --head HEAD
+python3 build/check_inventory_drift.py
 ```
+
+Both generated headers carry `snapshot_date_meaning` `baseline-review-date`
+and `current_inventory_inputs` (12 sorted repository-relative paths with
+raw-byte SHA-256). `repo_commit` stays the approved overlay pin
+`97b5f621017f8004f2a187a2a6c69b4b9cd0d898`; generators fail if that pin is
+missing or mismatched and do not fall back to the checkout commit.
 
 Inputs: `research/03-gap-mapping.md`, `data/research-provenance-overlay.json`,
 and `data/research-provenance-schedule.json`. Continuous Integration stays

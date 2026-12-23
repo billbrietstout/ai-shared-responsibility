@@ -14,7 +14,6 @@ import argparse
 import hashlib
 import json
 import os
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,6 +21,7 @@ DEFAULT_REPO = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import inventory_inputs  # noqa: E402
 import research_crosswalk as cx  # noqa: E402
 
 REGISTRY_VERSION = "rpr-2026.12.23.4"
@@ -126,12 +126,13 @@ def main(argv=None):
     args = parse_args(argv)
     repo = os.path.abspath(args.repo_root)
     data = os.path.join(repo, "data")
-    overlay = cx.load_overlay(repo)
+    overlay = inventory_inputs.load_overlay_or_fail(repo)
     schedule = cx.load_schedule(repo)
     sources_doc = load_json(os.path.join(data, "sources.json"))
     ri = load_json(cx.research_index_path("research-index.json", repo))
     pub = load_json(cx.research_index_path("public-summary.json", repo))
-    commit = overlay.get("source_snapshot_commit") or subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"]).decode().strip()
+    commit = inventory_inputs.resolve_baseline_commit(overlay)
+    current_inputs = inventory_inputs.build_current_inventory_inputs(repo)
     dropped = cx.d7_dropped(overlay)
     catalog = {e["anchor"]: e for e in sources_doc["entries"]}
 
@@ -332,6 +333,8 @@ def main(argv=None):
             "gate_g10_status": "public-derived-view-internal-index-held",
             "repo_commit": commit,
             "snapshot_date": ri["header"].get("snapshot_date"),
+            "snapshot_date_meaning": inventory_inputs.SNAPSHOT_DATE_MEANING,
+            "current_inventory_inputs": current_inputs,
             "source_layers": [
                 "data/sources.json",
                 ".github/research-index/research-index.json",

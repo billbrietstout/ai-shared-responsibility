@@ -20,6 +20,7 @@ DEFAULT_REPO = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import inventory_inputs  # noqa: E402
 import research_crosswalk as cx  # noqa: E402
 
 PROVENANCE_4 = {"official-srf", "external-source", "srf-extension", "site-interpretation"}
@@ -44,8 +45,17 @@ HELD_BASENAMES = {
     "research-index.json",
     "public-summary.json",
     "research-index.delta.json",
+    "inventory-transitions.json",
     "research-provenance-registry.json",
 }
+
+# Reviewed boundary constants (Section 9.4). Owner-approved Version 0.4 gap
+# map expectations, not inventory paper counts. Changing them needs Bill
+# Stout's approval. Source: research/03-gap-mapping.md Version 0.4 and the
+# approving research-index review that locked 23 gap keys and 25 gap
+# question records.
+REVIEWED_GAP_KEY_COUNT = inventory_inputs.REVIEWED_GAP_KEY_COUNT
+REVIEWED_GAP_QUESTION_COUNT = inventory_inputs.REVIEWED_GAP_QUESTION_COUNT
 
 
 def sha256_file(path):
@@ -142,11 +152,11 @@ def run_all_checks(repo):
     gaps = ri["gaps"]
     areas = ri["areas"]
 
-    g1_ids_ok = all(re.match(r"^gap-[a-z0-9-]+\.q\d+$", g["id"]) for g in gaps) and len({g["id"] for g in gaps}) == 25
-    check("G1", "25 unique gap-<section>.qN IDs", g1_ids_ok, f"count={len(gaps)}")
+    g1_ids_ok = all(re.match(r"^gap-[a-z0-9-]+\.q\d+$", g["id"]) for g in gaps) and len({g["id"] for g in gaps}) == REVIEWED_GAP_QUESTION_COUNT
+    check("G1", f"{REVIEWED_GAP_QUESTION_COUNT} unique gap-<section>.qN IDs", g1_ids_ok, f"count={len(gaps)}")
 
     g1_why_ok = all(isinstance(g.get("why_unresolved"), str) and len(g["why_unresolved"].strip()) > 0 for g in gaps)
-    check("G1", "non-empty why_unresolved on all 25 rows", g1_why_ok)
+    check("G1", f"non-empty why_unresolved on all {REVIEWED_GAP_QUESTION_COUNT} rows", g1_why_ok)
 
     g1_dates_ok = all(
         g["evidence_reviewed"]["corpus"]["corpus_cutoff"] == "2026-12-08"
@@ -225,7 +235,7 @@ def run_all_checks(repo):
 
     pc = pub["public_counts"]
     no_leak = (
-        pc["total_questions_tracked"] == 25
+        pc["total_questions_tracked"] == REVIEWED_GAP_QUESTION_COUNT
         and pc["assessment_pending"] == 1
         and pc["published_open"] == 4
         and pc["published_partially_addressed"] == 0
@@ -237,14 +247,15 @@ def run_all_checks(repo):
     check("G6", "public-summary counts and area summaries do not reveal withheld working classifications", no_leak, json.dumps(pc))
 
     c = ri["header"]["counts"]
+    cited_papers = sum(1 for s in ri["sources"] if s.get("source_kind") != "talk")
+    cited_talks = sum(1 for s in ri["sources"] if s.get("source_kind") == "talk")
     counts_exact = (
         c["monitored_papers"] == paper_count
         and c["monitored_papers"] == len(ri["papers"])
-        and paper_count == 544
-        and c["cited_papers"] == 70
-        and c["cited_talks"] == 14
-        and c["gap_keys"] == 23
-        and c["gap_question_records"] == 25
+        and c["cited_papers"] == cited_papers
+        and c["cited_talks"] == cited_talks
+        and c["gap_keys"] == REVIEWED_GAP_KEY_COUNT
+        and c["gap_question_records"] == REVIEWED_GAP_QUESTION_COUNT
         and c[cx.WORKING_INTERNAL_GAP_STATUS_KEY] == {"open": 10, "partially_addressed": 14, "pending": 1, "closed": 0}
         and c["counted_question_area_links"] == 24
         and c["questions_without_counted_area"] == 8
@@ -339,6 +350,40 @@ def run_all_checks(repo):
         "; ".join(pages_hits[:8]),
     )
 
+    n23a_fails = []
+    try:
+        overlay = cx.load_overlay(repo)
+        dummy_reg = {
+            "repo_commit": overlay.get("source_snapshot_commit"),
+            "snapshot_date": inventory_inputs.SNAPSHOT_DATE,
+            "snapshot_date_meaning": inventory_inputs.SNAPSHOT_DATE_MEANING,
+        }
+        n23a_fails = [
+            f
+            for f in inventory_inputs.check_n23a_headers(ri.get("header"), dummy_reg, overlay)
+            if not f.startswith("registry ")
+        ]
+    except SystemExit as exc:
+        n23a_fails.append(str(exc))
+    check("N-23a", "Baseline metadata on the research index header", not n23a_fails, "; ".join(n23a_fails[:4]))
+    n23b_fails = []
+    try:
+        expected_manifest = inventory_inputs.build_current_inventory_inputs(repo)
+        stored = ri["header"].get("current_inventory_inputs")
+        if stored != expected_manifest:
+            n23b_fails.append("research-index current_inventory_inputs does not equal the recomputed manifest")
+    except inventory_inputs.ManifestError as exc:
+        n23b_fails.append(exc.message)
+    check("N-23b", "Current input identity on the research index header", not n23b_fails, "; ".join(n23b_fails[:4]))
+    n23c_ok = True
+    n23c_detail = ""
+    try:
+        inventory_inputs.check_corpus_identity(repo)
+    except inventory_inputs.IdentityError as exc:
+        n23c_ok = False
+        n23c_detail = f"{exc.stage}: {exc.message}"
+    check("N-23c", "Current corpus identity coverage", n23c_ok, n23c_detail)
+
     tracked = [ri_json, pub_json, delta_json]
     before = {p: sha256_file(p) for p in tracked}
     subprocess.check_call([sys.executable, os.path.join(HERE, "build_research_index.py"), "--repo-root", repo], stdout=subprocess.DEVNULL)
@@ -359,8 +404,20 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--repo-root", default=DEFAULT_REPO)
     args = p.parse_args(argv)
-    _results, failed = run_all_checks(os.path.abspath(args.repo_root))
+    results, failed = run_all_checks(os.path.abspath(args.repo_root))
     if failed:
+        category = None
+        for gate, cat in (
+            ("N-23a", "N23A_BASELINE"),
+            ("N-23b", "N23B_INPUTS"),
+            ("N-23c", "N23C_IDENTITY"),
+            ("G10", "G10_HIT"),
+        ):
+            if any(r["gate"] == gate and not r["passed"] for r in results):
+                category = cat
+                break
+        if category:
+            print(category)
         sys.exit(1)
 
 

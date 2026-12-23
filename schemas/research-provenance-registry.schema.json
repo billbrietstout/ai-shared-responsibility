@@ -31,6 +31,8 @@
         "gate_g10_status",
         "repo_commit",
         "snapshot_date",
+        "snapshot_date_meaning",
+        "current_inventory_inputs",
         "changelog"
       ],
       "properties": {
@@ -41,6 +43,66 @@
         "gate_g10_status": {
           "type": "string",
           "const": "public-derived-view-internal-index-held"
+        },
+        "snapshot_date_meaning": {
+          "type": "string",
+          "const": "baseline-review-date"
+        },
+        "current_inventory_inputs": {
+          "type": "object",
+          "required": [
+            "inventory_updated",
+            "source_commit",
+            "inputs"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "inventory_updated": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "inputs": {
+              "type": "array",
+              "minItems": 12,
+              "maxItems": 12,
+              "items": {
+                "type": "object",
+                "required": [
+                  "path",
+                  "role",
+                  "sha256"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "inventory-source",
+                      "inventory-projection",
+                      "catalog",
+                      "provenance-control",
+                      "gap-mapping",
+                      "pointer-source"
+                    ]
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
