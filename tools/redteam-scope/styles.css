@@ -1098,6 +1098,25 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
 .dc-facts { border: 1px solid var(--slate-200); padding: 8px; margin: 8px 0; }
 .dc-check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
 .dc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.dc-confirm {
+  max-width: 32rem;
+  width: calc(100% - 2rem);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius);
+  background: var(--surface, #fff);
+  color: inherit;
+}
+.dc-confirm::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+.dc-confirm__title {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+.dc-confirm__message {
+  margin: 0 0 0.25rem;
+}
 .dc-preview-table { display: flex; flex-direction: column; gap: 8px; }
 .dc-preview-row {
   display: grid;

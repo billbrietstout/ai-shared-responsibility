@@ -1609,10 +1609,17 @@
   function replaceOriginalAssetList() {
     var A = assetApi();
     if (!(A.malformedListLocked && A.malformedListLocked(state))) return;
-    if (!window.confirm("Replace the original unreadable asset list with a new empty list?")) return;
-    applyAssetList([A.blankAssetRow()], { focusNew: true, replaceOriginal: true });
-    announceAsset("Original asset list replaced. Add and correct rows from here.");
-    openAssetSubsection(true);
+    dc().confirmAction({
+      title: "Replace asset list",
+      message: "Replace the original unreadable asset list with a new empty list?",
+      confirmLabel: "Replace list",
+      onConfirm: function () {
+        if (rtRecordsMoved()) return;
+        applyAssetList([A.blankAssetRow()], { focusNew: true, replaceOriginal: true });
+        announceAsset("Original asset list replaced. Add and correct rows from here.");
+        openAssetSubsection(true);
+      }
+    });
   }
 
   function buildAssetRow(item, index, total) {
@@ -1821,7 +1828,18 @@
     rm.type = "button";
     rm.addEventListener("click", function () {
       var hasContent = (item.name || item.note || item.authRef || (item.layers && item.layers.length) || item.scope);
-      if (hasContent && !window.confirm("Remove this asset boundary?")) return;
+      if (hasContent) {
+        dc().confirmAction({
+          title: "Remove this asset",
+          message: "Remove this asset boundary?",
+          confirmLabel: "Remove asset",
+          onConfirm: function () {
+            if (rtRecordsMoved()) return;
+            removeAssetAt(index);
+          }
+        });
+        return;
+      }
       removeAssetAt(index);
     });
     row.appendChild(rm);
@@ -2691,26 +2709,37 @@
         alert(message);
         return;
       }
-      if (recordHasEntries() && !window.confirm("Replace this scoping record with the imported file? You cannot undo this.")) return;
-      if (rtRecordsMoved()) return;
-      var trimmedLabels = trimImportFields(data);
-      delete data._assetsNormalized;
-      state = normalizeState(assignAllowlistedState(data), { imported: true });
-      save();
-      var details = $("#asset-boundaries");
-      if (details) delete details.dataset.assetInit;
-      rerenderAll();
-      if (state.autonomyConflict) {
-        alert("This file names more than one autonomy level. Confirm the intended level before you continue.");
-      } else if (data.autonomy && !data.autonomyLevel) {
-        alert("This file uses the legacy autonomy key. It was read as the autonomy level.");
+      function applyImportedRt() {
+        if (rtRecordsMoved()) return;
+        var trimmedLabels = trimImportFields(data);
+        delete data._assetsNormalized;
+        state = normalizeState(assignAllowlistedState(data), { imported: true });
+        save();
+        var details = $("#asset-boundaries");
+        if (details) delete details.dataset.assetInit;
+        rerenderAll();
+        if (state.autonomyConflict) {
+          alert("This file names more than one autonomy level. Confirm the intended level before you continue.");
+        } else if (data.autonomy && !data.autonomyLevel) {
+          alert("This file uses the legacy autonomy key. It was read as the autonomy level.");
+        }
+        if (trimmedLabels.length) {
+          alert(
+            "Some imported text was longer than this form allows. I shortened: " +
+            trimmedLabels.join("; ") + "."
+          );
+        }
       }
-      if (trimmedLabels.length) {
-        alert(
-          "Some imported text was longer than this form allows. I shortened: " +
-          trimmedLabels.join("; ") + "."
-        );
+      if (recordHasEntries()) {
+        dc().confirmAction({
+          title: "Replace this record",
+          message: "Replace this scoping record with the imported file? You cannot undo this.",
+          confirmLabel: "Replace record",
+          onConfirm: applyImportedRt
+        });
+        return;
       }
+      applyImportedRt();
     };
     reader.readAsText(file);
   }
@@ -4508,46 +4537,52 @@
       return;
     }
     if (!id || !store.items[id]) return;
-    if (!window.confirm("Delete this local record from this device? The active form is kept if this is not the open record.")) return;
-    store = loadRtStore();
-    if (guard && guard.moved(store)) {
-      showRtStale();
-      return;
-    }
-    if (!id || !store.items[id]) return;
-    if (id === store.activeId) {
-      delete store.items[id];
-      var remain = Object.keys(store.items);
-      if (remain.length) {
-        store.activeId = remain[0];
-        var rec = store.items[remain[0]].record;
-        store.workingFromTransfer = !!store.items[remain[0]].workingFromTransfer;
-        DC.atomicTransaction([
-          { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
-          { key: STORE_KEY, value: JSON.stringify(rec) }
-        ]);
+    DC.confirmAction({
+      title: "Delete this local record",
+      message: "Delete this local record from this device? The active form is kept if this is not the open record.",
+      confirmLabel: "Delete record",
+      onConfirm: function () {
+        store = loadRtStore();
+        if (guard && guard.moved(store)) {
+          showRtStale();
+          return;
+        }
+        if (!id || !store.items[id]) return;
+        if (id === store.activeId) {
+          delete store.items[id];
+          var remain = Object.keys(store.items);
+          if (remain.length) {
+            store.activeId = remain[0];
+            var rec = store.items[remain[0]].record;
+            store.workingFromTransfer = !!store.items[remain[0]].workingFromTransfer;
+            DC.atomicTransaction([
+              { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: STORE_KEY, value: JSON.stringify(rec) }
+            ]);
+            if (guard) guard.capture(store);
+            hideRtStale();
+            applyRtRecord(rec);
+          } else {
+            store.activeId = "";
+            store.workingFromTransfer = false;
+            var fresh = defaultState();
+            DC.atomicTransaction([
+              { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: STORE_KEY, value: JSON.stringify(fresh) }
+            ]);
+            if (guard) guard.capture(store);
+            hideRtStale();
+            applyRtRecord(fresh);
+          }
+          return;
+        }
+        delete store.items[id];
+        DC.atomicTransaction([{ key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) }]);
         if (guard) guard.capture(store);
         hideRtStale();
-        applyRtRecord(rec);
-      } else {
-        store.activeId = "";
-        store.workingFromTransfer = false;
-        var fresh = defaultState();
-        DC.atomicTransaction([
-          { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
-          { key: STORE_KEY, value: JSON.stringify(fresh) }
-        ]);
-        if (guard) guard.capture(store);
-        hideRtStale();
-        applyRtRecord(fresh);
+        refreshDeploymentUi();
       }
-      return;
-    }
-    delete store.items[id];
-    DC.atomicTransaction([{ key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) }]);
-    if (guard) guard.capture(store);
-    hideRtStale();
-    refreshDeploymentUi();
+    });
   }
 
   function wireDeploymentContext() {
@@ -4611,15 +4646,22 @@
       e.target.value = "";
     });
     $("#btn-reset").addEventListener("click", function () {
-      if (!confirm("Clear this scoping record and start over?")) return;
       if (rtRecordsMoved()) return;
-      state = defaultState();
-      ui.revealed = false;
-      ui.touched = {};
-      save();
-      var details = $("#asset-boundaries");
-      if (details) delete details.dataset.assetInit;
-      rerenderAll();
+      dc().confirmAction({
+        title: "Reset this record",
+        message: "Clear this scoping record and start over?",
+        confirmLabel: "Reset record",
+        onConfirm: function () {
+          if (rtRecordsMoved()) return;
+          state = defaultState();
+          ui.revealed = false;
+          ui.touched = {};
+          save();
+          var details = $("#asset-boundaries");
+          if (details) delete details.dataset.assetInit;
+          rerenderAll();
+        }
+      });
     });
     var addBounds = $("#btn-add-asset-boundaries");
     if (addBounds) addBounds.addEventListener("click", function () {

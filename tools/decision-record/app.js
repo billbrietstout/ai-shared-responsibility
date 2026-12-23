@@ -769,11 +769,22 @@
         alert(message);
         return;
       }
-      if (recordHasData() && !confirm("Replace this Decision Record with the file? You cannot undo this.")) return;
-      if (adrRecordsMoved()) return;
-      state = recordFromImport(data);
-      save();
-      rerenderAll();
+      function applyImportedAdr() {
+        if (adrRecordsMoved()) return;
+        state = recordFromImport(data);
+        save();
+        rerenderAll();
+      }
+      if (recordHasData()) {
+        dc().confirmAction({
+          title: "Replace this record",
+          message: "Replace this Decision Record with the file? You cannot undo this.",
+          confirmLabel: "Replace record",
+          onConfirm: applyImportedAdr
+        });
+        return;
+      }
+      applyImportedAdr();
     };
     reader.readAsText(file);
   }
@@ -1558,46 +1569,52 @@
       return;
     }
     if (!id || !store.items[id]) return;
-    if (!window.confirm("Delete this local record from this device? The active form is kept if this is not the open record.")) return;
-    store = loadAdrStore();
-    if (guard && guard.moved(store)) {
-      showAdrStale();
-      return;
-    }
-    if (!id || !store.items[id]) return;
-    if (id === store.activeId) {
-      delete store.items[id];
-      var remain = Object.keys(store.items);
-      if (remain.length) {
-        store.activeId = remain[0];
-        var rec = store.items[remain[0]].record;
-        store.workingFromTransfer = !!store.items[remain[0]].workingFromTransfer;
-        DC.atomicTransaction([
-          { key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) },
-          { key: STORE_KEY, value: JSON.stringify(rec) }
-        ]);
+    DC.confirmAction({
+      title: "Delete this local record",
+      message: "Delete this local record from this device? The active form is kept if this is not the open record.",
+      confirmLabel: "Delete record",
+      onConfirm: function () {
+        store = loadAdrStore();
+        if (guard && guard.moved(store)) {
+          showAdrStale();
+          return;
+        }
+        if (!id || !store.items[id]) return;
+        if (id === store.activeId) {
+          delete store.items[id];
+          var remain = Object.keys(store.items);
+          if (remain.length) {
+            store.activeId = remain[0];
+            var rec = store.items[remain[0]].record;
+            store.workingFromTransfer = !!store.items[remain[0]].workingFromTransfer;
+            DC.atomicTransaction([
+              { key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: STORE_KEY, value: JSON.stringify(rec) }
+            ]);
+            if (guard) guard.capture(store);
+            hideAdrStale();
+            applyAdrRecord(rec);
+          } else {
+            store.activeId = "";
+            store.workingFromTransfer = false;
+            var fresh = defaultState();
+            DC.atomicTransaction([
+              { key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: STORE_KEY, value: JSON.stringify(fresh) }
+            ]);
+            if (guard) guard.capture(store);
+            hideAdrStale();
+            applyAdrRecord(fresh);
+          }
+          return;
+        }
+        delete store.items[id];
+        DC.atomicTransaction([{ key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) }]);
         if (guard) guard.capture(store);
         hideAdrStale();
-        applyAdrRecord(rec);
-      } else {
-        store.activeId = "";
-        store.workingFromTransfer = false;
-        var fresh = defaultState();
-        DC.atomicTransaction([
-          { key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) },
-          { key: STORE_KEY, value: JSON.stringify(fresh) }
-        ]);
-        if (guard) guard.capture(store);
-        hideAdrStale();
-        applyAdrRecord(fresh);
+        refreshDeploymentUi();
       }
-      return;
-    }
-    delete store.items[id];
-    DC.atomicTransaction([{ key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) }]);
-    if (guard) guard.capture(store);
-    hideAdrStale();
-    refreshDeploymentUi();
+    });
   }
 
   function wireDeploymentContext() {
@@ -1628,15 +1645,22 @@
       e.target.value = "";
     });
     $("#btn-reset").addEventListener("click", function () {
-      if (!confirm("Clear every field in this Decision Record? You can undo this one time.")) return;
       if (adrRecordsMoved()) return;
-      undoSnapshot = JSON.parse(JSON.stringify(state));
-      state = defaultState();
-      save();
-      rerenderAll();
-      showUndo(true);
-      announce("Decision Record cleared. Undo reset is available.");
-      window.setTimeout(function () { $("#btn-undo").focus(); }, 0);
+      dc().confirmAction({
+        title: "Reset this record",
+        message: "Clear every field in this Decision Record? You can undo this one time.",
+        confirmLabel: "Reset record",
+        onConfirm: function () {
+          if (adrRecordsMoved()) return;
+          undoSnapshot = JSON.parse(JSON.stringify(state));
+          state = defaultState();
+          save();
+          rerenderAll();
+          showUndo(true);
+          announce("Decision Record cleared. Undo reset is available.");
+          window.setTimeout(function () { $("#btn-undo").focus(); }, 0);
+        }
+      });
     });
     $("#btn-undo").addEventListener("click", function () {
       if (!undoSnapshot) return;

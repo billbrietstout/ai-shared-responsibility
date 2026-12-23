@@ -220,6 +220,18 @@ async function importRecord(page, data) {
   page.removeAllListeners("dialog");
   page.on("dialog", async (dialog) => { await dialog.accept(); });
   await chooser.accept([file]);
+  const started = Date.now();
+  while (Date.now() - started < 2000) {
+    const open = await page.evaluate(() => {
+      const d = document.getElementById("dc-confirm-dialog");
+      return !!(d && (d.open || d.hasAttribute("open")));
+    });
+    if (open) {
+      await page.click("#dc-confirm-ok");
+      break;
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
   await page.waitForFunction(() => document.querySelector("#f-model") && document.querySelector("#f-model").value, { timeout: 15000 });
 }
 

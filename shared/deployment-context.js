@@ -1269,6 +1269,61 @@
     };
   }
 
+  function afterCrossTabSync(fn) {
+    setTimeout(fn, 0);
+  }
+
+  function confirmAction(opts) {
+    opts = opts || {};
+    if (typeof document === "undefined") return;
+    var existing = document.getElementById("dc-confirm-dialog");
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var dialog = el("dialog", "dc-confirm");
+    dialog.id = "dc-confirm-dialog";
+    dialog.setAttribute("aria-labelledby", "dc-confirm-title");
+    dialog.setAttribute("aria-describedby", "dc-confirm-message");
+    var title = el("h2", "dc-confirm__title", opts.title || "Confirm");
+    title.id = "dc-confirm-title";
+    var message = el("p", "dc-confirm__message", opts.message || "");
+    message.id = "dc-confirm-message";
+    var actions = el("div", "dc-actions");
+    var ok = el("button", "btn btn--primary", opts.confirmLabel || "Confirm");
+    ok.type = "button";
+    ok.id = "dc-confirm-ok";
+    var cancel = el("button", "btn btn--ghost", opts.cancelLabel || CANCEL_LABEL);
+    cancel.type = "button";
+    cancel.id = "dc-confirm-cancel";
+    actions.appendChild(ok);
+    actions.appendChild(cancel);
+    dialog.appendChild(title);
+    dialog.appendChild(message);
+    dialog.appendChild(actions);
+    document.body.appendChild(dialog);
+
+    var settled = false;
+    function finish(accepted) {
+      if (settled) return;
+      settled = true;
+      try {
+        if (dialog.open && typeof dialog.close === "function") dialog.close();
+      } catch (e) { /* ignore */ }
+      if (dialog.parentNode) dialog.parentNode.removeChild(dialog);
+      if (accepted) afterCrossTabSync(function () {
+        if (opts.onConfirm) opts.onConfirm();
+      });
+      else if (opts.onCancel) opts.onCancel();
+    }
+    ok.addEventListener("click", function () { finish(true); });
+    cancel.addEventListener("click", function () { finish(false); });
+    dialog.addEventListener("cancel", function (ev) {
+      ev.preventDefault();
+      finish(false);
+    });
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "open");
+    try { ok.focus(); } catch (e) { /* ignore */ }
+  }
+
   function attachStorageGuard(recordsKey, guard, onStale) {
     if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
     window.addEventListener("storage", function (ev) {
@@ -1354,6 +1409,8 @@
     loadRecordStore: loadRecordStore,
     createTabGuard: createTabGuard,
     attachStorageGuard: attachStorageGuard,
+    confirmAction: confirmAction,
+    afterCrossTabSync: afterCrossTabSync,
     allowedValue: allowedValue,
     identityCollision: identityCollision,
     reportsPayload: reportsPayload,

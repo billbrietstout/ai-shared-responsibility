@@ -408,6 +408,32 @@ async function openTool(browser, base, toolPath, stores) {
   return page;
 }
 
+async function inPageConfirmState(page) {
+  return page.evaluate(() => {
+    const d = document.getElementById("dc-confirm-dialog");
+    const msg = document.getElementById("dc-confirm-message");
+    if (!d) return null;
+    const open = d.open || d.hasAttribute("open");
+    if (!open) return null;
+    return msg ? msg.textContent : "";
+  });
+}
+
+async function clickInPageConfirm(page, action) {
+  if (action === "dismiss") await page.click("#dc-confirm-cancel");
+  else await page.click("#dc-confirm-ok");
+}
+
+async function waitForInPageConfirm(page, timeoutMs) {
+  const limit = Date.now() + (timeoutMs || 15000);
+  while (Date.now() < limit) {
+    const msg = await inPageConfirmState(page);
+    if (msg != null) return msg;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  throw new Error("in-page confirm did not open");
+}
+
 async function importChooser(page, button, file, dialogPlan) {
   const dialogs = [];
   const handler = async (dialog) => {
@@ -425,9 +451,16 @@ async function importChooser(page, button, file, dialogPlan) {
   const started = Date.now();
   while (Date.now() - started < 2500) {
     if (dialogs.length) break;
+    const inPage = await inPageConfirmState(page);
+    if (inPage != null) {
+      dialogs.push({ type: "confirm", message: inPage });
+      const action = dialogPlan && dialogPlan.length ? dialogPlan.shift() : "accept";
+      await clickInPageConfirm(page, action);
+      break;
+    }
     await new Promise((r) => setTimeout(r, 50));
   }
-  await new Promise((r) => setTimeout(r, 250));
+  await new Promise((r) => setTimeout(r, 400));
   page.off("dialog", handler);
   return dialogs;
 }
@@ -1193,7 +1226,6 @@ async function browserTests(tmpDir, browser, base) {
 
     const pairR = await openPairAfterTabB(toolPath, recordsKey, sourceType, label + "rst");
     await pairR.tabA.bringToFront();
-    pairR.tabA.once("dialog", (d) => d.accept());
     await pairR.tabA.click("#btn-reset");
     await new Promise((r) => setTimeout(r, 300));
     const afterReset = await readStores(pairR.tabA, recordsKey, storeKey);
@@ -1208,8 +1240,9 @@ async function browserTests(tmpDir, browser, base) {
       envA.confirmed_facts = { system: "Rec one" };
       envA.source.source_artifact_type = sourceType;
       await createFromContext(tabA, writeJson(tmpDir, label + "-undo-a.json", envA));
-      tabA.once("dialog", (d) => d.accept());
       await tabA.click("#btn-reset");
+      await waitForInPageConfirm(tabA);
+      await clickInPageConfirm(tabA, "accept");
       await tabA.waitForSelector("#btn-undo:not([hidden])", { timeout: 15000 });
       const tabB = await openSecondTab(toolPath);
       await tabB.bringToFront();
@@ -1247,42 +1280,103 @@ async function browserTests(tmpDir, browser, base) {
   await r1TypeResetImport("/tools/decision-record/", "srf-decision-record-records-v1", "srf-decision-record-v1", "srf-decision-record", staleNativeAdr, "R1-ADR", true);
   await r1TypeResetImport("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "srf-redteam-scope-v1", "srf-redteam-scope", staleNativeRt, "R1-RT", false);
 
-  async function r2DeleteDuringConfirm(toolPath, recordsKey, storeKey, sourceType, label, newId) {
-    const tabA = await openTool(browser, base, toolPath, []);
+  async function seedTabARecord(tabA, recordsKey, sourceType, label) {
     const envA = validEnvelope();
     envA.identity.context_id = "ctx-" + (label.replace(/[^a-z0-9]/gi, "") + "r2seedid").slice(0, 12);
     envA.confirmed_facts = { system: "Rec one" };
     envA.source.source_artifact_type = sourceType;
-    await createFromContext(tabA, writeJson(tmpDir, label + "-two.json", envA));
+    await createFromContext(tabA, writeJson(tmpDir, label + "-seed.json", envA));
     await tabA.waitForFunction((k) => {
       const store = JSON.parse(localStorage.getItem(k) || "{}");
-      return Object.keys(store.items || {}).length >= 2;
+      return Object.keys(store.items || {}).some((id) => {
+        const item = store.items[id];
+        return item.system === "Rec one" || (item.record && item.record.system === "Rec one");
+      });
     }, { timeout: 15000 }, recordsKey);
-    const before = await readStores(tabA, recordsKey, storeKey);
-    await tabA.evaluate((k, id) => {
-      window.confirm = function () {
-        const store = JSON.parse(localStorage.getItem(k) || "{\"activeId\":\"\",\"items\":{}}");
-        store.items[id] = {
-          id: id,
-          system: "Made in tab B extra",
-          workingFromTransfer: true,
-          record: { system: "Made in tab B extra" }
-        };
-        store.activeId = id;
-        localStorage.setItem(k, JSON.stringify(store));
-        return true;
-      };
-    }, recordsKey, newId);
-    await tabA.click("#btn-delete-local-record");
-    await new Promise((r) => setTimeout(r, 400));
-    const after = await readStores(tabA, recordsKey, storeKey);
-    check(label + " post-confirm delete keeps later tab record", after.systems.indexOf("Made in tab B extra") !== -1, JSON.stringify({ before: before, after: after }));
-    check(label + " post-confirm delete keeps Rec one", after.systems.indexOf("Rec one") !== -1, JSON.stringify(after.systems));
-    check(label + " post-confirm delete does not drop below prior count", after.count >= before.count, JSON.stringify({ before: before.count, after: after.count }));
-    await tabA.close();
   }
-  await r2DeleteDuringConfirm("/tools/decision-record/", "srf-decision-record-records-v1", "srf-decision-record-v1", "srf-decision-record", "R2-ADR", "ADR-99");
-  await r2DeleteDuringConfirm("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "srf-redteam-scope-v1", "srf-redteam-scope", "R2-RT", "RT-99");
+
+  async function createTabBWhileDialogOpen(tabA, toolPath, recordsKey, sourceType, label) {
+    await waitForInPageConfirm(tabA);
+    const tabB = await openSecondTab(toolPath);
+    await tabB.bringToFront();
+    const envB = validEnvelope();
+    envB.identity.context_id = "ctx-" + (label.replace(/[^a-z0-9]/gi, "") + "r2btabid").slice(0, 12);
+    envB.confirmed_facts = { system: "Made in tab B extra" };
+    envB.source.source_artifact_type = sourceType;
+    await createFromContext(tabB, writeJson(tmpDir, label + "-b.json", envB));
+    await tabB.waitForFunction((k) => {
+      const store = JSON.parse(localStorage.getItem(k) || "{}");
+      return Object.keys(store.items || {}).some((id) => {
+        const item = store.items[id];
+        return item.system === "Made in tab B extra" || (item.record && item.record.system === "Made in tab B extra");
+      });
+    }, { timeout: 15000 }, recordsKey);
+    return tabB;
+  }
+
+  async function assertDialogStaleRefuse(tabA, recordsKey, storeKey, label, extra) {
+    await tabA.bringToFront();
+    check(label + " in-page confirm still open", (await inPageConfirmState(tabA)) != null);
+    await clickInPageConfirm(tabA, "accept");
+    await new Promise((r) => setTimeout(r, 500));
+    const after = await readStores(tabA, recordsKey, storeKey);
+    check(label + " refuses mutation and shows stale warning", after.warning, JSON.stringify(after));
+    check(label + " keeps Tab B extra record", after.systems.indexOf("Made in tab B extra") !== -1, JSON.stringify(after.systems));
+    check(label + " keeps Rec one", after.systems.indexOf("Rec one") !== -1, JSON.stringify(after.systems));
+    if (extra) extra(after);
+    return after;
+  }
+
+  async function r2DeleteDuringConfirm(toolPath, recordsKey, storeKey, sourceType, label) {
+    const tabA = await openTool(browser, base, toolPath, []);
+    await seedTabARecord(tabA, recordsKey, sourceType, label + "del");
+    await tabA.bringToFront();
+    await tabA.click("#btn-delete-local-record");
+    const tabB = await createTabBWhileDialogOpen(tabA, toolPath, recordsKey, sourceType, label + "del");
+    await assertDialogStaleRefuse(tabA, recordsKey, storeKey, label + " delete");
+    await tabA.close();
+    await tabB.close();
+  }
+
+  async function r2ResetDuringConfirm(toolPath, recordsKey, storeKey, sourceType, label) {
+    const tabA = await openTool(browser, base, toolPath, []);
+    await seedTabARecord(tabA, recordsKey, sourceType, label + "rst");
+    await tabA.bringToFront();
+    await tabA.click("#btn-reset");
+    const tabB = await createTabBWhileDialogOpen(tabA, toolPath, recordsKey, sourceType, label + "rst");
+    await assertDialogStaleRefuse(tabA, recordsKey, storeKey, label + " reset", function (after) {
+      check(label + " reset does not empty Tab B active record", after.activeSystem === "Made in tab B extra", JSON.stringify(after));
+    });
+    await tabA.close();
+    await tabB.close();
+  }
+
+  async function r2ImportDuringConfirm(toolPath, recordsKey, storeKey, sourceType, nativeFixture, label) {
+    const tabA = await openTool(browser, base, toolPath, []);
+    await seedTabARecord(tabA, recordsKey, sourceType, label + "imp");
+    await tabA.bringToFront();
+    const nativeFile = writeJson(tmpDir, label + "-dialog-import.json", nativeFixture);
+    const [chooser] = await Promise.all([
+      tabA.waitForFileChooser(),
+      tabA.click("#btn-import")
+    ]);
+    await chooser.accept([nativeFile]);
+    const tabB = await createTabBWhileDialogOpen(tabA, toolPath, recordsKey, sourceType, label + "imp");
+    await assertDialogStaleRefuse(tabA, recordsKey, storeKey, label + " import", function (after) {
+      check(label + " import does not write stale file", after.systems.indexOf("Imported in stale A") === -1 && after.activeSystem !== "Imported in stale A", JSON.stringify(after));
+    });
+    await tabA.close();
+    await tabB.close();
+  }
+
+  const dialogNativeAdr = Object.assign(clone(nativeAdr), { system: "Imported in stale A" });
+  const dialogNativeRt = Object.assign(clone(nativeRt), { system: "Imported in stale A" });
+  await r2DeleteDuringConfirm("/tools/decision-record/", "srf-decision-record-records-v1", "srf-decision-record-v1", "srf-decision-record", "R2-ADR");
+  await r2DeleteDuringConfirm("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "srf-redteam-scope-v1", "srf-redteam-scope", "R2-RT");
+  await r2ResetDuringConfirm("/tools/decision-record/", "srf-decision-record-records-v1", "srf-decision-record-v1", "srf-decision-record", "R2-ADR");
+  await r2ResetDuringConfirm("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "srf-redteam-scope-v1", "srf-redteam-scope", "R2-RT");
+  await r2ImportDuringConfirm("/tools/decision-record/", "srf-decision-record-records-v1", "srf-decision-record-v1", "srf-decision-record", dialogNativeAdr, "R2-ADR");
+  await r2ImportDuringConfirm("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "srf-redteam-scope-v1", "srf-redteam-scope", dialogNativeRt, "R2-RT");
 
   async function interceptJsonDownload(page) {
     await page.evaluate(() => {
