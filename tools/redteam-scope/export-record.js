@@ -1624,7 +1624,9 @@
   }
 
   function mdCell(value) {
-    return stripDraftTag(value).replace(/\|/g, "\\|").replace(/\r\n/g, "\n").replace(/\n/g, "<br>");
+    var s = stripDraftTag(value).replace(/\|/g, "\\|").replace(/`/g, "\\`");
+    s = s.replace(/</g, "\\<").replace(/>/g, "\\>");
+    return s.replace(/\r\n/g, "\n").replace(/\n/g, "<br>");
   }
 
   function mdTable(rows) {

@@ -127,6 +127,9 @@ jobs:
       - name: Cross-artifact JSON import guards
         run: node scripts/test_ct01_import_guards.js
 
+      - name: Phase 2 deployment context transfer (S42)
+        run: node scripts/test_deployment_context_phase2.js
+
       - name: Lifecycle Prompt Builder routing copy matches finding routing
         run: node scripts/check_lifecycle_routing_drift.js
 

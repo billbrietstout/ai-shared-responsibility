@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="styles.css" />
     <script defer src="pdf-threat-links.js"></script>
     <script defer src="vendor/fflate-0.8.4.umd.js"></script>
+    <script defer src="/shared/deployment-context.js"></script>
     <script defer src="assets.js"></script>
     <script defer src="export-record.js"></script>
     <script defer src="app.js"></script>
@@ -105,6 +106,11 @@
         <input id="file-import" type="file" accept="application/json,.json" hidden />
         <a class="state-bar__guide" href="/tools/redteam-scope/json-input/">JSON import guide</a>
         <button id="btn-export" class="btn btn--ghost" type="button">Save JSON</button>
+        <div class="state-actions__context" role="group" aria-label="Deployment context">
+          <button id="btn-download-context" class="btn btn--ghost" type="button">Download deployment context</button>
+          <button id="btn-preview-context" class="btn btn--ghost" type="button">Preview deployment context</button>
+          <input id="file-context-import" type="file" accept="application/json,.json" hidden />
+        </div>
         <div class="download-menu">
           <button id="btn-download" class="btn btn--primary" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="download-menu-list">Download ▾</button>
           <div id="download-menu-list" class="download-menu__list" role="menu" hidden>
@@ -116,6 +122,15 @@
         </div>
         <button id="btn-reset" class="btn btn--ghost btn--reset" type="button">Reset</button>
       </div>
+      <div id="working-record-banner" class="dc-working-banner" hidden role="status"></div>
+      <div id="local-records-bar" class="dc-local-records">
+        <label class="dc-field__label" for="local-record-select">Local records on this device</label>
+        <select id="local-record-select" class="field__input"></select>
+        <button id="btn-delete-local-record" class="btn btn--ghost" type="button">Delete local record</button>
+      </div>
+      <div id="context-export-panel" class="dc-panel" hidden></div>
+      <div id="context-preview-panel" class="dc-panel" hidden></div>
+      <div id="transfer-report-panel" class="dc-panel"></div>
 
       <div class="view-tabs" role="tablist" aria-label="Scoping tool views">
         <button id="tab-configure" class="view-tabs__tab" type="button" role="tab" aria-selected="true" aria-controls="panel-configure" tabindex="0">Configure</button>

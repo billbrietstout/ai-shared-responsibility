@@ -1,0 +1,1309 @@
+/* Local-only Shared Responsibility Framework (SRF) deployment context
+ * transfer envelope (srf-deployment-context version 1.0).
+ * Runs in the browser only. It does not send deployment details. */
+(function (root) {
+  "use strict";
+
+  var MAX_BYTES = 65536;
+  var MAX_DEPTH = 8;
+  var MAX_KEYS = 128;
+  var MAX_ARRAY = 32;
+  var MAX_STRING = 512;
+
+  var ARTIFACT_TYPE = "srf-deployment-context";
+  var SCHEMA_VERSION = "1.0";
+  var MATRIX_VERSION = "1.1";
+  var OVERSIGHT_VERSION = "1.1";
+
+  var PRIVACY_NOTICE = "This tool reads the file on this device. It sends no deployment details.";
+  var WORKING_BANNER = "Working record. Not approved.";
+  var SNAPSHOT_NOTE = "Snapshot reference from the source. This tool does not check whether it is current.";
+  var AI_SAAS_NOTICE = "AI-SaaS is the default value. Check this box only if you confirmed AI-SaaS for this deployment.";
+  var CREATE_LABEL = "Create a new record";
+  var CANCEL_LABEL = "Cancel";
+  var DELETE_REPORT_LABEL = "Delete report";
+  var DELETE_RECORD_LABEL = "Delete local record";
+  var IDENTITY_ACK = "This system name already appears on a local record with a different context identifier. Create a distinct new record.";
+
+  var CORE_MODELS = {
+    "AI-SaaS": true,
+    "AI-PaaS": true,
+    "Agent-PaaS": true,
+    "IaaS": true
+  };
+  var ALL_MODELS = {
+    "AI-SaaS": true,
+    "AI-PaaS": true,
+    "Agent-PaaS": true,
+    "IaaS": true,
+    "Self-Managed": true,
+    "Federated-Consortium": true
+  };
+  var VERTICALS = {
+    finance: true,
+    healthcare: true,
+    insurance: true,
+    "public-sector": true,
+    defense: true,
+    manufacturing: true
+  };
+  var AUTONOMY = { L0: true, L1: true, L2: true, L3: true, L4: true, L5: true };
+  var OVERRIDE = { T1: true, T2: true, T3: true, T4: true, T5: true };
+  var OMITTED_ENUM = {
+    org: true,
+    vendor: true,
+    modelOwnership: true,
+    deploymentCharacteristics: true,
+    providerEnforcedTermination: true,
+    decision: true,
+    approver: true,
+    date: true,
+    review: true,
+    layers: true,
+    gaps: true,
+    testers: true,
+    window: true,
+    evidenceNotes: true,
+    authRef: true,
+    supporting: true,
+    interventionContact: true,
+    inventoryRef: true,
+    inventoryLastReviewed: true,
+    contractClauseRef: true,
+    includedExcludedThreats: true,
+    assets: true
+  };
+  var NATIVE_MARKERS = {
+    testers: true,
+    window: true,
+    evidenceNotes: true,
+    authRef: true,
+    decision: true,
+    approver: true
+  };
+  var ROOT_ALLOWED = {
+    artifact_type: true,
+    schema_version: true,
+    target_tool: true,
+    identity: true,
+    source: true,
+    vocabularies: true,
+    confirmed_facts: true,
+    omitted_fields: true
+  };
+  var IDENTITY_ALLOWED = {
+    local_namespace: true,
+    context_id: true,
+    context_revision: true,
+    deployment_boundary: true,
+    created_at: true,
+    as_of: true,
+    snapshot_id: true,
+    snapshot_time: true,
+    active_overlays: true
+  };
+  var SOURCE_ALLOWED = {
+    source_artifact_type: true,
+    source_schema_version: true,
+    source_local_ref: true,
+    exported_by_user_confirmed: true
+  };
+  var VOCAB_ALLOWED = { matrix_version: true, oversight_levels_version: true };
+  var FACT_ALLOWED = { system: true, model: true, vertical: true, autonomy: true, override: true };
+  var FACT_KEYS = ["system", "model", "vertical", "autonomy", "override"];
+  var NS_RE = /^local:[a-z0-9][a-z0-9._-]{1,62}$/;
+  var CTX_RE = /^ctx-[a-zA-Z0-9_-]{8,64}$/;
+  var DATE_RE = /^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$/;
+  var DT_RE = /^([0-9]{4})-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])[Tt]([01][0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9]|60)(\.[0-9]+)?([Zz]|([+-])([01][0-9]|2[0-3]):([0-5][0-9]))$/;
+
+  var REPORTS_KEY = "srf-transfer-reports-v1";
+  var DUTIES_KEY = "srf-deployment-duties-v1";
+  var ADR_RECORDS_KEY = "srf-decision-record-records-v1";
+  var RT_RECORDS_KEY = "srf-redteam-scope-records-v1";
+
+  function isPlainObject(v) {
+    return !!v && typeof v === "object" && !Array.isArray(v);
+  }
+  function isForbiddenKey(key) {
+    return key === "__proto__" || key === "constructor" || key === "prototype";
+  }
+  function fail(message) {
+    return { ok: false, error: message };
+  }
+  function hasOwn(obj, key) {
+    return Object.prototype.hasOwnProperty.call(obj, key);
+  }
+  function ownNames(obj) {
+    return Object.getOwnPropertyNames(obj);
+  }
+  function daysInMonth(year, month) {
+    if (month === 2) {
+      var leap = (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+      return leap ? 29 : 28;
+    }
+    return [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month];
+  }
+  function calendarDateOk(year, month, day) {
+    if (month < 1 || month > 12) return false;
+    return day >= 1 && day <= daysInMonth(year, month);
+  }
+  function parseDateOnly(value) {
+    if (typeof value !== "string" || !DATE_RE.test(value)) return null;
+    var year = Number(value.slice(0, 4));
+    var month = Number(value.slice(5, 7));
+    var day = Number(value.slice(8, 10));
+    if (!calendarDateOk(year, month, day)) return null;
+    return { year: year, month: month, day: day };
+  }
+  function parseDateTime(value) {
+    if (typeof value !== "string") return null;
+    var m = DT_RE.exec(value);
+    if (!m) return null;
+    var year = Number(m[1]);
+    var month = Number(m[2]);
+    var day = Number(m[3]);
+    var hour = Number(m[4]);
+    var minute = Number(m[5]);
+    var secWhole = Number(String(m[6]).split(".")[0]);
+    if (!calendarDateOk(year, month, day)) return null;
+    var tz = m[8];
+    var sign = m[9] === "-" ? -1 : 1;
+    var offH = m[10] ? Number(m[10]) : 0;
+    var offM = m[11] ? Number(m[11]) : 0;
+    if (tz === "Z" || tz === "z") {
+      offH = 0;
+      offM = 0;
+      sign = 1;
+    }
+    if (secWhole === 60) {
+      var utcMin = hour * 60 + minute - sign * (offH * 60 + offM);
+      utcMin = ((utcMin % 1440) + 1440) % 1440;
+      if (utcMin !== 23 * 60 + 59) return null;
+    }
+    return true;
+  }
+  function nonEmptyTrim(value) {
+    return typeof value === "string" && value.trim() !== "";
+  }
+
+  function scanJsonText(text) {
+    var i = 0;
+    var n = text.length;
+    function err(msg) { return msg; }
+    function skipWs() {
+      while (i < n) {
+        var c = text.charAt(i);
+        if (c === " " || c === "\t" || c === "\n" || c === "\r") i += 1;
+        else break;
+      }
+    }
+    function parseString() {
+      if (text.charAt(i) !== "\"") throw new Error("expected string");
+      i += 1;
+      var out = "";
+      while (i < n) {
+        var c = text.charAt(i);
+        i += 1;
+        if (c === "\"") return out;
+        if (c === "\\") {
+          if (i >= n) throw new Error("bad escape");
+          var e = text.charAt(i);
+          i += 1;
+          if (e === "u") {
+            var hex = text.slice(i, i + 4);
+            if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new Error("bad unicode");
+            out += String.fromCharCode(parseInt(hex, 16));
+            i += 4;
+          } else if (e === "\"" || e === "\\" || e === "/") out += e;
+          else if (e === "b") out += "\b";
+          else if (e === "f") out += "\f";
+          else if (e === "n") out += "\n";
+          else if (e === "r") out += "\r";
+          else if (e === "t") out += "\t";
+          else throw new Error("bad escape");
+        } else {
+          out += c;
+        }
+      }
+      throw new Error("unterminated string");
+    }
+    function parseValue() {
+      skipWs();
+      if (i >= n) throw new Error("unexpected end");
+      var c = text.charAt(i);
+      if (c === "{") return parseObject();
+      if (c === "[") return parseArray();
+      if (c === "\"") { parseString(); return; }
+      if (c === "t" && text.slice(i, i + 4) === "true") { i += 4; return; }
+      if (c === "f" && text.slice(i, i + 5) === "false") { i += 5; return; }
+      if (c === "n" && text.slice(i, i + 4) === "null") { i += 4; return; }
+      if (c === "-" || (c >= "0" && c <= "9")) {
+        var start = i;
+        if (c === "-") i += 1;
+        while (i < n && text.charAt(i) >= "0" && text.charAt(i) <= "9") i += 1;
+        if (text.charAt(i) === ".") {
+          i += 1;
+          while (i < n && text.charAt(i) >= "0" && text.charAt(i) <= "9") i += 1;
+        }
+        if (text.charAt(i) === "e" || text.charAt(i) === "E") {
+          i += 1;
+          if (text.charAt(i) === "+" || text.charAt(i) === "-") i += 1;
+          while (i < n && text.charAt(i) >= "0" && text.charAt(i) <= "9") i += 1;
+        }
+        if (i === start || (text.charAt(start) === "-" && i === start + 1)) throw new Error("bad number");
+        return;
+      }
+      throw new Error("unexpected token");
+    }
+    function parseObject() {
+      i += 1;
+      skipWs();
+      var seen = {};
+      if (text.charAt(i) === "}") { i += 1; return; }
+      while (true) {
+        skipWs();
+        var key = parseString();
+        if (isForbiddenKey(key)) throw new Error("forbidden key " + key);
+        if (hasOwn(seen, key)) throw new Error("duplicate key " + key);
+        seen[key] = true;
+        skipWs();
+        if (text.charAt(i) !== ":") throw new Error("expected colon");
+        i += 1;
+        parseValue();
+        skipWs();
+        var next = text.charAt(i);
+        if (next === ",") { i += 1; continue; }
+        if (next === "}") { i += 1; return; }
+        throw new Error("expected comma");
+      }
+    }
+    function parseArray() {
+      i += 1;
+      skipWs();
+      if (text.charAt(i) === "]") { i += 1; return; }
+      while (true) {
+        parseValue();
+        skipWs();
+        var next = text.charAt(i);
+        if (next === ",") { i += 1; continue; }
+        if (next === "]") { i += 1; return; }
+        throw new Error("expected comma");
+      }
+    }
+    try {
+      parseValue();
+      skipWs();
+      if (i !== n) return err("Extra text after the JSON value.");
+      return "";
+    } catch (e) {
+      return e && e.message ? e.message : "This file is not valid JSON.";
+    }
+  }
+
+  function measureTree(root) {
+    var stats = { depth: 0, keys: 0, maxArray: 0, maxString: 0, forbidden: false };
+    var stack = [{ value: root, depth: 1 }];
+    while (stack.length) {
+      var item = stack.pop();
+      var value = item.value;
+      var depth = item.depth;
+      if (depth > stats.depth) stats.depth = depth;
+      if (typeof value === "string") {
+        if (value.length > stats.maxString) stats.maxString = value.length;
+        continue;
+      }
+      if (value == null || typeof value === "number" || typeof value === "boolean") continue;
+      if (Array.isArray(value)) {
+        if (value.length > stats.maxArray) stats.maxArray = value.length;
+        for (var a = 0; a < value.length; a += 1) {
+          stack.push({ value: value[a], depth: depth + 1 });
+        }
+        continue;
+      }
+      if (!isPlainObject(value)) continue;
+      var names = ownNames(value);
+      for (var n = 0; n < names.length; n += 1) {
+        var key = names[n];
+        stats.keys += 1;
+        if (key.length > stats.maxString) stats.maxString = key.length;
+        if (isForbiddenKey(key)) stats.forbidden = true;
+        if (!hasOwn(value, key)) continue;
+        stack.push({ value: value[key], depth: depth + 1 });
+      }
+    }
+    return stats;
+  }
+
+  function findNativeMarkers(value, path) {
+    var stack = [{ value: value, path: path || "$" }];
+    while (stack.length) {
+      var item = stack.pop();
+      var cur = item.value;
+      if (Array.isArray(cur)) {
+        for (var i = 0; i < cur.length; i += 1) stack.push({ value: cur[i], path: item.path + "[]" });
+        continue;
+      }
+      if (!isPlainObject(cur)) continue;
+      var names = ownNames(cur);
+      for (var n = 0; n < names.length; n += 1) {
+        var key = names[n];
+        if (NATIVE_MARKERS[key]) return key;
+        if (hasOwn(cur, key)) stack.push({ value: cur[key], path: item.path + "." + key });
+      }
+    }
+    return "";
+  }
+
+  function copyOwn(value) {
+    if (value == null || typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+      return value;
+    }
+    if (Array.isArray(value)) {
+      var arr = [];
+      for (var i = 0; i < value.length; i += 1) arr.push(copyOwn(value[i]));
+      return arr;
+    }
+    if (!isPlainObject(value)) return null;
+    var out = {};
+    var names = ownNames(value);
+    for (var n = 0; n < names.length; n += 1) {
+      var key = names[n];
+      if (isForbiddenKey(key)) continue;
+      if (!hasOwn(value, key)) continue;
+      out[key] = copyOwn(value[key]);
+    }
+    return out;
+  }
+
+  function extraKeys(obj, allowed) {
+    var names = ownNames(obj);
+    var extra = [];
+    for (var i = 0; i < names.length; i += 1) {
+      if (!allowed[names[i]]) extra.push(names[i]);
+    }
+    return extra;
+  }
+
+  function validateEnvelope(data, destTool) {
+    if (!isPlainObject(data)) {
+      return "This file is not a deployment context. Preview needs one JSON object. This form was left unchanged.";
+    }
+    var extraRoot = extraKeys(data, ROOT_ALLOWED);
+    if (extraRoot.length) {
+      return "This file includes fields a deployment context file cannot carry. Reopen a corrected context file.";
+    }
+    if (data.artifact_type !== ARTIFACT_TYPE) {
+      return "This file is not a deployment context. Open a file downloaded with Download deployment context, or use the native Import JSON control for a saved record.";
+    }
+    if (data.schema_version !== SCHEMA_VERSION) {
+      return "This file uses a schema version this transfer cannot read. Context files must use schema version 1.0 (text). Reopen a corrected context file.";
+    }
+    var marker = findNativeMarkers(data);
+    if (marker) {
+      return "This file mixes a native tool record with a deployment context. Use Preview deployment context only for a separate context file.";
+    }
+    if (hasOwn(data, "target_tool")) {
+      if (data.target_tool !== "srf-decision-record" && data.target_tool !== "srf-redteam-scope") {
+        return "This file names a target tool this page does not support. Reopen a corrected context file.";
+      }
+      if (destTool && data.target_tool !== destTool) {
+        return "This context file is marked for a different tool. Open it in the named destination.";
+      }
+    }
+    if (!isPlainObject(data.identity) || !isPlainObject(data.source) ||
+        !isPlainObject(data.vocabularies) || !isPlainObject(data.confirmed_facts)) {
+      return "This file is missing required context blocks. Reopen a corrected context file.";
+    }
+    if (extraKeys(data.identity, IDENTITY_ALLOWED).length) {
+      return "This file includes identity fields this transfer cannot read. Reopen a corrected context file.";
+    }
+    var idn = data.identity;
+    if (typeof idn.local_namespace !== "string" || !NS_RE.test(idn.local_namespace) || idn.local_namespace.length > 64) {
+      return "This file has an invalid local namespace. Reopen a corrected context file.";
+    }
+    if (typeof idn.context_id !== "string" || !CTX_RE.test(idn.context_id) || idn.context_id.length > 68) {
+      return "This file has an invalid context identifier. Reopen a corrected context file.";
+    }
+    if (typeof idn.context_revision !== "number" || !isFinite(idn.context_revision) ||
+        Math.floor(idn.context_revision) !== idn.context_revision || idn.context_revision < 1) {
+      return "This file has an invalid context revision. Reopen a corrected context file.";
+    }
+    if (!nonEmptyTrim(idn.deployment_boundary) || idn.deployment_boundary.length > 256) {
+      return "This file has an empty or invalid deployment boundary. Reopen a corrected context file.";
+    }
+    if (!parseDateTime(idn.created_at) || String(idn.created_at).length > 40) {
+      return "This file has an invalid created-at date and time. Use a full date, time, and time zone. Reopen a corrected context file.";
+    }
+    if (!parseDateOnly(idn.as_of) || idn.as_of.length > 16) {
+      return "This file has an invalid as-of date. Use YYYY-MM-DD. Reopen a corrected context file.";
+    }
+    if (hasOwn(idn, "snapshot_id") && idn.snapshot_id !== null) {
+      if (typeof idn.snapshot_id !== "string" || idn.snapshot_id.length > 128) {
+        return "This file has an invalid snapshot reference. Reopen a corrected context file.";
+      }
+    }
+    if (hasOwn(idn, "snapshot_time") && idn.snapshot_time !== null) {
+      if (!parseDateTime(idn.snapshot_time) || String(idn.snapshot_time).length > 40) {
+        return "This file has an invalid snapshot time. Reopen a corrected context file.";
+      }
+    }
+    if (hasOwn(idn, "active_overlays")) {
+      if (!Array.isArray(idn.active_overlays) || idn.active_overlays.length > 32) {
+        return "This file has an invalid snapshot overlay list. Reopen a corrected context file.";
+      }
+      for (var o = 0; o < idn.active_overlays.length; o += 1) {
+        var ov = idn.active_overlays[o];
+        if (typeof ov !== "string" || ov.length < 1 || ov.length > 64) {
+          return "This file has an invalid snapshot overlay name. Reopen a corrected context file.";
+        }
+      }
+    }
+    if (extraKeys(data.source, SOURCE_ALLOWED).length) {
+      return "This file includes source fields this transfer cannot read. Reopen a corrected context file.";
+    }
+    var src = data.source;
+    if (src.source_artifact_type !== "srf-decision-record" && src.source_artifact_type !== "srf-redteam-scope") {
+      return "This file names a source tool this transfer cannot read. Reopen a corrected context file.";
+    }
+    if (src.source_schema_version !== SCHEMA_VERSION) {
+      return "This file uses a source schema version this transfer cannot read. Reopen a corrected context file.";
+    }
+    if (!nonEmptyTrim(src.source_local_ref) || src.source_local_ref.length > 128) {
+      return "This file has an empty or invalid source reference. Reopen a corrected context file.";
+    }
+    if (src.exported_by_user_confirmed !== true) {
+      return "This file is not marked as confirmed by the user at export. Reopen a corrected context file.";
+    }
+    if (extraKeys(data.vocabularies, VOCAB_ALLOWED).length) {
+      return "This file includes vocabulary fields this transfer cannot read. Reopen a corrected context file.";
+    }
+    if (data.vocabularies.matrix_version !== MATRIX_VERSION) {
+      return "This file uses a matrix version this transfer cannot read. Context files must use matrix version 1.1.";
+    }
+    var ovv = data.vocabularies.oversight_levels_version;
+    if (ovv !== OVERSIGHT_VERSION && ovv !== null) {
+      return "This file uses an oversight-levels version this transfer cannot read.";
+    }
+    if (extraKeys(data.confirmed_facts, FACT_ALLOWED).length) {
+      return "This file includes confirmed facts this transfer cannot read. Reopen a corrected context file.";
+    }
+    var facts = data.confirmed_facts;
+    var factCount = 0;
+    if (hasOwn(facts, "system")) {
+      if (!nonEmptyTrim(facts.system) || facts.system.length > 200) {
+        return "This file has an empty or invalid system name. Reopen a corrected context file.";
+      }
+      factCount += 1;
+    }
+    if (hasOwn(facts, "model")) {
+      if (!ALL_MODELS[facts.model]) {
+        return "This file names an operating model this transfer cannot read. Reopen a corrected context file.";
+      }
+      factCount += 1;
+    }
+    if (hasOwn(facts, "vertical")) {
+      if (!VERTICALS[facts.vertical]) {
+        return "This file names an industry context this transfer cannot read. Reopen a corrected context file.";
+      }
+      factCount += 1;
+    }
+    if (hasOwn(facts, "autonomy")) {
+      if (!AUTONOMY[facts.autonomy]) {
+        return "This file names an autonomy level this transfer cannot read. Reopen a corrected context file.";
+      }
+      factCount += 1;
+    }
+    if (hasOwn(facts, "override")) {
+      if (!OVERRIDE[facts.override]) {
+        return "This file names an override tier this transfer cannot read. Reopen a corrected context file.";
+      }
+      factCount += 1;
+    }
+    if (!factCount) {
+      return "This file lists no confirmed facts. Download a context file only after you check at least one fact.";
+    }
+    if (hasOwn(data, "omitted_fields")) {
+      if (!Array.isArray(data.omitted_fields) || data.omitted_fields.length > 32) {
+        return "This file has an invalid omitted-fields list. Reopen a corrected context file.";
+      }
+      for (var om = 0; om < data.omitted_fields.length; om += 1) {
+        if (!OMITTED_ENUM[data.omitted_fields[om]]) {
+          return "This file lists an omitted field name this transfer does not allow. Reopen a corrected context file.";
+        }
+      }
+    }
+    return "";
+  }
+
+  function trimIdentity(data) {
+    data.identity.deployment_boundary = data.identity.deployment_boundary.trim();
+    data.source.source_local_ref = data.source.source_local_ref.trim();
+    if (data.confirmed_facts.system) data.confirmed_facts.system = data.confirmed_facts.system.trim();
+    return data;
+  }
+
+  function parseEnvelope(text, opts) {
+    opts = opts || {};
+    var byteSize = opts.byteSize;
+    if (typeof byteSize === "number" && byteSize > MAX_BYTES) {
+      return fail("This file is larger than 65,536 bytes (64 kibibytes). Preview did not read the file. This form was left unchanged.");
+    }
+    if (typeof text !== "string") {
+      return fail("This file is not text. Reopen a corrected context file.");
+    }
+    var scanErr = scanJsonText(text);
+    if (scanErr) {
+      var low = scanErr.toLowerCase();
+      if (low.indexOf("duplicate") !== -1) {
+        return fail("This file repeats an object key. Reopen a corrected context file.");
+      }
+      if (low.indexOf("forbidden") !== -1) {
+        return fail("This file includes a reserved object key. Reopen a corrected context file.");
+      }
+      return fail("This file is not valid JSON. Reopen a corrected context file.");
+    }
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      return fail("This file is not valid JSON. Reopen a corrected context file.");
+    }
+    var stats = measureTree(parsed);
+    if (stats.forbidden) {
+      return fail("This file includes a reserved object key. Reopen a corrected context file.");
+    }
+    if (stats.depth > MAX_DEPTH) {
+      return fail("This file nests objects deeper than 8 levels. Reopen a corrected context file.");
+    }
+    if (stats.keys > MAX_KEYS) {
+      return fail("This file has more than 128 object keys. Reopen a corrected context file.");
+    }
+    if (stats.maxArray > MAX_ARRAY) {
+      return fail("This file has an array longer than 32 items. Reopen a corrected context file.");
+    }
+    if (stats.maxString > MAX_STRING) {
+      return fail("This file has a string longer than 512 characters. Reopen a corrected context file.");
+    }
+    var schemaErr = validateEnvelope(parsed, opts.destinationTool);
+    if (schemaErr) return fail(schemaErr);
+    var envelope = trimIdentity(copyOwn(parsed));
+    return { ok: true, envelope: envelope, stats: stats };
+  }
+
+  function oversightOk(envelope) {
+    return envelope.vocabularies && envelope.vocabularies.oversight_levels_version === OVERSIGHT_VERSION;
+  }
+
+  function badgeForModel(model) {
+    if (CORE_MODELS[model]) return { badge: "Exact match", selectable: true, reason: "" };
+    if (model === "Self-Managed") {
+      return {
+        badge: "Check this",
+        selectable: true,
+        reason: "Self-Managed needs a fresh Layer 5 model-ownership choice on the new record. Ownership is not copied."
+      };
+    }
+    return {
+      badge: "Not supported here",
+      selectable: false,
+      reason: "This operating model is not transferred in this release."
+    };
+  }
+
+  function buildPreviewRows(envelope) {
+    var facts = envelope.confirmed_facts || {};
+    var omitted = envelope.omitted_fields || [];
+    var rows = [];
+    var ovOk = oversightOk(envelope);
+    if (hasOwn(facts, "system")) {
+      rows.push({
+        field: "system",
+        label: "System name",
+        source: facts.system,
+        dest: facts.system,
+        badge: "Exact match",
+        selectable: true,
+        reason: ""
+      });
+    }
+    if (hasOwn(facts, "model")) {
+      var mb = badgeForModel(facts.model);
+      rows.push({
+        field: "model",
+        label: "Operating model",
+        source: facts.model,
+        dest: mb.selectable ? facts.model : "",
+        badge: mb.badge,
+        selectable: mb.selectable,
+        reason: mb.reason
+      });
+    }
+    if (hasOwn(facts, "vertical")) {
+      rows.push({
+        field: "vertical",
+        label: "Industry context",
+        source: facts.vertical,
+        dest: facts.vertical,
+        badge: "Exact match",
+        selectable: true,
+        reason: ""
+      });
+    }
+    if (hasOwn(facts, "autonomy")) {
+      rows.push({
+        field: "autonomy",
+        label: "Agent autonomy",
+        source: facts.autonomy,
+        dest: facts.autonomy,
+        badge: ovOk ? "Exact match" : "Check this",
+        selectable: true,
+        reason: ovOk ? "" : "The source did not confirm oversight-levels version 1.1."
+      });
+    }
+    if (hasOwn(facts, "override")) {
+      rows.push({
+        field: "override",
+        label: "Human override tier",
+        source: facts.override,
+        dest: facts.override,
+        badge: ovOk ? "Exact match" : "Check this",
+        selectable: true,
+        reason: ovOk ? "" : "The source did not confirm oversight-levels version 1.1."
+      });
+    }
+    for (var i = 0; i < omitted.length; i += 1) {
+      rows.push({
+        field: omitted[i],
+        label: omitted[i],
+        source: "",
+        dest: "",
+        badge: "Never moves",
+        selectable: false,
+        reason: "This field stays on the source record."
+      });
+    }
+    return rows;
+  }
+
+  function snapshotPresent(identity) {
+    if (!identity) return false;
+    if (identity.snapshot_id) return true;
+    if (identity.snapshot_time) return true;
+    if (Array.isArray(identity.active_overlays) && identity.active_overlays.length) return true;
+    return false;
+  }
+
+  function newId(prefix, existing) {
+    var max = 0;
+    var keys = existing || [];
+    for (var i = 0; i < keys.length; i += 1) {
+      var m = new RegExp("^" + prefix + "-(\\d+)$").exec(String(keys[i]));
+      if (m) {
+        var n = Number(m[1]);
+        if (n > max) max = n;
+      }
+    }
+    return prefix + "-" + (max + 1);
+  }
+
+  function randomToken(len) {
+    var chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    var out = "";
+    var i;
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+      var buf = new Uint8Array(len);
+      crypto.getRandomValues(buf);
+      for (i = 0; i < len; i += 1) out += chars.charAt(buf[i] % chars.length);
+      return out;
+    }
+    for (i = 0; i < len; i += 1) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+
+  function nowRfc3339() {
+    var d = new Date();
+    return d.toISOString();
+  }
+
+  function buildEnvelope(opts) {
+    opts = opts || {};
+    var facts = {};
+    FACT_KEYS.forEach(function (key) {
+      if (opts.facts && opts.facts[key] != null && String(opts.facts[key]).trim() !== "") {
+        facts[key] = typeof opts.facts[key] === "string" ? opts.facts[key].trim() : opts.facts[key];
+      }
+    });
+    if (!ownNames(facts).length) return fail("Check at least one fact before downloading a context file.");
+    if (!nonEmptyTrim(opts.deploymentBoundary)) {
+      return fail("Enter a deployment boundary.");
+    }
+    if (!parseDateOnly(opts.asOf)) {
+      return fail("Enter an as-of date as YYYY-MM-DD.");
+    }
+    var envelope = {
+      artifact_type: ARTIFACT_TYPE,
+      schema_version: SCHEMA_VERSION,
+      identity: {
+        local_namespace: opts.localNamespace || "local:device",
+        context_id: opts.contextId || ("ctx-" + randomToken(12)),
+        context_revision: opts.contextRevision || 1,
+        deployment_boundary: String(opts.deploymentBoundary).trim(),
+        created_at: nowRfc3339(),
+        as_of: opts.asOf,
+        snapshot_id: null,
+        snapshot_time: null,
+        active_overlays: []
+      },
+      source: {
+        source_artifact_type: opts.sourceArtifactType,
+        source_schema_version: SCHEMA_VERSION,
+        source_local_ref: String(opts.sourceLocalRef || "local-record").trim(),
+        exported_by_user_confirmed: true
+      },
+      vocabularies: {
+        matrix_version: MATRIX_VERSION,
+        oversight_levels_version: opts.oversightVersion == null ? OVERSIGHT_VERSION : opts.oversightVersion
+      },
+      confirmed_facts: facts,
+      omitted_fields: opts.omittedFields || []
+    };
+    if (opts.targetTool) envelope.target_tool = opts.targetTool;
+    var text = JSON.stringify(envelope, null, 2);
+    var bytes = typeof TextEncoder !== "undefined" ? new TextEncoder().encode(text).length : text.length;
+    var parsed = parseEnvelope(text, { byteSize: bytes, destinationTool: opts.targetTool });
+    if (!parsed.ok) return parsed;
+    return { ok: true, envelope: envelope, text: text, stats: parsed.stats };
+  }
+
+  function unassignedLayers(layerIds, extraField) {
+    var layers = {};
+    var ids = layerIds && layerIds.length ? layerIds : ["L1", "L2", "L3", "L4", "L5"];
+    for (var i = 0; i < ids.length; i += 1) {
+      var entry = { ownerType: "", otherName: "" };
+      if (extraField) entry[extraField] = "";
+      layers[ids[i]] = entry;
+    }
+    return layers;
+  }
+
+  function cleanAdrRecord(selected, layerIds) {
+    return {
+      system: selected.system || "",
+      org: "",
+      vendor: "",
+      model: selected.model || "AI-SaaS",
+      vertical: selected.vertical || "",
+      autonomy: selected.autonomy || "",
+      override: selected.override || "",
+      layers: unassignedLayers(layerIds, "supporting"),
+      gaps: "",
+      decision: "Not decided",
+      date: "",
+      approver: "",
+      review: "",
+      modelOwnership: "",
+      l5OwnerNeedsReconfirmation: selected.model === "Self-Managed"
+    };
+  }
+
+  function cleanRtRecord(selected, layerIds) {
+    var autonomy = selected.autonomy || "";
+    return {
+      system: selected.system || "",
+      org: "",
+      vendor: "",
+      testers: "",
+      model: selected.model || "AI-SaaS",
+      vertical: selected.vertical || "",
+      autonomy: autonomy,
+      autonomyLevel: autonomy,
+      window: "",
+      layers: unassignedLayers(layerIds, "authRef"),
+      evidenceNotes: "",
+      gaps: "",
+      decision: "Not decided",
+      date: "",
+      approver: "",
+      review: "",
+      modelOwnership: "",
+      deploymentCharacteristics: [],
+      overrideTier: selected.override || "",
+      interventionContact: "",
+      inventoryRef: "",
+      inventoryLastReviewed: "",
+      contractClauseRef: "",
+      includedExcludedThreats: [],
+      includedExcludedVertical: "",
+      providerEnforcedTermination: "unknown",
+      l5OwnerNeedsReconfirmation: selected.model === "Self-Managed",
+      oversightLevelsVersion: "1.1",
+      assets: []
+    };
+  }
+
+  function isProtectedRecord(rec) {
+    if (!rec || !isPlainObject(rec)) return true;
+    if (rec.decision && rec.decision !== "Not decided") return true;
+    if (rec.approver && String(rec.approver).trim()) return true;
+    if (rec.layers && isPlainObject(rec.layers)) {
+      var ids = ownNames(rec.layers);
+      for (var i = 0; i < ids.length; i += 1) {
+        var ls = rec.layers[ids[i]];
+        if (isPlainObject(ls) && ls.authRef && String(ls.authRef).trim()) return true;
+      }
+    }
+    return false;
+  }
+
+  function readJsonKey(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function atomicTransaction(writes) {
+    var snapshot = {};
+    var keys = [];
+    var i;
+    for (i = 0; i < writes.length; i += 1) {
+      var k = writes[i].key;
+      keys.push(k);
+      snapshot[k] = localStorage.getItem(k);
+    }
+    try {
+      for (i = 0; i < writes.length; i += 1) {
+        var w = writes[i];
+        if (w.value == null) localStorage.removeItem(w.key);
+        else localStorage.setItem(w.key, w.value);
+      }
+      for (i = 0; i < writes.length; i += 1) {
+        var check = writes[i];
+        var got = localStorage.getItem(check.key);
+        var expect = check.value == null ? null : check.value;
+        if (got !== expect) throw new Error("read-back mismatch");
+      }
+      return { ok: true };
+    } catch (e) {
+      for (i = 0; i < keys.length; i += 1) {
+        var key = keys[i];
+        try {
+          if (snapshot[key] == null) localStorage.removeItem(key);
+          else localStorage.setItem(key, snapshot[key]);
+        } catch (restoreErr) { /* ignore restore errors after a failed write */ }
+      }
+      var quota = e && (e.name === "QuotaExceededError" || e.code === 22);
+      return fail(quota
+        ? "Browser storage is full. Free browser storage and retry. No records were changed."
+        : "Could not save the new record. No records were changed. Free browser storage and retry.");
+    }
+  }
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function setError(live, message, focusNode) {
+    if (live) live.textContent = message || "";
+    if (message && focusNode && typeof focusNode.focus === "function") {
+      try { focusNode.focus(); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function renderExportPanel(host, opts) {
+    clearNode(host);
+    host.hidden = false;
+    var title = el("h2", "dc-panel__title", "Download deployment context");
+    host.appendChild(title);
+    host.appendChild(el("p", "dc-panel__note",
+      "The downloaded file lists only the facts you check. It stays on this device unless you move it."));
+    var live = el("p", "dc-live");
+    live.setAttribute("role", "status");
+    live.setAttribute("aria-live", "polite");
+    live.id = "dc-export-live";
+    host.appendChild(live);
+
+    var boundLab = el("label", "dc-field__label", "Deployment boundary");
+    boundLab.setAttribute("for", "dc-export-boundary");
+    var bound = el("input", "field__input");
+    bound.id = "dc-export-boundary";
+    bound.type = "text";
+    bound.maxLength = 256;
+    bound.required = true;
+    host.appendChild(boundLab);
+    host.appendChild(bound);
+
+    var asOfLab = el("label", "dc-field__label", "As-of date");
+    asOfLab.setAttribute("for", "dc-export-asof");
+    var asOf = el("input", "field__input");
+    asOf.id = "dc-export-asof";
+    asOf.type = "date";
+    asOf.required = true;
+    host.appendChild(asOfLab);
+    host.appendChild(asOf);
+
+    if (opts.defaultModelUnconfirmed) {
+      host.appendChild(el("p", "dc-panel__warn", AI_SAAS_NOTICE));
+    }
+    if (opts.autonomyConflict) {
+      host.appendChild(el("p", "dc-panel__warn",
+        "Autonomy values on this record disagree. Resolve them in this tool or omit autonomy."));
+    }
+
+    var list = el("fieldset", "dc-facts");
+    list.appendChild(el("legend", null, "Facts to include"));
+    var boxes = {};
+    FACT_KEYS.forEach(function (key) {
+      var val = opts.facts && opts.facts[key];
+      var row = el("label", "dc-check");
+      var cb = el("input");
+      cb.type = "checkbox";
+      cb.id = "dc-fact-" + key;
+      cb.checked = false;
+      if (val == null || String(val).trim() === "") cb.disabled = true;
+      if (key === "autonomy" && opts.autonomyConflict) {
+        cb.disabled = true;
+        row.appendChild(cb);
+        row.appendChild(el("span", null, "autonomy [Not settled]"));
+        list.appendChild(row);
+        boxes[key] = cb;
+        return;
+      }
+      if (key === "model" && opts.defaultModelUnconfirmed) {
+        row.appendChild(cb);
+        row.appendChild(el("span", null, "model (" + String(val || "AI-SaaS") + ")"));
+        list.appendChild(row);
+        boxes[key] = cb;
+        return;
+      }
+      row.appendChild(cb);
+      row.appendChild(el("span", null, key + (val ? " (" + String(val) + ")" : "")));
+      list.appendChild(row);
+      boxes[key] = cb;
+    });
+    host.appendChild(list);
+
+    var omit = el("p", "dc-panel__note", "Omitted field names: " + (opts.omittedFields || []).join(", ") + ".");
+    host.appendChild(omit);
+
+    var actions = el("div", "dc-actions");
+    var download = el("button", "btn btn--primary", "Download");
+    download.type = "button";
+    download.id = "dc-export-download";
+    download.disabled = true;
+    var cancel = el("button", "btn btn--ghost", CANCEL_LABEL);
+    cancel.type = "button";
+    cancel.id = "dc-export-cancel";
+    actions.appendChild(download);
+    actions.appendChild(cancel);
+    host.appendChild(actions);
+
+    function refresh() {
+      var any = false;
+      FACT_KEYS.forEach(function (key) {
+        if (boxes[key] && boxes[key].checked && !boxes[key].disabled) any = true;
+      });
+      download.disabled = !any || !bound.value.trim() || !asOf.value;
+    }
+    FACT_KEYS.forEach(function (key) {
+      if (boxes[key]) boxes[key].addEventListener("change", refresh);
+    });
+    bound.addEventListener("input", refresh);
+    asOf.addEventListener("change", refresh);
+    refresh();
+
+    download.addEventListener("click", function () {
+      var selected = {};
+      FACT_KEYS.forEach(function (key) {
+        if (boxes[key] && boxes[key].checked && !boxes[key].disabled) selected[key] = opts.facts[key];
+      });
+      var built = buildEnvelope({
+        facts: selected,
+        deploymentBoundary: bound.value,
+        asOf: asOf.value,
+        sourceArtifactType: opts.sourceArtifactType,
+        sourceLocalRef: opts.sourceLocalRef,
+        localNamespace: opts.localNamespace,
+        contextId: opts.contextId,
+        omittedFields: opts.omittedFields,
+        oversightVersion: opts.oversightVersion,
+        targetTool: opts.targetTool || undefined
+      });
+      if (!built.ok) {
+        setError(live, built.error, bound.value.trim() ? asOf : bound);
+        return;
+      }
+      if (opts.onDownload) opts.onDownload(built);
+    });
+    cancel.addEventListener("click", function () {
+      host.hidden = true;
+      clearNode(host);
+      if (opts.onCancel) opts.onCancel();
+    });
+  }
+
+  function renderPreviewPanel(host, opts) {
+    clearNode(host);
+    host.hidden = false;
+    host.appendChild(el("h2", "dc-panel__title", "Preview deployment context"));
+    host.appendChild(el("p", "dc-privacy", PRIVACY_NOTICE));
+    host.appendChild(el("p", "dc-panel__note",
+      "Downloaded copies remain under your control. This tool does not send them."));
+    var live = el("p", "dc-live");
+    live.id = "dc-preview-live";
+    live.setAttribute("role", "status");
+    live.setAttribute("aria-live", "polite");
+    host.appendChild(live);
+
+    var envelope = opts.envelope;
+    var identity = envelope.identity || {};
+    host.appendChild(el("p", "dc-panel__meta",
+      "Deployment boundary: " + identity.deployment_boundary));
+    if (snapshotPresent(identity)) {
+      host.appendChild(el("p", "dc-panel__note",
+        "Snapshot: " + (identity.snapshot_id || "(none)") +
+        (identity.snapshot_time ? " at " + identity.snapshot_time : "")));
+      host.appendChild(el("p", "dc-panel__note", SNAPSHOT_NOTE));
+    }
+    if (opts.identityCollision) {
+      var ackWrap = el("label", "dc-check");
+      ackWrap.id = "dc-identity-ack-wrap";
+      var ack = el("input");
+      ack.type = "checkbox";
+      ack.id = "dc-identity-ack";
+      ackWrap.appendChild(ack);
+      ackWrap.appendChild(el("span", null, IDENTITY_ACK +
+        " Source: " + (envelope.source && envelope.source.source_local_ref || "") +
+        ". Local: " + (opts.localRef || "") + "."));
+      host.appendChild(ackWrap);
+    }
+
+    var table = el("div", "dc-preview-table");
+    table.setAttribute("role", "table");
+    var head = el("div", "dc-preview-row dc-preview-row--head");
+    ["Field", "Source value", "Proposed destination value", "Text badge", "Include"].forEach(function (h) {
+      head.appendChild(el("div", "dc-preview-cell", h));
+    });
+    table.appendChild(head);
+    var boxes = {};
+    var rows = opts.rows || [];
+    rows.forEach(function (row, idx) {
+      var r = el("div", "dc-preview-row");
+      r.setAttribute("role", "row");
+      r.appendChild(el("div", "dc-preview-cell dc-preview-field", row.label || row.field));
+      r.appendChild(el("div", "dc-preview-cell dc-preview-source", row.badge === "Never moves" ? "" : (row.source || "")));
+      r.appendChild(el("div", "dc-preview-cell dc-preview-dest", row.dest || ""));
+      var badge = el("div", "dc-preview-cell dc-badge", "[" + row.badge + "]");
+      if (row.reason) badge.appendChild(el("p", "dc-badge__reason", row.reason));
+      r.appendChild(badge);
+      var cell = el("div", "dc-preview-cell");
+      if (row.selectable) {
+        var cb = el("input");
+        cb.type = "checkbox";
+        cb.id = "dc-preview-fact-" + row.field;
+        cb.checked = false;
+        cell.appendChild(cb);
+        boxes[row.field] = cb;
+      } else {
+        cell.appendChild(el("span", "dc-muted", "n/a"));
+      }
+      r.appendChild(cell);
+      table.appendChild(r);
+      row._index = idx;
+    });
+    host.appendChild(table);
+
+    var actions = el("div", "dc-actions");
+    var create = el("button", "btn btn--primary", CREATE_LABEL);
+    create.type = "button";
+    create.id = "dc-preview-create";
+    create.disabled = true;
+    var cancel = el("button", "btn btn--ghost", CANCEL_LABEL);
+    cancel.type = "button";
+    cancel.id = "dc-preview-cancel";
+    actions.appendChild(create);
+    actions.appendChild(cancel);
+    host.appendChild(actions);
+
+    function selectedFacts() {
+      var out = {};
+      rows.forEach(function (row) {
+        if (row.selectable && boxes[row.field] && boxes[row.field].checked) {
+          if (row.badge === "Not supported here" || row.badge === "Not settled" || row.badge === "Never moves") return;
+          out[row.field] = envelope.confirmed_facts[row.field];
+        }
+      });
+      return out;
+    }
+    function refresh() {
+      var facts = selectedFacts();
+      var n = ownNames(facts).length;
+      var blockedRequired = false;
+      create.disabled = n === 0 || blockedRequired;
+      if (opts.identityCollision) {
+        var ackBox = document.getElementById("dc-identity-ack");
+        if (ackBox && !ackBox.checked) create.disabled = true;
+      }
+    }
+    rows.forEach(function (row) {
+      if (boxes[row.field]) boxes[row.field].addEventListener("change", refresh);
+    });
+    var ackBox = document.getElementById("dc-identity-ack");
+    if (ackBox) ackBox.addEventListener("change", refresh);
+    refresh();
+
+    create.addEventListener("click", function () {
+      var facts = selectedFacts();
+      if (!ownNames(facts).length) {
+        setError(live, "Check at least one fact before creating a record.", create);
+        return;
+      }
+      if (opts.identityCollision) {
+        var ackNow = document.getElementById("dc-identity-ack");
+        if (!ackNow || !ackNow.checked) {
+          setError(live, "Confirm that this is a distinct new record.", ackNow);
+          return;
+        }
+      }
+      if (opts.onCreate) opts.onCreate(facts, envelope, live);
+    });
+    cancel.addEventListener("click", function () {
+      host.hidden = true;
+      clearNode(host);
+      if (opts.onCancel) opts.onCancel();
+    });
+  }
+
+  function renderReports(host, reports, onDelete) {
+    clearNode(host);
+    if (!reports || !reports.length) return;
+    host.appendChild(el("h2", "dc-panel__title", "Local transfer reports"));
+    reports.forEach(function (rep) {
+      var card = el("article", "dc-report");
+      card.appendChild(el("p", null, "Result: " + (rep.result || "")));
+      card.appendChild(el("p", null, "Context: " + (rep.context_id || "") + " revision " + (rep.context_revision || "")));
+      card.appendChild(el("p", null, "Facts moved: " + ((rep.moved_facts || []).join(", ") || "(none)")));
+      card.appendChild(el("p", null, "Omitted names: " + ((rep.omitted_fields || []).join(", ") || "(none)")));
+      card.appendChild(el("p", "dc-panel__note",
+        "Deleting a report leaves its destination record intact and cannot remove a downloaded context file."));
+      var del = el("button", "btn btn--ghost", DELETE_REPORT_LABEL);
+      del.type = "button";
+      del.addEventListener("click", function () {
+        if (onDelete) onDelete(rep.report_id);
+      });
+      card.appendChild(del);
+      host.appendChild(card);
+    });
+  }
+
+  function setWorkingBanner(node, on) {
+    if (!node) return;
+    if (on) {
+      node.hidden = false;
+      node.textContent = WORKING_BANNER;
+    } else {
+      node.hidden = true;
+      node.textContent = "";
+    }
+  }
+
+  function loadRecordStore(key) {
+    var data = readJsonKey(key);
+    if (!isPlainObject(data)) return { activeId: "", workingFromTransfer: false, items: {} };
+    var items = isPlainObject(data.items) ? data.items : {};
+    return {
+      activeId: typeof data.activeId === "string" ? data.activeId : "",
+      workingFromTransfer: !!data.workingFromTransfer,
+      items: items
+    };
+  }
+
+  function identityCollision(store, systemName, contextId) {
+    if (!systemName) return { hit: false };
+    var hits = [];
+    var items = store && store.items ? store.items : {};
+    var ids = ownNames(items);
+    for (var i = 0; i < ids.length; i += 1) {
+      var item = items[ids[i]];
+      if (!item) continue;
+      var sys = item.system || (item.record && item.record.system) || "";
+      var ctx = item.context_id || "";
+      if (sys === systemName && ctx && ctx !== contextId) {
+        hits.push({ id: item.id || ids[i], context_id: ctx, local_namespace: item.local_namespace || "" });
+      }
+    }
+    return { hit: hits.length > 0, hits: hits };
+  }
+
+  function loadReports() {
+    var data = readJsonKey(REPORTS_KEY);
+    if (isPlainObject(data) && Array.isArray(data.reports)) return data.reports;
+    if (Array.isArray(data)) return data;
+    return [];
+  }
+
+  function reportsPayload(list) {
+    return JSON.stringify({ reports: list || [] });
+  }
+
+  var api = {
+    MAX_BYTES: MAX_BYTES,
+    MAX_DEPTH: MAX_DEPTH,
+    MAX_KEYS: MAX_KEYS,
+    MAX_ARRAY: MAX_ARRAY,
+    MAX_STRING: MAX_STRING,
+    ARTIFACT_TYPE: ARTIFACT_TYPE,
+    SCHEMA_VERSION: SCHEMA_VERSION,
+    MATRIX_VERSION: MATRIX_VERSION,
+    PRIVACY_NOTICE: PRIVACY_NOTICE,
+    WORKING_BANNER: WORKING_BANNER,
+    SNAPSHOT_NOTE: SNAPSHOT_NOTE,
+    AI_SAAS_NOTICE: AI_SAAS_NOTICE,
+    CREATE_LABEL: CREATE_LABEL,
+    CANCEL_LABEL: CANCEL_LABEL,
+    DELETE_REPORT_LABEL: DELETE_REPORT_LABEL,
+    DELETE_RECORD_LABEL: DELETE_RECORD_LABEL,
+    REPORTS_KEY: REPORTS_KEY,
+    DUTIES_KEY: DUTIES_KEY,
+    ADR_RECORDS_KEY: ADR_RECORDS_KEY,
+    RT_RECORDS_KEY: RT_RECORDS_KEY,
+    FACT_KEYS: FACT_KEYS,
+    parseEnvelope: parseEnvelope,
+    scanJsonText: scanJsonText,
+    measureTree: measureTree,
+    buildEnvelope: buildEnvelope,
+    buildPreviewRows: buildPreviewRows,
+    snapshotPresent: snapshotPresent,
+    cleanAdrRecord: cleanAdrRecord,
+    cleanRtRecord: cleanRtRecord,
+    unassignedLayers: unassignedLayers,
+    isProtectedRecord: isProtectedRecord,
+    atomicTransaction: atomicTransaction,
+    newId: newId,
+    randomToken: randomToken,
+    copyOwn: copyOwn,
+    parseDateOnly: parseDateOnly,
+    parseDateTime: parseDateTime,
+    renderExportPanel: renderExportPanel,
+    renderPreviewPanel: renderPreviewPanel,
+    renderReports: renderReports,
+    setWorkingBanner: setWorkingBanner,
+    loadReports: loadReports,
+    loadRecordStore: loadRecordStore,
+    identityCollision: identityCollision,
+    reportsPayload: reportsPayload,
+    nowRfc3339: nowRfc3339
+  };
+
+  root.SrfDeploymentContext = api;
+  if (typeof module === "object" && module.exports) module.exports = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);

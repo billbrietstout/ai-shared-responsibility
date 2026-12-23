@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="styles.css" />
     <script defer src="/shared/vendor/jspdf-2.5.1.umd.min.js"></script>
+    <script defer src="/shared/deployment-context.js"></script>
     <script defer src="appendix-content.js"></script>
     <script defer src="app.js"></script>
 
@@ -96,6 +97,11 @@
             <button id="btn-import" class="btn btn--ghost" type="button" aria-describedby="import-help">Import JSON</button>
             <input id="file-import" type="file" accept="application/json,.json" hidden />
           </div>
+          <div class="state-actions__context" role="group" aria-label="Deployment context">
+            <button id="btn-download-context" class="btn btn--ghost" type="button">Download deployment context</button>
+            <button id="btn-preview-context" class="btn btn--ghost" type="button">Preview deployment context</button>
+            <input id="file-context-import" type="file" accept="application/json,.json" hidden />
+          </div>
           <div class="state-actions__reset">
             <button id="btn-reset" class="btn btn--danger" type="button">Reset</button>
             <button id="btn-undo" class="btn btn--ghost" type="button" hidden>Undo reset</button>
@@ -106,6 +112,15 @@
           <a href="srf-decision-record-example.json" download>Download an example.</a>
         </p>
         <p id="action-status" class="import-help" role="status" aria-live="polite"></p>
+        <div id="working-record-banner" class="dc-working-banner" hidden role="status"></div>
+        <div id="local-records-bar" class="dc-local-records">
+          <label class="dc-field__label" for="local-record-select">Local records on this device</label>
+          <select id="local-record-select" class="field__input"></select>
+          <button id="btn-delete-local-record" class="btn btn--ghost" type="button">Delete local record</button>
+        </div>
+        <div id="context-export-panel" class="dc-panel" hidden></div>
+        <div id="context-preview-panel" class="dc-panel" hidden></div>
+        <div id="transfer-report-panel" class="dc-panel"></div>
       </div>
 
       <section class="intro-block" aria-labelledby="intro-heading" data-llm="accountability-decision-record">

@@ -1051,3 +1051,72 @@ fieldset.is-missing, .seg.is-missing, .l5-reconfirm.is-missing { border: 2px sol
   .intro-block { margin: 0 0 2px; }
   .tool-chrome { margin-bottom: 4px; }
 }
+
+.state-actions__context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.dc-working-banner {
+  margin: 8px 0;
+  padding: 8px 12px;
+  background: var(--status-warn-bg, #fff7ed);
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+.dc-local-records {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.dc-local-records .field__input { max-width: 280px; }
+.dc-panel {
+  margin: 8px 0 12px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+}
+.dc-panel__title { font-size: var(--text-lg); margin: 0 0 8px; }
+.dc-panel__note, .dc-privacy, .dc-panel__meta, .dc-panel__warn, .dc-live {
+  font-size: var(--text-sm);
+  margin: 0 0 8px;
+}
+.dc-panel__warn { color: var(--status-bad); }
+.dc-facts { border: 1px solid var(--slate-200); padding: 8px; margin: 8px 0; }
+.dc-check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+.dc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.dc-preview-table { display: flex; flex-direction: column; gap: 8px; }
+.dc-preview-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.9fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--slate-200);
+}
+.dc-preview-row--head { font-weight: 700; }
+.dc-preview-cell { min-width: 0; overflow-wrap: anywhere; }
+.dc-badge__reason { margin: 4px 0 0; font-weight: 400; font-size: var(--text-xs); }
+.dc-report { border: 1px solid var(--slate-200); padding: 10px; margin: 8px 0; border-radius: var(--radius); }
+.dc-muted { color: var(--slate-600); }
+.dc-field__label { font-size: var(--text-sm); font-weight: 600; display: block; margin-top: 8px; }
+@media (max-width: 900px) {
+  .dc-preview-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .dc-preview-row,
+  .dc-local-records,
+  .dc-actions,
+  .state-actions__context {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .dc-panel, .layout { overflow-x: hidden; }
+}
