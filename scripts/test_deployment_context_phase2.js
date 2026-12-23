@@ -379,6 +379,16 @@ function unitTests() {
     }
   }));
   check("INJ-01 preview row keeps literal markup as text data", injRows[0].source.indexOf("<b>") !== -1);
+
+  const emptyGuard = DC.createTabGuard();
+  check("R3 empty guard is not stale", !emptyGuard.moved({ activeId: "", items: {} }));
+  const seeded = { activeId: "ADR-1", items: { "ADR-1": { id: "ADR-1", system: "Rec one" } } };
+  const seededGuard = DC.createTabGuard(seeded);
+  check("R3 captured store is not stale", !seededGuard.moved(JSON.parse(JSON.stringify(seeded))));
+  const later = JSON.parse(JSON.stringify(seeded));
+  later.items["ADR-2"] = { id: "ADR-2", system: "Made in tab B" };
+  later.activeId = "ADR-2";
+  check("R3 later store is stale", seededGuard.moved(later));
 }
 
 async function openTool(browser, base, toolPath, stores) {
@@ -1020,8 +1030,24 @@ async function browserTests(tmpDir, browser, base) {
   }
 
   async function createFromContext(page, file) {
+    await page.waitForSelector("#btn-preview-context", { timeout: 30000 });
     await previewFile(page, file);
-    await page.waitForSelector("#dc-preview-fact-system", { timeout: 15000 });
+    try {
+      await page.waitForSelector("#dc-preview-fact-system", { timeout: 20000 });
+    } catch (err) {
+      const detail = await page.evaluate(() => {
+        const panel = document.getElementById("context-preview-panel");
+        const live = document.getElementById("dc-preview-live");
+        const boot = document.getElementById("boot-error");
+        return {
+          panel: panel ? panel.textContent.slice(0, 300) : "(no panel)",
+          live: live ? live.textContent : "",
+          bootHidden: !boot || boot.hidden,
+          href: location.href
+        };
+      });
+      throw new Error("preview missing system checkbox " + JSON.stringify(detail) + " " + (err && err.message ? err.message : err));
+    }
     await page.click("#dc-preview-fact-system");
     await page.waitForFunction(() => {
       const b = document.getElementById("dc-preview-create");
@@ -1087,6 +1113,176 @@ async function browserTests(tmpDir, browser, base) {
   }
   await twoTabOverwrite("/tools/decision-record/", "srf-decision-record-records-v1", "B1-ADR", "srf-decision-record");
   await twoTabOverwrite("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "B1-RT", "srf-redteam-scope");
+
+  async function tabWarningHidden(page) {
+    return page.evaluate(() => {
+      const n = document.getElementById("dc-tab-status");
+      return !n || n.hidden || !String(n.textContent || "").trim();
+    });
+  }
+
+  async function readStores(page, recordsKey, storeKey) {
+    return page.evaluate((rk, sk) => {
+      const store = JSON.parse(localStorage.getItem(rk) || "{}");
+      const systems = Object.keys(store.items || {}).map((id) => {
+        const item = store.items[id];
+        return item.system || (item.record && item.record.system) || "";
+      });
+      const active = JSON.parse(localStorage.getItem(sk) || "{}");
+      const status = document.getElementById("dc-tab-status");
+      return {
+        systems: systems,
+        count: Object.keys(store.items || {}).length,
+        activeSystem: active.system || "",
+        warning: !!(status && !status.hidden && status.textContent)
+      };
+    }, recordsKey, storeKey);
+  }
+
+  async function openPairAfterTabB(toolPath, recordsKey, sourceType, label) {
+    const tabA = await openTool(browser, base, toolPath, []);
+    const envA = validEnvelope();
+    envA.identity.context_id = "ctx-r1a" + label.replace(/[^a-z0-9]/gi, "").slice(0, 8);
+    envA.confirmed_facts = { system: "Rec one" };
+    envA.source.source_artifact_type = sourceType;
+    await createFromContext(tabA, writeJson(tmpDir, label + "-seed-a.json", envA));
+    await tabA.waitForFunction((k) => {
+      const store = JSON.parse(localStorage.getItem(k) || "{}");
+      return Object.keys(store.items || {}).length >= 1;
+    }, { timeout: 15000 }, recordsKey);
+    const tabB = await openSecondTab(toolPath);
+    await tabB.bringToFront();
+    const envB = validEnvelope();
+    envB.identity.context_id = "ctx-r1b" + label.replace(/[^a-z0-9]/gi, "").slice(0, 8);
+    envB.confirmed_facts = { system: "Made in tab B" };
+    envB.source.source_artifact_type = sourceType;
+    await createFromContext(tabB, writeJson(tmpDir, label + "-seed-b.json", envB));
+    await tabB.waitForFunction((k) => {
+      const store = JSON.parse(localStorage.getItem(k) || "{}");
+      return Object.keys(store.items || {}).some((id) => {
+        const item = store.items[id];
+        return item.system === "Made in tab B" || (item.record && item.record.system === "Made in tab B");
+      });
+    }, { timeout: 15000 }, recordsKey);
+    return { tabA: tabA, tabB: tabB };
+  }
+
+  async function checkFirstVisitAndReload(toolPath, label) {
+    const page = await openTool(browser, base, toolPath, []);
+    await page.waitForSelector("#dc-tab-status, #f-system", { timeout: 30000 });
+    check(label + " first visit has no stale warning", await tabWarningHidden(page));
+    await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
+    await page.waitForSelector("#dc-tab-status, #f-system", { timeout: 30000 });
+    check(label + " reload has no stale warning", await tabWarningHidden(page));
+    await page.close();
+  }
+  await checkFirstVisitAndReload("/tools/decision-record/", "R3-ADR");
+  await checkFirstVisitAndReload("/tools/redteam-scope/", "R3-RT");
+
+  async function r1TypeResetImport(toolPath, recordsKey, storeKey, sourceType, nativeFixture, label, doUndo) {
+    const pair = await openPairAfterTabB(toolPath, recordsKey, sourceType, label + "type");
+    await pair.tabA.bringToFront();
+    await pair.tabA.click("#f-system", { clickCount: 3 });
+    await pair.tabA.type("#f-system", "Stale A typed");
+    await new Promise((r) => setTimeout(r, 200));
+    const afterType = await readStores(pair.tabA, recordsKey, storeKey);
+    check(label + " stale type keeps Tab B system", afterType.activeSystem === "Made in tab B" && afterType.systems.indexOf("Made in tab B") !== -1, JSON.stringify(afterType));
+    check(label + " stale type shows warning", afterType.warning);
+    await pair.tabA.close();
+    await pair.tabB.close();
+
+    const pairR = await openPairAfterTabB(toolPath, recordsKey, sourceType, label + "rst");
+    await pairR.tabA.bringToFront();
+    pairR.tabA.once("dialog", (d) => d.accept());
+    await pairR.tabA.click("#btn-reset");
+    await new Promise((r) => setTimeout(r, 300));
+    const afterReset = await readStores(pairR.tabA, recordsKey, storeKey);
+    check(label + " stale reset keeps Tab B system", afterReset.activeSystem === "Made in tab B" && afterReset.activeSystem !== "", JSON.stringify(afterReset));
+    await pairR.tabA.close();
+    await pairR.tabB.close();
+
+    if (doUndo) {
+      const tabA = await openTool(browser, base, toolPath, []);
+      const envA = validEnvelope();
+      envA.identity.context_id = "ctx-r1u" + label.replace(/[^a-z0-9]/gi, "").slice(0, 8);
+      envA.confirmed_facts = { system: "Rec one" };
+      envA.source.source_artifact_type = sourceType;
+      await createFromContext(tabA, writeJson(tmpDir, label + "-undo-a.json", envA));
+      tabA.once("dialog", (d) => d.accept());
+      await tabA.click("#btn-reset");
+      await tabA.waitForSelector("#btn-undo:not([hidden])", { timeout: 15000 });
+      const tabB = await openSecondTab(toolPath);
+      await tabB.bringToFront();
+      const envB = validEnvelope();
+      envB.identity.context_id = "ctx-r1ub" + label.replace(/[^a-z0-9]/gi, "").slice(0, 8);
+      envB.confirmed_facts = { system: "Made in tab B" };
+      envB.source.source_artifact_type = sourceType;
+      await createFromContext(tabB, writeJson(tmpDir, label + "-undo-b.json", envB));
+      await tabB.waitForFunction((k) => {
+        const store = JSON.parse(localStorage.getItem(k) || "{}");
+        return Object.keys(store.items || {}).some((id) => (store.items[id].system || "") === "Made in tab B");
+      }, { timeout: 15000 }, recordsKey);
+      await tabA.bringToFront();
+      await tabA.click("#btn-undo");
+      await new Promise((r) => setTimeout(r, 300));
+      const afterUndo = await readStores(tabA, recordsKey, storeKey);
+      check(label + " stale undo keeps Tab B system", afterUndo.activeSystem === "Made in tab B", JSON.stringify(afterUndo));
+      await tabA.close();
+      await tabB.close();
+    }
+
+    const pairI = await openPairAfterTabB(toolPath, recordsKey, sourceType, label + "imp");
+    await pairI.tabA.bringToFront();
+    const nativeFile = writeJson(tmpDir, label + "-native.json", nativeFixture);
+    await importChooser(pairI.tabA, "#btn-import", nativeFile, ["accept", "accept"]);
+    await new Promise((r) => setTimeout(r, 400));
+    const afterImp = await readStores(pairI.tabA, recordsKey, storeKey);
+    check(label + " stale native import keeps Tab B system", afterImp.activeSystem === "Made in tab B" && afterImp.systems.indexOf("Imported in stale A") === -1, JSON.stringify(afterImp));
+    await pairI.tabA.close();
+    await pairI.tabB.close();
+  }
+
+  const staleNativeAdr = Object.assign(clone(nativeAdr), { system: "Imported in stale A" });
+  const staleNativeRt = Object.assign(clone(nativeRt), { system: "Imported in stale A" });
+  await r1TypeResetImport("/tools/decision-record/", "srf-decision-record-records-v1", "srf-decision-record-v1", "srf-decision-record", staleNativeAdr, "R1-ADR", true);
+  await r1TypeResetImport("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "srf-redteam-scope-v1", "srf-redteam-scope", staleNativeRt, "R1-RT", false);
+
+  async function r2DeleteDuringConfirm(toolPath, recordsKey, storeKey, sourceType, label, newId) {
+    const tabA = await openTool(browser, base, toolPath, []);
+    const envA = validEnvelope();
+    envA.identity.context_id = "ctx-" + (label.replace(/[^a-z0-9]/gi, "") + "r2seedid").slice(0, 12);
+    envA.confirmed_facts = { system: "Rec one" };
+    envA.source.source_artifact_type = sourceType;
+    await createFromContext(tabA, writeJson(tmpDir, label + "-two.json", envA));
+    await tabA.waitForFunction((k) => {
+      const store = JSON.parse(localStorage.getItem(k) || "{}");
+      return Object.keys(store.items || {}).length >= 2;
+    }, { timeout: 15000 }, recordsKey);
+    const before = await readStores(tabA, recordsKey, storeKey);
+    await tabA.evaluate((k, id) => {
+      window.confirm = function () {
+        const store = JSON.parse(localStorage.getItem(k) || "{\"activeId\":\"\",\"items\":{}}");
+        store.items[id] = {
+          id: id,
+          system: "Made in tab B extra",
+          workingFromTransfer: true,
+          record: { system: "Made in tab B extra" }
+        };
+        store.activeId = id;
+        localStorage.setItem(k, JSON.stringify(store));
+        return true;
+      };
+    }, recordsKey, newId);
+    await tabA.click("#btn-delete-local-record");
+    await new Promise((r) => setTimeout(r, 400));
+    const after = await readStores(tabA, recordsKey, storeKey);
+    check(label + " post-confirm delete keeps later tab record", after.systems.indexOf("Made in tab B extra") !== -1, JSON.stringify({ before: before, after: after }));
+    check(label + " post-confirm delete keeps Rec one", after.systems.indexOf("Rec one") !== -1, JSON.stringify(after.systems));
+    check(label + " post-confirm delete does not drop below prior count", after.count >= before.count, JSON.stringify({ before: before.count, after: after.count }));
+    await tabA.close();
+  }
+  await r2DeleteDuringConfirm("/tools/decision-record/", "srf-decision-record-records-v1", "srf-decision-record-v1", "srf-decision-record", "R2-ADR", "ADR-99");
+  await r2DeleteDuringConfirm("/tools/redteam-scope/", "srf-redteam-scope-records-v1", "srf-redteam-scope-v1", "srf-redteam-scope", "R2-RT", "RT-99");
 
   async function interceptJsonDownload(page) {
     await page.evaluate(() => {

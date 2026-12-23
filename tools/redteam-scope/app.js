@@ -111,6 +111,7 @@
   }
 
   function save() {
+    if (rtRecordsMoved()) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(persistableState())); } catch (e) { /* ignore */ }
   }
 
@@ -2691,6 +2692,7 @@
         return;
       }
       if (recordHasEntries() && !window.confirm("Replace this scoping record with the imported file? You cannot undo this.")) return;
+      if (rtRecordsMoved()) return;
       var trimmedLabels = trimImportFields(data);
       delete data._assetsNormalized;
       state = normalizeState(assignAllowlistedState(data), { imported: true });
@@ -4195,10 +4197,22 @@
     var DC = dc();
     if (!DC) return null;
     if (!rtTabGuard) {
-      rtTabGuard = DC.createTabGuard();
+      rtTabGuard = DC.createTabGuard(loadRtStore());
       DC.attachStorageGuard(DC.RT_RECORDS_KEY, rtTabGuard, showRtStale);
     }
     return rtTabGuard;
+  }
+
+  function rtRecordsMoved() {
+    var DC = dc();
+    if (!DC) return false;
+    var guard = ensureRtGuard();
+    var store = loadRtStore();
+    if (guard && guard.moved(store)) {
+      showRtStale();
+      return true;
+    }
+    return false;
   }
 
   function showRtStale() {
@@ -4495,6 +4509,12 @@
     }
     if (!id || !store.items[id]) return;
     if (!window.confirm("Delete this local record from this device? The active form is kept if this is not the open record.")) return;
+    store = loadRtStore();
+    if (guard && guard.moved(store)) {
+      showRtStale();
+      return;
+    }
+    if (!id || !store.items[id]) return;
     if (id === store.activeId) {
       delete store.items[id];
       var remain = Object.keys(store.items);
@@ -4547,8 +4567,6 @@
     var del = $("#btn-delete-local-record");
     if (del) del.addEventListener("click", deleteRtRecord);
     refreshDeploymentUi();
-    var bootGuard = ensureRtGuard();
-    if (bootGuard) bootGuard.capture(loadRtStore());
   }
 
   /* ---------- lifecycle ---------- */
@@ -4594,6 +4612,7 @@
     });
     $("#btn-reset").addEventListener("click", function () {
       if (!confirm("Clear this scoping record and start over?")) return;
+      if (rtRecordsMoved()) return;
       state = defaultState();
       ui.revealed = false;
       ui.touched = {};

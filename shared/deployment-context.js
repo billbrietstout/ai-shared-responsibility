@@ -1248,16 +1248,18 @@
     });
   }
 
-  function createTabGuard() {
+  function createTabGuard(initialStore) {
     var loadedActiveId = "";
     var fingerprint = "";
     var stale = false;
+    function capture(store) {
+      loadedActiveId = store && typeof store.activeId === "string" ? store.activeId : "";
+      fingerprint = storeFingerprint(store);
+      stale = false;
+    }
+    capture(initialStore || { activeId: "", items: {} });
     return {
-      capture: function (store) {
-        loadedActiveId = store && typeof store.activeId === "string" ? store.activeId : "";
-        fingerprint = storeFingerprint(store);
-        stale = false;
-      },
+      capture: capture,
       loadedActiveId: function () { return loadedActiveId; },
       markStale: function () { stale = true; },
       moved: function (store) {

@@ -68,6 +68,7 @@
     return defaultState();
   }
   function save() {
+    if (adrRecordsMoved()) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
   }
 
@@ -769,6 +770,7 @@
         return;
       }
       if (recordHasData() && !confirm("Replace this Decision Record with the file? You cannot undo this.")) return;
+      if (adrRecordsMoved()) return;
       state = recordFromImport(data);
       save();
       rerenderAll();
@@ -1260,10 +1262,22 @@
     var DC = dc();
     if (!DC) return null;
     if (!adrTabGuard) {
-      adrTabGuard = DC.createTabGuard();
+      adrTabGuard = DC.createTabGuard(loadAdrStore());
       DC.attachStorageGuard(DC.ADR_RECORDS_KEY, adrTabGuard, showAdrStale);
     }
     return adrTabGuard;
+  }
+
+  function adrRecordsMoved() {
+    var DC = dc();
+    if (!DC) return false;
+    var guard = ensureAdrGuard();
+    var store = loadAdrStore();
+    if (guard && guard.moved(store)) {
+      showAdrStale();
+      return true;
+    }
+    return false;
   }
 
   function showAdrStale() {
@@ -1545,6 +1559,12 @@
     }
     if (!id || !store.items[id]) return;
     if (!window.confirm("Delete this local record from this device? The active form is kept if this is not the open record.")) return;
+    store = loadAdrStore();
+    if (guard && guard.moved(store)) {
+      showAdrStale();
+      return;
+    }
+    if (!id || !store.items[id]) return;
     if (id === store.activeId) {
       delete store.items[id];
       var remain = Object.keys(store.items);
@@ -1597,8 +1617,6 @@
     var del = $("#btn-delete-local-record");
     if (del) del.addEventListener("click", deleteAdrRecord);
     refreshDeploymentUi();
-    var bootGuard = ensureAdrGuard();
-    if (bootGuard) bootGuard.capture(loadAdrStore());
   }
 
   function wireButtons() {
@@ -1611,6 +1629,7 @@
     });
     $("#btn-reset").addEventListener("click", function () {
       if (!confirm("Clear every field in this Decision Record? You can undo this one time.")) return;
+      if (adrRecordsMoved()) return;
       undoSnapshot = JSON.parse(JSON.stringify(state));
       state = defaultState();
       save();
@@ -1621,6 +1640,7 @@
     });
     $("#btn-undo").addEventListener("click", function () {
       if (!undoSnapshot) return;
+      if (adrRecordsMoved()) return;
       state = JSON.parse(JSON.stringify(undoSnapshot));
       undoSnapshot = null;
       save();
