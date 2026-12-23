@@ -46,7 +46,8 @@
         "operator": "==",
         "param": "true",
         "window": "annual-review",
-        "breach_action": "escalate-to-board-risk-committee"
+        "breach_action": "escalate-to-board-risk-committee",
+        "param_type": "verification"
       }
     },
     {
@@ -87,7 +88,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-model-onboarding",
-        "breach_action": "block-model-production-promotion"
+        "breach_action": "block-model-production-promotion",
+        "param_type": "verification"
       }
     },
     {
@@ -127,7 +129,8 @@
         "operator": ">=",
         "param": "tier-defined",
         "window": "annual-review",
-        "breach_action": "suspend-ai-system-access-for-non-compliant-business-unit; notify-mrm-head"
+        "breach_action": "suspend-ai-system-access-for-non-compliant-business-unit; notify-mrm-head",
+        "param_type": "tier-defined"
       }
     },
     {
@@ -169,7 +172,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-production-promotion",
-        "breach_action": "block-agent-production-deployment; notify-cro-and-legal"
+        "breach_action": "block-agent-production-deployment; notify-cro-and-legal",
+        "param_type": "verification"
       }
     },
     {
@@ -211,7 +215,8 @@
         "operator": "==",
         "param": "true",
         "window": "annual-review",
-        "breach_action": "identify-vendors-without-accountable-officer; freeze-new-vendor-onboarding; escalate-to-cro"
+        "breach_action": "identify-vendors-without-accountable-officer; freeze-new-vendor-onboarding; escalate-to-cro",
+        "param_type": "verification"
       }
     },
     {
@@ -252,7 +257,8 @@
         "operator": "==",
         "param": "true",
         "window": "12mo",
-        "breach_action": "escalate-to-cro-and-audit-committee"
+        "breach_action": "escalate-to-cro-and-audit-committee",
+        "param_type": "verification"
       }
     },
     {
@@ -293,7 +299,8 @@
         "operator": ">=",
         "param": "tier-defined",
         "window": "30d",
-        "breach_action": "flag-unclassified-models-for-immediate-tier-assignment; notify-mrm-head"
+        "breach_action": "flag-unclassified-models-for-immediate-tier-assignment; notify-mrm-head",
+        "param_type": "tier-defined"
       }
     },
     {
@@ -334,7 +341,8 @@
         "operator": ">=",
         "param": "tier-defined",
         "window": "90d",
-        "breach_action": "alert-mrm-head; document-missed-review; reschedule-within-15d"
+        "breach_action": "alert-mrm-head; document-missed-review; reschedule-within-15d",
+        "param_type": "tier-defined"
       }
     },
     {
@@ -417,7 +425,8 @@
         "operator": "==",
         "param": "true",
         "window": "12mo",
-        "breach_action": "escalate-to-audit-committee; flag-in-regulatory-exam-preparation"
+        "breach_action": "escalate-to-audit-committee; flag-in-regulatory-exam-preparation",
+        "param_type": "verification"
       }
     },
     {
@@ -468,7 +477,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-validation-gate",
-        "breach_action": "block-model-from-entering-validation"
+        "breach_action": "block-model-from-entering-validation",
+        "param_type": "verification"
       }
     },
     {
@@ -510,7 +520,8 @@
         "operator": ">=",
         "param": "tier-defined",
         "window": "at-production-promotion",
-        "breach_action": "block-production-promotion; notify-data-owner"
+        "breach_action": "block-production-promotion; notify-data-owner",
+        "param_type": "tier-defined"
       }
     },
     {
@@ -549,7 +560,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-validation-gate",
-        "breach_action": "block-model-from-entering-validation"
+        "breach_action": "block-model-from-entering-validation",
+        "param_type": "verification"
       }
     },
     {
@@ -588,7 +600,8 @@
         "operator": "==",
         "param": "true",
         "window": "pre-production-approval",
-        "breach_action": "block-production-approval"
+        "breach_action": "block-production-approval",
+        "param_type": "verification"
       }
     },
     {
@@ -628,7 +641,8 @@
         "operator": "<",
         "param": "tier-defined",
         "window": "tier-defined",
-        "breach_action": "alert-data-provider; escalate-to-mrm-if-psi-ge-0.25; initiate-re-validation"
+        "breach_action": "alert-data-provider; escalate-to-mrm-if-psi-ge-0.25; initiate-re-validation",
+        "param_type": "tier-defined"
       }
     },
     {
@@ -674,7 +688,8 @@
         "operator": ">=",
         "param": "tier-defined",
         "window": "30d",
-        "breach_action": "alert-data-owner; quarantine-unclassified-store-from-ai-access-pending-classification"
+        "breach_action": "alert-data-owner; quarantine-unclassified-store-from-ai-access-pending-classification",
+        "param_type": "tier-defined"
       }
     },
     {
@@ -751,7 +766,8 @@
         "operator": "==",
         "param": "true",
         "window": "12mo",
-        "breach_action": "escalate-to-cro; flag-in-annual-mrm-report"
+        "breach_action": "escalate-to-cro; flag-in-annual-mrm-report",
+        "param_type": "verification"
       }
     },
     {
@@ -793,7 +809,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-validation-gate",
-        "breach_action": "block-model-from-entering-validation"
+        "breach_action": "block-model-from-entering-validation",
+        "param_type": "verification"
       }
     },
     {
@@ -835,7 +852,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-validation-gate",
-        "breach_action": "block-model-from-entering-validation"
+        "breach_action": "block-model-from-entering-validation",
+        "param_type": "verification"
       }
     },
     {
@@ -876,7 +894,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-validation-gate",
-        "breach_action": "block-agent-from-entering-validation"
+        "breach_action": "block-agent-from-entering-validation",
+        "param_type": "verification"
       }
     },
     {
@@ -918,7 +937,8 @@
         "operator": "==",
         "param": "true",
         "window": "pre-production-approval",
-        "breach_action": "block-production-approval-until-critical-and-high-findings-remediated"
+        "breach_action": "block-production-approval-until-critical-and-high-findings-remediated",
+        "param_type": "verification"
       }
     },
     {
@@ -961,7 +981,8 @@
         "operator": "within-control-limits",
         "param": "tier-defined (upper and lower control limits set at baseline)",
         "window": "tier-defined",
-        "breach_action": "alert-application-developer; escalate-to-security-team-if-upper-limit-exceeded; escalate-to-mrm-if-lower-limit-breached"
+        "breach_action": "alert-application-developer; escalate-to-security-team-if-upper-limit-exceeded; escalate-to-mrm-if-lower-limit-breached",
+        "param_type": "tier-defined"
       }
     },
     {
@@ -1004,7 +1025,8 @@
         "operator": "within-control-limits",
         "param": "tier-defined per filter category",
         "window": "tier-defined",
-        "breach_action": "alert-application-developer; investigate-category-causing-breach; escalate-to-mrm-if-unresolved-within-sla"
+        "breach_action": "alert-application-developer; investigate-category-causing-breach; escalate-to-mrm-if-unresolved-within-sla",
+        "param_type": "tier-defined"
       }
     },
     {
@@ -1083,7 +1105,8 @@
         "operator": "==",
         "param": "true",
         "window": "12mo",
-        "breach_action": "escalate-to-cro; flag-in-annual-mrm-report"
+        "breach_action": "escalate-to-cro; flag-in-annual-mrm-report",
+        "param_type": "verification"
       }
     },
     {
@@ -1123,7 +1146,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-validation-gate",
-        "breach_action": "block-model-from-entering-validation"
+        "breach_action": "block-model-from-entering-validation",
+        "param_type": "verification"
       }
     },
     {
@@ -1170,7 +1194,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-validation-gate",
-        "breach_action": "block-model-from-entering-validation"
+        "breach_action": "block-model-from-entering-validation",
+        "param_type": "verification"
       }
     },
     {
@@ -1210,7 +1235,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-deployment",
-        "breach_action": "block-tier-1-model-deployment-until-attestation-generated"
+        "breach_action": "block-tier-1-model-deployment-until-attestation-generated",
+        "param_type": "verification"
       }
     },
     {
@@ -1251,7 +1277,8 @@
         "operator": "==",
         "param": "true",
         "window": "pre-production-approval",
-        "breach_action": "block-production-approval-until-critical-bypass-findings-remediated"
+        "breach_action": "block-production-approval-until-critical-bypass-findings-remediated",
+        "param_type": "verification"
       }
     },
     {
@@ -1420,7 +1447,8 @@
         "operator": "==",
         "param": "true",
         "window": "12mo",
-        "breach_action": "escalate-to-cro; flag-in-annual-mrm-report"
+        "breach_action": "escalate-to-cro; flag-in-annual-mrm-report",
+        "param_type": "verification"
       }
     },
     {
@@ -1459,7 +1487,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-model-release",
-        "breach_action": "block-model-from-institution-deployment-until-model-card-complete"
+        "breach_action": "block-model-from-institution-deployment-until-model-card-complete",
+        "param_type": "verification"
       }
     },
     {
@@ -1499,7 +1528,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-model-release",
-        "breach_action": "block-model-from-institution-deployment-until-signed-artifacts-available"
+        "breach_action": "block-model-from-institution-deployment-until-signed-artifacts-available",
+        "param_type": "verification"
       }
     },
     {
@@ -1539,7 +1569,8 @@
         "operator": "==",
         "param": "true",
         "window": "at-model-release",
-        "breach_action": "block-model-from-institution-deployment-until-evaluation-published"
+        "breach_action": "block-model-from-institution-deployment-until-evaluation-published",
+        "param_type": "verification"
       }
     },
     {
@@ -1578,7 +1609,8 @@
         "operator": "==",
         "param": "true",
         "window": "pre-production-approval",
-        "breach_action": "block-tier-1-and-tier-2-model-production-approval"
+        "breach_action": "block-tier-1-and-tier-2-model-production-approval",
+        "param_type": "verification"
       },
       "accountable_persona_note": "The control measures whether the institution commissioned an independent evaluation and put the findings in its validation report. AI System Governance owns that duty. The persona text in data/personas.json, taken from SRF v1.0 section 3.1, assigns AI System Governance evaluation of security-measure effectiveness and compliance with the institution's standards. The model provider's duty to publish its own pre-release evaluation stays on SRF-L5-DEV-003. This control has one owner on AI-PaaS, Agent-PaaS, and IaaS."
     },
@@ -1664,7 +1696,8 @@
         "operator": "==",
         "param": "true per open vulnerability within SLA window",
         "window": "continuous; checked on disclosure and at SLA boundary",
-        "breach_action": "escalate-critical-sla-breach-to-l1-governance; initiate-model-impairment-review; engage-provider-via-vendor-management-process"
+        "breach_action": "escalate-critical-sla-breach-to-l1-governance; initiate-model-impairment-review; engage-provider-via-vendor-management-process",
+        "param_type": "verification"
       }
     },
     {
@@ -1704,7 +1737,8 @@
         "operator": "==",
         "param": "true",
         "window": "12mo",
-        "breach_action": "escalate-to-cro; flag-in-annual-mrm-report; review-institution-model-provider-relationships"
+        "breach_action": "escalate-to-cro; flag-in-annual-mrm-report; review-institution-model-provider-relationships",
+        "param_type": "verification"
       }
     }
   ],

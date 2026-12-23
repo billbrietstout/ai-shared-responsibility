@@ -749,6 +749,7 @@
           '<div class="detail-section">' +
           '<div class="detail-section__label">Regulatory mappings</div>' +
           (mappingTags ? '<div class="mapping-tags">' + mappingTags + '</div>' : '<p style="color: var(--slate-600);font-size:0.8rem;">No regulatory mappings are listed for this control.</p>') +
+          (c.mapping_status_note ? '<p style="margin-top:8px;font-size:0.8rem;color: var(--slate-600);">' + escHtml(c.mapping_status_note) + '</p>' : '') +
           '</div>' +
           '</div>' +
           '</div>' +

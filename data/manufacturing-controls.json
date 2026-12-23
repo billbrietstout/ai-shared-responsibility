@@ -532,9 +532,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7. Do not cite specific clause numbers without primary text verification.",
         "aicm": "GRC-01 (Governance Program Policy and Procedures)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7. Do not cite specific clause numbers without primary text verification.",
       "threshold": {
         "metric": "ot_change_policy_active",
         "description": "An OT AI change management policy exists, distinguishes OT from IT change cycles, defines safety re-validation triggers, and has been communicated to OT engineering and production.",
@@ -842,9 +842,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "LLM07 (System Prompt Leakage, adapted to sensor input manipulation)",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text. EU Machinery Regulation Annex I item number TBD.",
         "aicm": "AIS-08 (Input Validation); DSP-21 (Data Poisoning Prevention & Detection)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text. EU Machinery Regulation Annex I item number TBD.",
       "threshold": {
         "metric": "adversarial_input_alert_coverage",
         "description": "Percentage of OT-edge AI systems with anomaly detection active on primary process variable inputs.",
@@ -1041,9 +1041,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7.",
         "aicm": "AIS-05 (Application Security Testing)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7.",
       "threshold": {
         "metric": "safety_critical_test_completed",
         "description": "Pre-deployment test plan and results documented for safety-critical AI systems before deployment.",
@@ -1093,9 +1093,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
         "aicm": "GRC-15 (Human supervision)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
       "threshold": {
         "metric": "safety_gate_bypass_count",
         "description": "Count of safety-critical AI output events acted upon without a recorded human-confirmed gate acknowledgment.",
@@ -1144,9 +1144,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 and IEC 61508-4. Do not cite specific clause numbers without verification.",
         "aicm": "TVM-11 (Guardrails)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 and IEC 61508-4. Do not cite specific clause numbers without verification.",
       "threshold": {
         "metric": "sis_integration_verified",
         "description": "Safety interlock integration verified by test before deployment; AI output cannot override or suppress SIS activation.",
@@ -1244,9 +1244,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7.",
         "aicm": "AIS-05 (Application Security Testing)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7.",
       "threshold": {
         "metric": "fat_sat_ai_coverage_complete",
         "description": "FAT and SAT reports include AI-specific test cases and are completed before commissioning.",
@@ -1296,9 +1296,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "EU Machinery Regulation Annex I item number TBD pending review of Annex I provisions.",
         "aicm": "GRC-15 (Human supervision)"
       },
+      "mapping_status_note": "EU Machinery Regulation Annex I item number TBD pending review of Annex I provisions.",
       "threshold": {
         "metric": "override_interface_tested",
         "description": "Operator override interface tested and documented before deployment. Override functions without network connectivity.",
@@ -1349,9 +1349,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "LLM06 (Excessive Agency)",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
         "aicm": "AIS-11 (Agents Security Boundaries); IAM-19 (Agent Access Restriction)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
       "threshold": {
         "metric": "authority_boundary_violation_count",
         "description": "Count of runtime events where an agent attempted to execute an action outside its defined task boundary.",
@@ -1599,9 +1599,9 @@
         "nist_ai_rmf": "MAP 1.5",
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
-        "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text. EU Machinery Regulation Annex I item number TBD."
+        "owasp_llm": "N/A"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text. EU Machinery Regulation Annex I item number TBD.",
       "threshold": {
         "metric": "unapproved_ot_connection_count",
         "description": "Count of network connections from safety-critical OT zones to external networks not traversing an approved conduit.",
@@ -1651,10 +1651,10 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
         "cis": "CIS Control 7: Continuous Vulnerability Management",
         "aicm": "TVM-07 (Vulnerability Remediation Schedule)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
       "threshold": {
         "metric": "ot_patch_change_record_completeness",
         "description": "Percentage of OT AI patch events with a completed change record, safety impact assessment, and confirmed rollback test.",
@@ -2063,9 +2063,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
         "aicm": "MDS-10 (Model Continuous Monitoring)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
       "threshold": {
         "metric": "model_change_record_completeness",
         "description": "Percentage of model version change events with a completed change record and re-validation determination before deployment.",
@@ -2221,9 +2221,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "All IEC 61508 clause references marked TBD. Citation must reference IEC 61508 part numbers (IEC 61508-1 through IEC 61508-7) only, not specific clause numbers, pending verification against primary text.",
         "aicm": "A&A-02 (Independent Assessments)"
       },
+      "mapping_status_note": "All IEC 61508 clause references marked TBD. Citation must reference IEC 61508 part numbers (IEC 61508-1 through IEC 61508-7) only, not specific clause numbers, pending verification against primary text.",
       "threshold": {
         "metric": "sil_validation_completed",
         "description": "SIL-appropriate functional safety validation completed and safety case documented before commissioning. Document custodian: functional safety engineer.",
