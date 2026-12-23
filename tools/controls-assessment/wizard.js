@@ -610,12 +610,7 @@
   }
 
   function exportJson() {
-    const payload = {
-      wizard: DATA.meta.id,
-      version: DATA.meta.version,
-      exportedAt: new Date().toISOString(),
-      state: cloneState(state),
-    };
+    const payload = buildExportPayload();
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -625,6 +620,35 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+  }
+
+  function buildExportPayload() {
+    const counts = countAssessmentItems();
+    const parts = calcOverallParts();
+    const bound = nearBoundaryInfo(parts, counts);
+    const liveLabel = postureLabel(parts.score);
+    return {
+      wizard: DATA.meta.id,
+      version: DATA.meta.version,
+      exportedAt: new Date().toISOString(),
+      state: cloneState(state),
+      results: {
+        overall_score: parts.score === null ? 0 : parts.score,
+        posture_label: liveLabel,
+        provisional: showProvisional(counts),
+        required_item_count: counts.required_item_count,
+        answered_item_count: counts.answered_item_count,
+        unanswered_item_count: counts.unanswered_item_count,
+        critical_gap_count: countGaps(),
+        scoring_rule: {
+          layer_controls: 'unanswered_count_as_0',
+          owasp_items: 'unanswered_left_out_of_score',
+        },
+        near_boundary: !!(bound && bound.near_boundary),
+        boundary_label: bound && bound.near_boundary ? bound.boundary_label : null,
+      },
+      computed_in_browser: true,
+    };
   }
 
   function onImportFile(ev) {
@@ -703,7 +727,7 @@
     return { points, max, pct: max > 0 ? Math.round((points / max) * 100) : null };
   }
 
-  function calcOverallScore() {
+  function calcOverallParts() {
     let totalPts = 0, totalMax = 0;
     LAYER_IDS.forEach((l) => {
       const s = calcLayerScore(l);
@@ -715,7 +739,110 @@
       if (val === 'yes') totalPts += DATA.scoring.yesWeight;
       else if (val === 'partial') totalPts += DATA.scoring.partialWeight;
     }
-    return totalMax > 0 ? Math.round((totalPts / totalMax) * 100) : null;
+    return {
+      points: totalPts,
+      max: totalMax,
+      score: totalMax > 0 ? Math.round((totalPts / totalMax) * 100) : null,
+    };
+  }
+
+  function calcOverallScore() {
+    return calcOverallParts().score;
+  }
+
+  function hasRecordedAnswer(val) {
+    return val === 'yes' || val === 'partial' || val === 'no' || val === 'na';
+  }
+
+  function countAssessmentItems() {
+    let required = 0;
+    let answered = 0;
+    let uLayer = 0;
+    let uOwasp = 0;
+    LAYER_IDS.forEach((l) => {
+      (DATA.controls[l] || []).forEach((ctrl) => {
+        const val = state[l][ctrl.id];
+        const scoredAnswer = val === 'yes' || val === 'partial' || val === 'no';
+        if (ctrl.optional) {
+          if (scoredAnswer) {
+            required += 1;
+            answered += 1;
+          }
+          return;
+        }
+        required += 1;
+        if (hasRecordedAnswer(val)) answered += 1;
+        else uLayer += 1;
+      });
+    });
+    (DATA.owasp || []).forEach((item) => {
+      required += 1;
+      const val = state.owasp[item.id];
+      if (hasRecordedAnswer(val)) answered += 1;
+      else uOwasp += 1;
+    });
+    return {
+      required_item_count: required,
+      answered_item_count: answered,
+      unanswered_item_count: uLayer + uOwasp,
+      u_layer: uLayer,
+      u_owasp: uOwasp,
+    };
+  }
+
+  function scoringSentence(counts) {
+    const layerOpen = counts.u_layer > 0;
+    const owaspOpen = counts.u_owasp > 0;
+    if (layerOpen && owaspOpen) {
+      return 'Unanswered required controls count as 0. Unanswered OWASP Large Language Model (LLM) items are left out of the score.';
+    }
+    if (layerOpen) return 'Unanswered required controls count as 0.';
+    if (owaspOpen) return 'Unanswered OWASP Large Language Model (LLM) items are left out of the score.';
+    return '';
+  }
+
+  function unansweredCountText(n) {
+    return n === 1 ? '1 control not answered.' : n + ' controls not answered.';
+  }
+
+  function showProvisional(counts) {
+    return counts.answered_item_count > 0 && counts.unanswered_item_count > 0;
+  }
+
+  function postureLabel(overall) {
+    const strong = DATA.scoring.strongThreshold;
+    const gapsThresh = DATA.scoring.gapsThreshold;
+    if (overall === null) return 'Not started';
+    if (overall >= strong) return 'Strong posture';
+    if (overall >= gapsThresh) return 'Gaps identified';
+    return 'Action needed';
+  }
+
+  function otherPostureLabel(score, boundary) {
+    if (boundary === 40) return score < 40 ? 'Gaps identified' : 'Action needed';
+    return score < 70 ? 'Strong posture' : 'Gaps identified';
+  }
+
+  function nearBoundaryInfo(parts, counts) {
+    const S = parts.score;
+    const M = parts.max;
+    if (S === null || M <= 0) return { near_boundary: false, boundary_label: null, text: '' };
+    if (!counts || counts.answered_item_count < 1) {
+      return { near_boundary: false, boundary_label: null, text: '' };
+    }
+    const windowPts = 100 / M;
+    const d40 = Math.abs(S - 40);
+    const d70 = Math.abs(S - 70);
+    if (d40 > windowPts && d70 > windowPts) {
+      return { near_boundary: false, boundary_label: null, text: '' };
+    }
+    const boundary = d40 <= d70 ? 40 : 70;
+    const other = otherPostureLabel(S, boundary);
+    return {
+      near_boundary: true,
+      boundary_label: other,
+      text: 'This result is close to the boundary with ' + other + '. Changing one answer could change the label.',
+    };
   }
 
   function countGaps() {
@@ -734,12 +861,18 @@
   // Live panel -------------------------------------------------------------
   function updateLivePanel() {
     const circumference = 2 * Math.PI * 32;
-    const overall = calcOverallScore();
+    const parts = calcOverallParts();
+    const overall = parts.score;
+    const counts = countAssessmentItems();
     const ringFg = document.getElementById('ring-fg');
     const ringVal = document.getElementById('ring-val');
     const interp = document.getElementById('score-interp');
+    const unansweredNote = document.getElementById('unanswered-note');
+    const boundaryNote = document.getElementById('boundary-note');
     const strong = DATA.scoring.strongThreshold;
     const gapsThresh = DATA.scoring.gapsThreshold;
+    const liveLabel = postureLabel(overall);
+    const provisional = showProvisional(counts);
 
     if (overall !== null) {
       const offset = circumference * (1 - overall / 100);
@@ -748,13 +881,33 @@
       const color = overall >= strong ? '#4ade80' : overall >= gapsThresh ? '#fbbf24' : '#f87171';
       if (ringFg) ringFg.style.stroke = color;
       if (interp) {
-        interp.textContent = overall >= strong ? 'Strong posture' : overall >= gapsThresh ? 'Gaps identified' : 'Action needed';
+        interp.textContent = provisional ? liveLabel + ' (provisional)' : liveLabel;
         interp.className = 'score-interp ' + (overall >= strong ? 'good' : overall >= gapsThresh ? 'warn' : 'alert');
       }
     } else {
       if (ringFg) ringFg.style.strokeDashoffset = circumference;
-      if (ringVal) ringVal.textContent = '–';
+      if (ringVal) ringVal.textContent = '-';
       if (interp) { interp.textContent = 'Not started'; interp.className = 'score-interp'; }
+    }
+
+    if (unansweredNote) {
+      if (provisional) {
+        unansweredNote.textContent = unansweredCountText(counts.unanswered_item_count);
+        unansweredNote.hidden = false;
+      } else {
+        unansweredNote.textContent = '';
+        unansweredNote.hidden = true;
+      }
+    }
+    if (boundaryNote) {
+      const bound = nearBoundaryInfo(parts, counts);
+      if (bound.near_boundary) {
+        boundaryNote.textContent = bound.text + ' Posture bands at 70 and 40 are site-defined.';
+        boundaryNote.hidden = false;
+      } else {
+        boundaryNote.textContent = '';
+        boundaryNote.hidden = true;
+      }
     }
 
     LAYER_IDS.forEach((l) => {
@@ -847,6 +1000,25 @@
       })
       .join('');
 
+    const counts = countAssessmentItems();
+    const parts = calcOverallParts();
+    const bound = nearBoundaryInfo(parts, counts);
+    const scoreLine = scoringSentence(counts);
+    let unansweredHtml = '';
+    if (showProvisional(counts)) {
+      unansweredHtml = '<p id="results-unanswered" class="results-unanswered">' +
+        escapeHtml(unansweredCountText(counts.unanswered_item_count)) +
+        ' This result is provisional.' +
+        (scoreLine ? ' ' + escapeHtml(scoreLine) : '') +
+        '</p>';
+    }
+    let boundaryHtml = '';
+    if (bound.near_boundary) {
+      boundaryHtml = '<p id="results-boundary" class="results-boundary">' +
+        escapeHtml(bound.text) +
+        ' Posture bands at 70 and 40 are site-defined.</p>';
+    }
+
     host.innerHTML = `
       <section class="results-section" aria-labelledby="results-head">
         <h3 id="results-head" class="sr-only">Security posture results</h3>
@@ -864,6 +1036,7 @@
             <div class="results-stat-label">OWASP LLM Addressed</div>
           </div>
         </div>
+        ${unansweredHtml}${boundaryHtml}
 
         <h4 class="results-subhead">Layer Breakdown</h4>
         <div class="layer-results">${layerRows}</div>
@@ -972,9 +1145,25 @@
     const gaps = countGaps();
     const owaspYes = Object.values(state.owasp).filter((v) => v === 'yes').length;
     const scoreColor = overall >= DATA.scoring.strongThreshold ? green : overall >= DATA.scoring.gapsThreshold ? amber : red;
+    const counts = countAssessmentItems();
+    const parts = calcOverallParts();
+    const bound = nearBoundaryInfo(parts, counts);
+    const extraLines = [];
+    if (showProvisional(counts)) {
+      extraLines.push('Provisional: ' + unansweredCountText(counts.unanswered_item_count));
+      const scoreLine = scoringSentence(counts);
+      if (scoreLine) extraLines.push(scoreLine);
+    }
+    if (bound.near_boundary) {
+      extraLines.push(bound.text);
+      extraLines.push('Posture bands at 70 and 40 are site-defined.');
+    }
+    const noteWidth = W - M * 2 - 34;
+    const wrappedNotes = extraLines.reduce((acc, line) => acc.concat(doc.splitTextToSize(pdfSafe(line), noteWidth)), []);
+    const boxH = Math.max(28, 28 + wrappedNotes.length * 4);
 
     doc.setFillColor(lightgray[0], lightgray[1], lightgray[2]);
-    doc.roundedRect(M, y, W - M * 2, 28, 3, 3, 'F');
+    doc.roundedRect(M, y, W - M * 2, boxH, 3, 3, 'F');
     doc.setFillColor(scoreColor[0], scoreColor[1], scoreColor[2]);
     doc.circle(M + 16, y + 14, 10, 'F');
     doc.setTextColor(white[0], white[1], white[2]);
@@ -994,9 +1183,14 @@
         ? 'Gaps identified - action required'
         : 'Critical gaps - immediate action needed';
     doc.text(interp, M + 30, y + 15);
+    let lineY = y + 21;
     doc.setFontSize(8);
-    doc.text(gaps + ' critical gap' + (gaps !== 1 ? 's' : '') + '   ·   OWASP LLM: ' + owaspYes + '/' + DATA.owasp.length + ' addressed', M + 30, y + 21);
-    y += 36;
+    wrappedNotes.forEach((line) => {
+      doc.text(line, M + 30, lineY);
+      lineY += 4;
+    });
+    doc.text(gaps + ' critical gap' + (gaps !== 1 ? 's' : '') + '   ·   OWASP LLM: ' + owaspYes + '/' + DATA.owasp.length + ' addressed', M + 30, lineY);
+    y += boxH + 8;
 
     // Layer scores
     doc.setFont('helvetica', 'bold');
@@ -1157,4 +1351,16 @@
 
     doc.save(DATA.meta.pdfFilename);
   }
+
+  window.__srfControlsAssessmentTest = {
+    hydrate: function (snap) {
+      hydrate(snap);
+      persist();
+      updateLivePanel();
+    },
+    exportPayload: buildExportPayload,
+    countItems: countAssessmentItems,
+    overallParts: calcOverallParts,
+    generatePDF: generatePDF,
+  };
 })();
