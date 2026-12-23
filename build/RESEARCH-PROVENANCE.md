@@ -1,18 +1,26 @@
-# Research provenance registry (held)
+# Research provenance registry (public derived view)
 
 The research source registry is a derived view over `data/sources.json` and
 `.github/research-index/research-index.json`. It is not a sixth public catalog
-and it does not change `/sources/` display. Gate G10 keeps a publication hold
-on the generated files.
+and it does not change `/sources/` display.
+
+The three public `data/` derived files
+(`data/research-provenance-registry.json`,
+`data/research-provenance-overlay.json`, and
+`data/research-provenance-schedule.json`) carry `publication_hold: false` and
+`gate_g10_status: "public-derived-view-internal-index-held"` because they
+contain no held working internal gap status field. The research index under
+`.github/research-index/` remains held with `publication_hold: true` and
+`gate_g10_status: "held-local-staging-only"` under Gate G10 (Bill Stout,
+22 Dec 2026, 8:20 PM Pacific Time, message `t1238u`).
 
 GitHub Pages for this repository publishes the branch root with `.nojekyll`
 and no `_config.yml`, so Jekyll does not run and `_`-prefixed folders would
-be served. Bill Stout ruled on 22 Dec 2026 (8:20 PM PT) that files containing
-internal working gap status counts stay out of the web-served `data/` folder
-before promotion. The held research index therefore lives under
-`.github/research-index/`, which GitHub Pages does not publish. Validators
-scan `data/` and every other Pages-served path and fail if that held field
-is present.
+be served. Files containing internal working gap status counts stay out of
+the web-served `data/` folder before promotion. The held research index
+therefore lives under `.github/research-index/`, which GitHub Pages does not
+publish. Validators scan `data/` and every other Pages-served path and fail
+if that held field is present.
 
 ```bash
 python3 build/build_research_index.py

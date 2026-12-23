@@ -359,8 +359,23 @@ def run_n_checks(repo, registry=None):
     n23_ok = bool(ri["header"].get("repo_commit")) and bool(ri["header"].get("snapshot_date")) and len(ri["papers"]) == len(inv["papers"])
     check_row(results, "N-23", "Snapshot pinning", n23_ok, f"papers={len(ri['papers'])} commit={ri['header'].get('repo_commit')}")
 
-    hold_ok = registry.get("publication_hold") is True and registry.get("gate_g10_status") == "held-local-staging-only"
-    check_row(results, "G10", "Registry publication hold", hold_ok)
+    public_g10 = "public-derived-view-internal-index-held"
+    hold_ok = (
+        registry.get("publication_hold") is False
+        and registry.get("gate_g10_status") == public_g10
+        and registry["header"].get("publication_hold") is False
+        and registry["header"].get("gate_g10_status") == public_g10
+        and registry["schedule"].get("publication_hold") is False
+        and registry["schedule"].get("gate_g10_status") == public_g10
+        and ri["header"].get("publication_hold") is True
+        and ri["header"].get("gate_g10_status") == "held-local-staging-only"
+    )
+    check_row(
+        results,
+        "G10",
+        "Public derived G10 headers; internal research index remains held",
+        hold_ok,
+    )
     pages_hits = cx.web_served_internal_gap_status_hits(repo)
     check_row(
         results,

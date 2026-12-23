@@ -3,7 +3,10 @@
 
 D1: keep data/sources.json and the research index as two linked layers.
 This script does not overwrite live site display files.
-D10: publication hold and Gate G10 stay in force.
+D10 / S50: public derived files carry publication_hold: false and
+gate_g10_status: "public-derived-view-internal-index-held", while
+.github/research-index/ remains held with publication_hold: true and
+gate_g10_status: "held-local-staging-only".
 """
 from __future__ import annotations
 
@@ -21,7 +24,7 @@ if HERE not in sys.path:
 
 import research_crosswalk as cx  # noqa: E402
 
-REGISTRY_VERSION = "rpr-2026.12.23.3"
+REGISTRY_VERSION = "rpr-2026.12.23.4"
 SCHEMA_VERSION = "research-provenance-registry/0.1"
 BUILT_ON = "2026-12-23"
 CHANGELOG = [
@@ -42,11 +45,21 @@ CHANGELOG = [
         ),
     },
     {
-        "version": REGISTRY_VERSION,
+        "version": "rpr-2026.12.23.3",
         "change_type": "g10-pages-hold",
         "summary": (
             "Move the held research index out of data/ into .github/research-index so "
             "GitHub Pages (repo-root plus .nojekyll) does not serve internal gap status counts."
+        ),
+    },
+    {
+        "version": REGISTRY_VERSION,
+        "change_type": "g10-header-update",
+        "summary": (
+            "Mark the three public data/ derived provenance files as public-safe derived "
+            "views containing no held working internal gap status field. "
+            ".github/research-index/ stays held with publication_hold true and "
+            "gate_g10_status held-local-staging-only."
         ),
     },
 ]
@@ -315,8 +328,8 @@ def main(argv=None):
             "schema_version": SCHEMA_VERSION,
             "registry_version": REGISTRY_VERSION,
             "built_on": BUILT_ON,
-            "publication_hold": True,
-            "gate_g10_status": "held-local-staging-only",
+            "publication_hold": False,
+            "gate_g10_status": "public-derived-view-internal-index-held",
             "repo_commit": commit,
             "snapshot_date": ri["header"].get("snapshot_date"),
             "source_layers": [
@@ -348,8 +361,8 @@ def main(argv=None):
             "verdict_withheld": pub["public_counts"]["verdict_withheld"],
             "non_disclosure_note": pub["public_counts"]["non_disclosure_note"],
         },
-        "publication_hold": True,
-        "gate_g10_status": "held-local-staging-only",
+        "publication_hold": False,
+        "gate_g10_status": "public-derived-view-internal-index-held",
     }
 
     out = args.out or os.path.join(data, "research-provenance-registry.json")

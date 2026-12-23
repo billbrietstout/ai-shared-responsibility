@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aisharedresponsibility.com/schemas/research-provenance-registry.schema.json",
   "title": "Derived research provenance registry",
-  "description": "Generated view over data/sources.json and the held research index. Not a parallel public catalog. Publication hold and Gate G10 stay in force.",
+  "description": "Public-safe derived view over data/sources.json and the held research index. The public data/ derived files carry publication_hold false and gate_g10_status public-derived-view-internal-index-held because they contain no held working internal gap status field. The held internal research index stays under .github/research-index/ under Gate G10. Not a parallel public catalog.",
   "type": "object",
   "required": [
     "header",
@@ -16,11 +16,11 @@
   "properties": {
     "publication_hold": {
       "type": "boolean",
-      "const": true
+      "const": false
     },
     "gate_g10_status": {
       "type": "string",
-      "const": "held-local-staging-only"
+      "const": "public-derived-view-internal-index-held"
     },
     "header": {
       "type": "object",
@@ -32,7 +32,17 @@
         "repo_commit",
         "snapshot_date",
         "changelog"
-      ]
+      ],
+      "properties": {
+        "publication_hold": {
+          "type": "boolean",
+          "const": false
+        },
+        "gate_g10_status": {
+          "type": "string",
+          "const": "public-derived-view-internal-index-held"
+        }
+      }
     },
     "records": {
       "type": "array",
