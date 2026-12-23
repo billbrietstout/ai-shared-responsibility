@@ -248,7 +248,7 @@ class StandardsMonitorTests(unittest.TestCase):
 
     def test_loads_all_regulations_and_watchlist(self):
         report = catalog_report(aivss_table(version="1.0", feed="old"))
-        self.assertEqual(report["summary"]["regulation_count"], 69)
+        self.assertEqual(report["summary"]["regulation_count"], 72)
         self.assertEqual(report["summary"]["watchlist_count"], 3)
         ids = {row["source_id"] for row in report["sources"]}
         self.assertIn("aivss", ids)
