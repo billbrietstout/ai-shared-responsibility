@@ -30,7 +30,7 @@ class OverlayDecisionTests(unittest.TestCase):
 
     def test_d1_two_layers_not_parallel_catalog(self):
         overlay = self.overlay
-        self.assertTrue(overlay["publication_hold"])
+        self.assertFalse(overlay["publication_hold"])
         self.assertIn("data/sources.json", " ".join(overlay["notes"]))
         self.assertTrue((ROOT / "data" / "sources.json").is_file())
         self.assertTrue((ROOT / ".github" / "research-index" / "research-index.json").is_file())
@@ -68,8 +68,11 @@ class OverlayDecisionTests(unittest.TestCase):
         self.assertFalse(self.schedule["n16_verification"]["compare_to_wall_clock_in_ci"])
 
     def test_d10_hold(self):
-        self.assertTrue(self.overlay["publication_hold"])
-        self.assertEqual(self.overlay["gate_g10_status"], "held-local-staging-only")
+        public_g10 = "public-derived-view-internal-index-held"
+        self.assertFalse(self.overlay["publication_hold"])
+        self.assertEqual(self.overlay["gate_g10_status"], public_g10)
+        self.assertFalse(self.schedule["publication_hold"])
+        self.assertEqual(self.schedule["gate_g10_status"], public_g10)
 
 
 class CrosswalkHelperTests(unittest.TestCase):
@@ -151,11 +154,23 @@ class LiveArtifactTests(unittest.TestCase):
         self.assertEqual(len(ri["papers"]), 533)
 
     def test_d10_hold_on_outputs(self):
+        public_g10 = "public-derived-view-internal-index-held"
         ri = load_repo_json(".github", "research-index", "research-index.json")
+        overlay = load_repo_json("data", "research-provenance-overlay.json")
+        schedule = load_repo_json("data", "research-provenance-schedule.json")
         reg = load_repo_json("data", "research-provenance-registry.json")
         self.assertTrue(ri["header"]["publication_hold"])
-        self.assertTrue(reg["publication_hold"])
         self.assertEqual(ri["header"]["gate_g10_status"], "held-local-staging-only")
+        self.assertFalse(overlay["publication_hold"])
+        self.assertEqual(overlay["gate_g10_status"], public_g10)
+        self.assertFalse(schedule["publication_hold"])
+        self.assertEqual(schedule["gate_g10_status"], public_g10)
+        self.assertFalse(reg["publication_hold"])
+        self.assertEqual(reg["gate_g10_status"], public_g10)
+        self.assertFalse(reg["header"]["publication_hold"])
+        self.assertEqual(reg["header"]["gate_g10_status"], public_g10)
+        self.assertFalse(reg["schedule"]["publication_hold"])
+        self.assertEqual(reg["schedule"]["gate_g10_status"], public_g10)
 
     def test_g10_pages_scan_clean(self):
         hits = cx.web_served_internal_gap_status_hits(str(ROOT))
@@ -375,8 +390,22 @@ class MutationTests(unittest.TestCase):
 
     def test_mutation_hold_lifted_fails_g10(self):
         reg = copy.deepcopy(self.reg)
-        reg["publication_hold"] = False
+        reg["publication_hold"] = True
         results = vrp.run_n_checks(str(ROOT), registry=reg)
+        g10 = next(r for r in results if r["id"] == "G10")
+        self.assertFalse(g10["passed"], msg=g10)
+
+    def test_mutation_invalid_gate_g10_status_fails_g10(self):
+        reg = copy.deepcopy(self.reg)
+        reg["gate_g10_status"] = "held-local-staging-only"
+        results = vrp.run_n_checks(str(ROOT), registry=reg)
+        g10 = next(r for r in results if r["id"] == "G10")
+        self.assertFalse(g10["passed"], msg=g10)
+
+    def test_mutation_internal_index_hold_weakened_fails_g10(self):
+        ri = copy.deepcopy(self.ri)
+        ri["header"]["publication_hold"] = False
+        results = self._n_on_mutated_index(ri)
         g10 = next(r for r in results if r["id"] == "G10")
         self.assertFalse(g10["passed"], msg=g10)
 
