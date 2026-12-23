@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/research-provenance-registry.schema.json",
+  "title": "Derived research provenance registry",
+  "description": "Generated view over data/sources.json and the held research index. Not a parallel public catalog. Publication hold and Gate G10 stay in force.",
+  "type": "object",
+  "required": [
+    "header",
+    "schedule",
+    "records",
+    "public_records",
+    "public_counts",
+    "publication_hold",
+    "gate_g10_status"
+  ],
+  "properties": {
+    "publication_hold": {
+      "type": "boolean",
+      "const": true
+    },
+    "gate_g10_status": {
+      "type": "string",
+      "const": "held-local-staging-only"
+    },
+    "header": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "registry_version",
+        "publication_hold",
+        "gate_g10_status",
+        "repo_commit",
+        "snapshot_date",
+        "changelog"
+      ]
+    }
+  }
+}

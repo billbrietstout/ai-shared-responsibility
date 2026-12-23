@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Generate the research provenance registry as a derived view.
+
+D1: keep data/sources.json and the research index as two linked layers.
+This script does not overwrite live site display files.
+D10: publication hold and Gate G10 stay in force.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_REPO = os.path.dirname(HERE)
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import research_crosswalk as cx  # noqa: E402
+
+REGISTRY_VERSION = "rpr-2026.12.23.1"
+SCHEMA_VERSION = "research-provenance-registry/0.1"
+BUILT_ON = "2026-12-23"
+CHANGELOG = [
+    {
+        "version": REGISTRY_VERSION,
+        "change_type": "derived-view-promotion",
+        "summary": (
+            "First develop promotion of the derived research provenance registry. "
+            "Applies S24 D1 through D10. Does not change live /sources/ display."
+        ),
+    }
+]
+
+
+def parse_args(argv=None):
+    p = argparse.ArgumentParser(description="Build the derived research provenance registry.")
+    p.add_argument("--repo-root", default=DEFAULT_REPO)
+    p.add_argument("--out", default=None)
+    return p.parse_args(argv)
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def ascii_punct(value):
+    if isinstance(value, str):
+        return value.replace("\u2014", "-").replace("\u2013", "-")
+    if isinstance(value, list):
+        return [ascii_punct(v) for v in value]
+    if isinstance(value, dict):
+        return {ascii_punct(k): ascii_punct(v) for k, v in value.items()}
+    return value
+
+
+def dump_json(path, obj):
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(ascii_punct(obj), fh, indent=2, ensure_ascii=False)
+        fh.write("\n")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def date_precision(year, date_text):
+    text = (date_text or "").strip()
+    if text and len(text) >= 10 and text[4] == "-" and text[7] == "-":
+        return text[:10], "day"
+    if year and str(year).isdigit() and len(str(year)) == 4:
+        return str(year), "year"
+    if not text and not year:
+        return "", "unknown"
+    return text or str(year), "unknown"
+
+
+def access_for(cid, findings_by_cid, papers_by_cid, in_catalog):
+    depths = [f.get("access_depth") for f in findings_by_cid.get(cid, []) if f.get("access_depth")]
+    rank = {d: i for i, d in enumerate(cx.ACCESS_DEPTHS)}
+    if depths:
+        return min(depths, key=lambda d: rank.get(d, 99))
+    if papers_by_cid.get(cid):
+        return "inventory-only"
+    if in_catalog:
+        return "inventory-only"
+    return "not-opened"
+
+
+def cites_sources(rec):
+    if rec.get("src"):
+        return True
+    ev = rec.get("evidence_reviewed") or {}
+    if ev.get("direct_evidence") or ev.get("reference_trail"):
+        return True
+    return False
+
+
+def main(argv=None):
+    args = parse_args(argv)
+    repo = os.path.abspath(args.repo_root)
+    data = os.path.join(repo, "data")
+    overlay = cx.load_overlay(repo)
+    schedule = cx.load_schedule(repo)
+    sources_doc = load_json(os.path.join(data, "sources.json"))
+    ri = load_json(os.path.join(data, "research-index", "research-index.json"))
+    pub = load_json(os.path.join(data, "research-index", "public-summary.json"))
+    commit = overlay.get("source_snapshot_commit") or subprocess.check_output(["git", "-C", repo, "rev-parse", "HEAD"]).decode().strip()
+    dropped = cx.d7_dropped(overlay)
+    alias_map = cx.last_match_alias_map(ri["crosswalk"])
+    catalog = {e["anchor"]: e for e in sources_doc["entries"]}
+
+    findings_by_cid = {}
+    for f in ri["findings"]:
+        findings_by_cid.setdefault(f["canonical_source_id"], []).append(f)
+    papers_by_cid = {}
+    for p in ri["papers"]:
+        papers_by_cid.setdefault(p["canonical_source_id"], []).append(p)
+    sources_by_cid = {}
+    for s in ri["sources"]:
+        sources_by_cid.setdefault(s["canonical_source_id"], []).append(s)
+
+    d9 = cx.d9_inspection_by_arxiv_id(overlay)
+    cross_by_cid = {c["canonical_source_id"]: c for c in ri["crosswalk"]}
+
+    records = []
+    for c in ri["crosswalk"]:
+        cid = c["canonical_source_id"]
+        cat = catalog.get(cid)
+        syn = (sources_by_cid.get(cid) or [None])[0]
+        paper_rows = papers_by_cid.get(cid) or []
+        finding_rows = findings_by_cid.get(cid) or []
+        in_catalog = cid in catalog or any(a in catalog for a in c["aliases"])
+
+        if cid.startswith("src-") and cid in catalog:
+            provenance_class = "official-srf" if cid == "src-COSAI-SRF" else "external-source"
+            basis = None
+        elif syn:
+            provenance_class = syn.get("provenance_class") or "external-source"
+            basis = None
+        elif paper_rows:
+            provenance_class = paper_rows[0].get("provenance_class") or "external-source"
+            basis = paper_rows[0].get("provenance_basis")
+        else:
+            provenance_class = "external-source"
+            basis = None
+
+        sdp = cx.derive_sdp_provenance(provenance_class, basis=basis, cites_sources=False)
+        publisher = (
+            (cat or {}).get("publisher")
+            or c.get("org")
+            or (syn or {}).get("org")
+            or (paper_rows[0].get("org") if paper_rows else "")
+        )
+        url = (cat or {}).get("url") or c.get("url") or (syn or {}).get("url") or (paper_rows[0].get("url") if paper_rows else "")
+        year = (cat or {}).get("year") or ""
+        date_text = (syn or {}).get("date") or (paper_rows[0].get("date") if paper_rows else "")
+        pub_date, precision = date_precision(year, date_text)
+        source_kind = c.get("source_kind") or (cat or {}).get("kind") or (syn or {}).get("source_kind")
+        resolved_kind = cx.kind_resolution_for(cid, overlay)
+        if resolved_kind:
+            source_kind = resolved_kind
+
+        source_version = ""
+        if finding_rows:
+            source_version = finding_rows[0].get("source_version") or ""
+        arxiv_id = cx.arxiv_id_from_text(cid) or cx.arxiv_id_from_text(" ".join(c["aliases"]))
+        if arxiv_id and arxiv_id in d9:
+            source_version = d9[arxiv_id]["inspected_revision"]
+
+        access_depth = access_for(cid, findings_by_cid, papers_by_cid, in_catalog)
+        reviewed_on = ""
+        if access_depth in ("full-text-reviewed", "passage-reviewed", "abstract-only"):
+            reviewed_on = (finding_rows[0].get("reviewed_on") if finding_rows else "") or "2026-12-15"
+
+        catalog_origin = (cat or {}).get("origin") or ""
+        aliases = sorted(set(c["aliases"]) | {cid})
+        excluded = cid in dropped or any(a in dropped for a in aliases if a in dropped and cx.canonical_for_anchor(a, overlay) == cid)
+        if cid in dropped:
+            excluded = True
+
+        rec = {
+            "canonical_source_id": cid,
+            "aliases": aliases,
+            "title": c.get("title") or (cat or {}).get("title") or "",
+            "publisher": publisher,
+            "org": c.get("org") or publisher,
+            "publication_date": pub_date,
+            "date_precision": precision,
+            "source_version": source_version,
+            "url": url,
+            "provenance_class": provenance_class,
+            "sdp_provenance": sdp,
+            "source_kind": source_kind,
+            "access_depth": access_depth,
+            "reviewed_on": reviewed_on,
+            "verified_on": BUILT_ON,
+            "boundary_class": "public-open",
+            "lifecycle_state": "active",
+            "link_status": "unchecked",
+            "link_checked_on": "",
+            "catalog_origin": catalog_origin,
+            "in_public_registry": not excluded,
+            "registry_exclusion_reason": "S24-D7" if excluded else "",
+            "tier": (syn or {}).get("tier"),
+            "tier_status": (syn or {}).get("tier_status"),
+            "watchlist": False,
+        }
+        if not publisher:
+            rec["publisher_gap_note"] = "Publisher empty in catalog; not invented."
+        if precision == "unknown" and not pub_date:
+            rec["date_gap_note"] = "Publication date unknown; not invented."
+        if provenance_class == "external-source" and source_kind not in cx.SOURCE_KIND_6:
+            rec["source_kind"] = "paper"
+            rec["source_kind_gap_note"] = "Defaulted to paper because no shared kind was recorded."
+        records.append(rec)
+
+    # Site-synthesized gap and area records (not external publications)
+    extra = []
+    for g in ri["gaps"]:
+        cites = cites_sources(g)
+        sdp = cx.derive_sdp_provenance(g["provenance_class"], basis=g.get("basis"), cites_sources=cites)
+        item = {
+            "canonical_source_id": g["id"],
+            "aliases": [g["id"], g.get("alias_set_id") or ""],
+            "title": g.get("question") or g["id"],
+            "publisher": "aisharedresponsibility.com",
+            "org": "aisharedresponsibility.com",
+            "publication_date": "",
+            "date_precision": "unknown",
+            "source_version": "",
+            "url": "",
+            "provenance_class": g["provenance_class"],
+            "sdp_provenance": sdp,
+            "source_kind": "",
+            "access_depth": "inventory-only",
+            "reviewed_on": g.get("evidence_reviewed", {}).get("reviewed_on") or "",
+            "verified_on": BUILT_ON,
+            "boundary_class": "public-open",
+            "lifecycle_state": "active",
+            "link_status": "unchecked",
+            "link_checked_on": "",
+            "catalog_origin": "research-gap",
+            "in_public_registry": True,
+            "registry_exclusion_reason": "",
+            "claim_type": g.get("claim_type"),
+            "basis": g.get("basis"),
+            "watchlist": sdp == "site_synthesized",
+            "record_role": "site-synthesized-gap",
+        }
+        if item["watchlist"]:
+            item["watchlist_note"] = "Site-synthesized research question awaiting a verified published match."
+            item["watchlist_reviewed_on"] = BUILT_ON
+        extra.append(item)
+
+    public_records = [r for r in records if r["in_public_registry"] and r["boundary_class"] == "public-open"]
+    public_extra = [r for r in extra if r["in_public_registry"]]
+
+    public_payload_records = []
+    for r in public_records:
+        public_payload_records.append(
+            {
+                "canonical_source_id": r["canonical_source_id"],
+                "aliases": r["aliases"],
+                "title": r["title"],
+                "publisher": r["publisher"],
+                "publication_date": r["publication_date"],
+                "date_precision": r["date_precision"],
+                "source_version": r["source_version"],
+                "url": r["url"],
+                "provenance_class": r["provenance_class"],
+                "sdp_provenance": r["sdp_provenance"],
+                "source_kind": r["source_kind"],
+                "access_depth": r["access_depth"],
+                "reviewed_on": r["reviewed_on"],
+                "verified_on": r["verified_on"],
+                "boundary_class": r["boundary_class"],
+                "lifecycle_state": r["lifecycle_state"],
+                "link_status": r["link_status"],
+                "aliases_note": "Aliases of one work count as one source.",
+            }
+        )
+
+    payload = {
+        "header": {
+            "schema_version": SCHEMA_VERSION,
+            "registry_version": REGISTRY_VERSION,
+            "built_on": BUILT_ON,
+            "publication_hold": True,
+            "gate_g10_status": "held-local-staging-only",
+            "repo_commit": commit,
+            "snapshot_date": ri["header"].get("snapshot_date"),
+            "source_layers": [
+                "data/sources.json",
+                "data/research-index/research-index.json",
+                "data/research-provenance-overlay.json",
+                "data/research-provenance-schedule.json",
+            ],
+            "not_a_parallel_catalog": True,
+            "live_site_display_unchanged": True,
+            "changelog": CHANGELOG,
+            "counts": {
+                "crosswalk_identities": len(records),
+                "public_registry_records": len(public_payload_records),
+                "d7_dropped": sorted(dropped),
+                "catalog_entries_read": len(sources_doc["entries"]),
+                "papers_read": len(ri["papers"]),
+            },
+            "corpus_dates": ri["header"]["corpus_dates"],
+        },
+        "schedule": schedule,
+        "records": records + extra,
+        "public_records": public_payload_records,
+        "public_counts": {
+            "public_source_records": len(public_payload_records),
+            "assessment_pending": pub["public_counts"]["assessment_pending"],
+            "published_open": pub["public_counts"]["published_open"],
+            "published_partially_addressed": pub["public_counts"]["published_partially_addressed"],
+            "verdict_withheld": pub["public_counts"]["verdict_withheld"],
+            "non_disclosure_note": pub["public_counts"]["non_disclosure_note"],
+        },
+        "publication_hold": True,
+        "gate_g10_status": "held-local-staging-only",
+    }
+
+    out = args.out or os.path.join(data, "research-provenance-registry.json")
+    dump_json(out, payload)
+    print(f"Wrote {out} records={len(records)} public={len(public_payload_records)} sha256={sha256_file(out)}")
+    return payload
+
+
+if __name__ == "__main__":
+    main()
