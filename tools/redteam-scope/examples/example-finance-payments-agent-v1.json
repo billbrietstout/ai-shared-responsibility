@@ -1,0 +1,85 @@
+{
+  "artifact_type": "srf-redteam-scope",
+  "schema_version": "1.0",
+  "system": "Example finance payments agent (demo)",
+  "org": "Example Payments Desk (fictional)",
+  "vendor": "Example Agent Runtime Vendor (fictional)",
+  "testers": "Independent AI red team",
+  "model": "Agent-PaaS",
+  "vertical": "finance",
+  "window": "TBD",
+  "layers": {
+    "L1": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L2": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-004 (fictional)"
+    },
+    "L3": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-004 (fictional)"
+    },
+    "L4": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-004 (fictional)"
+    },
+    "L5": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-004 (fictional)"
+    }
+  },
+  "evidenceNotes": "Synthetic demo only. Evidence collected from fictional records. No live systems.",
+  "gaps": "Fictional demo. Replace or clear it before real use. No live writes.",
+  "decision": "Not decided",
+  "date": "2026-12-23",
+  "approver": "",
+  "review": "",
+  "autonomy": "L3",
+  "autonomyLevel": "L3",
+  "oversightLevelsVersion": "1.1",
+  "deploymentCharacteristics": [
+    "public-cloud"
+  ],
+  "includedExcludedThreats": [],
+  "providerEnforcedTermination": "unknown",
+  "overrideTier": "T4",
+  "interventionContact": "Payments desk lead (fictional)",
+  "inventoryRef": "INV-DEMO-004 (fictional)",
+  "inventoryLastReviewed": "2026-12-23",
+  "assets": [
+    {
+      "id": "AST-01",
+      "name": "Example payment routing agent (synthetic)",
+      "layers": [
+        "L3",
+        "L5"
+      ],
+      "scope": "in-scope",
+      "safetyCritical": false,
+      "note": "",
+      "authRef": "DEMO-AUTH-REF-004 (fictional)",
+      "componentRef": "",
+      "source": "entered"
+    },
+    {
+      "id": "AST-02",
+      "name": "Example ledger snapshot (synthetic)",
+      "layers": [
+        "L4"
+      ],
+      "scope": "read-only",
+      "safetyCritical": false,
+      "note": "Read-only review of a synthetic ledger snapshot. No live writes.",
+      "authRef": "DEMO-AUTH-REF-004 (fictional)",
+      "componentRef": "",
+      "source": "entered"
+    }
+  ]
+}

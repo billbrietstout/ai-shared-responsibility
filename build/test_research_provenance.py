@@ -150,8 +150,9 @@ class LiveArtifactTests(unittest.TestCase):
     def test_current_inventory_matches_research_index(self):
         inv = load_repo_json("data", "whitepaper-inventory.slim.json")
         ri = load_repo_json(".github", "research-index", "research-index.json")
-        self.assertEqual(len(inv["papers"]), 544)
-        self.assertEqual(len(ri["papers"]), 544)
+        self.assertEqual(len(inv["papers"]), len(ri["papers"]))
+        self.assertEqual(len(inv["papers"]), inv["counts"]["all"])
+        self.assertEqual(ri["header"]["counts"]["monitored_papers"], len(ri["papers"]))
 
     def test_d10_hold_on_outputs(self):
         public_g10 = "public-derived-view-internal-index-held"
@@ -416,9 +417,15 @@ class ForbiddenPathTests(unittest.TestCase):
             ROOT / "build" / "research_crosswalk.py",
             ROOT / "build" / "build_research_index.py",
             ROOT / "build" / "build_research_provenance_registry.py",
+            ROOT / "build" / "generate_whitepaper_inventory.py",
+            ROOT / "build" / "inventory_inputs.py",
             ROOT / "build" / "validate_research_index.py",
             ROOT / "build" / "validate_research_provenance.py",
             ROOT / "build" / "test_research_provenance.py",
+            ROOT / "build" / "inventory_transitions.py",
+            ROOT / "build" / "check_g10_served.py",
+            ROOT / "build" / "check_deployment.py",
+            ROOT / "build" / "check_inventory_drift.py",
             ROOT / "build" / "RESEARCH-PROVENANCE.md",
             ROOT / ".github" / "research-index" / "README.md",
             ROOT / ".github" / "workflows" / "verify.yml",
