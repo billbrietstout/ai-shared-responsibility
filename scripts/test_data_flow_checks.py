@@ -1632,6 +1632,15 @@ class MonitorSyncTest(unittest.TestCase):
         (data_dir / "ai-agentic-principles.json").write_text(
             json.dumps(catalog, indent=2) + "\n", encoding="utf-8"
         )
+        # N-23a: generators refuse a missing overlay. The pin is the
+        # approved historical baseline, never this fixture's checkout.
+        overlay = {
+            "schema_version": "research-provenance-overlay/1.0",
+            "source_snapshot_commit": "97b5f621017f8004f2a187a2a6c69b4b9cd0d898",
+        }
+        (data_dir / "research-provenance-overlay.json").write_text(
+            json.dumps(overlay, indent=2) + "\n", encoding="utf-8"
+        )
         inputs = tmp / "inputs"
         inputs.mkdir()
         baseline_file = inputs / "baseline.json"
