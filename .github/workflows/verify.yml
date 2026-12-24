@@ -289,6 +289,10 @@ jobs:
           npm ci
           python3 -m pip install jsonschema pyyaml
 
+      - name: Guard parse5 floor
+        working-directory: tools/threat-model
+        run: node tests/check_parse5_floor.js
+
       - name: Cascade and UI tests
         working-directory: tools/threat-model
         run: node tests/test_cascade.js
