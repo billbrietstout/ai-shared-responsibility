@@ -11,6 +11,10 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/shared/styles.css" />
     <style>
+      /* ---- Loading reserve: keeps the footer below the first screen
+         until regulations.json has rendered, so it does not jump ---- */
+      #root.is-loading { min-height: 100vh; }
+
       /* ---- Filter row ---- */
       .filter-row {
         display: flex;
@@ -24,7 +28,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
       }
       .tag-btn {
         padding: 3px 10px;
@@ -48,7 +52,7 @@
       /* ---- Count line ---- */
       .results-line {
         font-size: var(--text-sm);
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin-bottom: var(--sp-5);
       }
       .results-line strong { color: var(--slate-800); }
@@ -93,7 +97,11 @@
       .reg-item__meta span::before {
         content: '';
       }
+      /* Let long unbroken text (for example a pasted URL) wrap inside the
+         card instead of widening the column and being clipped */
+      .reg-item__main > * { min-width: 0; }
       .reg-item__scope {
+        overflow-wrap: anywhere;
         font-size: var(--text-sm);
         color: var(--slate-600);
         line-height: var(--leading-normal);
@@ -138,7 +146,7 @@
       }
       .freshness__date {
         font-size: 10px;
-        color: var(--slate-400);
+        color: var(--slate-600);
         font-family: var(--font-mono);
       }
 
@@ -226,7 +234,7 @@
     <!-- llm:meta -->
     <meta name="llm:type" content="regulations" />
     <meta name="llm:canonical-id" content="srf.page.regulations" />
-    <meta name="llm:concepts" content="ext.framework.nist-ai-rmf, ext.framework.eu-ai-act, ext.framework.iso-42001, ext.framework.iso-22989, ext.framework.nist-ai-600-1, ext.framework.nistir-8605a, ext.framework.nist-csf-2, ext.framework.owasp-llm-top10, ext.framework.csa-aicm, ext.framework.ai-safe2, ext.framework.cis-controls, ext.framework.mitre-atlas, ext.framework.sr-26-2, ext.framework.fda-ai-ml, ext.framework.gdpr, ext.framework.gao-ai-accountability-framework, ext.framework.oecd-ai-principles, ext.framework.finos-aigf, ext.framework.hipaa-security-rule, ext.framework.fda-tplc, ext.framework.fda-pccp, ext.framework.onc-hti-1, ext.framework.iec-62304, ext.framework.iso-14971, ext.framework.naic-ai-model-bulletin, ext.framework.naic-ai-eval-tool, ext.framework.co-reg-10-1-1, ext.framework.nydfs-cl-7-2024, ext.framework.omb-m-25-21, ext.framework.omb-m-25-22, ext.framework.fedramp-20x-ksi, ext.framework.nist-sp-800-171, ext.framework.cmmc-2-0, ext.framework.dod-cc-srg, ext.framework.dod-rai-strategy, ext.framework.dodi-5000-89, ext.framework.dodi-5000-90, ext.framework.nist-cyber-ai-profile, ext.framework.eu-machinery-regulation, ext.framework.eu-cra, ext.framework.iec-62443, ext.framework.iec-61508, ext.framework.uk-ai-regulation-white-paper, ext.framework.china-genai-interim-measures, ext.framework.china-deep-synthesis-provisions, ext.framework.singapore-model-ai-governance, ext.framework.canada-directive-adm, ext.framework.sec-pda-conflicts, ext.framework.occ-comptrollers-handbook-mrm, ext.framework.finra-reg-notice-24-09, ext.framework.nydfs-part-500, ext.framework.nydfs-ai-cyber-letter-2024, ext.framework.eu-dora, ext.framework.mas-ai-risk-management-guidelines, ext.framework.eu-mica, ext.framework.ca-ab-2013-genai-transparency, ext.framework.japan-ai-social-principles, ext.framework.australia-ai-ethics-principles, ext.framework.australia-guidance-ai-adoption, ext.framework.korea-ai-basic-act, ext.framework.brazil-pl-2338, ext.framework.india-meity-ai-advisory" />
+    <meta name="llm:concepts" content="ext.framework.nist-ai-rmf, ext.framework.eu-ai-act, ext.framework.iso-42001, ext.framework.iso-22989, ext.framework.nist-ai-600-1, ext.framework.nistir-8605a, ext.framework.nist-csf-2, ext.framework.owasp-llm-top10, ext.framework.csa-aicm, ext.framework.ai-safe2, ext.framework.cis-controls, ext.framework.mitre-atlas, ext.framework.sr-26-2, ext.framework.fda-ai-ml, ext.framework.gdpr, ext.framework.gao-ai-accountability-framework, ext.framework.oecd-ai-principles, ext.framework.finos-aigf, ext.framework.hipaa-security-rule, ext.framework.fda-tplc, ext.framework.fda-pccp, ext.framework.onc-hti-1, ext.framework.iec-62304, ext.framework.iso-14971, ext.framework.naic-ai-model-bulletin, ext.framework.naic-ai-eval-tool, ext.framework.co-reg-10-1-1, ext.framework.nydfs-cl-7-2024, ext.framework.omb-m-25-21, ext.framework.omb-m-25-22, ext.framework.fedramp-20x-ksi, ext.framework.nist-sp-800-171, ext.framework.cmmc-2-0, ext.framework.dod-cc-srg, ext.framework.dod-rai-strategy, ext.framework.dodi-5000-89, ext.framework.dodi-5000-90, ext.framework.nist-cyber-ai-profile, ext.framework.eu-machinery-regulation, ext.framework.eu-cra, ext.framework.iec-62443, ext.framework.iec-61508, ext.framework.uk-ai-regulation-white-paper, ext.framework.china-genai-interim-measures, ext.framework.china-deep-synthesis-provisions, ext.framework.singapore-model-ai-governance, ext.framework.canada-directive-adm, ext.framework.sec-pda-conflicts, ext.framework.occ-comptrollers-handbook-mrm, ext.framework.finra-reg-notice-24-09, ext.framework.nydfs-part-500, ext.framework.nydfs-ai-cyber-letter-2024, ext.framework.eu-dora, ext.framework.mas-ai-risk-management-guidelines, ext.framework.eu-mica, ext.framework.ca-ab-2013-genai-transparency, ext.framework.japan-ai-social-principles, ext.framework.australia-ai-ethics-principles, ext.framework.australia-guidance-ai-adoption, ext.framework.korea-ai-basic-act, ext.framework.brazil-pl-2338, ext.framework.india-meity-ai-advisory, ext.framework.soc-2-tsc, ext.framework.iso-27001, ext.framework.pci-dss-v4, ext.framework.aiuc-1, ext.framework.nist-sp-800-53, ext.framework.nist-sp-800-63-3, ext.framework.nist-sp-800-63-4, ext.framework.coso-icif-2013, ext.framework.cobit-2019, ext.framework.cobit-7" />
     <!-- /llm:meta -->
   </head>
   <body>
@@ -241,15 +249,16 @@
         <p class="page-hero__lede">
           Regulations and standards referenced by the CoSAI SRF. Each entry
           shows which framework layers it touches and when it was last verified.
-          Entries with no verification date, a date older than 180 days, or an
+          Entries with no verification date, a date older than 180 days (or
+          an entry-specific <code>review_interval_days</code> when present), or an
           unverified status are flagged for review.
         </p>
       </div>
     </header>
 
     <main id="main" class="page-body" data-llm="regulations-standards">
-      <div id="root">
-        <p style="color: var(--slate-400); font-size: var(--text-sm);">Loading...</p>
+      <div id="root" class="is-loading">
+        <p style="color: var(--slate-600); font-size: var(--text-sm);">Loading...</p>
       </div>
     </main>
 
@@ -268,11 +277,17 @@
         return Math.floor((Date.now() - then.getTime()) / 86400000);
       }
 
+      function itemThreshold(item, globalThreshold) {
+        const n = item.review_interval_days;
+        if (Number.isInteger(n) && n > 0) return n;
+        return globalThreshold;
+      }
+
       function needsVerification(item, threshold) {
         if (item.verification_status === "unverified") return "unverified";
         const age = daysSince(item.last_verified);
         if (age === null) return "missing";
-        if (age > threshold) return "stale";
+        if (age > itemThreshold(item, threshold)) return "stale";
         return null;
       }
 
@@ -294,7 +309,8 @@
       }
 
       function regItem(item, threshold) {
-        const reason = needsVerification(item, threshold);
+        const itemDays = itemThreshold(item, threshold);
+        const reason = needsVerification(item, itemDays);
         const layers = item.srf_layers.map(layerPill).join(" ");
         const dateLabel = item.last_verified
           ? `Verified ${item.last_verified}`
@@ -302,7 +318,7 @@
 
         const staleBlock = reason ? `
           <div class="stale-notice">
-            ${verifyNotice(reason, threshold)}
+            ${verifyNotice(reason, itemDays)}
             <a href="${REGS_EDIT_URL}" target="_blank" rel="noopener">
               Submit a correction on GitHub
             </a>
@@ -372,6 +388,7 @@
           data = await res.json();
         } catch {
           root.innerHTML = `<p style="color:var(--status-bad)">Could not load regulations data.</p>`;
+          root.classList.remove("is-loading");
           return;
         }
 
@@ -405,7 +422,7 @@
               ${staleCount > 0 ? `&nbsp;&middot;&nbsp; <span style="color:var(--status-warn)">${staleCount} flagged for verification</span>` : ""}
             </p>
             <div class="reg-list" aria-label="Regulations and standards">
-              ${items.length ? items.map((i) => regItem(i, threshold)).join("") : `<p style="color:var(--slate-400);font-size:var(--text-sm)">No entries match that filter.</p>`}
+              ${items.length ? items.map((i) => regItem(i, threshold)).join("") : `<p style="color:var(--slate-600);font-size:var(--text-sm)">No entries match that filter.</p>`}
             </div>
             <div class="contribute">
               <div>
@@ -427,6 +444,7 @@
             </div>
           `;
 
+          root.classList.remove("is-loading");
           root.querySelectorAll("a[data-url]").forEach((a) => {
             a.setAttribute("href", a.getAttribute("data-url"));
             a.removeAttribute("data-url");

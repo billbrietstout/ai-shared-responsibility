@@ -59,7 +59,7 @@
         font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         padding-top: 2px;
       }
       .cat__val {
@@ -126,7 +126,7 @@
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         border-bottom: 1px solid var(--slate-200);
       }
       .xwalk td:first-child { font-weight: 600; color: var(--slate-900); }
@@ -134,11 +134,11 @@
       .xwalk__ext {
         font-family: var(--font-mono);
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
       }
       .xwalk-note {
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin-top: var(--sp-3);
       }
 
@@ -159,7 +159,7 @@
         font-weight: 700;
         letter-spacing: 0.05em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         border-bottom: 1px solid var(--slate-200);
       }
       .members td:first-child { font-weight: 700; color: var(--slate-900); white-space: nowrap; }
@@ -505,7 +505,7 @@
                 <div class="cat__key">Site has</div>
                 <div class="cat__val">
                   <a href="/tools/controls-assessment/">Controls Assessment (AICM)</a>,
-                  <a href="/tools/security-controls/">Security Controls</a>, six
+                  <a href="/tools/controls-assessment/">Security Controls</a>, six
                   vertical <a href="/controls/">control schemas</a>, the
                   <a href="/export/srf-oscal-catalog.json">OSCAL catalog</a>, and
                   a <a href="/compare/">CIS Controls card</a> with thirty-four
@@ -530,6 +530,7 @@
             <div class="cat__head">
               <span class="cat__num">05</span>
               <h3 class="cat__title">Vulnerability management and finding remediation</h3>
+              <p class="start-back"><a href="/start/vulnerability-management/">New to this? Read the short version →</a></p>
             </div>
             <div class="cat__grid">
               <div class="cat__row">
@@ -649,7 +650,7 @@
                 </tr>
               </thead>
               <tbody id="xwalk-body">
-                <tr><td colspan="5" style="color:var(--slate-400)">Loading crosswalk…</td></tr>
+                <tr><td colspan="5" style="color: var(--slate-600)">Loading crosswalk…</td></tr>
               </tbody>
             </table>
           </div>
@@ -663,10 +664,10 @@
           <span class="section__label">Live data</span>
           <h2 class="section__title">Finding routing reference</h2>
           <p class="section__body">
-            AIVSS (the OWASP AI Vulnerability Scoring System) or CVSS supplies
+            AIVSS (the OWASP Agentic AI Vulnerability Scoring System) or the Common Vulnerability Scoring System (CVSS) supplies
             the severity score. This table adds the accountable persona and the
-            breach action for each severity band. The full twenty
-            layer-by-operating-model set is at
+            breach action for each severity band. The full set of 26
+            layer-by-operating-model entries, including Self-Managed, is at
             <a href="/data/finding-routing.json">/data/finding-routing.json</a>.
           </p>
 
@@ -683,17 +684,30 @@
                 </tr>
               </thead>
               <tbody id="routing-body">
-                <tr><td colspan="4" style="color:var(--slate-400)">Loading routing reference…</td></tr>
+                <tr><td colspan="4" style="color: var(--slate-600)">Loading routing reference…</td></tr>
               </tbody>
             </table>
           </div>
           <p class="xwalk-note" id="routing-note"></p>
           <div class="callout">
-            AIVSS v0.8 (released March 2026) extends CVSS v4.0 with agentic
-            risk-amplification factors and produces a contextual 0-10 severity
-            score. Its own published severity-band cut points are TBD pending
-            the full scoring calculator documentation; this table routes on the
-            qualitative band (Critical/High/Medium/Low) rather than a numeric
+            AIVSS v1.0 (published December 22, 2026) rates the cybersecurity
+            severity of agentic vulnerabilities. It keeps the CVSS v4.0 score
+            unchanged and publishes it beside the AIVSS score, and AIVSS is
+            never lower than the CVSS score. The AIVSS value derives from the
+            Forum of Incident Response and Security Teams (FIRST) band of the
+            CVSS score and an Effect Class set by four categorical agentic
+            metrics (language-mediated control, context persistence, agentic
+            control propagation, and reward hacking); a fifth metric, extension
+            binding surface, affects only an informative uplift value. The band
+            ranges in the data file are the FIRST CVSS v4.0 qualitative bands,
+            which AIVSS v1.0 uses as lookup row keys. FIRST bands do not rate
+            AIVSS values, and AIVSS v1.0 publishes no qualitative bands for the
+            AIVSS value itself. Site interpretation: the assessing organization
+            assigns a routing priority band. It is not a FIRST rating and AIVSS
+            does not publish it. It is never lower than the FIRST band of the
+            CVSS score. For provisional findings, base it on the maximum AIVSS
+            value of the provisional range. This table routes on that routing
+            priority band (Critical, High, Medium, Low) rather than a numeric
             cutoff. See
             <a href="https://aivss.owasp.org/" target="_blank" rel="noopener">aivss.owasp.org</a>.
           </div>
@@ -908,7 +922,7 @@
             ".";
         } catch (e) {
           body.innerHTML =
-            '<tr><td colspan="5" style="color:var(--slate-500)">' +
+            '<tr><td colspan="5" style="color: var(--slate-600)">' +
             'The crosswalk is available at <a href="/data/threats.json">/data/threats.json</a>.' +
             "</td></tr>";
         }
@@ -944,7 +958,7 @@
             (data.updated || "") + ".";
         } catch (e) {
           body.innerHTML =
-            '<tr><td colspan="4" style="color:var(--slate-500)">' +
+            '<tr><td colspan="4" style="color: var(--slate-600)">' +
             'The routing reference is available at <a href="/data/finding-routing.json">/data/finding-routing.json</a>.' +
             "</td></tr>";
         }

@@ -74,6 +74,7 @@ OPMODEL_SLUG = {
     "Agent-PaaS": "agent-paas",
     "IaaS": "iaas",
     "Federated-Consortium": "federated-consortium",
+    "Self-Managed": "self-managed",
 }
 
 # The four cosai-core models resolve a layer to one responsibility value, so a
@@ -327,6 +328,8 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
         for code, value in L.get("operating_models", {}).items():
             if code not in OPMODEL_SLUG or code in SPLIT_OPMODELS:
                 continue
+            if value == "model-ownership-dependent":
+                continue
             add_edge(opmodel_id(code), "assigns_responsibility",
                      layer_id(L["id"]), value=value)
 
@@ -426,7 +429,7 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
     data_catalog = [
         {
             "id": "srf.data.threats",
-            "label": "Threat-to-accountability crosswalk",
+            "label": "Threat crosswalk: layers, controls, obligations; legacy accountability summary",
             "url": f"{SITE}/data/threats.json",
             "srf_layers": ["L1", "L2", "L3", "L4", "L5"],
         },
@@ -637,21 +640,35 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
                     props["obligation_fallback"] = target not in matched_ext
                 add_edge(nid, "governed_by", target, **props)
 
-    # Risk records are the threats.json rows. Definitions stay with the
-    # external catalog. This graph adds the control, the obligation link,
-    # and the risk owner per SRF model. Obligation links are read from
-    # threats[].obligations; they are not inferred again here.
+    # Risk records are the threats.json rows. An external catalog id cites
+    # the publisher page on source.url. A site label is not an external
+    # catalog id, so its registry URL is this file. The PDF reads source.url
+    # for the cited page and does not use the registry URL. Obligation links
+    # are read from threats[].obligations; they are not inferred again here.
     if threats:
         dsgai_url = ((threats.get("sources") or {}).get("owasp_dsgai") or {}).get("url")
+        site_record = f"{SITE}/data/threats.json"
+        label_note = (
+            "This slug is not an external catalog id. "
+            "Its name is an SRF label for the sourced risk."
+        )
         for t in threats.get("threats", []):
             tid = f"ext.threat.{t['id']}"
-            url = t.get("source_url")
-            if not (isinstance(url, str) and url.startswith("http")):
-                url = t.get("ai_exchange")
-            if not (isinstance(url, str) and url.startswith("http")):
-                url = dsgai_url or f"{SITE}/data/threats.json"
+            source = t.get("source") if isinstance(t.get("source"), dict) else {}
+            if source.get("authority_kind") == "srf-label":
+                url = site_record
+            elif isinstance(source.get("url"), str) and source["url"].startswith("http"):
+                url = source["url"]
+            else:
+                url = t.get("source_url")
+                if not (isinstance(url, str) and url.startswith("http")):
+                    url = t.get("ai_exchange")
+                if not (isinstance(url, str) and url.startswith("http")):
+                    url = dsgai_url or site_record
             add_node(tid, t["name"], "concept", url, subtype="risk")
             nodes[tid]["srf_layer"] = t.get("srf_layer")
+            if source.get("authority_kind") == "srf-label":
+                nodes[tid]["definition_note"] = label_note
             for cid in t.get("related_controls") or []:
                 if cid in nodes:
                     add_edge(tid, "mitigated_by", cid)
@@ -663,13 +680,19 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
                     add_edge(tid, "triggers_obligation", req_nid,
                              basis=link.get("basis"),
                              obligation_source=link.get("source"))
-            for model, cell in (t.get("accountability") or {}).items():
-                if model not in OPMODEL_SLUG or model == "Federated-Consortium":
-                    continue
-                persona = (cell or {}).get("accountable_persona")
-                if persona:
-                    add_edge(tid, "risk_owner", role_id(persona),
-                             operating_model=model)
+            # Emit risk_owner only for a labelled legacy summary. The edge
+            # name stays risk_owner. status and authoritative say the value
+            # is a retained summary, not SRF accountability for an activity.
+            if t.get("accountability_status") == "legacy-derived-summary":
+                for model, cell in (t.get("accountability") or {}).items():
+                    if model not in OPMODEL_SLUG or model == "Federated-Consortium":
+                        continue
+                    persona = (cell or {}).get("accountable_persona")
+                    if persona:
+                        add_edge(tid, "risk_owner", role_id(persona),
+                                 operating_model=model,
+                                 status="legacy-derived-summary",
+                                 authoritative=False)
 
     # Project Tapestry accountability controls. These are not an industry
     # vertical: they describe one deployment topology, the Federated-Consortium
@@ -766,13 +789,16 @@ def build_aliases(common):
 def build_ids(nodes, terms, aliases=None):
     entries = []
     for nid, node in nodes.items():
-        entries.append({
+        entry = {
             "id": nid,
             "name": node["label"],
             "type": node["type"],
             "subtype": node.get("subtype"),
             "url": node["url"],
-        })
+        }
+        if node.get("definition_note"):
+            entry["definition_note"] = node["definition_note"]
+        entries.append(entry)
     entries.sort(key=lambda e: e["id"])
 
     # glossary anchor -> canonical id cross reference
@@ -807,8 +833,11 @@ def build_ids(nodes, terms, aliases=None):
             "srf.control": "A control, srf.control.<vertical>.<control-id> or srf.control.common.<control-id> for a sector-neutral control",
             "ext.framework": "An external standard or regulation",
             "ext.requirement": "A concrete requirement inside an external instrument",
-            "ext.threat": "A catalog risk from threats.json. The definition belongs to the external source.",
-            "ext.threat": "A catalog risk from threats.json. The definition belongs to the external source.",
+            "ext.threat": (
+                "A risk record from threats.json. An external catalog id cites "
+                "the publisher. A site label is not an external catalog id. "
+                "Its name is a label for the sourced risk."
+            ),
         },
         "count": len(entries),
         "ids": entries,
@@ -852,6 +881,8 @@ def build_exports(terms, nodes, edges, layers, personas, matrix):
     for n in nodes.values():
         row = {"id": n["id"], "label": n["label"], "type": n["type"],
                "subtype": n.get("subtype"), "url": n["url"]}
+        if n.get("definition_note"):
+            row["definition_note"] = n["definition_note"]
         # Instrument kind rides on the framework node. Keep it on the pack
         # so a consumer does not have to reopen ontology/nodes.json.
         if "source_kind" in n:

@@ -1,0 +1,166 @@
+{
+  "schema_version": "research-provenance-overlay/1.0",
+  "recorded_on": "2026-12-23",
+  "source_snapshot_commit": "97b5f621017f8004f2a187a2a6c69b4b9cd0d898",
+  "source_snapshot_note": "S24 D6: read current develop paper inventory and catalog at this commit. Do not substitute the working-tree commit of a later pull request.",
+  "owner": "Bill Stout",
+  "decision_record": "OWNER-DECISIONS-2026-12-22.md S24 D1 through D10",
+  "publication_hold": false,
+  "gate_g10_status": "public-derived-view-internal-index-held",
+  "notes": [
+    "This overlay records reviewed identity, boundary, and revision decisions. It is not a parallel public catalog.",
+    "Live site catalog remains data/sources.json. The held research layer is .github/research-index/research-index.json (not published by GitHub Pages).",
+    "The provenance registry is generated as a derived view over those two layers plus this overlay.",
+    "source_lineage follows Bill Stout's decision t1371s4905 (2026-12-23): label WP-0627 secondary-web-summary with origin_id url:https://aboutartex.ai/report/ and derived_from unindexed-public-cases:artex-report-14-cases. Distinct from WP-0598 and WP-0605. Do not put WP-0627 in d8_kind_resolution."
+  ],
+  "d7_dropped_from_public_registry": [
+    "src-2",
+    "src-3",
+    "src-4"
+  ],
+  "d7_reason": "Drop ArchiMate 4 announcement and commentary pages from the public registry. They remain in data/sources.json so existing site checks and prior-art links stay intact.",
+  "d8_aliases": {
+    "src-1": "src-COSAI-SRF"
+  },
+  "d8_kind_resolution": {
+    "src-COSAI-SRF": "paper"
+  },
+  "d8_reason": "Classify the site local Shared Responsibility Framework version 1.0 copy (src-1) as an alias of src-COSAI-SRF. After that identity is fixed, the shared source_kind is the canonical catalog kind (paper).",
+  "source_lineage": {
+    "WP-0627": {
+      "source_kind": "secondary-web-summary",
+      "origin_id": "url:https://aboutartex.ai/report/",
+      "derived_from": ["unindexed-public-cases:artex-report-14-cases"]
+    }
+  },
+  "d2_merge_shared_url_groups": [
+    {
+      "canonical_source_id": "src-NIST-RMF",
+      "aliases": ["src-reg-nist-ai-rmf"],
+      "reason": "Shortest stable catalog anchor for the shared NIST Artificial Intelligence Risk Management Framework landing page."
+    },
+    {
+      "canonical_source_id": "src-11",
+      "aliases": ["src-reg-iso-42001"],
+      "reason": "Shortest stable catalog anchor for the shared ISO/IEC 42001 page."
+    },
+    {
+      "canonical_source_id": "src-12",
+      "aliases": ["src-reg-iso-22989"],
+      "reason": "Shortest stable catalog anchor for the shared ISO/IEC 22989 page."
+    },
+    {
+      "canonical_source_id": "src-OWASP-LLMTOP10",
+      "aliases": ["src-reg-owasp-llm-top10"],
+      "reason": "Shortest stable catalog anchor for the shared OWASP Top 10 for Large Language Model Applications page.",
+      "kind_resolution": "paper",
+      "kind_resolution_basis": "Use the canonical catalog kind after D2 identity is fixed (D-C)."
+    },
+    {
+      "canonical_source_id": "src-CSA-AICM11",
+      "aliases": ["src-reg-csa-aicm"],
+      "reason": "Shortest stable catalog anchor for the shared Cloud Security Alliance AI Controls Matrix v1.1 page."
+    },
+    {
+      "canonical_source_id": "src-fw-cis18",
+      "aliases": ["src-reg-cis-controls"],
+      "reason": "Shortest stable catalog anchor for the shared CIS Controls page."
+    },
+    {
+      "canonical_source_id": "src-fw-iso27001",
+      "aliases": ["src-reg-iso-27001"],
+      "reason": "Shortest stable catalog anchor for the shared ISO/IEC 27001 catalog page."
+    }
+  ],
+  "d2_keep_distinct_shared_url_groups": [
+    {
+      "anchors": [
+        "src-UNPROMPTED2-BARANOVSKYI",
+        "src-UNPROMPTED2-BROSSARD-AUMASSON",
+        "src-UNPROMPTED2-CHENNABASAPPA-PUDERBAUGH",
+        "src-UNPROMPTED2-EVRON",
+        "src-UNPROMPTED2-NAJEEB",
+        "src-UNPROMPTED2-NEJAD",
+        "src-UNPROMPTED2-SEVERI-YANG"
+      ],
+      "reason": "Seven [un]prompted II talks share the conference home page. A shared URL is a candidate signal, not proof of identity (defect D-B)."
+    },
+    {
+      "anchors": ["src-fw-ms-immutable", "src-fw-ms-risk"],
+      "reason": "Same Microsoft Ten Laws page supports two distinct cited lists."
+    },
+    {
+      "anchors": ["src-reg-eu-ai-act", "src-reg-eu-machinery-regulation"],
+      "reason": "EUR-Lex English text portal root is shared by two different EU instruments."
+    }
+  ],
+  "n5_candidate_duplicates_different_url": [
+    {
+      "anchors": ["src-NIST-GAI", "src-reg-nist-ai-600-1"],
+      "disposition": "recorded-unmerged-candidate",
+      "used_in_independence_count": false,
+      "reason": "Title candidate for NIST AI 600-1 with different URLs. D2 merged shared-URL pairs only. Keep separate canonical identities until a later reviewed merge."
+    },
+    {
+      "anchors": ["src-9", "src-reg-nist-csf-2"],
+      "disposition": "recorded-unmerged-candidate",
+      "used_in_independence_count": false,
+      "reason": "Title candidate for NIST Cybersecurity Framework 2.0 with different URLs. Not merged."
+    },
+    {
+      "anchors": ["src-10", "src-NIST-RMF", "src-reg-nist-ai-rmf"],
+      "disposition": "recorded-unmerged-candidate",
+      "used_in_independence_count": false,
+      "reason": "Title candidate relating src-10 to the NIST AI Risk Management Framework entries. src-10 stays its own canonical identity."
+    }
+  ],
+  "d9_arxiv_revision_inspections": [
+    {
+      "arxiv_id": "2609.22573",
+      "source_id": "arXiv:2609.22573",
+      "title": "Zero-Trust Authorization and Discovery for Enterprise MCP",
+      "publisher": "arXiv",
+      "inspected_revision": "v1",
+      "inspected_on": "2026-12-23",
+      "locator": "https://arxiv.org/abs/2609.22573v1",
+      "citation_date": "2026-09-18",
+      "citation_online_date": "2026-09-18",
+      "access_depth": "abstract-only",
+      "status": "confirmed",
+      "confirmation": "S24 D9 authorized a fresh inspection. The abstract page Open Graph URL on 2026-12-23 lists https://arxiv.org/abs/2609.22573v1. citation_date and citation_online_date are 2026-09-18. No other revision is listed. Full text was not opened."
+    },
+    {
+      "arxiv_id": "2607.14166",
+      "source_id": "arXiv:2607.14166",
+      "title": "Stop Means Stop: Measuring and Repairing the Enforcement Gap in Agent-Framework Control Primitives",
+      "publisher": "arXiv",
+      "inspected_revision": "v3",
+      "inspected_on": "2026-12-23",
+      "locator": "https://arxiv.org/abs/2607.14166v3",
+      "citation_date": "2026-07-15",
+      "citation_online_date": "2026-08-08",
+      "prior_revisions_listed": ["v1", "v2"],
+      "access_depth": "abstract-only",
+      "status": "confirmed",
+      "confirmation": "S24 D9 authorized a fresh inspection. The abstract page Open Graph URL on 2026-12-23 lists https://arxiv.org/abs/2607.14166v3. citation_date is 2026-07-15 and citation_online_date is 2026-08-08. Prior revisions v1 and v2 remain listed as history. Full text was not opened."
+    },
+    {
+      "arxiv_id": "2605.22568",
+      "source_id": "arXiv:2605.22568",
+      "title": "Measuring Security Without Fooling Ourselves: Why Benchmarking Agents Is Hard",
+      "publisher": "arXiv",
+      "inspected_revision": "v1",
+      "inspected_on": "2026-12-23",
+      "locator": "https://arxiv.org/abs/2605.22568v1",
+      "citation_date": "2026-05-21",
+      "citation_online_date": "2026-05-21",
+      "access_depth": "abstract-only",
+      "status": "confirmed",
+      "confirmation": "S24 D9 authorized a fresh inspection. The abstract page Open Graph URL on 2026-12-23 lists https://arxiv.org/abs/2605.22568v1. citation_date and citation_online_date are 2026-05-21. No other revision is listed. Full text was not opened."
+    }
+  ],
+  "restricted_exclusions": {
+    "tokens": ["c251", "O-RT", "ArchiMate 4 specification"],
+    "note": "Named as boundary exclusions only. Do not ingest restricted specification contents."
+  }
+}

@@ -15,8 +15,11 @@
 
   // ─── 1. config / state ───────────────────────────────────────────────────
   const LEVEL_ORDER = ['PRINCIPLE', 'POLICY', 'STANDARD', 'GUIDELINE', 'BASELINE'];
+  const SETTINGS_VERSION = 2;
+  const NATIVE_IMPORT_MAX_BYTES = 1048576;
 
   let DATA = null;
+  let libraryOpener = null;
   let STORAGE_KEY = null;
   let templateById = new Map();
   let levelMeta = new Map();
@@ -50,7 +53,7 @@
       collapsed: [...LEVEL_ORDER],
       libraryFilter: 'ALL',
       deleteConfirm: null,
-      autoCascade: false,
+      autoCascade: true,
     };
   }
 
@@ -91,8 +94,6 @@
   }
 
   function applyCopy() {
-    const titleEl = document.querySelector('[data-title]');
-    if (titleEl) titleEl.textContent = DATA.meta.title;
     const subEl = document.querySelector('[data-subtitle]');
     if (subEl) subEl.textContent = DATA.meta.subtitle;
     const badgeEl = document.querySelector('[data-badge]');
@@ -102,7 +103,9 @@
     const emptyEl = document.querySelector('[data-empty]');
     if (emptyEl) emptyEl.textContent = DATA.copy.emptyState;
     const noteEl = document.getElementById('privacy-note');
-    if (noteEl) noteEl.textContent = DATA.copy.privacy;
+    if (noteEl && noteEl.textContent !== DATA.copy.privacy) {
+      noteEl.textContent = DATA.copy.privacy;
+    }
   }
 
   function renderPyramidShell() {
@@ -191,6 +194,26 @@
 
     document.getElementById('btn-close-library').addEventListener('click', closeLibrary);
     document.getElementById('library-overlay').addEventListener('click', closeLibrary);
+
+    document.getElementById('library-drawer').addEventListener('keydown', (e) => {
+      if (e.key !== 'Tab') return;
+      const drawer = e.currentTarget;
+      const f = [
+        ...drawer.querySelectorAll(
+          'button:not([disabled]), a[href], input, [tabindex]:not([tabindex="-1"])'
+        ),
+      ];
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (!first || !last) return;
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
 
     document.getElementById('btn-close-custom').addEventListener('click', closeCustomModal);
     document.getElementById('btn-cancel-custom').addEventListener('click', closeCustomModal);
@@ -321,7 +344,8 @@
     const layer = layerMeta.get(entry.primaryLayer);
     const driver = driverMeta.get(entry.driverType);
 
-    const parents = entry.parentIds
+    const parentIds = Array.isArray(entry.parentIds) ? entry.parentIds : [];
+    const parents = parentIds
       .map((pid) => {
         const tmpl = templateById.get(pid);
         if (!tmpl) return null;
@@ -333,7 +357,7 @@
     // Children: any *adopted* entry whose parentIds include this entry's templateId
     const childTemplateRef = entry.templateId;
     const children = childTemplateRef
-      ? state.entries.filter((e) => e.parentIds.includes(childTemplateRef))
+      ? state.entries.filter((e) => Array.isArray(e.parentIds) && e.parentIds.includes(childTemplateRef))
       : [];
 
     const isOrphaned =
@@ -342,8 +366,8 @@
     const confirming = state.deleteConfirm === entry.id;
 
     const chips = [
-      `<span class="entry__chip entry__chip--layer l-${entry.primaryLayer}">${esc(layer ? layer.short : '?')}</span>`,
-      `<span class="entry__chip entry__chip--driver d-${entry.driverType}">${esc(driver ? driver.label : entry.driverType)}</span>`,
+      `<span class="entry__chip entry__chip--layer l-${esc(classToken(entry.primaryLayer, 'L1_BUSINESS'))}">${esc(layer ? layer.short : '?')}</span>`,
+      `<span class="entry__chip entry__chip--driver d-${esc(classToken(entry.driverType, 'COMPANY_INTEREST'))}">${esc(driver ? driver.label : entry.driverType)}</span>`,
     ];
     if (entry.mandatory)
       chips.push(`<span class="entry__chip entry__chip--required">Required</span>`);
@@ -489,14 +513,32 @@
     renderTiers();
   }
 
-  function openLibrary() {
+  function openLibrary(e) {
+    libraryOpener = (e && e.currentTarget) || document.activeElement;
     document.getElementById('library-drawer').hidden = false;
     document.getElementById('library-overlay').hidden = false;
+    document.body.style.overflow = 'hidden';
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.inert = true;
+    const navEl = document.querySelector('site-nav');
+    if (navEl) navEl.inert = true;
+    const status = document.getElementById('library-status');
+    if (status) status.textContent = '';
     renderLibrary();
+    document.getElementById('btn-close-library').focus();
   }
   function closeLibrary() {
     document.getElementById('library-drawer').hidden = true;
     document.getElementById('library-overlay').hidden = true;
+    document.body.style.overflow = '';
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.inert = false;
+    const navEl = document.querySelector('site-nav');
+    if (navEl) navEl.inert = false;
+    const status = document.getElementById('library-status');
+    if (status) status.textContent = '';
+    if (libraryOpener && document.contains(libraryOpener)) libraryOpener.focus();
+    libraryOpener = null;
   }
   function openCustomModal() {
     document.getElementById('cust-title').value = '';
@@ -532,7 +574,16 @@
     saveToStorage();
     renderAll();
     const target = created.find((e) => e.templateId === templateId) || created[created.length - 1];
-    setTimeout(() => scrollToEntry(target.id, true), 50);
+    const status = document.getElementById('library-status');
+    if (status) {
+      status.textContent =
+        created.length === 1
+          ? 'Added "' + created[0].title + '" to your pyramid.'
+          : 'Added ' + created.length + ' entries to your pyramid.';
+    }
+    if (document.getElementById('library-drawer').hidden) {
+      setTimeout(() => scrollToEntry(target.id, true), 50);
+    }
   }
 
   function entryFromTemplate(t) {
@@ -659,6 +710,7 @@
         STORAGE_KEY,
         JSON.stringify({
           version: DATA.meta.version,
+          settingsVersion: SETTINGS_VERSION,
           entries: state.entries,
           collapsed: state.collapsed,
           autoCascade: state.autoCascade,
@@ -676,12 +728,45 @@
       if (!raw) return;
       const obj = JSON.parse(raw);
       if (!obj || !Array.isArray(obj.entries)) return;
-      state.entries = obj.entries.filter(isValidEntry);
+      state.entries = obj.entries.map(normalizeEntry).filter(Boolean);
       if (Array.isArray(obj.collapsed)) state.collapsed = obj.collapsed.slice();
-      state.autoCascade = obj.autoCascade === true;
+      const storedSettingsVersion =
+        typeof obj.settingsVersion === 'number' ? obj.settingsVersion : 0;
+      if (storedSettingsVersion < SETTINGS_VERSION) {
+        state.autoCascade = true;
+        saveToStorage();
+      } else {
+        state.autoCascade = obj.autoCascade === true;
+      }
     } catch (e) {
       console.warn('policy-pyramid: storage parse failed', e);
     }
+  }
+
+  function isForbiddenKey(key) {
+    return key === '__proto__' || key === 'constructor' || key === 'prototype';
+  }
+
+  function copyOwnWithoutPrototype(source) {
+    const next = {};
+    if (!source || typeof source !== 'object' || Array.isArray(source)) return next;
+    Object.getOwnPropertyNames(source).forEach((key) => {
+      if (isForbiddenKey(key)) return;
+      if (!Object.prototype.hasOwnProperty.call(source, key)) return;
+      const value = source[key];
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        next[key] = copyOwnWithoutPrototype(value);
+      } else if (Array.isArray(value)) {
+        next[key] = value.map((item) =>
+          item && typeof item === 'object' && !Array.isArray(item)
+            ? copyOwnWithoutPrototype(item)
+            : item
+        );
+      } else {
+        next[key] = value;
+      }
+    });
+    return next;
   }
 
   function isValidEntry(e) {
@@ -692,6 +777,37 @@
       typeof e.title === 'string' &&
       typeof e.statement === 'string'
     );
+  }
+
+  function optionalStringOk(value) {
+    return value == null || typeof value === 'string';
+  }
+
+  function knownKeys(list) {
+    return (list || [])
+      .map((item) => item && item.key)
+      .filter((key) => typeof key === 'string' && key);
+  }
+
+  function normalizeEntry(e) {
+    if (!isValidEntry(e)) return null;
+    if (
+      !optionalStringOk(e.driverSource) ||
+      !optionalStringOk(e.ncpRef) ||
+      !optionalStringOk(e.stigRef) ||
+      !optionalStringOk(e.templateId)
+    ) {
+      return null;
+    }
+    const layers = knownKeys(DATA && DATA.layers);
+    const drivers = knownKeys(DATA && DATA.drivers);
+    const next = copyOwnWithoutPrototype(e);
+    next.primaryLayer = layers.indexOf(e.primaryLayer) === -1 ? layers[0] || 'L1_BUSINESS' : e.primaryLayer;
+    next.driverType = drivers.indexOf(e.driverType) === -1 ? drivers[0] || 'COMPANY_INTEREST' : e.driverType;
+    next.parentIds = Array.isArray(e.parentIds)
+      ? e.parentIds.filter((id) => typeof id === 'string')
+      : [];
+    return next;
   }
 
   function exportJSON() {
@@ -721,6 +837,11 @@
   function importJSON(ev) {
     const file = ev.target.files && ev.target.files[0];
     if (!file) return;
+    if (file.size > NATIVE_IMPORT_MAX_BYTES) {
+      alert('This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged.');
+      ev.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
@@ -735,7 +856,7 @@
           ev.target.value = '';
           return;
         }
-        state.entries = obj.entries.filter(isValidEntry);
+        state.entries = obj.entries.map(normalizeEntry).filter(Boolean);
         if (Array.isArray(obj.collapsed)) state.collapsed = obj.collapsed.slice();
         state.autoCascade = obj.autoCascade === true;
         saveToStorage();
@@ -829,7 +950,7 @@
         if (entry.driverSource) {
           text('Source: ' + entry.driverSource, { size: 8, color: '#64748b' });
         }
-        const parents = entry.parentIds
+        const parents = (Array.isArray(entry.parentIds) ? entry.parentIds : [])
           .map((pid) => templateById.get(pid))
           .filter(Boolean);
         if (parents.length) {
@@ -853,6 +974,10 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+  function classToken(value, fallback) {
+    const s = String(value == null ? '' : value);
+    return /^[A-Za-z0-9_-]+$/.test(s) ? s : fallback;
   }
   function uid() {
     if (typeof crypto !== 'undefined' && crypto.randomUUID) {

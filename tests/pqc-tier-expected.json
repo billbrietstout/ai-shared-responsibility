@@ -1,0 +1,276 @@
+{
+  "note": "Expected PQC tier counts for the approved spec 07 facts. Change this file in the same commit when a fact change moves a tier.",
+  "data_url": "/data/pqc-touchpoints.json",
+  "total": {
+    "P1": 32,
+    "P2": 32,
+    "P3": 53,
+    "gap": 11
+  },
+  "per_system": {
+    "sys.o2c-agentic": {
+      "P1": 4,
+      "P2": 4,
+      "P3": 2,
+      "gap": 1
+    },
+    "sys.case-agentic": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 8,
+      "gap": 1
+    },
+    "sys.case-ai-saas": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 11,
+      "gap": 1
+    },
+    "sys.h2r-agentic": {
+      "P1": 4,
+      "P2": 4,
+      "P3": 3,
+      "gap": 1
+    },
+    "sys.i2r-agentic": {
+      "P1": 4,
+      "P2": 4,
+      "P3": 2,
+      "gap": 1
+    },
+    "sys.l2o-agentic": {
+      "P1": 4,
+      "P2": 4,
+      "P3": 2,
+      "gap": 1
+    },
+    "sys.p2f-agentic": {
+      "P1": 4,
+      "P2": 4,
+      "P3": 2,
+      "gap": 1
+    },
+    "sys.p2p-agentic": {
+      "P1": 4,
+      "P2": 4,
+      "P3": 2,
+      "gap": 1
+    },
+    "sys.q2a-saas": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 11,
+      "gap": 1
+    },
+    "sys.r2f-agentic": {
+      "P1": 1,
+      "P2": 1,
+      "P3": 8,
+      "gap": 1
+    },
+    "sys.r2r-agentic": {
+      "P1": 4,
+      "P2": 4,
+      "P3": 2,
+      "gap": 1
+    }
+  },
+  "tier_by_kind": {
+    "inventory:gap": 11,
+    "link:P1": 21,
+    "link:P2": 18,
+    "store:P2": 14,
+    "signer_verifier:P1": 11,
+    "signer_verifier:P3": 22,
+    "link:P3": 22,
+    "store:P3": 9
+  },
+  "secrecy_basis": {
+    "inferred_from_retention": 50,
+    "example_assumption": 55,
+    "cited_source": 1
+  },
+  "secrecy_flags": {
+    "no_citation": 55,
+    "signer_lifetime": 22,
+    "california_specific": 20,
+    "partly_verified": 1,
+    "confidentiality_period": 1,
+    "conditional_covered_entity": 1,
+    "auditor_workpaper_inference": 6,
+    "statute_of_limitations_floor": 6
+  },
+  "filled_facts": {
+    "secrecy_years": 106,
+    "current_algorithm": 117,
+    "replaceable_in_place": 117,
+    "inventory_owner": 0,
+    "target_standard": 0,
+    "target_date": 0
+  },
+  "system_ids": [
+    "sys.o2c-agentic",
+    "sys.case-agentic",
+    "sys.case-ai-saas",
+    "sys.h2r-agentic",
+    "sys.i2r-agentic",
+    "sys.l2o-agentic",
+    "sys.p2f-agentic",
+    "sys.p2p-agentic",
+    "sys.q2a-saas",
+    "sys.r2f-agentic",
+    "sys.r2r-agentic"
+  ],
+  "touchpoint_ids": {
+    "sys.o2c-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.inbound-docs",
+      "tp.stores",
+      "tp.vpn",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.case-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.inbound-channels",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.case-ai-saas": [
+      "tp.inventory",
+      "tp.f1",
+      "tp.x-customer-profile",
+      "tp.x-case-history",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.inbound-channels",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.h2r-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.inbound-apps",
+      "tp.stores",
+      "tp.health-plan-records",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.i2r-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.i2r-inbound",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.l2o-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.l2o-inbound",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.p2f-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.p2f-inbound",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.p2p-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.inbound-docs",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.q2a-saas": [
+      "tp.inventory",
+      "tp.f1",
+      "tp.x-q2a-corpus",
+      "tp.x-q2a-log",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.q2a-inbound",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.r2f-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.r2f-inbound",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ],
+    "sys.r2r-agentic": [
+      "tp.inventory",
+      "tp.f13",
+      "tp.f14-f15",
+      "tp.f16",
+      "tp.f2",
+      "tp.inbound-journals",
+      "tp.stores",
+      "tp.network",
+      "tp.f17",
+      "tp.identities",
+      "tp.models"
+    ]
+  }
+}

@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/framework-reference-catalog.schema.json",
+  "title": "Public COSO and COBIT framework reference catalog",
+  "description": "Public metadata only: official identifiers, edition, public titles, and source anchors. Zero proprietary framework prose. Wave 1 owner decision D1 allowlist is coso-icif-2013, cobit-2019, and cobit-7.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "updated",
+    "disclaimer",
+    "d1_allowed_framework_ids",
+    "d1_deferred_framework_ids",
+    "review_policy",
+    "id_patterns",
+    "successor_lookup",
+    "successor_lookup_rule",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "updated": {
+      "$ref": "#/$defs/isoDate"
+    },
+    "disclaimer": {
+      "type": "string",
+      "minLength": 40
+    },
+    "d1_allowed_framework_ids": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/wave1FrameworkId"
+      }
+    },
+    "d1_deferred_framework_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["coso-erm-2017", "coso-genai-2026"]
+      }
+    },
+    "review_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "content_review_interval_days",
+        "link_check_interval_days",
+        "ci_link_check"
+      ],
+      "properties": {
+        "content_review_interval_days": {
+          "type": "integer",
+          "const": 90
+        },
+        "link_check_interval_days": {
+          "type": "integer",
+          "const": 7
+        },
+        "ci_link_check": {
+          "type": "string",
+          "const": "offline_allowlist_only"
+        }
+      }
+    },
+    "id_patterns": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coso-icif-2013", "cobit-2019", "cobit-7"],
+      "properties": {
+        "coso-icif-2013": { "type": "string", "minLength": 8 },
+        "cobit-2019": { "type": "string", "minLength": 8 },
+        "cobit-7": { "type": "string", "minLength": 8 }
+      }
+    },
+    "successor_lookup_rule": {
+      "type": "string",
+      "minLength": 40,
+      "description": "How M18 decides that a successor exists. Deterministic: a successor exists only when this file lists it in successor_lookup."
+    },
+    "successor_lookup": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/successorRule" }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/entry" }
+    }
+  },
+  "$defs": {
+    "isoDate": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "wave1FrameworkId": {
+      "type": "string",
+      "enum": ["coso-icif-2013", "cobit-2019", "cobit-7"]
+    },
+    "lifecycleStatus": {
+      "type": "string",
+      "enum": ["active", "pending_effective_date", "superseded", "deprecated"]
+    },
+    "successorRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["predecessor_id", "successor_id", "rule"],
+      "properties": {
+        "predecessor_id": { "type": "string", "minLength": 1 },
+        "successor_id": { "type": "string", "minLength": 1 },
+        "rule": { "type": "string", "minLength": 1 }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "framework_id",
+        "edition",
+        "level",
+        "parent_id",
+        "public_code",
+        "public_title",
+        "source_anchor",
+        "provenance",
+        "lifecycle_status",
+        "successor_id",
+        "effective_date",
+        "verified_on",
+        "review_interval_days"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "framework_id": { "$ref": "#/$defs/wave1FrameworkId" },
+        "edition": { "type": "string", "enum": ["2013", "2019", "7"] },
+        "level": {
+          "type": "string",
+          "enum": ["component", "principle", "domain", "objective"]
+        },
+        "parent_id": {
+          "type": ["string", "null"]
+        },
+        "public_code": { "type": "string", "minLength": 1 },
+        "public_title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "source_anchor": { "type": "string", "minLength": 1 },
+        "provenance": {
+          "type": "string",
+          "enum": ["published_source", "site_defined", "site_synthesized"]
+        },
+        "lifecycle_status": { "$ref": "#/$defs/lifecycleStatus" },
+        "successor_id": { "type": ["string", "null"] },
+        "effective_date": {
+          "oneOf": [{ "$ref": "#/$defs/isoDate" }, { "type": "null" }]
+        },
+        "verified_on": {
+          "oneOf": [{ "$ref": "#/$defs/isoDate" }, { "type": "null" }]
+        },
+        "review_interval_days": { "type": "integer", "const": 90 },
+        "watchlist_flag": { "type": "boolean" },
+        "watchlist_note": { "type": "string" },
+        "watchlist_reviewed_on": {
+          "oneOf": [{ "$ref": "#/$defs/isoDate" }, { "type": "null" }]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "provenance": { "const": "site_synthesized" } },
+            "required": ["provenance"]
+          },
+          "then": {
+            "required": [
+              "watchlist_flag",
+              "watchlist_note",
+              "watchlist_reviewed_on"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

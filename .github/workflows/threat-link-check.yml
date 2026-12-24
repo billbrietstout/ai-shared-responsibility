@@ -1,0 +1,51 @@
+name: Threat source links
+
+# Checks source.url for every link and link-labelled threat.
+# Pull requests that touch the catalog run it. A weekly run does too.
+# 403 and 429 warn. They do not fail the job.
+# The NSA press release returns 403 to scripts and opens in a browser.
+# That address is a documented exception in
+# scripts/threat-link-check.config.json. Warn only. Never fail the build
+# for that 403.
+
+on:
+  pull_request:
+    paths:
+      - "data/threats.json"
+      - "scripts/check_threat_links.py"
+      - "scripts/threat-link-check.config.json"
+      - ".github/workflows/threat-link-check.yml"
+  schedule:
+    - cron: "0 16 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  threat-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check threat source links
+        run: python3 scripts/check_threat_links.py --write data/threat-link-status.json
+
+      - name: Upload link status
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: threat-link-status
+          path: data/threat-link-status.json
+
+      - name: Ask for a browser check on an unexpected block
+        if: github.event_name == 'schedule' && (success() || failure())
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/check_threat_links.py --issue-for-unexpected data/threat-link-status.json

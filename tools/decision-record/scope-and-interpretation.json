@@ -1,0 +1,43 @@
+{
+  "title": "Scope and Interpretation",
+  "intro": "Appendix to the Artificial Intelligence (AI) Accountability Decision Record named below. Read this page with the record.",
+  "sections": [
+    {
+      "heading": "Purpose",
+      "body": "This Decision Record documents a management decision about the named AI deployment: its selected operating model, a layer-level summary of accountability, recorded residual risks or gaps, and sign-off. It does not replace a detailed security or compliance assessment. A draft does not establish that a decision has been approved."
+    },
+    {
+      "heading": "Layer-level summary",
+      "body": "The five Shared Responsibility Framework (SRF) layers organize dependencies and responsibility. Naming one accountable party for a selected layer is a summary. It does not mean that the same party owns every activity in that layer. Document activity-level assignments separately. When duties are shared, split them into distinct activities, and assign exactly one accountable party to each activity, consistent with its accountable SRF persona. Unknown or disputed ownership is a gap to resolve, not an assignment to mark as shared."
+    },
+    {
+      "heading": "ROCA",
+      "body": "Risk (why): what can go wrong or what needs treatment. Obligation (what): what must be met. Control (how): the measure used to meet it. Accountable (who): the single accountable party for the activity. ROCA links these four parts so each activity can be traced from risk to owner. This record is not a complete ROCA or activity-level accountability assignment."
+    },
+    {
+      "heading": "Autonomy and intervention",
+      "body": "More autonomy can change how duties are divided, how much oversight is needed, and when people must step in. Autonomy alone does not move accountability to an AI agent, and it does not change who is accountable for an existing activity. Record decisions and any unresolved intervention or oversight gaps separately."
+    },
+    {
+      "heading": "Limitations and supporting evidence",
+      "body": "This record is not proof that every activity has an owner, that controls work, or that the deployment meets laws or standards. It does not by itself transfer contractual or legal liability. Keep supporting activity-level assignments, risk assessments, control evidence, relevant policies and approvals with the deployment record."
+    }
+  ],
+  "footer_template": "Framework: Coalition for Secure AI (CoSAI) AI Shared Responsibility Framework v{srf_version}. ROCA (Risk, Obligation, Control, Accountable) is this site's traceability method. Self-Managed is a site operating-model extension, not a CoSAI v1.0 operating model. Reference: https://aisharedresponsibility.com/tools/decision-record/",
+  "srf_version_source": "export/framework.json",
+  "srf_version_field": "srf_version",
+  "layer_table_heading": "Accountable party (layer summary)",
+  "layer_summary_note_record": "This table is a layer summary. It does not show that every activity in a layer has an owner. See Scope and Interpretation on the last page.",
+  "layer_summary_note_web": "This table is a layer summary. It does not show that every activity in a layer has an owner. See the Scope and Interpretation guidance on this page.",
+  "draft_label": "DRAFT: unresolved layers",
+  "record_cue": {
+    "pdf_record_prefix": "Record: ",
+    "pdf_date_prefix": "Decision date: ",
+    "pdf_date_missing": "Not entered",
+    "pdf_untitled": "Untitled deployment",
+    "pdf_long_import_suffix": " (full title is on the record pages)",
+    "docx_record_line": "Record: write the system or use case name here",
+    "form_title_limit": 200
+  },
+  "web_intro_sentence": "The PDF export and the offline template end with a Scope and Interpretation page that explains these limits."
+}

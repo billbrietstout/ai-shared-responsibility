@@ -16,16 +16,48 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
+      - name: Install Python-Markdown, Pillow, and G10 extraction tools
+        run: |
+          python3 -m pip install \
+            "Markdown==3.11.4" \
+            "Pillow==13.0.0" \
+            "pypdf==6.4.0" \
+            "python-docx==1.2.0" \
+            "openpyxl==3.1.5" \
+            "python-pptx==1.0.2"
+
       - name: Structural check (generator --check)
         run: python3 build/generate_knowledge_layer.py --check
 
+      - name: Threat ID source blocks
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 scripts/test_threat_sources.py
+          python3 scripts/test_agentic_b1.py
+          python3 scripts/test_threat_link_check.py
+
+      - name: Capability registry and discovery index
+        run: |
+          python3 build/sync_capabilities.py --check
+          python3 build/test_capabilities.py
+
+      - name: NIST SP 2400-101 page freshness
+        run: python3 build/render_nist_sp2400_101.py --check
+
       - name: Knowledge layer integrity
         run: python3 build/verify_knowledge_layer.py
+
+      - name: Finding routing reference checks
+        run: |
+          python3 build/verify_finding_routing.py
+          python3 build/verify_finding_routing.py --mutate
 
       - name: Page metadata and chunk markers
         run: python3 build/verify_pages.py
@@ -36,8 +68,89 @@ jobs:
       - name: Regulation citation format tests
         run: python3 build/test_regulation_citations.py
 
+      - name: ONC HTI-5 live healthcare mapping tests
+        run: python3 build/test_hti5_live_healthcare.py
+
+      - name: Sector control source hygiene (S28 D5)
+        run: python3 build/test_sector_control_hygiene.py
+
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
+
+      - name: COSO and COBIT framework references
+        run: |
+          python3 -m pip install "jsonschema>=4.0" pyyaml
+          python3 build/verify_framework_references.py
+          python3 build/verify_framework_references.py --mutate
+          python3 build/sync_business_process_framework_refs.py --check
+          python3 build/generate_framework_reference_files.py --check
+          python3 build/test_framework_references.py
+
+      # Gate G10 Pages hold: validate_research_index.py and
+      # validate_research_provenance.py fail if data/ or other Pages-served
+      # paths contain the held working internal gap status field. The
+      # fail-closed Section 7.1 scanner is check_g10_served.py; keep both.
+      - name: Research provenance registry (S24 / S44)
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 build/test_research_provenance.py
+          python3 build/validate_research_index.py
+          python3 build/validate_research_provenance.py
+          python3 build/test_n23_inputs.py
+          python3 build/test_inventory_transitions.py
+          python3 build/test_g10_served.py
+          python3 build/test_check_deployment.py
+
+      - name: Hard Gate G10 served-set scanner (Section 7.1)
+        run: python3 build/check_g10_served.py --repo-root .
+
+      - name: Inventory transition ledger (N-23d)
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+            TARGET="${{ github.base_ref }}"
+            if [ "$TARGET" = "main" ]; then
+              MODE=promotion
+            else
+              MODE=pr
+            fi
+          elif [ "${{ github.event_name }}" = "push" ]; then
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+            if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+              MODE=promotion
+            else
+              MODE=push
+            fi
+          else
+            MODE=pr
+            HEAD="$(git rev-parse HEAD)"
+            BASE="$(git rev-parse HEAD^)"
+          fi
+          echo "N-23d mode=$MODE base=$BASE head=$HEAD"
+          python3 build/inventory_transitions.py --repo-root . --mode "$MODE" --base "$BASE" --head "$HEAD"
+
+      - name: Standards monitor tests
+        run: python3 scripts/test_standards_monitor.py
+
+      - name: Activity-level accountability copy tests
+        run: python3 build/test_accountability_copy.py
+
+      - name: Decision Record appendix regeneration
+        run: python3 build/sync_decision_record_appendix.py --check
+
+      - name: Claims-test page matches build_page.py
+        run: python3 assess/claims-test/build_page.py --check
+
+      - name: Claims-test schema v1.1 compatibility
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 eval/claims-test/test_schema_v1_1.py
+          python3 eval/claims-test/test_run_eval_v1_1.py
 
       - uses: actions/setup-node@v7
         with:
@@ -49,6 +162,67 @@ jobs:
 
       - name: /sources/ mobile overflow (375px)
         run: node scripts/test_sources_overflow.js
+
+      - name: Page hero padding (12px / 8px)
+        run: node scripts/test_page_hero_padding.js
+
+      - name: Red team PDF threat links
+        run: |
+          python3 -m pip install pypdf pymupdf
+          node scripts/test_redteam_pdf_links.js
+
+      - name: Red team Word, Markdown, and CSV exports
+        run: node scripts/test_redteam_exports.js
+
+      - name: Red team optional per-asset scope boundaries
+        run: |
+          git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
+          python3 -m pip install pypdf pymupdf
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer
+          npm install --prefix /tmp/axe-core --no-save axe-core
+          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
+          node scripts/test_redteam_assets.js
+
+      - name: Decision Record Self-Managed ownership round trip
+        run: node scripts/test_decision_record.js
+
+      - name: Decision Record appendix and PDF layout
+        run: |
+          python3 -m pip install pypdf pymupdf
+          npm install --prefix /tmp/axe-core --no-save axe-core
+          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
+          node scripts/test_decision_record_appendix.js
+
+      - name: Decision Record sample JSON files
+        run: node scripts/test_decision_record_samples.js
+
+      - name: Red team sample JSON files
+        run: |
+          npm install --prefix /tmp/axe-core --no-save axe-core
+          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
+          node scripts/test_redteam_samples.js
+
+      - name: Cross-artifact JSON import guards
+        run: node scripts/test_ct01_import_guards.js
+
+      - name: Phase 2 deployment context transfer (S42)
+        run: node scripts/test_deployment_context_phase2.js
+
+      - name: Lifecycle Prompt Builder routing copy matches finding routing
+        run: node scripts/check_lifecycle_routing_drift.js
+
+      - name: No analytics on /llm/test/
+        run: python3 scripts/check_llm_test_no_analytics.py
+
+      - name: Site tool patterns (S40)
+        run: node scripts/test_site_tool_patterns.js
+
+      - name: Stress Test evaluation mode (S43 / CT-06)
+        run: node scripts/test_s43_ct06_stress.js
+
+      - name: Front-end security regression tests
+        run: node scripts/test_frontend_security.js
 
       - name: Attack inventory
         run: python3 build/verify_attack_inventory.py
@@ -73,16 +247,28 @@ jobs:
           python3 build/generate_knowledge_layer.py
           python3 build/generate_sources.py
           python3 build/generate_whitepaper_inventory.py
+          python3 build/build_research_index.py
+          python3 build/build_research_provenance_registry.py
+          python3 build/render_nist_sp2400_101.py
+          python3 build/generate_threat_entries.py
+          python3 build/generate_attack_inventory_static.py
           python3 build/inject_page_metadata.py
           python3 build/inject_chunk_markers.py
           python3 build/sync_llms_full.py
           python3 build/inject_social_metadata.py
+          python3 build/generate_pqc_guide.py
           if ! git diff --quiet; then
             echo "::error::Generated artifacts or page markers are out of date. Run the build/ scripts locally and commit the result."
             git --no-pager diff --stat
             exit 1
           fi
           echo "No drift. Committed artifacts match the generators."
+
+      - name: Inventory provenance two-run cleanliness (X-16)
+        run: python3 build/check_inventory_drift.py --repo-root .
+
+      - name: Threat ID page entries
+        run: python3 scripts/check_threat_entries.py
 
   threat-model:
     runs-on: ubuntu-latest
@@ -118,6 +304,22 @@ jobs:
       - name: Schema, catalog agreement, and export checks
         working-directory: tools/threat-model
         run: python3 tests/test_schema_export.py
+
+      - name: PQC touchpoint schema, labels, and tier counts
+        run: |
+          git fetch --depth=1 origin develop
+          python3 build/generate_pqc_tiers.py --check --baseline-rev origin/develop
+
+      - name: PQC guide static generation
+        run: |
+          python3 build/generate_pqc_guide.py --check
+          python3 build/test_pqc_guide_refresh.py
+
+      - name: PQC lens data and render tests
+        working-directory: tools/threat-model
+        run: |
+          node tests/test_pqc.js
+          node tests/test_pqc_guide.js
 
   relationship-map:
     runs-on: ubuntu-latest

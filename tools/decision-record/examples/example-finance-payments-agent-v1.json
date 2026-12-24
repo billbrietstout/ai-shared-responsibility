@@ -1,0 +1,41 @@
+{
+  "system": "Example finance payments agent (demo)",
+  "org": "Example Payments Desk (fictional)",
+  "vendor": "Example Agent Runtime Vendor (fictional)",
+  "model": "Agent-PaaS",
+  "vertical": "finance",
+  "autonomy": "L3",
+  "override": "T4",
+  "layers": {
+    "L1": {
+      "ownerType": "customer",
+      "otherName": "",
+      "supporting": "Payments operations (fictional)"
+    },
+    "L2": {
+      "ownerType": "provider",
+      "otherName": "",
+      "supporting": "Example Payments Data Office (fictional)"
+    },
+    "L3": {
+      "ownerType": "other",
+      "otherName": "Example Payments Application Team (fictional)",
+      "supporting": ""
+    },
+    "L4": {
+      "ownerType": "provider",
+      "otherName": "",
+      "supporting": "Example Payments security (fictional)"
+    },
+    "L5": {
+      "ownerType": "provider",
+      "otherName": "",
+      "supporting": ""
+    }
+  },
+  "gaps": "Fictional demo with no payment card data. A halt authority can stop a payment run in under 10 seconds. Ledger writes stay out of this Decision Record until the next review. Replace or clear this record before real use.",
+  "decision": "Approved with conditions",
+  "date": "2026-12-23",
+  "approver": "R. Okonkwo, Payments Risk Officer (fictional)",
+  "review": "2027-03-23"
+}

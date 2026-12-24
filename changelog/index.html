@@ -93,7 +93,7 @@
 
       <div class="cadence" role="note">
         <strong>Status and cadence.</strong> This site tracks CoSAI SRF v1.0
-        (released May 28, 2026) and previews v2.0 work in progress. The core
+        (released May 26, 2026) and previews v2.0 work in progress. The core
         framework reference follows official CoSAI and OASIS releases. Industry
         vertical schemas are independently proposed extensions, flagged
         experimental, and are not part of the official CoSAI release.
@@ -108,6 +108,271 @@
       </div>
 
       <!-- December 2026 -->
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 23, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">COSO ICIF 2013 and COBIT 2019 plus COBIT 7 public references (Wave 1)</h2>
+            <p class="rel__desc">
+              Adds a public-metadata catalog for the Committee of Sponsoring
+              Organizations of the Treadway Commission (COSO) Internal Control
+              Integrated Framework (ICIF) 2013 and for Control Objectives for
+              Information and Related Technologies (COBIT) 2019 and COBIT 7.
+              Canonical files:
+              <a href="/data/framework-reference-catalog.json">data/framework-reference-catalog.json</a>
+              and
+              <a href="/data/business-process-framework-mappings.json">data/business-process-framework-mappings.json</a>.
+              Mappings cover the 11 worked business-process examples and the 8
+              business-process attack classes. The threat-model schema version
+              is 0.2.0-draft with optional
+              <code>system.framework_references</code>. COSO Enterprise Risk
+              Management (ERM) 2017 and COSO 2026 generative Artificial
+              Intelligence (AI) guidance stay out of Wave 1. Content review
+              interval is 90 days and is enforced in
+              <code>build/verify_framework_references.py</code>. Weekly
+              standards-monitor stale checks keep the file-wide 180-day
+              threshold in
+              <code>data/regulations.json</code> and
+              <code>scripts/standards_watchlist.json</code>, with a 90-day
+              <code>review_interval_days</code> override only on the COSO ICIF
+              2013, COBIT 2019, and COBIT 7 entries. Catalog titles are
+              site-synthesized with a watchlist until they are checked against
+              the official COSO ICIF 2013 publication, the official COBIT 2019
+              publication, and ISACA COBIT 7 Basic Access. COBIT 7 titles are
+              not copied from COBIT 2019 as if verified. Example YAML comments,
+              including legal disclaimers, are preserved.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 22, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Finding routing reference: OWASP AIVSS v1.0 and schema 0.2.0</h2>
+            <p class="rel__desc">
+              <a href="/data/finding-routing.json">data/finding-routing.json</a>
+              schema version changes from 0.1 to 0.2.0. The Open Worldwide
+              Application Security Project (OWASP) Agentic AI Vulnerability
+              Scoring System (AIVSS) source is updated to version 1.0 (published
+              December 22, 2026). New keys: routing_basis, plus scoring_model,
+              missing_evidence, previous_version, and conformance_level_2 under
+              sources.aivss. The catalog record count is corrected from 20 to 26
+              to include Self-Managed entries. Severity still belongs to AIVSS
+              and the Common Vulnerability Scoring System (CVSS); this file still
+              routes each finding to one accountable persona per layer per
+              operating model.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 21, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Decision Record Scope and Interpretation appendix</h2>
+            <p class="rel__desc">
+              The Accountability Decision Record now ends each PDF export and the
+              offline Word template with a one-page Scope and Interpretation
+              appendix. The record table is labeled as a layer summary, PDF
+              export wraps long values and paginates instead of clipping, and
+              discovery copy no longer describes the export as a one-page
+              attestation.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 18, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Accountability wording on tools and industry how-to pages</h2>
+            <p class="rel__desc">
+              Site-written pages now use accountability summaries, activity-level
+              accountability assignments, and Risk, Obligation, Control, Accountable
+              (ROCA) where they previously used Responsible, Accountable, Consulted,
+              Informed (RACI) matrix language. The Stress Test tool, Governance
+              Schemas pages, Regulation Discovery wizard copy, finance and
+              manufacturing how-to guides, National Institute of Standards and
+              Technology (NIST) Artificial Intelligence (AI) Risk Management
+              Framework role mapping, and OpenClaw skill keywords were updated.
+              Stable identifiers such as SRF_LAYER_RACI are unchanged.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Homepage capability finder link spacing and tap target</h2>
+            <p class="rel__desc">
+              The homepage Interactive tools section now adds top spacing above
+              the
+              <a href="/capabilities/">Find a security capability by task</a>
+              link so it matches nearby paragraph rhythm, and the link meets a
+              44 pixel minimum touch height on small screens.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 16, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Red Team scoping PDF summary rows and sign-off wrap</h2>
+            <p class="rel__desc">
+              The
+              <a href="/tools/redteam-scope/">Red Team Scoping Tool</a>
+              Portable Document Format (PDF) now wraps the top summary fields
+              (target org, testing party, provider, operating model, industry,
+              autonomy, and window) and the bottom sign-off lines (authorizer,
+              date, and re-scope by) so long values stay inside the right margin
+              and the authorizer block stays left of the date column.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Red Team scoping PDF margin, paging, and JSON import limits</h2>
+            <p class="rel__desc">
+              The
+              <a href="/tools/redteam-scope/">Red Team Scoping Tool</a>
+              wraps every Portable Document Format (PDF) line at the correct
+              font size so text stays inside the right margin. Very long records
+              still use the multi-page Letter layout with page breaks that keep
+              body text above the footer. JavaScript Object Notation (JSON)
+              import now shortens overlong rules and evidence notes to the same
+              limits as the form and tells you which fields were shortened.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Red Team scoping PDF export on one page</h2>
+            <p class="rel__desc">
+              The
+              <a href="/tools/redteam-scope/">Red Team Scoping Tool</a>
+              PDF download is now one tall page with Letter width (612 pt).
+              The page height matches the scoping record plus a bottom margin.
+              The date and version line appears once at the bottom, without
+              page numbers. If the record would exceed the PDF viewer height
+              limit, the tool keeps the prior multi-page Letter layout.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Red Team Scoping Tool JSON import guide</h2>
+            <p class="rel__desc">
+              The
+              <a href="/tools/redteam-scope/json-input/">JSON import guide</a>
+              explains how Export JSON and Import JSON work on the
+              <a href="/tools/redteam-scope/">Red Team Scoping Tool</a>,
+              lists the fields in the export, and shows a short example record.
+              The tool page links to the guide near the JSON buttons.
+              Import now asks for confirmation before it replaces a form that already has entries.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 10, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Synthesis adds post-quantum cryptography</h2>
+            <p class="rel__desc">
+              The
+              <a href="/agentic-ai-security/#post-quantum-cryptography">agentic AI security synthesis</a>
+              adds section 23, Post-Quantum Cryptography and Cryptographic Agility.
+              Three existing principles move from MCP protocol security into that section.
+              The cited paper count stays at 70.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Post-quantum cryptography in the synthesis, catalogs, and LLM indexes</h2>
+            <p class="rel__desc">
+              The
+              <a href="/agentic-ai-security/#mcp-security">agentic AI security synthesis</a>
+              section on MCP protocol security now carries post-quantum cryptography
+              placement, including NIST IR 8547 (final, October 2026) federal deadlines
+              for high value assets and high impact systems: post-quantum key
+              establishment by December 31, 2030, and post-quantum digital signatures
+              by December 31, 2031.
+              Separately, NIST IR 8547 says quantum-vulnerable public-key algorithms
+              will be deprecated after 2030 and disallowed under NIST standards and
+              guidelines after 2035. On December 3, 2026, NIST said it will release
+              a more aggressive timeline.
+              The threat catalog adds
+              <code>harvestnowdecryptlater</code> (L2 AI Information, also affects L4
+              AI Platform) and <code>irreplaceablesignatures</code> (L5 AI Model
+              Provider, also affects L4 AI Platform). The published catalogs now list 181 agentic principles and 80
+              threat crosswalk rows. The agentic principle catalog adds
+              <code>risks</code> and <code>obligations</code> for
+              <code>inventory-cryptographic-surfaces</code>,
+              <code>do-not-build-own-pqc</code>, and
+              <code>long-lived-data-harvest-now-decrypt-later</code>.
+              Root <code>llms.txt</code> and <code>llms-full.txt</code> now point
+              readers to this coverage.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Attack inventory pins ATLAS v2026.11</h2>
+            <p class="rel__desc">
+              Attack inventory 0.6.1 pins MITRE ATLAS v2026.11, released
+              November 27, 2026. <code>AML.T0018.002</code> moves to
+              <code>AML.T0148</code>, <code>AML.T0024.001</code> moves to
+              <code>AML.T0137.002</code>, and <code>AML.T0056</code> moves to
+              <code>AML.T0085.003</code>. <code>AML.T0057</code> was divided:
+              training-data extraction keeps <code>AML.T0137.003</code> as the
+              exact fit and also cites <code>AML.T0085.002</code>, the official
+              successor. The exposed-control-interface ref moves from
+              <code>AML.T0049</code> to <code>AML.T0132</code>. Backdoored model
+              trigger adds <code>AML.T0147</code> as exact and grades
+              <code>AML.T0018.000</code> closest. Model extraction cites
+              <code>AML.T0005.001</code> as exact and <code>AML.T0144</code> as
+              closest. Reasoning-block replay drops <code>AML.T0024.002</code>
+              and cites <code>AML.T0085.002</code> as closest. Zero-click
+              exfiltration cites <code>AML.T0136</code> as closest. Cross-tenant
+              leakage cites <code>AML.T0085.002</code> as closest. The
+              <a href="/framework/attack-inventory/#limits">known limits</a>
+              name those moves.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 7, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Start here path for first-time visitors</h2>
+            <p class="rel__desc">
+              The home page and a new <a href="/start/">Start here</a> hub guide
+              new readers through three short explainers on prior art, agent
+              identity, and vulnerability management. Each step links into the
+              framework reference, synthesis, tools, and lifecycle pages with a
+              Go deeper list at the end.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <div class="rel">
         <div class="rel__meta">
           <div class="rel__date">December 1, 2026</div>
@@ -249,8 +514,8 @@
               session smuggling, and malicious LLM API routers. The first three
               split from MCP tool poisoning, indirect prompt injection, and
               agent config credential exposure, and the
-              <a href="/framework/attack-inventory/#splits">attack inventory</a>
-              page states the check that separates each pair.
+              <a href="https://aisharedresponsibility.com/data/attack-inventory.json">data file</a>
+              states the check that separates each pair.
               <code>AML.CS0049</code> moves to skill poisoning. The router class
               has no threat crosswalk row, so 12 of 50 classes now lack one.
             </p>
@@ -548,7 +813,7 @@
         </div>
         <div class="rel__body">
           <div class="rel__entry">
-            <h2 class="rel__title">CoSAI SRF v1.0 (released May 28, 2026)</h2>
+            <h2 class="rel__title">CoSAI SRF v1.0 (released May 26, 2026)</h2>
             <p class="rel__desc">
               Adopted official Section 3 language, added announcement links,
               removed Draft v0.7 references, and corrected the EU AI Act framing

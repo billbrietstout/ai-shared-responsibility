@@ -12,6 +12,52 @@ from risk_obligation_links import derived_control_rows
 from roca_orphans import cited_requirement_ids, control_slug, load_inputs, repo_root
 
 SRF_MODELS = ("AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS")
+PRESERVE_KEYS = (
+    "source",
+    "site_entry",
+    "accountability_status",
+    "related_risks",
+    "related_threats",
+    "site_defined_risk",
+    "layer_rationale_short",
+    "mapping_notes",
+    "cited_provisions",
+    "taxonomy_crosswalk",
+    "name",
+    "accountability",
+    "obligations",
+    "related_controls",
+    "applicability",
+    "industry_relevance",
+    "provenance",
+    "partial_coverage_note",
+    "uncovered_requirement_note",
+    "test_scenarios",
+)
+
+
+def preserve_existing_fields(stubs, previous_by_id):
+    """Keep provenance fields and original key order after a rebuild."""
+    for index, threat in enumerate(stubs):
+        old = previous_by_id.get(threat["id"])
+        if not old:
+            continue
+        merged = copy.deepcopy(old)
+        for key, value in threat.items():
+            if key in PRESERVE_KEYS:
+                continue
+            merged[key] = copy.deepcopy(value)
+        for key in PRESERVE_KEYS:
+            if key in old:
+                merged[key] = copy.deepcopy(old[key])
+        stubs[index] = merged
+
+
+def restore_original_order(doc, previous_ids):
+    by_id = {row["id"]: row for row in doc["threats"]}
+    ordered = [by_id[tid] for tid in previous_ids if tid in by_id]
+    extras = [row for row in doc["threats"] if row["id"] not in set(previous_ids)]
+    doc["threats"] = ordered + extras
 
 L4_ACCOUNTABILITY_TEMPLATE = {
     "AI-SaaS": {
@@ -177,6 +223,8 @@ def wire_traceable_obligations(threat, req_ids, allowed):
         for row in rows:
             related.add(row["control"])
     threat["obligations"] = links
+    for cid in threat.get("related_controls") or []:
+        related.add(cid)
     threat["related_controls"] = sorted(related)
 
 
@@ -303,7 +351,7 @@ RISK_SPECS = [
     },
     {
         "id": "unregisteredclinicalplatform",
-        "name": "Clinical AI platform interoperability capabilities not registered",
+        "name": "Clinical Application Programming Interface (API) application registration or documentation missing",
         "srf_layer": "L4",
         "affected_layers": ["L4", "L3"],
         "impact": "Opaque clinical AI interfaces in production",
@@ -458,6 +506,8 @@ def main():
     controls_by_full = load_controls_by_full(root)
     threats_path = root / "data" / "threats.json"
     doc = json.loads(threats_path.read_text(encoding="utf-8"))
+    previous_ids = [t["id"] for t in doc["threats"]]
+    previous_by_id = {t["id"]: t for t in doc["threats"]}
     draft_ids = {spec["id"] for spec in RISK_SPECS}
     doc["threats"] = [t for t in doc["threats"] if t["id"] not in draft_ids]
     by_req, _ = load_control_index(root)
@@ -483,7 +533,9 @@ def main():
         wire_traceable_obligations(threat, threat.pop("_req_ids"), allowed)
         template = threat.pop("_accountability_template")
         align_accountability(threat, controls_by_full, template)
+    preserve_existing_fields(stubs, previous_by_id)
     doc["threats"] = [t for t in doc["threats"] if t["id"] not in draft_ids] + stubs
+    restore_original_order(doc, previous_ids)
     new_rows = stubs
     doc["count"] = len(doc["threats"])
     layer_counts = {layer: 0 for layer in ("L1", "L2", "L3", "L4", "L5")}

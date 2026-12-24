@@ -17,6 +17,9 @@
   // ─── 1. config / state ───────────────────────────────────────────────────
   const STEP_COUNT = 4;
   const STEP_LABELS = ['Scope', 'System', 'Impact', 'Results'];
+  const NATIVE_IMPORT_MAX_BYTES = 1048576;
+  const REGULATION_DISCOVERY_ARTIFACT_TYPE = 'srf-regulation-discovery';
+  const DEPLOYMENT_CONTEXT_ARTIFACT_TYPE = 'srf-deployment-context';
 
   let DATA = null;
   let STORAGE_KEY = null;
@@ -618,6 +621,200 @@
     return 5;
   }
 
+  function riskBandLabel(score) {
+    if (score >= 80) return 'Critical';
+    if (score >= 60) return 'High';
+    if (score >= 40) return 'Medium';
+    if (score >= 20) return 'Low';
+    return 'Very low';
+  }
+
+  function cloneInputs(i) {
+    return JSON.parse(JSON.stringify(i));
+  }
+
+  function isPlainObject(v) {
+    return !!v && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function isForbiddenKey(key) {
+    return key === '__proto__' || key === 'constructor' || key === 'prototype';
+  }
+
+  function copyAllowlistedInputs(inputs) {
+    const defaults = emptyState().inputs;
+    const next = emptyState().inputs;
+    if (!isPlainObject(inputs)) return next;
+    Object.keys(defaults).forEach((key) => {
+      if (isForbiddenKey(key)) return;
+      if (!Object.prototype.hasOwnProperty.call(inputs, key)) return;
+      const value = inputs[key];
+      if (Array.isArray(defaults[key])) {
+        next[key] = Array.isArray(value)
+          ? value.filter((item) => typeof item === 'string' || typeof item === 'boolean' || typeof item === 'number')
+          : defaults[key];
+      } else if (typeof defaults[key] === 'boolean') {
+        next[key] = value === true;
+      } else if (typeof defaults[key] === 'string') {
+        next[key] = typeof value === 'string' ? value : defaults[key];
+      }
+    });
+    return next;
+  }
+
+  function regulationImportError(parsed) {
+    if (!isPlainObject(parsed) || !isPlainObject(parsed.inputs)) {
+      return 'This file is not a Regulation Discovery export. Import needs a JSON object with an inputs object. This form was left unchanged.';
+    }
+    if (Object.prototype.hasOwnProperty.call(parsed, 'artifact_type')) {
+      if (parsed.artifact_type === DEPLOYMENT_CONTEXT_ARTIFACT_TYPE) {
+        return 'This file is a deployment context transfer file, not a Regulation Discovery export. This form was left unchanged.';
+      }
+      if (parsed.artifact_type !== REGULATION_DISCOVERY_ARTIFACT_TYPE) {
+        return 'This file is not a Regulation Discovery export. Its artifact type does not match this tool. This form was left unchanged.';
+      }
+    }
+    return '';
+  }
+
+  function listValues(list) {
+    return (list || []).map((o) => o.value);
+  }
+
+  function offeredEuEntityValues() {
+    return [''].concat(['NOT_APPLICABLE']).concat(listValues(DATA.euEntityTypes));
+  }
+
+  function applyEuNotApplicableToggle(i, checked) {
+    i.euNotApplicable = checked;
+    if (checked) {
+      i.euEstablished = false;
+      i.euExclusion = '';
+      i.euEntity = 'NOT_APPLICABLE';
+      i.euTransparencyTypes = [];
+    }
+  }
+
+  function toggleArrayValue(arr, value) {
+    const next = (arr || []).slice();
+    const idx = next.indexOf(value);
+    if (idx >= 0) next.splice(idx, 1);
+    else next.push(value);
+    return next;
+  }
+
+  function oneAnswerVariants(i) {
+    const variants = [];
+    const selects = {
+      deployment: listValues(DATA.deployments),
+      assetType: listValues(DATA.assetTypes),
+      euEntity: offeredEuEntityValues(),
+      autonomyLevel: listValues(DATA.autonomyLevels),
+      euResidentsData: ['Yes', 'No', 'Unknown'],
+      expectedRiskLevel: listValues(DATA.riskLevels),
+    };
+    Object.keys(selects).forEach((key) => {
+      selects[key].forEach((val) => {
+        if (val === i[key]) return;
+        const next = cloneInputs(i);
+        next[key] = val;
+        variants.push(next);
+      });
+    });
+    ['euNotApplicable', 'euEstablished', 'decisionsAffectingPeople', 'vulnerablePopulations'].forEach((key) => {
+      const next = cloneInputs(i);
+      if (key === 'euNotApplicable') applyEuNotApplicableToggle(next, !i.euNotApplicable);
+      else next[key] = !i[key];
+      variants.push(next);
+    });
+    listValues(DATA.verticals).forEach((val) => {
+      const next = cloneInputs(i);
+      next.verticals = toggleArrayValue(next.verticals, val);
+      variants.push(next);
+    });
+    listValues(DATA.dataTypes).forEach((val) => {
+      const next = cloneInputs(i);
+      next.dataTypes = toggleArrayValue(next.dataTypes, val);
+      variants.push(next);
+    });
+    return variants;
+  }
+
+  function analyzeSensitivity(i) {
+    const flags = deriveFlags(i);
+    const S = computeRiskScore(i, flags);
+    const risk = riskBandLabel(S);
+    const mat = maturityFor(S);
+    const riskOthers = {};
+    const matOthers = {};
+    oneAnswerVariants(i).forEach((next) => {
+      const f = deriveFlags(next);
+      const s = computeRiskScore(next, f);
+      const r = riskBandLabel(s);
+      const m = maturityFor(s);
+      if (r !== risk) riskOthers[r] = true;
+      if (m !== mat) matOthers[m] = true;
+    });
+    const riskOrder = ['Very low', 'Low', 'Medium', 'High', 'Critical'];
+    const riskLabels = riskOrder.filter((label) => riskOthers[label]);
+    const matLabels = Object.keys(matOthers).map(Number).sort((a, b) => a - b).map((n) => 'M' + n);
+    return {
+      risk_near_boundary: riskLabels.length > 0,
+      risk_boundary_label: riskLabels.length ? riskLabels.join(' or ') : null,
+      maturity_near_boundary: matLabels.length > 0,
+      maturity_boundary_label: matLabels.length ? matLabels.join(' or ') : null,
+    };
+  }
+
+  function computeExportResults() {
+    if (missingForAllSteps().length) return null;
+    const i = state.inputs;
+    const { regulations } = classifyRegulations(i);
+    const flags = deriveFlags(i);
+    const riskScore = computeRiskScore(i, flags);
+    const maturity = maturityFor(riskScore);
+    const mandatory = regulations.filter((r) => r.applicability === 'MANDATORY');
+    const likely = regulations.filter((r) => r.applicability === 'LIKELY');
+    const recommended = regulations.filter((r) => r.applicability === 'RECOMMENDED');
+    const sens = analyzeSensitivity(i);
+    return {
+      risk_score: riskScore,
+      risk_interpretation: riskInterpretation(riskScore),
+      maturity_level: maturity,
+      regulations: regulations.map((r) => ({ code: r.code, applicability: r.applicability })),
+      applicable_regulation_count: regulations.length,
+      mandatory_count: mandatory.length,
+      likely_count: likely.length,
+      recommended_count: recommended.length,
+      site_estimate: true,
+      risk_near_boundary: sens.risk_near_boundary,
+      risk_boundary_label: sens.risk_boundary_label,
+      maturity_near_boundary: sens.maturity_near_boundary,
+      maturity_boundary_label: sens.maturity_boundary_label,
+    };
+  }
+
+  function buildExportPayload() {
+    return {
+      version: DATA.meta.version,
+      inputs: state.inputs,
+      results: computeExportResults(),
+      computed_in_browser: true,
+    };
+  }
+
+  function setBoundaryNote(id, show, text) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (show && text) {
+      el.textContent = text;
+      el.hidden = false;
+    } else {
+      el.textContent = '';
+      el.hidden = true;
+    }
+  }
+
   function aggregateControls(regulations) {
     const byCode = {};
     regulations.forEach((reg) => {
@@ -727,6 +924,27 @@
     setText('#risk-score', String(result.riskScore) + '/100');
     setText('#risk-interp', riskInterpretation(result.riskScore));
     setText('#maturity-level', 'M' + result.maturity);
+    const sens = analyzeSensitivity(state.inputs);
+    const siteDefined = ' Risk bands and maturity levels are site-defined.';
+    if (sens.risk_near_boundary) {
+      setBoundaryNote(
+        'risk-boundary-note',
+        true,
+        'Changing one answer could move this risk score to ' + sens.risk_boundary_label + '.' + siteDefined
+      );
+    } else {
+      setBoundaryNote('risk-boundary-note', false);
+    }
+    if (sens.maturity_near_boundary) {
+      setBoundaryNote(
+        'maturity-boundary-note',
+        true,
+        'Changing one answer could move this maturity estimate to ' + sens.maturity_boundary_label + '.' +
+          (sens.risk_near_boundary ? '' : siteDefined)
+      );
+    } else {
+      setBoundaryNote('maturity-boundary-note', false);
+    }
     setText('#reg-count', String(result.regulations.length));
     setText('#mandatory-count', String(result.mandatory.length));
     setText('#likely-count', String(result.likely.length));
@@ -799,8 +1017,8 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) { reflectInputs(); return; }
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.inputs) {
-        state.inputs = Object.assign(emptyState().inputs, parsed.inputs);
+      if (parsed && isPlainObject(parsed.inputs)) {
+        state.inputs = copyAllowlistedInputs(parsed.inputs);
         state.step = Math.max(1, Math.min(STEP_COUNT, parsed.step || 1));
         state.maxStep = Math.max(state.step, parsed.maxStep || 1);
       }
@@ -812,7 +1030,7 @@
 
   function exportJson() {
     const blob = new Blob(
-      [JSON.stringify({ version: DATA.meta.version, inputs: state.inputs }, null, 2)],
+      [JSON.stringify(buildExportPayload(), null, 2)],
       { type: 'application/json' }
     );
     const a = document.createElement('a');
@@ -829,12 +1047,20 @@
   function importJson(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    if (file.size > NATIVE_IMPORT_MAX_BYTES) {
+      alert('This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged.');
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result || '{}'));
-        if (parsed && parsed.inputs) {
-          state.inputs = Object.assign(emptyState().inputs, parsed.inputs);
+        const message = regulationImportError(parsed);
+        if (message) {
+          alert(message);
+        } else {
+          state.inputs = copyAllowlistedInputs(parsed.inputs);
           reflectInputs();
           persist();
           render();
@@ -943,14 +1169,31 @@
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(slate800[0], slate800[1], slate800[2]);
     doc.text('Risk score: ' + lastResult.riskScore + '/100', M + 4, y + 8);
-    doc.text('Est. maturity: M' + lastResult.maturity, M + 70, y + 8);
+    doc.text('Est. maturity (site estimate): M' + lastResult.maturity, M + 70, y + 8);
     doc.text('Applicable regulations: ' + lastResult.regulations.length, M + 130, y + 8);
     doc.setFontSize(8);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(slate500[0], slate500[1], slate500[2]);
     doc.text(pdfSafe(riskInterpretation(lastResult.riskScore)), M + 4, y + 15);
     doc.text('Mandatory: ' + lastResult.mandatory.length + ' · Likely: ' + lastResult.likely.length + ' · Recommended: ' + lastResult.recommended.length, M + 70, y + 15);
-    y += 28;
+    y += 24;
+    const sens = analyzeSensitivity(lastResult.inputs || state.inputs);
+    const siteLines = ['Site estimate, not a regulatory classification.'];
+    if (sens.risk_near_boundary) {
+      siteLines.push('Changing one answer could move this risk score to ' + sens.risk_boundary_label + '.');
+    }
+    if (sens.maturity_near_boundary) {
+      siteLines.push('Changing one answer could move this maturity estimate to ' + sens.maturity_boundary_label + '.');
+    }
+    if (sens.risk_near_boundary || sens.maturity_near_boundary) {
+      siteLines.push('Risk bands and maturity levels are site-defined.');
+    }
+    doc.setFontSize(8);
+    siteLines.forEach((line) => {
+      const wrapped = doc.splitTextToSize(pdfSafe(line), W - 2 * M);
+      wrapped.forEach((w) => { doc.text(w, M, y); y += 4; });
+    });
+    y += 4;
 
     // Regulations list
     doc.setFontSize(11);
@@ -1017,6 +1260,20 @@
       y += 2;
     });
 
+    const disclaimer = 'Screening aid only. The risk score, its bands, and the maturity estimate are defined by this site. They are not legal advice and not a regulatory decision. Confirm applicability with qualified counsel.';
+    const discWrapped = doc.splitTextToSize(pdfSafe(disclaimer), W - 2 * M);
+    if (y + discWrapped.length * 4 > H - 16) {
+      doc.addPage();
+      y = M;
+    }
+    doc.setFontSize(8);
+    doc.setTextColor(slate500[0], slate500[1], slate500[2]);
+    discWrapped.forEach((w) => {
+      if (y > H - 16) { doc.addPage(); y = M; }
+      doc.text(w, M, y);
+      y += 4;
+    });
+
     // Footer
     doc.setFontSize(7);
     doc.setTextColor(slate500[0], slate500[1], slate500[2]);
@@ -1024,4 +1281,23 @@
 
     doc.save(DATA.meta.pdfFilename);
   }
+
+  window.__srfRegulationDiscoveryTest = {
+    setInputs: function (inputs) {
+      state.inputs = Object.assign(emptyState().inputs, cloneInputs(inputs));
+      reflectInputs();
+      persist();
+    },
+    run: runDiscovery,
+    exportPayload: buildExportPayload,
+    missing: missingForAllSteps,
+    analyze: function () { return analyzeSensitivity(state.inputs); },
+    computeResults: computeExportResults,
+    getInputs: function () { return cloneInputs(state.inputs); },
+    generatePDF: generatePDF,
+    goToStep: function (n) {
+      state.maxStep = Math.max(state.maxStep, n);
+      goToStep(n);
+    },
+  };
 })();

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Security Capabilities · AI Shared Responsibility</title>
+    <meta name="description" content="Find AI security assessment, threat modeling, red team scoping, regulatory discovery, and accountability workflows by task. See required inputs, outputs, and limitations." />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://aisharedresponsibility.com/capabilities/" />
+    <link rel="alternate" type="application/json" href="/data/capabilities.json" />
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <style>
+      .capability-entry {
+        border-top: 1px solid var(--slate-200);
+        padding-block: var(--sp-6);
+        overflow-wrap: anywhere;
+      }
+      .capability-entry h2 { margin: 0 0 var(--sp-3); }
+      .capability-entry dl { margin: var(--sp-4) 0; }
+      .capability-entry dt { font-weight: 600; }
+      .capability-entry dd { margin: 0 0 var(--sp-3); }
+      .capability-entry p { margin-block: var(--sp-3); }
+    </style>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="AI Security Capabilities · AI Shared Responsibility" />
+    <meta property="og:description" content="Find AI security assessment, threat modeling, red team scoping, regulatory discovery, and accountability workflows by task. See required inputs, outputs, and limitations." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/capabilities/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
+    <!-- llm:meta -->
+    <meta name="llm:type" content="page" />
+    <meta name="llm:canonical-id" content="srf.page.capabilities" />
+    <meta name="llm:concepts" content="srf.framework.cosai-srf" />
+    <!-- /llm:meta -->
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <script type="module" src="/shared/components.js"></script>
+    <site-nav current="tools"></site-nav>
+    <header class="page-hero" data-llm="summary">
+      <div class="page-hero__inner">
+        <h1 class="page-hero__title">AI security capabilities</h1>
+        <p class="page-hero__lede">Choose the method or tool that matches your task. This directory describes what you can do, the information each capability needs, and what it produces.</p>
+      </div>
+    </header>
+    <main id="main" class="page-body">
+      <p>For AI assistants and developers: use the <a href="/data/capabilities.json">machine-readable capability registry (JSON)</a> or the <a href="/llms.txt">site index for LLMs</a>. The registry is a discovery interface, not an execution API or authorization to conduct testing. Browser applications require actual execution for deterministic results.</p>
+      <!-- capability-directory:start -->
+      <section class="capability-entry" id="whitepaper-assessment" data-llm="whitepaper-assessment" aria-labelledby="whitepaper-assessment-title">
+        <h2 id="whitepaper-assessment-title"><a href="https://aisharedresponsibility.com/assess/whitepaper-assessment/">Whitepaper Assessment (v2.2)</a></h2>
+        <p>AI assistant workflow</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>review an AI security whitepaper; check technical accuracy and citations</dd>
+          <dt>Required inputs</dt>
+          <dd>complete paper</dd>
+          <dt>Outputs</dt>
+          <dd>ranked assessment report</dd>
+          <dt>Limitations</dt>
+          <dd>Use the published prompt and catalogs; distinguish actual evidence from stylistic observations.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="claims-test" data-llm="claims-test" aria-labelledby="claims-test-title">
+        <h2 id="claims-test-title"><a href="https://aisharedresponsibility.com/assess/claims-test/">Claims Test (v1.1.0)</a></h2>
+        <p>AI assistant workflow</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>validate draft security claims; find omitted attack classes; generate document review suggestions</dd>
+          <dt>Required inputs</dt>
+          <dd>draft body; channel</dd>
+          <dt>Outputs</dt>
+          <dd>Markdown ROCA report; suggestion packets</dd>
+          <dt>Limitations</dt>
+          <dd>Run separately from Whitepaper Assessment. Optional SRF and vertical tracks require supplied inputs.</dd>
+        </dl>
+        <p><a href="https://aisharedresponsibility.com/assess/claims-test/prompts.json">Prompt pack</a></p>
+        <p><a href="https://aisharedresponsibility.com/eval/claims-test/schema.json">Output schema</a></p>
+      </section>
+      <section class="capability-entry" id="diagram-threat-model" data-llm="diagram-threat-model" aria-labelledby="diagram-threat-model-title">
+        <h2 id="diagram-threat-model-title"><a href="https://aisharedresponsibility.com/tools/prompts/threat-model/">AI-Enabled System Threat Modeling (v3.2)</a></h2>
+        <p>AI assistant workflow</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>threat-model an architecture diagram; create a threat matrix from a system representation</dd>
+          <dt>Required inputs</dt>
+          <dd>system representation; representation type</dd>
+          <dt>Outputs</dt>
+          <dd>Markdown; JSON; CSV; Mermaid</dd>
+          <dt>Limitations</dt>
+          <dd>Optional tracks and catalog coverage require the inputs specified by the pack. Do not substitute the layer-cascade engine.</dd>
+        </dl>
+        <p><a href="https://aisharedresponsibility.com/tools/prompts/threat-model/prompts.json">Prompt pack</a></p>
+        <p><a href="https://aisharedresponsibility.com/tools/prompts/threat-model/representation.schema.json">Input schema</a></p>
+        <p><a href="https://aisharedresponsibility.com/eval/threat-model/schema.json">Output schema</a></p>
+      </section>
+      <section class="capability-entry" id="layer-threat-model" data-llm="layer-threat-model" aria-labelledby="layer-threat-model-title">
+        <h2 id="layer-threat-model-title"><a href="https://aisharedresponsibility.com/tools/threat-model/">Layer-by-Layer Threat Model</a></h2>
+        <p>Browser application</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>threat-model a business process; assess cascading failures across SRF layers</dd>
+          <dt>Required inputs</dt>
+          <dd>system components and relationships</dd>
+          <dt>Outputs</dt>
+          <dd>layered threat model; cascade analysis</dd>
+          <dt>Limitations</dt>
+          <dd>Prototype: validate owners and obligations; use the actual engine for cascade results.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="pqc-overlay" data-llm="pqc-overlay" aria-labelledby="pqc-overlay-title">
+        <h2 id="pqc-overlay-title"><a href="https://aisharedresponsibility.com/tools/threat-model/pqc-guide/">PQC Threat Model Overlay</a></h2>
+        <p>Browser application</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>assess post-quantum cryptographic exposure; plan PQC migration touchpoints</dd>
+          <dt>Required inputs</dt>
+          <dd>system cryptographic surfaces</dd>
+          <dt>Outputs</dt>
+          <dd>PQC exposure analysis</dd>
+          <dt>Limitations</dt>
+          <dd>Use the linked threat-model lens; verify dates and applicability.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="redteam-scope" data-llm="redteam-scope" aria-labelledby="redteam-scope-title">
+        <h2 id="redteam-scope-title"><a href="https://aisharedresponsibility.com/tools/redteam-scope/">Red Team Scoping</a></h2>
+        <p>Browser application</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>scope an AI red team engagement; identify test authorization boundaries and finding owners</dd>
+          <dt>Required inputs</dt>
+          <dd>target system; operating model</dd>
+          <dt>Outputs</dt>
+          <dd>scoping record; importable JSON</dd>
+          <dt>Limitations</dt>
+          <dd>Scope is not permission to test; use the published import guide and validate in the application.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="vendor-risk" data-llm="vendor-risk" aria-labelledby="vendor-risk-title">
+        <h2 id="vendor-risk-title"><a href="https://aisharedresponsibility.com/tools/vendor-risk/">Vendor Risk Assessment</a></h2>
+        <p>Reference</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>assess an AI supplier; perform third-party AI risk assessment</dd>
+          <dt>Required inputs</dt>
+          <dd>supplier category; deployment context</dd>
+          <dt>Outputs</dt>
+          <dd>risk and evidence checklist</dd>
+          <dt>Limitations</dt>
+          <dd>Does not attest to vendor compliance.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="regulation-discovery" data-llm="regulation-discovery" aria-labelledby="regulation-discovery-title">
+        <h2 id="regulation-discovery-title"><a href="https://aisharedresponsibility.com/tools/regulation-discovery/">Regulation Discovery</a></h2>
+        <p>Browser application</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>determine applicable AI regulations; identify regulatory obligations</dd>
+          <dt>Required inputs</dt>
+          <dd>jurisdiction; deployment context; risk tier</dd>
+          <dt>Outputs</dt>
+          <dd>regulatory profile</dd>
+          <dt>Limitations</dt>
+          <dd>Verify applicability and current authoritative sources.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="controls-assessment" data-llm="controls-assessment" aria-labelledby="controls-assessment-title">
+        <h2 id="controls-assessment-title"><a href="https://aisharedresponsibility.com/tools/controls-assessment/">Controls Assessment</a></h2>
+        <p>Browser application</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>assess AI security controls; identify control coverage gaps</dd>
+          <dt>Required inputs</dt>
+          <dd>control implementation evidence</dd>
+          <dt>Outputs</dt>
+          <dd>control assessment</dd>
+          <dt>Limitations</dt>
+          <dd>Do not infer implemented controls without evidence.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="accountability-analysis" data-llm="accountability-analysis" aria-labelledby="accountability-analysis-title">
+        <h2 id="accountability-analysis-title"><a href="https://aisharedresponsibility.com/tools/srf-stress/">SRF Stress Test</a></h2>
+        <p>Prompt builder</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>determine who is accountable; assess a deployment against SRF</dd>
+          <dt>Required inputs</dt>
+          <dd>deployment description</dd>
+          <dt>Outputs</dt>
+          <dd>accountability analysis prompt</dd>
+          <dt>Limitations</dt>
+          <dd>Resolve exactly one accountable party per activity; a prompt is not an attestation.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="policy-pyramid" data-llm="policy-pyramid" aria-labelledby="policy-pyramid-title">
+        <h2 id="policy-pyramid-title"><a href="https://aisharedresponsibility.com/tools/policy-pyramid/">Policy Pyramid</a></h2>
+        <p>Browser application</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>map governance policies; identify policy hierarchy gaps</dd>
+          <dt>Required inputs</dt>
+          <dd>policy documents</dd>
+          <dt>Outputs</dt>
+          <dd>policy mapping</dd>
+          <dt>Limitations</dt>
+          <dd>Does not establish policy approval.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="decision-record" data-llm="decision-record" aria-labelledby="decision-record-title">
+        <h2 id="decision-record-title"><a href="https://aisharedresponsibility.com/tools/decision-record/">Accountability Decision Record</a></h2>
+        <p>Browser application</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>document accountability and residual risk; evaluate deployment readiness</dd>
+          <dt>Required inputs</dt>
+          <dd>deployment; operating model; named accountable parties</dd>
+          <dt>Outputs</dt>
+          <dd>decision record</dd>
+          <dt>Limitations</dt>
+          <dd>Human sign-off is required; do not imply approval.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="incident-response" data-llm="incident-response" aria-labelledby="incident-response-title">
+        <h2 id="incident-response-title"><a href="https://aisharedresponsibility.com/tools/ir-playbooks/">Incident Response Playbooks</a></h2>
+        <p>Reference</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>identify incident response responsibilities; find an AI incident playbook</dd>
+          <dt>Required inputs</dt>
+          <dd>incident scenario; operating model</dd>
+          <dt>Outputs</dt>
+          <dd>response guidance</dd>
+          <dt>Limitations</dt>
+          <dd>Adapt to authorized incident procedures.</dd>
+        </dl>
+      </section>
+      <section class="capability-entry" id="security-synthesis" data-llm="security-synthesis" aria-labelledby="security-synthesis-title">
+        <h2 id="security-synthesis-title"><a href="https://aisharedresponsibility.com/agentic-ai-security/">AI and Agent Security Synthesis</a></h2>
+        <p>Reference</p>
+        <dl>
+          <dt>Use for</dt>
+          <dd>research AI security principles; identify research gaps</dd>
+          <dt>Required inputs</dt>
+          <dd>topic</dd>
+          <dt>Outputs</dt>
+          <dd>source-grounded synthesis</dd>
+          <dt>Limitations</dt>
+          <dd>Distinguish established axioms from emerging positions.</dd>
+        </dl>
+      </section>
+      <!-- capability-directory:end -->
+    </main>
+    <site-footer></site-footer>
+  </body>
+</html>

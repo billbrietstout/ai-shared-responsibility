@@ -149,7 +149,16 @@
       .cascade-box--l4 { background: var(--l4); max-width: 360px; }
       .cascade-box--l5 { background: var(--l5); max-width: 320px; }
 
-      .relation-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin-top: var(--sp-6); }
+      .relation-table-wrap {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin-top: var(--sp-6);
+      }
+      .relation-table-wrap:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      .relation-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); margin-top: 0; }
       .relation-table th {
         text-align: left; font-size: var(--text-xs); font-weight: 700;
         letter-spacing: 0.08em; text-transform: uppercase; color: var(--slate-600);
@@ -342,6 +351,14 @@
       .fw-extra .relation-table td:first-child { white-space: normal; }
 
       /* ── Responsive ──────────────────────────────────────────────── */
+      @media screen and (prefers-color-scheme: dark) {
+        .cascade-box--l1 { color: #052e16; }
+        .cascade-box--l2 { color: #172554; }
+        .cascade-box--l3 { color: #431407; }
+        .cascade-box--l4 { color: #2e1065; }
+        .cascade-box--l5 { color: #083344; }
+      }
+
       @media (max-width: 640px) {
         .relation-table td:first-child { white-space: normal; }
         .relation-table th, .relation-table td { padding: var(--sp-2); }
@@ -512,6 +529,7 @@
 
       <section class="orient" aria-labelledby="orient-heading" data-llm="orient-quickly">
         <h2 id="orient-heading" class="section__label">Start with what you know</h2>
+        <p class="start-back"><a href="/start/what-you-know/">New to this? Read the short version →</a></p>
         <div class="orient__text">
           <p>
             If you know the cloud shared responsibility model, the SRF will look familiar.
@@ -733,6 +751,7 @@
             The SRF answers <em>who</em> is accountable. Other frameworks define what to achieve, how to manage, and which obligations apply.
             <a href="/compare/" style="margin-left: 6px;">Full comparison →</a>
           </p>
+          <div class="relation-table-wrap" tabindex="0" role="region" aria-label="Relationship to other frameworks table, scrolls sideways">
           <table class="relation-table">
               <caption>Relationship to other frameworks</caption>
 
@@ -747,9 +766,14 @@
               <tr><td>NIST NICE Workforce Framework for Cybersecurity</td><td><em>Who</em> performs AI security work (workforce roles)</td><td>SRF responsibilities inform candidate NICE Tasks and a proposed AI Security Work Role Category: <a href="/framework/nice-mapping/">see the mapping →</a></td></tr>
             </tbody>
           </table>
+          </div>
           <p style="font-size: var(--text-base); color: var(--slate-600); max-width: 580px; margin-top: var(--sp-4); line-height: var(--leading-normal);">
             For how the SRF applies across threat modeling, red teaming, secure development, control implementation, vulnerability management, and incident response, see
             <a href="/framework/security-lifecycle/">the AI security lifecycle →</a>
+          </p>
+          <p style="font-size: var(--text-base); color: var(--slate-600); max-width: 580px; margin-top: var(--sp-4); line-height: var(--leading-normal);">
+            I keep a checked list of published attack classes in the
+            <a href="/framework/attack-inventory/">attack inventory →</a>
           </p>
         </section>
 
@@ -761,6 +785,7 @@
             Each row names a framework people already use and the part of the SRF it supports.
             Sources marked secondary rest on a summary, not the official text.
           </p>
+          <div class="relation-table-wrap" tabindex="0" role="region" aria-label="Prior art table, scrolls sideways">
           <table class="relation-table">
             <caption>Prior art and the SRF part each supports</caption>
             <thead><tr><th scope="col">Prior art</th><th scope="col">What it supports in the SRF</th><th scope="col">Source check</th></tr></thead>
@@ -774,6 +799,7 @@
               <tr><td>AWS and Microsoft</td><td>Provider and customer responsibilities that move by service type. Microsoft&rsquo;s usage, application, and platform layers map to L1, L3, and L4.</td><td>Official pages read</td></tr>
             </tbody>
           </table>
+          </div>
           <p style="margin-top:var(--sp-4);">
             NIST CSF 2.0 (GV.RR and GV.SC-02) and ISO/IEC 42001 Clause 5.3 call for roles and responsibilities, which GV.SC-02 describes as &ldquo;established, communicated, and coordinated internally and externally.&rdquo; The SRF assigns them per layer.
           </p>
@@ -840,7 +866,7 @@
           <button class="filter-btn" data-filter="user">End user</button>
         </div>
         <div class="persona-grid" id="persona-grid" aria-live="polite">
-          <p style="color: var(--slate-400); font-size: var(--text-sm);">Loading personas…</p>
+          <p style="color: var(--slate-600); font-size: var(--text-sm);">Loading personas…</p>
         </div>
       </div><!-- /panel-personas -->
 
@@ -850,7 +876,7 @@
           Responsibility shifts significantly depending on whether you are running IaaS, AI-PaaS, Agent-PaaS, or AI-SaaS. Select a model to see the full layer-by-layer breakdown.
         </p>
         <div id="op-root">
-          <p style="color: var(--slate-400); font-size: var(--text-sm);">Loading…</p>
+          <p style="color: var(--slate-600); font-size: var(--text-sm);">Loading…</p>
         </div>
       </div><!-- /panel-operating-models -->
 
@@ -1025,8 +1051,7 @@
 
           const ext = model.provenance === "proposed-extension"
             ? `<div class="callout callout--warn"><strong>Proposed extension:</strong>
-                 ${model.name} is not part of the CoSAI release. It is proposed on this
-                 site to describe a federation of peer institutions, and its control set
+                 ${model.name} is a proposed extension by this site, describing a federation of peer institutions, and its control set
                  is at <a href="/tapestry/controls/">/tapestry/controls/</a>.</div>`
             : `<div class="callout"><strong>Direction:</strong> The four CoSAI tabs read
                  left to right from most provider-managed (AI-SaaS) to most

@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>AI Security &amp; Accountability Explorer | AI Shared Responsibility</title>
@@ -10,8 +11,37 @@
       content="Explore how AI security risks connect to obligations, controls, and one accountable persona. A security-requirement catalog is not in the data yet."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='5' r='2' fill='%23166534'/%3E%3Ccircle cx='11' cy='11' r='2' fill='%231d4ed8'/%3E%3C/svg%3E" />
+    <link rel="canonical" href="https://aisharedresponsibility.com/tools/relationship-map/" />
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="styles.css" />
+    <style>
+      /* cls-reserve: apply before first paint so filter chrome does not push the panel */
+      .map-stage { min-height: 32px; }
+      .chain-wrap { min-height: 328px; }
+      .chain-workspace__head { min-height: 512px; }
+      #layer-filter-list { min-height: 70px; }
+      .chain-meta-toggles { min-height: 32px; }
+      .control-group-filters { min-height: 0; }
+      .filter-group.control-set-filter { min-height: 52px; }
+      .control-set-filter .seg { min-height: 32px; }
+      #component-filter-list { min-height: 80px; }
+      #stage-filter-list { min-height: 0; }
+      .stage-filter { min-height: 72px; }
+      .map-panel { min-height: 1024px; }
+      @media (max-width: 720px) {
+        #component-filter-list { min-height: 96px; }
+        #stage-filter-list { min-height: 44px; }
+        .stage-filter { min-height: 0; }
+      }
+      @media (max-width: 600px) {
+        .chain-workspace__head { min-height: 920px; }
+        #map-filters { min-height: 520px; }
+        #layer-filter-list { min-height: 108px; }
+        .control-group-filters { min-height: 0; }
+        #component-filter-list { min-height: 96px; }
+        .map-panel { min-height: 1720px; }
+      }
+    </style>
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -28,6 +58,17 @@
   }
 }
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="AI Security &amp; Accountability Explorer | AI Shared Responsibility" />
+    <meta property="og:description" content="Explore how AI security risks connect to obligations, controls, and one accountable persona. A security-requirement catalog is not in the data yet." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/relationship-map/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="tool" />
     <meta name="llm:canonical-id" content="srf.page.tools-relationship-map" />
@@ -54,6 +95,7 @@
       <nav id="map-jump" class="map-jump" aria-label="On this page">
         <a href="#node-search" data-jump>Find</a>
         <a href="#chain-settings" data-jump>Filters</a>
+        <a href="#control-group-filter" data-jump>Control group</a>
         <a id="jump-chain" href="#chain-heading" data-jump hidden>Chain</a>
       </nav>
 
@@ -143,6 +185,48 @@
                     <legend class="filter-group__legend">Layer</legend>
                     <div id="layer-filter-list" class="filter-chip-list"></div>
                   </fieldset>
+
+                  <fieldset class="filter-group control-set-filter">
+                    <legend class="filter-group__legend">Control catalog</legend>
+                    <div class="seg seg--radio" role="presentation">
+                      <label class="seg__option" title="Controls from the common catalog and the sector catalogs">
+                        <input type="radio" name="control-set" value="both" aria-describedby="control-set-note" checked />
+                        <span>Both</span>
+                      </label>
+                      <label class="seg__option" title="Only controls from the common catalog, which applies to all sectors">
+                        <input type="radio" name="control-set" value="common" aria-describedby="control-set-note" />
+                        <span>Common only</span>
+                      </label>
+                      <label class="seg__option" title="Only controls from the sector catalogs, all six sectors together">
+                        <input type="radio" name="control-set" value="sector" aria-describedby="control-set-note" />
+                        <span>Sector only</span>
+                      </label>
+                    </div>
+                    <p id="control-set-note" class="filter-group__note">Common catalog: controls for all sectors. Sector catalogs: finance, healthcare, insurance, public sector, defense and manufacturing.</p>
+                  </fieldset>
+
+                  <fieldset class="filter-group stage-filter" id="stage-filter-fieldset">
+                    <legend class="filter-group__legend" id="stage-filter-label">Lifecycle stage</legend>
+                    <div id="stage-filter-list" class="filter-chip-list filter-chip-list--compact" aria-labelledby="stage-filter-label"></div>
+                    <p id="stage-filter-disabled-reason" class="filter-group__note">Stages are available when the controls in scope share one stage list. Turn on Common only to filter by that catalog's stages.</p>
+                  </fieldset>
+
+                  <fieldset class="filter-group control-group-filter" id="control-group-filter">
+                    <legend class="filter-group__legend" id="component-filter-label">Component</legend>
+                    <div class="control-group-filters">
+                      <div class="control-group-filters__block">
+                        <div class="component-filter-toolbar">
+                          <div class="component-filter-search">
+                            <label class="visually-hidden" for="component-filter-q">Type to filter component names</label>
+                            <input id="component-filter-q" type="search" autocomplete="off" spellcheck="false" placeholder="Type to filter names" />
+                          </div>
+                          <button id="component-filter-more" class="component-filter-more" type="button" hidden>Show all names</button>
+                        </div>
+                        <div id="component-filter-list" class="filter-chip-list filter-chip-list--compact" role="group" aria-labelledby="component-filter-label"></div>
+                      </div>
+                    </div>
+                    <p id="component-filter-note" class="filter-group__note">Component and lifecycle stage values come from the controls now in scope. Picking a component shows only those controls and updates the counts.</p>
+                  </fieldset>
                 </div>
 
                 <div class="unified-controls__footer">
@@ -166,7 +250,7 @@
             </div>
 
             <p class="roca-method">
-              ROCA (Risk, Obligation, Control, Accountable) is this site's method for tracing a recorded risk to the obligations it links, the controls that address it, and the one accountable persona each control names for the operating model you choose. An obligation is a current duty from a binding instrument or a voluntary standard; a catalog such as OWASP or CSA AICM is not an obligation. A control is an accountability assignment at one SRF layer, and the SRF names eight accountable personas.
+              ROCA (Risk, Obligation, Control, Accountable) is this site's method for tracing a recorded risk to the obligations it links, the controls that address it, and the one accountable persona each control names for the operating model you choose. An obligation is a current duty from a binding instrument or a voluntary standard; a catalog such as OWASP or CSA AICM is not an obligation. A control is a defined safeguard or governance measure placed at one SRF layer that maps to one accountable SRF persona for each operating model (the SRF names eight core personas); naming a concrete accountable party and verifying implementation remain deployment-specific decisions.
             </p>
 
             <div class="chain-copy-tools">
@@ -178,7 +262,7 @@
               <textarea id="copy-fallback" class="copy-fallback" readonly rows="8" aria-label="Chain as Markdown. Select all and copy." hidden></textarea>
             </div>
 
-            <div class="chain-wrap">
+            <div class="chain-wrap chain-wrap--chain">
               <div id="context-board" class="context-board" hidden></div>
               <div id="chain" class="chain">
                 <div class="chain-header-bar">

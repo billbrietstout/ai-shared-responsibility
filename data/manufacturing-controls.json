@@ -17,7 +17,8 @@
     "AI-SaaS",
     "OT-Edge",
     "Product-Embedded",
-    "AI-PaaS"
+    "AI-PaaS",
+    "Self-Managed"
   ],
   "ot_applicability_values": {
     "ot-only": "Control applies specifically to AI deployed within OT/ICS network zones.",
@@ -49,13 +50,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "OT-Edge",
         "Product-Embedded",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "manufacturer",
@@ -86,7 +89,8 @@
         "param_type": "verification",
         "window": "per-market-placement",
         "breach_action": "identify-unregistered-systems; halt-market-placement; notify-compliance-manager; initiate-registration"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-DES-002",
@@ -98,13 +102,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "OT-Edge",
         "Product-Embedded",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "manufacturer",
@@ -135,7 +141,8 @@
         "param_type": "verification",
         "window": "quarterly",
         "breach_action": "convene-committee; appoint-missing-roles; document-composition"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-DES-003",
@@ -147,13 +154,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "OT-Edge",
         "Product-Embedded",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "manufacturer",
@@ -183,7 +192,8 @@
         "param_type": "tier-configurable",
         "window": "monthly",
         "breach_action": "review-and-update-inventory; notify-governance-committee"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-VAL-004",
@@ -193,11 +203,13 @@
       "description": "For each high-risk AI system, the manufacturer must determine the required conformity assessment route (self-assessment per Article 43 or third-party notified body assessment) and track assessment status, scheduled completion date, and responsible manager. Systems requiring notified-body assessment must have an engaged notified body before market placement. A master conformity assessment register must be maintained and reviewed by the governance committee.",
       "accountable_persona": "ai-system-governance",
       "accountable_by_model": {
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "Product-Embedded",
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "manufacturer",
@@ -228,7 +240,8 @@
         "param_type": "verification",
         "window": "quarterly",
         "breach_action": "assign-assessment-route; engage-notified-body-if-required; update-register"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-OPS-005",
@@ -239,12 +252,14 @@
       "accountable_persona": "ai-system-governance",
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "Product-Embedded",
         "OT-Edge",
-        "AI-SaaS"
+        "AI-SaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "manufacturer",
@@ -275,7 +290,8 @@
         "param_type": "verification",
         "window": "annual",
         "breach_action": "draft-or-update-incident-plan; schedule-tabletop-exercise"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-DES-006",
@@ -287,13 +303,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "OT-Edge",
         "Product-Embedded",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "manufacturer",
@@ -325,7 +343,8 @@
         "param_type": "verification",
         "window": "annual",
         "breach_action": "draft-or-update-procurement-policy; communicate-to-procurement"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-OPS-007",
@@ -336,12 +355,14 @@
       "accountable_persona": "ai-system-governance",
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "Product-Embedded",
         "OT-Edge",
-        "AI-SaaS"
+        "AI-SaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "manufacturer",
@@ -372,7 +393,8 @@
         "param_type": "verification",
         "window": "annual",
         "breach_action": "create-post-market-plan; assign-owner; define-escalation-thresholds"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-DES-008",
@@ -383,11 +405,13 @@
       "accountable_persona": "ai-system-governance",
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "manufacturer",
@@ -418,7 +442,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "schedule-fria; assign-assessor; document-findings"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-CHG-009",
@@ -430,13 +455,15 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-system-governance",
         "AI-PaaS": "ai-system-governance",
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
         "AI-SaaS",
         "OT-Edge",
         "Product-Embedded",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "change",
       "responsibility_split": "manufacturer",
@@ -469,7 +496,8 @@
         "param_type": "verification",
         "window": "annual",
         "breach_action": "draft-decommission-procedure; review-with-ot-safety-team"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L1-CHG-010",
@@ -479,10 +507,12 @@
       "description": "The manufacturer must maintain an OT-specific change management policy for AI systems that defines: version freeze windows aligned to production schedules, the trigger conditions for safety re-validation (model update, training data change, configuration change), the rollback procedure and rollback test requirement, and the change record format. The policy must distinguish between IT-side AI changes (standard change management cycle) and OT-edge AI changes (extended validation window, safety re-validation gate).",
       "accountable_persona": "ai-system-governance",
       "accountable_by_model": {
-        "IaaS": "ai-system-governance"
+        "IaaS": "ai-system-governance",
+        "Self-Managed": "ai-system-governance"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "change",
       "responsibility_split": "manufacturer",
@@ -502,9 +532,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7. Do not cite specific clause numbers without primary text verification.",
         "aicm": "GRC-01 (Governance Program Policy and Procedures)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7. Do not cite specific clause numbers without primary text verification.",
       "threshold": {
         "metric": "ot_change_policy_active",
         "description": "An OT AI change management policy exists, distinguishes OT from IT change cycles, defines safety re-validation triggers, and has been communicated to OT engineering and production.",
@@ -518,7 +548,8 @@
         "param_type": "verification",
         "window": "annual",
         "breach_action": "draft-ot-change-policy; align-with-plant-safety-officer; communicate-to-ot-engineering"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-DES-001",
@@ -529,11 +560,13 @@
       "accountable_persona": "data-provider",
       "accountable_by_model": {
         "AI-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "OT-Edge",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "manufacturer",
@@ -567,7 +600,8 @@
         "param_type": "verification",
         "window": "per-model-version",
         "breach_action": "document-data-sources; assign-data-provider; include-in-technical-file"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-DES-002",
@@ -579,12 +613,14 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "OT-Edge",
         "AI-SaaS",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "manufacturer",
@@ -615,7 +651,8 @@
         "param_type": "verification",
         "window": "per-training-run",
         "breach_action": "obtain-authorization; document-legal-basis; pause-training-until-authorized"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-OPS-003",
@@ -626,11 +663,13 @@
       "accountable_persona": "data-provider",
       "accountable_by_model": {
         "AI-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "OT-Edge",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "manufacturer",
@@ -665,7 +704,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "block-unapproved-traversal; alert-ot-security; initiate-conduit-review"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-OPS-004",
@@ -677,12 +717,14 @@
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
         "AI-PaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "OT-Edge",
         "AI-SaaS",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -716,7 +758,8 @@
         "param_type": "tier-configurable",
         "window": "TIER_DRIFT_MONITORING_WINDOW",
         "breach_action": "alert-data-provider; investigate-root-cause; consider-retraining-or-fallback"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-VAL-005",
@@ -727,11 +770,13 @@
       "accountable_persona": "data-provider",
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
-        "AI-PaaS": "data-provider"
+        "AI-PaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "AI-SaaS",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "shared",
@@ -762,7 +807,8 @@
         "param_type": "verification",
         "window": "per-model-version",
         "breach_action": "complete-bias-assessment; document-mitigations; update-technical-file"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-OPS-006",
@@ -772,10 +818,12 @@
       "description": "AI systems deployed in OT/ICS environments must include anomaly detection on process variable inputs to identify adversarial manipulation or sensor spoofing. The detection mechanism must be configured with thresholds appropriate to the process's normal operating envelope and must alert the OT security team and process operator on detection. Detection events must be logged and investigated.",
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -794,9 +842,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "LLM07 (System Prompt Leakage, adapted to sensor input manipulation)",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text. EU Machinery Regulation Annex I item number TBD.",
         "aicm": "AIS-08 (Input Validation); DSP-21 (Data Poisoning Prevention & Detection)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text. EU Machinery Regulation Annex I item number TBD.",
       "threshold": {
         "metric": "adversarial_input_alert_coverage",
         "description": "Percentage of OT-edge AI systems with anomaly detection active on primary process variable inputs.",
@@ -810,7 +858,8 @@
         "param_type": "tier-configurable",
         "window": "continuous",
         "breach_action": "deploy-anomaly-detection; alert-ot-security; investigate-uncovered-systems"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-OPS-007",
@@ -821,12 +870,14 @@
       "accountable_persona": "data-provider",
       "accountable_by_model": {
         "AI-SaaS": "data-provider",
-        "IaaS": "data-provider"
+        "IaaS": "data-provider",
+        "Self-Managed": "data-provider"
       },
       "operating_models": [
         "OT-Edge",
         "AI-SaaS",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "manufacturer",
@@ -859,7 +910,8 @@
         "param_type": "tier-configurable",
         "window": "continuous",
         "breach_action": "extend-log-retention; verify-tamper-evidence; alert-compliance-team"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L2-OPS-008",
@@ -915,11 +967,13 @@
       "description": "Before placing a high-risk AI system on the market or putting it into service, the application developer must verify that technical documentation per Article 11 and Annex IV is complete. Required elements include: general description of the system, detailed design description, information on training methodology and data, testing and validation information, instructions for use, and relevant standards applied. The documentation must be retained for 10 years after the last unit is placed on the market.",
       "accountable_persona": "application-developer",
       "accountable_by_model": {
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "Product-Embedded",
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "shared",
@@ -950,7 +1004,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "complete-missing-elements; update-technical-file; delay-market-placement"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-VAL-002",
@@ -960,11 +1015,13 @@
       "description": "Before deploying an AI system in a safety-critical process context, the application developer must complete a documented test plan and test results covering: normal operating envelope, out-of-range input handling, degraded mode behavior, and failure mode effects. Test results must reference specific test cases and pass/fail outcomes. The test record must be included in the technical file.",
       "accountable_persona": "application-developer",
       "accountable_by_model": {
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "OT-Edge",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "shared",
@@ -984,9 +1041,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7.",
         "aicm": "AIS-05 (Application Security Testing)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7.",
       "threshold": {
         "metric": "safety_critical_test_completed",
         "description": "Pre-deployment test plan and results documented for safety-critical AI systems before deployment.",
@@ -1000,7 +1057,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "complete-test-plan; execute-tests; resolve-failures-before-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-OPS-003",
@@ -1010,11 +1068,13 @@
       "description": "AI systems whose outputs could directly affect safety-critical process states must have a human-confirmed gate before the output is acted upon. The gate must require an affirmative operator acknowledgment rather than passive non-intervention. The system must log each gate event, including whether the operator confirmed or overrode the AI output. Zero-tolerance: no autonomous safety decision without a human-confirmed gate unless the system has a validated safety case demonstrating that automatic response is required to prevent imminent harm.",
       "accountable_persona": "application-developer",
       "accountable_by_model": {
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "OT-Edge",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -1033,9 +1093,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
         "aicm": "GRC-15 (Human supervision)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
       "threshold": {
         "metric": "safety_gate_bypass_count",
         "description": "Count of safety-critical AI output events acted upon without a recorded human-confirmed gate acknowledgment.",
@@ -1049,7 +1109,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "alert-plant-safety-officer; investigate-bypass; verify-gate-implementation"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-VAL-004",
@@ -1059,10 +1120,12 @@
       "description": "Before deploying an AI system that provides outputs to a safety-instrumented system (SIS) or interlock circuit, the application developer must verify that the AI output cannot override or suppress the SIS response. Verification must be documented via a test record demonstrating that a simulated AI failure mode does not prevent SIS activation. The verification record must be retained in the safety case.",
       "accountable_persona": "application-developer",
       "accountable_by_model": {
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "shared",
@@ -1081,9 +1144,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 and IEC 61508-4. Do not cite specific clause numbers without verification.",
         "aicm": "TVM-11 (Guardrails)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 and IEC 61508-4. Do not cite specific clause numbers without verification.",
       "threshold": {
         "metric": "sis_integration_verified",
         "description": "Safety interlock integration verified by test before deployment; AI output cannot override or suppress SIS activation.",
@@ -1097,7 +1160,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "halt-deployment; remediate-integration; retest-before-resuming"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-VAL-005",
@@ -1107,11 +1171,13 @@
       "description": "For each high-risk AI system, the application developer must verify that the applicable conformity assessment procedure (self-assessment per Annex VI or third-party per Annex VII) has been completed and documented before the system is placed on the market or put into service. The conformity assessment record must be retained as part of the technical file and referenced in the EU declaration of conformity.",
       "accountable_persona": "application-developer",
       "accountable_by_model": {
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "Product-Embedded",
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "shared",
@@ -1142,7 +1208,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "complete-conformity-assessment; sign-declaration; update-technical-file"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-VAL-006",
@@ -1152,11 +1219,13 @@
       "description": "Factory Acceptance Tests (FAT) and Site Acceptance Tests (SAT) for AI-enabled machinery must include test cases covering AI-specific failure modes: model output at edge-of-envelope inputs, graceful degradation on model failure, and correct override behavior. Test coverage for AI-specific cases must be documented separately in the FAT/SAT report and included in the technical file. Test completion is required before commissioning.",
       "accountable_persona": "application-developer",
       "accountable_by_model": {
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "OT-Edge",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "shared",
@@ -1175,9 +1244,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7.",
         "aicm": "AIS-05 (Application Security Testing)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against IEC 61508-1 through IEC 61508-7.",
       "threshold": {
         "metric": "fat_sat_ai_coverage_complete",
         "description": "FAT and SAT reports include AI-specific test cases and are completed before commissioning.",
@@ -1191,7 +1260,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "extend-fat-sat-scope; retest-ai-failure-modes; delay-commissioning"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-VAL-007",
@@ -1201,11 +1271,13 @@
       "description": "Every AI-assisted decision interface deployed in OT or product contexts must include a tested, functional operator override capability that allows an authorized operator to reject the AI output and proceed with manual control. The override path must not require network connectivity to function. Override functionality must be tested and documented before deployment; test results must be retained in the technical file.",
       "accountable_persona": "application-developer",
       "accountable_by_model": {
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "OT-Edge",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "shared",
@@ -1224,9 +1296,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "EU Machinery Regulation Annex I item number TBD pending review of Annex I provisions.",
         "aicm": "GRC-15 (Human supervision)"
       },
+      "mapping_status_note": "EU Machinery Regulation Annex I item number TBD pending review of Annex I provisions.",
       "threshold": {
         "metric": "override_interface_tested",
         "description": "Operator override interface tested and documented before deployment. Override functions without network connectivity.",
@@ -1240,7 +1312,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "implement-override-capability; test-offline-function; document-results"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-OPS-008",
@@ -1251,11 +1324,13 @@
       "accountable_persona": "agentic-platform-provider",
       "accountable_by_model": {
         "AI-PaaS": "agentic-platform-provider",
-        "IaaS": "agentic-platform-provider"
+        "IaaS": "agentic-platform-provider",
+        "Self-Managed": "agentic-platform-provider"
       },
       "operating_models": [
         "OT-Edge",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -1274,9 +1349,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "LLM06 (Excessive Agency)",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
         "aicm": "AIS-11 (Agents Security Boundaries); IAM-19 (Agent Access Restriction)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
       "threshold": {
         "metric": "authority_boundary_violation_count",
         "description": "Count of runtime events where an agent attempted to execute an action outside its defined task boundary.",
@@ -1290,7 +1365,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "halt-agent; alert-operator; review-boundary-definition"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-OPS-009",
@@ -1301,11 +1377,13 @@
       "accountable_persona": "application-developer",
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
-        "AI-PaaS": "application-developer"
+        "AI-PaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "AI-SaaS",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -1336,7 +1414,8 @@
         "param_type": "verification",
         "window": "continuous",
         "breach_action": "enable-injection-detection; review-detection-configuration; alert-security-team"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L3-OPS-010",
@@ -1348,12 +1427,14 @@
       "accountable_by_model": {
         "AI-SaaS": "application-developer",
         "AI-PaaS": "application-developer",
-        "IaaS": "application-developer"
+        "IaaS": "application-developer",
+        "Self-Managed": "application-developer"
       },
       "operating_models": [
         "OT-Edge",
         "AI-SaaS",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -1383,7 +1464,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "implement-explanation-interface; test-offline-access; update-technical-file"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-DES-001",
@@ -1393,10 +1475,12 @@
       "description": "AI systems deployed within OT/ICS environments must be assigned to the correct security zone in the plant's IEC 62443 zone-and-conduit model. Zone assignment must be documented in the conduit design, and the conduit between the AI system zone and adjacent zones must be documented with its security level, communication protocol, and data flow direction. Zone placement must be reviewed and approved by the OT security team before deployment.",
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "system-integrator",
@@ -1430,7 +1514,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "assign-zone; document-conduit; obtain-ot-security-sign-off"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-DES-002",
@@ -1440,10 +1525,12 @@
       "description": "Edge hardware hosting AI models within OT zones must comply with a documented hardware security baseline covering: firmware signing, secure boot, removal of unnecessary network services, physical port restrictions, and hardened credentials. The baseline must be applied before deployment and verified via a configuration audit. Deviations from the baseline must be documented with a risk acceptance by the OT security lead.",
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "shared",
@@ -1478,7 +1565,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "apply-baseline; audit-configuration; document-deviations-with-risk-acceptance"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-OPS-003",
@@ -1488,10 +1576,12 @@
       "description": "AI systems deployed in safety-critical OT zones must be isolated from external networks via an air gap or a documented approved conduit. Unapproved network connections from safety-critical OT zones to external networks, the corporate IT network, or the internet are prohibited. Connections detected outside the approved conduit must trigger an immediate alert to the OT security team and plant safety officer.",
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "manufacturer",
@@ -1509,9 +1599,9 @@
         "nist_ai_rmf": "MAP 1.5",
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
-        "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text. EU Machinery Regulation Annex I item number TBD."
+        "owasp_llm": "N/A"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text. EU Machinery Regulation Annex I item number TBD.",
       "threshold": {
         "metric": "unapproved_ot_connection_count",
         "description": "Count of network connections from safety-critical OT zones to external networks not traversing an approved conduit.",
@@ -1525,7 +1615,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "block-connection; alert-ot-security-and-plant-safety-officer; investigate-source"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-CHG-004",
@@ -1535,10 +1626,12 @@
       "description": "Patches and software updates for AI systems in OT zones must follow the OT change management policy: each update requires a change record, a safety impact assessment, and version freeze coordination with production scheduling. Updates to AI systems that affect safety functions must include a safety re-validation gate before deployment. Rollback capability must be verified before any OT AI patch is applied.",
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "change",
       "responsibility_split": "shared",
@@ -1558,10 +1651,10 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
         "cis": "CIS Control 7: Continuous Vulnerability Management",
         "aicm": "TVM-07 (Vulnerability Remediation Schedule)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
       "threshold": {
         "metric": "ot_patch_change_record_completeness",
         "description": "Percentage of OT AI patch events with a completed change record, safety impact assessment, and confirmed rollback test.",
@@ -1575,7 +1668,8 @@
         "param_type": "tier-configurable",
         "window": "per-change",
         "breach_action": "complete-change-record; conduct-safety-impact-assessment; verify-rollback"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-OPS-005",
@@ -1585,10 +1679,12 @@
       "description": "OT zones hosting AI systems must be covered by a security information and event management (SIEM) platform or OT-native anomaly detection tool. Coverage must include the AI host device, the conduit interfaces, and the associated PLCs or SCADA components in the same security zone. Detection coverage must be validated quarterly and reported to the OT security lead.",
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "manufacturer",
@@ -1622,7 +1718,8 @@
         "param_type": "tier-configurable",
         "window": "quarterly",
         "breach_action": "extend-siem-coverage; deploy-sensors; alert-ot-security"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-OPS-006",
@@ -1632,10 +1729,12 @@
       "description": "Remote access sessions to OT AI systems for maintenance, diagnostics, or updates are prohibited unless authenticated using multi-factor authentication (MFA) and authorized via a formal change record or maintenance request. Zero unauthenticated remote sessions are permitted. All remote sessions must be logged with the operator identity, session duration, and actions performed. Session logs must be retained and reviewed monthly.",
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -1670,7 +1769,8 @@
         "param_type": "zero-tolerance",
         "window": "continuous",
         "breach_action": "terminate-session; alert-ot-security; review-access-controls"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-OPS-007",
@@ -1682,12 +1782,14 @@
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
         "AI-PaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "AI-SaaS",
         "OT-Edge",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -1722,7 +1824,8 @@
         "param_type": "tier-configurable",
         "window": "monthly",
         "breach_action": "enable-encryption; document-alternative-if-ot-constrained; obtain-risk-acceptance"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-DES-008",
@@ -1732,11 +1835,13 @@
       "description": "For AI systems deployed in OT zones, the platform provider must maintain an AI Bill of Materials (AIBOM) covering all software components, ML frameworks, model artifacts, and third-party libraries. The AIBOM must be updated with each change to the AI system and used as the basis for vulnerability management. Component suppliers must be identified for every third-party entry. The AIBOM must be retained as part of the technical file.",
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "OT-Edge",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "shared",
@@ -1771,7 +1876,8 @@
         "param_type": "verification",
         "window": "per-change",
         "breach_action": "create-aibom; update-after-changes; include-in-technical-file"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L4-OPS-009",
@@ -1782,11 +1888,13 @@
       "accountable_persona": "ai-platform-provider",
       "accountable_by_model": {
         "AI-SaaS": "ai-platform-provider",
-        "IaaS": "ai-platform-provider"
+        "IaaS": "ai-platform-provider",
+        "Self-Managed": "ai-platform-provider"
       },
       "operating_models": [
         "OT-Edge",
-        "AI-SaaS"
+        "AI-SaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -1816,7 +1924,8 @@
         "param_type": "tier-configurable",
         "window": "monthly",
         "breach_action": "escalate-to-platform-provider; activate-degraded-mode-procedure; investigate-root-cause"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-VAL-001",
@@ -1826,11 +1935,13 @@
       "description": "The model provider (AI model vendor or equipment OEM supplying an AI-enabled system) must provide a complete technical file including: the EU declaration of conformity, technical documentation per Annex IV, information on training methodology and data, and the conformity assessment record. For high-risk systems, the declaration of conformity must be signed by an authorized representative. Deploying manufacturers must verify completeness of supplier documentation before market placement.",
       "accountable_persona": "model-provider",
       "accountable_by_model": {
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "Product-Embedded",
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "equipment-oem",
@@ -1861,7 +1972,8 @@
         "param_type": "verification",
         "window": "per-supplier-engagement",
         "breach_action": "request-missing-documentation; delay-deployment; escalate-to-procurement"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-OPS-002",
@@ -1873,12 +1985,14 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "OT-Edge",
         "AI-SaaS",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "shared",
@@ -1909,7 +2023,8 @@
         "param_type": "tier-configurable",
         "window": "TIER_MODEL_MONITORING_WINDOW",
         "breach_action": "alert-model-provider; investigate-drift-cause; consider-retraining-or-fallback"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-CHG-003",
@@ -1921,13 +2036,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "OT-Edge",
         "AI-SaaS",
         "Product-Embedded",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "change",
       "responsibility_split": "shared",
@@ -1946,9 +2063,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
         "aicm": "MDS-10 (Model Continuous Monitoring)"
       },
+      "mapping_status_note": "IEC 61508 clause reference requires verification against primary text.",
       "threshold": {
         "metric": "model_change_record_completeness",
         "description": "Percentage of model version change events with a completed change record and re-validation determination before deployment.",
@@ -1962,7 +2079,8 @@
         "param_type": "verification",
         "window": "per-change",
         "breach_action": "create-change-record; conduct-revalidation-assessment; delay-deployment"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-OPS-004",
@@ -1974,13 +2092,15 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "OT-Edge",
         "AI-SaaS",
         "Product-Embedded",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "ops",
       "responsibility_split": "ai-vendor",
@@ -2015,7 +2135,8 @@
         "param_type": "tier-configurable",
         "window": "per-vulnerability",
         "breach_action": "escalate-to-vendor; implement-compensating-control; notify-ot-security"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-DES-005",
@@ -2025,11 +2146,13 @@
       "description": "The model provider must supply a Bill of AI Materials (BoAIM) for each AI model artifact, listing model architecture, training framework versions, base model or pre-trained weights sources, and fine-tuning dataset provenance. Model artifacts must be signed with a verifiable digital signature before distribution. The deploying manufacturer must verify artifact signatures before deployment to OT or product environments.",
       "accountable_persona": "model-provider",
       "accountable_by_model": {
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "OT-Edge",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "ai-vendor",
@@ -2063,7 +2186,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "obtain-boaim; verify-signature; halt-deployment-if-verification-fails"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-VAL-006",
@@ -2073,10 +2197,12 @@
       "description": "Where an AI system is integrated into or provides inputs to a safety-instrumented system (SIS), the model provider and deploying manufacturer must complete a safety validation appropriate to the Safety Integrity Level (SIL) of the SIS. Safety validation must follow IEC 61508 or a sector-equivalent standard. Safety case documents and SIL assessment records are classified documents: note document type and custodian role (functional safety engineer, plant safety officer); do not publish document URLs. Validation must be completed before commissioning.",
       "accountable_persona": "model-provider",
       "accountable_by_model": {
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
-        "OT-Edge"
+        "OT-Edge",
+        "Self-Managed"
       ],
       "lifecycle_stage": "validation",
       "responsibility_split": "shared",
@@ -2095,9 +2221,9 @@
         "iec_61508": "IEC 61508 (edition-level)",
         "nist_cyber_ai": "TBD",
         "owasp_llm": "N/A",
-        "mapping_status_note": "All IEC 61508 clause references marked TBD. Citation must reference IEC 61508 part numbers (IEC 61508-1 through IEC 61508-7) only, not specific clause numbers, pending verification against primary text.",
         "aicm": "A&A-02 (Independent Assessments)"
       },
+      "mapping_status_note": "All IEC 61508 clause references marked TBD. Citation must reference IEC 61508 part numbers (IEC 61508-1 through IEC 61508-7) only, not specific clause numbers, pending verification against primary text.",
       "threshold": {
         "metric": "sil_validation_completed",
         "description": "SIL-appropriate functional safety validation completed and safety case documented before commissioning. Document custodian: functional safety engineer.",
@@ -2111,7 +2237,8 @@
         "param_type": "verification",
         "window": "per-deployment",
         "breach_action": "engage-functional-safety-engineer; complete-sil-assessment; document-safety-case"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-DES-007",
@@ -2123,12 +2250,14 @@
       "accountable_by_model": {
         "AI-SaaS": "model-provider",
         "AI-PaaS": "model-provider",
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "OT-Edge",
         "AI-SaaS",
-        "AI-PaaS"
+        "AI-PaaS",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "ai-vendor",
@@ -2158,7 +2287,8 @@
         "param_type": "verification",
         "window": "per-supplier-engagement",
         "breach_action": "request-portability-documentation; evaluate-lock-in-risk; escalate-to-procurement"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     },
     {
       "id": "SRF-L5-DES-008",
@@ -2168,11 +2298,13 @@
       "description": "Before contracting a model supplier for an OT-edge or product-embedded AI system, the model provider evaluation must include: financial stability and support horizon, security disclosure history, jurisdictional risk (data residency, export control), EU AI Act compliance status for high-risk models, and OT environment compatibility. The due diligence record must be reviewed by procurement and the OT security lead and retained with the supplier record. When the contracting vendor is not a pre-trained model provider (vendor-risk category 2) but embeds or resells a model, this evidence is required as a sub-processor or OEM pass-through. The model provider remains accountable for producing the artifacts; the deployer demands them through the vendor under contract.",
       "accountable_persona": "model-provider",
       "accountable_by_model": {
-        "IaaS": "model-provider"
+        "IaaS": "model-provider",
+        "Self-Managed": "model-provider"
       },
       "operating_models": [
         "OT-Edge",
-        "Product-Embedded"
+        "Product-Embedded",
+        "Self-Managed"
       ],
       "lifecycle_stage": "design",
       "responsibility_split": "manufacturer",
@@ -2203,7 +2335,8 @@
         "param_type": "verification",
         "window": "per-supplier-engagement",
         "breach_action": "complete-due-diligence; obtain-ot-security-review; delay-contract-signature"
-      }
+      },
+      "accountable_persona_note": "Self-Managed is a site extension: the customer operates this control on infrastructure it controls, and the named persona is the customer-side owner of that work."
     }
   ],
   "cis_citation_format": "CIS Controls v8.1 citations use 'CIS Control {N}: {Name}', the official control number and title from the 18 CIS Controls. Verified against cisecurity.org/controls and the CIS Controls v8.1 AI and LLM Companion Guide (April 2026). No safeguard-level (N.N) citation is made without reading the safeguard text directly."

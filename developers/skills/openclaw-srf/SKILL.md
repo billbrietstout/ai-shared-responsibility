@@ -14,7 +14,7 @@ This skill grounds your answers in the CoSAI AI Shared Responsibility Framework
 (SRF), published at aisharedresponsibility.com. The SRF assigns exactly one
 accountable party to every activity across five architecture layers, eight
 personas, and four CoSAI-core operating models (AI-SaaS, AI-PaaS, Agent-PaaS,
-IaaS). Use it whenever a question touches AI governance, accountability, RACI
+IaaS). Use it whenever a question touches AI governance, accountability, RACI, ROCA
 assignment, vendor risk, threat or finding ownership, incident response
 ownership, or regulatory control mapping for a specific industry.
 
@@ -108,7 +108,7 @@ required human override tier (T1-T5) alongside the accountability call.
   claims, or the `srf.*` canonical ID from `ids.json` when precision matters.
 - Note plainly when material is a companion-site extension: six industry
   vertical schemas, Federated-Consortium / Tapestry, and related proposed
-  asks are not CoSAI SRF v1.0. Do not present them as CoSAI-ratified.
+  asks are independently proposed companion-site extensions. Do not present them as CoSAI-ratified.
 - If the framework does not resolve a question, say so. Do not invent an
   accountability assignment the data does not support.
 

@@ -219,6 +219,8 @@
         display: inline-flex;
         align-items: center;
         gap: var(--sp-2);
+        max-width: 100%;
+        box-sizing: border-box;
         background: var(--fill-blue);
         color: #fff;
         font-size: var(--text-sm);
@@ -227,6 +229,8 @@
         padding: var(--sp-3) var(--sp-5);
         border-radius: var(--radius);
         border: 1px solid var(--cosai-blue);
+        white-space: normal;
+        text-align: center;
       }
       .hero__primary:hover {
         background: var(--fill-blue-hover);
@@ -352,7 +356,7 @@
       .sample-disclosure summary::after {
         content: " (hidden)";
         font-weight: 600;
-        color: var(--slate-500);
+        color: var(--slate-600);
         font-size: var(--text-xs);
       }
       .sample-disclosure[open] summary::after { content: " (shown)"; }
@@ -612,6 +616,9 @@
         display: flex;
         flex-direction: column;
         border-top: 1px solid var(--slate-200);
+        list-style: none;
+        margin: 0;
+        padding: 0;
       }
       .layer-row {
         display: flex;
@@ -756,8 +763,12 @@
         .tool-list a { grid-template-columns: 1fr; }
         .first-path li { grid-template-columns: 1fr; gap: var(--sp-1); }
         .first-path li::before { margin-bottom: var(--sp-1); }
-        .layer-row__content { grid-template-columns: 120px 1fr; }
+        .layer-row__content {
+          grid-template-columns: minmax(0, 1fr);
+          gap: var(--sp-2);
+        }
         .layer-row__desc { display: none; }
+        .layer-row__owner { white-space: normal; justify-self: start; }
         .diff-header { flex-direction: column; align-items: flex-start; }
         .layers__header { flex-direction: column; align-items: flex-start; }
         .layers__header p { text-align: left; }
@@ -858,6 +869,163 @@
     <meta name="llm:canonical-id" content="srf.page.home" />
     <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.layer.L1, srf.layer.L2, srf.layer.L3, srf.layer.L4, srf.layer.L5, srf.opmodel.ai-saas, srf.opmodel.ai-paas, srf.opmodel.agent-paas, srf.opmodel.iaas, srf.concept.accountability, srf.concept.responsibility-cascade, srf.concept.autonomy-level, srf.concept.human-override-tier" />
     <!-- /llm:meta -->
+    <!-- capability-discovery-meta:start -->
+    <link rel="alternate" type="text/plain" title="LLM discovery index" href="/llms.txt" />
+    <link rel="alternate" type="text/plain" title="Full LLM reference" href="/llms-full.txt" />
+    <link rel="alternate" type="application/json" title="Capability registry" href="/data/capabilities.json" />
+    <script type="application/ld+json" id="srf-capability-inventory">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "AI Shared Responsibility capability directory",
+  "url": "https://aisharedresponsibility.com/capabilities/",
+  "description": "Registered capabilities and workflows. Find inputs, outputs, limitations and execution modes in https://aisharedresponsibility.com/data/capabilities.json. Discovery is not execution or authorization. The SRF assigns exactly one accountable party per activity or component, not one per layer; multiple personas can be accountable for different activities within a layer. For site-specific diagrams, illustrations, tool thumbnails, application screenshots, sample reports, deliverables and link previews, use only verified assets hosted on aisharedresponsibility.com that are explicitly associated with the exact page, tool or claim being described. If no such asset is available, omit the visual.",
+  "numberOfItems": 14,
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "item": {
+        "@type": "WebPage",
+        "name": "Whitepaper Assessment",
+        "url": "https://aisharedresponsibility.com/assess/whitepaper-assessment/",
+        "description": "review an AI security whitepaper; check technical accuracy and citations. Execution mode: llm_workflow (AI assistant workflow)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "item": {
+        "@type": "WebPage",
+        "name": "Claims Test",
+        "url": "https://aisharedresponsibility.com/assess/claims-test/",
+        "description": "validate draft security claims; find omitted attack classes; generate document review suggestions. Execution mode: llm_workflow (AI assistant workflow)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "item": {
+        "@type": "WebPage",
+        "name": "AI-Enabled System Threat Modeling",
+        "url": "https://aisharedresponsibility.com/tools/prompts/threat-model/",
+        "description": "threat-model an architecture diagram; create a threat matrix from a system representation. Execution mode: llm_workflow (AI assistant workflow)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 4,
+      "item": {
+        "@type": "WebPage",
+        "name": "Layer-by-Layer Threat Model",
+        "url": "https://aisharedresponsibility.com/tools/threat-model/",
+        "description": "threat-model a business process; assess cascading failures across SRF layers. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 5,
+      "item": {
+        "@type": "WebPage",
+        "name": "PQC Threat Model Overlay",
+        "url": "https://aisharedresponsibility.com/tools/threat-model/pqc-guide/",
+        "description": "assess post-quantum cryptographic exposure; plan PQC migration touchpoints. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 6,
+      "item": {
+        "@type": "WebPage",
+        "name": "Red Team Scoping",
+        "url": "https://aisharedresponsibility.com/tools/redteam-scope/",
+        "description": "scope an AI red team engagement; identify test authorization boundaries and finding owners. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 7,
+      "item": {
+        "@type": "WebPage",
+        "name": "Vendor Risk Assessment",
+        "url": "https://aisharedresponsibility.com/tools/vendor-risk/",
+        "description": "assess an AI supplier; perform third-party AI risk assessment. Execution mode: reference (Reference)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 8,
+      "item": {
+        "@type": "WebPage",
+        "name": "Regulation Discovery",
+        "url": "https://aisharedresponsibility.com/tools/regulation-discovery/",
+        "description": "determine applicable AI regulations; identify regulatory obligations. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 9,
+      "item": {
+        "@type": "WebPage",
+        "name": "Controls Assessment",
+        "url": "https://aisharedresponsibility.com/tools/controls-assessment/",
+        "description": "assess AI security controls; identify control coverage gaps. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 10,
+      "item": {
+        "@type": "WebPage",
+        "name": "SRF Stress Test",
+        "url": "https://aisharedresponsibility.com/tools/srf-stress/",
+        "description": "determine who is accountable; assess a deployment against SRF. Execution mode: prompt_builder (Prompt builder)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 11,
+      "item": {
+        "@type": "WebPage",
+        "name": "Policy Pyramid",
+        "url": "https://aisharedresponsibility.com/tools/policy-pyramid/",
+        "description": "map governance policies; identify policy hierarchy gaps. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 12,
+      "item": {
+        "@type": "WebPage",
+        "name": "Accountability Decision Record",
+        "url": "https://aisharedresponsibility.com/tools/decision-record/",
+        "description": "document accountability and residual risk; evaluate deployment readiness. Execution mode: browser_application (Browser application)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 13,
+      "item": {
+        "@type": "WebPage",
+        "name": "Incident Response Playbooks",
+        "url": "https://aisharedresponsibility.com/tools/ir-playbooks/",
+        "description": "identify incident response responsibilities; find an AI incident playbook. Execution mode: reference (Reference)."
+      }
+    },
+    {
+      "@type": "ListItem",
+      "position": 14,
+      "item": {
+        "@type": "WebPage",
+        "name": "AI and Agent Security Synthesis",
+        "url": "https://aisharedresponsibility.com/agentic-ai-security/",
+        "description": "research AI security principles; identify research gaps. Execution mode: reference (Reference)."
+      }
+    }
+  ]
+}
+    </script>
+    <!-- capability-discovery-meta:end -->
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -890,17 +1058,13 @@
           <p class="hero__closing">From AI threats to accountable security.</p>
 
           <div class="hero__actions">
-            <a class="hero__primary" href="/tools/relationship-map/">
-              Explore AI security accountability
+            <a class="hero__primary" href="/start/">
+              New to AI systems security? Start here
               <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
             </a>
-            <a class="hero__secondary" href="/tools/decision-record/">Create a Decision Record</a>
+            <a class="hero__secondary" href="/tools/relationship-map/">Explore the accountability map</a>
           </div>
-          <p class="hero__actions-note">
-            Start from a threat, a control, or an accountable persona and follow the
-            chain. After the trace, a Decision Record names one accountable persona per
-            layer for your deployment, records residual gaps, and captures sign-off.
-          </p>
+          <p class="hero__actions-note"><span class="sr-only">Reading time note.</span>Three short reads, about 12 minutes in all. Each one ends with links to the detailed pages.</p>
 
           <div class="hero__release">
             <a href="https://www.coalitionforsecureai.org/whos-responsible-when-ai-goes-wrong-a-new-framework-aims-to-answer-that-question/" target="_blank" rel="noopener">Read the CoSAI announcement →</a>
@@ -908,6 +1072,36 @@
             <a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener">Download V1.0 PDF →</a>
           </div>
 
+        </div>
+      </section>
+
+      <section class="start-band" aria-labelledby="start-heading" data-llm="start-here">
+        <div class="start-band__inner">
+          <p class="start-band__label">New here</p>
+          <h2 class="start-band__title" id="start-heading">New to AI systems security? Start here</h2>
+          <ol>
+            <li>
+              <h3 class="start-band__card-title"><a href="/start/what-you-know/"><span class="sr-only">Step 1</span>Start with what you know</a></h3>
+              <p class="start-band__blurb">If you know the cloud shared responsibility model, you already know the core idea. See what the SRF keeps and what it adds.</p>
+              <p class="start-band__meta"><span>About 4 min</span><a href="/start/what-you-know/">Read →</a></p>
+            </li>
+            <li>
+              <h3 class="start-band__card-title"><a href="/start/agent-identity/"><span class="sr-only">Step 2</span>Who asked the agent?</a></h3>
+              <p class="start-band__blurb">Why every AI agent needs its own identity, and how to trace an action back to the person who asked.</p>
+              <p class="start-band__meta"><span>About 4 min</span><a href="/start/agent-identity/">Read →</a></p>
+            </li>
+            <li>
+              <h3 class="start-band__card-title"><a href="/start/vulnerability-management/"><span class="sr-only">Step 3</span>Fixing flaws at AI speed</a></h3>
+              <p class="start-band__blurb">Finding flaws got faster. Fixing them did not. Build parts you can replace, and name who owns each one.</p>
+              <p class="start-band__meta"><span>About 4 min</span><a href="/start/vulnerability-management/">Read →</a></p>
+            </li>
+          </ol>
+          <p class="start-band__alt">Already know this? <a href="/tools/relationship-map/">Go straight to the AI Security &amp; Accountability Explorer</a></p>
+        </div>
+      </section>
+
+      <section class="hero-illus" aria-label="Illustrative example" data-llm="illustrative-example">
+        <div class="hero__inner">
           <div class="hero__auth">
             <p class="hero__auth-principle">
               Authorization establishes what an AI agent is allowed to do. Security
@@ -935,7 +1129,6 @@
               </tbody>
             </table>
           </div>
-
         </div>
       </section>
 
@@ -955,7 +1148,7 @@
       <section class="first-path" aria-labelledby="first-path-heading" data-llm="first-visit-path">
         <div class="first-path__inner">
           <p class="first-path__label">New here</p>
-          <h2 class="first-path__title" id="first-path-heading">A first visit in three steps</h2>
+          <h2 class="first-path__title" id="first-path-heading">Then use the tools, in three steps</h2>
           <ol>
             <li>
               <span><a href="/tools/layer-matrix/">Pick your operating model and layers</a> in the Layer Integration Matrix (AI-SaaS, AI-PaaS, Agent-PaaS, or IaaS).</span>
@@ -964,7 +1157,7 @@
               <span><a href="/tools/relationship-map/">Trace risks and ownership</a> in the AI Security and Accountability Explorer.</span>
             </li>
             <li>
-              <span><a href="/tools/decision-record/">Export a Decision Record</a> that names one accountable persona per layer and records sign-off.</span>
+              <span><a href="/tools/decision-record/">Export a Decision Record</a> that records one accountable party per layer as a layer summary and sign-off. Record distinct activity owners separately.</span>
             </li>
           </ol>
         </div>
@@ -974,9 +1167,7 @@
       <section class="autonomy-note" aria-label="Autonomy and override" data-llm="autonomy-override-do-not-move-owner">
         <div class="autonomy-note__inner">
           <p class="autonomy-note__text">
-            Autonomy level (L0 to L5) and override tier (T1 to T5) say how independently
-            a system may act and how it can be stopped. They do not change the accountable
-            party. That party remains one named persona per activity.
+            Autonomy level (L0 to L5) and override tier (T1 to T5) describe how independently a system may act and how it can be stopped. As autonomy increases, the distribution of duties changes; it does not automatically transfer an already assigned activity owner. Reassess the allocation and name exactly one accountable persona for each activity.
           </p>
         </div>
       </section>
@@ -1010,32 +1201,35 @@
                   triage assistant. Nurses interact directly.<br>
                   We wrote the system prompt and RAG.
                 </div>
-                <div class="feature-demo__label">Accountability analysis</div>
+                <div class="feature-demo__label">Illustrative activity-level accountability</div>
                 <div class="feature-demo__output-row">
-                  <span class="feature-demo__key">L1 governance</span>
-                  <span class="feature-demo__val">Customer</span>
+                  <span class="feature-demo__key">L1 clinical-use policy</span>
+                  <span class="feature-demo__val">Customer · AI System Governance</span>
                 </div>
                 <div class="feature-demo__output-row">
-                  <span class="feature-demo__key">L2 patient data</span>
-                  <span class="feature-demo__val">Shared</span>
+                  <span class="feature-demo__key">L2 classify patient data</span>
+                  <span class="feature-demo__val">Customer · Data Provider</span>
+                </div>
+                <div class="feature-demo__output-row">
+                  <span class="feature-demo__key">L2 provider data handling</span>
+                  <span class="feature-demo__val">Provider · Data Provider</span>
                 </div>
                 <div class="feature-demo__output-row">
                   <span class="feature-demo__key">L3 system prompt / RAG</span>
-                  <span class="feature-demo__val">Customer</span>
+                  <span class="feature-demo__val">Customer · Application Developer</span>
                 </div>
                 <div class="feature-demo__output-row">
                   <span class="feature-demo__key">L4 API / runtime</span>
-                  <span class="feature-demo__val">OpenAI</span>
+                  <span class="feature-demo__val">Provider · AI Model Serving</span>
                 </div>
                 <div class="feature-demo__output-row">
-                  <span class="feature-demo__key">L5 model</span>
-                  <span class="feature-demo__val">OpenAI</span>
+                  <span class="feature-demo__key">L5 model safety validation</span>
+                  <span class="feature-demo__val">Provider · AI Model Provider</span>
                 </div>
                 <div class="feature-demo__flags">
-                  HIPAA: customer owns BAA and audit logs<br>
-                  Human oversight required at L3 (clinical)<br>
-                  Sample output; L2 AI-PaaS is shared in the matrix.<br>
-                  Shared means both sides do work. One person is still accountable.
+                  Illustrative roles, not actual assignments or a clinical or compliance assessment.<br>
+                  Verify provider data handling, applicable agreements, logging and human oversight.<br>
+                  L2 AI-PaaS is shared in the matrix: split its activities and assign one accountable party to each.
                 </div>
               </div>
             </div>
@@ -1107,8 +1301,9 @@
             <h2 id="layers-heading">Five layers. One accountable party per activity.</h2>
             <p>Governance requirements cascade from L1 downward. Exactly one accountable party must own each activity; that party can change with the operating model. Where a matrix cell is shared, <a href="/tools/decision-record/">create a Decision Record</a> that names the persona. That name is the attestation.</p>
           </div>
-          <div class="layer-stack" role="list">
-            <a class="layer-row layer-row--l1" href="/framework/#L1" role="listitem">
+          <ul class="layer-stack">
+            <li>
+              <a class="layer-row layer-row--l1" href="/framework/#L1">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1118,8 +1313,10 @@
                 <div class="layer-row__desc">Governance, strategy, regulatory compliance, risk appetite</div>
                 <span class="layer-row__owner">Business leaders</span>
               </div>
-            </a>
-            <a class="layer-row layer-row--l2" href="/framework/#L2" role="listitem">
+              </a>
+            </li>
+            <li>
+              <a class="layer-row layer-row--l2" href="/framework/#L2">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1129,8 +1326,10 @@
                 <div class="layer-row__desc">Data ownership, quality, privacy, training data provenance</div>
                 <span class="layer-row__owner">Data owners</span>
               </div>
-            </a>
-            <a class="layer-row layer-row--l3" href="/framework/#L3" role="listitem">
+              </a>
+            </li>
+            <li>
+              <a class="layer-row layer-row--l3" href="/framework/#L3">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1140,8 +1339,10 @@
                 <div class="layer-row__desc">Prompts, guardrails, RAG pipelines, agent orchestration</div>
                 <span class="layer-row__owner">App / agent developers</span>
               </div>
-            </a>
-            <a class="layer-row layer-row--l4" href="/framework/#L4" role="listitem">
+              </a>
+            </li>
+            <li>
+              <a class="layer-row layer-row--l4" href="/framework/#L4">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1151,8 +1352,10 @@
                 <div class="layer-row__desc">Compute, APIs, model serving, runtime security, LLM routers</div>
                 <span class="layer-row__owner">Platform providers</span>
               </div>
-            </a>
-            <a class="layer-row layer-row--l5" href="/framework/#L5" role="listitem">
+              </a>
+            </li>
+            <li>
+              <a class="layer-row layer-row--l5" href="/framework/#L5">
               <div class="layer-row__accent" aria-hidden="true"></div>
               <div class="layer-row__content">
                 <div>
@@ -1162,13 +1365,15 @@
                 <div class="layer-row__desc">Foundation models, training, core safety, model supply chain</div>
                 <span class="layer-row__owner">Model providers</span>
               </div>
-            </a>
-          </div>
+              </a>
+            </li>
+          </ul>
           <p class="layers__footnote">
-            Accountability shifts by operating model. In AI-SaaS, the provider owns L3–L5.
+            The operating model changes the responsibility split. In AI-SaaS, the provider manages L3–L5 services; customer duties may remain.
             In IaaS, you own nearly the entire enforcement path.
             <a href="/framework/#operating-models">See the full operating model matrix →</a>
             <a href="/framework/security-lifecycle/">How this applies across the AI security lifecycle →</a>
+            <a href="/framework/attack-inventory/">Browse published attack classes →</a>
           </p>
         </div>
       </section>
@@ -1180,6 +1385,7 @@
             <p class="section__label">Interactive tools</p>
             <h2 id="tools-heading">Browser-based. No account. Most tools stay on your device.</h2>
             <p>Assessment tools and references built on the framework. They keep state in your browser and export as JSON or PDF. The SRF Stress Test builds a copy-paste prompt for your own model (see that tool’s privacy note).</p>
+            <p style="margin-top: var(--sp-3);"><a href="/capabilities/" style="display: inline-flex; align-items: center; min-height: 44px;">Find a security capability by task</a>.</p>
           </div>
           <div class="tools-group">
             <h3 class="tools-group__heading" id="tools-assess">Assess</h3>
@@ -1200,15 +1406,6 @@
                     <span class="tool-list__meta">PDF export</span>
                   </span>
                   <p class="tool-list__desc">243 CSA AICM controls mapped to SRF layers, with MITRE ATLAS technique crosswalk.</p>
-                </a>
-              </li>
-              <li>
-                <a href="/tools/security-controls/">
-                  <span>
-                    <span class="tool-list__name">AI Security Controls</span>
-                    <span class="tool-list__meta">PDF export</span>
-                  </span>
-                  <p class="tool-list__desc">Layer-by-layer security controls with OWASP LLM Top 10 and ATLAS adversarial threat mapping.</p>
                 </a>
               </li>
               <li>
@@ -1235,7 +1432,7 @@
                     <span class="tool-list__name">Accountability Decision Record</span>
                     <span class="tool-list__meta">PDF export</span>
                   </span>
-                  <p class="tool-list__desc">Name one accountable party per layer for a specific deployment, flag residual gaps, and export a signed one-page record.</p>
+                  <p class="tool-list__desc">Record one accountable party per layer as a layer summary for a deployment, flag residual gaps, and export a one-page record. Activity-level assignments remain separate.</p>
                 </a>
               </li>
             </ul>
@@ -1291,6 +1488,24 @@
             <p>The whole framework is published as plain text, JSON, and a concept graph with stable IDs. Point an agent at any of these to ground it in the SRF.</p>
           </div>
           <ul class="tool-list">
+            <li>
+              <a href="/capabilities/">
+                <span>
+                  <span class="tool-list__name">AI security capabilities</span>
+                  <span class="tool-list__meta">Task directory</span>
+                </span>
+                <p class="tool-list__desc">Find whitepaper reviews, claims tests, threat modeling, red team scoping, vendor risk and other workflows by task.</p>
+              </a>
+            </li>
+            <li>
+              <a href="/data/capabilities.json">
+                <span>
+                  <span class="tool-list__name">Capability registry (raw JSON)</span>
+                  <span class="tool-list__meta">capabilities.json</span>
+                </span>
+                <p class="tool-list__desc">Machine-readable intents, methods, required inputs, expected outputs and limitations.</p>
+              </a>
+            </li>
             <li>
               <a href="/llms.txt">
                 <span>

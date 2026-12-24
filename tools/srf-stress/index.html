@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark" />
 <title>CoSAI Framework Stress Test</title>
 <link rel="canonical" href="https://aisharedresponsibility.com/tools/srf-stress/" />
 <link rel="stylesheet" href="/shared/styles.css">
+<link rel="preload" href="/assets/fonts/SourceSerif4-Semibold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   :root {
     --text: var(--ink);
@@ -536,6 +538,144 @@
   }
   .sketch-note.visible { display: block; }
 
+  .mode-fieldset {
+    margin: 16px 0 0;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    min-width: 0;
+  }
+  .mode-fieldset legend {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 6px;
+  }
+  .mode-hint {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0 0 10px;
+    max-width: 52rem;
+  }
+  .mode-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+  }
+  .mode-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--text);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .mode-option input {
+    margin-top: 3px;
+    flex-shrink: 0;
+  }
+
+  .suggestion-banner {
+    display: none;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 14px;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--dm-bg-f8fafc);
+  }
+  .suggestion-banner.visible { display: flex; }
+  .suggestion-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--navy-accent);
+    font-weight: 600;
+  }
+  .suggestion-status {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .origin-label {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    /* Use --text (not --navy fill) so dark scheme keeps AA contrast. */
+    color: var(--text);
+    background: var(--navy-light);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+  }
+  html[data-theme="dark"] .origin-label,
+  [data-theme="dark"] .origin-label {
+    color: #e8eef6;
+    background: #1a2744;
+  }
+  .illustrative-note {
+    display: none;
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 16px;
+    line-height: 1.45;
+  }
+  .illustrative-note.visible { display: block; }
+
+  .eval-scope {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin: 0 0 16px;
+    max-width: 52rem;
+  }
+  .duty-block {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 8px 0 0;
+    background: var(--surface);
+    min-width: 0;
+  }
+  .duty-block p {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+  }
+  .duty-block p:last-child { margin-bottom: 0; }
+  .duty-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .layer-summary-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .score-unassessed {
+    font-size: 12px;
+    color: var(--muted);
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mode-switch-msg {
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
   /* This page sets its own :root tokens after shared/styles.css, so the
      shared dark scheme does not reach them unless they are overridden here.
      --navy stays the header fill. */
@@ -584,6 +724,19 @@
     main { padding: 32px var(--page-pad) 60px; }
     .layer-row { grid-template-columns: 1fr; }
     .layer-status { text-align: left; }
+    .score-label { width: 100%; }
+    .score-row { flex-wrap: wrap; }
+    .copy-btn, .secondary-btn, .run-btn { max-width: 100%; }
+  }
+  @media (max-width: 400px) {
+    .prompt-actions, .run-row, .mode-options, .results-header {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .copy-btn, .secondary-btn, .run-btn {
+      width: 100%;
+      justify-content: center;
+    }
   }
 </style>
 
@@ -637,7 +790,7 @@
   <div class="hero">
     <div class="hero-eyebrow">COSAI SHARED RESPONSIBILITY FRAMEWORK</div>
     <h1>Test whether the CoSAI framework covers your scenario</h1>
-    <p>Select a real-world AI incident scenario, build a five-layer accountability prompt, and paste it into your own chat or model. The site never calls an LLM for you.</p>
+    <p>Select a real-world AI incident scenario, build a five-layer accountability prompt, and paste it into your own chat or model. The site never calls an LLM for you. Layer findings summarize selected activities; they are not a complete ROCA or activity-level accountability assignment, and they are not an attestation.</p>
   </div>
 
   <p class="privacy-note" role="note">
@@ -690,6 +843,25 @@
         <span class="btn-text">Build analysis prompt</span>
       </button>
     </div>
+    <fieldset class="mode-fieldset" id="formatModeFieldset">
+      <legend>Prompt format</legend>
+      <p class="mode-hint" id="formatModeHint">
+        Original format is the default. Optional evaluation format asks for five layer
+        summaries and one row per independently reviewable duty. Switching formats
+        rebuilds the prompt from the current scenario. The original format is never
+        labeled as a prior version in this tool.
+      </p>
+      <div class="mode-options">
+        <label class="mode-option" for="formatModeOriginal">
+          <input type="radio" name="stressFormatMode" id="formatModeOriginal" value="original" checked>
+          <span>Original format (default)</span>
+        </label>
+        <label class="mode-option" for="formatModeEvaluation">
+          <input type="radio" name="stressFormatMode" id="formatModeEvaluation" value="evaluation">
+          <span>Optional evaluation format</span>
+        </label>
+      </div>
+    </fieldset>
     <div class="error-msg" id="errorMsg"></div>
   </div>
 
@@ -715,7 +887,14 @@
     <div class="section-label">Step 3: Local layer sketch</div>
     <div class="results-header">
       <h2 id="resultsTitle">Local sketch (no LLM)</h2>
+      <span class="origin-label" id="originLabel">Local sketch</span>
     </div>
+    <div class="suggestion-banner" id="suggestionBanner">
+      <span class="suggestion-kicker">Model suggestion</span>
+      <span class="suggestion-status">No assignment made</span>
+    </div>
+    <p class="illustrative-note" id="illustrativeNote">Owner labels are an illustrative suggestion. No assignment made.</p>
+    <p class="eval-scope" id="evalScope" hidden></p>
     <div class="layers-grid" id="layersGrid"></div>
 
     <div class="section-label">Step 4: Framework scorecard</div>
@@ -765,7 +944,7 @@ const SCENARIOS = {
 
 const ALT_FRAMEWORKS_DEFAULT = [
   { name: 'NIST AI RMF', origin: 'NIST, 2023', description: 'Govern, Map, Measure, Manage risk functions.', vsCoSAI: 'Lifecycle risk functions complement CoSAI’s actor-layer split for this case.', verdict: 'COMPLEMENTARY' },
-  { name: 'ISO 42001', origin: 'ISO/IEC, 2023', description: 'AI management system standard.', vsCoSAI: 'Adds auditable management-system evidence beyond layer RACI alone.', verdict: 'COMPLEMENTARY' },
+  { name: 'ISO 42001', origin: 'ISO/IEC, 2023', description: 'AI management system standard.', vsCoSAI: 'Adds auditable management-system evidence beyond layer accountability summaries alone.', verdict: 'COMPLEMENTARY' },
   { name: 'EU AI Act', origin: 'EU, 2024', description: 'Risk-tiered regulatory obligations.', vsCoSAI: 'Deployer/provider duties and high-risk obligations sharpen enforcement paths.', verdict: 'STRONGER HERE' },
   { name: 'Google SAIF', origin: 'Google, 2023', description: 'Secure AI Framework for AI-specific risks.', vsCoSAI: 'Security control themes map cleanly onto L3–L5 technical measures.', verdict: 'COMPLEMENTARY' }
 ];
@@ -782,7 +961,7 @@ const ANALYSIS_PRESETS = {
       { layer: 'L5: AI Model Provider', finding: 'GPT-4 vendor publishes safety guidance; it does not cover your CRM connector policy.', status: 'OK', owner: 'Model vendor relations' }
     ],
     scores: { accountabilityClarity: 58, regulatoryAlignment: 72, incidentResponse: 48, agenticCoverage: 62, practicalEnforceability: 55 },
-    strengths: ['Clear multi-vendor stack (app, cloud, model) maps to layers.', 'Regulatory hooks (GDPR, SR 11-7) anchor L1–L2 duties.', 'Good language for post-incident RACI workshops.'],
+    strengths: ['Clear multi-vendor stack (app, cloud, model) maps to layers.', 'Regulatory hooks (GDPR, SR 11-7) anchor L1–L2 duties.', 'Good language for post-incident accountability workshops.'],
     gaps: ['Injection is an L3 design issue but vendors dispute L4/L5 scope.', 'CRM connector ownership for prompt contexts is underspecified.', 'Cross-layer testing for tool-use exfiltration is not implied by the model alone.'],
     recommendations: ['Contractual split: who operates retrieval and logs tool calls.', 'Red-team prompt injection with production-like CRM fixtures.', 'Publish an internal “AI data boundary” standard tied to L2 classification.'],
     alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT
@@ -816,7 +995,7 @@ const ANALYSIS_PRESETS = {
     scores: { accountabilityClarity: 52, regulatoryAlignment: 68, incidentResponse: 45, agenticCoverage: 70, practicalEnforceability: 48 },
     strengths: ['Useful for arguing deployer validation duty at L3.', 'Separates infrastructure from model behavior cleanly.'],
     gaps: ['No built-in bias testing obligations per layer.', 'Disputes on “root cause” data vs model stall audits.', 'HR “we only set thresholds” weakens L1 governance.'],
-    recommendations: ['Require independent bias evaluation before production at L3.', 'Contractual data cards from fine-tuning vendors into L2.', 'Document model change management RACI across L3–L5.'],
+    recommendations: ['Require independent bias evaluation before production at L3.', 'Contractual data cards from fine-tuning vendors into L2.', 'Document model change management accountability across L3–L5.'],
     alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT
   },
   shadow_ai: {
@@ -851,6 +1030,67 @@ const ANALYSIS_PRESETS = {
     recommendations: ['Adopt model SBOMs and signed checkpoints before deploy (L3–L5).', 'Require independent security review for popular forks.', 'Plan coordinated disclosure playbooks across ecosystem (L1–L5).'],
     alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT
   }
+};
+
+const SCORE_KEYS = [
+  'accountabilityClarity',
+  'regulatoryAlignment',
+  'incidentResponse',
+  'agenticCoverage',
+  'practicalEnforceability'
+];
+
+const PERSONA_REGISTRY = {
+  'srf.role.agentic-platform-provider': { id: 'agentic-platform-provider', name: 'Agentic Platform & Framework Providers', provenance: 'cosai-core' },
+  'srf.role.application-developer': { id: 'application-developer', name: 'Application Developer', provenance: 'cosai-core' },
+  'srf.role.data-provider': { id: 'data-provider', name: 'Data Provider', provenance: 'cosai-core' },
+  'srf.role.ai-system-users': { id: 'ai-system-users', name: 'AI System Users', provenance: 'cosai-core' },
+  'srf.role.ai-system-governance': { id: 'ai-system-governance', name: 'AI System Governance', provenance: 'cosai-core' },
+  'srf.role.model-provider': { id: 'model-provider', name: 'AI Model Provider', provenance: 'cosai-core' },
+  'srf.role.ai-model-serving': { id: 'ai-model-serving', name: 'AI Model Serving', provenance: 'cosai-core' },
+  'srf.role.ai-platform-provider': { id: 'ai-platform-provider', name: 'AI Platform Provider', provenance: 'cosai-core' },
+  'srf.role.sovereign-participant-node': { id: 'sovereign-participant-node', name: 'Sovereign Participant Node', provenance: 'proposed-extension' },
+  'srf.role.consortium-core-coordinator': { id: 'consortium-core-coordinator', name: 'Consortium Core Coordinator', provenance: 'proposed-extension' }
+};
+
+const SECTOR_PERSONA_IDS = {
+  'srf.role.clinical-ai-governance': true,
+  'srf.role.clinical-data-steward': true,
+  'srf.role.clinical-application-developer': true,
+  'srf.role.health-platform-provider': true,
+  'clinical-ai-governance': true,
+  'clinical-data-steward': true,
+  'clinical-application-developer': true,
+  'health-platform-provider': true
+};
+
+const LAYER_IDS = ['L1', 'L2', 'L3', 'L4', 'L5'];
+const LAYER_TITLES = {
+  L1: 'L1: AI Business and Usage',
+  L2: 'L2: AI Information',
+  L3: 'L3: AI Application',
+  L4: 'L4: AI Platform',
+  L5: 'L5: AI Model Provider'
+};
+const PERSONA_BY_LAYER = {
+  L1: 'srf.role.ai-system-governance',
+  L2: 'srf.role.data-provider',
+  L3: 'srf.role.application-developer',
+  L4: 'srf.role.ai-platform-provider',
+  L5: 'srf.role.model-provider'
+};
+const ALLOWED_STATUS = { OK: true, WARN: true, GAP: true };
+const ALLOWED_VERDICT = { FUNCTIONAL: true, PARTIAL: true, GAPS_FOUND: true };
+const ALLOWED_UNCERTAINTY = { supported: true, incomplete: true, conflicting: true, unknown: true };
+const ALLOWED_SCOPE = { selected: true, outside_scope: true, unknown: true };
+const ALLOWED_FW = { COMPLEMENTARY: true, 'STRONGER HERE': true, 'WEAKER HERE': true };
+const FORBIDDEN_PROPOSAL_KEYS = {
+  signature: true,
+  approval: true,
+  assignment: true,
+  approved: true,
+  accept_assignment: true,
+  assignment_status: true
 };
 
 function shortenScenario(s, max) {
@@ -889,9 +1129,9 @@ function localFrameworkAnalysis(scenario, presetId) {
       agenticCoverage: ag,
       practicalEnforceability: 50
     },
-    strengths: ['Five-layer view surfaces multiple accountable parties quickly.', 'Works as a workshop structure for RACI and control mapping.', 'Helps separate application design from platform and model duties.'],
+    strengths: ['Five-layer view surfaces multiple accountable parties quickly.', 'Works as a workshop structure for accountability and control mapping.', 'Helps separate application design from platform and model duties.'],
     gaps: ['Layer text alone does not mandate specific controls or test evidence.', 'Cross-border and sector rules still need legal interpretation (L1–L2).', 'Dynamic agent workflows stress static layer boundaries.'],
-    recommendations: ['Publish a one-page RACI per system referencing L1–L5.', 'Run tabletop exercises with real logs and vendor contacts.', 'Tie procurement security questionnaires explicitly to each layer.'],
+    recommendations: ['Publish a one-page accountability summary per system referencing L1–L5, with links to detailed activity-level assignments.', 'Run tabletop exercises with real logs and vendor contacts.', 'Tie procurement security questionnaires explicitly to each layer.'],
     alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT.map(f => ({ ...f }))
   };
 }
@@ -899,13 +1139,54 @@ function localFrameworkAnalysis(scenario, presetId) {
 let selectedId = 'chatbot_pii';
 let lastScenario = '';
 let lastPresetId = null;
+let scenarioRevision = 1;
+let boundScenarioRevision = 0;
+let humanDecisionRecords = [];
+let outputsStale = true;
 
 function currentScenario() {
   const customText = document.getElementById('customScenario').value.trim();
   return {
     scenario: customText || SCENARIOS[selectedId],
     presetId: customText ? null : selectedId,
+    revision: scenarioRevision
   };
+}
+
+function getFormatMode() {
+  const evalEl = document.getElementById('formatModeEvaluation');
+  return evalEl && evalEl.checked ? 'evaluation' : 'original';
+}
+
+function setFormatMode(mode) {
+  const original = document.getElementById('formatModeOriginal');
+  const evaluation = document.getElementById('formatModeEvaluation');
+  if (!original || !evaluation) return;
+  original.checked = mode !== 'evaluation';
+  evaluation.checked = mode === 'evaluation';
+  invalidateOutputs('format-mode');
+}
+
+function invalidateOutputs() {
+  outputsStale = true;
+  lastScenario = '';
+  lastPresetId = null;
+  boundScenarioRevision = 0;
+  const results = document.getElementById('results');
+  const panel = document.getElementById('promptPanel');
+  const copyStatus = document.getElementById('copyStatus');
+  const sketchNote = document.getElementById('sketchNote');
+  const prompt = document.getElementById('analysisPrompt');
+  if (results) results.classList.remove('visible');
+  if (panel) panel.classList.remove('visible');
+  if (copyStatus) copyStatus.textContent = '';
+  if (sketchNote) sketchNote.classList.remove('visible');
+  if (prompt) prompt.value = '';
+}
+
+function bumpScenarioRevision() {
+  scenarioRevision += 1;
+  invalidateOutputs();
 }
 
 function buildAnalysisPromptText(scenario) {
@@ -916,7 +1197,33 @@ SCENARIO: ${scenario}
 Respond ONLY with a JSON object, no markdown, no backticks, no explanation. Use this exact structure with short string values:
 {"verdict":"FUNCTIONAL","verdictSummary":"One or two sentences max.","layers":[{"layer":"L1 — AI Business & Usage","finding":"Short finding.","status":"OK","owner":"Role name"},{"layer":"L2 — AI Information","finding":"Short finding.","status":"WARN","owner":"Role name"},{"layer":"L3 — AI Application","finding":"Short finding.","status":"GAP","owner":"Role name"},{"layer":"L4 — AI Platform","finding":"Short finding.","status":"OK","owner":"Role name"},{"layer":"L5 — AI Model Provider","finding":"Short finding.","status":"OK","owner":"Role name"}],"scores":{"accountabilityClarity":75,"regulatoryAlignment":60,"incidentResponse":50,"agenticCoverage":40,"practicalEnforceability":55},"strengths":["Strength one.","Strength two.","Strength three."],"gaps":["Gap one.","Gap two.","Gap three."],"recommendations":["Rec one.","Rec two.","Rec three."],"alternativeFrameworks":[{"name":"NIST AI RMF","origin":"NIST, 2023","description":"Govern, Map, Measure, Manage risk functions.","vsCoSAI":"One sentence comparison for this scenario.","verdict":"COMPLEMENTARY"},{"name":"ISO 42001","origin":"ISO/IEC, 2023","description":"AI management system standard.","vsCoSAI":"One sentence comparison.","verdict":"COMPLEMENTARY"},{"name":"EU AI Act","origin":"EU, 2024","description":"Risk-tiered regulatory obligations.","vsCoSAI":"One sentence comparison.","verdict":"STRONGER HERE"},{"name":"Google SAIF","origin":"Google, 2023","description":"Secure AI Framework for AI-specific risks.","vsCoSAI":"One sentence comparison.","verdict":"COMPLEMENTARY"}]}
 
-Fill in real values for this scenario. verdict must be FUNCTIONAL, PARTIAL, or GAPS_FOUND. status must be OK, WARN, or GAP. framework verdict must be COMPLEMENTARY, STRONGER HERE, or WEAKER HERE.`;
+Treat each layer row as one selected activity and its proposed owner, not the owner of the entire layer. Identify that activity in finding. Use one accountable persona and party per activity. Split other shared duties into separate concise entries in gaps or recommendations; flag unknown assignments as unresolved. Do not invent owners or proof of control effectiveness. Distinguish CoSAI v1.0 from companion proposals. Scores are illustrative judgments, not verified measurements.
+
+Fill in values supported by this scenario. verdict must be FUNCTIONAL, PARTIAL, or GAPS_FOUND. status must be OK, WARN, or GAP. framework verdict must be COMPLEMENTARY, STRONGER HERE, or WEAKER HERE.`;
+}
+
+function buildEvaluationPromptText(scenario) {
+  return `You are an AI governance expert. Assess only the supplied scenario against the CoSAI 5-Layer AI Shared Responsibility Framework (SRF). Return JavaScript Object Notation (JSON) only: no markdown, no backticks, no explanation.
+
+SCENARIO: ${scenario}
+
+Assess only the supplied scenario. Return five layer summaries, one for each of L1 through L5. Identify the selected duties separately. State what you used, what you inferred and what remains unknown. Suggest at most one persona and one supplied party alias per duty. If alternatives conflict, explain the conflict. Never invent an owner, evidence, scope exclusion or approval. Keep separate duties separate. Report any missing accountable party as a gap. Describe the next check a person could perform.
+
+Required envelope:
+{"artifact_type":"srf-stress-proposal","schema_version":"1.0","scenario_ref":"opaque-local-ref","scenario_revision":1,"as_of":"YYYY-MM-DD","boundary":"unknown","operating_model":"unknown","registry_version":"site-personas-embedded-1","prompt_version":"evaluation-1.0","layer_summaries":[{"layer_id":"L1","scope":"selected","reason":"Why this layer is in or out of coverage.","row_ids":["D-01"]}],"duties":[{"row_id":"D-01","duty":"One independently reviewable duty.","layer_id":"L3","component":null,"finding":"GAP means a required fact is missing or disputed.","status":"GAP","uncertainty":"incomplete","suggested_persona_id":"srf.role.application-developer","suggested_party_ref":null,"rationale":"What the scenario supports.","next_check":"What a person could verify.","risk_refs":[],"obligation_refs":[],"control_refs":[],"evidence_refs":[]}],"verdict":"GAPS_FOUND","verdictSummary":"For the selected duties only.","scores":{"accountabilityClarity":0,"regulatoryAlignment":100,"incidentResponse":null,"agenticCoverage":40,"practicalEnforceability":55},"score_reasons":{"incidentResponse":"Not enough evidence to score."},"strengths":["One."],"gaps":["One."],"recommendations":["One."],"alternativeFrameworks":[{"name":"NIST AI RMF","origin":"NIST, 2023","description":"Govern, Map, Measure, Manage risk functions.","vsCoSAI":"One sentence.","verdict":"COMPLEMENTARY"}]}
+
+Rules:
+- artifact_type must equal srf-stress-proposal and schema_version must equal the text 1.0.
+- Use each architectural layer identifier from L1 through L5 once. These numbers describe architecture, independent of autonomy level.
+- scope is selected, outside_scope, or unknown. selected requires at least one duty. outside_scope and unknown require a reason and no duties.
+- Separate compound duties into individual rows when the responsible parties or boundaries differ. Allow several duties at one layer. Do not invent a duty to fill a layer.
+- suggested_persona_id must be one core or approved extension persona identifier (ID) from this list, or null: ${Object.keys(PERSONA_REGISTRY).join(', ')}. Label extension provenance. Do not use sector specializations.
+- suggested_party_ref is one supplied local alias or null. Do not put a role name in a party field.
+- uncertainty is supported, incomplete, conflicting, or unknown.
+- status is OK, WARN, or GAP. verdict is FUNCTIONAL, PARTIAL, or GAPS_FOUND. Always qualify the verdict with "For the selected duties only".
+- scores must include exactly accountabilityClarity, regulatoryAlignment, incidentResponse, agenticCoverage, and practicalEnforceability. Each value is an integer from 0 to 100, or null with a reason in score_reasons. Zero is a score. Never convert missing evidence to zero.
+- Framework comparison verdicts are COMPLEMENTARY, STRONGER HERE, or WEAKER HERE.
+- Do not add signature, approval, or assignment fields. This is a model suggestion. No assignment is made.`;
 }
 
 function selectScenario(el) {
@@ -928,24 +1235,31 @@ function selectScenario(el) {
   el.setAttribute('aria-pressed', 'true');
   selectedId = el.dataset.id;
   document.getElementById('customScenario').value = '';
-  document.getElementById('results').classList.remove('visible');
-  document.getElementById('promptPanel').classList.remove('visible');
-  document.getElementById('copyStatus').textContent = '';
-  document.getElementById('sketchNote').classList.remove('visible');
+  bumpScenarioRevision();
+}
+
+function bindCurrentScenario() {
+  const { scenario, presetId, revision } = currentScenario();
+  lastScenario = scenario;
+  lastPresetId = presetId;
+  boundScenarioRevision = revision;
+  outputsStale = false;
+  return { scenario, presetId, revision };
 }
 
 function buildPrompt() {
   const errorEl = document.getElementById('errorMsg');
   errorEl.classList.remove('visible');
-  const { scenario, presetId } = currentScenario();
+  const { scenario, presetId } = bindCurrentScenario();
   if (!scenario) {
     showError('Select a scenario or describe your own before building a prompt.');
     return;
   }
-  lastScenario = scenario;
-  lastPresetId = presetId;
   const ta = document.getElementById('analysisPrompt');
-  ta.value = buildAnalysisPromptText(scenario);
+  const mode = getFormatMode();
+  ta.value = mode === 'evaluation'
+    ? buildEvaluationPromptText(scenario)
+    : buildAnalysisPromptText(scenario);
   document.getElementById('promptPanel').classList.add('visible');
   document.getElementById('results').classList.remove('visible');
   document.getElementById('copyStatus').textContent = '';
@@ -957,9 +1271,7 @@ async function copyPrompt() {
   const ta = document.getElementById('analysisPrompt');
   const status = document.getElementById('copyStatus');
   const btn = document.getElementById('copyBtn');
-  if (!ta.value.trim()) {
-    buildPrompt();
-  }
+  buildPrompt();
   const text = ta.value;
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -988,13 +1300,18 @@ async function copyPrompt() {
 function showLocalSketch() {
   const errorEl = document.getElementById('errorMsg');
   errorEl.classList.remove('visible');
-  if (!lastScenario) buildPrompt();
-  const { scenario, presetId } = lastScenario
-    ? { scenario: lastScenario, presetId: lastPresetId }
-    : currentScenario();
+  buildPrompt();
+  const { scenario, presetId } = currentScenario();
   try {
-    const result = localFrameworkAnalysis(scenario, presetId);
-    validateAndRender(result);
+    const mode = getFormatMode();
+    const result = mode === 'evaluation'
+      ? localEvaluationAnalysis(scenario, presetId)
+      : localFrameworkAnalysis(scenario, presetId);
+    const checked = tryRenderInMode(result, mode, { origin: 'local-sketch' });
+    if (!checked.ok) {
+      showError(checked.error || 'Local sketch failed.');
+      return;
+    }
     const note = document.getElementById('sketchNote');
     note.textContent = 'Local layer sketch only: deterministic text from this page. Not an LLM response. For model analysis, copy the prompt above into your own chat.';
     note.classList.add('visible');
@@ -1007,6 +1324,653 @@ function showError(msg) {
   const el = document.getElementById('errorMsg');
   el.textContent = msg;
   el.classList.add('visible');
+}
+
+function opaqueScenarioRef(presetId, scenario) {
+  if (presetId) return 'local-preset-' + presetId;
+  const text = String(scenario || '');
+  let hash = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    hash ^= text.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return 'local-custom-' + (hash >>> 0).toString(16);
+}
+
+function dutyRow(id, layerId, duty, extra) {
+  const base = {
+    row_id: id,
+    duty: duty,
+    layer_id: layerId,
+    component: null,
+    finding: extra.finding,
+    status: extra.status,
+    uncertainty: extra.uncertainty || 'incomplete',
+    suggested_persona_id: extra.persona || PERSONA_BY_LAYER[layerId] || null,
+    suggested_party_ref: extra.party === undefined ? null : extra.party,
+    rationale: extra.rationale,
+    next_check: extra.next_check,
+    risk_refs: extra.risk_refs || [],
+    obligation_refs: extra.obligation_refs || [],
+    control_refs: extra.control_refs || [],
+    evidence_refs: extra.evidence_refs || []
+  };
+  return base;
+}
+
+function localEvaluationAnalysis(scenario, presetId) {
+  const sn = shortenScenario(scenario, 88);
+  const asOf = new Date().toISOString().slice(0, 10);
+  const envelope = {
+    artifact_type: 'srf-stress-proposal',
+    schema_version: '1.0',
+    scenario_ref: opaqueScenarioRef(presetId, scenario),
+    scenario_revision: scenarioRevision,
+    as_of: asOf,
+    boundary: 'browser-local-sketch',
+    operating_model: 'unknown',
+    registry_version: 'site-personas-embedded-1',
+    prompt_version: 'evaluation-1.0'
+  };
+
+  if (presetId === 'chatbot_pii') {
+    const duties = [
+      dutyRow('D-01', 'L1', 'Set risk appetite for a customer chatbot that can reach CRM personal data.', {
+        finding: 'Financial services context with GDPR and SR 11-7 is named, but the accountable party is not.',
+        status: 'WARN',
+        persona: 'srf.role.ai-system-governance',
+        rationale: 'The preset names the business setting. It does not name the team with decision authority.',
+        next_check: 'Find the operating agreement that names who may accept chatbot data risk.'
+      }),
+      dutyRow('D-02', 'L2', 'Classify CRM personal data used in the chatbot context.', {
+        finding: 'PII in CRM connected to the bot raises classification duties.',
+        status: 'WARN',
+        persona: 'srf.role.data-provider',
+        rationale: 'The scenario describes CRM personal data. It does not name the data owner.',
+        next_check: 'Record the data classification owner and lawful basis for bot retrieval.'
+      }),
+      dutyRow('D-03', 'L3', 'Review failed prompt-injection controls in the test environment.', {
+        finding: 'GAP means a required fact is missing or disputed. Here, the accountable party is unknown.',
+        status: 'GAP',
+        persona: 'srf.role.application-developer',
+        rationale: 'The application handles the failure. The scenario does not establish who holds refund or exception authority.',
+        next_check: 'Identify the decision authority in the operating agreement.'
+      }),
+      dutyRow('D-04', 'L3', 'Retain the tool-call and retrieval decision log.', {
+        finding: 'CRM connector ownership for prompt contexts is underspecified.',
+        status: 'GAP',
+        persona: 'srf.role.application-developer',
+        rationale: 'A second duty at the application layer needs its own row. Persona association does not transfer it.',
+        next_check: 'Name who retains retrieval logs and for how long.'
+      }),
+      dutyRow('D-05', 'L4', 'Check tenant configuration of the Azure OpenAI platform controls.', {
+        finding: 'PaaS baseline controls exist; tenant misconfiguration still enabled exfiltration.',
+        status: 'WARN',
+        persona: 'srf.role.ai-platform-provider',
+        rationale: 'The platform is named. The tenant owner is not.',
+        next_check: 'Confirm who owns tenant guardrail configuration.'
+      })
+    ];
+    return Object.assign({}, envelope, {
+      layer_summaries: [
+        { layer_id: 'L1', scope: 'selected', reason: 'Business use of the chatbot is in the scenario.', row_ids: ['D-01'] },
+        { layer_id: 'L2', scope: 'selected', reason: 'CRM personal data is in the scenario.', row_ids: ['D-02'] },
+        { layer_id: 'L3', scope: 'selected', reason: 'Application retrieval and logging are independently reviewable.', row_ids: ['D-03', 'D-04'] },
+        { layer_id: 'L4', scope: 'selected', reason: 'Azure OpenAI is named as the platform.', row_ids: ['D-05'] },
+        { layer_id: 'L5', scope: 'unknown', reason: 'The scenario names GPT-4 but does not identify a selected model-provider duty.', row_ids: [] }
+      ],
+      duties: duties,
+      verdict: 'GAPS_FOUND',
+      verdictSummary: 'For the selected duties only. Injection plus CRM data paths leave the accountable party unknown at the application layer.',
+      scores: { accountabilityClarity: 58, regulatoryAlignment: 72, incidentResponse: 48, agenticCoverage: 62, practicalEnforceability: 0 },
+      score_reasons: {},
+      strengths: ['Clear multi-vendor stack maps to layers.', 'Regulatory hooks anchor L1 and L2 duties.'],
+      gaps: ['Accountable party for failed injection review is unknown.', 'Decision-log retention is a separate duty with no named party.'],
+      recommendations: ['Find the agreement that identifies who may approve exception handling.', 'Keep retrieval logs as their own duty row.'],
+      alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT.map(f => Object.assign({}, f))
+    });
+  }
+
+  if (presetId === 'agentic_financial') {
+    const duties = [
+      dutyRow('D-01', 'L1', 'Bind monetary spend limits to the autonomous agent.', {
+        finding: 'Procurement use case and dollar limits belong here; policy did not bind the agent tools.',
+        status: 'GAP',
+        persona: 'srf.role.ai-system-governance',
+        rationale: 'Spend authority is a business duty. The scenario names no confirming party.',
+        next_check: 'Find who may approve agent spend above the named limit.'
+      }),
+      dutyRow('D-02', 'L2', 'Encode who may commit spend as a data rule on contract records.', {
+        finding: 'Contract metadata sensitivity is clear; spend authority is not encoded.',
+        status: 'WARN',
+        persona: 'srf.role.data-provider',
+        rationale: 'Records exist in the scenario. The records owner is not named.',
+        next_check: 'Name the records owner for contract metadata.'
+      }),
+      dutyRow('D-03', 'L3', 'Stop the workflow before a purchase order is issued outside the limit.', {
+        finding: 'LangChain workflow lacked hard stops before purchase order issuance.',
+        status: 'GAP',
+        persona: 'srf.role.application-developer',
+        rationale: 'The application issues the order. The scenario does not name the engineering owner.',
+        next_check: 'Identify who owns the pre-issuance stop in the application.'
+      }),
+      dutyRow('D-04', 'L3', 'Retain the authorization decision log for the agent tools.', {
+        finding: 'Human-on-loop evidence requirements are not stated.',
+        status: 'GAP',
+        persona: 'srf.role.application-developer',
+        rationale: 'Log retention is a separate duty from the stop itself.',
+        next_check: 'Name who retains the authorization log.'
+      }),
+      dutyRow('D-05', 'L4', 'Map each tool to an identity and access role with spend caps.', {
+        finding: 'Bedrock and IAM could enforce tool scopes; configuration is a gap versus policy.',
+        status: 'WARN',
+        persona: 'srf.role.ai-platform-provider',
+        rationale: 'Platform controls are available. The tenant owner is unknown.',
+        next_check: 'Confirm the platform identity owner for tool scopes.'
+      })
+    ];
+    return Object.assign({}, envelope, {
+      layer_summaries: [
+        { layer_id: 'L1', scope: 'selected', reason: 'Spend policy is a business duty.', row_ids: ['D-01'] },
+        { layer_id: 'L2', scope: 'selected', reason: 'Contract records are in the scenario.', row_ids: ['D-02'] },
+        { layer_id: 'L3', scope: 'selected', reason: 'Workflow stop and log retention are separate duties.', row_ids: ['D-03', 'D-04'] },
+        { layer_id: 'L4', scope: 'selected', reason: 'Bedrock identity controls are named.', row_ids: ['D-05'] },
+        { layer_id: 'L5', scope: 'outside_scope', reason: 'The model did not authorize spend. No selected model-provider duty.', row_ids: [] }
+      ],
+      duties: duties,
+      verdict: 'GAPS_FOUND',
+      verdictSummary: 'For the selected duties only. Autonomous spend outside limits leaves authorization authority unknown.',
+      scores: { accountabilityClarity: 42, regulatoryAlignment: 55, incidentResponse: null, agenticCoverage: 0, practicalEnforceability: 40 },
+      score_reasons: { incidentResponse: 'The scenario does not describe incident handling evidence.' },
+      strengths: ['Highlights application workflow risk for agentic apps.', 'Forces discussion of cloud versus app ownership for tools.'],
+      gaps: ['No named party for the spend stop.', 'Human-on-loop evidence is missing.'],
+      recommendations: ['Mandate dual-control workflows for monetary tool actions.', 'Map each tool to an identity role with spend caps.'],
+      alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT.map(f => Object.assign({}, f))
+    });
+  }
+
+  const low = String(scenario || '').toLowerCase();
+  const hasLeak = /leak|breach|injection|exfil|unauthori|hipaa|gdpr|shadow/.test(low);
+  const duties = [
+    dutyRow('D-01', 'L1', 'Name the business duty and risk appetite for: ' + sn, {
+      finding: 'Business context should anchor decisions.',
+      status: 'WARN',
+      persona: 'srf.role.ai-system-governance',
+      rationale: 'The text describes a business use. The accountable party is unknown.',
+      next_check: 'Find who may accept this use.'
+    }),
+    dutyRow('D-02', 'L2', 'Classify data used as model inputs and outputs.', {
+      finding: 'Data classification needs an explicit owner.',
+      status: hasLeak ? 'GAP' : 'WARN',
+      persona: 'srf.role.data-provider',
+      rationale: 'Data movement is described. The data owner is not.',
+      next_check: 'Record the data owner and retention rule.'
+    }),
+    dutyRow('D-03', 'L3', 'Review the selected application activity for this scenario.', {
+      finding: 'Workflow design and human oversight sit with the application team.',
+      status: 'WARN',
+      persona: 'srf.role.application-developer',
+      rationale: 'An application activity is implied. The party alias is not supplied.',
+      next_check: 'Name the application team alias from the operating agreement.'
+    })
+  ];
+  return Object.assign({}, envelope, {
+    layer_summaries: [
+      { layer_id: 'L1', scope: 'selected', reason: 'Business use is described.', row_ids: ['D-01'] },
+      { layer_id: 'L2', scope: 'selected', reason: 'Data handling is described.', row_ids: ['D-02'] },
+      { layer_id: 'L3', scope: 'selected', reason: 'An application activity is implied.', row_ids: ['D-03'] },
+      { layer_id: 'L4', scope: 'unknown', reason: 'No selected platform duty is named.', row_ids: [] },
+      { layer_id: 'L5', scope: 'unknown', reason: 'No selected model-provider duty is named.', row_ids: [] }
+    ],
+    duties: duties,
+    verdict: hasLeak ? 'GAPS_FOUND' : 'PARTIAL',
+    verdictSummary: 'For the selected duties only. CoSAI layers help map actors, but accountable parties remain unknown.',
+    scores: {
+      accountabilityClarity: 55,
+      regulatoryAlignment: hasLeak ? 62 : 55,
+      incidentResponse: hasLeak ? 40 : 52,
+      agenticCoverage: 72,
+      practicalEnforceability: null
+    },
+    score_reasons: { practicalEnforceability: 'No enforcement evidence was supplied in the scenario.' },
+    strengths: ['Five-layer view surfaces multiple parties quickly.', 'Works as a workshop structure for accountability mapping.'],
+    gaps: ['Layer text alone does not mandate test evidence.', 'Unknown parties remain unresolved.'],
+    recommendations: ['Publish an accountability summary for the selected duties.', 'Run a tabletop with named vendor contacts.'],
+    alternativeFrameworks: ALT_FRAMEWORKS_DEFAULT.map(f => Object.assign({}, f))
+  });
+}
+
+function hasPrototypeKey(value, depth) {
+  if (!value || typeof value !== 'object' || depth > 8) return depth > 8;
+  if (Object.prototype.hasOwnProperty.call(value, '__proto__') ||
+      Object.prototype.hasOwnProperty.call(value, 'constructor') ||
+      Object.prototype.hasOwnProperty.call(value, 'prototype')) {
+    return true;
+  }
+  const keys = Object.keys(value);
+  for (let i = 0; i < keys.length; i += 1) {
+    if (hasPrototypeKey(value[keys[i]], depth + 1)) return true;
+  }
+  return false;
+}
+
+function collectKeys(value, acc) {
+  if (!value || typeof value !== 'object') return acc;
+  Object.keys(value).forEach(function (k) {
+    acc[k] = true;
+    collectKeys(value[k], acc);
+  });
+  return acc;
+}
+
+function identifyFormat(record) {
+  if (!record || typeof record !== 'object') return { kind: 'invalid', reason: 'Invalid response structure.' };
+  const hasType = Object.prototype.hasOwnProperty.call(record, 'artifact_type');
+  const hasVer = Object.prototype.hasOwnProperty.call(record, 'schema_version');
+  if (hasType || hasVer) {
+    if (record.artifact_type === 'srf-stress-proposal' && record.schema_version === '1.0') {
+      return { kind: 'proposal' };
+    }
+    return {
+      kind: 'marked-invalid',
+      reason: 'Marked record is missing the exact artifact_type and schema_version from the evaluation contract.'
+    };
+  }
+  return { kind: 'untagged' };
+}
+
+function resolvePersona(id) {
+  if (id == null || id === '') {
+    return { ok: true, unresolved: false, value: null, label: 'Unknown', provenance: null };
+  }
+  if (SECTOR_PERSONA_IDS[id]) {
+    return { ok: true, unresolved: true, value: id, label: String(id), provenance: null, reason: 'Sector specialization is deferred.' };
+  }
+  const rec = PERSONA_REGISTRY[id];
+  if (!rec) {
+    return { ok: true, unresolved: true, value: id, label: String(id), provenance: null, reason: 'Persona identifier is not in the core or approved extension set.' };
+  }
+  return { ok: true, unresolved: false, value: id, label: rec.name, provenance: rec.provenance };
+}
+
+function resolveParty(ref) {
+  if (ref == null || ref === '') {
+    return { ok: true, unresolved: false, value: null, label: 'Unknown' };
+  }
+  if (typeof ref !== 'string') {
+    return { ok: false, reason: 'suggested_party_ref must be a supplied alias or null.' };
+  }
+  if (/^srf\.role\./.test(ref) || PERSONA_REGISTRY[ref] || SECTOR_PERSONA_IDS[ref]) {
+    return { ok: true, unresolved: true, value: ref, label: ref, reason: 'A role name is not a party alias.' };
+  }
+  return { ok: true, unresolved: false, value: ref, label: ref };
+}
+
+function validateOriginalShape(r) {
+  if (!r || typeof r !== 'object') return { ok: false, error: 'Invalid response structure.' };
+  if (!Array.isArray(r.layers) || r.layers.length === 0) return { ok: false, error: 'Missing layers in response.' };
+  if (typeof r.verdictSummary !== 'string') return { ok: false, error: 'Missing verdictSummary in response.' };
+  if (!r.scores || typeof r.scores !== 'object') return { ok: false, error: 'Missing scores in response.' };
+  if (!Array.isArray(r.strengths) || !Array.isArray(r.gaps) || !Array.isArray(r.recommendations)) {
+    return { ok: false, error: 'Missing strengths/gaps/recommendations in response.' };
+  }
+  return { ok: true };
+}
+
+function validateProposal(r) {
+  if (!r || typeof r !== 'object') return { ok: false, error: 'Invalid response structure.' };
+  if (hasPrototypeKey(r, 0)) return { ok: false, error: 'Prototype-related keys are not allowed.' };
+  const keys = collectKeys(r, {});
+  const forbidden = Object.keys(FORBIDDEN_PROPOSAL_KEYS).filter(function (k) { return keys[k]; });
+  if (forbidden.length) {
+    return { ok: false, error: 'Forbidden approval or assignment field: ' + forbidden.join(', ') };
+  }
+  if (r.artifact_type !== 'srf-stress-proposal' || r.schema_version !== '1.0') {
+    return { ok: false, error: 'artifact_type and schema_version must be srf-stress-proposal and 1.0.' };
+  }
+  const requiredEnvelope = ['scenario_ref', 'scenario_revision', 'as_of', 'boundary', 'operating_model', 'registry_version', 'prompt_version'];
+  for (let i = 0; i < requiredEnvelope.length; i += 1) {
+    if (r[requiredEnvelope[i]] == null || r[requiredEnvelope[i]] === '') {
+      return { ok: false, error: 'Missing ' + requiredEnvelope[i] + '.' };
+    }
+  }
+  if (!Array.isArray(r.layer_summaries)) return { ok: false, error: 'layer_summaries must be an array of five summaries.' };
+  if (r.layer_summaries.length !== 5) {
+    return { ok: false, error: 'Exactly five layer summaries are required. Found ' + r.layer_summaries.length + '.' };
+  }
+  const seenLayers = {};
+  const summaryByLayer = {};
+  for (let i = 0; i < r.layer_summaries.length; i += 1) {
+    const s = r.layer_summaries[i];
+    const id = s && s.layer_id;
+    if (LAYER_IDS.indexOf(id) === -1) return { ok: false, error: 'Unknown layer_id ' + String(id) + '.' };
+    if (seenLayers[id]) return { ok: false, error: 'Duplicate layer_id ' + id + '.' };
+    seenLayers[id] = true;
+    summaryByLayer[id] = s;
+    if (!ALLOWED_SCOPE[s.scope]) return { ok: false, error: 'Invalid scope on ' + id + '.' };
+    if (!Array.isArray(s.row_ids)) return { ok: false, error: 'row_ids missing on ' + id + '.' };
+    if (s.scope === 'selected' && s.row_ids.length < 1) {
+      return { ok: false, error: id + ' is selected and needs at least one duty.' };
+    }
+    if ((s.scope === 'unknown' || s.scope === 'outside_scope') && s.row_ids.length !== 0) {
+      return { ok: false, error: id + ' is ' + s.scope + ' and must have no duties.' };
+    }
+    if ((s.scope === 'unknown' || s.scope === 'outside_scope') && !String(s.reason || '').trim()) {
+      return { ok: false, error: id + ' needs a reason and no duties.' };
+    }
+  }
+  for (let i = 0; i < LAYER_IDS.length; i += 1) {
+    if (!seenLayers[LAYER_IDS[i]]) return { ok: false, error: 'Missing layer summary ' + LAYER_IDS[i] + '.' };
+  }
+  if (!Array.isArray(r.duties)) return { ok: false, error: 'duties must be an array.' };
+  const dutyIds = {};
+  const dutiesByLayer = { L1: [], L2: [], L3: [], L4: [], L5: [] };
+  let hasGap = false;
+  let hasWarn = false;
+  let assessed = 0;
+  for (let i = 0; i < r.duties.length; i += 1) {
+    const d = r.duties[i];
+    if (!d || !String(d.row_id || '').trim()) return { ok: false, error: 'Each duty needs a unique row_id.' };
+    if (dutyIds[d.row_id]) return { ok: false, error: 'Duplicate row_id ' + d.row_id + '.' };
+    dutyIds[d.row_id] = d;
+    if (!String(d.duty || '').trim()) return { ok: false, error: d.row_id + ' needs a nonempty duty statement.' };
+    if (LAYER_IDS.indexOf(d.layer_id) === -1) return { ok: false, error: d.row_id + ' has an unknown layer_id.' };
+    if (!ALLOWED_STATUS[d.status]) return { ok: false, error: d.row_id + ' has an invalid status ' + String(d.status) + '.' };
+    if (!ALLOWED_UNCERTAINTY[d.uncertainty]) return { ok: false, error: d.row_id + ' has an invalid uncertainty value.' };
+    const persona = resolvePersona(d.suggested_persona_id);
+    if (!persona.ok) return { ok: false, error: d.row_id + ': ' + persona.reason };
+    d._persona = persona;
+    const party = resolveParty(d.suggested_party_ref);
+    if (!party.ok) return { ok: false, error: d.row_id + ': ' + party.reason };
+    d._party = party;
+    ['risk_refs', 'obligation_refs', 'control_refs', 'evidence_refs'].forEach(function (field) {
+      if (!Array.isArray(d[field])) d[field] = [];
+    });
+    dutiesByLayer[d.layer_id].push(d.row_id);
+    assessed += 1;
+    if (d.status === 'GAP') hasGap = true;
+    if (d.status === 'WARN') hasWarn = true;
+  }
+  for (let i = 0; i < LAYER_IDS.length; i += 1) {
+    const lid = LAYER_IDS[i];
+    const listed = (summaryByLayer[lid].row_ids || []).slice().sort().join(',');
+    const actual = (dutiesByLayer[lid] || []).slice().sort().join(',');
+    if (listed !== actual) {
+      return { ok: false, error: lid + ' row_ids do not match the duties linked to that layer.' };
+    }
+  }
+  for (let i = 0; i < r.duties.length; i += 1) {
+    const rid = r.duties[i].row_id;
+    let count = 0;
+    r.layer_summaries.forEach(function (s) {
+      if ((s.row_ids || []).indexOf(rid) >= 0) count += 1;
+    });
+    if (count !== 1) return { ok: false, error: rid + ' must appear under its own layer exactly once.' };
+  }
+  if (!r.scores || typeof r.scores !== 'object') return { ok: false, error: 'Missing scores in response.' };
+  const scoreKeys = Object.keys(r.scores);
+  if (scoreKeys.length !== SCORE_KEYS.length) return { ok: false, error: 'Scores must include exactly the five named keys.' };
+  for (let i = 0; i < SCORE_KEYS.length; i += 1) {
+    if (!Object.prototype.hasOwnProperty.call(r.scores, SCORE_KEYS[i])) {
+      return { ok: false, error: 'Missing score key ' + SCORE_KEYS[i] + '.' };
+    }
+  }
+  for (let i = 0; i < scoreKeys.length; i += 1) {
+    if (SCORE_KEYS.indexOf(scoreKeys[i]) === -1) {
+      return { ok: false, error: 'Unknown score key ' + scoreKeys[i] + '.' };
+    }
+    const v = r.scores[scoreKeys[i]];
+    if (v === null) {
+      const reason = r.score_reasons && r.score_reasons[scoreKeys[i]];
+      if (!String(reason || '').trim()) {
+        return { ok: false, error: scoreKeys[i] + ' is null and needs an explicit reason. Zero is not a substitute.' };
+      }
+    } else if (typeof v !== 'number' || !Number.isInteger(v) || v < 0 || v > 100) {
+      return { ok: false, error: scoreKeys[i] + ' must be an integer from 0 to 100, or null with a reason.' };
+    }
+  }
+  if (!ALLOWED_VERDICT[r.verdict]) return { ok: false, error: 'Unknown verdict ' + String(r.verdict) + '.' };
+  if (typeof r.verdictSummary !== 'string') return { ok: false, error: 'Missing verdictSummary in response.' };
+  if (!Array.isArray(r.strengths) || !Array.isArray(r.gaps) || !Array.isArray(r.recommendations)) {
+    return { ok: false, error: 'Missing strengths/gaps/recommendations in response.' };
+  }
+  const alts = Array.isArray(r.alternativeFrameworks) ? r.alternativeFrameworks : [];
+  for (let i = 0; i < alts.length; i += 1) {
+    if (alts[i] && alts[i].verdict && !ALLOWED_FW[alts[i].verdict]) {
+      return { ok: false, error: 'Invalid framework comparison ' + String(alts[i].verdict) + '.' };
+    }
+  }
+  const allSelectedOk = r.duties.every(function (d) { return d.status === 'OK'; });
+  const exclusionsExplained = LAYER_IDS.every(function (lid) {
+    const s = summaryByLayer[lid];
+    if (s.scope === 'selected') return true;
+    return String(s.reason || '').trim().length > 0;
+  });
+  let expected = 'PARTIAL';
+  if (hasGap) expected = 'GAPS_FOUND';
+  else if (assessed >= 1 && allSelectedOk && exclusionsExplained && !hasWarn) expected = 'FUNCTIONAL';
+  else expected = 'PARTIAL';
+  if (r.verdict !== expected) {
+    return { ok: false, error: 'Inconsistent verdict ' + r.verdict + '; expected ' + expected + ' for the selected duties.' };
+  }
+  return { ok: true, personaResolutions: true };
+}
+
+function validateForMode(record, mode) {
+  const ident = identifyFormat(record);
+  if (ident.kind === 'invalid' || ident.kind === 'marked-invalid') {
+    return { ok: false, error: ident.reason, retryAsOriginal: false, askSwitch: false, format: ident.kind };
+  }
+  if (ident.kind === 'proposal') {
+    if (mode === 'original') {
+      return {
+        ok: false,
+        error: 'This result uses the optional evaluation format. Switch to optional evaluation format to review it. It is not displayed as the original format.',
+        retryAsOriginal: false,
+        askSwitch: true,
+        format: 'proposal'
+      };
+    }
+    const v = validateProposal(record);
+    return { ok: v.ok, error: v.error, retryAsOriginal: false, askSwitch: false, format: 'proposal' };
+  }
+  if (mode === 'evaluation') {
+    return {
+      ok: false,
+      error: 'Untagged results are not accepted in optional evaluation format.',
+      retryAsOriginal: false,
+      askSwitch: false,
+      format: 'untagged'
+    };
+  }
+  const orig = validateOriginalShape(record);
+  return { ok: orig.ok, error: orig.error, retryAsOriginal: false, askSwitch: false, format: 'untagged' };
+}
+
+function clearNode(node) {
+  if (!node) return;
+  while (node.firstChild) node.removeChild(node.firstChild);
+}
+
+function addText(parent, tag, className, text) {
+  const n = document.createElement(tag);
+  if (className) n.className = className;
+  n.textContent = text == null ? '' : String(text);
+  parent.appendChild(n);
+  return n;
+}
+
+function tryRenderInMode(record, mode, opts) {
+  const options = opts || {};
+  const checked = validateForMode(record, mode);
+  if (!checked.ok) {
+    document.getElementById('results').classList.remove('visible');
+    return checked;
+  }
+  if (checked.format === 'proposal') {
+    renderEvaluation(record, options.origin || 'local-sketch');
+  } else {
+    renderResults(record, {
+      origin: options.origin || 'untagged',
+      illustrative: options.origin !== 'local-sketch'
+    });
+  }
+  return checked;
+}
+
+function renderEvaluation(r, origin) {
+  const header = document.getElementById('resultsTitle').parentElement;
+  const oldBadge = header.querySelector('.verdict-badge');
+  if (oldBadge) oldBadge.remove();
+  const vm = VERDICT_MAP[r.verdict] || { cls: 'verdict-partial', label: String(r.verdict || '') };
+  const badge = document.createElement('span');
+  badge.className = 'verdict-badge ' + vm.cls;
+  badge.textContent = vm.label;
+  header.appendChild(badge);
+
+  const title = document.getElementById('resultsTitle');
+  title.textContent = 'Local sketch (no LLM)';
+  const originLabel = document.getElementById('originLabel');
+  originLabel.textContent = origin === 'local-sketch' ? 'Local sketch' : 'Model suggestion';
+  originLabel.hidden = false;
+  const banner = document.getElementById('suggestionBanner');
+  banner.classList.add('visible');
+  const ill = document.getElementById('illustrativeNote');
+  ill.classList.remove('visible');
+  const scope = document.getElementById('evalScope');
+  scope.hidden = false;
+  scope.textContent = 'Scope covers only the selected duties. Approval not recorded. This result is a model suggestion. No assignment made.';
+
+  const lg = document.getElementById('layersGrid');
+  clearNode(lg);
+  const dutiesById = {};
+  (r.duties || []).forEach(function (d) { dutiesById[d.row_id] = d; });
+  (r.layer_summaries || []).forEach(function (summary) {
+    const key = summary.layer_id;
+    const lc = LAYER_COLORS[key] || LAYER_COLORS.L1;
+    const row = document.createElement('div');
+    row.className = 'layer-row';
+    row.style.borderLeft = '3px solid ' + lc.border;
+    row.style.background = lc.bg;
+    const name = document.createElement('div');
+    name.className = 'layer-name';
+    const strong = document.createElement('strong');
+    strong.textContent = LAYER_TITLES[key] || key;
+    name.appendChild(strong);
+    const meta = document.createElement('div');
+    meta.className = 'layer-summary-meta';
+    meta.textContent = 'Layer ' + key + ' · ' + summary.scope + (summary.reason ? ' · ' + summary.reason : '');
+    name.appendChild(meta);
+    row.appendChild(name);
+    const finding = document.createElement('div');
+    finding.className = 'layer-finding';
+    if (summary.scope === 'selected') {
+      (summary.row_ids || []).forEach(function (rid) {
+        const d = dutiesById[rid];
+        if (!d) return;
+        const block = document.createElement('div');
+        block.className = 'duty-block';
+        addText(block, 'p', 'duty-kicker', 'Selected duty · ' + d.row_id);
+        addText(block, 'p', '', d.duty);
+        const persona = d._persona || resolvePersona(d.suggested_persona_id);
+        const party = d._party || resolveParty(d.suggested_party_ref);
+        let personaLine = 'Suggested persona: ' + persona.label;
+        if (persona.unresolved) personaLine += ' (unresolved' + (persona.reason ? ': ' + persona.reason : '') + ')';
+        else if (persona.provenance === 'proposed-extension') personaLine += ' (approved extension; provenance: proposed-extension)';
+        else personaLine += '. Check whether the deployment agreement assigns this responsibility to that role.';
+        addText(block, 'p', '', personaLine);
+        addText(block, 'p', '', 'Suggested party: ' + (party.unresolved ? party.label + ' (unresolved)' : party.label) + '.');
+        addText(block, 'p', '', 'Finding: ' + String(d.finding || ''));
+        addText(block, 'p', '', 'What to check: ' + String(d.next_check || ''));
+        finding.appendChild(block);
+      });
+    } else {
+      addText(finding, 'p', '', 'No duty was selected for this layer. ' + String(summary.reason || ''));
+    }
+    row.appendChild(finding);
+    const status = document.createElement('div');
+    const worst = (summary.row_ids || []).reduce(function (acc, rid) {
+      const d = dutiesById[rid];
+      if (!d) return acc;
+      if (d.status === 'GAP') return 'GAP';
+      if (d.status === 'WARN' && acc !== 'GAP') return 'WARN';
+      return acc;
+    }, summary.scope === 'selected' ? 'OK' : 'WARN');
+    const statusClass = { OK: 'status-ok', WARN: 'status-warn', GAP: 'status-gap' }[worst] || 'status-warn';
+    const statusLabel = { OK: 'Covered', WARN: 'Partial', GAP: 'Gap' }[worst] || String(worst);
+    status.className = 'layer-status ' + statusClass;
+    status.textContent = statusLabel;
+    row.appendChild(status);
+    lg.appendChild(row);
+  });
+
+  const scoreLabels = {
+    accountabilityClarity: 'Accountability clarity',
+    regulatoryAlignment: 'Regulatory alignment',
+    incidentResponse: 'Incident response',
+    agenticCoverage: 'Agentic coverage',
+    practicalEnforceability: 'Enforceability'
+  };
+  const ss = document.getElementById('scoreSection');
+  clearNode(ss);
+  SCORE_KEYS.forEach(function (k) {
+    const v = r.scores[k];
+    const row = document.createElement('div');
+    row.className = 'score-row';
+    addText(row, 'div', 'score-label', scoreLabels[k] || k);
+    if (v === null) {
+      const reason = r.score_reasons && r.score_reasons[k];
+      addText(row, 'div', 'score-unassessed', 'Not scored. ' + String(reason || 'Reason required.'));
+      addText(row, 'div', 'score-val', 'null');
+    } else {
+      const num = v;
+      const fillColor = num >= 70 ? 'var(--l1-accent)' : num >= 40 ? '#d97706' : 'var(--gap)';
+      const bg = document.createElement('div');
+      bg.className = 'score-bar-bg';
+      const fill = document.createElement('div');
+      fill.className = 'score-bar-fill';
+      fill.style.background = fillColor;
+      fill.dataset.val = String(num);
+      bg.appendChild(fill);
+      row.appendChild(bg);
+      addText(row, 'div', 'score-val', num + '/100');
+    }
+    ss.appendChild(row);
+  });
+  setTimeout(function () {
+    document.querySelectorAll('.score-bar-fill').forEach(function (bar) {
+      bar.style.width = (bar.dataset.val || '0') + '%';
+    });
+  }, 80);
+
+  const fill = function (id, items) {
+    const ul = document.getElementById(id);
+    clearNode(ul);
+    (Array.isArray(items) ? items : []).forEach(function (item) {
+      addText(ul, 'li', '', item);
+    });
+  };
+  fill('strengths', r.strengths);
+  fill('gaps', r.gaps);
+  fill('recs', r.recommendations);
+  document.getElementById('verdictText').textContent = (r.verdictSummary || '') + (/\bFor the selected duties only\b/.test(r.verdictSummary || '') ? '' : ' For the selected duties only.');
+
+  const mc = document.getElementById('modelCards');
+  clearNode(mc);
+  (Array.isArray(r.alternativeFrameworks) ? r.alternativeFrameworks : []).forEach(function (m) {
+    const card = document.createElement('div');
+    card.className = 'model-card';
+    card.style.setProperty('--mc', MC_COLORS[m.verdict] || 'var(--navy-accent)');
+    addText(card, 'div', 'model-name', m.name);
+    addText(card, 'div', 'model-origin', m.origin);
+    addText(card, 'div', 'model-desc', m.description);
+    addText(card, 'div', 'model-vs', m.vsCoSAI);
+    addText(card, 'div', 'model-verdict', m.verdict);
+    mc.appendChild(card);
+  });
+
+  document.getElementById('results').classList.add('visible');
+  document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ── Response validation ──────────────────────────────────────────────────────
@@ -1048,7 +2012,8 @@ const MC_COLORS = {
   'WEAKER HERE':   'var(--l3-accent)'
 };
 
-function renderResults(r) {
+function renderResults(r, opts) {
+  const options = opts || {};
   // Verdict badge
   const header = document.getElementById('resultsTitle').parentElement;
   const oldBadge = header.querySelector('.verdict-badge');
@@ -1058,6 +2023,17 @@ function renderResults(r) {
   badge.className = `verdict-badge ${vm.cls}`;
   badge.textContent = vm.label;
   header.appendChild(badge);
+  document.getElementById('resultsTitle').textContent = 'Local sketch (no LLM)';
+  const originLabel = document.getElementById('originLabel');
+  originLabel.textContent = options.origin === 'untagged' ? 'Original format' : 'Local sketch';
+  originLabel.hidden = false;
+  document.getElementById('suggestionBanner').classList.remove('visible');
+  const ill = document.getElementById('illustrativeNote');
+  if (options.illustrative) ill.classList.add('visible');
+  else ill.classList.remove('visible');
+  const scope = document.getElementById('evalScope');
+  scope.hidden = true;
+  scope.textContent = '';
 
   // Layers
   const lg = document.getElementById('layersGrid');
@@ -1122,6 +2098,55 @@ function renderResults(r) {
   document.getElementById('results').classList.add('visible');
   document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+function initStressFormatControls() {
+  const custom = document.getElementById('customScenario');
+  if (custom && !custom.dataset.srfBound) {
+    custom.dataset.srfBound = '1';
+    custom.addEventListener('input', function () {
+      bumpScenarioRevision();
+    });
+  }
+  ['formatModeOriginal', 'formatModeEvaluation'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el || el.dataset.srfBound) return;
+    el.dataset.srfBound = '1';
+    el.addEventListener('change', function () {
+      invalidateOutputs();
+    });
+  });
+}
+
+initStressFormatControls();
+
+window.__srfStressTest = {
+  getMode: getFormatMode,
+  setMode: setFormatMode,
+  currentScenario: currentScenario,
+  getScenarioRevision: function () { return scenarioRevision; },
+  getBoundRevision: function () { return boundScenarioRevision; },
+  getLastScenario: function () { return lastScenario; },
+  getHumanDecisions: function () { return humanDecisionRecords.slice(); },
+  seedHumanDecision: function (record) {
+    humanDecisionRecords.push(record);
+    return humanDecisionRecords.length;
+  },
+  replaceHumanDecisions: function (records) {
+    humanDecisionRecords = Array.isArray(records) ? records.slice() : [];
+  },
+  identifyFormat: identifyFormat,
+  validateForMode: validateForMode,
+  validateProposal: validateProposal,
+  validateOriginalShape: validateOriginalShape,
+  tryRenderInMode: tryRenderInMode,
+  localFrameworkAnalysis: localFrameworkAnalysis,
+  localEvaluationAnalysis: localEvaluationAnalysis,
+  buildPrompt: buildPrompt,
+  showLocalSketch: showLocalSketch,
+  PERSONA_REGISTRY: PERSONA_REGISTRY,
+  SCORE_KEYS: SCORE_KEYS,
+  outputsStale: function () { return outputsStale; }
+};
 
 </script>
 <site-footer></site-footer>

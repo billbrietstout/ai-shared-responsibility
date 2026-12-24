@@ -1,0 +1,15 @@
+{
+  "allow_hosts": ["owaspai.org", "genai.owasp.org", "nsa.gov", "nist.gov", "arxiv.org"],
+  "max_requests": 2,
+  "tries": 2,
+  "timeout_seconds": 25,
+  "warn_statuses": [403, 429],
+  "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  "documented_exceptions": [
+    {
+      "url": "https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/",
+      "statuses": [403],
+      "reason": "The NSA press release returns 403 to scripts and opens in a browser. A researcher confirmed the page on 2026-12-14. A 403 is not proof of a dead link. Warn only. Never fail the build for this response."
+    }
+  ]
+}

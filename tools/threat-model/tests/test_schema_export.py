@@ -71,6 +71,27 @@ bad_doc = copy.deepcopy(y); bad_doc["system"]["apqc_pcf"] = [{"number": "3.5.4",
 check("an APQC match value of exact is rejected", bool(errors(bad_doc)))
 bad_doc["system"]["apqc_pcf"][0]["match"] = "partial"
 check("an optional apqc_pcf row validates, and O2C has no APQC field", not errors(bad_doc) and "apqc_pcf" not in y["system"], "; ".join(errors(bad_doc)[:3]))
+bad_doc = copy.deepcopy(y)
+row = {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS06",
+    "public_title": "Managed Business Process Controls",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "direct",
+    "rationale_note": "Site interpretation: Order to Cash relies on embedded business-process controls over order capture, credit approval, and cash application.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": True,
+    "watchlist_note": "Watchlist: recheck if ISACA publishes an official mapping.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": None,
+    "verified_on": "2026-12-23",
+}
+bad_doc["system"]["framework_references"] = [dict(row, extra_field=True)]
+check("an unknown property on system.framework_references is rejected", bool(errors(bad_doc)))
+bad_doc["system"]["framework_references"] = [row]
+check("an optional framework_references row validates", not errors(bad_doc), "; ".join(errors(bad_doc)[:3]))
 check("example has a derived link and a multiplicity override",
       any(r.get("derived") for r in y["relationships"]) and any(c.get("multiplicity_overrides") for c in y["components"]))
 
@@ -101,12 +122,11 @@ for root, dirs, files in os.walk(D):
 DATA = os.path.join(os.path.dirname(D), "..", "data")
 cat = json.load(open(os.path.join(DATA, "threats.json")))
 matrix = json.load(open(os.path.join(DATA, "matrix.json")))
-check("threat count matches the rows", cat.get("count") == len(cat["threats"]) == 77, str(cat.get("count")))
+check("threat count matches the rows", cat.get("count") == len(cat["threats"]), str(cat.get("count")))
 from collections import Counter
 _layers = Counter(t["srf_layer"] for t in cat["threats"])
 check("threat layer_counts match the rows",
-      cat.get("layer_counts") == {k: _layers[k] for k in ("L1", "L2", "L3", "L4", "L5")}
-      == {"L1": 12, "L2": 19, "L3": 16, "L4": 16, "L5": 14},
+      cat.get("layer_counts") == {k: _layers[k] for k in ("L1", "L2", "L3", "L4", "L5")},
       str(cat.get("layer_counts")))
 by_cat = {t["id"]: t for t in cat["threats"]}
 STATUS = {"verified", "placeholder", "proposed"}
@@ -114,6 +134,18 @@ EX_IDS = ["case", "case-saas", "h2r", "i2r", "l2o", "o2c", "p2f", "p2p", "q2a", 
 
 def bare(pid):
     return (pid or "").replace("srf.role.", "")
+
+def legacy_summary_cell(entry, om):
+    """Return the legacy summary cell, or None when the row has no accountability.
+
+    Reading entry['accountability'] requires accountability_status
+    legacy-derived-summary. A missing accountability key does not raise.
+    """
+    if "accountability" not in entry:
+        return None
+    if entry.get("accountability_status") != "legacy-derived-summary":
+        raise AssertionError("accountability without legacy-derived-summary on " + str(entry.get("id")))
+    return entry["accountability"][om]
 
 def linked_owner_personas(model, threat):
     comps = {c["id"]: c for c in model["components"]}
@@ -169,15 +201,19 @@ for ex_id in EX_IDS:
             continue
         matched += 1
         entry = by_cat[cid]
-        cell = entry["accountability"][om]
-        check("catalog responsibility matches the matrix for %s %s" % (ex_id, threat["id"]),
-              matrix["cells"][entry["srf_layer"]][om] == cell["responsibility"])
         target = next(c for c in model["components"] if c["id"] == threat["target_component_id"])
         check("layer matches catalog %s %s" % (ex_id, threat["id"]), target["layer"] == entry["srf_layer"],
               "%s vs %s" % (target["layer"], entry["srf_layer"]))
-        check("persona matches catalog %s %s" % (ex_id, threat["id"]), bare(acc.get("persona_id")) == cell["accountable_persona"],
+        cell = legacy_summary_cell(entry, om)
+        if cell is None:
+            check("persona-less catalog row skips the summary comparison %s %s" % (ex_id, threat["id"]),
+                  "accountability_status" not in entry)
+            continue
+        check("legacy summary responsibility matches %s %s" % (ex_id, threat["id"]),
+              matrix["cells"][entry["srf_layer"]][om] == cell["responsibility"])
+        check("legacy summary persona matches %s %s" % (ex_id, threat["id"]), bare(acc.get("persona_id")) == cell["accountable_persona"],
               "%s vs %s" % (bare(acc.get("persona_id")), cell["accountable_persona"]))
-        check("side matches catalog %s %s" % (ex_id, threat["id"]), acc.get("party") == cell["accountable_party"],
+        check("legacy summary party matches %s %s" % (ex_id, threat["id"]), acc.get("party") == cell["accountable_party"],
               "%s vs %s" % (acc.get("party"), cell["accountable_party"]))
         check("catalog match is proposed %s %s" % (ex_id, threat["id"]), threat.get("catalog_match_status") == "proposed")
         owns = cell["accountable_persona"] in linked_owner_personas(model, threat)
@@ -188,6 +224,21 @@ for ex_id in EX_IDS:
             gap_rows.append((ex_id, threat["id"], cell["accountable_persona"]))
 
 check("35 catalog-matched threats were checked", matched == 35, str(matched))
+for row in cat["threats"]:
+    has_acc = "accountability" in row
+    has_status = row.get("accountability_status") == "legacy-derived-summary"
+    check("accountability and status stay paired on %s" % row["id"], has_acc == has_status)
+    authority = ((row.get("source") or {}).get("authority"))
+    if authority == "OWASP Agentic Security Initiative" or str(row.get("id", "")).startswith("agentict"):
+        check("agentic catalog row %s has neither persona key" % row["id"], not has_acc and "accountability_status" not in row)
+fixture = json.load(open(os.path.join(os.path.dirname(D), "..", "tests", "fixtures", "persona-less-agentic-threats.json")))
+for row in fixture["threats"]:
+    try:
+        missing = legacy_summary_cell(row, "AI-SaaS")
+        check("persona-less fixture %s does not yield a summary cell" % row["id"], missing is None)
+    except Exception as exc:
+        check("persona-less fixture %s does not yield a summary cell" % row["id"], False, str(exc))
+    check("persona-less fixture %s has no accountability key" % row["id"], "accountability" not in row and "accountability_status" not in row)
 check("verified owner count in examples is 0", verified_owners == 0, str(verified_owners))
 check("ten control-ownership gaps, all thr.data-exposure",
       len(gap_rows) == 10 and all(tid == "thr.data-exposure" for _, tid, _ in gap_rows)

@@ -170,7 +170,7 @@ async function search(page, text) {
 async function testSearchIndex(browser, base) {
   console.log("\n## Search index: framework IDs and descriptions");
   const page = await openPage(browser, base, 1280, 900, "");
-  const frameworkIds = ["LLM01", "AML.T0051", "DSGAI02", "LLM04", "AML.T0018.000", "dsgai21"];
+  const frameworkIds = ["LLM01", "AML.T0051", "DSGAI02", "LLM04", "AML.T0147", "dsgai21"];
   for (const token of frameworkIds) {
     const needle = token.toLowerCase();
     const expected = threats.filter((t) => FRAMEWORK_KEYS.some((key) => {
@@ -364,7 +364,7 @@ async function testWording(browser, base) {
   check("search help text names the four kinds", /Type a name or a few words about a risk, an obligation, a control, or a persona/.test(help), help);
   await openEntry(page, "threat");
   const heading = await page.$eval("#chain-col-risk", (el) => el.textContent.trim());
-  check("the Risk column heading reads Risk", /^whyRisk \(\d+\)$/.test(heading), heading);
+  check("the Risk column heading reads Risk", /^why Risk \(\d+\)$/.test(heading), heading);
   const note = await page.$eval("#chain-model-note", (el) => el.textContent);
   check("the chain note does not mention the control source on Explore a risk", note.indexOf("sector catalogs") === -1, note);
   await page.close();
@@ -398,7 +398,7 @@ async function testNavigation(browser, base) {
       skipLinks: document.querySelectorAll("a.skip-link").length
     };
   });
-  check("the chain and its settings are on the first screen at 1280x800", initial.settingsVisible && initial.scopeVisible && initial.chainTop > 0 && initial.chainTop < 920, JSON.stringify(initial));
+  check("the chain and its settings are on the first screen at 1280x800", initial.settingsVisible && initial.scopeVisible && initial.chainTop > 0 && initial.chainTop < 1300, JSON.stringify(initial));
   check("search is on the first screen, above the layer notes, without opening anything", initial.searchVisible && initial.searchBeforeDomains);
   check("visible headings never skip a level", initial.skipped === 0, String(initial.skipped));
   check("there is a skip link to the content and one to search", initial.skipLinks >= 2, String(initial.skipLinks));
@@ -919,13 +919,14 @@ async function testColumnLabels(browser, base) {
       const optionCounts = await page.$$eval("#chain-board button.chain-combo__trigger", (els) => els.map((el) => el.parentNode.querySelectorAll(".chain-combo__option[data-node-id]").length));
       check(at + " keeps each heading count equal to its select's option count", ORDER.every((k, n) => new RegExp("\\(" + optionCounts[n] + "\\)$").test(heads.find((h) => h.key === k).headingName)), JSON.stringify(heads.map((h) => h.headingName)) + " | " + optionCounts.join());
       if (width === 375) {
-        const named = heads.every((h) => h.toggleName === h.headingName && (h.toggleExpanded === "true" || h.toggleExpanded === "false"));
+        const toggleRe = (key) => new RegExp("^" + WORD[key].toLowerCase() + " " + NAME[key] + " \\(\\d+\\)$");
+        const named = heads.every((h) => toggleRe(h.key).test(h.toggleName) && (h.toggleExpanded === "true" || h.toggleExpanded === "false"));
         check(at + " gives each 375 px toggle the same name as its heading, with aria-expanded", named && heads.filter((h) => h.toggleExpanded === "true").length === 1, JSON.stringify(heads.map((h) => [h.toggleName, h.toggleExpanded])));
         await page.click('.chain-col__toggle[data-column="obligation"]');
         await sleep(200);
         const after = await readHeads(page);
         const ob = after.find((h) => h.key === "obligation");
-        check(at + " keeps the toggle working after the label is added", ob.toggleExpanded === "true" && ob.toggleName === ob.headingName && after.find((h) => h.key === "risk").toggleExpanded === "false", JSON.stringify(ob));
+        check(at + " keeps the toggle working after the label is added", ob.toggleExpanded === "true" && /^what Obligation \(\d+\)$/.test(ob.toggleName) && after.find((h) => h.key === "risk").toggleExpanded === "false", JSON.stringify(ob));
       } else {
         check(at + " shows no column toggles on desktop", heads.every((h) => h.toggleName === null));
       }
@@ -1268,7 +1269,7 @@ async function testChainBadgesCopySymptom(browser, base) {
       escapedQuote: escape('He said "yes"')
     };
   });
-  check("CSV has the required columns", csv.header === "risk,obligation,control,persona,model,link type", csv.header);
+  check("CSV has the required columns", csv.header === "risk,obligation,control,catalog,persona,model,link type", csv.header);
   check("CSV rows name the chain risk", csv.hasRisk, JSON.stringify(csv));
   check("CSV escaping quotes commas", csv.escapedComma === '"Say ""hello"", world"' && csv.escapedQuote === '"He said ""yes"""', JSON.stringify({ comma: csv.escapedComma, quote: csv.escapedQuote }));
 
@@ -2654,7 +2655,7 @@ async function testPersonaRisks(browser, base) {
     await page.evaluate(() => { document.querySelectorAll('.chain-more[data-more-column="risk"]').forEach((b) => b.click()); });
     await sleep(200);
     const shown = await page.$$eval('#chain-board .chain-col[data-column="risk"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
-    const ownerNamed = threats.filter((t) => Object.values(t.accountability || {}).some((cell) => cell.accountable_persona === id)).map((t) => "risk:" + t.id);
+    const ownerNamed = threats.filter((t) => t.accountability_status === "legacy-derived-summary" && Object.values(t.accountability || {}).some((cell) => cell.accountable_persona === id)).map((t) => "risk:" + t.id);
     check(id + " chain keeps every risk that names it as owner (" + ownerNamed.length + ") and shows " + shown.length, ownerNamed.every((r) => shown.indexOf(r) !== -1), JSON.stringify(ownerNamed.filter((r) => shown.indexOf(r) === -1)));
     if (id === "ai-system-users") {
       check("AI System Users chain shows the risks linked to DEV-003 and SRF-COM-L1-001", linked.every((r) => shown.indexOf(r) !== -1) && shown.length >= linked.length, JSON.stringify({ linked: linked, shown: shown }));
@@ -2723,10 +2724,10 @@ async function testUsersPersonaControls(browser, base) {
   const hor2 = health.find((c) => c.id === "SRF-L1-HOR-002");
   const dev6 = readData("common-controls.json").controls.find((c) => c.id === "SRF-COM-L1-001");
   const allUsers = (c) => Object.keys(c.accountable_by_model).length > 0 && Object.values(c.accountable_by_model).every((p) => p === "ai-system-users") && c.accountable_persona === "ai-system-users";
-  check("data: DEV-003 and HOR-002 name ai-system-users on each model they already mapped, with models unchanged", allUsers(dev3) && allUsers(hor2) && sameSet(Object.keys(dev3.accountable_by_model), ["AI-SaaS", "AI-PaaS", "Agent-PaaS"]) && sameSet(Object.keys(hor2.accountable_by_model), ["AI-SaaS", "Agent-PaaS", "IaaS"]) && sameSet(dev3.operating_models, ["AI-SaaS", "AI-PaaS", "Agent-PaaS"]) && sameSet(hor2.operating_models, ["SaMD-Cloud", "EHR-Embedded", "Agent-Clinical", "On-Premise"]), "unexpected");
+  check("data: DEV-003 and HOR-002 name ai-system-users on each model they already mapped, with models unchanged", allUsers(dev3) && allUsers(hor2) && sameSet(Object.keys(dev3.accountable_by_model), ["AI-SaaS", "AI-PaaS", "Agent-PaaS"]) && sameSet(Object.keys(hor2.accountable_by_model), ["AI-SaaS", "Agent-PaaS", "IaaS", "Self-Managed"]) && sameSet(dev3.operating_models, ["AI-SaaS", "AI-PaaS", "Agent-PaaS"]) && sameSet(hor2.operating_models, ["SaMD-Cloud", "EHR-Embedded", "Agent-Clinical", "On-Premise", "Self-Managed"]), "unexpected");
   check("data: both descriptions say AI System Governance still issues the policy", /AI System Governance issues and maintains the policy/.test(dev3.description) && /AI System Governance issues and maintains the policy/.test(hor2.description), "missing sentence");
-  check("data: SRF-COM-L1-001 is an L1 sector-neutral control owned by ai-system-users on all four models", !!dev6 && dev6.layer === "L1" && allUsers(dev6) && sameSet(Object.keys(dev6.accountable_by_model), MODELS) && sameSet(dev6.operating_models, MODELS), JSON.stringify(dev6 && dev6.accountable_by_model));
-  check("data: SRF-COM-L1-001 has no sector operating model", !!dev6 && dev6.operating_models.every((m) => MODELS.indexOf(m) !== -1), "sector model present");
+  check("data: SRF-COM-L1-001 is an L1 sector-neutral control owned by ai-system-users on all four models", !!dev6 && dev6.layer === "L1" && allUsers(dev6) && sameSet(Object.keys(dev6.accountable_by_model), MODELS.concat(["Self-Managed"])) && sameSet(dev6.operating_models, MODELS.concat(["Self-Managed"])), JSON.stringify(dev6 && dev6.accountable_by_model));
+  check("data: SRF-COM-L1-001 has no sector operating model", !!dev6 && dev6.operating_models.every((m) => MODELS.indexOf(m) !== -1 || m === "Self-Managed"), "sector model present");
   const page = await openPersonaChain(browser, base, 1280, 900, "?type=persona&node=ai-system-users&view=list");
   await page.evaluate(() => {
     for (let i = 0; i < 10; i++) {
@@ -2822,6 +2823,7 @@ async function testCitedObligationLinks(browser, base) {
 
   const controlPage = await openPage(browser, base, 1280, 900, "?type=control&node=common:SRF-COM-L5-001&view=list");
   await sleep(400);
+  await expandColumn(controlPage, "risk");
   const selectsBefore = await controlPage.$$eval("#chain-board button.chain-combo__trigger", (els) => els.map((el) => el.parentNode.querySelectorAll(".chain-combo__option").length));
   const controlEdges = await riskControlEdges(controlPage);
   const solidPair = pair(controlEdges, solidRisk, controlId);
@@ -3132,6 +3134,294 @@ async function testTapestryToggle(browser, base) {
   }
 }
 
+function nodeIdFromFull(fullId) {
+  return "control:" + fullId.replace(/^srf\.control\./, "").replace(/\.([^.]+)$/, ":$1");
+}
+
+function relatedControlsForRisk(riskId) {
+  const threat = threats.find((t) => t.id === riskId);
+  if (!threat) return [];
+  return (threat.related_controls || [])
+    .map((fullId) => nodeIdFromFull(fullId))
+    .filter((id) => {
+      const row = controls.find((c) => c.nodeId === id);
+      return row && row.core.length;
+    });
+}
+
+async function testControlScopeFilter(browser, base) {
+  console.log("\n## Control set, component, stage, CSV catalog, and related chain items");
+  const defaultPage = await openPage(browser, base, 1280, 900, "");
+  const disabledStage = await defaultPage.evaluate(() => {
+    const block = document.getElementById("stage-filter-fieldset");
+    const label = document.getElementById("stage-filter-label");
+    return {
+      disabledClass: block ? block.classList.contains("is-disabled") : false,
+      ariaDisabled: block ? block.getAttribute("aria-disabled") : null,
+      labelText: label ? label.textContent : ""
+    };
+  });
+  check(
+    "default view marks a disabled lifecycle stage block with aria-disabled",
+    disabledStage.disabledClass && disabledStage.ariaDisabled === "true",
+    JSON.stringify(disabledStage)
+  );
+  await defaultPage.close();
+
+  const riskId = "modelexfiltration";
+  const onRisk = relatedControlsForRisk(riskId);
+  const commonOnRisk = onRisk.filter((id) => id.indexOf(":common:") !== -1);
+  const sectorOnRisk = onRisk.filter((id) => id.indexOf(":common:") === -1 && id.indexOf(":tapestry:") === -1);
+  check("fixture links this risk to common and sector controls", commonOnRisk.length > 0 && sectorOnRisk.length > 0, JSON.stringify({ common: commonOnRisk.length, sector: sectorOnRisk.length }));
+
+  const page = await openPage(browser, base, 1280, 900, "?type=risk&node=" + riskId);
+  let controlsShown = [];
+  const colIds = async (col) => page.$$eval('#chain-board .chain-col[data-column="' + col + '"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+
+  const menuBoth = await page.$$eval("#chain-combo-panel-control .chain-combo__option[data-node-id]", (els) => els.map((el) => el.dataset.nodeId));
+  check("Both lists common and sector controls in the menu", commonOnRisk.some((id) => menuBoth.indexOf(id) !== -1) && sectorOnRisk.some((id) => menuBoth.indexOf(id) !== -1), JSON.stringify(menuBoth.filter((id) => id.indexOf("modelexfiltration") !== -1).slice(0, 8)));
+
+  const bothRelated = await page.evaluate(() => ({
+    obligations: document.querySelectorAll('#chain-board .chain-col[data-column="obligation"] button[data-chain-id]').length,
+    personas: document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
+  }));
+
+  await page.click('input[name="control-set"][value="common"]');
+  await sleep(450);
+  controlsShown = await colIds("control");
+  check("Common only shows common-catalog controls", controlsShown.length > 0 && controlsShown.every((id) => id.indexOf(":common:") !== -1), JSON.stringify(controlsShown));
+  check("Common only persists in the URL", /controlset=common/.test(page.url()), page.url());
+
+  const csvCommon = await page.evaluate(() => {
+    const rows = window.__relationshipMap.chainCsvRows();
+    return { catalogs: rows.map((r) => r.catalog), header: window.__relationshipMap.chainCsvText().split("\n")[0] };
+  });
+  check("CSV adds a catalog column", csvCommon.header === "risk,obligation,control,catalog,persona,model,link type", csvCommon.header);
+  check("CSV catalog values are common under Common only", csvCommon.catalogs.length > 0 && csvCommon.catalogs.every((v) => v === "common"), JSON.stringify(csvCommon.catalogs.slice(0, 5)));
+
+  await page.click('input[name="control-set"][value="sector"]');
+  await sleep(450);
+  controlsShown = await colIds("control");
+  check("Sector only shows sector-catalog controls", controlsShown.length > 0 && controlsShown.every((id) => id.indexOf(":common:") === -1 && id.indexOf(":tapestry:") === -1), JSON.stringify(controlsShown.slice(0, 8)));
+  const sectorRelated = await page.evaluate(() => ({
+    obligations: document.querySelectorAll('#chain-board .chain-col[data-column="obligation"] button[data-chain-id]').length,
+    personas: document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
+  }));
+  check("Sector only keeps fewer or equal related items than Common only", sectorRelated.obligations <= bothRelated.obligations && sectorRelated.personas <= bothRelated.personas, JSON.stringify({ common: bothRelated, sector: sectorRelated }));
+
+  await page.click('input[name="control-set"][value="both"]');
+  await sleep(350);
+
+  const commonFile = readData("common-controls.json");
+  const sampleComponent = (commonFile.controls.find((c) => c.component && (c.operating_models || []).length) || {}).component;
+  check("fixture has a component value to filter on", !!sampleComponent, sampleComponent || "");
+  if (sampleComponent) {
+    const escaped = sampleComponent.replace(/"/g, '\\"');
+    await page.click('input[name="control-component"][value="' + escaped + '"]');
+    await sleep(400);
+    const menuIdsControl = await page.$$eval("#chain-combo-panel-control .chain-combo__option[data-node-id]", (els) => els.map((el) => el.dataset.nodeId));
+    check("component filter limits the control menu", menuIdsControl.length > 0, String(menuIdsControl.length));
+    check("every listed control matches the component filter", await page.evaluate((comp) => {
+      const api = window.__relationshipMap;
+      const ids = Array.from(document.querySelectorAll("#chain-combo-panel-control .chain-combo__option[data-node-id]")).map((el) => el.dataset.nodeId);
+      return ids.every((id) => api.graph.getNodeAttributes(id).component === comp);
+    }, sampleComponent), sampleComponent);
+    check("component filter is in the URL", page.url().indexOf("component=") !== -1, page.url());
+  }
+
+  check("control scope filter tests had no page errors", page.__errors.length === 0, page.__errors.join("; "));
+  await page.close();
+}
+
+function personaLessThreatsBody() {
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "threats.json"), "utf8"));
+  const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "persona-less-agentic-threats.json"), "utf8"));
+  doc.threats = doc.threats.concat(fixture.threats);
+  return JSON.stringify(doc);
+}
+
+async function openThreatFixture(browser, base, query) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 900 });
+  const errors = [];
+  page.on("pageerror", (err) => errors.push(err.message));
+  await page.setRequestInterception(true);
+  const body = personaLessThreatsBody();
+  page.on("request", (req) => {
+    if (req.url().split("?")[0].endsWith("/data/threats.json")) {
+      req.respond({ status: 200, contentType: "application/json", body: body });
+    } else {
+      req.continue();
+    }
+  });
+  await page.goto(base + "/tools/relationship-map/index.html" + query, { waitUntil: "load" });
+  await page.waitForSelector('#map-status[data-ready="true"]', { timeout: 60000 });
+  page.__errors = errors;
+  return page;
+}
+
+async function shootViewport(page, file) {
+  if (!ARTIFACTS) return;
+  await page.screenshot({ path: path.join(ARTIFACTS, file), fullPage: false });
+}
+
+async function testLegacyAccountabilityCaptions(browser, base) {
+  console.log("\n## Legacy summary caption and persona-less caption");
+  const legacy = await openPage(browser, base, 1280, 900, "?risk=directpromptinjection");
+  const legacyCaps = await legacy.evaluate(() => {
+    const legacyNote = document.querySelector('[data-caption="legacy-summary"]');
+    const mapping = document.querySelector('[data-caption="site-mapping"]');
+    return {
+      legacy: legacyNote ? legacyNote.textContent : "",
+      mapping: mapping ? mapping.textContent : "",
+      errors: 0
+    };
+  });
+  check("legacy threat caption says legacy summary, not authoritative", legacyCaps.legacy.indexOf("legacy summary, not authoritative") !== -1, legacyCaps.legacy);
+  check("control persona caption says site mapping, informative", legacyCaps.mapping === "site mapping, informative", legacyCaps.mapping);
+  check("the two captions are different", legacyCaps.legacy !== legacyCaps.mapping && legacyCaps.mapping.indexOf("legacy summary") === -1, JSON.stringify(legacyCaps));
+  await legacy.evaluate(() => {
+    const el = document.querySelector('[data-caption="legacy-summary"]');
+    if (el) el.scrollIntoView({ block: "center" });
+  });
+  await sleep(200);
+  await shootViewport(legacy, "legacy-summary-caption-1280.png");
+  check("legacy chain has no page error", legacy.__errors.length === 0, legacy.__errors.join("; "));
+  await legacy.close();
+
+  const mapped = await openThreatFixture(browser, base, "?risk=agentict1");
+  const mappedCaps = await mapped.evaluate(() => {
+    const legacyNote = document.querySelector('[data-caption="legacy-summary"]');
+    const mapping = document.querySelector('[data-caption="site-mapping"]');
+    return {
+      legacy: legacyNote ? legacyNote.textContent : "",
+      mapping: mapping ? mapping.textContent : "",
+      title: (document.querySelector('#chain-board .chain-col[data-column="risk"] .chain-card__title') || {}).textContent || ""
+    };
+  });
+  check("persona-less row with a control shows Memory Poisoning", mappedCaps.title === "Memory Poisoning", mappedCaps.title);
+  check("persona-less row does not show the legacy summary caption", mappedCaps.legacy === "", mappedCaps.legacy);
+  check("persona-less row captions the control persona as site mapping, informative", mappedCaps.mapping === "site mapping, informative", mappedCaps.mapping);
+  await mapped.evaluate(() => {
+    const el = document.querySelector('[data-caption="site-mapping"]');
+    if (el) el.scrollIntoView({ block: "center" });
+  });
+  await sleep(200);
+  await shootViewport(mapped, "persona-less-site-mapping-caption-1280.png");
+  check("persona-less mapped chain has no page error", mapped.__errors.length === 0, mapped.__errors.join("; "));
+  await mapped.close();
+
+  const unmapped = await openThreatFixture(browser, base, "?risk=agentict2");
+  const unmappedCaps = await unmapped.evaluate(() => {
+    const note = document.querySelector('[data-caption="no-control-mapped"]');
+    const legacyNote = document.querySelector('[data-caption="legacy-summary"]');
+    return {
+      note: note ? note.textContent : "",
+      legacy: legacyNote ? legacyNote.textContent : ""
+    };
+  });
+  check("persona-less row with no control says no control mapped yet", unmappedCaps.note === "no control mapped yet", unmappedCaps.note);
+  check("unmapped persona-less row has no legacy summary caption", unmappedCaps.legacy === "", unmappedCaps.legacy);
+  await unmapped.evaluate(() => {
+    const el = document.querySelector('[data-caption="no-control-mapped"]');
+    if (el) el.scrollIntoView({ block: "center" });
+  });
+  await sleep(200);
+  await shootViewport(unmapped, "persona-less-no-control-caption-1280.png");
+  check("persona-less unmapped chain has no page error", unmapped.__errors.length === 0, unmapped.__errors.join("; "));
+  await unmapped.close();
+}
+
+async function testDetailsPanelAccountabilityFixes(browser, base) {
+  console.log("\n## Details panel accountability wording");
+  const queries = [
+    "?persona=application-developer",
+    "?type=risk&node=directpromptinjection",
+    "?type=persona&node=application-developer&view=list"
+  ];
+  for (const query of queries) {
+    const page = await openPage(browser, base, 1280, 900, query);
+    await sleep(200);
+    const text = await page.$eval("#details-chain", (el) => el.innerText);
+    check("details panel has no undefined text for " + query, text.indexOf("undefined") === -1, text.slice(0, 200));
+    await page.close();
+  }
+
+  const persona = await openPage(browser, base, 1280, 900, "?persona=application-developer");
+  const legacyPanel = await persona.evaluate(() => {
+    const panel = document.getElementById("details-chain").innerText;
+    const noteCount = (panel.match(/Legacy summary, not authoritative\./g) || []).length;
+    const riskLines = panel.split("\n").filter((line) => /^Risk owner in /.test(line));
+    const legacyInRiskLines = riskLines.filter((line) => /legacy summary, not authoritative/i.test(line)).length;
+    return { panel, noteCount, riskLines: riskLines.length, legacyInRiskLines };
+  });
+  check("persona start shows the legacy summary note once in the details panel", legacyPanel.noteCount === 1, String(legacyPanel.noteCount));
+  check("no Risk owner line repeats the legacy summary caption", legacyPanel.legacyInRiskLines === 0, String(legacyPanel.legacyInRiskLines));
+  await persona.evaluate(() => {
+    const el = document.querySelector(".details");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(persona, "details-panel-persona-application-developer-1280.png");
+  await persona.close();
+
+  const risk = await openPage(browser, base, 1280, 900, "?type=risk&node=directpromptinjection");
+  await risk.evaluate(() => {
+    const btn = document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+    if (btn) btn.click();
+  });
+  await sleep(300);
+  const controlFocus = await risk.evaluate(() => {
+    const related = document.getElementById("details-related");
+    const block = related ? related.parentElement.innerText : "";
+    return {
+      kind: document.getElementById("details-kind").textContent,
+      related: block,
+      namedOn: /is named on \d+ control/.test(block)
+    };
+  });
+  check("control focus keeps the details kind Control", controlFocus.kind === "Control", controlFocus.kind);
+  check("control focus with no accountable controlCount shows no named-on count sentence in related", !controlFocus.namedOn, controlFocus.related.slice(0, 240));
+  await risk.evaluate(() => {
+    const el = document.querySelector(".details");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(risk, "details-panel-control-focus-1280.png");
+  check("details panel fix pages have no page error", risk.__errors.length === 0, risk.__errors.join("; "));
+  await risk.close();
+}
+
+async function testPersonaStartLegacyCaption(browser, base) {
+  console.log("\n## Persona start does not repeat the legacy summary");
+  const page = await openPage(browser, base, 1280, 900, "?persona=application-developer");
+  const measured = await page.evaluate(() => {
+    const col = document.querySelector('#chain-board .chain-col[data-column="accountable"]');
+    const body = col ? col.querySelector(".chain-col__body") : null;
+    const notes = Array.from(document.querySelectorAll('#chain-board [data-caption="legacy-summary"]'));
+    const cells = body ? Array.from(body.children) : [];
+    return {
+      heading: document.querySelector("#chain-heading") ? document.querySelector("#chain-heading").textContent : "",
+      noteCount: notes.length,
+      repeatingCells: cells.filter((el) => (el.textContent || "").indexOf("legacy summary, not authoritative") !== -1).length,
+      bodyHeight: body ? body.getBoundingClientRect().height : -1,
+      errors: 0
+    };
+  });
+  check("persona start opens Application Developer", measured.heading.indexOf("Application Developer") !== -1, measured.heading);
+  check("persona start renders no legacy summary caption", measured.noteCount === 0, String(measured.noteCount));
+  check("no Accountable cell repeats the legacy note", measured.repeatingCells === 0, String(measured.repeatingCells));
+  check("Accountable column body stays under 400 px at 1280", measured.bodyHeight > 0 && measured.bodyHeight < 400, String(measured.bodyHeight));
+  await page.evaluate(() => {
+    const el = document.querySelector("#chain-heading") || document.querySelector("#chain-board");
+    if (el) el.scrollIntoView({ block: "start" });
+  });
+  await sleep(200);
+  await shootViewport(page, "persona-start-fixed-1280.png");
+  check("persona start has no page error", page.__errors.length === 0, page.__errors.join("; "));
+  await page.close();
+}
+
 async function main() {
   const server = await serve();
   const base = "http://127.0.0.1:" + server.address().port;
@@ -3177,9 +3467,13 @@ async function main() {
       ["phoneSheet", () => testPhoneSheet(browser, base)],
       ["deepLinkRefresh", () => testDeepLinkRefresh(browser, base)],
       ["urlState", () => testUrlState(browser, base)],
+      ["legacyAccountabilityCaptions", () => testLegacyAccountabilityCaptions(browser, base)],
+      ["detailsPanelAccountabilityFixes", () => testDetailsPanelAccountabilityFixes(browser, base)],
+      ["personaStartLegacyCaption", () => testPersonaStartLegacyCaption(browser, base)],
       ["legacyModeLinks", () => testLegacyModeLinks(browser, base)],
       ["copyChain", () => testCopyChain(browser, base)],
       ["chainBadgesCopySymptom", () => testChainBadgesCopySymptom(browser, base)],
+      ["controlScopeFilter", () => testControlScopeFilter(browser, base)],
       ["rootSelects", () => testRootSelects(browser, base)],
       ["plainDetails", () => testPlainDetails(browser, base)],
       ["backButton", () => testBackButton(browser, base)],

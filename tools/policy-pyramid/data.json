@@ -16,7 +16,7 @@
   },
   "copy": {
     "intro": "Your AI governance hierarchy in one place: principles, policies, standards, guidelines, and baselines, each tagged to the CoSAI AI SRF layer that owns it. Adopt entries from the library, add your own, and trace the cascade from values down to evidence.",
-    "privacy": "Everything stays in your browser: no backend, no telemetry. Your pyramid is persisted in localStorage and you can export/import it as JSON.",
+    "privacy": "Everything stays in your browser. Nothing is sent to a server. Your pyramid is saved in this browser, and you can export or import it as a JSON file.",
     "emptyState": "Your pyramid is empty. Adopt entries from the library or add a custom one to get started."
   },
   "levels": [
@@ -241,10 +241,10 @@
     {
       "id": "pol7-sr117",
       "level": "POLICY",
-      "title": "Model Risk Management (SR 11-7)",
-      "statement": "AI/ML models used in financial decision-making must follow model risk management practices per SR 11-7 or equivalent: model validation, documentation, ongoing monitoring, and board-level oversight of material model risk.",
+      "title": "Model Risk Management (SR 26-2)",
+      "statement": "AI and ML models used in financial decision-making must follow model risk management practices per Federal Reserve SR 26-2 (April 17, 2026), which supersedes SR 11-7 and SR 21-8: model validation, documentation, ongoing monitoring, and board-level oversight of material model risk.",
       "driverType": "REGULATION",
-      "driverSource": "Federal Reserve SR 11-7; OCC 2011-12",
+      "driverSource": "Federal Reserve SR 26-2; OCC Bulletin 2026-13",
       "primaryLayer": "L1_BUSINESS",
       "mandatory": false,
       "parentIds": ["p4-accountability"],
@@ -277,10 +277,10 @@
     {
       "id": "pol10-eo14110",
       "level": "POLICY",
-      "title": "Federal AI Use (EO 14110 / OMB M-24-10)",
-      "statement": "Federal contractors using AI in scope of EO 14110 must comply with safety evaluations, transparency reports, and red-team testing for dual-use foundation models. Public-sector AI use must follow OMB M-24-10 minimum risk-management practices.",
+      "title": "Federal AI Use (OMB M-25-21)",
+      "statement": "Executive Order 14110 is revoked (EO 14148, \"Initial Rescissions of Harmful Executive Orders and Actions\", January 20, 2025). OMB M-24-10 was rescinded and replaced by OMB M-25-21 (April 3, 2025). Federal agencies must follow M-25-21 for AI governance, high-impact use cases, and minimum risk management practices.",
       "driverType": "REGULATION",
-      "driverSource": "EO 14110 Sec. 4; OMB M-24-10",
+      "driverSource": "OMB M-25-21; EO 14148 revokes EO 14110",
       "primaryLayer": "L1_BUSINESS",
       "mandatory": false,
       "parentIds": ["p5-safety", "p7-robustness"],
@@ -522,9 +522,9 @@
       "id": "bl2-logging",
       "level": "BASELINE",
       "title": "Logging & Monitoring on Production AI",
-      "statement": "Logging and monitoring must be active on all production AI systems. Logs must capture inputs/outputs (where privacy permits), inference latency, error rates, and access events. Logs are retained ≥ 12 months and reviewed for anomalies.",
+      "statement": "Logging and monitoring must be active on all production AI systems. Logs must capture inputs and outputs (where privacy permits), inference latency, error rates, and access events. Log retention follows the applicable legal or contractual requirement; where the EU AI Act applies, retain logs for at least six months per Article 19(1) and Article 26(6). Review logs for anomalies.",
       "driverType": "COMPANY_INTEREST",
-      "driverSource": "NIST SP 800-92; EU AI Act Art. 12",
+      "driverSource": "NIST SP 800-92 (logging guidance); EU AI Act Art. 12 (logging capability); Art. 19(1), 26(6) (six-month minimum retention)",
       "primaryLayer": "L4_PLATFORM",
       "mandatory": true,
       "ncpRef": "AU-2",

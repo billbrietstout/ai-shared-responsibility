@@ -23,20 +23,19 @@ from datetime import date
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://aisharedresponsibility.com"
 
-KIND_ORDER = [
-    "law-regulation",
-    "standard",
-    "framework-guidance",
-    "paper",
-    "talk",
-]
-KIND_LABELS = {
-    "law-regulation": "Law or regulation",
-    "standard": "Standard",
-    "framework-guidance": "Framework or guidance",
-    "paper": "Paper",
-    "talk": "Talk",
-}
+def load_source_kinds() -> dict:
+    """Load the shared source_kind enum used by the site catalog and Claims Test v1.1."""
+    path = os.path.join(ROOT, "schemas", "source-kind.json")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+_SOURCE_KINDS = load_source_kinds()
+KIND_ORDER = list(_SOURCE_KINDS["enum"])
+KIND_LABELS = dict(_SOURCE_KINDS["labels"])
+# Catalog kind is the shared source_kind enum. Do not mint unmatched Claims Test
+# labels (web-summary, preprint, proceedings, dataset, policy-document, other)
+# and do not silently map those labels to paper. Flag unmatched types for review.
 
 ISO_NUM_RE = re.compile(r"^(ISO/IEC\s+\d+(?::\d+)?)")
 YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
@@ -229,6 +228,21 @@ def load_agentic_sources() -> list[dict]:
     return out
 
 
+def load_start_here() -> list[dict]:
+    """Sources cited on /start/ pages that are not in other generator inputs."""
+    return [
+        {
+            "anchor": "src-CSA-BOTTLENECK",
+            "kind": "paper",
+            "title": "The Disclosure Bottleneck: When AI Discovery Outpaces Patch Consumption",
+            "publisher": "Cloud Security Alliance",
+            "year": "2026",
+            "url": "https://labs.cloudsecurityalliance.org/research/csa-whitepaper-ai-vulnerability-disclosure-bottleneck-202611/",
+            "origin": "start-here",
+        },
+    ]
+
+
 def load_prior_art() -> list[dict]:
     path = os.path.join(ROOT, "framework", "prior-art", "index.html")
     text = open(path, encoding="utf-8").read()
@@ -297,6 +311,7 @@ def collect_entries() -> tuple[list[dict], list[str]]:
         + fw_entries
         + load_agentic_sources()
         + load_prior_art()
+        + load_start_here()
     )
     missing = []
     for e in entries:
@@ -457,7 +472,7 @@ def render_html(entries: list[dict]) -> str:
     <title>Sources | AI Shared Responsibility</title>
     <meta
       name="description"
-      content="Canonical list of every regulation, standard, framework, paper, and talk cited on this site, with stable anchor ids and links to the official documents."
+      content="Canonical list of every regulation, standard, framework, paper, talk, and secondary web summary cited on this site, with stable anchor ids and links to the official documents."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="{SITE}/sources/" />
@@ -517,7 +532,7 @@ def render_html(entries: list[dict]) -> str:
         flex-shrink: 0;
         font-size: var(--text-sm);
         font-weight: 700;
-        color: var(--slate-400);
+        color: var(--slate-600);
         text-decoration: none;
         padding: 0 var(--sp-1);
       }}
@@ -541,13 +556,24 @@ def render_html(entries: list[dict]) -> str:
       .src-item__title a:hover {{ text-decoration: underline; }}
       .src-item__meta {{
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin-top: var(--sp-1);
       }}
     </style>
     <script type="application/ld+json">
 {json.dumps(json_ld, indent=2)}
     </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="Sources | AI Shared Responsibility" />
+    <meta property="og:description" content="Canonical list of every regulation, standard, framework, paper, talk, and secondary web summary cited on this site, with stable anchor ids and links to the official documents." />
+    <meta property="og:url" content="{SITE}/sources/" />
+    <meta property="og:image" content="{SITE}/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
     <!-- llm:meta -->
     <meta name="llm:type" content="reference" />
     <meta name="llm:canonical-id" content="srf.page.sources" />
@@ -564,9 +590,9 @@ def render_html(entries: list[dict]) -> str:
         <span class="page-hero__eyebrow">Reference</span>
         <h1 class="page-hero__title">Sources</h1>
         <p class="page-hero__lede">
-          Every regulation, standard, framework, paper, and talk this site cites,
-          with a link to the original. Each entry has its own link you can share
-          or cite. {total} entries.
+          Every regulation, standard, framework, paper, talk, and secondary web
+          summary this site cites, with a link to the original. Each entry has
+          its own link you can share or cite. {total} entries.
         </p>
       </div>
     </header>

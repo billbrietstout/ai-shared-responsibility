@@ -1,7 +1,8 @@
 /**
- * AISharedResponsibility.com — GoatCounter pageview beacon
+ * AISharedResponsibility.com - GoatCounter pageview beacon
  *
  * Aggregate, cookieless counts only. No assessment or wizard state is sent.
+ * Never load this file on /llm/test/.
  * Site code: aisharedresponsibility
  * Apache-2.0
  */

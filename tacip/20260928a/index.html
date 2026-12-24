@@ -17,7 +17,7 @@ body{margin:0;color:#1a1f26;font:16px/1.6 system-ui,-apple-system,Segoe UI,Robot
 main{max-width:820px;margin:0 auto;padding:32px 24px 80px}
 h1{font-size:24px;line-height:1.25;margin:0 0 8px}
 h2{font-size:18px;margin:28px 0 8px}
-table{border-collapse:collapse;width:100%;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px}.table-scroll{overflow-x:auto;max-width:100%;min-width:0}
 th,td{border:1px solid #d9e0e8;padding:6px 8px;text-align:left;vertical-align:top}
 code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
 .warn{background:#fff4dc;border:1px solid #e6c67a;padding:10px 14px;border-radius:6px}
@@ -35,7 +35,8 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
 <p class="warn">NOT OFFICIAL NIST GUIDANCE. This is the community-of-interest discussion draft of the NIST AI RMF Profile on Trustworthy AI in Critical Infrastructure and High-Consequence Applications (Raymond Sheh and Martin Stanley). The files below are byte-for-byte copies of the draft as distributed. Nothing in this directory is part of the AI Shared Responsibility Framework.</p>
 
 <h2>Files</h2>
-<table>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Files">
+      <table>
 <thead><tr><th>File</th><th>Bytes</th><th>Use</th><th>SHA-256</th></tr></thead>
 <tbody>
 <tr>
@@ -58,6 +59,7 @@ code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all}
 </tr>
 </tbody>
 </table>
+      </div>
 
 <h2>Notes for agents</h2>
 <p>When the YAML and the Markdown disagree, the Markdown wins. The draft warns that pre-processors may drop table rows or appendices; read the Markdown to the END OF DISCUSSION DRAFT marker before answering questions about coverage. Practice, task and implementation IDs use the draft's own numbering (<code>N</code>, <code>N.M</code>, <code>N.M.K</code>) and do not resolve against any identifier registry on this site.</p>

@@ -31,7 +31,7 @@ import validate_principles as vp  # noqa: E402
 
 
 TODAY = date(2026, 10, 31)
-AFTER_GRACE = date(2026, 12, 15)
+AFTER_GRACE = date(2026, 12, 22)
 
 
 def catalog(sources: dict, principles: list) -> dict:
@@ -97,7 +97,7 @@ def run_agentic(data, papers, today, grandfather):
 
 class GraceRulesTest(unittest.TestCase):
     def test_grace_date_is_thirty_days_after_2026_10_31(self):
-        self.assertEqual(vp.GRACE_DATE, date(2026, 12, 14))
+        self.assertEqual(vp.GRACE_DATE, date(2026, 12, 21))
         self.assertFalse(vp.grace_lapsed(vp.GRACE_DATE))
         self.assertTrue(vp.grace_lapsed(AFTER_GRACE))
 
@@ -1631,6 +1631,15 @@ class MonitorSyncTest(unittest.TestCase):
         )
         (data_dir / "ai-agentic-principles.json").write_text(
             json.dumps(catalog, indent=2) + "\n", encoding="utf-8"
+        )
+        # N-23a: generators refuse a missing overlay. The pin is the
+        # approved historical baseline, never this fixture's checkout.
+        overlay = {
+            "schema_version": "research-provenance-overlay/1.0",
+            "source_snapshot_commit": "97b5f621017f8004f2a187a2a6c69b4b9cd0d898",
+        }
+        (data_dir / "research-provenance-overlay.json").write_text(
+            json.dumps(overlay, indent=2) + "\n", encoding="utf-8"
         )
         inputs = tmp / "inputs"
         inputs.mkdir()

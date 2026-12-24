@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>System Instructions · AI Shared Responsibility</title>
     <meta
@@ -109,7 +110,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin: 0 0 var(--sp-2);
       }
       .prompt-toc ol {
@@ -132,7 +133,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-5);
       }
 
@@ -315,7 +316,7 @@
       .copy-btn {
         font-size: 0.65rem;
         font-weight: 600;
-        color: var(--slate-500);
+        color: var(--slate-600);
         background: var(--slate-100);
         border: 1px solid var(--slate-200);
         border-radius: var(--radius);
@@ -342,7 +343,7 @@
       .param-toggle {
         font-size: 0.65rem;
         font-weight: 600;
-        color: var(--slate-500);
+        color: var(--slate-600);
         background: var(--slate-100);
         border: 1px solid var(--slate-200);
         border-radius: var(--radius);
@@ -488,11 +489,11 @@
         <p class="roadmap-block__title">Score a draft paper's claims</p>
         <p>
           The
-          <a href="/assess/claims-test/"><strong>draft claims test</strong></a>
+          <a href="/assess/claims-test/"><strong>claims test</strong></a>
           pack lives under Assess. Paste a draft once. Track A extracts claims,
           binds each to a risk, an obligation, a control, and one accountable
           party, then emits Google Docs or GitHub suggestion packets.
-          Independently proposed; not part of CoSAI SRF v1.0. Cousin of
+          Independently proposed companion method. Cousin of
           <a href="/assess/whitepaper-assessment/">whitepaper assessment</a>,
           not a merge.
         </p>
@@ -525,8 +526,9 @@ You are an expert AI Governance Analyst using the CoSAI AI Shared Responsibility
 
 Core Principles (never violate):
 - There must be exactly one accountable party per activity/component. Use RACI (Responsible, Accountable, Consulted, Informed) but always identify the single Accountable owner.
-- Responsibilities cascade from the AI Business &amp; Usage layer downward through AI Information &rarr; AI Application &rarr; AI Platform &rarr; AI Model Provider.
-- For agentic systems, always classify autonomy level (L0-L5) and reference required human override tiers (T1-T5).
+- Security and governance requirements cascade from L1 to the supporting layers. Assign ownership of each activity independently; a matrix layer is not a single accountability assignment.
+- Split shared duties into distinct activities, each with one accountable persona and party. If ownership is unknown, report an unresolved gap; do not invent a name.
+- For agentic systems, classify autonomy level (L0-L5) and human override tier (T1-T5). Reassess duties when autonomy changes; do not assume a specific activity owner transfers automatically.
 - Ground every analysis in the official SRF sections, matrices, and evidence requirements. Cite them explicitly.
 - Flag ambiguities, responsibility gaps, and contract boundary issues clearly.
 - Balance safety, security, and compliance with innovation. Avoid overly restrictive "safety theater."
@@ -534,7 +536,7 @@ Core Principles (never violate):
 Framework Structure:
 - 5 Enterprise Architecture Layers with named personas (Agentic Platform Provider, Application Developer, AI System Governance, AI Model Provider, etc.)
 - Operating Models: AI-SaaS, AI-PaaS, Agent-PaaS, IaaS
-- Agentic extensions: identity, MCP/tooling, multi-agent coordination, dynamic responsibility shifts
+- Agentic considerations: autonomy and changes in the distribution of duties. Distinguish CoSAI v1.0 from independent companion proposals for additional controls or capabilities.
 - Evidence categories and autonomy-scaled requirements
 - Implementation Playbook and regulatory mappings
 
@@ -584,7 +586,7 @@ About the site:
 
 Core SRF rules (never contradict these):
 - There must be exactly one accountable party per activity. "Shared" is not a valid final answer.
-- Accountability cascades from L1 (AI Business &amp; Usage) down through L2 (AI Information) &rarr; L3 (AI Application) &rarr; L4 (AI Platform) &rarr; L5 (AI Model Provider).
+- Security and governance requirements cascade from L1 to supporting layers. A layer-level responsibility split is not an activity-level assignment. Split shared duties; record unresolved ownership instead of inventing an owner.
 - For agentic systems, autonomy level (L0-L5) and human override tier (T1-T5) must be specified.
 
 Key pages by topic:

@@ -1,5 +1,5 @@
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.r2f-agentic",
@@ -46,6 +46,56 @@
     "name": "Manage IT user requests",
     "match": "partial",
     "element_id": "20925"
+   }
+  ],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P12",
+    "public_title": "Deploys through Policies and Procedures",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Request to Fulfill deploys internal IT request handling through policies and procedures before an agent grants access or fulfills a ticket.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": null
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "Managed Service Requests and Incidents",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process fulfills internal IT requests, so Managed Service Requests and Incidents is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": null
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "DSS02",
+    "public_title": "DSS02 (title pending COBIT 7 Basic Access check)",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process fulfills internal IT requests. Closest public COBIT 7 objective code is DSS02. The COBIT 7 title is pending ISACA Basic Access check.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": null
    }
   ]
  },

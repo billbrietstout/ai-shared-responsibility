@@ -39,7 +39,7 @@ Three rows record an alternative Bill can switch to without rewriting the defini
 
 ## Risk records and obligation links
 
-The 77 rows in `data/threats.json` are the Risk records (L1 12, L2 19, L3 16, L4 16, L5 14). Eleven of the L1 rows are a draft of business and usage risks. The generator emits one `ext.threat.*` node per row, a `mitigated_by` edge to each related control, a `risk_owner` edge to the accountable persona for each of the four SRF models, and a `triggers_obligation` edge for each `obligations[]` entry. The edge carries the same `basis` as the row, and the citation list in `obligation_source` (the edge field is not named `source`, because `source` is the edge's start node). There is no separate path file. A ROCA path is the join of these edges.
+The 80 rows in `data/threats.json` are the Risk records (L1 12, L2 20, L3 16, L4 17, L5 15). Eleven of the L1 rows are a draft of business and usage risks. The generator emits one `ext.threat.*` node per row, a `mitigated_by` edge to each related control, a `risk_owner` edge for each legacy derived summary cell on the four SRF models (the edge carries `status` `legacy-derived-summary` and `authoritative` false), and a `triggers_obligation` edge for each `obligations[]` entry. The triggers_obligation edge carries the same `basis` as the row, and the citation list in `obligation_source` (the edge field is not named `source`, because `source` is the edge's start node). There is no separate path file. A ROCA path is the join of these edges.
 
 `obligations[]` has 363 links. 333 use `basis` `derived_via_control`. The source lists the related control, the mapping key, and the citation string that matched a requirement. That link means the control that addresses the risk cites that requirement. It does not mean the legal text names the risk.
 
@@ -114,3 +114,9 @@ The command prints each orphan, grouped by type and layer, with the id and the m
 `mode` in that file is `report-only`. Set `mode` to `blocking` to fail the run when any orphan remains. Use that setting when the counts reach 0.
 
 `python3 build/test_roca_orphans.py` runs the fixture tests. `python3 build/roca_orphans.py --print-baseline` prints a baseline document for the current data. Replace `thresholds/orphan-baseline.json` with that output when the accepted counts change, and keep `mode` as `report-only` until the counts are 0.
+
+## Open questions
+
+**B-F1.** Future item. Not decided and not scheduled. No pull request under this spec. The question is whether to keep the 80 legacy per-threat accountability summaries as a generated view computed from linked controls, or to retire them and remove the `risk_owner` edges. It also has to say what happens to the example models' accountable checks. Prerequisites: an answer to B-O2 (what an activity is in this data), the counts from `scripts/report_legacy_accountability.py`, and a recorded result for each consumer named in spec 06, section B4a. Decision owner: Bill Stout, with a GPT-6 review, in its own spec.
+
+**B-O2.** Stays open. What the data calls an activity is not settled. A control is not assumed to be an activity. Nothing in the legacy-label change depends on the answer.

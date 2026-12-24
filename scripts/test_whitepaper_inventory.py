@@ -64,14 +64,15 @@ class InventoryScopeTest(unittest.TestCase):
         org = [row for row in papers if row["k"] == "org" and row["dec"] == "include"]
         research = [row for row in papers if row["k"] == "research"]
         cited_codes = sum(len(row.get("cs") or []) for row in papers)
+        catalog_cited, catalog_talks = self.mod.catalog_index(self.catalog)
         self.assertEqual(counts["all"], len(papers))
         self.assertEqual(counts["org"], len(org))
         self.assertEqual(counts["research"], len(research))
         self.assertEqual(counts["cited"], cited_codes)
-        self.assertEqual(counts["cited"], 70)
-        self.assertEqual(counts["talks"], 14)
-        self.assertEqual(counts["principles"], 178)
-        self.assertEqual(counts["classic"], 87)
+        self.assertEqual(counts["cited"], sum(len(v) for v in catalog_cited.values()))
+        self.assertEqual(counts["talks"], catalog_talks)
+        self.assertEqual(counts["principles"], self.catalog["count"])
+        self.assertEqual(counts["classic"], self.classic)
         self.assertEqual(len(set(row["i"] for row in org) & set(row["i"] for row in research)), 0)
         # Slim inventory is include-only, so all == org + research.
         self.assertEqual(counts["org"] + counts["research"], counts["all"])
@@ -104,6 +105,19 @@ class InventoryScopeTest(unittest.TestCase):
         cited = [row for row in self.inventory["papers"] if row.get("cs")]
         self.assertTrue(all(row["k"] == "org" for row in cited))
         self.assertTrue(all(row["dec"] == "include" for row in cited))
+
+    def test_not_yet_assessed_is_unassessed_blank(self):
+        code = self.mod.evidence_code
+        self.assertEqual(code("not yet assessed", "WP-0616"), "")
+        self.assertEqual(code("Not Yet Assessed", "WP-0616"), "")
+        self.assertEqual(code("  not yet assessed.  ", "WP-0616"), "")
+        self.assertEqual(
+            code("not yet assessed. Basis: intake only", "WP-0616"),
+            "",
+        )
+        with self.assertRaises(SystemExit) as raised:
+            code("bogus level", "WP-0616")
+        self.assertIn("unrecognized evidence level", str(raised.exception))
 
     def test_evidence_tags_keep_possibly_deployed_out_of_deployed(self):
         evidence = self.inventory["evidence_research"]

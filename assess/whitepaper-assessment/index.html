@@ -7,7 +7,7 @@
     <meta
       name="description"
       data-inv-stamp="assessment-counts"
-      content="Copy-ready prompt for assessing an AI security whitepaper against 87 classic security engineering principles, 178 AI and agentic security principles, and the SRF accountability and regulatory data. Confirms the paper was read in full before fetching slim catalogs, screens the submission for citation integrity, unsupported claims, stale references, and artifacts left in the delivered file, maps every claim to a catalog id, checks threat attribution against the layer that owns the control point, reviews working drafts for typos and misdirected links, and ranks every finding on one P1 to P4 scale with severity capped by evidence quality."
+      content="Copy-ready prompt for assessing an AI security whitepaper against 87 classic security engineering principles, 181 AI and agentic security principles, and the SRF accountability and regulatory data. Confirms the paper was read in full before fetching slim catalogs, screens the submission for citation integrity, unsupported claims, stale references, and artifacts left in the delivered file, maps every claim to a catalog id, checks threat attribution against the layer that owns the control point, reviews working drafts for typos and misdirected links, and ranks every finding on one P1 to P4 scale with severity capped by evidence quality."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/shared/styles.css" />
@@ -128,7 +128,7 @@
       /* ── Tier table ───────────────────────────────────────────────── */
       .table-scroll { overflow-x: auto; margin-bottom: var(--sp-6); }
       .tier-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-      .tier-table th { text-align: left; font-size: var(--text-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--slate-500); font-weight: 700; padding: var(--sp-2) var(--sp-3); border-bottom: 2px solid var(--slate-200); }
+      .tier-table th { text-align: left; font-size: var(--text-xs); letter-spacing: 0.04em; text-transform: uppercase; color: var(--slate-600); font-weight: 700; padding: var(--sp-2) var(--sp-3); border-bottom: 2px solid var(--slate-200); }
       .tier-table td { padding: var(--sp-3); border-bottom: 1px solid var(--slate-100); color: var(--slate-700); vertical-align: top; line-height: var(--leading-snug); }
       .tier-table tr:last-child td { border-bottom: none; }
       .tier-table .tier { font-weight: 700; color: var(--slate-800); white-space: nowrap; }
@@ -180,7 +180,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin: var(--sp-10) 0 var(--sp-3);
         line-height: var(--leading-normal);
       }
@@ -227,7 +227,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Whitepaper Assessment Prompt: CoSAI SRF" />
-    <meta property="og:description" content="Copy-ready prompt for assessing an AI security whitepaper against 87 classic security engineering principles, 178 AI and agentic security principles, and the SRF accountability and regulatory data. Confirms the paper was read in full before fetching slim catalogs, screens the submission for citation integrity, unsupported claims, stale references, and artifacts left in the delivered file, maps every claim to a catalog id, checks threat attribution against the layer that owns the control point, reviews working drafts for typos and misdirected links, and ranks every finding on one P1 to P4 scale with severity capped by evidence quality." />
+    <meta property="og:description" content="Copy-ready prompt for assessing an AI security whitepaper against 87 classic security engineering principles, 181 AI and agentic security principles, and the SRF accountability and regulatory data. Confirms the paper was read in full before fetching slim catalogs, screens the submission for citation integrity, unsupported claims, stale references, and artifacts left in the delivered file, maps every claim to a catalog id, checks threat attribution against the layer that owns the control point, reviews working drafts for typos and misdirected links, and ranks every finding on one P1 to P4 scale with severity capped by evidence quality." />
     <meta property="og:url" content="https://aisharedresponsibility.com/assess/whitepaper-assessment/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -254,7 +254,7 @@
         </p>
         <ul class="page-hero__lede" style="margin-top:0;max-width:42rem;">
           <li><span data-inv-count="classic">87</span> classic security engineering principles</li>
-          <li><span data-inv-count="principles">178</span> AI and agentic security principles</li>
+          <li><span data-inv-count="principles">181</span> AI and agentic security principles</li>
           <li>SRF accountability and regulatory data</li>
         </ul>
         <p class="page-hero__lede">
@@ -333,11 +333,11 @@
           </p>
         </div>
         <div class="catalog-card">
-          <div class="catalog-card__count"><span data-inv-count="principles">178</span></div>
+          <div class="catalog-card__count"><span data-inv-count="principles">181</span></div>
           <p class="catalog-card__name">AI and agentic security principles</p>
           <p class="catalog-card__desc">
             Normalized from the
-            <a href="/agentic-ai-security/"><span data-inv-count="cited">70</span>-source synthesis</a> across <span data-inv-count="sections">22</span>
+            <a href="/agentic-ai-security/"><span data-inv-count="cited">70</span>-source synthesis</a> across <span data-inv-count="sections">23</span>
             topic sections, with a gap index tying each section's blind spot back
             to the classic principle it misses. These entries record current
             industry positions and have not settled into axioms.
@@ -369,7 +369,7 @@
 
       <h2 class="section-label" id="monitor-inventory">Whitepaper inventory</h2>
       <div data-inventory data-inventory-mode="render">
-        <p>We keep the AI security whitepaper inventory, a list of <span data-inv-count="all">506</span> included papers that we track and tag by evidence level. The list is kept in the public <a href="https://github.com/billbrietstout/ai-security-whitepaper-monitor">ai-security-whitepaper-monitor</a> repository. It includes organization papers this page does not cite, and arXiv research papers that those papers cite. Papers marked for removal or as duplicates stay in the monitor only and are not listed here.</p>
+        <p>We keep the AI security whitepaper inventory, a list of <span data-inv-count="all">552</span> included papers that we track and tag by evidence level. The list is kept in the public <a href="https://github.com/billbrietstout/ai-security-whitepaper-monitor">ai-security-whitepaper-monitor</a> repository. It includes organization papers this page does not cite, and arXiv research papers that those papers cite. Papers marked for removal or as duplicates stay in the monitor only and are not listed here.</p>
         <p>
           The copy-ready prompt matches a paper to the two principle catalogs.
           Widening this list does not add entries to those catalogs.
@@ -416,11 +416,11 @@
     <tr><th scope="col">Count</th><th scope="col">Value</th></tr>
   </thead>
   <tbody>
-    <tr><td>Organization papers</td><td><span data-inv-count="org">114</span></td></tr>
+    <tr><td>Organization papers</td><td><span data-inv-count="org">160</span></td></tr>
     <tr><td>Cited research</td><td><span data-inv-count="research">392</span></td></tr>
-    <tr><td>Organization papers that are metadata only</td><td><span data-inv-count="org-metadata">0</span></td></tr>
-    <tr><td>Research records with extracted principles</td><td><span data-inv-count="research-extracted">38</span></td></tr>
-    <tr><td>Organization arXiv records outside the research count</td><td><span data-inv-count="org-arxiv">2</span></td></tr>
+    <tr><td>Organization papers that are metadata only</td><td><span data-inv-count="org-metadata">24</span></td></tr>
+    <tr><td>Research records with extracted principles</td><td><span data-inv-count="research-extracted">66</span></td></tr>
+    <tr><td>Organization arXiv records outside the research count</td><td><span data-inv-count="org-arxiv">17</span></td></tr>
   </tbody>
 </table>
 <table class="inv-count-table" id="inventory-org-evidence">
@@ -429,11 +429,11 @@
     <tr><th scope="col">Evidence level</th><th scope="col">Papers</th></tr>
   </thead>
   <tbody>
-    <tr><td>Theoretical: guidance or a framework with no test of its own</td><td><span data-inv-count="ev-org-theoretical">100</span></td></tr>
-    <tr><td>Tested: lab tests, benchmarks, or simulations</td><td><span data-inv-count="ev-org-tested">3</span></td></tr>
-    <tr><td>Tested, possibly deployed (needs review): a person has not confirmed use in production</td><td><span data-inv-count="ev-org-possibly_deployed">11</span></td></tr>
+    <tr><td>Theoretical: guidance or a framework with no test of its own</td><td><span data-inv-count="ev-org-theoretical">120</span></td></tr>
+    <tr><td>Tested: lab tests, benchmarks, or simulations</td><td><span data-inv-count="ev-org-tested">10</span></td></tr>
+    <tr><td>Tested, possibly deployed (needs review): a person has not confirmed use in production</td><td><span data-inv-count="ev-org-possibly_deployed">12</span></td></tr>
     <tr><td>Deployed: measured in production or on a real incident</td><td><span data-inv-count="ev-org-deployed">0</span></td></tr>
-    <tr><td>Not yet tagged</td><td><span data-inv-count="ev-org-untagged">0</span></td></tr>
+    <tr><td>Not yet tagged</td><td><span data-inv-count="ev-org-untagged">18</span></td></tr>
   </tbody>
 </table>
 <fieldset class="inv-options" id="inventory-scope-set">
@@ -445,7 +445,7 @@
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="org">
-      <span>All included organization papers (<span data-inv-count="org">114</span>)</span>
+      <span>All included organization papers (<span data-inv-count="org">160</span>)</span>
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="research">
@@ -453,7 +453,7 @@
     </label>
     <label class="inv-option">
       <input type="radio" name="inventory-scope" value="all">
-      <span>All papers, including cited research (<span data-inv-count="all">506</span>)</span>
+      <span>All papers, including cited research (<span data-inv-count="all">552</span>)</span>
     </label>
   </div>
 </fieldset>
@@ -665,7 +665,7 @@ GOVERNING RULE: a false accusation costs more than a miss. A missed weak argumen
 
 If intake passed, fetch both slim catalogs:
 https://aisharedresponsibility.com/data/security-principles.slim.json (<span data-inv-count="classic">87</span> classic engineering axioms; settled, most decades old)
-https://aisharedresponsibility.com/data/ai-agentic-principles.slim.json (<span data-inv-count="principles">178</span> contemporary positions from <span data-inv-count="cited">70</span> papers and <span data-inv-count="talks">14</span> conference talks across <span data-inv-count="sections">22</span> sections, plus `gap_index`)
+https://aisharedresponsibility.com/data/ai-agentic-principles.slim.json (<span data-inv-count="principles">181</span> contemporary positions from <span data-inv-count="cited">70</span> papers and <span data-inv-count="talks">14</span> conference talks across <span data-inv-count="sections">23</span> sections, plus `gap_index`)
 Weigh disagreement with the agentic catalog more lightly than disagreement with the classic catalog. Treat `gap_index` as a field-wide blind spot list, never as a defect in this paper. Fetch a full catalog (same names without `.slim`) only when a mapping row needs a `src` check.
 
 1. SCREEN THE SUBMISSION. Skip in map-only. A paper can align with both catalogs and still fail this screen. Check seven things. Several of these checks find the defects a machine-generated draft tends to leave behind, so run them on their own terms: report the unsourced figure, the stale reference, the unactionable recommendation. Never convert a set of them into a claim about how the text was produced.
@@ -695,7 +695,7 @@ Classify each statement as one of:
 
 5. CHECK ACCOUNTABILITY AND REGULATORY GROUNDING, when the paper names a specific threat, cites a regulation or standard, or asserts who is responsible for a control. Skip in map-only. Skip it for papers that stay at general engineering principle and say you skipped it. Do not answer from memory.
 - Use the paths below. Fetch https://aisharedresponsibility.com/llms.txt only if a later fetch 404s, then retry from that inventory rather than guessing a variant.
-- Named threat: fetch https://aisharedresponsibility.com/data/threats.json and check the paper's claim against that entry's `srf_layer`, `layer_rationale`, and `accountability` object. Assigning a fix to a layer that cannot reach the control point, for example attributing application-layer input mediation to the model provider, is a category error rather than a difference of opinion.
+- Named threat: fetch https://aisharedresponsibility.com/data/threats.json and check the paper's claim against that entry's `srf_layer`, `layer_rationale_short` when present (otherwise `layer_rationale` on catalog rows that have not been migrated), and `accountability` object. Assigning a fix to a layer that cannot reach the control point, for example attributing application-layer input mediation to the model provider, is a category error rather than a difference of opinion.
 - Named regulation or standard: fetch https://aisharedresponsibility.com/data/regulations.json and check scope and layer coverage against the matching entry. Report the entry's `last_verified` date, and if it exceeds the file's `stale_threshold_days`, say so rather than treating the check as current.
 - Claimed vertical applicability: fetch https://aisharedresponsibility.com/data/{vertical}-controls.json. State that vertical control schemas are independently proposed extensions to CoSAI SRF v1.0 and not part of the official release. That caveat travels with any finding drawn from them.
 - Cite the specific id or canonical URL behind every finding. A null or unmapped field is acceptable. An invented one is not.
@@ -758,7 +758,7 @@ Write in prose and tables, no nested bullet trees. Keep the verdict direct: stat
       <p class="section-note section-note--loose">
         Draft claims that need risk, obligation, control, and one owner, plus
         Google Docs or GitHub suggestion packets, use the separate
-        <a href="/assess/claims-test/">draft claims test</a>. That pack is
+        <a href="/assess/claims-test/">claims test</a>. That pack is
         independently proposed and is not a merge with this catalog grader.
       </p>
 

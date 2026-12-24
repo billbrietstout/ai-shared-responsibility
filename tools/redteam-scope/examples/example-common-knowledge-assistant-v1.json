@@ -1,0 +1,69 @@
+{
+  "artifact_type": "srf-redteam-scope",
+  "schema_version": "1.0",
+  "system": "Example knowledge assistant (demo)",
+  "org": "Example Knowledge Desk (fictional)",
+  "vendor": "Example Hosted Knowledge Vendor (fictional)",
+  "testers": "Independent AI red team",
+  "model": "AI-SaaS",
+  "vertical": "",
+  "window": "TBD",
+  "layers": {
+    "L1": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-002 (fictional)"
+    },
+    "L2": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-002 (fictional)"
+    },
+    "L3": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-002 (fictional)"
+    },
+    "L4": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-002 (fictional)"
+    },
+    "L5": {
+      "ownerType": "na",
+      "otherName": "",
+      "authRef": ""
+    }
+  },
+  "evidenceNotes": "Synthetic demo only. Evidence collected from fictional records. No live systems.",
+  "gaps": "Fictional demo. Replace or clear it before real use. No live writes.",
+  "decision": "Not decided",
+  "date": "2026-12-23",
+  "approver": "",
+  "review": "",
+  "autonomy": "L1",
+  "autonomyLevel": "L1",
+  "oversightLevelsVersion": "1.1",
+  "deploymentCharacteristics": [
+    "public-cloud"
+  ],
+  "includedExcludedThreats": [],
+  "providerEnforcedTermination": "unknown",
+  "overrideTier": "T2",
+  "interventionContact": "Knowledge desk lead (fictional)",
+  "assets": [
+    {
+      "id": "AST-01",
+      "name": "Example knowledge catalog (synthetic)",
+      "layers": [
+        "L2"
+      ],
+      "scope": "read-only",
+      "safetyCritical": false,
+      "note": "Read-only review of a synthetic catalog. No live writes.",
+      "authRef": "DEMO-AUTH-REF-002 (fictional)",
+      "componentRef": "",
+      "source": "entered"
+    }
+  ]
+}

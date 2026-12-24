@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Vendor Risk Assessment for AI Suppliers | AI Shared Responsibility</title>
     <meta
@@ -166,7 +167,7 @@
         font-weight: 700;
         letter-spacing: 0.06em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin-right: var(--sp-2);
       }
       .filter-chip {
@@ -266,7 +267,7 @@
         margin-bottom: var(--sp-2);
       }
       .split__col--vendor .split__label { color: var(--cosai-blue); }
-      .split__col--customer .split__label { color: var(--slate-500); }
+      .split__col--customer .split__label { color: var(--slate-600); }
       .split__col p { margin: 0; font-size: var(--text-sm); color: var(--slate-700); line-height: var(--leading-snug); }
 
       .risk-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
@@ -275,7 +276,7 @@
         font-size: var(--text-xs);
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         font-weight: 700;
         padding: var(--sp-2) var(--sp-3);
         border-bottom: 2px solid var(--slate-200);
@@ -342,7 +343,7 @@
       }
       .related-card:hover { border-color: var(--cosai-blue-soft); box-shadow: var(--shadow); text-decoration: none; }
       .related-card__name { font-weight: 700; color: var(--slate-900); font-size: var(--text-sm); margin-bottom: 2px; }
-      .related-card__desc { font-size: var(--text-xs); color: var(--slate-500); line-height: var(--leading-snug); }
+      .related-card__desc { font-size: var(--text-xs); color: var(--slate-600); line-height: var(--leading-snug); }
 
       .is-hidden { display: none !important; }
 
@@ -351,10 +352,10 @@
       .tmpl__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--slate-50); border-bottom: 1px solid var(--slate-100); }
       .tmpl__name { font-size: var(--text-sm); font-weight: 700; color: var(--slate-800); }
       .tmpl__body { padding: var(--sp-4); font-size: var(--text-sm); color: var(--slate-700); line-height: var(--leading-normal); white-space: pre-wrap; font-family: var(--font-mono); }
-      .copy-btn { font-size: 0.7rem; font-weight: 700; color: var(--slate-500); background: var(--surface); border: 1px solid var(--slate-300); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; transition: all 0.1s; flex-shrink: 0; }
+      .copy-btn { font-size: 0.7rem; font-weight: 700; color: var(--slate-600); background: var(--surface); border: 1px solid var(--slate-300); border-radius: var(--radius); padding: 4px 10px; cursor: pointer; transition: all 0.1s; flex-shrink: 0; }
       .copy-btn:hover { background: var(--slate-100); color: var(--slate-700); }
       .copy-btn--copied { color: var(--dm-fg-059669) !important; border-color: var(--dm-bd-a7f3d0) !important; background: var(--dm-bg-ecfdf5) !important; }
-      .tmpl-note { font-size: var(--text-xs); color: var(--slate-500); margin: var(--sp-2) 0 var(--sp-6); }
+      .tmpl-note { font-size: var(--text-xs); color: var(--slate-600); margin: var(--sp-2) 0 var(--sp-6); }
 
       @media (max-width: 640px) {
         .split { grid-template-columns: 1fr; }
@@ -442,8 +443,7 @@
       <div class="scope-note" role="note">
         <strong>Practitioner aid.</strong> This page operationalizes the CoSAI
         Shared Responsibility Framework for vendor risk work. It is a proposed
-        extension developed to demonstrate the approach, not part of CoSAI SRF
-        v1.0 and not an endorsement of any named vendor. Validate every control
+        extension developed by this site to demonstrate the approach. It is not an endorsement of any named vendor. Validate every control
         and contract term with your security, legal, and compliance functions
         before use.
       </div>

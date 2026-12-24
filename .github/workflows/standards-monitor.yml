@@ -1,0 +1,92 @@
+name: Standards monitor
+
+# Weekly read-only check of data/regulations.json instruments plus the
+# pinned watch list in scripts/standards_watchlist.json. Writes a dated
+# JSON report and Markdown summary. Opens or updates one GitHub Issue
+# only when actionable findings exist. Never edits data/. Zero bot
+# tokens: uses the default GITHUB_TOKEN.
+# Schedule: 15:00 UTC Monday (one hour before the threat link check).
+
+on:
+  schedule:
+    - cron: "0 15 * * 1"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Write the report and print the summary. Do not open or edit a GitHub Issue."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+concurrency:
+  group: standards-monitor
+  cancel-in-progress: false
+
+jobs:
+  standards-monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Restore previous report baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p reports/standards-monitor
+          run_id="$(gh run list \
+            --workflow standards-monitor.yml \
+            --status success \
+            --limit 5 \
+            --json databaseId \
+            --jq '.[0].databaseId // empty')"
+          if [ -z "${run_id}" ]; then
+            echo "No previous successful run; starting without a baseline."
+            exit 0
+          fi
+          mkdir -p /tmp/standards-monitor-baseline
+          if gh run download "${run_id}" --name standards-monitor-report --dir /tmp/standards-monitor-baseline; then
+            json="$(find /tmp/standards-monitor-baseline -name 'standards-monitor-*.json' -printf '%T@ %p\n' | sort -n | tail -n 1 | cut -d' ' -f2-)"
+            if [ -n "${json}" ]; then
+              cp "${json}" /tmp/standards-monitor-baseline.json
+              echo "Restored baseline from run ${run_id}: ${json}"
+            else
+              echo "Run ${run_id} had no dated JSON report; continuing without a baseline."
+            fi
+          else
+            echo "Could not download artifact from run ${run_id}; continuing without a baseline."
+          fi
+
+      - name: Run standards update check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          extra=()
+          if [ -f /tmp/standards-monitor-baseline.json ]; then
+            extra+=(--baseline /tmp/standards-monitor-baseline.json)
+          fi
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+            extra+=(--dry-run)
+          else
+            extra+=(--open-issue)
+          fi
+          python3 scripts/standards_update_check.py \
+            --out-dir reports/standards-monitor \
+            "${extra[@]}"
+
+      - name: Upload standards monitor report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: standards-monitor-report
+          path: reports/standards-monitor/

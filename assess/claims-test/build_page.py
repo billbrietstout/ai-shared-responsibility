@@ -1,15 +1,45 @@
 #!/usr/bin/env python3
-"""Authoring helper: rebuild index.html from prompts.json. Not a site build step.
-The committed HTML is the page; re-run this after editing prompts.json."""
+"""Authoring helper: rebuild index.html from prompts.json.
+
+After writing index.html, run ``python3 build/inject_social_metadata.py`` so the
+Open Graph block stays in sync with the page title.
+
+Usage:
+    python3 assess/claims-test/build_page.py
+    python3 assess/claims-test/build_page.py --check
+"""
 from __future__ import annotations
 
+import argparse
 import html
 import json
+import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-PACK = json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
 OUT = HERE / "index.html"
+
+SOCIAL_BLOCK_RE = re.compile(
+    r"\n[ \t]*<!-- social:meta -->.*?<!-- /social:meta -->\n?",
+    re.DOTALL,
+)
+
+# Theme tokens the committed page must keep (regression guard for dark mode).
+REQUIRED_STYLE_TOKENS = (
+    "var(--fill-navy)",
+    "var(--surface)",
+    "var(--dm-fg-047857)",
+    "var(--dm-bd-6ee7b7)",
+)
+
+
+def load_pack() -> dict:
+    return json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
+
+
+def strip_social_block(text: str) -> str:
+    return SOCIAL_BLOCK_RE.sub("\n", text)
 
 
 def esc(s: str) -> str:
@@ -32,7 +62,7 @@ Do not fetch any other URL. Citation, catalog, and SRF URLs stay unread unless t
 def chain_run_output_block() -> str:
     return """Execute every required step internally. Do not print intermediate JSON or prompt-id headings.
 Reply with the markdown report only. Start at the title heading. No JSON wrapper. No fences around the document.
-Required headings: Scorecard, ROCA, Published attack classes, Inventory, Suggestion packets.
+Required headings: Scorecard, ROCA, Published attack classes, Inventory, Suggestion packets. When verification_enabled is true, also include Claim verification after the ROCA table. When it is false or omitted, omit that heading.
 Published attack classes is a table of ATT-01 rows with name, family, draft overlap (named, implied, or omitted), and catalog or paper. Do not replace it with a short list of draft-only failure modes. Empty topics does not skip C-attacks.
 Write every suggestion packet in full in that report (anchor, why it fails, and the replacement or review comment and diff). Save this reply as a .md file.
 Emit schema JSON only if this message asks for JSON."""
@@ -43,7 +73,7 @@ def shortcut_text_a(pack: dict) -> str:
     return f"""Paste the draft body in this message.
 {pack_load_block()}
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, C-qa, C-suggest, C-report. C-attacks is required. Channel: google-docs unless this message names github-md or published. Mode: full unless this message names map-only or suggest-only.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, C-qa, C-suggest, C-report. After C-score, run C-verify only when verification_enabled is true. Default verification_enabled is false. C-attacks is required. Channel: google-docs unless this message names github-md or published. Mode: full unless this message names map-only or suggest-only.
 
 {chain_run_output_block()}
 
@@ -62,7 +92,7 @@ def shortcut_text_b(pack: dict) -> str:
     return f"""Paste the draft body in this message.
 {pack_load_block()}
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B from C-srf-join through C-srf-coverage, then C-qa, C-suggest, and C-report. C-attacks is required. Channel: google-docs unless this message names github-md or published.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B from C-srf-join through C-srf-coverage, then C-qa, C-suggest, and C-report. After C-score, run C-verify only when verification_enabled is true. Default verification_enabled is false. C-attacks is required. Channel: google-docs unless this message names github-md or published.
 
 {chain_run_output_block()}
 
@@ -81,7 +111,7 @@ def shortcut_text_c(pack: dict) -> str:
     return f"""Paste the draft body in this message.
 {pack_load_block()}
 
-Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B from C-srf-join through C-srf-coverage, then Track C from C-vertical-join through C-vertical-route, then C-qa, C-suggest, and C-report. C-attacks is required. Channel: google-docs unless this message names github-md or published.
+Use pack version {version}, runtime_defaults, chain_execution, and operator_initial_inputs. Run required Track A internally in this order: C-intake, C-claims, C-screen, C-foundations, C-attacks, C-inventory, C-tag, C-roca, C-score, then Track B from C-srf-join through C-srf-coverage, then Track C from C-vertical-join through C-vertical-route, then C-qa, C-suggest, and C-report. After C-score, run C-verify only when verification_enabled is true. Default verification_enabled is false. C-attacks is required. Channel: google-docs unless this message names github-md or published.
 
 {chain_run_output_block()}
 
@@ -201,7 +231,14 @@ def js_steps(pack: dict) -> str:
 
 
 def main() -> None:
-    pack = PACK
+    parser = argparse.ArgumentParser(description="Rebuild assess/claims-test/index.html from prompts.json.")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="fail if index.html differs from generator output (ignoring social:meta) or lacks theme tokens",
+    )
+    args = parser.parse_args()
+    pack = load_pack()
     by_id = {p["id"]: p for p in pack["prompts"]}
     track_a_ids = [
         "C-intake",
@@ -213,6 +250,7 @@ def main() -> None:
         "C-tag",
         "C-roca",
         "C-score",
+        "C-verify",
         "C-qa",
         "C-suggest",
         "C-report",
@@ -268,16 +306,17 @@ def main() -> None:
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Draft claims test · AI Shared Responsibility</title>
+    <title>Claims test · AI Shared Responsibility</title>
     <meta
       name="description"
       content="Non-interactive prompt pack that scores draft AI security whitepaper claims on risk, obligation, control, and one accountable party, then emits Google Docs or GitHub suggestion packets."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/shared/styles.css" />
+    <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <style>
       .prompt-block {{
-        background: var(--cosai-navy);
+        background: var(--fill-navy);
         border-radius: var(--radius-lg);
         overflow: hidden;
         margin-bottom: var(--sp-6);
@@ -323,7 +362,7 @@ def main() -> None:
         max-width: 720px;
         margin: 0 0 var(--sp-8);
         padding: var(--sp-3) var(--sp-4);
-        background: #fff;
+        background: var(--surface);
         border: 1px solid var(--slate-200);
         border-radius: var(--radius);
       }}
@@ -337,7 +376,7 @@ def main() -> None:
         font-size: var(--text-xs);
         font-weight: 600;
         color: #fff;
-        background: var(--cosai-navy);
+        background: var(--fill-navy);
         border: 0;
         border-radius: var(--radius);
         padding: 6px 12px;
@@ -349,14 +388,14 @@ def main() -> None:
         padding: var(--sp-5);
         border: 1px solid var(--slate-200);
         border-radius: var(--radius);
-        background: #fff;
+        background: var(--surface);
       }}
       .deliverable__title {{
         font-size: var(--text-xs);
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin: 0 0 var(--sp-3);
         line-height: var(--leading-normal);
       }}
@@ -399,22 +438,22 @@ def main() -> None:
         font-size: var(--text-xs);
         font-weight: 600;
         color: var(--slate-600);
-        background: #fff;
+        background: var(--surface);
         border: 1px solid var(--slate-200);
         border-radius: var(--radius);
         padding: 4px 10px;
         cursor: pointer;
       }}
       .shortcut-paste button.is-copied {{
-        color: #047857;
-        border-color: #6ee7b7;
+        color: var(--dm-fg-047857);
+        border-color: var(--dm-bd-6ee7b7);
       }}
       .shortcut-more {{
         margin: 0 0 var(--sp-5);
         padding: var(--sp-3) var(--sp-4);
         border: 1px dashed var(--slate-300);
         border-radius: var(--radius);
-        background: #fff;
+        background: var(--surface);
       }}
       .shortcut-more > summary {{
         cursor: pointer;
@@ -450,7 +489,7 @@ def main() -> None:
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin: var(--sp-10) 0 var(--sp-3);
         line-height: var(--leading-normal);
       }}
@@ -476,7 +515,7 @@ def main() -> None:
         font-size: var(--text-xs);
         letter-spacing: 0.04em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         font-weight: 700;
         padding: var(--sp-2) var(--sp-3);
         border-bottom: 2px solid var(--slate-200);
@@ -518,7 +557,7 @@ def main() -> None:
 
     <header class="page-hero" data-llm="summary">
       <div class="page-hero__inner">
-        <span class="page-hero__eyebrow"><a href="/assess/">Assess</a> / Draft claims test / Pack v{esc(version)}</span>
+        <span class="page-hero__eyebrow"><a href="/assess/">Assess</a> / Claims test / Pack v{esc(version)}</span>
         <h1 class="page-hero__title">Test draft paper claims</h1>
         <p class="page-hero__lede">
           Paste a draft once. The pack does five jobs in order:
@@ -531,11 +570,9 @@ def main() -> None:
           <li>Include Google Docs or GitHub suggestion packets.</li>
         </ol>
         <p class="page-hero__lede">
-          Editorial: Independently proposed; not part of CoSAI SRF v1.0.
+          Editorial: Independently proposed companion method.
           Templates:
           <a href="/assess/claims-test/prompts.json">prompts.json</a>.
-          Schema:
-          <a href="/eval/claims-test/schema.json">eval/claims-test/schema.json</a>.
         </p>
       </div>
     </header>
@@ -553,6 +590,14 @@ def main() -> None:
         grades a paper against the principle catalogs. This pack scores draft
         claims on <a href="#roca">ROCA</a> and writes suggestion packets. Keep them as two prompts.
       </div>
+
+      <p class="section-note" id="schema-select">
+        Schema (select by mode):
+        <a href="/eval/claims-test/schema.json">eval/claims-test/schema.json</a>
+        for version 1.0 when verification is off;
+        <a href="/eval/claims-test/schema-v1.1.json">eval/claims-test/schema-v1.1.json</a>
+        for version 1.1 when verification is on.
+      </p>
 
       <h2 class="section-label">On this page</h2>
       <ul class="q-list">
@@ -623,6 +668,7 @@ def main() -> None:
           <li>C-tag</li>
           <li>C-roca</li>
           <li>C-score</li>
+          <li>C-verify (optional, off by default)</li>
           <li>C-qa</li>
           <li>C-suggest</li>
           <li>C-report</li>
@@ -658,7 +704,7 @@ def main() -> None:
           <p>
             Use this after Track B inputs are in the first message, plus
             <code>vertical_source_rows</code>. Vertical schemas are
-            independently proposed and not CoSAI-ratified.
+            independently proposed extensions.
           </p>
 {shortcut_paste("shortcut-text-c", shortcut_text_c(pack), label="Copy shortcut", aria_label="Copy Track C one-chat shortcut")}
         </details>
@@ -773,9 +819,10 @@ def main() -> None:
 
       <h2 class="section-label" id="track-b">Track B (optional)</h2>
       <p class="section-note">
-        Runs after C-score and before C-qa when <code>srf_inputs</code> is in
-        the first message. Assigns layer and one persona from injected
-        registries. Shared is not a final answer.
+        Runs after C-score (and after C-verify when verification is on) and
+        before C-qa when <code>srf_inputs</code> is in the first message.
+        Assigns layer and one persona from injected registries. Shared is not
+        a final answer.
       </p>
 {track_b_html}
 
@@ -810,9 +857,12 @@ def main() -> None:
 
       <h2 class="section-label">Output schema</h2>
       <p class="section-note">
-        Full JSON Schema:
+        Select the schema by mode. Version 1.0 (verification off):
         <a href="/eval/claims-test/schema.json">eval/claims-test/schema.json</a>.
-        The gold draft is an agent-identity fixture under
+        Version 1.1 (verification on):
+        <a href="/eval/claims-test/schema-v1.1.json">eval/claims-test/schema-v1.1.json</a>.
+        Both locations are first-class. The gold draft is an agent-identity
+        fixture under
         <code>eval/claims-test/gold/agent-identity-draft/</code>.
       </p>
     </main>
@@ -942,6 +992,38 @@ def main() -> None:
   </body>
 </html>
 """
+    errors: list[str] = []
+    for tok in REQUIRED_STYLE_TOKENS:
+        if tok not in html_out:
+            errors.append(f"generator output missing required style token: {tok}")
+    if not OUT.is_file():
+        errors.append(f"missing committed page: {OUT}")
+    else:
+        committed = OUT.read_text(encoding="utf-8")
+        if strip_social_block(committed) != strip_social_block(html_out):
+            errors.append(
+                "assess/claims-test/index.html differs from build_page.py "
+                "(comparison excludes the social:meta block; re-run build_page.py and "
+                "build/inject_social_metadata.py)"
+            )
+        for tok in REQUIRED_STYLE_TOKENS:
+            if tok not in committed:
+                errors.append(f"committed index.html missing required style token: {tok}")
+
+    if args.check:
+        if errors:
+            print("FAILED")
+            for err in errors:
+                print(" -", err)
+            sys.exit(1)
+        print("ok")
+        return
+
+    if errors:
+        print("WARNING: committed page drift before write:")
+        for err in errors:
+            print(" -", err)
+
     OUT.write_text(html_out, encoding="utf-8")
     print(f"Wrote {OUT}")
 

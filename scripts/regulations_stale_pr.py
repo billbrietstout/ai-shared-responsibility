@@ -148,13 +148,16 @@ def find_stale(
         item_id = item.get("id")
         if not isinstance(item_id, str) or not item_id:
             raise SystemExit("each regulations item needs a string id")
+        item_threshold = item.get("review_interval_days")
+        if not isinstance(item_threshold, int) or item_threshold < 1:
+            item_threshold = threshold
         last_verified = item.get("last_verified")
         has_date = isinstance(last_verified, str) and bool(last_verified)
         age: int | None = None
         reason: str | None = None
         if has_date:
             age = (as_of - parse_day(last_verified)).days
-            if age > threshold:
+            if age > item_threshold:
                 reason = "stale"
         else:
             reason = "missing"

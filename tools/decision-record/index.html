@@ -2,17 +2,20 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>AI Accountability Decision Record | CoSAI SRF</title>
     <meta
       name="description"
-      content="Turn the CoSAI AI Shared Responsibility Framework into a signed one-page approval. Name one accountable party per layer for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device."
+      content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device."
     />
-    <link rel="stylesheet" href="/shared/styles.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <script defer src="/shared/vendor/jspdf-2.5.1.umd.min.js"></script>
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="/shared/styles.css?v=ac3cfd5a6ca1" />
+    <link rel="stylesheet" href="styles.css?v=6d8b7f7983a9" />
+    <script defer src="/shared/vendor/jspdf-2.5.1.umd.min.js?v=98ccf17aa10c"></script>
+    <script defer src="/shared/deployment-context.js?v=60f3c4c5ffcc"></script>
+    <script defer src="appendix-content.js?v=ff1baade2ffb"></script>
+    <script defer src="app.js?v=e7d7aa55a2cb"></script>
 
     <script type="application/ld+json">
 {
@@ -20,7 +23,7 @@
   "@type": "WebApplication",
   "name": "CoSAI SRF Accountability Decision Record",
   "url": "https://aisharedresponsibility.com/tools/decision-record/",
-  "description": "Generates a signable one-page accountability decision record for a specific AI deployment. Names one accountable party per SRF layer, records the operating model and residual gaps, and exports to PDF and JSON.",
+  "description": "Generates a signable decision record with a one-page Scope and Interpretation appendix for a specific AI deployment. Records one accountable party per SRF layer as a layer summary, records the operating model and residual gaps, and exports to PDF and JSON.",
   "applicationCategory": "BusinessApplication",
   "publisher": {
     "@type": "Organization",
@@ -33,7 +36,7 @@
     "@type": "TechArticle",
     "name": "CoSAI AI Shared Responsibility Framework",
     "url": "https://aisharedresponsibility.com/framework/",
-    "description": "Five-layer enterprise architecture model (L1 AI Business & Usage through L5 AI Model Provider), eight personas, four operating models."
+    "description": "Five-layer enterprise architecture model (L1 AI Business & Usage through L5 AI Model Provider), eight personas, four CoSAI SRF v1.0 operating models and the Self-Managed site extension."
   }
 }
     </script>
@@ -42,7 +45,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="AI Accountability Decision Record | CoSAI SRF" />
-    <meta property="og:description" content="Turn the CoSAI AI Shared Responsibility Framework into a signed one-page approval. Name one accountable party per layer for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device." />
+    <meta property="og:description" content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/decision-record/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -57,7 +60,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <script type="module" src="/shared/components.js"></script>
+    <script type="module" src="/shared/components.js?v=88fb15095577"></script>
     <site-nav current="tools"></site-nav>
 
     <header class="header" role="banner">
@@ -69,7 +72,7 @@
         </svg>
         <div>
           <div class="header-title">Accountability Decision Record</div>
-          <div class="header-sub">One accountable party per layer, for one deployment, signed and exportable</div>
+          <div class="header-sub">One accountable party per layer as a layer summary, for one deployment, signed and exportable</div>
         </div>
         <div class="header-badge">DECISION</div>
         <a class="header-home" href="/tools/">← All tools</a>
@@ -94,6 +97,11 @@
             <button id="btn-import" class="btn btn--ghost" type="button" aria-describedby="import-help">Import JSON</button>
             <input id="file-import" type="file" accept="application/json,.json" hidden />
           </div>
+          <div class="state-actions__context" role="group" aria-label="Deployment context">
+            <button id="btn-download-context" class="btn btn--ghost" type="button">Download deployment context</button>
+            <button id="btn-preview-context" class="btn btn--ghost" type="button">Preview deployment context</button>
+            <input id="file-context-import" type="file" accept="application/json,.json" hidden />
+          </div>
           <div class="state-actions__reset">
             <button id="btn-reset" class="btn btn--danger" type="button">Reset</button>
             <button id="btn-undo" class="btn btn--ghost" type="button" hidden>Undo reset</button>
@@ -104,18 +112,119 @@
           <a href="srf-decision-record-example.json" download>Download an example.</a>
         </p>
         <p id="action-status" class="import-help" role="status" aria-live="polite"></p>
+        <div id="working-record-banner" class="dc-working-banner" hidden role="status"></div>
+        <p id="dc-tab-status" class="dc-tab-status" hidden role="status" aria-live="polite"></p>
+        <div id="local-records-bar" class="dc-local-records">
+          <label class="dc-field__label" for="local-record-select">Local records on this device</label>
+          <select id="local-record-select" class="field__input"></select>
+          <button id="btn-delete-local-record" class="btn btn--ghost" type="button">Delete local record</button>
+        </div>
+        <div id="context-export-panel" class="dc-panel" hidden></div>
+        <div id="context-preview-panel" class="dc-panel" hidden></div>
+        <div id="transfer-report-panel" class="dc-panel" hidden></div>
       </div>
 
       <section class="intro-block" aria-labelledby="intro-heading" data-llm="accountability-decision-record">
         <h1 id="intro-heading" class="page-hero__title">Accountability Decision Record</h1>
         <p class="intro-block__lede">
           The framework tells you who <em>should</em> be accountable. This turns that into the
-          artifact your organization keeps: a one-page record that names a single accountable
-          party for each SRF layer of one specific deployment, captures the residual gaps, and
-          carries a sign-off. Fill it in, resolve every "shared" to one name, and export.
-          A reviewer can approve a deployment once they can see who owns each part.
+          artifact your organization keeps: a short record that names one accountable party for each SRF layer of one specific deployment as a layer summary, captures residual gaps, and carries a sign-off. Document activity-level assignments separately; this summary is not evidence that every activity is owned or every control is effective.
+        </p>
+        <p class="intro-block__lede intro-block__appendix">
+          The PDF export and the offline template end with a Scope and Interpretation page that explains these limits.
         </p>
       </section>
+
+      <details class="scope-details" id="scope-and-interpretation">
+        <summary>Scope and Interpretation</summary>
+<!-- appendix:start -->
+        <div class="scope-details__body">
+          <p>Appendix to the Artificial Intelligence (AI) Accountability Decision Record named below. Read this page with the record.</p>
+          <h2>Purpose</h2>
+          <p>This Decision Record documents a management decision about the named AI deployment: its selected operating model, a layer-level summary of accountability, recorded residual risks or gaps, and sign-off. It does not replace a detailed security or compliance assessment. A draft does not establish that a decision has been approved.</p>
+          <h2>Layer-level summary</h2>
+          <p>The five Shared Responsibility Framework (SRF) layers organize dependencies and responsibility. Naming one accountable party for a selected layer is a summary. It does not mean that the same party owns every activity in that layer. Document activity-level assignments separately. When duties are shared, split them into distinct activities, and assign exactly one accountable party to each activity, consistent with its accountable SRF persona. Unknown or disputed ownership is a gap to resolve, not an assignment to mark as shared.</p>
+          <h2>ROCA</h2>
+          <p>Risk (why): what can go wrong or what needs treatment. Obligation (what): what must be met. Control (how): the measure used to meet it. Accountable (who): the single accountable party for the activity. ROCA links these four parts so each activity can be traced from risk to owner. This record is not a complete ROCA or activity-level accountability assignment.</p>
+          <h2>Autonomy and intervention</h2>
+          <p>More autonomy can change how duties are divided, how much oversight is needed, and when people must step in. Autonomy alone does not move accountability to an AI agent, and it does not change who is accountable for an existing activity. Record decisions and any unresolved intervention or oversight gaps separately.</p>
+          <h2>Limitations and supporting evidence</h2>
+          <p>This record is not proof that every activity has an owner, that controls work, or that the deployment meets laws or standards. It does not by itself transfer contractual or legal liability. Keep supporting activity-level assignments, risk assessments, control evidence, relevant policies and approvals with the deployment record.</p>
+          <p>Framework: Coalition for Secure AI (CoSAI) AI Shared Responsibility Framework v1.0. ROCA (Risk, Obligation, Control, Accountable) is this site's traceability method. Self-Managed is a site operating-model extension, not a CoSAI v1.0 operating model. Reference: https://aisharedresponsibility.com/tools/decision-record/</p>
+        </div>
+        <!-- appendix:end -->
+      </details>
+
+      <details id="sample-picker" class="sample-picker">
+        <summary>Try a fictional sample</summary>
+        <p class="sample-picker__intro">
+          These are independent site examples. They are not Coalition for Secure AI (CoSAI) examples.
+          Download a JavaScript Object Notation (JSON) file, or load it into this form.
+          Your entries stay in the browser.
+        </p>
+        <div class="sample-group" id="sample-group-a">
+          <h2 class="sample-group__title">Starter examples</h2>
+          <article class="sample-card" data-sample-id="starter-common">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Example knowledge assistant</h3>
+            <p class="sample-card__summary">General knowledge assistant, Artificial Intelligence Software as a Service (AI-SaaS), autonomy L1, override T2. Layer 5 is out of scope for this hosted model.</p>
+            <p class="sample-card__file">example-common-knowledge-assistant-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/examples/example-common-knowledge-assistant-v1.json" download="example-common-knowledge-assistant-v1.json" data-sample-download="starter-common" aria-label="Download JSON, starter example: Example knowledge assistant">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-common" aria-label="Load sample, starter example: Example knowledge assistant">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="starter-healthcare">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Example healthcare intake assistant</h3>
+            <p class="sample-card__summary">Healthcare intake assistant, Artificial Intelligence Platform as a Service (AI-PaaS), autonomy L2, override T3. Fictional demo with no HIPAA PHI.</p>
+            <p class="sample-card__file">example-healthcare-intake-assistant-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/examples/example-healthcare-intake-assistant-v1.json" download="example-healthcare-intake-assistant-v1.json" data-sample-download="starter-healthcare" aria-label="Download JSON, starter example: Example healthcare intake assistant">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-healthcare" aria-label="Load sample, starter example: Example healthcare intake assistant">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="starter-finance">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Example finance payments agent</h3>
+            <p class="sample-card__summary">Finance payments agent, Agentic Platform as a Service (Agent-PaaS), autonomy L3, override T4. Fictional demo with no payment card data.</p>
+            <p class="sample-card__file">example-finance-payments-agent-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/examples/example-finance-payments-agent-v1.json" download="example-finance-payments-agent-v1.json" data-sample-download="starter-finance" aria-label="Download JSON, starter example: Example finance payments agent">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-finance" aria-label="Load sample, starter example: Example finance payments agent">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="starter-plant">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Plant-floor agent</h3>
+            <p class="sample-card__summary">Manufacturing plant-floor agent, Self-Managed, autonomy L2, override T4. The live process stays out of this Decision Record.</p>
+            <p class="sample-card__file">example-plant-floor-agent-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/examples/example-plant-floor-agent-v1.json" download="example-plant-floor-agent-v1.json" data-sample-download="starter-plant" aria-label="Download JSON, starter example: Plant-floor agent">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-plant" aria-label="Load sample, starter example: Plant-floor agent">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="starter-insurance">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Claims triage assistant</h3>
+            <p class="sample-card__summary">Insurance claims triage assistant, Artificial Intelligence Platform as a Service (AI-PaaS), autonomy L2, override T3. Same file as Download an example.</p>
+            <p class="sample-card__file">srf-decision-record-example.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/srf-decision-record-example.json" download="srf-decision-record-example.json" data-sample-download="starter-insurance" aria-label="Download JSON, starter example: Claims triage assistant">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-insurance" aria-label="Load sample, starter example: Claims triage assistant">Load sample</button>
+            </div>
+          </article>
+        </div>
+      </details>
+      <p id="sample-live" class="visually-hidden" aria-live="polite"></p>
+      <div id="sample-banner" class="sample-banner" hidden role="status">
+        <h2 id="sample-banner-title" class="sample-banner__title" tabindex="-1">Fictional demo</h2>
+        <p id="sample-banner-text" class="sample-banner__text"></p>
+        <div class="sample-banner__actions">
+          <button type="button" class="btn btn--ghost" id="sample-banner-clear">Clear demo (Reset)</button>
+          <button type="button" class="btn btn--ghost" id="sample-banner-dismiss">Dismiss</button>
+        </div>
+      </div>
 
       <div class="privacy-strip" role="note">
         <svg class="privacy-strip__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -170,6 +279,20 @@
               </div>
             </div>
             <p id="model-desc" class="model-desc"></p>
+            <fieldset id="model-ownership" class="fs" hidden>
+              <legend class="fs__legend">Layer 5 model ownership (required)</legend>
+              <label class="choice" for="f-ownership-customer">
+                <input id="f-ownership-customer" type="radio" name="model-ownership" value="customer_owned" />
+                <span>Customer-owned model</span>
+              </label>
+              <p class="field__hint">The customer owns the model, including a self-trained or open-weight model it operates.</p>
+              <label class="choice" for="f-ownership-supplier">
+                <input id="f-ownership-supplier" type="radio" name="model-ownership" value="external_supplier" />
+                <span>External model supplier</span>
+              </label>
+              <p class="field__hint">A third-party model runs on infrastructure the customer hosts.</p>
+              <p id="ownership-error" class="layer-card__warn" hidden>Choose who owns the Layer 5 model.</p>
+            </fieldset>
             <div class="field-row">
               <div class="field">
                 <label class="field__label" for="f-autonomy">Agent autonomy</label>
@@ -200,9 +323,7 @@
           <fieldset class="fs">
             <legend class="fs__legend">2. Accountability by layer</legend>
             <p class="fs__hint">
-              Each layer needs <strong>one</strong> named accountable party. The default component
-              ownership comes from your operating model. Where the framework says <em>shared</em>, you must
-              still name the single party who answers for it: shared is not a valid final answer.
+              Name one accountable party per layer for this summary. The operating-model matrix identifies a responsibility split, not a single owner for all activities. Split shared duties into distinct activities and document their accountable parties separately.
             </p>
             <div id="layers"></div>
           </fieldset>

@@ -1,6 +1,13 @@
 {
   "bare_homepage": [
     {
+      "url": "https://standard.aiuc-1.com",
+      "anchors": [
+        "src-reg-aiuc-1"
+      ],
+      "reason": "AIUC-1 is published as the site root of standard.aiuc-1.com; the catalog cites the standard, not a single page."
+    },
+    {
       "url": "https://atlas.mitre.org/",
       "anchors": ["src-reg-mitre-atlas"],
       "reason": "MITRE ATLAS cites the project landing page; there is no separate stable document path in the catalog."
@@ -69,6 +76,14 @@
   ],
   "shared_url": [
     {
+      "url": "https://www.iso.org/standard/27001",
+      "anchors": [
+        "src-reg-iso-27001",
+        "src-fw-iso27001"
+      ],
+      "reason": "Regulation row and security-principles framework source cite the same ISO/IEC 27001 catalog page."
+    },
+    {
       "url": "https://www.nist.gov/itl/ai-risk-management-framework",
       "anchors": ["src-reg-nist-ai-rmf", "src-NIST-RMF"],
       "reason": "Regulation row and agentic-synthesis source cite the same NIST AI RMF landing page."
@@ -94,9 +109,9 @@
       "reason": "OWASP LLM Top 10 landing page shared by regulation and synthesis source rows."
     },
     {
-      "url": "https://cloudsecurityalliance.org/artifacts/ai-controls-matrix",
-      "anchors": ["src-reg-csa-aicm", "src-CSA-AICM1"],
-      "reason": "CSA AI Controls Matrix artifact URL shared by regulation and synthesis entries."
+      "url": "https://cloudsecurityalliance.org/artifacts/ai-controls-matrix-v1-1",
+      "anchors": ["src-reg-csa-aicm", "src-CSA-AICM11"],
+      "reason": "CSA AICM v1.1 artifact page shared by regulations.json and agentic synthesis sources."
     },
     {
       "url": "https://www.cisecurity.org/controls",

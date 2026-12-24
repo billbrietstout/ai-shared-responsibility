@@ -32,6 +32,12 @@ import re
 import sys
 from pathlib import Path
 
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+import inventory_inputs  # noqa: E402
+
 CITED_RESEARCH_MARK = "as a reference cited by a monitored paper"
 EVIDENCE_CODES = ("theoretical", "tested", "possibly_deployed", "deployed")
 PAGES = (
@@ -81,7 +87,9 @@ def raw_evidence(notes: object) -> str:
 def evidence_code(raw: str, wp_id: str) -> str:
     if not raw:
         return ""
-    low = raw.lower()
+    low = raw.lower().strip()
+    if low.startswith("not yet assessed"):
+        return ""
     if low.startswith("tested, possibly deployed"):
         return "possibly_deployed"
     if low.startswith("tested"):
@@ -631,6 +639,7 @@ def classic_count(root: Path) -> int | None:
 
 
 def generate(root: Path) -> tuple[dict, str]:
+    inventory_inputs.load_overlay_or_fail(str(root))
     fixture = load_json(root / "build" / "fixtures" / "whitepapers.json")
     catalog = load_json(root / "data" / "ai-agentic-principles.json")
     inventory = build_inventory(fixture, catalog, classic_count(root))

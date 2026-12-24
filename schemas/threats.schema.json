@@ -11,15 +11,56 @@
       "type": "array",
       "minItems": 1,
       "items": { "$ref": "#/$defs/threat" }
+    },
+    "legacy_accountability": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "File-level status for the pre-existing threat-level accountability objects. The summary is retained for compatibility. It is non-authoritative. Retirement or migration is tracked as B-F1.",
+      "required": ["status", "authoritative", "reference_path", "tracked_as"],
+      "properties": {
+        "status": { "const": "legacy-derived-summary" },
+        "authoritative": { "const": false },
+        "reference_path": { "type": "string", "minLength": 1 },
+        "tracked_as": { "const": "B-F1" }
+      }
+    },
+    "deprecated_fields": {
+      "type": "object",
+      "additionalProperties": true,
+      "description": "File-level deprecation markers. layer_rationale is kept for backward compatibility. Site ID rows use layer_rationale_short.",
+      "properties": {
+        "layer_rationale": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "deprecated": { "const": true }
+          }
+        }
+      }
     }
   },
   "$defs": {
     "threat": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["id", "related_controls", "obligations"],
+      "required": ["id", "related_controls", "obligations", "source", "site_entry", "applicability"],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
+        "applicability": { "$ref": "#/$defs/applicability" },
+        "industry_relevance": { "$ref": "#/$defs/industryRelevance" },
+        "provenance": { "type": "string", "enum": ["published_source", "site_defined", "site_synthesized"] },
+        "partial_coverage_note": { "type": "string", "minLength": 1 },
+        "uncovered_requirement_note": { "type": "string", "minLength": 1 },
+        "related_threats": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "test_scenarios": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/testScenario" }
+        },
+        "source": { "$ref": "#/$defs/threatSource" },
+        "site_entry": { "$ref": "#/$defs/siteEntry" },
         "related_controls": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
@@ -27,7 +68,514 @@
         "obligations": {
           "type": "array",
           "items": { "$ref": "#/$defs/obligationLink" }
+        },
+        "accountability_status": {
+          "description": "Legacy derived summary marker. A sibling of accountability, not a key inside it. The only value, legacy-derived-summary, means a pre-existing threat-level accountability representation retained for compatibility. It is non-authoritative and its consistency with linked control mappings has not yet been fully verified. It is not SRF accountability for an activity.",
+          "const": "legacy-derived-summary"
+        },
+        "layer_rationale": {
+          "type": "string",
+          "deprecated": true,
+          "description": "Deprecated. Kept for backward compatibility. Site ID cards render layer_rationale_short and do not fall back to this field."
+        },
+        "layer_rationale_short": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Clean layer-mechanics rationale. Required by validation on every site-entry-labelled row."
+        },
+        "mapping_notes": {
+          "type": "string",
+          "description": "Control and obligation mapping notes. Not rendered on the threat card."
+        },
+        "site_defined_risk": { "$ref": "#/$defs/siteDefinedRisk" },
+        "cited_provisions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/citedProvision" }
+        },
+        "taxonomy_crosswalk": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/taxonomyCrosswalk" }
+        },
+        "accountability": {
+          "type": "object",
+          "description": "Legacy derived summary: a pre-existing threat-level accountability representation retained for compatibility. It is non-authoritative. It is not SRF accountability for an activity. A reader must see accountability_status legacy-derived-summary before using these values. The site persona mapping on each linked control is informative and does not independently establish SRF accountability for an activity.",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": true,
+            "properties": {
+              "accountable_persona": { "type": "string" },
+              "accountable_party": { "type": "string" },
+              "responsibility": { "type": "object" },
+              "note": { "type": "string" }
+            }
+          }
         }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["accountability"] },
+          "then": {
+            "required": ["accountability_status"],
+            "properties": {
+              "accountability_status": { "const": "legacy-derived-summary" }
+            }
+          }
+        },
+        {
+          "if": { "required": ["accountability_status"] },
+          "then": { "required": ["accountability"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "type": "object",
+                "properties": {
+                  "authority": { "const": "OWASP Agentic Security Initiative" }
+                },
+                "required": ["authority"]
+              }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                { "required": ["accountability"] },
+                { "required": ["accountability_status"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "type": "object",
+                "properties": {
+                  "authority": { "const": "OWASP Agentic Security Initiative" }
+                },
+                "required": ["authority"]
+              }
+            },
+            "required": ["source"]
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^agentict(1|2|3|4|7|8|9|10|11|12|13|14|16|17)$"
+              },
+              "source": {
+                "properties": {
+                  "external_id": {
+                    "type": "string",
+                    "pattern": "^T(1|2|3|4|7|8|9|10|11|12|13|14|16|17)$"
+                  },
+                  "catalog_version": { "const": "v1.1" }
+                },
+                "required": ["external_id", "catalog_version"]
+              }
+            },
+            "required": ["id", "source"],
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T1" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict1" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T2" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict2" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T3" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict3" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T4" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict4" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T7" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict7" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T8" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict8" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T9" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict9" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T10" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict10" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T11" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict11" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T12" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict12" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T13" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict13" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T14" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict14" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T16" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict16" } } }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "properties": { "external_id": { "const": "T17" } },
+                      "required": ["external_id"]
+                    }
+                  },
+                  "required": ["source"]
+                },
+                "then": { "properties": { "id": { "const": "agentict17" } } }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "threatSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where the threat id's authority lives. url is copied from ai_exchange, dsgai, or a cited source_url. It is never built from the id. link is an official catalog page. link-labelled is a site label whose cited page was confirmed. site-entry-labelled is a site draft id with no official source page. Its PDF link is site_entry.path, not source.url. unlinked-labelled remains for a retired id that prints with no link.",
+      "required": [
+        "authority",
+        "authority_kind",
+        "external_id",
+        "catalog_version",
+        "url",
+        "url_kind",
+        "link_mode",
+        "retrieved",
+        "expected_final_prefix",
+        "archive_url",
+        "archive_captured",
+        "title"
+      ],
+      "properties": {
+        "authority": { "type": "string", "minLength": 1 },
+        "authority_kind": { "type": "string", "enum": ["external-catalog", "srf-label"] },
+        "external_id": { "type": ["string", "null"] },
+        "catalog_version": { "type": ["string", "null"] },
+        "url": { "type": ["string", "null"] },
+        "url_kind": {
+          "type": "string",
+          "enum": ["publisher-permalink", "publisher-landing-page", "cited-source", "none"]
+        },
+        "link_mode": { "type": "string", "enum": ["link", "link-labelled", "unlinked-labelled", "site-entry-labelled"] },
+        "retrieved": { "type": ["string", "null"] },
+        "expected_final_prefix": { "type": ["string", "null"] },
+        "archive_url": { "type": ["string", "null"] },
+        "archive_captured": { "type": ["string", "null"] },
+        "title": { "type": ["string", "null"] },
+        "artifact_url": { "type": "string", "pattern": "^https://\\S+$" },
+        "artifact_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "artifact_bytes": { "type": "integer", "minimum": 1 },
+        "artifact_pages": { "type": "integer", "minimum": 1 },
+        "artifact_cover_version": { "type": "string", "minLength": 1 },
+        "artifact_pdf_created": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "artifact_verified": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["on", "method", "by"],
+          "properties": {
+            "on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+            "method": { "type": "string", "minLength": 1 },
+            "by": { "type": "string", "minLength": 1 }
+          }
+        },
+        "artifact_threat_index": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "authority_kind": { "const": "external-catalog" } },
+            "required": ["authority_kind"]
+          },
+          "then": {
+            "properties": { "link_mode": { "const": "link" } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "authority_kind": { "const": "srf-label" } },
+            "required": ["authority_kind"]
+          },
+          "then": {
+            "properties": { "link_mode": { "enum": ["link-labelled", "unlinked-labelled", "site-entry-labelled"] } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "link_mode": { "enum": ["link", "link-labelled"] } },
+            "required": ["link_mode"]
+          },
+          "then": {
+            "required": ["url", "retrieved", "expected_final_prefix"],
+            "properties": {
+              "url": { "type": "string", "pattern": "^https://\\S+$" },
+              "retrieved": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+              "expected_final_prefix": { "type": "string", "minLength": 8 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "link_mode": { "enum": ["unlinked-labelled", "site-entry-labelled"] } },
+            "required": ["link_mode"]
+          },
+          "then": {
+            "properties": {
+              "url": { "type": "null" },
+              "url_kind": { "const": "none" }
+            }
+          }
+        }
+      ]
+    },
+    "siteEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Stored page anchor for this id. path is the generator's string. Readers use path as stored and do not build a URL from the id.",
+      "required": ["path", "kind"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^/framework/attack-inventory/#[a-z][a-z0-9]*$"
+        },
+        "kind": { "const": "attack-inventory-anchor" }
+      }
+    },
+    "siteDefinedRisk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "drafted_by", "authored_on", "purpose", "evidence"],
+      "properties": {
+        "label": { "const": "Site-defined risk" },
+        "drafted_by": { "type": "string", "minLength": 1 },
+        "authored_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "purpose": { "type": "string", "minLength": 1 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "label", "url"],
+            "properties": {
+              "kind": { "enum": ["git_commit", "generator_script"] },
+              "label": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "pattern": "^https://" }
+            }
+          }
+        }
+      }
+    },
+    "citedProvision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["citation", "title", "regulated_actor", "scope_note", "url"],
+      "properties": {
+        "citation": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "regulated_actor": { "type": "string", "minLength": 1 },
+        "scope_note": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "taxonomyCrosswalk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "taxonomy",
+        "repository_version",
+        "repository_updated",
+        "taxonomy_name",
+        "taxonomy_version",
+        "relationship"
+      ],
+      "properties": {
+        "taxonomy": { "const": "mit_ai_risk_repository" },
+        "repository_version": { "const": "V5" },
+        "repository_updated": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "taxonomy_name": { "const": "Domain Taxonomy of AI Risks" },
+        "taxonomy_version": { "const": "v1" },
+        "relationship": {
+          "enum": ["exact_definition", "related", "partial_overlap", "nearest_available", "no_suitable_match"]
+        },
+        "domain_code": { "type": ["string", "null"] },
+        "domain_name": { "type": ["string", "null"] },
+        "subdomain_code": { "type": ["string", "null"] },
+        "subdomain_name": { "type": ["string", "null"] },
+        "reason": { "type": "string" },
+        "url": { "type": ["string", "null"] },
+        "fallback_url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "applicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scope", "reviewed_on"],
+      "properties": {
+        "scope": { "type": "string", "enum": ["all_sectors", "sector_restricted"] },
+        "reviewed_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "restricted_to_verticals": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "enum": ["finance", "healthcare", "insurance", "public-sector", "defense", "manufacturing"] }
+        },
+        "exclusion_rationale": { "type": "string", "minLength": 1 },
+        "scope_condition": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "scope": { "const": "sector_restricted" } }, "required": ["scope"] },
+          "then": { "required": ["restricted_to_verticals", "exclusion_rationale"] }
+        }
+      ]
+    },
+    "industryRelevance": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["priority", "context_note"],
+        "properties": {
+          "priority": { "type": "string", "enum": ["elevated", "standard"] },
+          "context_note": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "testScenario": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["id", "text", "provenance"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "text": { "type": "string", "minLength": 1 },
+        "provenance": { "type": "string", "enum": ["published_source", "site_defined"] }
       }
     },
     "obligationLink": {

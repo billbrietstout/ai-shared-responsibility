@@ -15,7 +15,7 @@
       /* ── Breadcrumb ───────────────────────────────────────────────── */
       .breadcrumb {
         font-size: var(--text-xs);
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-600);
         margin-bottom: var(--sp-4);
         display: flex;
         align-items: center;
@@ -23,13 +23,12 @@
         flex-wrap: wrap;
       }
       .breadcrumb a {
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-700);
         text-decoration: none;
-        opacity: 0.75;
       }
-      .breadcrumb a:hover { opacity: 1; text-decoration: underline; }
+      .breadcrumb a:hover { color: var(--slate-900); text-decoration: underline; }
       .breadcrumb__sep { opacity: 0.4; }
-      .breadcrumb__current { opacity: 0.9; }
+      .breadcrumb__current { color: var(--slate-800); }
 
       /* ── Audience badge ───────────────────────────────────────────── */
       .audience-badge {
@@ -48,11 +47,11 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--dm-fg-93c5fd);
+        color: var(--slate-600);
       }
       .audience-badge__text {
         font-size: var(--text-sm);
-        color: #cbd5e1;
+        color: var(--slate-700);
       }
 
       /* ── Step list ────────────────────────────────────────────────── */
@@ -65,7 +64,7 @@
       .step {
         counter-increment: steps;
         display: grid;
-        grid-template-columns: 48px 1fr;
+        grid-template-columns: 48px minmax(0, 1fr);
         gap: var(--sp-6);
         margin-bottom: var(--sp-10);
         padding-bottom: var(--sp-10);
@@ -120,7 +119,7 @@
         background: var(--slate-50);
         border-bottom: 2px solid var(--slate-200);
         font-weight: 700;
-        color: var(--slate-500);
+        color: var(--slate-600);
         font-size: var(--text-xs);
         text-transform: uppercase;
         letter-spacing: 0.05em;
@@ -161,12 +160,13 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin: 0 0 var(--sp-3);
       }
+      .evidence-block { min-width: 0; }
       .evidence-row {
         display: grid;
-        grid-template-columns: 180px 1fr;
+        grid-template-columns: minmax(0, 180px) minmax(0, 1fr);
         gap: var(--sp-3);
         padding: var(--sp-2) 0;
         border-top: 1px solid var(--slate-200);
@@ -214,7 +214,7 @@
       }
       .workpaper-dl__meta {
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
         margin: 0;
       }
       .btn {
@@ -260,6 +260,10 @@
         background: #1e3a5f;
         color: var(--dm-fg-93c5fd);
         white-space: nowrap;
+      }
+          @media (max-width: 600px) {
+        .evidence-row { grid-template-columns: 1fr; }
+        .evidence-block { overflow-x: auto; }
       }
     </style>
   
@@ -386,7 +390,8 @@
             <p>
               Use this table as the canonical reference for IL and NSS combinations:
             </p>
-            <table class="role-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Determine the NSS boundary and select the impact level">
+      <table class="role-table">
               <caption>Determine the NSS boundary and select the impact level</caption>
 
               <thead>
@@ -424,6 +429,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
             <div class="callout">
               <strong>NSS determination is not automatic.</strong> Many DoD administrative, logistics,
               and healthcare systems are non-NSS even at IL5. The deploying component makes the
@@ -447,7 +453,8 @@
               controls the component owns outright, which it shares with a contractor or CSP,
               and which it inherits through the DISA Provisional Authorization.
             </p>
-            <table class="role-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Select the operating model and trace CC SRG inheritance from the DISA PA">
+      <table class="role-table">
               <caption>Select the operating model and trace CC SRG inheritance from the DISA PA</caption>
 
               <thead>
@@ -480,6 +487,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
             <p>
               After selecting an operating model, open the DISA CC SRG for your IL and map the
               <code>responsibility_split</code> values in the JSON controls
@@ -510,7 +518,8 @@
               table to assign ownership rows in the workpaper and to identify the officials
               responsible for each RAI principle area.
             </p>
-            <table class="role-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Map SRF personas to DoD roles">
+      <table class="role-table">
               <caption>Map SRF personas to DoD roles</caption>
 
               <thead>
@@ -560,6 +569,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
             <p>
               The Persona Mapping sheet in the workpaper carries these assignments pre-populated.
               Adjust the office column to reflect your component's actual structure. Where a role
@@ -584,7 +594,8 @@
               system's IL and operating model to set values in the Tier Parameters sheet of the
               workpaper.
             </p>
-            <table class="role-table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scrollable table: Set tier parameters by IL and operating model">
+      <table class="role-table">
               <caption>Set tier parameters by IL and operating model</caption>
 
               <thead>
@@ -617,6 +628,7 @@
                 </tr>
               </tbody>
             </table>
+      </div>
             <div class="callout">
               <strong>Zero-tolerance controls are not tier-configurable.</strong> Controls marked
               <code>zero-tolerance</code> (human oversight gate for use-of-force-adjacent decisions,

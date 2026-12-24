@@ -121,6 +121,56 @@
     ["manufacturing", "Manufacturing", "/data/manufacturing-controls.json"],
     ["tapestry", "Tapestry", "/data/tapestry-controls.json"]
   ];
+  var STAGE_FIELD_BY_SLUG = {
+    common: "lifecycle_stage",
+    defense: "lifecycle_stage",
+    manufacturing: "lifecycle_stage",
+    tapestry: "lifecycle_stage",
+    finance: "mrm_stage",
+    healthcare: "clinical_stage",
+    insurance: "insurance_stage",
+    "public-sector": "public_sector_stage"
+  };
+  var STAGE_FIELD_LABEL = {
+    lifecycle_stage: "Lifecycle stage",
+    mrm_stage: "MRM stage",
+    clinical_stage: "Clinical stage",
+    insurance_stage: "Insurance stage",
+    public_sector_stage: "Public sector stage"
+  };
+  // Display-only labels for near-duplicate component names.
+  // Catalog values, URLs, and ids are unchanged. Needs Research Lead review.
+  var COMPONENT_DISPLAY_LABEL = {
+    "Processes & Governance": "Processes & Governance (SRF v1.0)",
+    "Governance & Processes": "Governance & Processes (healthcare)",
+    "Governance and Processes": "Governance and Processes (insurance, public sector, defense, and manufacturing)",
+    "Application & Agent": "Application & Agent (healthcare)",
+    "Application and Agent": "Application and Agent (insurance)",
+    "Application and Integration": "Application and Integration (public sector)",
+    "Application and Orchestration": "Application and Orchestration (defense)",
+    "Application and Use Case": "Application and Use Case (defense and manufacturing)",
+    "Application Platforms": "Application Platforms (SRF v1.0)",
+    "Data & Training": "Data & Training (healthcare)",
+    "Data and Training": "Data and Training (insurance)",
+    "Data and Feedback": "Data and Feedback (defense)",
+    "Data and Input": "Data and Input (defense and manufacturing)",
+    "Data and Input Control": "Data and Input Control (public sector)",
+    "AI Training Data": "AI Training Data (SRF v1.0)",
+    "Platform & Infrastructure": "Platform & Infrastructure (healthcare)",
+    "Platform and Infrastructure": "Platform and Infrastructure (insurance, public sector, and manufacturing)",
+    "AI Platform": "AI Platform (defense)",
+    "AI Platform (Runtime and Infrastructure)": "AI Platform, runtime and infrastructure (defense)",
+    "Compute Infrastructure": "Compute Infrastructure (SRF v1.0)",
+    "Model": "Model (healthcare, insurance, and defense)",
+    "Model and Supplier": "Model and Supplier (public sector and manufacturing)",
+    "Model Governance": "Model Governance (SRF v1.0)",
+    "Model Distribution": "Model Distribution (SRF v1.0)",
+    "Foundation Models": "Foundation Models (SRF v1.0)"
+  };
+
+  function componentDisplayLabel(name) {
+    return COMPONENT_DISPLAY_LABEL[name] || name;
+  }
   var COMMON_SECTOR = CONTROL_FILES[0][1];
   var controlAliases = {};
 
@@ -161,6 +211,13 @@
   var activePillsEl = document.getElementById("active-filter-pills");
   var clearFiltersBtn = document.getElementById("clear-filters");
   var layerList = document.getElementById("layer-filter-list");
+  var componentList = document.getElementById("component-filter-list");
+  var componentFilterQuery = document.getElementById("component-filter-q");
+  var componentFilterMore = document.getElementById("component-filter-more");
+  var componentListExpanded = false;
+  var stageList = document.getElementById("stage-filter-list");
+  var stageFieldset = document.getElementById("stage-filter-fieldset");
+  var stageFilterBlock = document.querySelector(".control-group-filters");
   var tapestryInput = document.getElementById("show-tapestry");
   var contextBtn = document.getElementById("show-context");
   var contextBoard = document.getElementById("context-board");
@@ -226,6 +283,10 @@
   var showTapestry = false;
   var selectedModels = [];
   var selectedLayers = [];
+  var controlSetView = "both";
+  var selectedComponents = [];
+  var selectedStages = [];
+  var stageOrderBySlug = {};
   var personaPick = "";
   var reqPick = "";
   var catalog = null;
@@ -275,8 +336,164 @@
     return isAllLayers() ? "all" : selectedLayers.join(",");
   }
 
+  function hasControlGroupFilter() {
+    return controlSetView !== "both" || selectedComponents.length > 0 || selectedStages.length > 0;
+  }
+
+  function isCommonCatalogControl(attrs) {
+    return !!(attrs && attrs.kind === "control" &&
+      (attrs.vertical === "common" || (showTapestry && attrs.vertical === "tapestry")));
+  }
+
+  function controlCatalogKind(attrs) {
+    if (!attrs || attrs.kind !== "control") return "";
+    return isCommonCatalogControl(attrs) ? "common" : "sector";
+  }
+
+  function controlSetAllowed(attrs) {
+    if (!attrs || attrs.kind !== "control") return false;
+    if (controlSetView === "both") return true;
+    if (controlSetView === "common") return isCommonCatalogControl(attrs);
+    if (controlSetView === "sector") return !isCommonCatalogControl(attrs);
+    return true;
+  }
+
+  function componentAllowed(attrs) {
+    if (!selectedComponents.length) return true;
+    return !!(attrs && selectedComponents.indexOf(attrs.component || "") !== -1);
+  }
+
+  function readControlStage(attrs) {
+    if (!attrs || attrs.kind !== "control") return "";
+    var field = STAGE_FIELD_BY_SLUG[attrs.vertical];
+    return field ? String(attrs[field] || "") : "";
+  }
+
+  function stageFilterEnabled() {
+    var fields = {};
+    var hasStage = false;
+    controlsForGroupOptions().forEach(function (id) {
+      var attrs = graph.getNodeAttributes(id);
+      var field = STAGE_FIELD_BY_SLUG[attrs.vertical];
+      if (!field) return;
+      fields[field] = true;
+      if (readControlStage(attrs)) hasStage = true;
+    });
+    return hasStage && Object.keys(fields).length === 1;
+  }
+
+  function stageAllowed(attrs) {
+    if (!selectedStages.length || !stageFilterEnabled()) return true;
+    return selectedStages.indexOf(readControlStage(attrs)) !== -1;
+  }
+
+  function controlGroupAllowed(attrs) {
+    return controlSetAllowed(attrs) && componentAllowed(attrs) && stageAllowed(attrs);
+  }
+
+  function controlForChain(attrs) {
+    return controlInChain(attrs) && controlGroupAllowed(attrs);
+  }
+
+  function controlSetLabel() {
+    if (controlSetView === "common") return "Common only";
+    if (controlSetView === "sector") return "Sector only";
+    return "Both";
+  }
+
+  function controlGroupFilterKey() {
+    return [controlSetView, selectedComponents.join(","), selectedStages.join(",")].join("|");
+  }
+
+  function controlsForGroupOptions() {
+    var ids = [];
+    graph.forEachNode(function (id, attrs) {
+      if (attrs.kind !== "control" || !nodeAllowed(attrs) || !layerAllowed(attrs)) return;
+      if (isAllModels() && !(attrs.coreModels && attrs.coreModels.length) && !isTapestryRecord(attrs)) return;
+      if (!attrs.layer) return;
+      if (!controlSetAllowed(attrs)) return;
+      ids.push(id);
+    });
+    return ids.sort(compareControlIds);
+  }
+
+  function componentOptions() {
+    var seen = {};
+    var options = [];
+    controlsForGroupOptions().forEach(function (id) {
+      var component = graph.getNodeAttribute(id, "component") || "";
+      if (!component || seen[component]) return;
+      seen[component] = true;
+      options.push(component);
+    });
+    options.sort(function (a, b) { return textOrder(a, b); });
+    return options;
+  }
+
+  function officialStageValues(json) {
+    if (!json) return [];
+    var lists = [json.lifecycle_stage_values, json.lifecycle_stages];
+    var i, val, keys;
+    for (i = 0; i < lists.length; i++) {
+      val = lists[i];
+      if (Array.isArray(val) && val.length && val.every(function (item) { return typeof item === "string"; })) {
+        return val.slice();
+      }
+      if (val && typeof val === "object" && !Array.isArray(val)) {
+        keys = Object.keys(val);
+        if (keys.length && keys.every(function (key) { return key === key.toLowerCase(); })) {
+          return keys.slice();
+        }
+      }
+    }
+    return [];
+  }
+
+  function stageSortOrder() {
+    var seen = {};
+    var order = [];
+    function add(name) {
+      if (!name || seen[name]) return;
+      seen[name] = true;
+      order.push(name);
+    }
+    var slugs = {};
+    controlsForGroupOptions().forEach(function (id) {
+      slugs[graph.getNodeAttribute(id, "vertical") || ""] = true;
+    });
+    Object.keys(slugs).forEach(function (slug) {
+      (stageOrderBySlug[slug] || []).forEach(add);
+    });
+    controlsForGroupOptions().forEach(function (id) {
+      add(readControlStage(graph.getNodeAttributes(id)));
+    });
+    return order;
+  }
+
+  function stageOptions() {
+    if (!stageFilterEnabled()) return [];
+    var seen = {};
+    var options = [];
+    controlsForGroupOptions().forEach(function (id) {
+      var stage = readControlStage(graph.getNodeAttributes(id));
+      if (!stage || seen[stage]) return;
+      seen[stage] = true;
+      options.push(stage);
+    });
+    var order = stageSortOrder();
+    options.sort(function (a, b) {
+      var ia = order.indexOf(a);
+      var ib = order.indexOf(b);
+      if (ia === -1 && ib === -1) return 0;
+      if (ia === -1) return 1;
+      if (ib === -1) return -1;
+      return ia - ib;
+    });
+    return options;
+  }
+
   function hasActiveFilters() {
-    return !isAllModels() || !isAllLayers() || showTapestry || !!(searchInput && searchInput.value.trim());
+    return !isAllModels() || !isAllLayers() || hasControlGroupFilter() || showTapestry || !!(searchInput && searchInput.value.trim());
   }
 
   function showError(message, focusRetry) {
@@ -608,7 +825,8 @@
         else if (!tapestry) stats.noModels += 1;
         if (!tapestry && !directCore && sectorModels.length) stats.mappedFromSector += 1;
         var fullId = "srf.control." + file.slug + "." + control.id;
-        addNode(id, {
+        var stageField = STAGE_FIELD_BY_SLUG[file.slug];
+        var nodeAttrs = {
           kind: "control",
           name: control.title,
           label: file.short + " " + String(control.id || "").replace(/^SRF-(COM-)?/, ""),
@@ -617,9 +835,10 @@
           meta: file.name,
           vertical: file.slug,
           layer: control.layer || "",
+          component: control.component || "",
           coreModels: coreModels,
           otherModels: otherModels,
-          searchExtra: [control.description],
+          searchExtra: [control.description, control.component, stageField ? control[stageField] : ""],
           description: control.description || "",
           sectorModels: sectorModels,
           accountablePersona: control.accountable_persona || "",
@@ -630,7 +849,9 @@
           crossLayerNote: control.cross_layer_note || "",
           tapestry: tapestry,
           provenance: tapestry ? "proposed-extension" : (control.provenance || "")
-        });
+        };
+        if (stageField && control[stageField]) nodeAttrs[stageField] = control[stageField];
+        addNode(id, nodeAttrs);
         catalog.byFull[fullId] = id;
         (control.former_ids || []).forEach(function (oldId) {
           controlAliases[oldId] = id;
@@ -753,6 +974,25 @@
   function personaLabel(id) {
     if (!id) return "";
     return (catalog && catalog.personaName && catalog.personaName[id]) || id;
+  }
+
+  var LEGACY_ACCOUNTABILITY_STATUS = "legacy-derived-summary";
+  var LEGACY_SUMMARY_CAPTION = "legacy summary, not authoritative";
+  var SITE_MAPPING_CAPTION = "site mapping, informative";
+
+  /* A threat persona is read only when the row carries the legacy status.
+     A missing accountability key returns null and does not throw. */
+  function legacyAccountability(threat) {
+    if (!threat || threat.accountability_status !== LEGACY_ACCOUNTABILITY_STATUS) return null;
+    var acc = threat.accountability;
+    if (!acc || typeof acc !== "object" || Array.isArray(acc)) return null;
+    return acc;
+  }
+
+  function legacyCell(threat, modelId) {
+    var acc = legacyAccountability(threat);
+    if (!acc) return {};
+    return acc[modelId] || {};
   }
 
   function modelName(id) {
@@ -913,7 +1153,7 @@
       if (!threat) return;
       MODEL_ORDER.forEach(function (modelId) {
         if (!hasModel(modelId)) return;
-        var cell = (threat.accountability || {})[modelId] || {};
+        var cell = legacyCell(threat, modelId);
         if (cell.accountable_persona !== personaId) return;
         var party = cell.accountable_party || "";
         var label = ACCOUNTABILITY_PARTY_LABEL[party] || party || "accountable";
@@ -996,7 +1236,7 @@
   function threatSearchText(threat) {
     var map = threat.mappings || {};
     return SEARCH_MAPPING_KEYS.map(function (key) { return map[key]; })
-      .concat([threat.name, threat.impact, threat.attack_surface, threat.layer_rationale]);
+      .concat([threat.name, threat.impact, threat.attack_surface, threat.layer_rationale_short || threat.layer_rationale]);
   }
 
   /* A DSGAI record has no per-entry source URL in the AI Exchange field. It
@@ -1015,17 +1255,19 @@
   }
 
   function riskCard(threat) {
+    var summary = legacyAccountability(threat);
     var owners = [];
     MODEL_ORDER.forEach(function (modelId) {
       if (!hasModel(modelId)) return;
-      var cell = (threat.accountability || {})[modelId] || {};
+      var cell = summary ? (summary[modelId] || {}) : {};
       owners.push({
         model: modelId,
         label: modelName(modelId),
         personaId: cell.accountable_persona || "",
         name: cell.accountable_persona ? personaLabel(cell.accountable_persona) : "",
         gap: !!cell.no_linked_control_in_model,
-        sharedContext: ((cell.responsibility || {}).customer === "shared" || (cell.responsibility || {}).provider === "shared")
+        sharedContext: ((cell.responsibility || {}).customer === "shared" || (cell.responsibility || {}).provider === "shared"),
+        legacy: !!summary && !!cell.accountable_persona
       });
     });
     var source = riskSource(threat);
@@ -1040,7 +1282,8 @@
       attackSurface: threat.attack_surface || "",
       mappings: mappingLines(threat),
       attacks: (catalog.attacksByThreat && catalog.attacksByThreat[threat.id]) || [],
-      owners: owners
+      owners: owners,
+      personaLess: !summary
     };
   }
 
@@ -1058,6 +1301,7 @@
       evidenceText: attrs.evidenceText || "",
       evidenceDetail: attrs.evidenceDetail || "",
       crossLayerNote: attrs.crossLayerNote || "",
+      catalog: controlCatalogKind(attrs),
       tapestry: isTapestryRecord(attrs)
     };
   }
@@ -1108,7 +1352,7 @@
         ref: node ? node.attrs.ref : "",
         vertical: node ? node.attrs.vertical : "",
         citation: row.citation || "",
-        inChain: !!(node && controlInChain(node.attrs))
+        inChain: !!(node && controlForChain(node.attrs))
       };
     });
   }
@@ -1220,6 +1464,10 @@
   }
 
   function pushControlGaps(chain, threat, controlCount) {
+    if (!legacyAccountability(threat)) {
+      if (!controlCount) chain.columnNotes.accountable = "no control mapped yet";
+      return;
+    }
     function gapFor(modelId) {
       var label = modelName(modelId);
       chain.gaps.push({
@@ -1229,13 +1477,13 @@
     }
     if (!isAllModels()) {
       selectedModels.forEach(function (modelId) {
-        var row = ((threat || {}).accountability || {})[modelId] || {};
+        var row = legacyCell(threat, modelId);
         if (!controlCount || row.no_linked_control_in_model) gapFor(modelId);
       });
       return;
     }
     MODEL_ORDER.forEach(function (modelId) {
-      var row = ((threat || {}).accountability || {})[modelId] || {};
+      var row = legacyCell(threat, modelId);
       if (row.no_linked_control_in_model) gapFor(modelId);
     });
   }
@@ -1258,7 +1506,7 @@
     var nodes = [];
     var seen = {};
     graph.forEachNode(function (id, controlAttrs) {
-      if (!controlInChain(controlAttrs) || seen[id]) return;
+      if (!controlForChain(controlAttrs) || seen[id]) return;
       var direct = (threat.related_controls || []).indexOf(controlAttrs.fullId) !== -1;
       var vias = direct ? [] : viasBetween(threat, controlAttrs);
       if (!direct && !vias.length) return;
@@ -1420,7 +1668,7 @@
     var chain = blankChain("persona");
     var nodes = [];
     graph.forEachNode(function (nodeId, attrs) {
-      if (!controlInChain(attrs)) return;
+      if (!controlForChain(attrs)) return;
       var named = modelsFor(attrs).some(function (modelId) {
         return (attrs.accountableByModel || {})[modelId] === id;
       });
@@ -1435,7 +1683,7 @@
       var threat = catalog.threats[threatId];
       var named = MODEL_ORDER.some(function (modelId) {
         if (!hasModel(modelId)) return false;
-        return ((threat.accountability || {})[modelId] || {}).accountable_persona === id;
+        return legacyCell(threat, modelId).accountable_persona === id;
       });
       var linked = nodes.some(function (node) {
         var direct = (threat.related_controls || []).indexOf(node.attrs.fullId) !== -1;
@@ -1578,7 +1826,7 @@
   var obligationChoiceCache = { key: "", cards: [], byId: {} };
 
   function obligationChoiceCards() {
-    var key = [modelFilterKey(), layerFilterKey(), showTapestry].join("|");
+    var key = [modelFilterKey(), layerFilterKey(), showTapestry, controlGroupFilterKey()].join("|");
     if (obligationChoiceCache.key === key) return obligationChoiceCache.cards;
     var seen = {};
     var cards = [];
@@ -1608,7 +1856,7 @@
     var nodes = [];
     var card = null;
     graph.forEachNode(function (nodeId, attrs) {
-      if (!controlInChain(attrs)) return;
+      if (!controlForChain(attrs)) return;
       var cited = citationsForControl(attrs);
       var hit = null;
       var instrumentLevel = false;
@@ -1676,7 +1924,7 @@
     if (isTapestryRecord(attrs) && !showTapestry) return null;
     if (attrs.kind === "risk") return chainFromRisk(nodeId, attrs);
     if (attrs.kind === "control") {
-      if (!controlInChain(attrs)) return null;
+      if (!controlForChain(attrs)) return null;
       return chainFromControl(nodeId, attrs);
     }
     return null;
@@ -1919,7 +2167,7 @@
       var threat = catalog && catalog.threats && catalog.threats[ref];
       if (!threat) return;
       activeModelIds().forEach(function (modelId) {
-        var pid = ((threat.accountability || {})[modelId] || {}).accountable_persona;
+        var pid = legacyCell(threat, modelId).accountable_persona;
         if (pid) activePersonaRefs[pid] = true;
       });
     });
@@ -2493,6 +2741,7 @@
     var label = makeEl("span", "chain-col__label", COLUMN_WORD[key].toLowerCase());
     label.setAttribute("aria-hidden", "true");
     text.appendChild(label);
+    text.appendChild(document.createTextNode(" "));
     text.appendChild(makeEl("span", "chain-col__name", headingName));
     return text;
   }
@@ -2556,7 +2805,7 @@
         toggle.appendChild(columnTitle(column[2], headingName));
         toggle.type = "button";
         toggle.dataset.column = column[2];
-        toggle.setAttribute("aria-label", accessibleName);
+        toggle.setAttribute("aria-label", COLUMN_WORD[column[2]].toLowerCase() + " " + headingName);
         toggle.setAttribute("aria-expanded", colOpen ? "true" : "false");
         toggle.setAttribute("aria-controls", colBody.id);
         heading.textContent = "";
@@ -2570,6 +2819,21 @@
       var boxes = controlPack ? controlPack.boxes : column[1];
       var collapsible = boxes.length > COLUMN_LIMIT;
       var shownItems = collapsible && !expandedColumns[column[2]] ? boxes.slice(0, COLUMN_LIMIT) : boxes;
+      if (column[2] === "accountable" && chain.startKind === "risk") {
+        var legacyBits = [];
+        (chain.risks || []).forEach(function (risk) {
+          (risk.owners || []).forEach(function (owner) {
+            if (!owner.legacy || !owner.name) return;
+            legacyBits.push(owner.label + ": " + owner.name);
+          });
+        });
+        if (legacyBits.length) {
+          var legacyNote = makeEl("p", "chain-card__meta chain-caption chain-caption--legacy");
+          legacyNote.setAttribute("data-caption", "legacy-summary");
+          legacyNote.textContent = legacyBits.join("; ") + ". " + LEGACY_SUMMARY_CAPTION;
+          colBody.appendChild(legacyNote);
+        }
+      }
       shownItems.forEach(function (item) {
         var pressed = chainFocus === item.id;
         var button = cardButton(item.id, pressed);
@@ -2619,6 +2883,11 @@
             button.appendChild(makeEl("span", "chain-card__meta", "Control to persona. No source citation recorded yet. The control's source record names this persona."));
           }
         }
+        if (column[2] === "accountable") {
+          var mappingCaption = makeEl("span", "chain-card__meta chain-caption chain-caption--mapping", SITE_MAPPING_CAPTION);
+          mappingCaption.setAttribute("data-caption", "site-mapping");
+          button.appendChild(mappingCaption);
+        }
         appendCardBadges(button, item, column[2], chain);
         if (chain.startKind === "persona" && column[2] === "accountable" && item.id === "accountable:persona:" + personaPick) {
           var roleLine = personaModelRoles(personaPick, chain);
@@ -2647,7 +2916,12 @@
         colBody.appendChild(sectorMore);
       }
       if (!column[1].length && chain.columnNotes && chain.columnNotes[column[2]]) {
-        colBody.appendChild(makeEl("p", "chain-card__meta", chain.columnNotes[column[2]]));
+        var columnNote = makeEl("p", "chain-card__meta chain-caption");
+        columnNote.textContent = chain.columnNotes[column[2]];
+        if (chain.columnNotes[column[2]] === "no control mapped yet") {
+          columnNote.setAttribute("data-caption", "no-control-mapped");
+        }
+        colBody.appendChild(columnNote);
       }
       chain.gaps.forEach(function (gap) {
         if (gap.column !== column[2]) return;
@@ -2753,7 +3027,7 @@
       var owners = chain.risks[0].owners.filter(function (owner) { return owner.name; }).map(function (owner) {
         return owner.label + ": " + owner.name;
       });
-      lines.push(owners.length ? "No persona is recorded on a control. The risk record names " + owners.join("; ") + " as context." : "No accountable persona is recorded.");
+      lines.push(owners.length ? "No persona is recorded on a control. The risk record names " + owners.join("; ") + " as context. " + LEGACY_SUMMARY_CAPTION + "." : "No accountable persona is recorded.");
     } else {
       lines.push("No accountable persona is recorded.");
     }
@@ -2879,7 +3153,7 @@
         } else {
           row.appendChild(document.createTextNode(line.label + ": "));
           row.appendChild(makeLink("/personas/#" + line.personaId, line.name));
-          row.appendChild(document.createTextNode(". Named on " + unit(count, "control", "controls") + " in this chain."));
+          row.appendChild(document.createTextNode(". Named on " + unit(count, "control", "controls") + " in this chain. " + SITE_MAPPING_CAPTION + "."));
         }
         account.appendChild(row);
         if (!line.missing && line.personaId && !layersShown[line.personaId] && graph.hasNode("persona:" + line.personaId)) {
@@ -2889,11 +3163,20 @@
         }
       });
       if (chain.personaCards.length) {
-        appendSentence(account, "Control to persona. No source citation recorded yet. Each persona comes from controls that name it as accountable.");
+        appendSentence(account, "Control to persona. No source citation recorded yet. Each persona comes from controls that name it as accountable. " + SITE_MAPPING_CAPTION + ".");
       }
     }
     if (!chain.personaCards.length) {
       appendSentence(account, "No accountable persona is recorded for the selected operating model.");
+    }
+    var legacyRiskOwners = false;
+    chain.risks.forEach(function (item) {
+      item.owners.forEach(function (owner) {
+        if (owner.legacy) legacyRiskOwners = true;
+      });
+    });
+    if (legacyRiskOwners) {
+      appendSentence(account, "Legacy summary, not authoritative.");
     }
     chain.risks.forEach(function (item) {
       item.owners.forEach(function (owner) {
@@ -2928,7 +3211,10 @@
     } else if (focus.kind === "obligation") {
       addRelated(focus.item, "obligation");
     } else if (focus.kind === "accountable") {
-      appendSentence(related, focus.item.name + " is named on " + unit(focus.item.controlCount || 1, "control", "controls") + " in this chain.");
+      var accountableName = focus.item.name || focus.item.controlName;
+      if (accountableName && focus.item.controlCount != null) {
+        appendSentence(related, accountableName + " is named on " + unit(focus.item.controlCount, "control", "controls") + " in this chain.");
+      }
     }
     if (!relatedList.childNodes.length) {
       var emptyText = chain.startKind === "control" ? "No risk record names this control."
@@ -3374,6 +3660,7 @@
     var every = [];
     graph.forEachNode(function (id, attrs) {
       if (attrs.kind !== "control" || !nodeAllowed(attrs) || !layerAllowed(attrs)) return;
+      if (!controlGroupAllowed(attrs)) return;
       if (isAllModels() && !(attrs.coreModels && attrs.coreModels.length) && !isTapestryRecord(attrs)) return;
       if (!attrs.layer) return;
       every.push(id);
@@ -3506,14 +3793,27 @@
   }
 
   function controlColumnBoxes(controls) {
+    var scoped = controls;
+    if (controlSetView === "common") {
+      scoped = controls.filter(function (item) {
+        return item.vertical === "common" || (showTapestry && item.vertical === "tapestry");
+      });
+    } else if (controlSetView === "sector") {
+      scoped = controls.filter(function (item) {
+        return item.vertical !== "common" && item.vertical !== "tapestry";
+      });
+    }
     var common = [];
     var sector = [];
-    controls.forEach(function (item) {
+    if (controlSetView !== "both") {
+      return { boxes: scoped, sectorCount: 0 };
+    }
+    scoped.forEach(function (item) {
       if (item.vertical === "common" || (showTapestry && item.vertical === "tapestry")) common.push(item);
       else sector.push(item);
     });
     if (!sector.length) {
-      return { boxes: controls, sectorCount: 0 };
+      return { boxes: scoped, sectorCount: 0 };
     }
     if (!isAllLayers()) {
       return { boxes: common.concat(sector), sectorCount: 0 };
@@ -3522,6 +3822,35 @@
       return { boxes: common.concat(sector), sectorCount: sector.length };
     }
     return { boxes: common, sectorCount: sector.length };
+  }
+
+  function narrowChainToControlScope(chain) {
+    if (!chain || chain.blank || !hasControlGroupFilter()) return;
+    var allowed = {};
+    chain.controls.forEach(function (item) { allowed[item.id] = true; });
+    var personaRoots = {};
+    chain.personaCards = chain.personaCards.filter(function (card) {
+      if (card.controlId.indexOf("persona:") === 0) {
+        personaRoots[card.id] = true;
+        return true;
+      }
+      return !!allowed[card.controlId];
+    });
+    chain.obligations = chain.obligations.filter(function (item) {
+      if (item.sources && item.sources.some(function (row) { return row.nodeId && allowed[row.nodeId]; })) return true;
+      return chain.edges.some(function (edge) {
+        if (edge.from !== item.id && edge.to !== item.id) return false;
+        return allowed[edge.from] || allowed[edge.to];
+      });
+    });
+    var kept = {};
+    chain.risks.forEach(function (item) { kept[item.id] = true; });
+    chain.obligations.forEach(function (item) { kept[item.id] = true; });
+    Object.keys(allowed).forEach(function (id) { kept[id] = true; });
+    Object.keys(personaRoots).forEach(function (id) { kept[id] = true; });
+    chain.edges = chain.edges.filter(function (edge) {
+      return !!(kept[edge.from] && kept[edge.to]);
+    });
   }
 
   function layerName(layerId) {
@@ -3673,6 +4002,7 @@
     graph.forEachNode(function (id, attrs) {
       if (attrs.kind !== "control" && attrs.kind !== "risk") return;
       if (!nodeAllowed(attrs) || !layerAllowed(attrs)) return;
+      if (attrs.kind === "control" && !controlGroupAllowed(attrs)) return;
       allowed.push(id);
       if (searchHaystackMatches(attrs.search, q)) ids.push(id);
     });
@@ -3811,8 +4141,12 @@
   function scopeSummaryLine() {
     var model = modelFilterLabel("All models");
     var layer = layerFilterLabel("All layers");
-    var tapestry = showTapestry ? "Tapestry on" : "Tapestry off";
-    return model + " \u00b7 " + layer + " \u00b7 " + tapestry;
+    var bits = [model, layer];
+    if (controlSetView !== "both") bits.push("Control catalog: " + controlSetLabel());
+    if (selectedComponents.length) bits.push("Components: " + selectedComponents.map(componentDisplayLabel).join(", "));
+    if (selectedStages.length && stageFilterEnabled()) bits.push("Stages: " + selectedStages.join(", "));
+    bits.push(showTapestry ? "Tapestry on" : "Tapestry off");
+    return bits.join(" \u00b7 ");
   }
 
   function renderActivePills() {
@@ -3825,6 +4159,17 @@
     selectedLayers.forEach(function (id) {
       pills.push({ kind: "layer", value: id, label: "Layer: " + id });
     });
+    if (controlSetView !== "both") {
+      pills.push({ kind: "controlset", value: controlSetView, label: "Control catalog: " + controlSetLabel() });
+    }
+    selectedComponents.forEach(function (id) {
+      pills.push({ kind: "component", value: id, label: "Component: " + componentDisplayLabel(id) });
+    });
+    if (stageFilterEnabled()) {
+      selectedStages.forEach(function (id) {
+        pills.push({ kind: "stage", value: id, label: "Stage: " + id });
+      });
+    }
     if (showTapestry) {
       pills.push({ kind: "tapestry", value: "1", label: "Tapestry: On" });
     }
@@ -3861,6 +4206,7 @@
     if (summaryEl) {
       summaryEl.textContent = modelFilterLabel("All operating models") + ", " + layerFilterLabel("all layers") + ": " + unit(controlCount, "control", "controls") + ", " + unit(riskCount, "risk", "risks");
     }
+    renderControlGroupFilters();
     renderActivePills();
   }
 
@@ -3875,6 +4221,26 @@
     });
     document.querySelectorAll('input[name="layer"]').forEach(function (input) {
       var checked = input.value === "all" ? isAllLayers() : selectedLayers.indexOf(input.value) !== -1;
+      input.checked = checked;
+      if (input.parentNode && input.parentNode.classList) {
+        input.parentNode.classList.toggle("is-checked", checked);
+      }
+    });
+    document.querySelectorAll('input[name="control-set"]').forEach(function (input) {
+      input.checked = input.value === controlSetView;
+      if (input.parentNode && input.parentNode.classList) {
+        input.parentNode.classList.toggle("is-checked", input.checked);
+      }
+    });
+    document.querySelectorAll('input[name="control-component"]').forEach(function (input) {
+      var checked = input.value === "all" ? !selectedComponents.length : selectedComponents.indexOf(input.value) !== -1;
+      input.checked = checked;
+      if (input.parentNode && input.parentNode.classList) {
+        input.parentNode.classList.toggle("is-checked", checked);
+      }
+    });
+    document.querySelectorAll('input[name="control-stage"]').forEach(function (input) {
+      var checked = input.value === "all" ? !selectedStages.length : selectedStages.indexOf(input.value) !== -1;
       input.checked = checked;
       if (input.parentNode && input.parentNode.classList) {
         input.parentNode.classList.toggle("is-checked", checked);
@@ -4024,9 +4390,12 @@
       if (slugs.length) params.set("model", slugs.join(","));
     }
     if (!isAllLayers()) params.set("layer", selectedLayers.join(","));
+    if (controlSetView !== "both") params.set("controlset", controlSetView);
+    if (selectedComponents.length) params.set("component", selectedComponents.join(","));
+    if (selectedStages.length && stageFilterEnabled()) params.set("stage", selectedStages.join(","));
     if (showTapestry) params.set("tapestry", "1");
     if (view === "context") params.set("view", "context");
-    else if (hasNode || !isAllModels() || !isAllLayers() || showTapestry) params.set("view", "list");
+    else if (hasNode || !isAllModels() || !isAllLayers() || hasControlGroupFilter() || showTapestry) params.set("view", "list");
     return params.toString().replace(/%3A/g, ":").replace(/%2C/g, ",");
   }
 
@@ -4099,7 +4468,9 @@
   }
 
   function commit(push) {
+    renderControlGroupFilters();
     currentChain = chainForState();
+    narrowChainToControlScope(currentChain);
     if (view !== "chain") chainFocus = "";
     if (currentChain) finalizeChainDisplay(currentChain);
     if (currentChain) renderChain(currentChain);
@@ -4250,6 +4621,21 @@
       if (LAYERS.indexOf(tok) !== -1 && selectedLayers.indexOf(tok) === -1) selectedLayers.push(tok);
     });
     selectedLayers.sort(function (a, b) { return LAYERS.indexOf(a) - LAYERS.indexOf(b); });
+
+    var rawControlSet = String(params.get("controlset") || "both").trim().toLowerCase();
+    controlSetView = rawControlSet === "common" || rawControlSet === "sector" ? rawControlSet : "both";
+
+    selectedComponents = [];
+    String(params.get("component") || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (tok) {
+      if (selectedComponents.indexOf(tok) === -1) selectedComponents.push(tok);
+    });
+    selectedComponents.sort(function (a, b) { return textOrder(a, b); });
+
+    selectedStages = [];
+    String(params.get("stage") || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean).forEach(function (tok) {
+      if (selectedStages.indexOf(tok) === -1) selectedStages.push(tok);
+    });
+    selectedStages.sort(function (a, b) { return textOrder(a, b); });
 
     showTapestry = params.get("tapestry") === "1";
     linkHits = null;
@@ -4459,7 +4845,7 @@
       if (people.childNodes.length) body.appendChild(people);
       var controls = [];
       graph.forEachNode(function (id, attrs) {
-        if (attrs.kind !== "control" || attrs.layer !== layerId || !nodeAllowed(attrs)) return;
+        if (attrs.kind !== "control" || attrs.layer !== layerId || !nodeAllowed(attrs) || !controlGroupAllowed(attrs)) return;
         controls.push(id);
       });
       controls.sort(compareControlIds);
@@ -4577,9 +4963,12 @@
   }
 
   function clearFilters(push) {
-    var changed = !isAllModels() || !isAllLayers() || showTapestry;
+    var changed = !isAllModels() || !isAllLayers() || hasControlGroupFilter() || showTapestry;
     selectedModels = [];
     selectedLayers = [];
+    controlSetView = "both";
+    selectedComponents = [];
+    selectedStages = [];
     if (showTapestry) {
       showTapestry = false;
       if (root && graph.hasNode(root) && !nodeAllowed(graph.getNodeAttributes(root))) {
@@ -4622,6 +5011,204 @@
         chainFocus = "";
       }
     }
+    commit(push);
+  }
+
+  function renderChipFilter(host, inputName, options, selected, allLabel) {
+    if (!host) return;
+    host.textContent = "";
+    var chips = [{ id: "all", label: allLabel || "All" }].concat(options.map(function (value) {
+      return { id: value, label: value };
+    }));
+    chips.forEach(function (chip) {
+      var label = document.createElement("label");
+      label.className = "filter-chip";
+      var input = document.createElement("input");
+      input.type = "checkbox";
+      input.name = inputName;
+      input.value = chip.id;
+      input.checked = chip.id === "all" ? !selected.length : selected.indexOf(chip.id) !== -1;
+      label.classList.toggle("is-checked", input.checked);
+      var text = document.createElement("span");
+      text.textContent = inputName === "control-component" && chip.id !== "all" ? componentDisplayLabel(chip.label) : chip.label;
+      label.appendChild(input);
+      label.appendChild(text);
+      host.appendChild(label);
+    });
+    if (host === componentList) applyComponentNameFilter();
+    else bindRovingChipList(host);
+  }
+
+  function visibleChipInputs(host) {
+    if (!host) return [];
+    return Array.prototype.filter.call(host.querySelectorAll(".filter-chip input"), function (input) {
+      var chip = input.closest(".filter-chip");
+      return chip && !chip.hidden && !input.disabled;
+    });
+  }
+
+  function bindRovingChipList(host) {
+    if (!host) return;
+    var inputs = visibleChipInputs(host);
+    var active = null;
+    if (document.activeElement && inputs.indexOf(document.activeElement) !== -1) {
+      active = document.activeElement;
+    } else {
+      inputs.forEach(function (input) {
+        if (!active && input.checked) active = input;
+      });
+      active = active || inputs[0] || null;
+    }
+    inputs.forEach(function (input) {
+      input.tabIndex = input === active ? 0 : -1;
+    });
+    if (!host.dataset.rovingBound) {
+      host.dataset.rovingBound = "1";
+      host.addEventListener("keydown", function (event) {
+        var keys = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1, Home: "home", End: "end" };
+        var move = keys[event.key];
+        if (!move) return;
+        var list = visibleChipInputs(host);
+        var i = list.indexOf(event.target);
+        if (i === -1) return;
+        event.preventDefault();
+        var next = 0;
+        if (move === "home") next = 0;
+        else if (move === "end") next = list.length - 1;
+        else next = (i + move + list.length) % list.length;
+        list.forEach(function (input, n) { input.tabIndex = n === next ? 0 : -1; });
+        if (list[next]) list[next].focus();
+      });
+    }
+  }
+
+  function applyComponentNameFilter() {
+    if (!componentList) return;
+    var q = componentFilterQuery && componentFilterQuery.value ? componentFilterQuery.value.trim().toLowerCase() : "";
+    var shown = 0;
+    Array.prototype.forEach.call(componentList.querySelectorAll(".filter-chip"), function (chip) {
+      var text = (chip.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      var match = !q || text.indexOf(q) !== -1;
+      chip.hidden = !match;
+      if (match) shown += 1;
+    });
+    var empty = componentList.querySelector(".component-filter-empty");
+    if (!shown && q) {
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.className = "component-filter-empty";
+        empty.setAttribute("role", "status");
+        componentList.appendChild(empty);
+      }
+      empty.hidden = false;
+      empty.textContent = "No component names match that filter.";
+    } else if (empty) {
+      empty.hidden = true;
+      empty.textContent = "";
+    }
+    bindRovingChipList(componentList);
+    syncComponentListExpand();
+  }
+
+  function syncComponentListExpand() {
+    if (!componentList) return;
+    var q = componentFilterQuery && componentFilterQuery.value ? componentFilterQuery.value.trim() : "";
+    var total = componentList.querySelectorAll(".filter-chip").length;
+    if (q) componentListExpanded = true;
+    componentList.classList.toggle("is-expanded", !!componentListExpanded || !!q);
+    if (componentFilterMore) {
+      componentFilterMore.hidden = !(total > 3 && !q);
+      componentFilterMore.textContent = componentListExpanded ? "Show fewer names" : "Show all " + total + " names";
+      componentFilterMore.setAttribute("aria-expanded", componentListExpanded ? "true" : "false");
+    }
+  }
+
+  function activeStageFieldLabel() {
+    var field = "";
+    controlsForGroupOptions().forEach(function (id) {
+      var slug = graph.getNodeAttribute(id, "vertical");
+      if (STAGE_FIELD_BY_SLUG[slug]) field = STAGE_FIELD_BY_SLUG[slug];
+    });
+    return STAGE_FIELD_LABEL[field] || "Lifecycle stage";
+  }
+
+  function renderControlGroupFilters() {
+    if (!graph) return;
+    var components = componentOptions();
+    renderChipFilter(componentList, "control-component", components, selectedComponents, "All");
+
+    var stages = stageOptions();
+    var enabled = stageFilterEnabled();
+    var stageReason = document.getElementById("stage-filter-disabled-reason");
+    if (stageFieldset) {
+      stageFieldset.classList.toggle("is-disabled", !enabled);
+      if (enabled) stageFieldset.removeAttribute("aria-disabled");
+      else stageFieldset.setAttribute("aria-disabled", "true");
+    }
+    if (stageReason) stageReason.hidden = !!enabled;
+    if (stageList) {
+      if (enabled) stageList.removeAttribute("inert");
+      else stageList.setAttribute("inert", "");
+    }
+    var stageLabel = document.getElementById("stage-filter-label");
+    if (stageLabel && enabled) stageLabel.textContent = activeStageFieldLabel();
+    if (!enabled) {
+      if (selectedStages.length) selectedStages = [];
+      if (stageList) stageList.textContent = "";
+    } else {
+      renderChipFilter(stageList, "control-stage", stages, selectedStages, "All");
+    }
+    if (stageFilterBlock) stageFilterBlock.classList.toggle("is-stage-disabled", !enabled);
+  }
+
+  function setControlSetView(next, push) {
+    if (next !== "both" && next !== "common" && next !== "sector") return;
+    if (next === controlSetView) {
+      syncToggles();
+      return;
+    }
+    controlSetView = next;
+    selectedComponents = [];
+    selectedStages = [];
+    commit(push);
+  }
+
+  function toggleComponent(id, checked, push) {
+    if (id === "all") {
+      if (!selectedComponents.length) {
+        syncToggles();
+        return;
+      }
+      selectedComponents = [];
+      commit(push);
+      return;
+    }
+    var next = selectedComponents.slice();
+    var idx = next.indexOf(id);
+    if (checked && idx === -1) next.push(id);
+    else if (!checked && idx !== -1) next.splice(idx, 1);
+    next.sort(function (a, b) { return textOrder(a, b); });
+    selectedComponents = next;
+    commit(push);
+  }
+
+  function toggleStage(id, checked, push) {
+    if (id === "all") {
+      if (!selectedStages.length) {
+        syncToggles();
+        return;
+      }
+      selectedStages = [];
+      commit(push);
+      return;
+    }
+    if (!stageFilterEnabled()) return;
+    var next = selectedStages.slice();
+    var idx = next.indexOf(id);
+    if (checked && idx === -1) next.push(id);
+    else if (!checked && idx !== -1) next.splice(idx, 1);
+    next.sort(function (a, b) { return textOrder(a, b); });
+    selectedStages = next;
     commit(push);
   }
 
@@ -4764,7 +5351,11 @@
       csvEscape: csvEscape,
       matches: matches,
       compareCitation: compareCitation,
-      obligationGroupLabel: obligationGroupLabel
+      obligationGroupLabel: obligationGroupLabel,
+      controlCatalogKind: controlCatalogKind,
+      controlGroupAllowed: controlGroupAllowed,
+      controlSetView: function () { return controlSetView; },
+      narrowChainToControlScope: narrowChainToControlScope
     };
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -4864,6 +5455,24 @@
   tapestryInput.addEventListener("change", function () {
     setTapestry(tapestryInput.checked, true);
   });
+  document.addEventListener("change", function (event) {
+    var input = event.target;
+    if (!input || input.name === "control-set") {
+      if (input && input.name === "control-set") setControlSetView(input.value, true);
+      return;
+    }
+    if (input.name === "control-component") toggleComponent(input.value, input.checked, true);
+    else if (input.name === "control-stage") toggleStage(input.value, input.checked, true);
+  });
+  if (componentFilterQuery) {
+    componentFilterQuery.addEventListener("input", applyComponentNameFilter);
+  }
+  if (componentFilterMore) {
+    componentFilterMore.addEventListener("click", function () {
+      componentListExpanded = !componentListExpanded;
+      syncComponentListExpand();
+    });
+  }
   if (activePillsEl) {
     activePillsEl.addEventListener("click", function (event) {
       var btn = event.target.closest("button.filter-pill");
@@ -4873,6 +5482,9 @@
       if (kind === "model") toggleModel(val, false, true);
       else if (kind === "layer") toggleLayer(val, false, true);
       else if (kind === "tapestry") setTapestry(false, true);
+      else if (kind === "controlset") setControlSetView("both", true);
+      else if (kind === "component") toggleComponent(val, false, true);
+      else if (kind === "stage") toggleStage(val, false, true);
       else if (kind === "query") {
         searchInput.value = "";
         linkHits = null;
@@ -5016,7 +5628,9 @@
       return item.citation && item.citation !== item.title ? item.citation + ": " + item.title : item.title;
     }), "None recorded.");
     section("Controls", chain.controls.map(function (item) {
-      return item.name + " (" + item.vertical + ":" + item.ref + (item.layer ? ", " + item.layer : "") + ")";
+      var suffix = item.vertical + ":" + item.ref + (item.layer ? ", " + item.layer : "");
+      if (item.catalog) suffix += ", catalog " + item.catalog;
+      return item.name + " (" + suffix + ")";
     }), "None recorded.");
     var personas = [];
     var counts = {};
@@ -5057,8 +5671,20 @@
     }
   }
 
+  function csvNeedsFormulaGuard(value) {
+    var s = String(value == null ? "" : value);
+    if (!s) return false;
+    var first = s.charAt(0);
+    if (first === "=" || first === "+" || first === "-" || first === "@" || first === "\t" || first === "\r") return true;
+    var trimmed = s.replace(/^[ \t\r\n]+/, "");
+    if (!trimmed) return false;
+    var lead = trimmed.charAt(0);
+    return lead === "=" || lead === "+" || lead === "-" || lead === "@" || lead === "\t" || lead === "\r";
+  }
+
   function csvEscape(value) {
     var text = value == null ? "" : String(value);
+    if (csvNeedsFormulaGuard(text)) text = "'" + text;
     if (/[",\n\r]/.test(text)) return '"' + text.replace(/"/g, '""') + '"';
     return text;
   }
@@ -5079,6 +5705,7 @@
         risk: riskDefault,
         obligation: obligationDefault,
         control: "",
+        catalog: "",
         persona: "",
         model: modelFilterLabel("All"),
         linkType: ""
@@ -5097,6 +5724,7 @@
             risk: riskDefault,
             obligation: obligationDefault,
             control: ctrl.name,
+            catalog: ctrl.catalog || controlCatalogKind(graph.hasNode(ctrl.id) ? graph.getNodeAttributes(ctrl.id) : null),
             persona: line.name,
             model: line.label,
             linkType: linkType
@@ -5108,6 +5736,7 @@
           risk: riskDefault,
           obligation: obligationDefault,
           control: ctrl.name,
+          catalog: ctrl.catalog || controlCatalogKind(graph.hasNode(ctrl.id) ? graph.getNodeAttributes(ctrl.id) : null),
           persona: "",
           model: modelFilterLabel("All"),
           linkType: linkType
@@ -5118,13 +5747,14 @@
   }
 
   function chainCsvText() {
-    var header = ["risk", "obligation", "control", "persona", "model", "link type"];
+    var header = ["risk", "obligation", "control", "catalog", "persona", "model", "link type"];
     var lines = [header.map(csvEscape).join(",")];
     chainCsvRows().forEach(function (row) {
       lines.push([
         row.risk,
         row.obligation,
         row.control,
+        row.catalog,
         row.persona,
         row.model,
         row.linkType
@@ -5299,7 +5929,7 @@
     Object.keys(catalog.threats).forEach(function (id) {
       var threat = catalog.threats[id];
       MODEL_ORDER.forEach(function (modelId) {
-        var cell = (threat.accountability || {})[modelId] || {};
+        var cell = legacyCell(threat, modelId);
         if (!cell.no_linked_control_in_model) return;
         confirmed.push(threat.name + " in " + modelId + " still names " + (personaLabel(cell.accountable_persona) || "a persona") + ". No linked control is recorded for that model.");
       });
@@ -5367,7 +5997,7 @@
       });
     });
     Object.keys(catalog.threats).forEach(function (id) {
-      var acc = catalog.threats[id].accountability || {};
+      var acc = legacyAccountability(catalog.threats[id]) || {};
       Object.keys(acc).forEach(function (modelId) {
         if (badOwner((acc[modelId] || {}).accountable_persona)) multi.push(catalog.threats[id].name + " in " + modelId);
       });
@@ -5442,7 +6072,9 @@
           };
         })
       };
+      stageOrderBySlug = {};
       data.controlFiles.forEach(function (file) {
+        stageOrderBySlug[file.slug] = officialStageValues(file.json);
         if (file.slug === "public-sector") file.short = "PUB";
         if (file.slug === "healthcare") file.short = "HCR";
         if (file.slug === "manufacturing") file.short = "MFG";

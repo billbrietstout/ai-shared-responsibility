@@ -1,5 +1,5 @@
 {
- "tm_schema_version": "0.1.0-draft",
+ "tm_schema_version": "0.2.0-draft",
  "system": {
   "disclaimer": "Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.l2o-agentic",
@@ -54,6 +54,56 @@
     "match": "clean",
     "element_id": "10185",
     "note": "Shared with Order to Cash, which also uses 3.5.4. In this example the hand-off step has one owner, Sales operations owner (placeholder). That owner releases an accepted quote. Order to Cash owns the order after the hand-off."
+   }
+  ],
+  "framework_references": [
+   {
+    "framework_id": "coso-icif-2013",
+    "edition": "2013",
+    "objective_or_principle_id": "COSO-ICIF-2013-P10",
+    "public_title": "Selects and Develops Control Activities",
+    "source_anchor": "src-reg-coso-icif-2013",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: Lead to Order needs control activities over quote, discount, and handoff to Order to Cash before an agent commits the enterprise.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": null
+   },
+   {
+    "framework_id": "cobit-2019",
+    "edition": "2019",
+    "objective_or_principle_id": "APO08",
+    "public_title": "Managed Relationships",
+    "source_anchor": "src-reg-cobit-2019",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process manages buyer and channel relationships through to an accepted quote, so Managed Relationships is the closest public COBIT objective.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": null
+   },
+   {
+    "framework_id": "cobit-7",
+    "edition": "7",
+    "objective_or_principle_id": "APO08",
+    "public_title": "APO08 (title pending COBIT 7 Basic Access check)",
+    "source_anchor": "src-reg-cobit-7",
+    "correspondence_type": "supporting",
+    "rationale_note": "Site interpretation: the process manages buyer and channel relationships through to an accepted quote. Closest public COBIT 7 objective code is APO08. The COBIT 7 title is pending ISACA Basic Access check.",
+    "provenance": "site_synthesized",
+    "watchlist_flag": true,
+    "watchlist_note": "Watchlist: recheck if COSO or ISACA publishes an official mapping to this CoSAI SRF worked example or attack class.",
+    "watchlist_reviewed_on": "2026-12-23",
+    "lifecycle_status": "active",
+    "effective_date": null,
+    "verified_on": null
    }
   ]
  },

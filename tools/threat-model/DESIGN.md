@@ -7,7 +7,7 @@ Draft for Bill Stout, Nov 16, 2026 (PT), updated later the same day for Bill's d
 | File | What it is |
 |---|---|
 | `DESIGN.md` | This document |
-| `threat-model.schema.json` | JSON Schema (draft 2020-12), version `0.1.0-draft` |
+| `threat-model.schema.json` | JSON Schema (draft 2020-12), version `0.2.0-draft` |
 | `example-o2c.yaml` / `example-o2c.json` | Agentic Order to Cash (O2C). The prototype default. |
 | `example-p2p.yaml` / `example-p2p.json` | Agentic Procure to Pay (P2P) |
 | `example-h2r.yaml` / `example-h2r.json` | Agentic Hire to Retire (H2R) |
@@ -48,7 +48,7 @@ Source: "Decisions by Bill, Nov 16, 2026" in `drafts/architecture-frameworks-srf
 
 `drafts/architecture-frameworks-srf.md` (decision 11) still records the separate graphs as approved. This file follows Bill's later decision to merge them. I did not edit that file.
 
-Bill's decision 8 (raise the v1.0 layer-name differences with the workstream: not yet) and decision 9 (recheck COBIT 7 after Nov 19) do not change the tool.
+Bill's decision 8 (raise the v1.0 layer-name differences with the workstream: not yet) still does not change the tool. Decision 9 (recheck Control Objectives for Information and Related Technologies (COBIT) 7 after Nov 19) was reviewed in Wave 1 against owner decision D1 (22 December 2026): Information Systems Audit and Control Association (ISACA) launched COBIT 7 on 19 November 2026, and the site now records both COBIT 2019 and COBIT 7 as active public-metadata editions, with Committee of Sponsoring Organizations of the Treadway Commission (COSO) Internal Control Integrated Framework (ICIF) 2013. COSO Enterprise Risk Management (ERM) 2017 and COSO 2026 generative Artificial Intelligence (AI) guidance stay deferred. American Productivity and Quality Center (APQC) Process Classification Framework (PCF) backfill on the six earlier examples stays a separate card.
 
 ## Decisions by Bill, Nov 17, 2026
 
@@ -632,6 +632,8 @@ A scoped canvas shows only that layer's assets, plus edge actors for anything ou
 Results replace the cascade. Columns are asset, lifecycle stage, threat, control, owner, side, and status. The side is customer or provider. Under AI-SaaS, an L5 provider-side control says the customer relies on the provider's attestation. The note does not invent an attestation name. The table sorts, and on a narrow screen each row stacks. JSON and YAML export include `layer_results`, `edge_links`, and the control's `party` and `attestation_note`. Those fields are optional in the schema, so older holistic files still validate.
 
 Lifecycle stages are collect, label, store, train, retrieve, write back, retain, and delete for L2, and source or select, train or tune, evaluate, sign and register, deploy or load, update or version, and retire for L5. A stage with no catalog threat is Placeholder. Retire has no supporting threat in `/data/threats.json` or in the CoSAI controls used here, so that row is Placeholder, not Proposed.
+
+Two stage questions are stored on `layer_results[].question` and shown above the placeholder line. L2 store and L2 retain ask: "How many years must this asset stay secret, and does that pass 2030 to 2035?" L5 sign and register, deploy or load, and retire ask: "Which algorithm signs and verifies this artifact? Can it be replaced without re-releasing the model?" Component types `key_store` and `cryptographic_inventory` record who owns a key store or a cryptographic inventory. They can sit on any layer. They are not SRF v1.0 components. A missing owner on either type is the same MD-03 gap as any other component.
 
 Threat ids come from `/data/threats.json`. A CoSAI Risk Map id sits beside a threat only as Proposed, because that map is the November 17 plan and is not a field in the catalog. A control id is used only when `controls.yaml` at commit `622605a` lists the Risk Map risk on that control. Each control has one accountable owner. The owner persona comes from the catalog accountability row when there is one. Otherwise the owner is Placeholder. Nothing a scoped assessment builds is Verified.
 

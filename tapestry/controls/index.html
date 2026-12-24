@@ -13,6 +13,11 @@
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="/shared/controls-browser-reader.css" />
     <style>
+      @media (min-width: 601px) {
+        #control-list.is-loading { min-height: 2612px; }
+        section[aria-label="Disclosure tiers"].is-loading { min-height: 938px; }
+      }
+
       /* ── Layout ───────────────────────────────────────────────────── */
       .browser-layout {
         display: grid;
@@ -30,25 +35,27 @@
       /* ── Hero ─────────────────────────────────────────────────────── */
       .controls-hero { padding-top: var(--sp-10); }
       .controls-hero__title {
-        font-size: var(--text-3xl);
-        font-weight: 800;
-        letter-spacing: -0.02em;
-        color: var(--slate-900);
+        font-family: var(--font-display);
+        font-size: clamp(var(--text-2xl), 4.5vw, var(--text-4xl));
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        line-height: var(--leading-tight);
+        color: var(--ink);
         margin: var(--sp-2) 0 var(--sp-2);
       }
       .controls-hero__sub {
         font-size: var(--text-sm);
-        color: var(--slate-500);
+        color: var(--slate-600);
       }
       .breadcrumb {
         font-size: var(--text-xs);
-        color: var(--slate-500);
+        color: var(--slate-600);
         display: flex;
         gap: var(--sp-2);
         align-items: center;
         flex-wrap: wrap;
       }
-      .breadcrumb a { color: var(--slate-500); }
+      .breadcrumb a { color: var(--slate-600); }
       .breadcrumb__sep { color: var(--slate-300); }
 
       /* ── Filter sidebar ───────────────────────────────────────────── */
@@ -59,7 +66,7 @@
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: var(--sp-2);
         display: block;
       }
@@ -112,7 +119,7 @@
         margin-bottom: var(--sp-4);
         flex-wrap: wrap;
       }
-      .results-count { font-size: var(--text-sm); color: var(--slate-500); }
+      .results-count { font-size: var(--text-sm); color: var(--slate-600); }
       .results-count strong { color: var(--slate-900); font-size: var(--text-base); }
       .search-input {
         padding: var(--sp-2) var(--sp-3);
@@ -166,7 +173,7 @@
       .ctrl-card__id {
         font-family: var(--font-mono, ui-monospace, monospace);
         font-size: 0.7rem;
-        color: var(--slate-500);
+        color: var(--slate-600);
         letter-spacing: 0.02em;
       }
       .ctrl-card__title {
@@ -226,7 +233,7 @@
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin-bottom: 2px;
       }
       .detail-field__value {
@@ -289,9 +296,9 @@
         font-weight: 800;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
       }
-      .tier-table td small { color: var(--slate-500); }
+      .tier-table td small { color: var(--slate-600); }
       .tier-table tr.dominated td { background: var(--dm-bg-fffbeb); }
       .score {
         display: inline-grid;
@@ -307,7 +314,7 @@
       .empty-state {
         padding: var(--sp-10);
         text-align: center;
-        color: var(--slate-500);
+        color: var(--slate-600);
         border: 1px dashed var(--slate-200);
         border-radius: 10px;
         font-size: var(--text-sm);
@@ -341,7 +348,7 @@
   <body>
     <site-nav current="framework"></site-nav>
 
-    <div class="page-body controls-browser">
+    <main id="main" class="page-body controls-browser">
 
       <div class="controls-hero" data-llm="summary">
         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -353,7 +360,7 @@
         </nav>
         <h1 class="controls-hero__title">Federated consortium accountability controls</h1>
         <p class="controls-hero__sub" id="hero-sub">Loading&hellip;</p>
-        <p style="font-size:var(--text-xs);color:var(--slate-500);margin-top:var(--sp-3);max-width:70ch;">
+        <p style="font-size:var(--text-xs);color: var(--slate-600);margin-top:var(--sp-3);max-width:70ch;">
           A federation of peer institutions cannot use the customer-and-provider roles that
           the other control sets on this site assume. Every layer here divides into two
           governing domains instead: a Shared Commons that stays open and independently
@@ -368,8 +375,7 @@
       <div class="note-box" role="note"
            style="background:var(--dm-bg-fffbeb);border:1px solid var(--dm-bd-fbbf24);color:var(--dm-fg-78350f);">
         <strong style="color:var(--dm-fg-92400e);">Proposed extension, and the source is still in draft.</strong>
-        This control set is not part of CoSAI SRF v1.0 and has not been endorsed by CoSAI or
-        by the AI Alliance. Its source documents carry status <em>Proposed</em> and name a
+        This control set is a proposed extension by this site. Its source documents carry status <em>Proposed</em> and name a
         Tapestry Governance Committee that is not yet seated, so several controls below
         record a duty whose mechanism the source leaves unresolved. Those are marked
         <span class="pill pill--open">Open</span>. Where two source documents state
@@ -388,7 +394,7 @@
         <code>build/verify_tapestry_accountability.py</code>.
       </div>
 
-      <section aria-label="Disclosure tiers" data-llm="disclosure-tiers"
+      <section class="is-loading" aria-label="Disclosure tiers" data-llm="disclosure-tiers"
                style="margin-bottom:var(--sp-8)">
         <h2 style="font-size:var(--text-xl);font-weight:750;color:var(--slate-900);margin:0 0 var(--sp-2)">
           The five disclosure tiers, on two axes
@@ -514,14 +520,14 @@
             <p class="results-hint">Use Details on a row to open the threshold and the accountable persona.</p>
           </div>
 
-          <div class="control-list" id="control-list">
+          <div class="control-list is-loading" id="control-list">
             <div class="empty-state"><strong>Loading controls&hellip;</strong></div>
           </div>
 
         </section>
 
       </div>
-    </div>
+    </main>
 
     <site-footer></site-footer>
     <script src="/shared/components.js"></script>
@@ -532,6 +538,7 @@
   "use strict";
 
   const CBD = window.ControlsBrowserDisplay;
+  CBD.initHashDeepLink();
 
   let schema = null;
   let allControls = [];
@@ -582,12 +589,15 @@
       updateCounts();
       wireFilters();
       render();
-      openFromHash();
+      CBD.openCardFromHash();
     })
     .catch(() => {
-      document.getElementById("control-list").innerHTML =
+      const list = document.getElementById("control-list");
+      list.innerHTML =
         `<div class="empty-state"><strong>Could not load controls</strong>` +
         `/data/tapestry-controls.json is not reachable.</div>`;
+      list.classList.remove("is-loading");
+      document.querySelector('section[aria-label="Disclosure tiers"]')?.classList.remove("is-loading");
     });
 
   // ── Tier reference table ───────────────────────────────────────────────
@@ -613,6 +623,7 @@
         <td><small>${escHtml(t.limit)}</small></td>
       </tr>`).join("");
     document.getElementById("tier-tbody").innerHTML = rows;
+    document.querySelector('section[aria-label="Disclosure tiers"]')?.classList.remove("is-loading");
     document.getElementById("frontier-note").textContent = schema.tier_frontier_note;
   }
 
@@ -687,25 +698,15 @@
     if (results.length === 0) {
       list.innerHTML = `<div class="empty-state"><strong>No controls match</strong>` +
         `Try adjusting the filters or clearing your search.</div>`;
+      list.classList.remove("is-loading");
       return;
     }
 
     list.innerHTML = results.map(cardHTML).join("");
+    list.classList.remove("is-loading");
 
-    list.querySelectorAll(".ctrl-card").forEach(card => {
-      const header = card.querySelector(".ctrl-card__header");
-      const toggle = () => {
-        card.classList.toggle("open");
-        header.setAttribute("aria-expanded", card.classList.contains("open") ? "true" : "false");
-      };
-      header.addEventListener("click", e => {
-        if (e.target.closest(".ctrl-card__permalink")) return;
-        toggle();
-      });
-      header.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
-      });
-    });
+    CBD.wireExpandableCards(list);
+    CBD.openCardFromHash();
   }
 
   function tierById(id) {
@@ -762,7 +763,7 @@
 
     return `
       <article class="ctrl-card" id="${escHtml(c.id)}" data-id="${escHtml(c.id)}">
-        <div class="ctrl-card__header" role="button" tabindex="0" aria-expanded="false">
+        <div class="ctrl-card__header">
           <div class="ctrl-card__layer-badge layer-${escHtml(c.layer)}">${escHtml(c.layer)}</div>
           <div class="ctrl-card__meta">
             <div class="ctrl-card__id">${escHtml(c.id)}<button class="ctrl-card__permalink"
@@ -775,11 +776,11 @@
               <span class="pill pill--${STATUS_PILL[c.implementation_status]}">${escHtml(STATUS_LABEL[c.implementation_status])}</span>
             </div>
           </div>
-          <span class="card-expand">
+          <button type="button" class="card-expand" aria-expanded="false">
             <span class="card-expand__show">Details</span>
             <span class="card-expand__hide">Hide</span>
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-          </span>
+          </button>
         </div>
         <div class="ctrl-card__detail">
           <p class="ctrl-desc">${escHtml(c.description)}</p>
@@ -839,7 +840,7 @@
             </div>
             <div class="sub-block__body">
               <p>${escHtml(tier.evidence_seen_by)}</p>
-              <p style="margin-top:var(--sp-2);color:var(--slate-500)">
+              <p style="margin-top:var(--sp-2);color: var(--slate-600)">
                 Floor for a ${escHtml(c.property_class)} claim is
                 <strong>${escHtml(tierById(pclass.minimum_tier).label)}</strong>.
                 ${escHtml(pclass.rationale)}
@@ -882,16 +883,6 @@
       searchQuery = e.target.value.trim();
       render();
     });
-  }
-
-  function openFromHash() {
-    const id = decodeURIComponent(location.hash.replace(/^#/, ""));
-    if (!id) return;
-    const card = document.getElementById(id);
-    if (!card) return;
-    card.classList.add("open");
-    card.querySelector(".ctrl-card__header").setAttribute("aria-expanded", "true");
-    card.scrollIntoView({ block: "center" });
   }
 
 })();
