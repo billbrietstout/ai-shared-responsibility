@@ -288,10 +288,12 @@ check("page offers the three download buttons",
   indexHtml.indexOf(">Markdown (.md)<") !== -1 &&
   indexHtml.indexOf(">Spreadsheet (.csv)<") !== -1);
 check("page loads the zip library and the shared record locally",
-  indexHtml.indexOf('src="vendor/fflate-0.8.4.umd.js"') !== -1 &&
-  indexHtml.indexOf('src="export-record.js"') !== -1 &&
-  indexHtml.indexOf('src="pdf-threat-links.js"') < indexHtml.indexOf('src="export-record.js"') &&
-  indexHtml.indexOf('src="export-record.js"') < indexHtml.indexOf('src="app.js"'));
+  /src="vendor\/fflate-0\.8\.4\.umd\.js(?:\?v=[0-9a-f]{8,12})?"/.test(indexHtml) &&
+  /src="export-record\.js(?:\?v=[0-9a-f]{8,12})?"/.test(indexHtml) &&
+  indexHtml.search(/src="pdf-threat-links\.js(?:\?v=[0-9a-f]{8,12})?"/) <
+    indexHtml.search(/src="export-record\.js(?:\?v=[0-9a-f]{8,12})?"/) &&
+  indexHtml.search(/src="export-record\.js(?:\?v=[0-9a-f]{8,12})?"/) <
+    indexHtml.search(/src="app\.js(?:\?v=[0-9a-f]{8,12})?"/));
 check("button markup does not point at a network host",
   indexHtml.indexOf("cdn.") === -1 && indexHtml.indexOf("unpkg") === -1 && indexHtml.indexOf("jsdelivr") === -1);
 

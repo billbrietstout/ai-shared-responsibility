@@ -2516,11 +2516,59 @@
     return JSON.stringify(current) !== JSON.stringify(base);
   }
 
+  function hydratePersistedRecord(parsed) {
+    state = normalizeState(assignAllowlistedState(parsed));
+    if (DATA.layers) {
+      DATA.layers.forEach(function (layer) { ensureLayerState(layer); });
+    }
+    return persistableState();
+  }
+
+  function persistedRecordHasEntries() {
+    if (!freshBaseline) return false;
+    var saved = state;
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return false;
+      var current = normalizeComparableRecord(hydratePersistedRecord(parsed));
+      var base = normalizeComparableRecord(freshBaseline);
+      return JSON.stringify(current) !== JSON.stringify(base);
+    } catch (e) {
+      return false;
+    } finally {
+      state = saved;
+    }
+  }
+
+  function shouldConfirmReplace() {
+    return recordHasEntries() || persistedRecordHasEntries();
+  }
+
   /* ---------- export / import ---------- */
   function exportJSON() {
     var payload = activeExportState();
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     downloadBlob(blob, fileSlug() + ".json");
+  }
+
+  function exportCurrentOrPersistedJSON() {
+    if (recordHasEntries() || !persistedRecordHasEntries()) {
+      exportJSON();
+      return;
+    }
+    var saved = state;
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      hydratePersistedRecord(JSON.parse(raw));
+      exportJSON();
+    } catch (e) {
+      state = saved;
+      exportJSON();
+    } finally {
+      state = saved;
+    }
   }
 
   function activeExportState() {
@@ -2816,10 +2864,31 @@
     box.hidden = false;
   }
 
+  function scrollSampleBannerIntoView() {
+    var box = $("#sample-banner");
+    if (!box || box.hidden) return;
+    measureStickyOffset();
+    var margin = 16;
+    var navBottom = stickyNavBottom();
+    var topLimit = navBottom > 0 ? navBottom + margin : margin;
+    var bottomLimit = window.innerHeight - mobileBarClearance();
+    var rect = box.getBoundingClientRect();
+    var dy = 0;
+    if (rect.bottom > bottomLimit) dy = rect.bottom - bottomLimit;
+    if ((rect.top - dy) < topLimit) dy = rect.top - topLimit;
+    if (dy) instantScrollBy(dy);
+  }
+
   function focusSampleBanner() {
     var title = $("#sample-banner-title");
-    if (!title || ($("#sample-banner") && $("#sample-banner").hidden)) return;
-    try { title.focus(); } catch (e) { /* ignore */ }
+    var box = $("#sample-banner");
+    if (!title || !box || box.hidden) return;
+    try {
+      title.focus({ preventScroll: true });
+    } catch (e) {
+      try { title.focus(); } catch (e2) { /* ignore */ }
+    }
+    scrollSampleBannerIntoView();
   }
 
   function applyImportedRecord(data, sampleId) {
@@ -2898,7 +2967,7 @@
       }
     }
     download.addEventListener("click", function () {
-      exportJSON();
+      exportCurrentOrPersistedJSON();
       announceSample("Downloaded current JSON.");
       try { cancel.focus(); } catch (e) { /* ignore */ }
     });
@@ -2962,7 +3031,7 @@
         focusSampleBanner();
       }
     }
-    if (recordHasEntries()) {
+    if (shouldConfirmReplace()) {
       confirmReplaceRecord({
         title: replaceOpts.title,
         message: replaceOpts.message,
@@ -4471,6 +4540,7 @@
       if (window.innerWidth > 880) return;
       var node = event.target;
       if (!node || !node.getBoundingClientRect) return;
+      if (node.id === "sample-banner-title" || (node.closest && node.closest("#sample-banner"))) return;
       var bar = $("#mobile-summary-bar");
       if (!bar || bar.hidden) return;
       var rect = node.getBoundingClientRect();
@@ -4527,11 +4597,28 @@
     return false;
   }
 
+  var SAVED_RECORD_STALE_MESSAGE =
+    "This page is out of date because another tab changed the saved scoping record. Reload this page to see the latest saved record before you make further edits. The form on this tab was not changed.";
+
   function showRtStale() {
     var node = $("#dc-tab-status");
     if (!node) return;
     node.hidden = false;
     node.textContent = dc().STALE_TAB_MESSAGE;
+  }
+
+  function showSavedRecordStale() {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = SAVED_RECORD_STALE_MESSAGE;
+  }
+
+  function wireSavedRecordStorage() {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    window.addEventListener("storage", function (ev) {
+      if (ev.key === STORE_KEY || ev.key === null) showSavedRecordStale();
+    });
   }
 
   function hideRtStale() {
@@ -5052,6 +5139,7 @@
       rerenderAll();
       captureFreshBaseline();
       wireButtons();
+      wireSavedRecordStorage();
       renderSampleBanner();
       measureStickyOffset();
       syncMobileSummaryPlacement();
@@ -5062,9 +5150,11 @@
 
   window.SrfRedteamScopeTest = {
     recordHasEntries: function () { return recordHasEntries(); },
+    persistedRecordHasEntries: function () { return persistedRecordHasEntries(); },
     persistableState: function () { return persistableState(); },
     freshBaseline: function () { return freshBaseline; },
-    ensureGuard: function () { return ensureRtGuard(); }
+    ensureGuard: function () { return ensureRtGuard(); },
+    savedRecordStaleMessage: SAVED_RECORD_STALE_MESSAGE
   };
 
   if (document.readyState === "loading") {

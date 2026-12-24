@@ -1,8 +1,8 @@
 {
   "header": {
     "schema_version": "research-provenance-registry/0.1",
-    "registry_version": "rpr-2026.12.23.4",
-    "built_on": "2026-12-23",
+    "registry_version": "rpr-2026.12.24.1",
+    "built_on": "2026-12-24",
     "publication_hold": false,
     "gate_g10_status": "public-derived-view-internal-index-held",
     "repo_commit": "97b5f621017f8004f2a187a2a6c69b4b9cd0d898",
@@ -15,7 +15,7 @@
         {
           "path": "build/fixtures/whitepapers.json",
           "role": "inventory-source",
-          "sha256": "a07f5f12c94a8afeeaff6bcebc54ca5c2ec7d1a4fb4419bd68e983fcae95a7dc"
+          "sha256": "e8c0e984679a710de69305de35b5011b508a8323780d7805e2133c8d39974776"
         },
         {
           "path": "data/ai-agentic-principles.json",
@@ -30,7 +30,7 @@
         {
           "path": "data/research-provenance-overlay.json",
           "role": "provenance-control",
-          "sha256": "6ee47728ad729cebecc2dc5806792347d7c3cd7d778e9d7dc62fe4876e3e0e2e"
+          "sha256": "9eb94df697c5cfc2e0e7bc31de92366b3a3780885875417ff983be9dc5e9720c"
         },
         {
           "path": "data/research-provenance-schedule.json",
@@ -55,17 +55,17 @@
         {
           "path": "data/whitepaper-inventory.slim.json",
           "role": "inventory-projection",
-          "sha256": "865c8ed8e5ff1d43f1c197cc53dfeb253b669d61b500f4079b0b51d6aebfb3dc"
+          "sha256": "323156c6aecc7b3f4d3ddce73bf771d1bec83e3fd57b09cf867fc8f88c5c496a"
         },
         {
           "path": "data/whitepapers.json",
           "role": "inventory-projection",
-          "sha256": "39c37c389dd8eda3dc0a92d9f477d257393f6635e4b3d8b21121ae3dfebf96ef"
+          "sha256": "1a4c17971832b338f98b00ce3f174ba6743b716d4c5c35250549505b86d5b1e9"
         },
         {
           "path": "data/whitepapers.slim.json",
           "role": "inventory-projection",
-          "sha256": "dc016364c06118fb84744cf58e03909fb8a747e6e860142a3036ae85443f5f92"
+          "sha256": "66857fe7c69564864db54cbdde0d456d2343480a672eed2d70a131a9344ded24"
         },
         {
           "path": "research/03-gap-mapping.md",
@@ -102,18 +102,23 @@
         "version": "rpr-2026.12.23.4",
         "change_type": "g10-header-update",
         "summary": "Mark the three public data/ derived provenance files as public-safe derived views containing no held working internal gap status field. .github/research-index/ stays held with publication_hold true and gate_g10_status held-local-staging-only."
+      },
+      {
+        "version": "rpr-2026.12.24.1",
+        "change_type": "source-lineage",
+        "summary": "Apply overlay source_lineage after D8 kind resolution so WP-0627 is secondary-web-summary with origin_id and derived_from on registry records. Public records omit optional lineage keys."
       }
     ],
     "counts": {
-      "crosswalk_identities": 650,
-      "public_registry_records": 647,
+      "crosswalk_identities": 651,
+      "public_registry_records": 648,
       "d7_dropped": [
         "src-2",
         "src-3",
         "src-4"
       ],
       "catalog_entries_read": 178,
-      "papers_read": 544
+      "papers_read": 545
     },
     "corpus_dates": {
       "corpus_cutoff": "2026-12-08",
@@ -14306,6 +14311,39 @@
       "watchlist": false
     },
     {
+      "canonical_source_id": "WP-0627",
+      "aliases": [
+        "WP-0627"
+      ],
+      "title": "The ARTEX Report",
+      "publisher": "Unsupervised Learning",
+      "org": "Unsupervised Learning",
+      "publication_date": "December 18, 2026",
+      "date_precision": "day",
+      "source_version": "",
+      "url": "https://aboutartex.ai/report/",
+      "provenance_class": "external-source",
+      "sdp_provenance": "published_source",
+      "source_kind": "secondary-web-summary",
+      "access_depth": "inventory-only",
+      "reviewed_on": "",
+      "verified_on": null,
+      "boundary_class": "public-open",
+      "lifecycle_state": "active",
+      "link_status": "unchecked",
+      "link_checked_on": "",
+      "catalog_origin": "",
+      "in_public_registry": true,
+      "registry_exclusion_reason": "",
+      "tier": null,
+      "tier_status": null,
+      "watchlist": false,
+      "origin_id": "url:https://aboutartex.ai/report/",
+      "derived_from": [
+        "unindexed-public-cases:artex-report-14-cases"
+      ]
+    },
+    {
       "canonical_source_id": "ext-arxiv-2603-04259",
       "aliases": [
         "arXiv:2603.04259",
@@ -19651,7 +19689,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-zero-standing-privilege.q1",
@@ -19684,7 +19722,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-zero-standing-privilege.q2",
@@ -19748,7 +19786,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-ephemeral-execution.q1",
@@ -19781,7 +19819,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-human-oversight.q1",
@@ -19814,7 +19852,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-observability.q1",
@@ -19847,7 +19885,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-untrusted-input.q1",
@@ -19880,7 +19918,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-mcp-security.q1",
@@ -19913,7 +19951,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-supply-chain.q1",
@@ -19946,7 +19984,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-shared-responsibility.q1",
@@ -19979,7 +20017,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-emerging-risk-models.q1",
@@ -20012,7 +20050,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-supply-chain-provenance.q1",
@@ -20045,7 +20083,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-adversarial-ml.q1",
@@ -20078,7 +20116,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-risk-governance.q1",
@@ -20111,7 +20149,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-data-security.q1",
@@ -20144,7 +20182,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-incident-response.q1",
@@ -20177,7 +20215,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-llm-appsec.q1",
@@ -20210,7 +20248,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-enterprise-readiness.q1",
@@ -20243,7 +20281,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-decommissioning-availability.q1",
@@ -20276,7 +20314,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-decommissioning-availability.q2",
@@ -20309,7 +20347,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-human-factors.q1",
@@ -20342,7 +20380,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-human-factors.q2",
@@ -20375,7 +20413,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-post-quantum-cryptography.q1",
@@ -20408,7 +20446,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     },
     {
       "canonical_source_id": "gap-post-quantum-cryptography.q2",
@@ -20441,7 +20479,7 @@
       "watchlist": true,
       "record_role": "site-synthesized-gap",
       "watchlist_note": "Site-synthesized research question awaiting a verified published match.",
-      "watchlist_reviewed_on": "2026-12-23"
+      "watchlist_reviewed_on": "2026-12-24"
     }
   ],
   "public_records": [
@@ -31260,6 +31298,28 @@
       "aliases_note": "Aliases of one work count as one source."
     },
     {
+      "canonical_source_id": "WP-0627",
+      "aliases": [
+        "WP-0627"
+      ],
+      "title": "The ARTEX Report",
+      "publisher": "Unsupervised Learning",
+      "publication_date": "December 18, 2026",
+      "date_precision": "day",
+      "source_version": "",
+      "url": "https://aboutartex.ai/report/",
+      "provenance_class": "external-source",
+      "sdp_provenance": "published_source",
+      "source_kind": "secondary-web-summary",
+      "access_depth": "inventory-only",
+      "reviewed_on": "",
+      "verified_on": null,
+      "boundary_class": "public-open",
+      "lifecycle_state": "active",
+      "link_status": "unchecked",
+      "aliases_note": "Aliases of one work count as one source."
+    },
+    {
       "canonical_source_id": "ext-arxiv-2603-04259",
       "aliases": [
         "arXiv:2603.04259",
@@ -35260,7 +35320,7 @@
     }
   ],
   "public_counts": {
-    "public_source_records": 647,
+    "public_source_records": 648,
     "assessment_pending": 1,
     "published_open": 4,
     "published_partially_addressed": 0,

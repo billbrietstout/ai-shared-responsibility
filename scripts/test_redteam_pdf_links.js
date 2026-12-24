@@ -49,8 +49,9 @@ const appJs = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "ut
 const indexHtml = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/index.html"), "utf8");
 check("the PDF tool uses the link module", appJs.indexOf("SrfPdfThreatLinks") !== -1);
 check("the page loads the link module before the app",
-  indexHtml.indexOf('src="pdf-threat-links.js"') !== -1 &&
-  indexHtml.indexOf('src="pdf-threat-links.js"') < indexHtml.indexOf('src="app.js"'));
+  /src="pdf-threat-links\.js(?:\?v=[0-9a-f]{8,12})?"/.test(indexHtml) &&
+  indexHtml.search(/src="pdf-threat-links\.js(?:\?v=[0-9a-f]{8,12})?"/) <
+    indexHtml.search(/src="app\.js(?:\?v=[0-9a-f]{8,12})?"/));
 
 let copied = true;
 let allow = true;
