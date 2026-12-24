@@ -417,7 +417,13 @@ def main(argv=None):
                 category = cat
                 break
         if category:
+            details = []
+            for r in results:
+                if not r["passed"] and r.get("detail"):
+                    details.append(r["detail"])
             print(category)
+            if details:
+                print(f"{category}: {details[0]}")
         sys.exit(1)
 
 

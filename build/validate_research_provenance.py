@@ -337,25 +337,22 @@ def run_n_checks(repo, registry=None):
     n21_ok = bool(registry["header"].get("changelog")) and bool(registry["header"].get("registry_version"))
     check_row(results, "N-21", "Versioning", n21_ok, severity="warn")
 
-    # N-22 regenerate
+    # N-22 regenerate. A missing overlay pin must not abort later N-23a reporting.
+    n22_ok = True
+    n22_detail = ""
     with tempfile.TemporaryDirectory() as td:
-        subprocess.check_call(
-            [sys.executable, os.path.join(HERE, "build_research_provenance_registry.py"), "--repo-root", repo, "--out", os.path.join(td, "reg.json")],
-            stdout=subprocess.DEVNULL,
-        )
-        rebuilt = load(os.path.join(td, "reg.json"))
-        left = copy.deepcopy(registry)
-        right = copy.deepcopy(rebuilt)
-        left["header"].pop("repo_commit", None)
-        right["header"].pop("repo_commit", None)
-        # committed file includes current commit; rebuild uses same HEAD
-        n22_ok = json.dumps(registry, sort_keys=True) == json.dumps(rebuilt, sort_keys=True)
-        if not n22_ok:
-            # allow commit field only difference if rebuild ran in same repo
-            registry_cmp = copy.deepcopy(registry)
-            rebuilt_cmp = copy.deepcopy(rebuilt)
-            n22_ok = json.dumps(registry_cmp, sort_keys=True) == json.dumps(rebuilt_cmp, sort_keys=True)
-    check_row(results, "N-22", "Generated view parity", n22_ok)
+        try:
+            subprocess.check_call(
+                [sys.executable, os.path.join(HERE, "build_research_provenance_registry.py"), "--repo-root", repo, "--out", os.path.join(td, "reg.json")],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            rebuilt = load(os.path.join(td, "reg.json"))
+            n22_ok = json.dumps(registry, sort_keys=True) == json.dumps(rebuilt, sort_keys=True)
+        except (subprocess.CalledProcessError, OSError, ValueError, json.JSONDecodeError) as exc:
+            n22_ok = False
+            n22_detail = str(exc)
+    check_row(results, "N-22", "Generated view parity", n22_ok, n22_detail)
 
     n23a_fails = inventory_inputs.check_n23a_headers(ri.get("header"), registry.get("header"), overlay)
     check_row(
@@ -469,7 +466,13 @@ def main(argv=None):
                 category = cat
                 break
         if category:
+            details = []
+            for r in failed:
+                if r.get("detail"):
+                    details.append(r["detail"])
             print(category)
+            if details:
+                print(f"{category}: {details[0]}")
         sys.exit(1)
 
 

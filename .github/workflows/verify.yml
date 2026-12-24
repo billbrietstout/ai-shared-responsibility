@@ -96,6 +96,10 @@ jobs:
           python3 build/test_research_provenance.py
           python3 build/validate_research_index.py
           python3 build/validate_research_provenance.py
+          python3 build/test_n23_inputs.py
+          python3 build/test_inventory_transitions.py
+          python3 build/test_g10_served.py
+          python3 build/test_check_deployment.py
 
       - name: Hard Gate G10 served-set scanner (Section 7.1)
         run: python3 build/check_g10_served.py --repo-root .

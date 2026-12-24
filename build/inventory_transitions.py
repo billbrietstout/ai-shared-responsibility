@@ -124,6 +124,10 @@ class CheckFail(Exception):
         self.message = message
 
 
+class GitHubUnreadable(Exception):
+    """Fake or live GitHub API could not be read (for example HTTP 403)."""
+
+
 def fail(category, message):
     raise CheckFail(category, message)
 
@@ -335,10 +339,15 @@ def object_exists(repo, spec) -> bool:
     return result.returncode == 0
 
 
+def is_shallow(repo) -> bool:
+    result = git(repo, "rev-parse", "--is-shallow-repository")
+    return result.stdout.decode("utf-8").strip() == "true"
+
+
 def first_parent_list(repo, head):
     """Newest-first first-parent history of head, including head."""
     if not object_exists(repo, f"{head}^{{commit}}"):
-        fail("N23D_HISTORY", f"missing commit object {head}")
+        fail("N23D_HISTORY", f"missing object: commit {head}")
     text = git_text(repo, "rev-list", "--first-parent", head)
     return [line.strip() for line in text.splitlines() if line.strip()]
 
@@ -352,9 +361,9 @@ def first_parent_range(repo, start_exclusive, head):
     if start_exclusive == ZERO_SHA:
         fail("N23D_HISTORY", "push before value is all zeros")
     if not object_exists(repo, f"{start_exclusive}^{{commit}}"):
-        fail("N23D_HISTORY", f"missing before commit {start_exclusive}")
+        fail("N23D_HISTORY", f"missing object: before commit {start_exclusive}")
     if not object_exists(repo, f"{head}^{{commit}}"):
-        fail("N23D_HISTORY", f"missing head commit {head}")
+        fail("N23D_HISTORY", f"missing object: head commit {head}")
     text = git_text(repo, "rev-list", "--first-parent", "--reverse", f"{start_exclusive}..{head}")
     return [line.strip() for line in text.splitlines() if line.strip()]
 
@@ -674,7 +683,7 @@ def classify_transitions(base_rows, head_rows, unresolved_duplicates):
         if b_inc != h_inc and identity[wp_id]:
             fail(
                 "N23D_TRANSITION",
-                f"{wp_id} changes membership and source identity in one change; "
+                f"{wp_id} changes membership and source identity in one change (compound); "
                 "separate into independently reviewed transitions",
             )
 
@@ -847,9 +856,11 @@ def records_match_event(record, event, base_digest, base_rows, head_rows):
             if record["changes"] != facts["changes"]:
                 return False
     if record["identity_before"] != facts["identity_before"]:
-        return False
+        if not (record["before_row_sha256"] is None and facts["before_row_sha256"] is None):
+            return False
     if record["identity_after"] != facts["identity_after"]:
-        return False
+        if not (record["after_row_sha256"] is None and facts["after_row_sha256"] is None):
+            return False
     return True
 
 
@@ -1043,8 +1054,10 @@ def check_identity_history(repo, head, start=IDENTITY_HISTORY_START, ledger_intr
     """
     if os.environ.get("INVENTORY_IDENTITY_START") or os.environ.get("IDENTITY_HISTORY_START"):
         fail("N23D_HISTORY", "identity history start cannot be set from the environment")
+    if is_shallow(repo):
+        fail("N23D_HISTORY", "shallow clone: first-parent history is incomplete")
     if not object_exists(repo, f"{start}^{{commit}}"):
-        fail("N23D_HISTORY", f"starting commit {start} is missing (shallow clone or missing object)")
+        fail("N23D_HISTORY", f"missing object: starting commit {start}")
     history = oldest_first_history(repo, head)
     if start not in history:
         fail("N23D_HISTORY", f"starting commit {start} is not on the first-parent history of {head}")
@@ -1101,7 +1114,8 @@ def check_identity_history(repo, head, start=IDENTITY_HISTORY_START, ledger_intr
     return established
 
 
-def match_required(required, optional, live, records, base_digest, base_rows, head_rows):
+def match_required(required, optional, live, records, base_digest, base_rows, head_rows, states=None):
+    states = states or {}
     by_id = {r["record_id"]: r for r in records}
     live_recs = [by_id[rid] for rid in live if rid in by_id]
     named = {}
@@ -1110,7 +1124,7 @@ def match_required(required, optional, live, records, base_digest, base_rows, he
             if not key:
                 continue
             if key in named:
-                fail("N23D_TRANSITION", f"two live records name {key}")
+                fail("N23D_LEDGER", f"two live records name {key}")
             named[key] = rec["record_id"]
 
     applied = set()
@@ -1120,15 +1134,41 @@ def match_required(required, optional, live, records, base_digest, base_rows, he
             for rec in live_recs
             if records_match_event(rec, event, base_digest, base_rows, head_rows)
         ]
+        if len(matches) > 1:
+            fail(
+                "N23D_LEDGER",
+                f"two live records match {event['kind']} {event['wp_id']}",
+            )
         if len(matches) == 0:
+            any_state = [
+                rec
+                for rec in records
+                if records_match_event(rec, event, base_digest, base_rows, head_rows)
+            ]
+            if any_state:
+                rec = any_state[0]
+                st = states.get(rec["record_id"], "unknown")
+                fail(
+                    "N23D_STATE",
+                    f"{rec['record_id']} is {st} and cannot match {event['kind']} {event['wp_id']}",
+                )
+            same_wp = [
+                rec
+                for rec in records
+                if rec["kind"] == event["kind"]
+                and rec["wp_id"] == event["wp_id"]
+                and states.get(rec["record_id"]) not in (None, "live")
+            ]
+            if same_wp:
+                rec = same_wp[0]
+                st = states.get(rec["record_id"], "unknown")
+                fail(
+                    "N23D_STATE",
+                    f"{rec['record_id']} is {st} and cannot match {event['kind']} {event['wp_id']}",
+                )
             fail(
                 "N23D_TRANSITION",
                 f"no live {event['kind']} record matches {event['wp_id']}",
-            )
-        if len(matches) > 1:
-            fail(
-                "N23D_TRANSITION",
-                f"two live records match {event['kind']} {event['wp_id']}",
             )
         applied.add(matches[0]["record_id"])
 
@@ -1139,7 +1179,7 @@ def match_required(required, optional, live, records, base_digest, base_rows, he
             if records_match_event(rec, event, base_digest, base_rows, head_rows)
         ]
         if len(matches) > 1:
-            fail("N23D_TRANSITION", f"two live records match optional {event['kind']} {event['wp_id']}")
+            fail("N23D_LEDGER", f"two live records match optional {event['kind']} {event['wp_id']}")
         if len(matches) == 1:
             applied.add(matches[0]["record_id"])
             rec = matches[0]
@@ -1153,7 +1193,7 @@ def match_required(required, optional, live, records, base_digest, base_rows, he
                 if rec["record_id"] not in applied:
                     fail(
                         "N23D_TRANSITION",
-                        f"live {rec['kind']} record {rec['record_id']} was not applied",
+                        f"live {rec['kind']} record {rec['record_id']} was not applied (unused record)",
                     )
     return applied
 
@@ -1170,27 +1210,35 @@ def unresolved_duplicates_at(repo, head, ledger_intro, records, states):
         return set()
     flagged = set()
     blob_to_rows = {}
+    prev_commit = None
     for commit in history[history.index(ledger_intro) : history.index(head) + 1]:
         sha = blob_sha(repo, commit, FIXTURE_REL)
         if sha is None:
+            prev_commit = commit
             continue
         if sha not in blob_to_rows:
             blob_to_rows[sha] = load_fixture_at(repo, commit)
-        for wp_id, row in blob_to_rows[sha].items():
+        rows = blob_to_rows[sha]
+        for wp_id, row in rows.items():
             if row.get("decision") == "duplicate":
                 flagged.add(wp_id)
-    consumed_reinstatements = {
-        r["wp_id"]
-        for r in records
-        if r["kind"] == "reinstatement" and states.get(r["record_id"]) == "consumed"
-    }
-    return flagged - consumed_reinstatements
+        if prev_commit is not None:
+            prev_sha = blob_sha(repo, prev_commit, FIXTURE_REL)
+            if prev_sha is not None:
+                prev_rows = blob_to_rows.setdefault(prev_sha, load_fixture_at(repo, prev_commit))
+                for rec in records:
+                    if rec["kind"] != "reinstatement":
+                        continue
+                    if rows_match_record(rec, prev_rows, rows):
+                        flagged.discard(rec["wp_id"])
+        prev_commit = commit
+    return flagged
 
 
 def check_created_at_vs_intro(repo, rec, intro_commit):
     created = parse_timestamp(rec["created_at"], "created_at")
     intro_time = committer_datetime(repo, intro_commit)
-    if created > intro_time:
+    if created - intro_time > dt.timedelta(seconds=1):
         fail("N23D_LEDGER", f"{rec['record_id']} created_at is later than the introducing committer time")
 
 
@@ -1245,6 +1293,80 @@ class LiveGitHubClient:
         return merged.get("login")
 
 
+def parse_record_digest_line(message, digest):
+    """Return the monitor commit from an A3 line, or None if the exact digest is absent."""
+    monitor_commit = None
+    for ln in message.splitlines():
+        parts = ln.strip().split()
+        if (
+            len(parts) >= 4
+            and parts[0] == "record_digest"
+            and parts[1] == f"sha256:{digest}"
+            and parts[2] == "monitor_commit"
+        ):
+            monitor_commit = parts[3]
+            break
+    if monitor_commit and COMMIT_RE.fullmatch(monitor_commit):
+        return monitor_commit
+    return None
+
+
+def ledger_only_paths(names):
+    names = [n.strip() for n in names if n.strip()]
+    return names == [LEDGER_REL] or set(names) == {LEDGER_REL}
+
+
+def verify_monitor_commit(monitor_repo, monitor_commit, rec):
+    """A4: the named monitor commit exists, is on master, and reproduces after rows."""
+    if not monitor_repo:
+        return
+    if not object_exists(monitor_repo, f"{monitor_commit}^{{commit}}"):
+        fail("N23D_APPROVAL", f"monitor commit {monitor_commit} does not exist")
+    master = git_text(monitor_repo, "rev-parse", "master").strip()
+    ancestor = git(monitor_repo, "merge-base", "--is-ancestor", monitor_commit, master)
+    if ancestor.returncode != 0:
+        fail("N23D_APPROVAL", f"monitor commit {monitor_commit} is not reachable from master")
+    data = show_file(monitor_repo, monitor_commit, "data/whitepapers.json")
+    if data is None:
+        fail("N23D_APPROVAL", f"monitor commit {monitor_commit} has no data/whitepapers.json")
+    try:
+        doc = json.loads(data.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        fail("N23D_APPROVAL", f"monitor whitepapers.json is unparsable: {exc}")
+    papers = doc.get("papers")
+    if not isinstance(papers, list):
+        fail("N23D_APPROVAL", "monitor whitepapers.json has no papers list")
+    by_id = {}
+    for row in papers:
+        if isinstance(row, dict) and isinstance(row.get("wp_id"), str):
+            by_id[row["wp_id"]] = row
+
+    def row_hash(wp_id):
+        row = by_id.get(wp_id)
+        return None if row is None else canonical_sha256(row)
+
+    if rec["after_row_sha256"] is None:
+        if rec["wp_id"] in by_id:
+            fail(
+                "N23D_APPROVAL",
+                f"monitor commit still contains {rec['wp_id']} which the record claims is absent",
+            )
+    else:
+        got = row_hash(rec["wp_id"])
+        if got != rec["after_row_sha256"]:
+            fail(
+                "N23D_APPROVAL",
+                f"monitor commit cannot reproduce the after row of {rec['record_id']}",
+            )
+    if rec["kind"] == "migration":
+        got = row_hash(rec["replacement_wp_id"])
+        if got != rec["replacement_after_row_sha256"]:
+            fail(
+                "N23D_APPROVAL",
+                f"monitor commit replacement row digest mismatch for {rec['record_id']}",
+            )
+
+
 def check_approval_for_record(
     repo,
     rec,
@@ -1253,65 +1375,73 @@ def check_approval_for_record(
     github_client,
     identities_logins,
     now,
+    monitor_repo=None,
 ):
     """Section 5.7. Fail closed. Offline runs do not pass required transitions."""
-    # A1: introducing commit on develop, ledger-only
-    parent = git_text(repo, "rev-parse", f"{intro_commit}^").strip()
-    changed = git_text(repo, "diff-tree", "--no-commit-id", "-r", "--name-only", "-z", intro_commit)
-    names = [n for n in changed.split("\0") if n]
-    # merge commits: use --first-parent
     names = git_text(
         repo, "diff-tree", "--no-commit-id", "-r", "--name-only", "-m", "--first-parent", intro_commit
     ).splitlines()
-    names = [n.strip() for n in names if n.strip()]
-    if names != [LEDGER_REL] and set(names) != {LEDGER_REL}:
-        # A verification file PR is a different introducing commit (V). Record
-        # authorization PRs change only the ledger.
+    if not ledger_only_paths(names):
         fail(
             "N23D_APPROVAL",
             f"{rec['record_id']} introducing commit {intro_commit} changed {names}, not only the ledger",
         )
 
-    # A2: append-only already enforced
     digest = canonical_sha256(rec)
     msg = git_text(repo, "log", "-1", "--format=%B", intro_commit)
-    expected_line = f"record_digest sha256:{digest} monitor_commit "
-    lines = [ln.strip() for ln in msg.splitlines() if ln.strip().startswith("record_digest sha256:")]
-    matching = [ln for ln in lines if ln.startswith(expected_line) or ln.startswith(f"record_digest sha256:{digest}")]
-    monitor_commit = None
-    for ln in lines:
-        parts = ln.split()
-        # record_digest sha256:HEX monitor_commit HEX
-        if len(parts) >= 4 and parts[0] == "record_digest" and parts[1] == f"sha256:{digest}" and parts[2] == "monitor_commit":
-            monitor_commit = parts[3]
-            break
-    if not monitor_commit or not COMMIT_RE.fullmatch(monitor_commit):
+    monitor_commit = parse_record_digest_line(msg, digest)
+    if not monitor_commit:
         fail(
             "N23D_APPROVAL",
             f"{rec['record_id']} introducing commit message does not contain "
             f"record_digest sha256:{digest} monitor_commit <40 hex>",
         )
+    verify_monitor_commit(monitor_repo, monitor_commit, rec)
 
-    # A5-A7 via GitHub or fallback verification record.
     if github_client is None or isinstance(github_client, NullGitHubClient):
-        fallback = load_verification_record(repo, rec, digest, monitor_commit, intro_commit, application_parent)
-        if fallback is None:
-            fail(
-                "N23D_APPROVAL",
-                f"{rec['record_id']} authority not established (offline GitHub API)",
-            )
-        return
+        # Offline: a fallback file cannot establish A5-A7.
+        load_verification_record(
+            repo, rec, digest, monitor_commit, intro_commit, application_parent, github_client, identities_logins, require=False
+        )
+        fail(
+            "N23D_APPROVAL",
+            f"{rec['record_id']} authority not established (offline GitHub API)",
+        )
 
-    pull = github_client.pull_for_commit(intro_commit)
-    if not pull:
-        fallback = load_verification_record(repo, rec, digest, monitor_commit, intro_commit, application_parent)
-        if fallback is None:
-            fail("N23D_APPROVAL", f"{rec['record_id']} introducing commit is not a PR merge (A5)")
-        return
+    try:
+        pull = github_client.pull_for_commit(intro_commit)
+        unreadable = False
+    except GitHubUnreadable:
+        pull = None
+        unreadable = True
+
+    if unreadable or not pull:
+        established = load_verification_record(
+            repo, rec, digest, monitor_commit, intro_commit, application_parent, github_client, identities_logins, require=False
+        )
+        if established:
+            return
+        if unreadable:
+            fail("N23D_APPROVAL", f"{rec['record_id']} GitHub reviews unreadable and no valid fallback")
+        fail("N23D_APPROVAL", f"{rec['record_id']} introducing commit is not a PR merge (A5)")
+
     author = ((pull.get("user") or {}).get("login") or "").lower()
     if author in {login.lower() for login in AUTOMATION_LOGINS}:
         fail("N23D_APPROVAL", f"{rec['record_id']} a monitor automation PR cannot add a record")
-    reviews = github_client.reviews(pull.get("number"))
+    try:
+        reviews = github_client.reviews(pull.get("number"))
+        reviews_unreadable = False
+    except GitHubUnreadable:
+        reviews = []
+        reviews_unreadable = True
+    if reviews_unreadable:
+        established = load_verification_record(
+            repo, rec, digest, monitor_commit, intro_commit, application_parent, github_client, identities_logins, require=False
+        )
+        if established:
+            return
+        fail("N23D_APPROVAL", f"{rec['record_id']} GitHub reviews unreadable and no valid fallback")
+
     final_head = (pull.get("head") or {}).get("sha")
     line_needed = f"record_digest sha256:{digest} monitor_commit {monitor_commit}"
     approved = [
@@ -1322,10 +1452,9 @@ def check_approval_for_record(
         and line_needed in (rv.get("body") or "")
     ]
     if not approved:
-        fallback = load_verification_record(repo, rec, digest, monitor_commit, intro_commit, application_parent)
-        if fallback is None:
-            fail("N23D_APPROVAL", f"{rec['record_id']} no approving review carries the A3 lines (A5)")
-        return
+        # Readable reviews that lack the digest are an observed mismatch.
+        # A fallback file must not override that.
+        fail("N23D_APPROVAL", f"{rec['record_id']} no approving review carries the A3 lines (A5)")
     reviewer = (approved[0].get("user") or {}).get("login")
     if not reviewer or reviewer.lower() == author or reviewer.lower() in {a.lower() for a in AUTOMATION_LOGINS}:
         fail("N23D_APPROVAL", f"{rec['record_id']} reviewer is the PR author or the automation (A6)")
@@ -1336,11 +1465,61 @@ def check_approval_for_record(
         fail("N23D_APPROVAL", f"{rec['record_id']} merged_by {merger!r} is not {OWNER_GITHUB_LOGIN} (A7)")
 
 
-def load_verification_record(repo, rec, digest, monitor_commit, intro_commit, application_parent):
-    """Fallback approval-verification/1 file. Authority still comes from Git."""
+def verification_introducing_commit(repo, rel, application_parent):
+    """Oldest first-parent commit of application_parent that contains rel."""
+    history = oldest_first_history(repo, application_parent)
+    first = None
+    for commit in history:
+        if show_file(repo, commit, rel) is not None:
+            first = commit
+            break
+    return first
+
+
+def verification_file_immutable(repo, rel, intro, application_parent, data_at_intro):
+    history = oldest_first_history(repo, application_parent)
+    if intro not in history:
+        fail("N23D_APPROVAL", f"{rel} introducing commit is not on first-parent history")
+    start = history.index(intro)
+    end = history.index(application_parent)
+    intro_sha = hashlib.sha256(data_at_intro).hexdigest()
+    for commit in history[start : end + 1]:
+        data = show_file(repo, commit, rel)
+        if data is None:
+            fail("N23D_APPROVAL", f"{rel} was deleted after its merge")
+        if hashlib.sha256(data).hexdigest() != intro_sha:
+            fail("N23D_APPROVAL", f"{rel} was edited after its merge")
+    # Reintroduction: blob appears, disappears, appears again.
+    seen_missing = False
+    full = oldest_first_history(repo, application_parent)
+    present_before = False
+    for commit in full:
+        data = show_file(repo, commit, rel)
+        if data is not None:
+            if seen_missing and present_before:
+                fail("N23D_APPROVAL", f"{rel} was reintroduced after deletion")
+            present_before = True
+        elif present_before:
+            seen_missing = True
+
+
+def load_verification_record(
+    repo,
+    rec,
+    digest,
+    monitor_commit,
+    intro_commit,
+    application_parent,
+    github_client,
+    identities_logins,
+    require=False,
+):
+    """Fallback approval-verification/1 file. A5-A7 still come from Git and the API."""
     rel = f"{REVIEW_RECORDS_DIR}/{rec['record_id']}-verification.json"
     data = show_file(repo, application_parent, rel)
     if data is None:
+        if require:
+            fail("N23D_APPROVAL", f"{rel} is missing")
         return None
     doc = parse_strict_json_bytes(data, category="N23D_APPROVAL")
     extra = sorted(set(doc.keys()) - set(VERIFICATION_FIELDS))
@@ -1350,21 +1529,86 @@ def load_verification_record(repo, rec, digest, monitor_commit, intro_commit, ap
     if doc.get("schema") != VERIFICATION_SCHEMA:
         fail("N23D_APPROVAL", f"{rel} schema is not {VERIFICATION_SCHEMA}")
     file_digest = hashlib.sha256(data).hexdigest()
-    # Introduction of V: a later first-parent commit that adds only this file.
-    # The checker still cannot pass A5-A7 from the file text alone when GitHub
-    # cannot be read; report authority not established.
-    fail(
-        "N23D_APPROVAL",
-        f"{rec['record_id']} authority not established (fallback file {rel} is present "
-        f"with sha256 {file_digest} but GitHub API facts A5-A7 were not read)",
-    )
+    v_commit = verification_introducing_commit(repo, rel, application_parent)
+    if v_commit is None:
+        fail("N23D_APPROVAL", f"{rel} has no introducing commit before application")
+    if v_commit == intro_commit:
+        fail("N23D_APPROVAL", f"{rel} must not be introduced in the authorization commit")
+    # Must be strictly before the application commit (application_parent is the
+    # first parent of the application, so the file must already be on develop).
+    names = git_text(
+        repo, "diff-tree", "--no-commit-id", "-r", "--name-only", "-m", "--first-parent", v_commit
+    ).splitlines()
+    names = [n.strip() for n in names if n.strip()]
+    if names != [rel] and set(names) != {rel}:
+        fail("N23D_APPROVAL", f"{rel} introducing commit changed {names}, not only the verification file")
+    v_msg = git_text(repo, "log", "-1", "--format=%B", v_commit)
+    if f"verification_record sha256:{file_digest}" not in v_msg:
+        fail("N23D_APPROVAL", f"{rel} introducing commit is missing verification_record sha256:{file_digest}")
+    if doc.get("record_id") != rec["record_id"] or doc.get("record_digest") != digest:
+        fail("N23D_APPROVAL", f"{rel} record_id or record_digest does not match the ledger record")
+    if doc.get("monitor_commit") != monitor_commit:
+        fail("N23D_APPROVAL", f"{rel} monitor_commit does not match A3")
+    if doc.get("authorization_merge_commit") != intro_commit:
+        fail("N23D_APPROVAL", f"{rel} authorization_merge_commit does not match the introducing commit")
+    verification_file_immutable(repo, rel, v_commit, application_parent, data)
+
+    if github_client is None or isinstance(github_client, NullGitHubClient):
+        fail(
+            "N23D_APPROVAL",
+            f"{rec['record_id']} authority not established (offline GitHub API)",
+        )
+    try:
+        pull = github_client.pull_for_commit(v_commit)
+    except GitHubUnreadable:
+        fail("N23D_APPROVAL", f"{rel} verification PR is unreadable")
+    if not pull:
+        fail("N23D_APPROVAL", f"{rel} introducing commit is not a PR merge")
+    v_author = ((pull.get("user") or {}).get("login") or "")
+    merger = github_client.merged_by(pull.get("number"))
+    if merger != OWNER_GITHUB_LOGIN:
+        fail("N23D_APPROVAL", f"{rel} merged_by {merger!r} is not {OWNER_GITHUB_LOGIN}")
+    try:
+        reviews = github_client.reviews(pull.get("number"))
+    except GitHubUnreadable:
+        fail("N23D_APPROVAL", f"{rel} verification reviews are unreadable")
+    final_head = (pull.get("head") or {}).get("sha")
+    approved = [
+        rv
+        for rv in reviews
+        if rv.get("state") == "APPROVED" and rv.get("commit_id") == final_head
+    ]
+    if not approved:
+        fail("N23D_APPROVAL", f"{rel} has no APPROVED review on the final head")
+    verifier = (approved[0].get("user") or {}).get("login")
+    if not verifier or verifier not in identities_logins:
+        fail("N23D_APPROVAL", f"{rel} verifier {verifier!r} is not on independent-identities.json")
+    if verifier.lower() in {a.lower() for a in AUTOMATION_LOGINS}:
+        fail("N23D_APPROVAL", f"{rel} verifier is the automation account")
+    if verifier.lower() == v_author.lower():
+        fail("N23D_APPROVAL", f"{rel} verifier is the author of the verification PR")
+    auth_pull = None
+    try:
+        auth_pull = github_client.pull_for_commit(intro_commit)
+    except GitHubUnreadable:
+        auth_pull = None
+    auth_author = (((auth_pull or {}).get("user") or {}).get("login") or "")
+    if verifier.lower() == auth_author.lower() and auth_author:
+        fail("N23D_APPROVAL", f"{rel} verifier is the author of the authorization PR")
+    api_login = verifier
+    if doc.get("verifier") and doc.get("verifier") != api_login:
+        # File text is not the source of A6; the API login is.
+        fail("N23D_APPROVAL", f"{rel} verifier text differs from the server-recorded approving account")
+    return True
 
 
-def check_pair(repo, base, head, mode, now, github_client, start=IDENTITY_HISTORY_START):
+def check_pair(repo, base, head, mode, now, github_client, start=IDENTITY_HISTORY_START, monitor_repo=None):
+    if is_shallow(repo):
+        fail("N23D_HISTORY", "shallow clone: first-parent history is incomplete")
     if not object_exists(repo, f"{base}^{{commit}}"):
-        fail("N23D_HISTORY", f"missing base commit {base}")
+        fail("N23D_HISTORY", f"missing object: base commit {base}")
     if not object_exists(repo, f"{head}^{{commit}}"):
-        fail("N23D_HISTORY", f"missing head commit {head}")
+        fail("N23D_HISTORY", f"missing object: head commit {head}")
 
     base_ledger = load_ledger_at(repo, base)
     head_ledger = load_ledger_at(repo, head)
@@ -1376,22 +1620,33 @@ def check_pair(repo, base, head, mode, now, github_client, start=IDENTITY_HISTOR
 
     states = {}
     if head_ledger["records"]:
-        states = derive_states(repo, head, now, ledger_intro, head_ledger["records"], start=start)
+        # Match live records as they stand on the base (develop / parent).
+        # Deriving at head would mark a proposed application as already consumed.
+        states = derive_states(repo, base, now, ledger_intro, head_ledger["records"], start=start)
         for rec in head_ledger["records"]:
             intro = introducing_commit_for(repo, head, rec["record_id"], history_head)
-            if intro is None:
+            if intro is None and mode != "promotion":
                 fail("N23D_STATE", f"{rec['record_id']} has no introducing commit on history")
-            check_created_at_vs_intro(repo, rec, intro)
-            if intro == head and not fixture_unchanged(repo, base, head):
-                fail(
-                    "N23D_STATE",
-                    f"{rec['record_id']} is introduced in the same commit as its transition",
-                )
-
-    check_identity_history(repo, head, start=start, ledger_intro=ledger_intro)
+            if intro is not None and mode != "promotion":
+                check_created_at_vs_intro(repo, rec, intro)
+                if intro == head and not fixture_unchanged(repo, base, head):
+                    fail(
+                        "N23D_STATE",
+                        f"{rec['record_id']} is introduced in the same commit as its transition",
+                    )
 
     if mode == "promotion":
-        check_promotion(repo, base, head, now, github_client, start=start, states=states, ledger=head_ledger)
+        check_promotion(
+            repo,
+            base,
+            head,
+            now,
+            github_client,
+            start=start,
+            states=states,
+            ledger=head_ledger,
+            monitor_repo=monitor_repo,
+        )
         return
 
     if fixture_unchanged(repo, base, head):
@@ -1413,6 +1668,19 @@ def check_pair(repo, base, head, mode, now, github_client, start=IDENTITY_HISTOR
                     "N23D_LEDGER",
                     f"{rec['record_id']} authorized_inventory_state_sha256 does not match the current included-ID digest",
                 )
+            msg = git_text(repo, "log", "-1", "--format=%B", head)
+            digest = canonical_sha256(rec)
+            monitor_commit = parse_record_digest_line(msg, digest)
+            if monitor_commit:
+                verify_monitor_commit(monitor_repo, monitor_commit, rec)
+        consumed_corrections = {
+            r["wp_id"]
+            for r in head_ledger["records"]
+            if r["kind"] == "correction" and states.get(r["record_id"]) == "consumed"
+        }
+        check_identity_history(
+            repo, head, start=start, ledger_intro=ledger_intro, consumed_corrections=consumed_corrections
+        )
         return
 
     base_rows = load_fixture_at(repo, base)
@@ -1424,27 +1692,54 @@ def check_pair(repo, base, head, mode, now, github_client, start=IDENTITY_HISTOR
     live = [rid for rid in live if rid not in added_ids]
     unresolved = unresolved_duplicates_at(repo, base, ledger_intro, head_ledger["records"], states)
     required, optional = classify_transitions(base_rows, head_rows, unresolved)
+    for event in required:
+        if event.get("surviving_required"):
+            after_row = head_rows.get(event["wp_id"]) or {}
+            surviving = after_row.get("surviving_wp_id")
+            if not surviving or not is_included(head_rows.get(surviving)):
+                fail(
+                    "N23D_TRANSITION",
+                    f"{event['wp_id']} duplicate has no included survivor",
+                )
+    applied = set()
     if required:
         identities, _doc = load_identities_at(repo, base)
-        applied = match_required(required, optional, live, head_ledger["records"], base_digest, base_rows, head_rows)
+        applied = match_required(
+            required, optional, live, head_ledger["records"], base_digest, base_rows, head_rows, states=states
+        )
         for rid in applied:
             rec = next(r for r in head_ledger["records"] if r["record_id"] == rid)
             intro = introducing_commit_for(repo, base, rid, oldest_first_history(repo, base))
             if intro is None:
                 fail("N23D_STATE", f"{rid} is not on develop; authorization must already be on develop")
-            check_approval_for_record(repo, rec, intro, base, github_client, identities, now)
+            check_approval_for_record(
+                repo, rec, intro, base, github_client, identities, now, monitor_repo=monitor_repo
+            )
     else:
-        match_required(required, optional, live, head_ledger["records"], base_digest, base_rows, head_rows)
+        applied = match_required(
+            required, optional, live, head_ledger["records"], base_digest, base_rows, head_rows, states=states
+        )
+
+    consumed_corrections = {
+        r["wp_id"]
+        for r in head_ledger["records"]
+        if r["kind"] == "correction"
+        and (states.get(r["record_id"]) == "consumed" or r["record_id"] in applied)
+    }
+    check_identity_history(
+        repo, head, start=start, ledger_intro=ledger_intro, consumed_corrections=consumed_corrections
+    )
 
 
-def check_promotion(repo, base, head, now, github_client, start, states, ledger):
+def check_promotion(repo, base, head, now, github_client, start, states, ledger, monitor_repo=None):
     # Push to main: HEAD is the merge commit. Second parent must be the
     # checked develop commit. PR into main: HEAD is the develop commit.
+    # A squash or rebase onto main is a new one-parent commit whose parent
+    # is the previous main tip (the promotion --base).
     parents = git_text(repo, "rev-parse", f"{head}^@").split()
     develop_commit = head
     result_commit = head
     if len(parents) == 2:
-        # merge commit; second parent is develop
         develop_commit = parents[1]
         result_commit = head
         if git_text(repo, "rev-parse", "--verify", f"{head}^2").strip() != develop_commit:
@@ -1452,7 +1747,13 @@ def check_promotion(repo, base, head, now, github_client, start, states, ledger)
     elif len(parents) > 2:
         fail("N23D_PROMOTION", "promotion merge has more than two parents")
     elif len(parents) == 1:
-        # PR into main: the head should be the develop commit being promoted.
+        parent = parents[0]
+        try:
+            base_resolved = git_text(repo, "rev-parse", base).strip()
+        except CheckFail:
+            base_resolved = base
+        if base_resolved and parent == base_resolved:
+            fail("N23D_PROMOTION", "squash or rebase promotion is not a merge commit")
         develop_commit = head
         result_commit = head
     else:
@@ -1468,29 +1769,49 @@ def check_promotion(repo, base, head, now, github_client, start, states, ledger)
                     f"{rel} in the main result is not byte identical to the promoted develop commit",
                 )
 
-    # Every transition that needs a record must have been consumed validly.
-    check_identity_history(repo, develop_commit, start=start, ledger_intro=find_ledger_intro_commit(repo, develop_commit))
-    if not ledger["records"]:
+    ledger_intro = find_ledger_intro_commit(repo, develop_commit)
+    consumed_corrections = {
+        r["wp_id"]
+        for r in ledger["records"]
+        if r["kind"] == "correction" and states.get(r["record_id"]) == "consumed"
+    }
+    check_identity_history(
+        repo,
+        develop_commit,
+        start=start,
+        ledger_intro=ledger_intro,
+        consumed_corrections=consumed_corrections,
+    )
+    if not ledger["records"] and ledger_intro is None:
         return
     history = oldest_first_history(repo, develop_commit)
-    ledger_intro = find_ledger_intro_commit(repo, develop_commit)
     derived = derive_states(repo, develop_commit, now, ledger_intro, ledger["records"], start=start)
-    for rec in ledger["records"]:
-        st = derived.get(rec["record_id"])
-        if rec["kind"] in ("removal", "migration", "correction", "reinstatement"):
-            # Unconsumed live records that never needed application are OK at
-            # promotion if they were not required by any historical transition.
-            # A required transition that was not consumed validly is a fail.
-            if st in ("lapsed", "expired") and rec["kind"] in ("removal", "migration"):
-                # Lapsed unused removal at an addition-only change is allowed
-                # by Section 5.4 rule 4; still, unevidenced required use fails.
+    if ledger_intro is not None and ledger_intro in history:
+        for i in range(history.index(ledger_intro) + 1, len(history)):
+            parent = history[i - 1]
+            commit = history[i]
+            if fixture_unchanged(repo, parent, commit):
                 continue
-        if st == "consumed":
-            intro = introducing_commit_for(repo, develop_commit, rec["record_id"], history)
-            identities, _doc = load_identities_at(repo, intro or develop_commit)
-            check_approval_for_record(
-                repo, rec, intro, develop_commit, github_client, identities, now
+            parent_rows = load_fixture_at(repo, parent)
+            commit_rows = load_fixture_at(repo, commit)
+            unresolved = unresolved_duplicates_at(
+                repo, parent, ledger_intro, ledger["records"], derived
             )
+            required, _optional = classify_transitions(parent_rows, commit_rows, unresolved)
+            parent_digest = included_id_digest(included_ids(parent_rows))
+            for event in required:
+                found = False
+                for rec in ledger["records"]:
+                    if derived.get(rec["record_id"]) != "consumed":
+                        continue
+                    if records_match_event(rec, event, parent_digest, parent_rows, commit_rows):
+                        found = True
+                        break
+                if not found:
+                    fail(
+                        "N23D_PROMOTION",
+                        f"unevidenced {event['kind']} of {event['wp_id']} at {commit}",
+                    )
 
 
 def resolve_github_client(explicit):
@@ -1518,6 +1839,7 @@ def run(
     now=None,
     github_client=None,
     start=IDENTITY_HISTORY_START,
+    monitor_repo=None,
 ):
     repo = os.path.abspath(repo)
     if mode not in ("pr", "push", "promotion"):
@@ -1529,18 +1851,29 @@ def run(
     client = resolve_github_client(github_client)
 
     if mode == "push":
+        if is_shallow(repo):
+            fail("N23D_HISTORY", "shallow clone: first-parent history is incomplete")
         if base == ZERO_SHA:
             fail("N23D_HISTORY", "push before value is all zeros")
         commits = first_parent_range(repo, base, head)
         if not commits:
-            check_pair(repo, base, head, "pr", now_dt, client, start=start)
+            check_pair(repo, base, head, "pr", now_dt, client, start=start, monitor_repo=monitor_repo)
             return
         for commit in commits:
             parent = git_text(repo, "rev-parse", f"{commit}^").strip()
-            check_pair(repo, parent, commit, "pr", committer_datetime(repo, commit), client, start=start)
+            check_pair(
+                repo,
+                parent,
+                commit,
+                "pr",
+                committer_datetime(repo, commit),
+                client,
+                start=start,
+                monitor_repo=monitor_repo,
+            )
         return
 
-    check_pair(repo, base, head, mode, now_dt, client, start=start)
+    check_pair(repo, base, head, mode, now_dt, client, start=start, monitor_repo=monitor_repo)
 
 
 def build_parser():

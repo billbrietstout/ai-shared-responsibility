@@ -169,6 +169,20 @@ def _inventory_updated(repo: str) -> str:
     return updated.strip()
 
 
+def _head_blob(repo: str, rel: str):
+    """Return the HEAD blob bytes for rel, or None when Git is unavailable."""
+    import subprocess
+
+    result = subprocess.run(
+        ["git", "-C", repo, "show", f"HEAD:{rel}"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
+    if result.returncode != 0:
+        return None
+    return result.stdout
+
+
 def build_current_inventory_inputs(repo: str) -> dict:
     """Build the 12-entry manifest from raw working-tree bytes (Section 3.3)."""
     repo = os.path.abspath(repo)
@@ -187,6 +201,12 @@ def build_current_inventory_inputs(repo: str) -> dict:
         except OSError as exc:
             raise ManifestError("N23B_INPUTS", f"cannot read {rel}: {exc}") from exc
         enforce_text_hygiene(rel, data)
+        blob = _head_blob(repo, rel)
+        if blob is not None and blob != data:
+            raise ManifestError(
+                "N23B_INPUTS",
+                f"{rel} working tree differs from the HEAD blob",
+            )
         entries.append({"path": rel, "role": role, "sha256": sha256_bytes(data)})
     entries.sort(key=lambda e: e["path"])
     if len(entries) != 12:
@@ -378,18 +398,18 @@ def check_n23a_headers(ri_header, reg_header, overlay) -> list:
             continue
         if header.get("repo_commit") != PINNED_BASELINE_COMMIT:
             fails.append(
-                f"{label} repo_commit {header.get('repo_commit')!r} does not equal "
+                f"N23A_BASELINE: {label} repo_commit {header.get('repo_commit')!r} does not equal "
                 f"{PINNED_BASELINE_COMMIT}"
             )
         if commit is not None and header.get("repo_commit") != commit:
-            fails.append(f"{label} repo_commit does not equal the overlay pin")
+            fails.append(f"N23A_BASELINE: {label} repo_commit does not equal the overlay pin")
         if header.get("snapshot_date") != SNAPSHOT_DATE:
             fails.append(
-                f"{label} snapshot_date {header.get('snapshot_date')!r} does not equal {SNAPSHOT_DATE}"
+                f"N23A_BASELINE: {label} snapshot_date {header.get('snapshot_date')!r} does not equal {SNAPSHOT_DATE}"
             )
         if header.get("snapshot_date_meaning") != SNAPSHOT_DATE_MEANING:
             fails.append(
-                f"{label} snapshot_date_meaning {header.get('snapshot_date_meaning')!r} "
+                f"N23A_BASELINE: {label} snapshot_date_meaning {header.get('snapshot_date_meaning')!r} "
                 f"does not equal {SNAPSHOT_DATE_MEANING!r}"
             )
     return fails
@@ -397,11 +417,25 @@ def check_n23a_headers(ri_header, reg_header, overlay) -> list:
 
 def check_n23b_headers(ri_header, reg_header, expected_manifest) -> list:
     fails = []
+    expected_inputs = {
+        e["path"]: e for e in (expected_manifest or {}).get("inputs") or []
+    }
     for label, header in (("research-index", ri_header), ("registry", reg_header)):
         stored = None if not isinstance(header, dict) else header.get("current_inventory_inputs")
         if stored is None:
-            fails.append(f"{label} is missing current_inventory_inputs")
+            fails.append(f"N23B_INPUTS: {label} is missing current_inventory_inputs")
             continue
-        if stored != expected_manifest:
-            fails.append(f"{label} current_inventory_inputs does not equal the recomputed manifest")
+        stored_inputs = {e["path"]: e for e in (stored.get("inputs") or []) if isinstance(e, dict) and "path" in e}
+        if len(stored.get("inputs") or []) != 12:
+            fails.append(f"N23B_INPUTS: {label} does not list exactly 12 inputs")
+        for path, entry in expected_inputs.items():
+            if path not in stored_inputs:
+                fails.append(f"N23B_INPUTS: {path} is missing from {label}")
+            elif stored_inputs[path] != entry:
+                fails.append(f"N23B_INPUTS: {path} digest or role in {label} does not match the working tree")
+        extra = sorted(set(stored_inputs) - set(expected_inputs))
+        for path in extra:
+            fails.append(f"N23B_INPUTS: extra manifest path {path} in {label}")
+        if not fails and stored != expected_manifest:
+            fails.append(f"N23B_INPUTS: {label} current_inventory_inputs does not equal the recomputed manifest")
     return fails
