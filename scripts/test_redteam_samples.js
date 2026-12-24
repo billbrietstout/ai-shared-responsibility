@@ -390,6 +390,45 @@ function htmlEntitiesOk(files) {
   });
 }
 
+function collectLocalAssetRefs(html) {
+  const refs = [];
+  const scriptRe = /<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi;
+  const linkRe = /<link\b[^>]*>/gi;
+  let m;
+  while ((m = scriptRe.exec(html))) refs.push(m[1]);
+  while ((m = linkRe.exec(html))) {
+    const tag = m[0];
+    if (!/\brel=["']stylesheet["']/i.test(tag)) continue;
+    const href = tag.match(/\bhref=["']([^"']+)["']/i);
+    if (href) refs.push(href[1]);
+  }
+  return refs.filter(function (url) {
+    return url && !/^https?:/i.test(url) && !/^\/\//.test(url);
+  });
+}
+
+function resolveLinkedAsset(htmlRel, url) {
+  const clean = url.split("?")[0].split("#")[0];
+  if (clean.charAt(0) === "/") return path.join(ROOT, clean.slice(1));
+  return path.join(path.dirname(path.join(ROOT, htmlRel)), clean);
+}
+
+function checkVersionedAssetLinks(htmlRel) {
+  const html = fs.readFileSync(path.join(ROOT, htmlRel), "utf8");
+  const refs = collectLocalAssetRefs(html);
+  check(htmlRel + " has local script and stylesheet links", refs.length > 0, String(refs.length));
+  refs.forEach(function (url) {
+    const match = url.match(/\?v=([0-9a-f]{8,12})$/);
+    check(htmlRel + " versions " + url.split("?")[0], !!match, url);
+    if (!match) return;
+    const file = resolveLinkedAsset(htmlRel, url);
+    check(htmlRel + " asset exists: " + url.split("?")[0], fs.existsSync(file), file);
+    if (!fs.existsSync(file)) return;
+    const digest = sha256(fs.readFileSync(file)).slice(0, match[1].length);
+    check(htmlRel + " hash matches for " + url.split("?")[0], digest === match[1], digest + " vs " + match[1]);
+  });
+}
+
 (function staticChecks() {
   Object.keys(EXPECTED).forEach(function (name) {
     const buf = readExample(name);
@@ -605,6 +644,32 @@ function htmlEntitiesOk(files) {
     "tools/redteam-scope/styles.css",
     "scripts/test_redteam_samples.js"
   ]);
+
+  checkVersionedAssetLinks("tools/redteam-scope/index.html");
+  const guideAssetRefs = collectLocalAssetRefs(guide);
+  const guideLocalToolAssets = guideAssetRefs.filter(function (url) {
+    const clean = url.split("?")[0];
+    return /\/tools\/redteam-scope\//.test(clean) ||
+      /^(styles\.css|app\.js|assets\.js|export-record\.js|pdf-threat-links\.js)/.test(clean);
+  });
+  check("json-input/index.html has no local redteam-scope js or css asset links",
+    guideLocalToolAssets.length === 0, JSON.stringify(guideLocalToolAssets));
+  check("json-input/index.html still links shared stylesheet and components",
+    guideAssetRefs.some(function (url) { return url.split("?")[0] === "/shared/styles.css"; }) &&
+    guideAssetRefs.some(function (url) { return url.split("?")[0] === "/shared/components.js"; }),
+    JSON.stringify(guideAssetRefs));
+  guideAssetRefs.forEach(function (url) {
+    if (url.indexOf("?v=") === -1) {
+      check("json-input leaves unmodified shared asset unversioned: " + url.split("?")[0], true);
+      return;
+    }
+    const match = url.match(/\?v=([0-9a-f]{8,12})$/);
+    check("json-input versioned asset uses a content hash: " + url, !!match);
+    if (!match) return;
+    const file = resolveLinkedAsset("tools/redteam-scope/json-input/index.html", url);
+    const digest = sha256(fs.readFileSync(file)).slice(0, match[1].length);
+    check("json-input hash matches for " + url.split("?")[0], digest === match[1], digest);
+  });
 
   const guideHtml = guide;
   const appJs = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "utf8");
@@ -1394,6 +1459,278 @@ async function browserChecks() {
       loc.search === "" && loc.href.indexOf("sample=") === -1, JSON.stringify(loc));
     await netPage.close();
     try { await fresh.close(); } catch (e) { /* ignore */ }
+
+    async function openToolAt(width, height, colorScheme) {
+      const page = await browser.newPage();
+      page.__alerts = [];
+      page.on("dialog", async function (dialog) {
+        page.__alerts.push(dialog.message());
+        await dialog.accept();
+      });
+      await page.setViewport({ width: width, height: height, deviceScaleFactor: 1 });
+      if (colorScheme) {
+        await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: colorScheme }]);
+      }
+      await page.evaluateOnNewDocument(function () {
+        try { localStorage.clear(); } catch (e) { /* ignore */ }
+        try { sessionStorage.clear(); } catch (e) { /* ignore */ }
+      });
+      await page.goto(base + "/tools/redteam-scope/", { waitUntil: "networkidle0", timeout: 60000 });
+      await page.waitForSelector("#f-system", { timeout: 30000 });
+      await page.waitForSelector("[data-sample-load='starter']", { timeout: 15000 });
+      return page;
+    }
+
+    async function bannerGeometry(page) {
+      return page.evaluate(function () {
+        const banner = document.getElementById("sample-banner");
+        const title = document.getElementById("sample-banner-title");
+        const clearBtn = document.getElementById("sample-banner-clear");
+        const dismissBtn = document.getElementById("sample-banner-dismiss");
+        const host = document.querySelector("site-nav");
+        let nav = null;
+        if (host && host.shadowRoot) {
+          nav = host.shadowRoot.querySelector(".nav");
+        }
+        if (!nav) nav = document.querySelector(".nav") || host;
+        const bar = document.getElementById("mobile-summary-bar");
+        const br = banner ? banner.getBoundingClientRect() : null;
+        const cr = clearBtn ? clearBtn.getBoundingClientRect() : null;
+        const dr = dismissBtn ? dismissBtn.getBoundingClientRect() : null;
+        let stickyHeaderBottom = 0;
+        if (nav) {
+          const style = window.getComputedStyle(nav);
+          const pinned = style.position === "sticky" || style.position === "fixed";
+          const nr = nav.getBoundingClientRect();
+          if (pinned && nr.bottom > 1 && nr.top < window.innerHeight) stickyHeaderBottom = nr.bottom;
+        }
+        const barStyle = bar ? window.getComputedStyle(bar) : null;
+        const barHidden = !bar || bar.hidden || (barStyle && barStyle.display === "none");
+        const barTop = barHidden ? window.innerHeight : bar.getBoundingClientRect().top;
+        return {
+          stickyHeaderBottom: stickyHeaderBottom,
+          bannerTop: br ? br.top : null,
+          bannerBottom: br ? br.bottom : null,
+          buttonsBottom: Math.max(cr ? cr.bottom : 0, dr ? dr.bottom : 0),
+          bottomBarTop: barTop,
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+          hidden: !banner || banner.hidden,
+          focus: document.activeElement ? document.activeElement.id : ""
+        };
+      });
+    }
+
+    function checkBannerGeometry(label, geom) {
+      check(label + " banner is visible", geom.hidden === false, JSON.stringify(geom));
+      check(label + " focus stays on sample-banner-title", geom.focus === "sample-banner-title", geom.focus);
+      check(label + " banner is below sticky header",
+        geom.bannerTop >= geom.stickyHeaderBottom - 0.5,
+        JSON.stringify(geom));
+      check(label + " banner buttons are above the bottom bar",
+        geom.buttonsBottom <= geom.bottomBarTop - 0.5,
+        JSON.stringify(geom));
+      check(label + " banner bottom is above the bottom bar",
+        geom.bannerBottom <= geom.bottomBarTop - 0.5,
+        JSON.stringify(geom));
+      check(label + " scrollWidth <= innerWidth",
+        geom.scrollWidth <= geom.innerWidth, JSON.stringify(geom));
+      console.log("GEOM " + label + " " + JSON.stringify(geom));
+    }
+
+    const bannerViewports = [
+      { name: "390x844-light", width: 390, height: 844, scheme: "light" },
+      { name: "390x844-dark", width: 390, height: 844, scheme: "dark" },
+      { name: "360x844-light", width: 360, height: 844, scheme: "light" },
+      { name: "390x667-light", width: 390, height: 667, scheme: "light" },
+      { name: "1280x800-light", width: 1280, height: 800, scheme: "light" }
+    ];
+    for (let v = 0; v < bannerViewports.length; v++) {
+      const spec = bannerViewports[v];
+      const page = await openToolAt(spec.width, spec.height, spec.scheme);
+      await loadSampleBtn(page, "starter");
+      await page.waitForFunction(function () {
+        const b = document.getElementById("sample-banner");
+        const t = document.getElementById("sample-banner-title");
+        return b && !b.hidden && t && document.activeElement === t;
+      }, { timeout: 15000 });
+      await new Promise(function (r) { setTimeout(r, 250); });
+      const geom = await bannerGeometry(page);
+      checkBannerGeometry(spec.name, geom);
+      const shot = path.join(ARTIFACT_DIR, "redteam-banner-" + spec.name + ".png");
+      await page.screenshot({ path: shot, captureBeyondViewport: false });
+      check(spec.name + " screenshot written", fs.existsSync(shot), shot);
+      await page.close();
+    }
+
+    async function openPeerTab() {
+      const page = await browser.newPage();
+      page.__alerts = [];
+      page.on("dialog", async function (dialog) {
+        page.__alerts.push(dialog.message());
+        await dialog.accept();
+      });
+      await page.setViewport({ width: 1280, height: 900 });
+      await page.goto(base + "/tools/redteam-scope/", { waitUntil: "networkidle0", timeout: 60000 });
+      await page.waitForSelector("#f-system", { timeout: 30000 });
+      await page.waitForSelector("[data-sample-load='starter']", { timeout: 15000 });
+      return page;
+    }
+
+    const tab1 = await openTool(browser, base, null);
+    const tab2 = await openPeerTab();
+    const tab1Empty = await tab1.evaluate(function () {
+      const sys = document.querySelector("#f-system");
+      return sys ? sys.value : "missing";
+    });
+    const tab2Empty = await tab2.evaluate(function () {
+      const sys = document.querySelector("#f-system");
+      return sys ? sys.value : "missing";
+    });
+    check("two-tab start: tab 1 is empty", tab1Empty === "");
+    check("two-tab start: tab 2 is empty", tab2Empty === "");
+    await tab1.evaluate(function () {
+      const picker = document.getElementById("sample-picker");
+      if (picker) picker.open = true;
+      const btn = document.querySelector("[data-sample-load='starter']");
+      if (btn) btn.click();
+    });
+    try {
+      await tab1.waitForFunction(function () {
+        const sys = document.querySelector("#f-system");
+        const dialog = document.getElementById("dc-confirm-dialog");
+        const dialogOpen = !!(dialog && (dialog.open || dialog.hasAttribute("open")));
+        return (sys && sys.value.indexOf("Plant-floor agent") !== -1) || dialogOpen;
+      }, { timeout: 20000 });
+    } catch (err) {
+      const dump = await tab1.evaluate(function () {
+        const sys = document.querySelector("#f-system");
+        return { system: sys ? sys.value : "", alerts: 0 };
+      });
+      throw new Error("tab 1 starter load did not finish " + JSON.stringify(dump) + " " + err.message);
+    }
+    const tab1Loaded = await tab1.evaluate(function () {
+      const sys = document.querySelector("#f-system");
+      const dialog = document.getElementById("dc-confirm-dialog");
+      return {
+        system: sys ? sys.value : "",
+        dialog: !!(dialog && (dialog.open || dialog.hasAttribute("open")))
+      };
+    });
+    check("two-tab: tab 1 loaded starter without a replace dialog",
+      tab1Loaded.system.indexOf("Plant-floor agent") !== -1 && tab1Loaded.dialog === false,
+      JSON.stringify(tab1Loaded));
+    try {
+      await tab2.waitForFunction(function () {
+        const n = document.getElementById("dc-tab-status");
+        return n && !n.hidden && n.textContent.indexOf("out of date") !== -1;
+      }, { timeout: 15000 });
+    } catch (err) {
+      const dump = await tab2.evaluate(function () {
+        const n = document.getElementById("dc-tab-status");
+        const sys = document.querySelector("#f-system");
+        return {
+          notice: n ? n.textContent : "",
+          hidden: n ? n.hidden : true,
+          system: sys ? sys.value : "",
+          stored: localStorage.getItem("srf-redteam-scope-v1") || ""
+        };
+      });
+      throw new Error("tab 2 did not receive the storage-event notice " + JSON.stringify(dump).slice(0, 500) + " " + err.message);
+    }
+    const tab2AfterSave = await tab2.evaluate(function () {
+      const sys = document.querySelector("#f-system");
+      const n = document.getElementById("dc-tab-status");
+      return {
+        system: sys ? sys.value : "",
+        notice: n ? n.textContent : "",
+        role: n ? n.getAttribute("role") : ""
+      };
+    });
+    check("two-tab: tab 2 shows out of date notice after tab 1 save",
+      tab2AfterSave.notice.indexOf("another tab changed the saved scoping record") !== -1,
+      tab2AfterSave.notice);
+    check("two-tab: tab 2 notice uses role=status", tab2AfterSave.role === "status");
+    check("two-tab: tab 2 on-screen form is not clobbered by tab 1 save",
+      tab2AfterSave.system === "", tab2AfterSave.system);
+
+    await loadSampleBtn(tab2, "starter-finance");
+    const openedPeer = await waitDialog(tab2, 6000);
+    check("two-tab: Load sample on empty tab 2 confirms against persisted record", openedPeer);
+    if (openedPeer) {
+      const actions = await tab2.evaluate(function () {
+        return {
+          cancel: !!document.getElementById("dc-confirm-cancel"),
+          ok: !!document.getElementById("dc-confirm-ok"),
+          download: !!document.getElementById("rt-confirm-download")
+        };
+      });
+      check("two-tab: replace dialog has three buttons",
+        actions.cancel && actions.ok && actions.download, JSON.stringify(actions));
+      await tab2.evaluate(function () {
+        window.__json = "";
+        const orig = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = function (blob) {
+          if (blob && blob.type === "application/json") {
+            blob.text().then(function (text) { window.__json = text; });
+          }
+          return orig(blob);
+        };
+      });
+      await tab2.click("#rt-confirm-download");
+      await tab2.waitForFunction(function () { return window.__json; }, { timeout: 10000 });
+      const downloadedPeer = await tab2.evaluate(function () { return window.__json; });
+      check("two-tab: Download current JSON first uses the persisted record",
+        downloadedPeer.indexOf("Plant-floor agent") !== -1, downloadedPeer.slice(0, 160));
+      await tab2.click("#dc-confirm-cancel");
+      await dialogGone(tab2, 4000);
+    }
+    const afterCancel = await tab1.evaluate(function () {
+      return {
+        record: localStorage.getItem("srf-redteam-scope-v1") || "",
+        system: document.querySelector("#f-system") ? document.querySelector("#f-system").value : ""
+      };
+    });
+    check("two-tab: Cancel leaves tab 1 saved record",
+      afterCancel.system.indexOf("Plant-floor agent") !== -1 &&
+      afterCancel.record.indexOf("Plant-floor agent") !== -1,
+      afterCancel.system);
+
+    await loadSampleBtn(tab2, "edge");
+    const openedReplace = await waitDialog(tab2, 6000);
+    check("two-tab: second Load sample still confirms", openedReplace);
+    if (openedReplace) await tab2.click("#dc-confirm-ok");
+    await tab2.waitForFunction(function () {
+      const sys = document.querySelector("#f-system");
+      return sys && sys.value.indexOf("Autonomous plant-floor") !== -1;
+    }, { timeout: 15000 });
+    await tab1.waitForFunction(function () {
+      const n = document.getElementById("dc-tab-status");
+      return n && !n.hidden && n.textContent.indexOf("out of date") !== -1;
+    }, { timeout: 8000 });
+    const afterReplace = await tab1.evaluate(function () {
+      const n = document.getElementById("dc-tab-status");
+      const sys = document.querySelector("#f-system");
+      return {
+        notice: n ? n.textContent : "",
+        hidden: n ? n.hidden : true,
+        system: sys ? sys.value : "",
+        stored: localStorage.getItem("srf-redteam-scope-v1") || ""
+      };
+    });
+    check("two-tab: Replace updates persisted storage",
+      afterReplace.stored.indexOf("Autonomous plant-floor") !== -1,
+      afterReplace.stored.slice(0, 120));
+    check("two-tab: tab 1 shows out of date notice after replace",
+      afterReplace.hidden === false &&
+      afterReplace.notice.indexOf("another tab changed the saved scoping record") !== -1,
+      afterReplace.notice);
+    check("two-tab: tab 1 on-screen form is not clobbered by replace",
+      afterReplace.system.indexOf("Plant-floor agent") !== -1 &&
+      afterReplace.system.indexOf("Autonomous") === -1,
+      afterReplace.system);
+    await tab1.close();
+    await tab2.close();
   } finally {
     await browser.close();
     await new Promise(function (resolve) { server.close(resolve); });
