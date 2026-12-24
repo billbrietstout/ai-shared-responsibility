@@ -387,7 +387,7 @@
   "@type": "TechArticle",
   "name": "CoSAI SRF Manufacturing Controls Schema",
   "url": "https://aisharedresponsibility.com/manufacturing/",
-  "description": "The CoSAI SRF manufacturing schema: 45 controls for OT/ICS, product-embedded AI, and IT-side manufacturing across L1-L5. OT applicability flags per control. Regulatory crosswalk: EU AI Act high-risk (August 2026), EU Machinery Regulation 2023/1230 (January 2027), IEC 62443 OT cybersecurity zones, ISO 42001.",
+  "description": "The CoSAI SRF manufacturing schema: 45 controls for OT/ICS, product-embedded AI, and IT-side manufacturing across L1-L5. OT applicability flags per control. Regulatory crosswalk: EU AI Act high-risk (December 2027 and August 2028), EU Machinery Regulation 2023/1230 (January 2027), IEC 62443 OT cybersecurity zones, ISO 42001.",
   "publisher": {
     "@type": "Organization",
     "name": "AI Shared Responsibility",
@@ -470,16 +470,21 @@
           <span class="breadcrumb__sep" aria-hidden="true">&#8250;</span>
           <span class="breadcrumb__current">Manufacturing</span>
         </nav>
-        <span class="page-hero__eyebrow">Manufacturing vertical &middot; EU AI Act (Aug 2026) &middot; EU Machinery Reg (Jan 2027) &middot; IEC 62443 &middot; OCSF v1.8.0</span>
+        <span class="page-hero__eyebrow">Manufacturing vertical &middot; EU AI Act (Dec 2027 / Aug 2028) &middot; EU Machinery Reg (Jan 2027) &middot; IEC 62443 &middot; OCSF v1.8.0</span>
         <h1 class="page-hero__title">AI shared responsibility for industrial manufacturing</h1>
         <p class="page-hero__lede">
-          The EU AI Act high-risk compliance deadline (August 2, 2026) covers manufacturers deploying
-          AI in safety-critical processes and products. The EU Machinery Regulation 2023/1230
-          (January 20, 2027) makes AI safety components in machinery automatically high-risk.
-          IEC 62443 governs OT/ICS security but has no AI-specific controls. This vertical fills all
-          three gaps: 45 controls across five SRF layers, parameterized by OT applicability and EU AI
-          Act risk class, with named accountability for manufacturers, equipment OEMs, AI vendors,
-          and system integrators.
+          The EU AI Act high-risk provider and deployer duties, as amended by Regulation (EU)
+          2026/1744, apply from December 2, 2027 for Annex III systems and from August 2, 2028 for
+          Annex I systems. The EU Machinery Regulation (EU) 2023/1230 has a general application date
+          of January 20, 2027, with earlier exceptions and transitional rules for previously marketed
+          machinery. Regulation (EU) 2026/1744 moved that Machinery Regulation to Annex I Section B,
+          so direct AI Act application is limited under amended Article 2(2); delegated acts
+          integrating relevant AI requirements must apply by August 2, 2028. IEC 62443 governs
+          operational technology (OT) and industrial control system (ICS) security but has no
+          AI-specific controls. This vertical fills those gaps: 45 controls across five Shared
+          Responsibility Framework (SRF) layers, parameterized by OT applicability and EU AI Act
+          risk class, with named accountability for manufacturers, original equipment
+          manufacturers (OEMs), AI vendors, and system integrators.
         </p>
       </div>
     </header>
@@ -543,14 +548,14 @@
             <td><span class="ot-badge ot-badge--edge">OT-Edge</span></td>
             <td>Sensor streams, PLC/SCADA signals, process variables, historian data</td>
             <td>OT/ICS security zone per IEC 62443 zone-and-conduit model</td>
-            <td><span class="ot-badge ot-badge--high">High-risk</span> where AI is a safety component (EU Machinery Regulation Annex I item 5/6) or integrated into critical infrastructure</td>
+            <td><span class="ot-badge ot-badge--high">High-risk</span> where the system is classified under Article 6(2) and Annex III (from December 2, 2027) or under Article 6(1) and Annex I (from August 2, 2028); a Machinery Regulation safety component does not, by itself, trigger every Chapter III duty</td>
             <td>Zone segmentation, conduit documentation, IEC 62443 SL compliance, air-gap or approved-conduit enforcement, OT change management</td>
           </tr>
           <tr>
             <td><span class="ot-badge ot-badge--product">Product-Embedded</span></td>
             <td>Machine operating state, sensor inputs, user commands</td>
             <td>Embedded in product; external network connectivity varies</td>
-            <td><span class="ot-badge ot-badge--high">High-risk</span> for AI safety components under EU Machinery Regulation Annex I items 5 and 6 (automatic high-risk classification under EU AI Act)</td>
+            <td><span class="ot-badge ot-badge--high">High-risk</span> for Annex I Section B products under Regulation (EU) 2023/1230: direct AI Act application is limited under amended Article 2(2); delegated AI requirements due by August 2, 2028</td>
             <td>Conformity assessment (EU AI Act Article 43), EU declaration of conformity (Article 47), EU AI database registration (Article 49), 10-year technical file retention</td>
           </tr>
           <tr>
@@ -567,23 +572,34 @@
       <!-- Context blocks -->
       <div class="context-block" role="note">
         <p>
-          <strong>The EU AI Act high-risk gap.</strong> The EU AI Act (Regulation 2024/1689)
-          high-risk provider and deployer obligations take effect August 2, 2026. The Act requires
-          providers to complete conformity assessments, register high-risk systems in the EU AI
-          database, implement a quality management system per Article 17, and activate post-market
-          monitoring per Article 72. Deployers must implement human oversight, retain automated logs
-          for at least six months, and complete Fundamental Rights Impact Assessments where required.
-          The Act provides no control catalog, no evidence model, and no thresholds. This schema
-          provides all three.
+          <strong>The EU AI Act high-risk gap.</strong> The original EU AI Act (Regulation (EU)
+          2024/1689) remains in force from August 1, 2024. Amending Regulation (EU) 2026/1744
+          (Digital Omnibus on AI) entered into force July 27, 2026 and replaced the original
+          August 2, 2026 general application date for high-risk Chapter III duties. High-risk
+          provider and deployer duties in Chapter III, Sections 1, 2, and 3 (except Article 6(5))
+          apply from December 2, 2027 for AI systems classified as high-risk under Article 6(2) and
+          Annex III, and from August 2, 2028 for AI systems classified as high-risk under Article
+          6(1) and Annex I. The Act requires providers to complete conformity assessments, register
+          high-risk systems in the EU AI database, implement a quality management system per
+          Article 17, and activate post-market monitoring per Article 72. Deployers must implement
+          human oversight, retain automated logs for at least six months, and complete Fundamental
+          Rights Impact Assessments where required. The Act provides no control catalog, no
+          evidence model, and no thresholds. This schema provides all three.
         </p>
         <p>
           <strong>The EU Machinery Regulation 2023/1230 gap.</strong> The EU Machinery Regulation
-          applies from January 20, 2027. Annex I item 5 defines safety components with self-evolving
-          behavior using machine learning approaches that ensure safety functions. Item 6 covers
-          machinery embedding such components. Both are automatically high-risk AI systems under the
-          EU AI Act. Manufacturers must protect safety functions against third-party attacks for the
-          operational lifetime of the machine. No existing schema connects Machinery Regulation
-          obligations to the AI Act conformity assessment process; this vertical bridges the two.
+          has a general application date of January 20, 2027, with earlier exceptions and
+          transitional rules for previously marketed machinery. Annex I item 5 defines safety
+          components with self-evolving behavior using machine learning approaches that ensure
+          safety functions. Item 6 covers machinery embedding such components. Regulation (EU)
+          2026/1744 moved Regulation (EU) 2023/1230 to Annex I Section B of the AI Act. For Annex I
+          Section B products, direct application of the AI Act is limited under amended Article 2(2)
+          to Article 6(1), Article 60a, and Articles 102 to 112 (with Articles 57, 58, and 59
+          applying only to the stated extent after integration into sectoral legislation). Delegated
+          acts integrating relevant AI requirements into the Machinery Regulation must apply by
+          August 2, 2028. Manufacturers must protect safety functions against third-party attacks
+          for the operational lifetime of the machine. This vertical connects Machinery Regulation
+          obligations to the AI Act duties that apply directly or through those delegated acts.
         </p>
         <p>
           <strong>The IEC 62443 OT gap.</strong> IEC 62443 is the global standard for OT/ICS
