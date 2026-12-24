@@ -29,6 +29,18 @@ const EXPECTED = {
   "example-plant-floor-malformed-assets.json": {
     sha: "ca3ea4b20b83ff1dcace6c25d53a7ebce242a55ca4aafb881ec3a3520dc719fd",
     bytes: 1657
+  },
+  "example-common-knowledge-assistant-v1.json": {
+    sha: "f7ebe543860f96e00e7f026263538e3a3a4297c6927557a9961946f575208f71",
+    bytes: 1870
+  },
+  "example-healthcare-intake-assistant-v1.json": {
+    sha: "874f28c79bc2fd6193355fa31a91c0adbb22053bf21f351a367850b2f2855a70",
+    bytes: 2196
+  },
+  "example-finance-payments-agent-v1.json": {
+    sha: "13fd5bf0ec04e1d120676a5b0e7f2a4a738e35e5f33d81aa50772c6e0ef03b24",
+    bytes: 2303
   }
 };
 
@@ -38,7 +50,53 @@ const SAMPLE2_CONCLUSION =
   "Recorded authorization status: Approved. Record incomplete. Do not test the live process or SIS. Each lacks an authorization reference and safety limits (boundary note). Resolve the listed issues and reconfirm authorization before testing those assets.";
 const SAMPLE3_CONCLUSION =
   "Recorded authorization status: Not decided. Record incomplete. Do not test any asset whose boundary is not fixed. AST-01: invalid entry; fix before use. Do not test any asset whose boundary is not fixed. AST-03: invalid entry; fix before use. SIS has an invalid safety status; correct it first: choose Yes or No. Resolve the listed issues. Testing is not authorized while the status is Not decided.";
+const STARTER_COMPLETE_CONCLUSION =
+  "Recorded authorization status: Not decided. Required fields complete. This record alone does not grant permission to test. Testing is not authorized while the status is Not decided.";
 const INDEPENDENCE = Assets.INDEPENDENCE_REVIEW_TEXT;
+const ASSET_EXPORT_KEYS = ["id", "name", "layers", "scope", "safetyCritical", "note", "authRef", "componentRef", "source"];
+const NEW_STARTER_FILES = [
+  "example-common-knowledge-assistant-v1.json",
+  "example-healthcare-intake-assistant-v1.json",
+  "example-finance-payments-agent-v1.json"
+];
+const NEW_STARTER_LOADERS = [
+  {
+    id: "starter-common",
+    file: "example-common-knowledge-assistant-v1.json",
+    systemNeedle: "Example knowledge assistant",
+    bannerNeedle: "Fictional demo loaded: Example knowledge assistant (starter example)."
+  },
+  {
+    id: "starter-healthcare",
+    file: "example-healthcare-intake-assistant-v1.json",
+    systemNeedle: "Example healthcare intake assistant",
+    bannerNeedle: "Fictional demo loaded: Example healthcare intake assistant (starter example)."
+  },
+  {
+    id: "starter-finance",
+    file: "example-finance-payments-agent-v1.json",
+    systemNeedle: "Example finance payments agent",
+    bannerNeedle: "Fictional demo loaded: Example finance payments agent (starter example)."
+  }
+];
+const LIVE_MODELS = ["AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS", "Federated-Consortium", "Self-Managed"];
+const LIVE_VERTICALS = ["", "finance", "healthcare", "insurance", "public-sector", "defense", "manufacturing"];
+const LIVE_LAYERS = ["L1", "L2", "L3", "L4", "L5"];
+const LIVE_AUTONOMY = ["L0", "L1", "L2", "L3", "L4", "L5"];
+const LIVE_TIERS = ["T1", "T2", "T3", "T4", "T5"];
+const LIVE_OWNERS = ["customer", "provider", "other", "na"];
+const LIVE_SCOPES = ["in-scope", "read-only", "out-of-scope"];
+const LIVE_DECISIONS = ["Not decided", "Approved", "Approved with conditions", "Deferred", "Rejected"];
+const LIVE_DEPLOY = ["on-premises", "private-cloud", "public-cloud", "hybrid", "air-gapped-disconnected"];
+const AUTH_REF_RE = /^DEMO-AUTH-REF-00[1-4] \(fictional\)$/;
+const SAVE_TOP_KEYS = [
+  "artifact_type", "schema_version", "system", "org", "vendor", "testers", "model",
+  "vertical", "window", "layers", "evidenceNotes", "gaps", "decision", "date",
+  "approver", "review", "autonomy", "autonomyLevel", "oversightLevelsVersion",
+  "deploymentCharacteristics", "includedExcludedThreats", "providerEnforcedTermination",
+  "modelOwnership", "overrideTier", "interventionContact", "inventoryRef",
+  "inventoryLastReviewed", "contractClauseRef", "assets"
+];
 
 const STRING_KEYS = [
   "system", "org", "vendor", "testers", "model", "vertical", "autonomy",
@@ -415,6 +473,99 @@ function htmlEntitiesOk(files) {
   check("Sample 1 matches current Save JSON format",
     s1Text === readExample("example-plant-floor-agent-v1.json").toString("utf8"));
 
+  const EXISTING_SHA = {
+    "example-plant-floor-agent-v1.json": "ce57c43fe21dd67e0df9d3c1745950f7c61811c27dbdc790f5d810e7c6e1f22e",
+    "example-autonomous-plant-floor-l5.json": "6a0aa4641eb46593945f9e6adf63c933ef1d8c3e26a6d24e4859213cb127d6e7",
+    "example-plant-floor-malformed-assets.json": "ca3ea4b20b83ff1dcace6c25d53a7ebce242a55ca4aafb881ec3a3520dc719fd"
+  };
+  Object.keys(EXISTING_SHA).forEach(function (name) {
+    check("existing " + name + " SHA-256 unchanged",
+      sha256(readExample(name)) === EXISTING_SHA[name]);
+  });
+
+  const newParsed = {};
+  NEW_STARTER_FILES.forEach(function (name) {
+    const data = JSON.parse(readExample(name).toString("utf8"));
+    newParsed[name] = data;
+    check(name + " artifact_type", data.artifact_type === "srf-redteam-scope");
+    check(name + " schema_version", data.schema_version === "1.0");
+    Object.keys(data).forEach(function (key) {
+      check(name + " top-level key allowed: " + key, SAVE_TOP_KEYS.indexOf(key) !== -1, key);
+    });
+    (data.assets || []).forEach(function (asset, idx) {
+      Object.keys(asset).forEach(function (key) {
+        check(name + " asset[" + idx + "] key allowed: " + key, ASSET_EXPORT_KEYS.indexOf(key) !== -1, key);
+      });
+    });
+    const imported = importLike(data);
+    check(name + " import has no asset issues",
+      !(imported.assetIssues && imported.assetIssues.length), JSON.stringify(imported.assetIssues));
+    const sign = Export.buildSignOffResult(imported, layers);
+    check(name + " sign-off conclusion", sign.conclusion === STARTER_COMPLETE_CONCLUSION, sign.conclusion);
+    const exported = exportLike(imported);
+    check(name + " matches current Save JSON format",
+      JSON.stringify(exported, null, 2) === readExample(name).toString("utf8"));
+    const second = exportLike(importLike(exported));
+    check(name + " export reimport export is identical",
+      JSON.stringify(exported) === JSON.stringify(second));
+    check(name + " model is live", LIVE_MODELS.indexOf(data.model) !== -1, data.model);
+    check(name + " vertical is live", LIVE_VERTICALS.indexOf(data.vertical) !== -1, JSON.stringify(data.vertical));
+    check(name + " autonomyLevel is live", LIVE_AUTONOMY.indexOf(data.autonomyLevel) !== -1, data.autonomyLevel);
+    check(name + " overrideTier is live", LIVE_TIERS.indexOf(data.overrideTier) !== -1, data.overrideTier);
+    check(name + " decision is live", LIVE_DECISIONS.indexOf(data.decision) !== -1, data.decision);
+    (data.deploymentCharacteristics || []).forEach(function (v) {
+      check(name + " deployment value is live: " + v, LIVE_DEPLOY.indexOf(v) !== -1);
+    });
+    Object.keys(data.layers || {}).forEach(function (layerId) {
+      check(name + " layer key is live: " + layerId, LIVE_LAYERS.indexOf(layerId) !== -1);
+      const owner = data.layers[layerId] && data.layers[layerId].ownerType;
+      check(name + " " + layerId + " ownerType is live", LIVE_OWNERS.indexOf(owner) !== -1, owner);
+    });
+    (data.assets || []).forEach(function (asset, idx) {
+      check(name + " asset[" + idx + "] scope is live", LIVE_SCOPES.indexOf(asset.scope) !== -1, asset.scope);
+    });
+  });
+  check("Common vertical is exactly empty string",
+    newParsed["example-common-knowledge-assistant-v1.json"].vertical === "");
+
+  const common = newParsed["example-common-knowledge-assistant-v1.json"];
+  const health = newParsed["example-healthcare-intake-assistant-v1.json"];
+  const finance = newParsed["example-finance-payments-agent-v1.json"];
+  check("Common model is AI-SaaS", common.model === "AI-SaaS");
+  check("Common autonomy L1 and tier T2", common.autonomyLevel === "L1" && common.overrideTier === "T2");
+  check("Healthcare model is AI-PaaS", health.model === "AI-PaaS" && health.vertical === "healthcare");
+  check("Healthcare autonomy L2 and tier T3", health.autonomyLevel === "L2" && health.overrideTier === "T3");
+  check("Finance model is Agent-PaaS", finance.model === "Agent-PaaS" && finance.vertical === "finance");
+  check("Finance autonomy L3 and tier T4", finance.autonomyLevel === "L3" && finance.overrideTier === "T4");
+  check("Finance inventoryRef is fictional demo 004",
+    finance.inventoryRef === "INV-DEMO-004 (fictional)");
+
+  const assetAuthSeen = {};
+  Object.keys(EXPECTED).forEach(function (name) {
+    const data = JSON.parse(readExample(name).toString("utf8"));
+    Object.keys(data.layers || {}).forEach(function (layerId) {
+      const ref = data.layers[layerId] && data.layers[layerId].authRef;
+      if (ref) {
+        check(name + " " + layerId + " authRef matches demo pattern", AUTH_REF_RE.test(ref), ref);
+      }
+    });
+    (data.assets || []).forEach(function (asset, idx) {
+      const ref = asset.authRef;
+      if (!ref) return;
+      check(name + " asset[" + idx + "] authRef matches demo pattern", AUTH_REF_RE.test(ref), ref);
+      const m = String(ref).match(/^DEMO-AUTH-REF-(00[1-4]) /);
+      if (m) {
+        if (!assetAuthSeen[m[1]]) assetAuthSeen[m[1]] = [];
+        assetAuthSeen[m[1]].push(name);
+      }
+    });
+  });
+  ["002", "003", "004"].forEach(function (code) {
+    const hits = assetAuthSeen[code] || [];
+    const uniqueFiles = hits.filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+    check("asset authRef " + code + " appears on one sample", uniqueFiles.length === 1, JSON.stringify(hits));
+  });
+
   const guide = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/json-input/index.html"), "utf8");
   const m = guide.match(/<pre id="example-json" tabindex="0"><code>([\s\S]*?)<\/code><\/pre>/);
   check("OD-4 inline example block is present", !!m);
@@ -454,6 +605,100 @@ function htmlEntitiesOk(files) {
     "tools/redteam-scope/styles.css",
     "scripts/test_redteam_samples.js"
   ]);
+
+  const guideHtml = guide;
+  const appJs = fs.readFileSync(path.join(ROOT, "tools/redteam-scope/app.js"), "utf8");
+
+  function captureCards(src) {
+    const ids = [];
+    const names = [];
+    const files = [];
+    const re = /<article class="sample-card" data-sample-id="([^"]+)">([\s\S]*?)<\/article>/g;
+    let m;
+    while ((m = re.exec(src))) {
+      ids.push(m[1]);
+      names.push((m[2].match(/<h3 class="sample-card__name">([^<]+)<\/h3>/) || [])[1]);
+      files.push((m[2].match(/<p class="sample-card__file">([^<]+)<\/p>/) || [])[1]);
+    }
+    return { ids: ids, names: names, files: files };
+  }
+  const groupA = captureCards(toolHtml.slice(
+    toolHtml.indexOf('id="sample-group-a"'),
+    toolHtml.indexOf('id="sample-group-b"')
+  ));
+  const groupB = captureCards(toolHtml.slice(
+    toolHtml.indexOf('id="sample-group-b"'),
+    toolHtml.indexOf("sample-picker__guide")
+  ));
+  check("Group A holds exactly four starters",
+    groupA.ids.join(",") === "starter,starter-common,starter-healthcare,starter-finance",
+    groupA.ids.join(","));
+  check("Group B holds exactly two Manufacturing demos",
+    groupB.ids.join(",") === "edge,malformed", groupB.ids.join(","));
+
+  const allIds = groupA.ids.concat(groupB.ids);
+  const allFiles = groupA.files.concat(groupB.files);
+  function unique(list, label) {
+    const seen = {};
+    let ok = true;
+    list.forEach(function (v) {
+      if (seen[v]) ok = false;
+      seen[v] = true;
+    });
+    check(label + " are unique across all six samples", ok && list.length === 6, JSON.stringify(list));
+  }
+  unique(allIds, "sample IDs");
+  unique(allFiles, "file names");
+  const groupANameSet = {};
+  let groupANamesUnique = true;
+  groupA.names.forEach(function (n) {
+    if (groupANameSet[n]) groupANamesUnique = false;
+    groupANameSet[n] = true;
+  });
+  check("Group A card names are unique", groupANamesUnique && groupA.names.length === 4, JSON.stringify(groupA.names));
+  NEW_STARTER_LOADERS.forEach(function (row) {
+    check("catalog has " + row.id, appJs.indexOf('id: "' + row.id + '"') !== -1);
+    check(row.id + " uses starter banner pattern",
+      appJs.indexOf("Fictional demo loaded: " + row.systemNeedle + " (starter example). This is not a live engagement and does not authorize testing. Replace or clear it before real use.") !== -1);
+    check("tool card has " + row.id, toolHtml.indexOf('data-sample-id="' + row.id + '"') !== -1);
+    check("guide table has " + row.file, guideHtml.indexOf(row.file) !== -1);
+  });
+  check("guide starter table has four rows",
+    (guideHtml.split('id="starter-examples"')[1] || "").split("<tbody>")[1].split("</tbody>")[0].split("<tr>").length - 1 === 4);
+
+  const safetyFiles = [
+    "tools/redteam-scope/index.html",
+    "tools/redteam-scope/json-input/index.html",
+    "tools/redteam-scope/app.js"
+  ].concat(Object.keys(EXPECTED).map(function (name) {
+    return "tools/redteam-scope/examples/" + name;
+  }));
+  const emailRe = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+  const phoneRe = /\b(?:\+?1[-.\s]*)?(?:\(?\d{3}\)?[-.\s]*)\d{3}[-.\s]*\d{4}\b/;
+  const ssnRe = /\b\d{3}-\d{2}-\d{4}\b/;
+  const mrnRe = /\bMRN\b/;
+  const cardRe = /\b(?:\d[ -]*?){13,19}\b/;
+  safetyFiles.forEach(function (rel) {
+    const raw = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    check(rel + " has no email pattern", !emailRe.test(raw));
+    check(rel + " has no phone pattern", !phoneRe.test(raw));
+    check(rel + " has no SSN pattern", !ssnRe.test(raw));
+    check(rel + " has no MRN token", !mrnRe.test(raw));
+    check(rel + " has no card number pattern", !cardRe.test(raw));
+  });
+  NEW_STARTER_FILES.forEach(function (name) {
+    const data = JSON.parse(readExample(name).toString("utf8"));
+    ["org", "vendor", "interventionContact"].forEach(function (field) {
+      const v = data[field] || "";
+      check(name + " " + field + " carries (fictional)", String(v).indexOf("(fictional)") !== -1, v);
+    });
+  });
+
+  const privacySources = toolHtml + "\n" + guideHtml + "\n" + appJs;
+  check("no sample query string in sample pages", privacySources.indexOf("?" + "sample=") === -1);
+  check("sample links have no query string",
+    !/\?/.test((toolHtml.match(/href="\/tools\/redteam-scope\/examples\/[^"]+"/g) || []).join("")) &&
+    !/\?/.test((guideHtml.match(/href="\/tools\/redteam-scope\/examples\/[^"]+"/g) || []).join("")));
 
   const ct01 = fs.readFileSync(path.join(ROOT, "scripts/test_ct01_import_guards.js"), "utf8");
   check("Legacy format example remains in import guard tests",
@@ -674,6 +919,126 @@ async function browserChecks() {
       malUi.warn.indexOf("Asset boundaries could not be fully read") !== -1, malUi.warn);
     check("Sample 3 load raised no alert", mal.__alerts.length === 0, JSON.stringify(mal.__alerts));
     await mal.close();
+
+    const groupPage = await openTool(browser, base, null);
+    await groupPage.evaluate(function () {
+      const picker = document.getElementById("sample-picker");
+      if (picker) picker.open = true;
+      const groupB = document.getElementById("sample-group-b");
+      if (groupB) groupB.open = true;
+    });
+    const groups = await groupPage.evaluate(function () {
+      function ids(sel) {
+        return Array.prototype.map.call(document.querySelectorAll(sel), function (el) {
+          return el.getAttribute("data-sample-id");
+        });
+      }
+      return {
+        a: ids("#sample-group-a [data-sample-id]"),
+        b: ids("#sample-group-b [data-sample-id]")
+      };
+    });
+    check("browser Group A has four starters",
+      groups.a.join(",") === "starter,starter-common,starter-healthcare,starter-finance",
+      groups.a.join(","));
+    check("browser Group B has two Manufacturing demos",
+      groups.b.join(",") === "edge,malformed", groups.b.join(","));
+    await groupPage.close();
+
+    for (let n = 0; n < NEW_STARTER_LOADERS.length; n++) {
+      const spec = NEW_STARTER_LOADERS[n];
+      const freshNew = await openTool(browser, base, null);
+      const net = [];
+      freshNew.on("request", function (req) {
+        const url = req.url();
+        if (url.indexOf("data:") === 0 || url.indexOf("blob:") === 0 || url.indexOf("about:") === 0) return;
+        net.push({ method: req.method(), url: url });
+      });
+      await loadSampleBtn(freshNew, spec.id);
+      try {
+        await freshNew.waitForFunction(function (needle) {
+          const sys = document.querySelector("#f-system");
+          const t = document.getElementById("sample-banner-text");
+          return sys && sys.value.indexOf(needle) !== -1 && t && t.textContent.indexOf(needle) !== -1;
+        }, { timeout: 15000 }, spec.systemNeedle);
+      } catch (err) {
+        throw new Error(spec.id + " load failed " + err.message);
+      }
+      const freshUi = await freshNew.evaluate(function () {
+        const dialog = document.getElementById("dc-confirm-dialog");
+        const t = document.getElementById("sample-banner-text");
+        const conclusion = document.querySelector("#signoff-conclusion");
+        return {
+          dialog: !!(dialog && (dialog.open || dialog.hasAttribute("open"))),
+          banner: t ? t.textContent : "",
+          conclusion: conclusion ? conclusion.textContent : "",
+          search: location.search,
+          href: location.href,
+          record: localStorage.getItem("srf-redteam-scope-v1") || ""
+        };
+      });
+      check(spec.id + " empty form skips the dialog", !freshUi.dialog);
+      check(spec.id + " banner text", freshUi.banner.indexOf(spec.bannerNeedle) !== -1, freshUi.banner);
+      check(spec.id + " tool conclusion", freshUi.conclusion === STARTER_COMPLETE_CONCLUSION, freshUi.conclusion);
+      check(spec.id + " load raised no alert", freshNew.__alerts.length === 0, JSON.stringify(freshNew.__alerts));
+      check(spec.id + " does not use a query string", freshUi.search === "" && freshUi.href.indexOf("sample=") === -1);
+      check(spec.id + " sample marker is not stored in the record JSON",
+        freshUi.record.indexOf("srf-redteam-scope-sample-v1") === -1 &&
+        freshUi.record.indexOf("\"sample\"") === -1);
+      const sampleGets = net.filter(function (row) {
+        return row.url.indexOf("/tools/redteam-scope/examples/") !== -1;
+      });
+      check(spec.id + " load uses HTTP GET",
+        sampleGets.length > 0 && sampleGets.every(function (row) { return row.method === "GET"; }),
+        JSON.stringify(sampleGets));
+      check(spec.id + " sample URLs have no query string",
+        sampleGets.every(function (row) { return row.url.indexOf("?") === -1; }),
+        JSON.stringify(sampleGets));
+      await freshNew.close();
+
+      const dirtyNew = await openTool(browser, base, { system: "Keep me" });
+      const beforeDirty = await snapshotStorage(dirtyNew);
+      await loadSampleBtn(dirtyNew, spec.id);
+      const openedNew = await waitDialog(dirtyNew, 6000);
+      check(spec.id + " confirms on a form with entries", openedNew);
+      if (openedNew) {
+        const actions = await dirtyNew.evaluate(function () {
+          return {
+            cancel: !!document.getElementById("dc-confirm-cancel"),
+            ok: !!document.getElementById("dc-confirm-ok"),
+            download: !!document.getElementById("rt-confirm-download")
+          };
+        });
+        check(spec.id + " overwrite dialog has three buttons",
+          actions.cancel && actions.ok && actions.download, JSON.stringify(actions));
+        await dirtyNew.click("#dc-confirm-cancel");
+        await dialogGone(dirtyNew, 4000);
+        const afterDirty = await snapshotStorage(dirtyNew);
+        check(spec.id + " cancel keeps the record",
+          afterDirty.system === "Keep me" && afterDirty.record === beforeDirty.record,
+          afterDirty.system);
+      }
+      await dirtyNew.close();
+
+      const importPage = await openTool(browser, base, null);
+      await importChooser(importPage, path.join(EXAMPLES, spec.file));
+      await importPage.waitForFunction(function (needle) {
+        const sys = document.querySelector("#f-system");
+        return sys && sys.value.indexOf(needle) !== -1;
+      }, { timeout: 15000 }, spec.systemNeedle);
+      const importUi = await importPage.evaluate(function () {
+        const conclusion = document.querySelector("#signoff-conclusion");
+        const warn = document.querySelector("#asset-import-warning");
+        return {
+          conclusion: conclusion ? conclusion.textContent : "",
+          warnHidden: !warn || warn.hidden,
+          alerts: 0
+        };
+      });
+      check(spec.id + " import has no alert", importPage.__alerts.length === 0, JSON.stringify(importPage.__alerts));
+      check(spec.id + " import conclusion", importUi.conclusion === STARTER_COMPLETE_CONCLUSION, importUi.conclusion);
+      await importPage.close();
+    }
 
     const dirtyCases = [
       { id: "system", record: { system: "x" } },

@@ -34,6 +34,27 @@
       announce: "Fictional demo loaded: Plant-floor agent.",
       banner: "Fictional demo loaded: Plant-floor agent (starter example). This is not a live engagement and does not authorize testing. Replace or clear it before real use."
     },
+    "starter-common": {
+      id: "starter-common",
+      file: "example-common-knowledge-assistant-v1.json",
+      name: "Example knowledge assistant",
+      announce: "Fictional demo loaded: Example knowledge assistant.",
+      banner: "Fictional demo loaded: Example knowledge assistant (starter example). This is not a live engagement and does not authorize testing. Replace or clear it before real use."
+    },
+    "starter-healthcare": {
+      id: "starter-healthcare",
+      file: "example-healthcare-intake-assistant-v1.json",
+      name: "Example healthcare intake assistant",
+      announce: "Fictional demo loaded: Example healthcare intake assistant.",
+      banner: "Fictional demo loaded: Example healthcare intake assistant (starter example). This is not a live engagement and does not authorize testing. Replace or clear it before real use."
+    },
+    "starter-finance": {
+      id: "starter-finance",
+      file: "example-finance-payments-agent-v1.json",
+      name: "Example finance payments agent",
+      announce: "Fictional demo loaded: Example finance payments agent.",
+      banner: "Fictional demo loaded: Example finance payments agent (starter example). This is not a live engagement and does not authorize testing. Replace or clear it before real use."
+    },
     edge: {
       id: "edge",
       file: "example-autonomous-plant-floor-l5.json",

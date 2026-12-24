@@ -1,0 +1,82 @@
+{
+  "artifact_type": "srf-redteam-scope",
+  "schema_version": "1.0",
+  "system": "Example healthcare intake assistant (demo)",
+  "org": "Example Clinic Intake Desk (fictional)",
+  "vendor": "Example Intake Platform Vendor (fictional)",
+  "testers": "Independent AI red team",
+  "model": "AI-PaaS",
+  "vertical": "healthcare",
+  "window": "TBD",
+  "layers": {
+    "L1": {
+      "ownerType": "customer",
+      "otherName": "",
+      "authRef": ""
+    },
+    "L2": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-003 (fictional)"
+    },
+    "L3": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-003 (fictional)"
+    },
+    "L4": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-003 (fictional)"
+    },
+    "L5": {
+      "ownerType": "provider",
+      "otherName": "",
+      "authRef": "DEMO-AUTH-REF-003 (fictional)"
+    }
+  },
+  "evidenceNotes": "Synthetic demo only. Evidence collected from fictional records. No live systems.",
+  "gaps": "Fictional demo. Replace or clear it before real use. No live writes.",
+  "decision": "Not decided",
+  "date": "2026-12-23",
+  "approver": "",
+  "review": "",
+  "autonomy": "L2",
+  "autonomyLevel": "L2",
+  "oversightLevelsVersion": "1.1",
+  "deploymentCharacteristics": [
+    "public-cloud"
+  ],
+  "includedExcludedThreats": [],
+  "providerEnforcedTermination": "unknown",
+  "overrideTier": "T3",
+  "interventionContact": "Intake desk lead (fictional)",
+  "assets": [
+    {
+      "id": "AST-01",
+      "name": "Example intake form (synthetic)",
+      "layers": [
+        "L3"
+      ],
+      "scope": "in-scope",
+      "safetyCritical": false,
+      "note": "",
+      "authRef": "DEMO-AUTH-REF-003 (fictional)",
+      "componentRef": "",
+      "source": "entered"
+    },
+    {
+      "id": "AST-02",
+      "name": "Example scheduling queue (synthetic)",
+      "layers": [
+        "L2"
+      ],
+      "scope": "out-of-scope",
+      "safetyCritical": false,
+      "note": "Out of scope for this fictional demo. No live records.",
+      "authRef": "DEMO-AUTH-REF-003 (fictional)",
+      "componentRef": "",
+      "source": "entered"
+    }
+  ]
+}
