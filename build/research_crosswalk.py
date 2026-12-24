@@ -159,6 +159,13 @@ def d7_dropped(overlay):
     return set(overlay.get("d7_dropped_from_public_registry") or [])
 
 
+SOURCE_LINEAGE_FIELDS = ("source_kind", "origin_id", "derived_from")
+
+
+class SourceLineageError(ValueError):
+    """Raised when overlay source_lineage cannot be applied."""
+
+
 def kind_resolution_for(cid, overlay):
     d8k = overlay.get("d8_kind_resolution") or {}
     if cid in d8k:
@@ -167,6 +174,83 @@ def kind_resolution_for(cid, overlay):
         if group["canonical_source_id"] == cid and group.get("kind_resolution"):
             return group["kind_resolution"]
     return None
+
+
+def _nonempty_text(value, label):
+    if not isinstance(value, str) or not re.search(r"\S", value):
+        raise SourceLineageError(f"{label} is empty or whitespace-only")
+    return value
+
+
+def validate_source_lineage(overlay, canonical_ids, alias_to_canonical=None):
+    """Fail closed on dangling, non-canonical, unknown, empty, or D8-conflict keys."""
+    rows = overlay.get("source_lineage")
+    if rows is None:
+        return
+    if not isinstance(rows, dict):
+        raise SourceLineageError("source_lineage must be an object keyed by canonical_source_id")
+    canonical_ids = set(canonical_ids or [])
+    alias_to_canonical = alias_to_canonical or {}
+    d8k = overlay.get("d8_kind_resolution") or {}
+    for cid, row in rows.items():
+        if not isinstance(cid, str) or not re.search(r"\S", cid):
+            raise SourceLineageError("source_lineage has an empty or whitespace-only key")
+        mapped = alias_to_canonical.get(cid, cid)
+        if mapped != cid:
+            raise SourceLineageError(f"source_lineage key {cid} is not canonical (maps to {mapped})")
+        if cid not in canonical_ids:
+            raise SourceLineageError(f"dangling source_lineage key {cid} is not a canonical_source_id")
+        if cid in d8k:
+            raise SourceLineageError(f"source_lineage key {cid} conflicts with d8_kind_resolution")
+        if not isinstance(row, dict):
+            raise SourceLineageError(f"source_lineage.{cid} must be an object")
+        unknown = sorted(set(row) - set(SOURCE_LINEAGE_FIELDS))
+        if unknown:
+            raise SourceLineageError(
+                f"source_lineage.{cid} has unknown nested field(s): {', '.join(unknown)}"
+            )
+        missing = [f for f in SOURCE_LINEAGE_FIELDS if f not in row]
+        if missing:
+            raise SourceLineageError(
+                f"source_lineage.{cid} missing field(s): {', '.join(missing)}"
+            )
+        kind = _nonempty_text(row.get("source_kind"), f"source_lineage.{cid}.source_kind")
+        if kind not in SOURCE_KIND_6:
+            raise SourceLineageError(f"source_lineage.{cid}.source_kind {kind} is not a shared source_kind")
+        _nonempty_text(row.get("origin_id"), f"source_lineage.{cid}.origin_id")
+        derived = row.get("derived_from")
+        if not isinstance(derived, list) or not derived:
+            raise SourceLineageError(f"source_lineage.{cid}.derived_from must be a non-empty array")
+        seen = set()
+        for i, item in enumerate(derived):
+            text = _nonempty_text(item, f"source_lineage.{cid}.derived_from[{i}]")
+            if text in seen:
+                raise SourceLineageError(f"source_lineage.{cid}.derived_from has duplicate {text}")
+            seen.add(text)
+
+
+def lineage_for(cid, overlay):
+    """Return source_kind, origin_id, and derived_from from source_lineage when present."""
+    rows = overlay.get("source_lineage") or {}
+    row = rows.get(cid)
+    if not row:
+        return None
+    return {
+        "source_kind": row["source_kind"],
+        "origin_id": row["origin_id"],
+        "derived_from": list(row["derived_from"]),
+    }
+
+
+def apply_kind_then_lineage(rec, cid, overlay):
+    """Apply D8/D2 kind_resolution first, then overlay source_lineage."""
+    resolved_kind = kind_resolution_for(cid, overlay)
+    if resolved_kind:
+        rec["source_kind"] = resolved_kind
+    lineage = lineage_for(cid, overlay)
+    if lineage:
+        rec.update(lineage)
+    return rec
 
 
 def url_groups_from_catalog(entries):

@@ -5,7 +5,7 @@
   "generated_from": "https://raw.githubusercontent.com/billbrietstout/ai-security-whitepaper-monitor/master/data/whitepapers.json",
   "monitor": "https://github.com/billbrietstout/ai-security-whitepaper-monitor",
   "source": "github-issues",
-  "count": 544,
+  "count": 545,
   "extracted_count": 202,
   "papers": [
     {
@@ -14463,6 +14463,23 @@
       "category": "",
       "file_type": "",
       "summary": "From the arXiv abstract (the authors' own claims, not checked): A coding agent's tool server is often confined to a project directory, yet the developer later runs what it wrote there: a build script, a generated module, a Git hook. Each step is permitted, so confinement sees no violation. We call this the write-then-execute join. Defenses exist, but we found none measured on a workload with legitimate handoffs. We trace the join in a real agent's tasks, then evaluate deployed, research and developer-tool defenses on such a workload and real repositories. Without a release step, each configuration we tested either let payloads through or broke handoffs. With one, each release policy we tried either released payloads hidden in files the handoffs need or refused those files and broke them. Confining the developer's consuming commands instead kept a developer-only secret and endpoint from the payloads without costing the handoffs that need no ambient authority. The payloads still ran, and limited to writing where the handoffs write, could alter files only there. We contribute a measurement of the join, a comparative evaluation with legitimate handoffs, and an analysis of what release requires.",
+      "axioms": [],
+      "invariants": [],
+      "invariables": [],
+      "principles": [],
+      "opencre_topics": []
+    },
+    {
+      "wp_id": "WP-0627",
+      "issue_number": 671,
+      "issue_url": "https://github.com/billbrietstout/ai-security-whitepaper-monitor/issues/671",
+      "title": "The ARTEX Report",
+      "source_org": "Unsupervised Learning",
+      "url": "https://aboutartex.ai/report/",
+      "date_published": "December 2026 (Version 1.0, reporting cutoff December 18, 2026)",
+      "category": "",
+      "file_type": "",
+      "summary": "Unsupervised Learning's technical report compiles public reporting on the ARTEX agentic penetration testing framework up to December 18, 2026: the documented design, 14 public cases, the traces they left and the controls investigators recommend. The publisher says its AI system Kai researched, wrote and fact-checked it at Daniel Miessler's direction, so treat it as a secondary summary and cite the primary sources for any finding.",
       "axioms": [],
       "invariants": [],
       "invariables": [],
