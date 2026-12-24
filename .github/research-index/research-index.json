@@ -3,7 +3,7 @@
     "schema_version": "research-index/0.4",
     "index_version": "ri-2026.12.23.1",
     "built_on": "2026-12-23",
-    "spec_reference": "research/03-gap-mapping.md Version 0.4; S24 research provenance Revision 2",
+    "spec_reference": ".github/research/03-gap-mapping.md Version 0.4; S24 research provenance Revision 2",
     "publication_hold": true,
     "gate_g10_status": "held-local-staging-only",
     "repo_commit": "97b5f621017f8004f2a187a2a6c69b4b9cd0d898",
@@ -14,6 +14,11 @@
       "source_commit": null,
       "inputs": [
         {
+          "path": ".github/research/03-gap-mapping.md",
+          "role": "gap-mapping",
+          "sha256": "3e5bb0c8286ea47d08f2526147c9d05637029594ce88d042ea46e1dc98e68245"
+        },
+        {
           "path": "build/fixtures/whitepapers.json",
           "role": "inventory-source",
           "sha256": "e389562536a494958962a1c976f24a0224c24183736c921c8aa30f1d08083619"
@@ -21,7 +26,7 @@
         {
           "path": "data/ai-agentic-principles.json",
           "role": "catalog",
-          "sha256": "d1aa419137f8eaf4436db4b921d89fb50111955fade3f3e99346759f296cbe32"
+          "sha256": "2e66cf7eade68715df3fd164d2468961b25b4e6bcbe97112ab6ef8db5af8a1ab"
         },
         {
           "path": "data/attack-inventory.json",
@@ -67,11 +72,6 @@
           "path": "data/whitepapers.slim.json",
           "role": "inventory-projection",
           "sha256": "62ff694df11cd849265ad08f4066dabee30c1f1e9b41600d866aef49cf03d1ae"
-        },
-        {
-          "path": "research/03-gap-mapping.md",
-          "role": "gap-mapping",
-          "sha256": "3e5bb0c8286ea47d08f2526147c9d05637029594ce88d042ea46e1dc98e68245"
         }
       ]
     },
