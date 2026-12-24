@@ -1,4 +1,4 @@
-/* Accountability Decision Record — tool-specific styles.
+/* Accountability Decision Record: tool-specific styles.
    Tokens (colors, radius, shadow, type scale) come from /shared/styles.css. */
 
 * { box-sizing: border-box; }
@@ -496,4 +496,185 @@ textarea.field__input { resize: vertical; }
     align-items: stretch;
   }
   .dc-panel, .layout { overflow-x: hidden; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.sample-picker {
+  margin: 0 0 18px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  min-width: 0;
+}
+.sample-picker > summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+}
+.sample-picker > summary:focus-visible {
+  outline: 2px solid var(--cosai-blue);
+  outline-offset: 2px;
+}
+.sample-picker__intro {
+  font-size: var(--text-sm);
+  max-width: 78ch;
+  overflow-wrap: anywhere;
+  color: var(--slate-700);
+}
+.sample-group {
+  margin: 12px 0;
+  min-width: 0;
+}
+.sample-group__title {
+  font-size: 1rem;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+.sample-card {
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  min-width: 0;
+}
+.sample-card__actions .btn {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--slate-300);
+}
+.sample-card__badge {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.sample-card__name {
+  font-size: 1rem;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.sample-card__summary,
+.sample-card__file {
+  font-size: var(--text-sm);
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: var(--slate-700);
+}
+.sample-card__file { font-family: var(--font-mono, monospace); }
+.sample-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sample-banner {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  background: var(--status-warn-bg);
+  border: 2px solid var(--status-warn-br);
+  border-radius: var(--radius);
+  color: var(--ink);
+  min-width: 0;
+  scroll-margin-top: calc(var(--adr-sticky-offset, 120px) + 16px);
+  scroll-margin-bottom: 24px;
+}
+.sample-banner__title {
+  font-size: 1rem;
+  margin: 0 0 6px;
+  color: var(--ink);
+  scroll-margin-top: calc(var(--adr-sticky-offset, 120px) + 16px);
+  scroll-margin-bottom: 24px;
+}
+.sample-banner__text {
+  font-size: var(--text-sm);
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+.sample-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sample-banner__actions .btn {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--slate-300);
+}
+.dc-confirm .dc-actions {
+  justify-content: flex-start;
+}
+#adr-confirm-download,
+#dc-confirm-cancel,
+#dc-confirm-ok {
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .sample-card__actions,
+  .sample-banner__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+@media (max-width: 880px) {
+  .sample-picker > summary,
+  .sample-card__actions .btn,
+  .sample-banner__actions .btn {
+    min-height: 44px;
+  }
+}
+@media screen and (prefers-color-scheme: dark) {
+  .sample-picker > summary,
+  .sample-group__title,
+  .sample-card,
+  .sample-card__name,
+  .sample-card__badge {
+    color: var(--ink);
+  }
+  .sample-picker__intro,
+  .sample-card__summary,
+  .sample-card__file {
+    color: var(--slate-700);
+  }
+  .sample-card__badge {
+    border-color: var(--ink);
+    background: var(--surface);
+  }
+  .sample-banner {
+    color: var(--ink);
+    background: var(--status-warn-bg);
+    border-color: var(--status-warn-br);
+  }
+  .sample-banner__title,
+  .sample-banner__text {
+    color: var(--ink);
+  }
+  .sample-card__actions .btn,
+  .sample-banner__actions .btn {
+    color: var(--ink);
+    background: var(--surface);
+    border-color: var(--slate-300);
+  }
 }

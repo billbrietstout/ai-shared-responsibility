@@ -6,6 +6,46 @@
   "use strict";
 
   var STORE_KEY = "srf-decision-record-v1";
+  var SAMPLE_STORE_KEY = "srf-decision-record-sample-v1";
+  var SAMPLE_CATALOG = {
+    "starter-common": {
+      id: "starter-common",
+      file: "examples/example-common-knowledge-assistant-v1.json",
+      name: "Example knowledge assistant",
+      announce: "Fictional demo loaded: Example knowledge assistant.",
+      banner: "Fictional demo loaded: Example knowledge assistant (starter example). This is not a live Decision Record. Replace or clear it before real use."
+    },
+    "starter-healthcare": {
+      id: "starter-healthcare",
+      file: "examples/example-healthcare-intake-assistant-v1.json",
+      name: "Example healthcare intake assistant",
+      announce: "Fictional demo loaded: Example healthcare intake assistant.",
+      banner: "Fictional demo loaded: Example healthcare intake assistant (starter example). This is not a live Decision Record. Replace or clear it before real use."
+    },
+    "starter-finance": {
+      id: "starter-finance",
+      file: "examples/example-finance-payments-agent-v1.json",
+      name: "Example finance payments agent",
+      announce: "Fictional demo loaded: Example finance payments agent.",
+      banner: "Fictional demo loaded: Example finance payments agent (starter example). This is not a live Decision Record. Replace or clear it before real use."
+    },
+    "starter-plant": {
+      id: "starter-plant",
+      file: "examples/example-plant-floor-agent-v1.json",
+      name: "Plant-floor agent",
+      announce: "Fictional demo loaded: Plant-floor agent.",
+      banner: "Fictional demo loaded: Plant-floor agent (starter example). This is not a live Decision Record. Replace or clear it before real use."
+    },
+    "starter-insurance": {
+      id: "starter-insurance",
+      file: "srf-decision-record-example.json",
+      name: "Claims triage assistant",
+      announce: "Fictional demo loaded: Claims triage assistant.",
+      banner: "Fictional demo loaded: Claims triage assistant (starter example). This is not a live Decision Record. Replace or clear it before real use."
+    }
+  };
+  var SAVED_RECORD_STALE_MESSAGE =
+    "This page is out of date because another tab changed the saved Decision Record. Reload this page to see the latest saved record before you make further edits. The form on this tab was not changed.";
 
   // Friendly labels for the framework's per-layer/operating-model default value.
   var DEFAULT_LABEL = {
@@ -112,21 +152,57 @@
     return n;
   }
 
+  function recordHasDataFrom(current) {
+    var saved = state;
+    state = current;
+    var result = false;
+    try {
+      var keys = ["system", "org", "vendor", "gaps", "approver", "review", "vertical", "autonomy", "override"];
+      for (var i = 0; i < keys.length; i++) {
+        if (state[keys[i]] && String(state[keys[i]]).trim()) {
+          result = true;
+          break;
+        }
+      }
+      if (!result && state.decision && state.decision !== "Not decided") result = true;
+      if (!result && state.model && state.model !== "AI-SaaS") result = true;
+      if (!result && state.modelOwnership && String(state.modelOwnership).trim()) result = true;
+      if (!result && DATA.layers) {
+        for (var n = 0; n < DATA.layers.length; n++) {
+          var layer = DATA.layers[n];
+          var ls = state.layers[layer.id];
+          if (!ls) continue;
+          if ((ls.otherName && String(ls.otherName).trim()) || (ls.supporting && String(ls.supporting).trim())) {
+            result = true;
+            break;
+          }
+          if (ls.ownerType && ls.ownerType !== suggestedOwnerType(layerDefault(layer))) {
+            result = true;
+            break;
+          }
+        }
+      }
+    } finally {
+      state = saved;
+    }
+    return result;
+  }
   function recordHasData() {
-    var keys = ["system", "org", "vendor", "gaps", "approver", "review", "vertical", "autonomy", "override"];
-    for (var i = 0; i < keys.length; i++) {
-      if (state[keys[i]] && String(state[keys[i]]).trim()) return true;
+    return recordHasDataFrom(state);
+  }
+  function persistedRecordHasEntries() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return false;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return false;
+      return recordHasDataFrom(assignAllowlistedRecord(parsed));
+    } catch (e) {
+      return false;
     }
-    if (state.decision && state.decision !== "Not decided") return true;
-    if (!DATA.layers) return false;
-    for (var n = 0; n < DATA.layers.length; n++) {
-      var layer = DATA.layers[n];
-      var ls = state.layers[layer.id];
-      if (!ls) continue;
-      if ((ls.otherName && String(ls.otherName).trim()) || (ls.supporting && String(ls.supporting).trim())) return true;
-      if (ls.ownerType && ls.ownerType !== suggestedOwnerType(layerDefault(layer))) return true;
-    }
-    return false;
+  }
+  function shouldConfirmReplace() {
+    return recordHasData() || persistedRecordHasEntries();
   }
 
   function l5HasRealStoredOwner(ls) {
@@ -770,12 +846,9 @@
         return;
       }
       function applyImportedAdr() {
-        if (adrRecordsMoved()) return;
-        state = recordFromImport(data);
-        save();
-        rerenderAll();
+        applyImportedRecord(data, null);
       }
-      if (recordHasData()) {
+      if (recordHasData() || persistedRecordHasEntries()) {
         dc().confirmAction({
           title: "Replace this record",
           message: "Replace this Decision Record with the file? You cannot undo this.",
@@ -788,6 +861,329 @@
     };
     reader.readAsText(file);
   }
+
+  function persistableState() {
+    var out = {};
+    RECORD_FIELDS.forEach(function (key) { out[key] = state[key]; });
+    if (state.model === "Self-Managed") out.modelOwnership = state.modelOwnership || "";
+    return out;
+  }
+
+  function exportCurrentOrPersistedJSON() {
+    if (recordHasData() || !persistedRecordHasEntries()) {
+      exportJSON();
+      return;
+    }
+    var saved = state;
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      state = assignAllowlistedRecord(JSON.parse(raw));
+      exportJSON();
+    } catch (e) {
+      state = saved;
+      exportJSON();
+    } finally {
+      state = saved;
+    }
+  }
+
+  function sampleById(id) {
+    return SAMPLE_CATALOG[id] || null;
+  }
+
+  function sampleHref(sample) {
+    return "/tools/decision-record/" + sample.file;
+  }
+
+  function readSampleOrigin() {
+    try {
+      var raw = sessionStorage.getItem(SAMPLE_STORE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !parsed.id || !SAMPLE_CATALOG[parsed.id]) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeSampleOrigin(id, dismissed) {
+    try {
+      sessionStorage.setItem(SAMPLE_STORE_KEY, JSON.stringify({
+        id: id,
+        dismissed: !!dismissed
+      }));
+    } catch (e) { /* ignore */ }
+  }
+
+  function announceSample(msg) {
+    var live = $("#sample-live");
+    if (!live) return;
+    live.textContent = msg || "";
+  }
+
+  function renderSampleBanner() {
+    var box = $("#sample-banner");
+    var text = $("#sample-banner-text");
+    if (!box || !text) return;
+    var origin = readSampleOrigin();
+    if (!origin || origin.dismissed) {
+      box.hidden = true;
+      text.textContent = "";
+      return;
+    }
+    var sample = sampleById(origin.id);
+    if (!sample) {
+      box.hidden = true;
+      return;
+    }
+    text.textContent = sample.banner;
+    box.hidden = false;
+  }
+
+  function measureStickyOffset() {
+    var host = document.querySelector("site-nav");
+    var nav = null;
+    if (host && host.shadowRoot) nav = host.shadowRoot.querySelector(".nav");
+    if (!nav) nav = document.querySelector(".nav") || host;
+    var height = 0;
+    if (nav) height = Math.ceil(nav.getBoundingClientRect().height);
+    if (!height) height = 120;
+    document.documentElement.style.setProperty("--adr-sticky-offset", height + "px");
+    return height;
+  }
+
+  function stickyNavBottom() {
+    var host = document.querySelector("site-nav");
+    var nav = null;
+    if (host && host.shadowRoot) nav = host.shadowRoot.querySelector(".nav");
+    if (!nav) nav = document.querySelector(".nav") || host;
+    if (!nav) return measureStickyOffset();
+    var style = window.getComputedStyle(nav);
+    var pinned = style.position === "sticky" || style.position === "fixed";
+    if (!pinned) return 0;
+    var rect = nav.getBoundingClientRect();
+    if (rect.bottom > 1 && rect.top < window.innerHeight) return rect.bottom;
+    return measureStickyOffset();
+  }
+
+  function instantScrollBy(dy) {
+    var root = document.documentElement;
+    var prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollBy({ top: dy, left: 0, behavior: "auto" });
+    root.style.scrollBehavior = prev;
+  }
+
+  function scrollSampleBannerIntoView() {
+    var box = $("#sample-banner");
+    if (!box || box.hidden) return;
+    measureStickyOffset();
+    var margin = 16;
+    var navBottom = stickyNavBottom();
+    var topLimit = navBottom > 0 ? navBottom + margin : margin;
+    var bottomLimit = window.innerHeight - 16;
+    var rect = box.getBoundingClientRect();
+    var dy = 0;
+    if (rect.bottom > bottomLimit) dy = rect.bottom - bottomLimit;
+    if ((rect.top - dy) < topLimit) dy = rect.top - topLimit;
+    if (dy) instantScrollBy(dy);
+  }
+
+  function focusSampleBanner() {
+    var title = $("#sample-banner-title");
+    var box = $("#sample-banner");
+    if (!title || !box || box.hidden) return;
+    try {
+      title.focus({ preventScroll: true });
+    } catch (e) {
+      try { title.focus(); } catch (e2) { /* ignore */ }
+    }
+    scrollSampleBannerIntoView();
+  }
+
+  function applyImportedRecord(data, sampleId) {
+    if (adrRecordsMoved()) return false;
+    state = recordFromImport(data);
+    save();
+    if (sampleId && SAMPLE_CATALOG[sampleId]) writeSampleOrigin(sampleId, false);
+    else {
+      try { sessionStorage.removeItem(SAMPLE_STORE_KEY); } catch (e) { /* ignore */ }
+    }
+    rerenderAll();
+    renderSampleBanner();
+    return true;
+  }
+
+  function confirmReplaceRecord(opts) {
+    opts = opts || {};
+    var existing = document.getElementById("dc-confirm-dialog");
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var dialog = el("dialog", "dc-confirm");
+    dialog.id = "dc-confirm-dialog";
+    dialog.setAttribute("aria-labelledby", "dc-confirm-title");
+    dialog.setAttribute("aria-describedby", "dc-confirm-message");
+    var title = el("h2", "dc-confirm__title", opts.title || "Confirm");
+    title.id = "dc-confirm-title";
+    var message = el("p", "dc-confirm__message", opts.message || "");
+    message.id = "dc-confirm-message";
+    var actions = el("div", "dc-actions");
+    var download = el("button", "btn btn--ghost", "Download current JSON first");
+    download.type = "button";
+    download.id = "adr-confirm-download";
+    var cancel = el("button", "btn btn--ghost", opts.cancelLabel || "Cancel");
+    cancel.type = "button";
+    cancel.id = "dc-confirm-cancel";
+    var ok = el("button", "btn btn--primary", opts.confirmLabel || "Replace with sample");
+    ok.type = "button";
+    ok.id = "dc-confirm-ok";
+    actions.appendChild(download);
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    dialog.appendChild(title);
+    dialog.appendChild(message);
+    dialog.appendChild(actions);
+    document.body.appendChild(dialog);
+
+    var settled = false;
+    function finish(accepted) {
+      if (settled) return;
+      settled = true;
+      try {
+        if (dialog.open && typeof dialog.close === "function") dialog.close();
+      } catch (e) { /* ignore */ }
+      if (dialog.parentNode) dialog.parentNode.removeChild(dialog);
+      if (accepted) {
+        if (opts.onConfirm) opts.onConfirm();
+      } else {
+        if (opts.onCancel) opts.onCancel();
+        if (opts.returnFocus) {
+          try { opts.returnFocus.focus(); } catch (e) { /* ignore */ }
+        }
+      }
+    }
+    download.addEventListener("click", function () {
+      exportCurrentOrPersistedJSON();
+      announceSample("Downloaded current JSON.");
+      try { cancel.focus(); } catch (e) { /* ignore */ }
+    });
+    cancel.addEventListener("click", function () { finish(false); });
+    ok.addEventListener("click", function () { finish(true); });
+    dialog.addEventListener("cancel", function (ev) {
+      ev.preventDefault();
+      finish(false);
+    });
+    dialog.addEventListener("keydown", function (ev) {
+      if (ev.key !== "Tab") return;
+      var nodes = [download, cancel, ok];
+      var idx = nodes.indexOf(document.activeElement);
+      if (idx < 0) idx = 1;
+      if (ev.shiftKey) {
+        idx = idx <= 0 ? nodes.length - 1 : idx - 1;
+      } else {
+        idx = idx >= nodes.length - 1 ? 0 : idx + 1;
+      }
+      ev.preventDefault();
+      nodes[idx].focus();
+    });
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "open");
+    try { cancel.focus(); } catch (e) { /* ignore */ }
+  }
+
+  function utf8ByteLength(text) {
+    if (typeof TextEncoder === "function") return new TextEncoder().encode(text).length;
+    return unescape(encodeURIComponent(text)).length;
+  }
+
+  function parseAndValidateImportText(text) {
+    var bytes = utf8ByteLength(text);
+    if (bytes > NATIVE_IMPORT_MAX_BYTES) {
+      return { error: "This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged." };
+    }
+    var data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      return { error: "This file is not JSON. Export JSON saves a Decision Record as a .json file." };
+    }
+    var message;
+    try {
+      message = validateRecord(data);
+    } catch (e) {
+      return { error: "This file is not a Decision Record. Export JSON saves one record as a .json file." };
+    }
+    if (message) return { error: message };
+    return { data: data };
+  }
+
+  function offerReplaceThenApply(data, sampleId, replaceOpts) {
+    function apply() {
+      if (adrRecordsMoved()) return;
+      var ok = applyImportedRecord(data, sampleId);
+      if (!ok) return;
+      if (sampleId) {
+        var sample = sampleById(sampleId);
+        if (sample) announceSample(sample.announce);
+        focusSampleBanner();
+      }
+    }
+    if (shouldConfirmReplace()) {
+      confirmReplaceRecord({
+        title: replaceOpts.title,
+        message: replaceOpts.message,
+        confirmLabel: replaceOpts.confirmLabel,
+        returnFocus: replaceOpts.returnFocus,
+        onConfirm: apply,
+        onCancel: replaceOpts.onCancel
+      });
+      return;
+    }
+    apply();
+  }
+
+  function loadSample(id, trigger) {
+    var sample = sampleById(id);
+    if (!sample) return;
+    fetch(sampleHref(sample), { method: "GET", cache: "no-store" }).then(function (res) {
+      if (!res.ok) {
+        alert("This file is not JSON. Export JSON saves a Decision Record as a .json file.");
+        return null;
+      }
+      return res.text();
+    }).then(function (text) {
+      if (text == null) return;
+      var parsed = parseAndValidateImportText(text);
+      if (parsed.error) {
+        alert(parsed.error);
+        return;
+      }
+      offerReplaceThenApply(parsed.data, id, {
+        title: "Replace this record with a sample?",
+        message: "Loading " + sample.name + " replaces every entry in this Decision Record. You cannot undo this. Download the current record first if you want to keep it.",
+        confirmLabel: "Replace with sample",
+        returnFocus: trigger,
+        onCancel: function () { announceSample("Sample load canceled."); }
+      });
+    }).catch(function () {
+      alert("This file is not JSON. Export JSON saves a Decision Record as a .json file.");
+    });
+  }
+
+  function showSavedRecordStale() {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = SAVED_RECORD_STALE_MESSAGE;
+  }
+
+  function wireSavedRecordStorage() {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    window.addEventListener("storage", function (ev) {
+      if (ev.key === STORE_KEY || ev.key === null) showSavedRecordStale();
+    });
+  }
+
   function downloadBlob(blob, name) {
     var url = URL.createObjectURL(blob);
     var a = el("a");
@@ -1644,6 +2040,28 @@
       if (e.target.files && e.target.files[0]) importJSON(e.target.files[0]);
       e.target.value = "";
     });
+    window.addEventListener("resize", function () { measureStickyOffset(); });
+    document.querySelectorAll("[data-sample-load]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        loadSample(btn.getAttribute("data-sample-load"), btn);
+      });
+    });
+    document.querySelectorAll("[data-sample-download]").forEach(function (link) {
+      link.addEventListener("click", function () {
+        announceSample("Downloaded sample JSON.");
+      });
+    });
+    var bannerClear = $("#sample-banner-clear");
+    if (bannerClear) bannerClear.addEventListener("click", function () {
+      $("#btn-reset").click();
+    });
+    var bannerDismiss = $("#sample-banner-dismiss");
+    if (bannerDismiss) bannerDismiss.addEventListener("click", function () {
+      var origin = readSampleOrigin();
+      if (origin) writeSampleOrigin(origin.id, true);
+      renderSampleBanner();
+      announceSample("Fictional demo banner dismissed.");
+    });
     $("#btn-reset").addEventListener("click", function () {
       if (adrRecordsMoved()) return;
       dc().confirmAction({
@@ -1655,7 +2073,9 @@
           undoSnapshot = JSON.parse(JSON.stringify(state));
           state = defaultState();
           save();
+          try { sessionStorage.removeItem(SAMPLE_STORE_KEY); } catch (e) { /* ignore */ }
           rerenderAll();
+          renderSampleBanner();
           showUndo(true);
           announce("Decision Record cleared. Undo reset is available.");
           window.setTimeout(function () { $("#btn-undo").focus(); }, 0);
@@ -1704,12 +2124,25 @@
       fillSelectFromOversight("#f-autonomy", DATA.oversight.autonomy_levels, "Not agentic / N/A");
       fillSelectFromOversight("#f-override", DATA.oversight.override_tiers, "N/A");
       state = load();
+      measureStickyOffset();
       rerenderAll();
       wireButtons();
+      wireSavedRecordStorage();
+      renderSampleBanner();
+      measureStickyOffset();
     }).catch(function () {
       $("#boot-error").hidden = false;
     });
   }
+
+  window.SrfDecisionRecordTest = {
+    recordHasData: function () { return recordHasData(); },
+    persistedRecordHasEntries: function () { return persistedRecordHasEntries(); },
+    persistableState: function () { return persistableState(); },
+    validateRecord: function (data) { return validateRecord(data); },
+    ensureGuard: function () { return ensureAdrGuard(); },
+    savedRecordStaleMessage: SAVED_RECORD_STALE_MESSAGE
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
