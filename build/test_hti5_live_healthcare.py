@@ -266,13 +266,22 @@ class Hti5LiveHealthcareTest(unittest.TestCase):
         if not isinstance(cls.controls, list):
             raise AssertionError("healthcare-controls.json has no controls array")
         cls.onc = onc_hti1_item(cls.regulations)
+        cls.hierarchy = load_json("moral-regulatory-hierarchy.json")
+        reqs = cls.hierarchy.get("requirements")
+        if not isinstance(reqs, list):
+            raise AssertionError(
+                "moral-regulatory-hierarchy.json has no requirements array"
+            )
+        cls.reqs = {
+            row.get("id"): row for row in reqs if isinstance(row, dict)
+        }
 
     def test_onc_hti1_records_hti5_final_rule(self):
         self.assertEqual(self.onc.get("id"), ONC_HTI1_ID)
         self.assertEqual(self.onc.get("mapping_key"), "onc_hti1")
         self.assertEqual(self.onc.get("source_kind"), "binding")
         self.assertEqual(self.onc.get("applicable_verticals"), ["healthcare"])
-        self.assertEqual(self.onc.get("last_verified"), "2026-12-23")
+        self.assertEqual(self.onc.get("last_verified"), "2026-12-24")
         fails = check_onc_hti1_register(self.onc)
         self.assertEqual(fails, [], "; ".join(fails))
 
@@ -345,6 +354,87 @@ class Hti5LiveHealthcareTest(unittest.TestCase):
                 fails,
                 f"stripping the removal marker from {cid} must fail the check",
             )
+
+    def test_b11_requirement_records_keep_ids_and_citations(self):
+        expected = {
+            "onc-hti-1.b11": "45 CFR 170.315(b)(11)",
+            "onc-hti-1.b11-i": "45 CFR 170.315(b)(11)(i)",
+            "onc-hti-1.b11-ii": "45 CFR 170.315(b)(11)(ii)",
+            "onc-hti-1.b11-iii": "45 CFR 170.315(b)(11)(iii)",
+            "onc-hti-1.b11-iv": "45 CFR 170.315(b)(11)(iv)",
+            "onc-hti-1.b11-v": "45 CFR 170.315(b)(11)(v)",
+            "onc-hti-1.b11-vi": "45 CFR 170.315(b)(11)(vi)",
+            "onc-hti-1.d2": "45 CFR 170.315(d)(2)",
+            "onc-hti-1.g10": "45 CFR 170.315(g)(10)",
+        }
+        for rid, citation in expected.items():
+            row = self.reqs.get(rid)
+            self.assertIsNotNone(row, f"missing requirement {rid}")
+            self.assertEqual(row.get("id"), rid)
+            self.assertEqual(row.get("citation"), citation)
+            self.assertNotIn("effective_from", row)
+            self.assertNotIn("effective_until", row)
+            self.assertNotIn("superseded_by", row)
+            self.assertNotIn("lifecycle_status", row)
+
+    def test_b11_parent_and_removed_paragraphs_record_dec28_notes(self):
+        parent = self.reqs["onc-hti-1.b11"]
+        self.assertIn(
+            "45 CFR 170.315(b)(11) is the decision support interventions",
+            parent.get("summary") or "",
+        )
+        for rid in (
+            "onc-hti-1.b11",
+            "onc-hti-1.b11-iv",
+            "onc-hti-1.b11-v",
+            "onc-hti-1.b11-vi",
+        ):
+            blob = item_blob(self.reqs[rid])
+            self.assertIn("Instruction 11", blob)
+            self.assertIn(FR_CITE, blob)
+            self.assertIn(EFFECTIVE_DATE, blob)
+            self.assertIn("December 27, 2026", blob)
+            self.assertIn("removes paragraphs", blob.lower())
+            self.assertIn("91 FR 81404", blob)
+            self.assertIn("does not alter 45 CFR 170.315(b)(11)", blob)
+
+    def test_b11_ii_and_iii_record_instruction_11_revisions(self):
+        ii = self.reqs["onc-hti-1.b11-ii"]
+        iii = self.reqs["onc-hti-1.b11-iii"]
+        self.assertIn(
+            "transition-of-care or referral summary",
+            ii.get("summary") or "",
+        )
+        self.assertIn("(b)(11)(ii)(B)", item_blob(ii))
+        self.assertIn("redesignates paragraph (b)(11)(ii)(C)", item_blob(ii))
+        self.assertIn(EFFECTIVE_DATE, item_blob(ii))
+        self.assertIn("drug-drug and drug-allergy", iii.get("summary") or "")
+        self.assertIn("(b)(11)(iii) introductory text", item_blob(iii))
+        self.assertIn("(b)(11)(iii)(B)", item_blob(iii))
+        self.assertIn(EFFECTIVE_DATE, item_blob(iii))
+
+    def test_unchanged_b11_i_d2_g10_are_not_retired(self):
+        i = self.reqs["onc-hti-1.b11-i"]
+        d2 = self.reqs["onc-hti-1.d2"]
+        g10 = self.reqs["onc-hti-1.g10"]
+        self.assertEqual(i.get("title"), "Decision support intervention interaction")
+        self.assertEqual(d2.get("title"), "Auditable events and tamper-resistance")
+        self.assertEqual(
+            g10.get("title"),
+            "Standardized API for patient and population services",
+        )
+        for row in (i, d2, g10):
+            blob = item_blob(row)
+            self.assertNotIn("Instruction 11", blob)
+            self.assertNotIn("retired", (row.get("summary") or "").lower())
+
+    def test_onc_hti1_scope_records_correction_notice_without_rewriting_b11(self):
+        scope = self.onc.get("scope") or ""
+        self.assertIn("91 FR 81404", scope)
+        self.assertIn("170.405", scope)
+        self.assertIn("does not alter 45 CFR 170.315(b)(11)", scope)
+        self.assertIn("December 27, 2026", scope)
+        self.assertIn("(d)(2), or (g)(10)", scope)
 
 
 if __name__ == "__main__":
