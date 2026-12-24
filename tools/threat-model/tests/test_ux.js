@@ -13,6 +13,18 @@ const w = dom.window;
 w.alert = () => {};
 w.URL.createObjectURL = () => "blob:test";
 const $ = (id) => w.document.getElementById(id);
+const EXPECTED_HARD_MIN = 99;
+const pageErrors = [];
+function recordPageError(kind, err) {
+  const msg = err && err.message ? err.message : String(err);
+  pageErrors.push(kind + ": " + msg);
+}
+w.addEventListener("error", (ev) => {
+  recordPageError("page", ev.error || ev.message || "error");
+});
+w.addEventListener("unhandledrejection", (ev) => {
+  recordPageError("unhandledrejection", ev.reason);
+});
 
 const report = {
   tool: "tools/threat-model",
@@ -33,7 +45,7 @@ function finding(journey, id, severity, ok, message, refine) {
   else if (severity === "hard") report.hard_failed++;
   else report.soft_failed++;
   const tag = ok ? "ok  " : (severity === "hard" ? "FAIL" : "WARN");
-  console.log(tag + " [" + journey + "] " + id + " — " + message);
+  console.log(tag + " [" + journey + "] " + id + ": " + message);
   return !!ok;
 }
 
@@ -81,7 +93,7 @@ function run() {
     const onlyLayer = w.TM_STATE.model.components.every((c) => c.edge_actor || c.layer === "L2");
     finding(j, "only_l2_plus_edges", "hard", onlyLayer && w.TM_STATE.model.relationships.length === 0, "The model has L2 components plus edge actors, and no cascade links");
     finding(j, "results_table", "hard", Array.isArray(w.TM_STATE.model.layer_results) && w.TM_STATE.model.layer_results.length > 0 && /Customer/.test(text($("graph"))), "Results exist for the scoped layer and customer side is shown");
-    finding(j, "one_owner", "hard", TM.scopedModel("L2", "Agent-PaaS").controls.every((c) => w.TM.controlOwnerCount(c) === 1), "Each control has one owner");
+    finding(j, "one_owner", "hard", w.TM.scopedModel("L2", "Agent-PaaS").controls.every((c) => w.TM.controlOwnerCount(c) === 1), "Each control has one owner");
     finding(j, "panel_stays_closed", "hard", !$("assessment-mode").open, "Choosing Scoped does not force the panel open");
   });
 
@@ -106,7 +118,7 @@ function run() {
     $("om").value = "AI-SaaS";
     $("om").dispatchEvent(new w.Event("change"));
     const pin = w.TM_STATE.model.controls.find((c) => c.id === "ctl.pin-version");
-    const saasPin = (TM.scopedModel("L5", "AI-SaaS").controls || []).find((c) => c.id === "ctl.pin-version");
+    const saasPin = (w.TM.scopedModel("L5", "AI-SaaS").controls || []).find((c) => c.id === "ctl.pin-version");
     finding(j, "saas_attestation", "hard", !!(saasPin && saasPin.party === "provider" && /attestation/.test(saasPin.attestation_note || "") && !/SOC|ISO/.test(saasPin.attestation_note || "")), "Under AI-SaaS a provider-side control says the customer relies on the provider's attestation");
     finding(j, "keyboard_node", "hard", w.document.querySelector("#graph .node").getAttribute("tabindex") === "0", "Graph nodes are keyboard focusable");
   });
@@ -259,8 +271,50 @@ function run() {
     console.log("Refine:");
     report.summary.refine.forEach((r) => console.log("  - " + r.id + ": " + r.refine));
   }
+
+  if (pageErrors.length) {
+    console.error("Fail closed: uncaught or page error during UX journeys:");
+    pageErrors.forEach((e) => console.error("  " + e));
+    process.exit(1);
+  }
+  let written;
+  try {
+    written = JSON.parse(fs.readFileSync(out, "utf8"));
+  } catch (err) {
+    console.error("Fail closed: out-ux-report.json missing or invalid JSON: " + (err && err.message ? err.message : err));
+    process.exit(1);
+  }
+  const hardTotal = written.summary && written.summary.hard_total;
+  const hardPassed = written.summary && written.summary.hard_passed;
+  const hardFailed = written.hard_failed;
+  if (typeof hardTotal !== "number" || hardTotal < EXPECTED_HARD_MIN) {
+    console.error("Fail closed: executed hard checks missing or below " + EXPECTED_HARD_MIN + " (got " + hardTotal + ").");
+    process.exit(1);
+  }
+  if (hardFailed !== 0 || hardPassed !== hardTotal) {
+    console.error("Fail closed: hard check failures: " + hardPassed + "/" + hardTotal + " passed, hard_failed=" + hardFailed + ".");
+    process.exit(1);
+  }
   process.exit(report.ok ? 0 : 1);
 }
 
-if (w.document.readyState === "loading") w.document.addEventListener("DOMContentLoaded", run);
-else run();
+function runOrFail() {
+  try {
+    run();
+  } catch (err) {
+    console.error("Fail closed: uncaught error in UX journeys: " + (err && err.stack ? err.stack : err));
+    process.exit(1);
+  }
+}
+
+if (w.document.readyState === "loading") w.document.addEventListener("DOMContentLoaded", runOrFail);
+else runOrFail();
+
+process.on("beforeExit", (code) => {
+  if (code !== 0) return;
+  const out = path.join(__dirname, "out-ux-report.json");
+  if (!fs.existsSync(out)) {
+    console.error("Fail closed: out-ux-report.json was not written.");
+    process.exit(1);
+  }
+});

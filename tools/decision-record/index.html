@@ -10,12 +10,12 @@
       name="description"
       content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device."
     />
-    <link rel="stylesheet" href="/shared/styles.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <script defer src="/shared/vendor/jspdf-2.5.1.umd.min.js"></script>
-    <script defer src="/shared/deployment-context.js"></script>
-    <script defer src="appendix-content.js"></script>
-    <script defer src="app.js"></script>
+    <link rel="stylesheet" href="/shared/styles.css?v=ac3cfd5a6ca1" />
+    <link rel="stylesheet" href="styles.css?v=6d8b7f7983a9" />
+    <script defer src="/shared/vendor/jspdf-2.5.1.umd.min.js?v=98ccf17aa10c"></script>
+    <script defer src="/shared/deployment-context.js?v=60f3c4c5ffcc"></script>
+    <script defer src="appendix-content.js?v=ff1baade2ffb"></script>
+    <script defer src="app.js?v=e7d7aa55a2cb"></script>
 
     <script type="application/ld+json">
 {
@@ -60,7 +60,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <script type="module" src="/shared/components.js"></script>
+    <script type="module" src="/shared/components.js?v=88fb15095577"></script>
     <site-nav current="tools"></site-nav>
 
     <header class="header" role="banner">
@@ -154,6 +154,77 @@
         </div>
         <!-- appendix:end -->
       </details>
+
+      <details id="sample-picker" class="sample-picker">
+        <summary>Try a fictional sample</summary>
+        <p class="sample-picker__intro">
+          These are independent site examples. They are not Coalition for Secure AI (CoSAI) examples.
+          Download a JavaScript Object Notation (JSON) file, or load it into this form.
+          Your entries stay in the browser.
+        </p>
+        <div class="sample-group" id="sample-group-a">
+          <h2 class="sample-group__title">Starter examples</h2>
+          <article class="sample-card" data-sample-id="starter-common">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Example knowledge assistant</h3>
+            <p class="sample-card__summary">General knowledge assistant, Artificial Intelligence Software as a Service (AI-SaaS), autonomy L1, override T2. Layer 5 is out of scope for this hosted model.</p>
+            <p class="sample-card__file">example-common-knowledge-assistant-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/examples/example-common-knowledge-assistant-v1.json" download="example-common-knowledge-assistant-v1.json" data-sample-download="starter-common" aria-label="Download JSON, starter example: Example knowledge assistant">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-common" aria-label="Load sample, starter example: Example knowledge assistant">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="starter-healthcare">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Example healthcare intake assistant</h3>
+            <p class="sample-card__summary">Healthcare intake assistant, Artificial Intelligence Platform as a Service (AI-PaaS), autonomy L2, override T3. Fictional demo with no HIPAA PHI.</p>
+            <p class="sample-card__file">example-healthcare-intake-assistant-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/examples/example-healthcare-intake-assistant-v1.json" download="example-healthcare-intake-assistant-v1.json" data-sample-download="starter-healthcare" aria-label="Download JSON, starter example: Example healthcare intake assistant">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-healthcare" aria-label="Load sample, starter example: Example healthcare intake assistant">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="starter-finance">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Example finance payments agent</h3>
+            <p class="sample-card__summary">Finance payments agent, Agentic Platform as a Service (Agent-PaaS), autonomy L3, override T4. Fictional demo with no payment card data.</p>
+            <p class="sample-card__file">example-finance-payments-agent-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/examples/example-finance-payments-agent-v1.json" download="example-finance-payments-agent-v1.json" data-sample-download="starter-finance" aria-label="Download JSON, starter example: Example finance payments agent">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-finance" aria-label="Load sample, starter example: Example finance payments agent">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="starter-plant">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Plant-floor agent</h3>
+            <p class="sample-card__summary">Manufacturing plant-floor agent, Self-Managed, autonomy L2, override T4. The live process stays out of this Decision Record.</p>
+            <p class="sample-card__file">example-plant-floor-agent-v1.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/examples/example-plant-floor-agent-v1.json" download="example-plant-floor-agent-v1.json" data-sample-download="starter-plant" aria-label="Download JSON, starter example: Plant-floor agent">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-plant" aria-label="Load sample, starter example: Plant-floor agent">Load sample</button>
+            </div>
+          </article>
+          <article class="sample-card" data-sample-id="starter-insurance">
+            <p class="sample-card__badge">Starter example. Fictional demo.</p>
+            <h3 class="sample-card__name">Claims triage assistant</h3>
+            <p class="sample-card__summary">Insurance claims triage assistant, Artificial Intelligence Platform as a Service (AI-PaaS), autonomy L2, override T3. Same file as Download an example.</p>
+            <p class="sample-card__file">srf-decision-record-example.json</p>
+            <div class="sample-card__actions">
+              <a class="btn btn--ghost" href="/tools/decision-record/srf-decision-record-example.json" download="srf-decision-record-example.json" data-sample-download="starter-insurance" aria-label="Download JSON, starter example: Claims triage assistant">Download JSON</a>
+              <button type="button" class="btn btn--ghost" data-sample-load="starter-insurance" aria-label="Load sample, starter example: Claims triage assistant">Load sample</button>
+            </div>
+          </article>
+        </div>
+      </details>
+      <p id="sample-live" class="visually-hidden" aria-live="polite"></p>
+      <div id="sample-banner" class="sample-banner" hidden role="status">
+        <h2 id="sample-banner-title" class="sample-banner__title" tabindex="-1">Fictional demo</h2>
+        <p id="sample-banner-text" class="sample-banner__text"></p>
+        <div class="sample-banner__actions">
+          <button type="button" class="btn btn--ghost" id="sample-banner-clear">Clear demo (Reset)</button>
+          <button type="button" class="btn btn--ghost" id="sample-banner-dismiss">Dismiss</button>
+        </div>
+      </div>
 
       <div class="privacy-strip" role="note">
         <svg class="privacy-strip__icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">

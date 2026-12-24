@@ -194,6 +194,9 @@ jobs:
           export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
           node scripts/test_decision_record_appendix.js
 
+      - name: Decision Record sample JSON files
+        run: node scripts/test_decision_record_samples.js
+
       - name: Red team sample JSON files
         run: |
           npm install --prefix /tmp/axe-core --no-save axe-core
@@ -285,6 +288,10 @@ jobs:
         run: |
           npm ci
           python3 -m pip install jsonschema pyyaml
+
+      - name: Guard parse5 floor
+        working-directory: tools/threat-model
+        run: node tests/check_parse5_floor.js
 
       - name: Cascade and UI tests
         working-directory: tools/threat-model
