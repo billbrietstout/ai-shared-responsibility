@@ -102,6 +102,66 @@ class CrosswalkHelperTests(unittest.TestCase):
         self.assertEqual(cx.prefer_own_src_anchor("UNPROMPTED2-BARANOVSKYI", src), "src-UNPROMPTED2-BARANOVSKYI")
         self.assertIsNone(cx.prefer_own_src_anchor("MISSING", src))
 
+    def test_lineage_for_optional_source_lineage(self):
+        overlay = {
+            "source_lineage": {
+                "WP-0627": {
+                    "source_kind": "secondary-web-summary",
+                    "origin_id": "url:https://aboutartex.ai/report/",
+                    "derived_from": ["unindexed-public-cases:artex-report-14-cases"],
+                }
+            }
+        }
+        self.assertEqual(
+            cx.lineage_for("WP-0627", overlay),
+            {
+                "source_kind": "secondary-web-summary",
+                "origin_id": "url:https://aboutartex.ai/report/",
+                "derived_from": ["unindexed-public-cases:artex-report-14-cases"],
+            },
+        )
+        self.assertIsNone(cx.lineage_for("WP-0001", overlay))
+        self.assertIsNone(cx.lineage_for("WP-0627", {}))
+
+    def test_validate_source_lineage_fail_closed(self):
+        canonical = {"WP-0627", "src-COSAI-SRF"}
+        aliases = {"WP-0627": "WP-0627", "src-1": "src-COSAI-SRF", "src-COSAI-SRF": "src-COSAI-SRF"}
+        good = {
+            "d8_kind_resolution": {"src-COSAI-SRF": "paper"},
+            "source_lineage": {
+                "WP-0627": {
+                    "source_kind": "secondary-web-summary",
+                    "origin_id": "url:https://aboutartex.ai/report/",
+                    "derived_from": ["unindexed-public-cases:artex-report-14-cases"],
+                }
+            },
+        }
+        cx.validate_source_lineage(good, canonical, aliases)
+        with self.assertRaises(cx.SourceLineageError):
+            cx.validate_source_lineage(
+                {"source_lineage": {"WP-9999": dict(good["source_lineage"]["WP-0627"])}},
+                canonical,
+                aliases,
+            )
+        with self.assertRaises(cx.SourceLineageError):
+            cx.validate_source_lineage(
+                {"source_lineage": {"src-1": dict(good["source_lineage"]["WP-0627"])}},
+                canonical,
+                aliases,
+            )
+        bad_note = copy.deepcopy(good)
+        bad_note["source_lineage"]["WP-0627"]["note"] = "unknown nested field"
+        with self.assertRaises(cx.SourceLineageError):
+            cx.validate_source_lineage(bad_note, canonical, aliases)
+        blank = copy.deepcopy(good)
+        blank["source_lineage"]["WP-0627"]["origin_id"] = "   "
+        with self.assertRaises(cx.SourceLineageError):
+            cx.validate_source_lineage(blank, canonical, aliases)
+        conflict = copy.deepcopy(good)
+        conflict["d8_kind_resolution"]["WP-0627"] = "paper"
+        with self.assertRaises(cx.SourceLineageError):
+            cx.validate_source_lineage(conflict, canonical, aliases)
+
 
 class LiveArtifactTests(unittest.TestCase):
     def test_da_wp_aliases_unique(self):
@@ -256,6 +316,53 @@ class LiveArtifactTests(unittest.TestCase):
         for i in range(1, 24):
             self.assertTrue(any(r["id"] == f"N-{i}" or r["id"].startswith(f"N-{i}") for r in results), msg=f"missing N-{i} in {ids}")
 
+    def test_wp0627_source_lineage_emitted(self):
+        overlay = cx.load_overlay(str(ROOT))
+        self.assertEqual(overlay["source_snapshot_commit"], "97b5f621017f8004f2a187a2a6c69b4b9cd0d898")
+        self.assertNotIn("WP-0627", overlay.get("d8_kind_resolution") or {})
+        self.assertIsNone(cx.kind_resolution_for("WP-0627", overlay))
+        self.assertEqual(
+            cx.lineage_for("WP-0627", overlay),
+            {
+                "source_kind": "secondary-web-summary",
+                "origin_id": "url:https://aboutartex.ai/report/",
+                "derived_from": ["unindexed-public-cases:artex-report-14-cases"],
+            },
+        )
+        ri = load_repo_json(".github", "research-index", "research-index.json")
+        paper = next(p for p in ri["papers"] if p["wp_id"] == "WP-0627")
+        self.assertEqual(paper["canonical_source_id"], "WP-0627")
+        self.assertEqual(paper["source_kind"], "secondary-web-summary")
+        self.assertEqual(paper["origin_id"], "url:https://aboutartex.ai/report/")
+        self.assertEqual(paper["derived_from"], ["unindexed-public-cases:artex-report-14-cases"])
+        cw = next(c for c in ri["crosswalk"] if c["canonical_source_id"] == "WP-0627")
+        self.assertEqual(cw["source_kind"], "secondary-web-summary")
+        self.assertEqual(cw["origin_id"], paper["origin_id"])
+        self.assertEqual(cw["derived_from"], paper["derived_from"])
+        self.assertEqual(
+            [p["wp_id"] for p in ri["papers"] if "origin_id" in p or "derived_from" in p],
+            ["WP-0627"],
+        )
+        reg = load_repo_json("data", "research-provenance-registry.json")
+        rec = next(r for r in reg["records"] if r["canonical_source_id"] == "WP-0627")
+        pub = next(r for r in reg["public_records"] if r["canonical_source_id"] == "WP-0627")
+        self.assertEqual(rec["source_kind"], "secondary-web-summary")
+        self.assertEqual(rec["origin_id"], "url:https://aboutartex.ai/report/")
+        self.assertEqual(rec["derived_from"], ["unindexed-public-cases:artex-report-14-cases"])
+        self.assertEqual(pub["source_kind"], "secondary-web-summary")
+        self.assertNotIn("origin_id", pub)
+        self.assertNotIn("derived_from", pub)
+        self.assertNotIn("origin_id", reg["public_counts"])
+        self.assertNotIn("derived_from", reg["public_counts"])
+        others = [
+            r["canonical_source_id"]
+            for r in reg["records"]
+            if r["canonical_source_id"] != "WP-0627" and ("origin_id" in r or "derived_from" in r)
+        ]
+        self.assertEqual(others, [])
+        n12 = next(r for r in vrp.run_n_checks(str(ROOT)) if r["id"] == "N-12")
+        self.assertTrue(n12["passed"], msg=n12)
+
 
 class MutationTests(unittest.TestCase):
     def setUp(self):
@@ -409,6 +516,21 @@ class MutationTests(unittest.TestCase):
         results = self._n_on_mutated_index(ri)
         g10 = next(r for r in results if r["id"] == "G10")
         self.assertFalse(g10["passed"], msg=g10)
+
+    def test_mutation_n12_fails_when_secondary_web_summary_omits_lineage(self):
+        for drop in ("origin_id", "derived_from"):
+            with self.subTest(drop=drop):
+                reg = copy.deepcopy(self.reg)
+                hit = False
+                for rec in reg["records"]:
+                    if rec.get("source_kind") == "secondary-web-summary":
+                        rec.pop(drop, None)
+                        hit = True
+                        break
+                self.assertTrue(hit, msg="no secondary-web-summary record to mutate")
+                results = vrp.run_n_checks(str(ROOT), registry=reg)
+                n12 = next(r for r in results if r["id"] == "N-12")
+                self.assertFalse(n12["passed"], msg=n12)
 
 
 class ForbiddenPathTests(unittest.TestCase):

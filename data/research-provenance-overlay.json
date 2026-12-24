@@ -10,7 +10,8 @@
   "notes": [
     "This overlay records reviewed identity, boundary, and revision decisions. It is not a parallel public catalog.",
     "Live site catalog remains data/sources.json. The held research layer is .github/research-index/research-index.json (not published by GitHub Pages).",
-    "The provenance registry is generated as a derived view over those two layers plus this overlay."
+    "The provenance registry is generated as a derived view over those two layers plus this overlay.",
+    "source_lineage follows Bill Stout's decision t1371s4905 (2026-12-23): label WP-0627 secondary-web-summary with origin_id url:https://aboutartex.ai/report/ and derived_from unindexed-public-cases:artex-report-14-cases. Distinct from WP-0598 and WP-0605. Do not put WP-0627 in d8_kind_resolution."
   ],
   "d7_dropped_from_public_registry": [
     "src-2",
@@ -25,6 +26,13 @@
     "src-COSAI-SRF": "paper"
   },
   "d8_reason": "Classify the site local Shared Responsibility Framework version 1.0 copy (src-1) as an alias of src-COSAI-SRF. After that identity is fixed, the shared source_kind is the canonical catalog kind (paper).",
+  "source_lineage": {
+    "WP-0627": {
+      "source_kind": "secondary-web-summary",
+      "origin_id": "url:https://aboutartex.ai/report/",
+      "derived_from": ["unindexed-public-cases:artex-report-14-cases"]
+    }
+  },
   "d2_merge_shared_url_groups": [
     {
       "canonical_source_id": "src-NIST-RMF",

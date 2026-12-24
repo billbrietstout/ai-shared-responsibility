@@ -273,9 +273,7 @@ def main(argv=None):
         if cid not in canonical_records:
             canonical_records[cid] = {"canonical_source_id": cid, "aliases": set(), **meta}
         canonical_records[cid]["aliases"].add(cid)
-        resolved_kind = cx.kind_resolution_for(cid, overlay)
-        if resolved_kind:
-            canonical_records[cid]["source_kind"] = resolved_kind
+        cx.apply_kind_then_lineage(canonical_records[cid], cid, overlay)
         for a in aliases:
             if not a:
                 continue
@@ -726,26 +724,31 @@ def main(argv=None):
         for c in row.get("cs", []):
             code_of_wp[row["i"]].append(c["c"])
 
+    try:
+        cx.validate_source_lineage(overlay, set(canonical_records), alias_to_canonical)
+    except cx.SourceLineageError as exc:
+        raise SystemExit(f"source_lineage: {exc}") from exc
+
     papers = []
     for row in inv["papers"]:
         wp_id = row["i"]
         full = wp_by_id[wp_id]
         derived = derive_paper_fields(full, official_wp_ids, src_by_url)
         cid = alias_to_canonical[wp_id]
-        papers.append(
-            {
-                "wp_id": wp_id,
-                "canonical_source_id": cid,
-                "title": row["t"],
-                "org": row["o"],
-                "date": row["dt"],
-                "url": row["u"],
-                "extracted": row["x"] == "extracted",
-                "cited_by_codes": sorted(set(code_of_wp.get(wp_id, []))),
-                "finding_ids": finding_ids_by_canonical.get(cid, []),
-                **derived,
-            }
-        )
+        paper_row = {
+            "wp_id": wp_id,
+            "canonical_source_id": cid,
+            "title": row["t"],
+            "org": row["o"],
+            "date": row["dt"],
+            "url": row["u"],
+            "extracted": row["x"] == "extracted",
+            "cited_by_codes": sorted(set(code_of_wp.get(wp_id, []))),
+            "finding_ids": finding_ids_by_canonical.get(cid, []),
+            **derived,
+        }
+        cx.apply_kind_then_lineage(paper_row, cid, overlay)
+        papers.append(paper_row)
 
     threat_pointers = [
         {"id": t["id"], "file": "data/threats.json", "locator": f"$.threats[?(@.id=='{t['id']}')]", "index": i}
@@ -779,16 +782,17 @@ def main(argv=None):
         ),
     }
 
-    crosswalk_list = [
-        {
+    crosswalk_list = []
+    for cid, rec in sorted(canonical_records.items()):
+        item = {
             "canonical_source_id": cid,
             "aliases": sorted(rec["aliases"]),
             "source_kind": rec["source_kind"],
             "title": rec["title"],
             "org": rec["org"],
         }
-        for cid, rec in sorted(canonical_records.items())
-    ]
+        cx.apply_kind_then_lineage(item, cid, overlay)
+        crosswalk_list.append(item)
 
     index_payload = {
         "header": {
