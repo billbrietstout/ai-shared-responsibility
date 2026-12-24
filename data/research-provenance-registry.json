@@ -7,6 +7,73 @@
     "gate_g10_status": "public-derived-view-internal-index-held",
     "repo_commit": "97b5f621017f8004f2a187a2a6c69b4b9cd0d898",
     "snapshot_date": "2026-12-15",
+    "snapshot_date_meaning": "baseline-review-date",
+    "current_inventory_inputs": {
+      "inventory_updated": "2026-12-23",
+      "source_commit": null,
+      "inputs": [
+        {
+          "path": "build/fixtures/whitepapers.json",
+          "role": "inventory-source",
+          "sha256": "a07f5f12c94a8afeeaff6bcebc54ca5c2ec7d1a4fb4419bd68e983fcae95a7dc"
+        },
+        {
+          "path": "data/ai-agentic-principles.json",
+          "role": "catalog",
+          "sha256": "d1aa419137f8eaf4436db4b921d89fb50111955fade3f3e99346759f296cbe32"
+        },
+        {
+          "path": "data/attack-inventory.json",
+          "role": "pointer-source",
+          "sha256": "0b00082189bf195bba0d5e77735dc451dcdb3b8eda7a83c9525b7726b0c4f051"
+        },
+        {
+          "path": "data/research-provenance-overlay.json",
+          "role": "provenance-control",
+          "sha256": "6ee47728ad729cebecc2dc5806792347d7c3cd7d778e9d7dc62fe4876e3e0e2e"
+        },
+        {
+          "path": "data/research-provenance-schedule.json",
+          "role": "provenance-control",
+          "sha256": "75af0be7319335b506ce1dace27327f044e25295b1929720d41ff9080eb2df23"
+        },
+        {
+          "path": "data/security-principles.json",
+          "role": "catalog",
+          "sha256": "b2d9a4ee6aa975ffb36b1e4ca395067b28cc116b2befb3542c75fe49d6ed29d5"
+        },
+        {
+          "path": "data/sources.json",
+          "role": "catalog",
+          "sha256": "b089ca6ade4567cdee450656de1e4f2a962824ee867ce0faed4feaf7b7dd2d54"
+        },
+        {
+          "path": "data/threats.json",
+          "role": "pointer-source",
+          "sha256": "fa8cc31a61f021ac1b2a61c014d7f1702edef82720c39745528dbc8b71d3f94c"
+        },
+        {
+          "path": "data/whitepaper-inventory.slim.json",
+          "role": "inventory-projection",
+          "sha256": "865c8ed8e5ff1d43f1c197cc53dfeb253b669d61b500f4079b0b51d6aebfb3dc"
+        },
+        {
+          "path": "data/whitepapers.json",
+          "role": "inventory-projection",
+          "sha256": "39c37c389dd8eda3dc0a92d9f477d257393f6635e4b3d8b21121ae3dfebf96ef"
+        },
+        {
+          "path": "data/whitepapers.slim.json",
+          "role": "inventory-projection",
+          "sha256": "dc016364c06118fb84744cf58e03909fb8a747e6e860142a3036ae85443f5f92"
+        },
+        {
+          "path": "research/03-gap-mapping.md",
+          "role": "gap-mapping",
+          "sha256": "3e5bb0c8286ea47d08f2526147c9d05637029594ce88d042ea46e1dc98e68245"
+        }
+      ]
+    },
     "source_layers": [
       "data/sources.json",
       ".github/research-index/research-index.json",

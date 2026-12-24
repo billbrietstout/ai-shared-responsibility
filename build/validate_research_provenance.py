@@ -20,6 +20,7 @@ DEFAULT_REPO = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import inventory_inputs  # noqa: E402
 import research_crosswalk as cx  # noqa: E402
 
 FORBIDDEN_PROV = {"research-hypothesis", "documented-finding", "editorial-position"}
@@ -336,28 +337,64 @@ def run_n_checks(repo, registry=None):
     n21_ok = bool(registry["header"].get("changelog")) and bool(registry["header"].get("registry_version"))
     check_row(results, "N-21", "Versioning", n21_ok, severity="warn")
 
-    # N-22 regenerate
+    # N-22 regenerate. A missing overlay pin must not abort later N-23a reporting.
+    n22_ok = True
+    n22_detail = ""
     with tempfile.TemporaryDirectory() as td:
-        subprocess.check_call(
-            [sys.executable, os.path.join(HERE, "build_research_provenance_registry.py"), "--repo-root", repo, "--out", os.path.join(td, "reg.json")],
-            stdout=subprocess.DEVNULL,
-        )
-        rebuilt = load(os.path.join(td, "reg.json"))
-        left = copy.deepcopy(registry)
-        right = copy.deepcopy(rebuilt)
-        left["header"].pop("repo_commit", None)
-        right["header"].pop("repo_commit", None)
-        # committed file includes current commit; rebuild uses same HEAD
-        n22_ok = json.dumps(registry, sort_keys=True) == json.dumps(rebuilt, sort_keys=True)
-        if not n22_ok:
-            # allow commit field only difference if rebuild ran in same repo
-            registry_cmp = copy.deepcopy(registry)
-            rebuilt_cmp = copy.deepcopy(rebuilt)
-            n22_ok = json.dumps(registry_cmp, sort_keys=True) == json.dumps(rebuilt_cmp, sort_keys=True)
-    check_row(results, "N-22", "Generated view parity", n22_ok)
+        try:
+            subprocess.check_call(
+                [sys.executable, os.path.join(HERE, "build_research_provenance_registry.py"), "--repo-root", repo, "--out", os.path.join(td, "reg.json")],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+            )
+            rebuilt = load(os.path.join(td, "reg.json"))
+            n22_ok = json.dumps(registry, sort_keys=True) == json.dumps(rebuilt, sort_keys=True)
+        except (subprocess.CalledProcessError, OSError, ValueError, json.JSONDecodeError) as exc:
+            n22_ok = False
+            n22_detail = str(exc)
+    check_row(results, "N-22", "Generated view parity", n22_ok, n22_detail)
 
-    n23_ok = bool(ri["header"].get("repo_commit")) and bool(ri["header"].get("snapshot_date")) and len(ri["papers"]) == len(inv["papers"])
-    check_row(results, "N-23", "Snapshot pinning", n23_ok, f"papers={len(ri['papers'])} commit={ri['header'].get('repo_commit')}")
+    n23a_fails = inventory_inputs.check_n23a_headers(ri.get("header"), registry.get("header"), overlay)
+    check_row(
+        results,
+        "N-23a",
+        "Baseline metadata (repo_commit pin, snapshot_date, snapshot_date_meaning)",
+        not n23a_fails,
+        "; ".join(n23a_fails[:4]),
+    )
+    n23b_fails = []
+    try:
+        expected_manifest = inventory_inputs.build_current_inventory_inputs(repo)
+        n23b_fails = inventory_inputs.check_n23b_headers(
+            ri.get("header"), registry.get("header"), expected_manifest
+        )
+    except inventory_inputs.ManifestError as exc:
+        n23b_fails = [exc.message]
+    except OSError as exc:
+        n23b_fails = [str(exc)]
+    check_row(
+        results,
+        "N-23b",
+        "Current input identity (12-path manifest)",
+        not n23b_fails,
+        "; ".join(n23b_fails[:4]),
+    )
+    n23c_detail = f"papers={len(ri['papers'])} inventory={len(inv['papers'])}"
+    n23c_ok = True
+    try:
+        inventory_inputs.check_corpus_identity(repo)
+    except inventory_inputs.IdentityError as exc:
+        n23c_ok = False
+        n23c_detail = f"{exc.stage}: {exc.message}"
+    check_row(results, "N-23c", "Current corpus identity coverage", n23c_ok, n23c_detail)
+    # N-23d is enforced by build/inventory_transitions.py (Section 5).
+    check_row(
+        results,
+        "N-23d",
+        "History and transition ledger delegated to inventory_transitions.py",
+        True,
+        "see build/inventory_transitions.py",
+    )
 
     public_g10 = "public-derived-view-internal-index-held"
     hold_ok = (
@@ -417,6 +454,25 @@ def main(argv=None):
         status = "PASS" if r["passed"] else "FAIL"
         print(f"  [{status}] {r['id']} ({r['severity']}): {r['check']}" + (f" ({r['detail']})" if r["detail"] else ""))
     if failed:
+        category = None
+        for nid, cat in (
+            ("N-23a", "N23A_BASELINE"),
+            ("N-23b", "N23B_INPUTS"),
+            ("N-23c", "N23C_IDENTITY"),
+            ("G10", "G10_HIT"),
+            ("G10-PAGES", "G10_HIT"),
+        ):
+            if any(r["id"] == nid and not r["passed"] for r in failed):
+                category = cat
+                break
+        if category:
+            details = []
+            for r in failed:
+                if r.get("detail"):
+                    details.append(r["detail"])
+            print(category)
+            if details:
+                print(f"{category}: {details[0]}")
         sys.exit(1)
 
 
