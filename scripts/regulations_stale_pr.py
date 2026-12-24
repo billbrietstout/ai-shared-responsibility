@@ -189,6 +189,55 @@ def find_stale(
     return threshold, stale
 
 
+def last_verified_is_strictly_newer(branch_day: Any, develop_day: Any) -> bool:
+    """True when branch_day is a calendar date later than develop_day.
+
+    A missing or empty develop date counts as older than a valid branch date
+    so in-progress verification on the automation branch is not dropped.
+    """
+    if not isinstance(branch_day, str) or not branch_day:
+        return False
+    if not isinstance(develop_day, str) or not develop_day:
+        return True
+    return parse_day(branch_day) > parse_day(develop_day)
+
+
+def overlay_newer_branch_entries(
+    develop: dict[str, Any], branch: dict[str, Any] | None
+) -> dict[str, Any]:
+    """Build the catalog used for the remaining-work report.
+
+    Start from develop. Overlay a branch item only when that id already exists
+    on develop and the branch last_verified date is strictly newer. Branch-only
+    ids are dropped so entries removed on develop cannot reappear. Older branch
+    copies cannot hide a refresh that already landed on develop.
+    """
+    if branch is None:
+        return develop
+    develop_items = develop.get("items")
+    if not isinstance(develop_items, list):
+        raise SystemExit("regulations.json items must be an array")
+    branch_by_id: dict[str, dict[str, Any]] = {}
+    for item in branch.get("items", []):
+        if isinstance(item, dict) and isinstance(item.get("id"), str):
+            branch_by_id[item["id"]] = item
+    merged_items: list[Any] = []
+    for item in develop_items:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+            merged_items.append(item)
+            continue
+        branch_item = branch_by_id.get(item["id"])
+        if branch_item is not None and last_verified_is_strictly_newer(
+            branch_item.get("last_verified"), item.get("last_verified")
+        ):
+            merged_items.append(branch_item)
+        else:
+            merged_items.append(item)
+    overlay = dict(develop)
+    overlay["items"] = merged_items
+    return overlay
+
+
 def ids_with_newer_verification(
     develop: dict[str, Any], branch: dict[str, Any]
 ) -> list[str]:
@@ -205,11 +254,9 @@ def ids_with_newer_verification(
         branch_day = item.get("last_verified")
         if not isinstance(item_id, str) or not isinstance(branch_day, str):
             continue
-        base_day = left.get(item_id)
-        if not isinstance(base_day, str) or not base_day:
-            newer.append(item_id)
+        if item_id not in left:
             continue
-        if parse_day(branch_day) > parse_day(base_day):
+        if last_verified_is_strictly_newer(branch_day, left.get(item_id)):
             newer.append(item_id)
     return sorted(newer)
 
@@ -780,9 +827,9 @@ def run(args: argparse.Namespace) -> int:
         except SystemExit:
             branch_regs = None
 
-    # Report remaining work on the automation branch when Cursor already
-    # refreshed some dates there. Fall back to develop when the branch is new.
-    source_for_report = branch_regs or develop
+    # Report remaining work from develop, overlaying only ids whose
+    # last_verified date on the automation branch is strictly newer.
+    source_for_report = overlay_newer_branch_entries(develop, branch_regs)
     _, remaining = find_stale(source_for_report)
     newer = ids_with_newer_verification(develop, source_for_report)
     payload = report_payload(

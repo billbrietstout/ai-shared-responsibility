@@ -126,6 +126,79 @@ class RegulationsStalePrTests(unittest.TestCase):
             rsp.ids_with_newer_verification(develop, branch), ["a", "c"]
         )
 
+    def test_overlay_keeps_develop_dates_over_older_automation_branch(self):
+        develop = {
+            "stale_threshold_days": 180,
+            "items": [
+                {
+                    "id": "refreshed-on-develop",
+                    "name": "Refreshed",
+                    "url": "https://example.com/refreshed",
+                    "last_verified": "2026-12-04",
+                },
+                {
+                    "id": "still-stale",
+                    "name": "Stale",
+                    "url": "https://example.com/stale",
+                    "last_verified": "2026-01-01",
+                },
+                {
+                    "id": "newer-on-branch",
+                    "name": "Progress",
+                    "url": "https://example.com/progress",
+                    "last_verified": "2026-01-01",
+                },
+            ],
+        }
+        branch = {
+            "stale_threshold_days": 180,
+            "items": [
+                {
+                    "id": "refreshed-on-develop",
+                    "name": "Refreshed",
+                    "url": "https://example.com/refreshed",
+                    "last_verified": "2026-01-15",
+                },
+                {
+                    "id": "still-stale",
+                    "name": "Stale",
+                    "url": "https://example.com/stale",
+                    "last_verified": "2026-01-01",
+                },
+                {
+                    "id": "newer-on-branch",
+                    "name": "Progress",
+                    "url": "https://example.com/progress",
+                    "last_verified": "2026-12-20",
+                },
+                {
+                    "id": "removed-on-develop",
+                    "name": "Removed",
+                    "url": "https://example.com/removed",
+                    "last_verified": "2026-01-01",
+                },
+            ],
+        }
+        overlay = rsp.overlay_newer_branch_entries(develop, branch)
+        overlay_dates = {
+            item["id"]: item.get("last_verified") for item in overlay["items"]
+        }
+        self.assertEqual(
+            overlay_dates,
+            {
+                "refreshed-on-develop": "2026-12-04",
+                "still-stale": "2026-01-01",
+                "newer-on-branch": "2026-12-20",
+            },
+        )
+        self.assertNotIn("removed-on-develop", overlay_dates)
+        _, stale = rsp.find_stale(overlay, today=date(2026, 12, 24))
+        self.assertEqual([row.id for row in stale], ["still-stale"])
+        self.assertEqual(
+            rsp.ids_with_newer_verification(develop, overlay),
+            ["newer-on-branch"],
+        )
+
     def test_plan_reuses_one_pull_request(self):
         def prs(*numbers):
             return [{"number": number} for number in numbers]
