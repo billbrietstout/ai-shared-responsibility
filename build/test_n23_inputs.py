@@ -28,6 +28,16 @@ RECORD_SHA = "b32686eadea30d9737c170c8e1fa9f239e48b05342eca6628b9a60cc7e107191"
 PR475_MERGE = "a11d7d4120d2ff3268132ff339583f1c86ee9691"
 PR475_HEAD = "eaf12dae0bfd64905c95615792fad22fa4d3a7d6"
 PINNED = ii.PINNED_BASELINE_COMMIT
+# The PR #475 record lists the gap map at research/03-gap-mapping.md. Live
+# INPUT_SPECS use .github/research/03-gap-mapping.md. ER-04 and ER-05 read
+# that historical record and commit, so they resolve to the recorded path.
+PR475_INPUT_PATH_ALIASES = {
+    ".github/research/03-gap-mapping.md": "research/03-gap-mapping.md",
+}
+
+
+def recorded_pr475_input_path(rel):
+    return PR475_INPUT_PATH_ALIASES.get(rel, rel)
 
 
 def sha256_file(path):
@@ -695,7 +705,7 @@ class TestEREvidenceRecord(unittest.TestCase):
         for field in required:
             self.assertIn(field, text, field)
         for rel, _role in ii.INPUT_SPECS:
-            self.assertIn(rel, text)
+            self.assertIn(recorded_pr475_input_path(rel), text)
 
     def test_ER05_recompute_at_recorded_head(self):
         if subprocess.run(
@@ -707,9 +717,10 @@ class TestEREvidenceRecord(unittest.TestCase):
         path = os.path.join(REPO, RECORD_REL)
         text = open(path, encoding="utf-8").read()
         for rel, _role in ii.INPUT_SPECS:
-            blob = subprocess.check_output(["git", "-C", REPO, "show", f"{PR475_HEAD}:{rel}"])
+            recorded = recorded_pr475_input_path(rel)
+            blob = subprocess.check_output(["git", "-C", REPO, "show", f"{PR475_HEAD}:{recorded}"])
             digest = hashlib.sha256(blob).hexdigest()
-            self.assertIn(digest, text, rel)
+            self.assertIn(digest, text, recorded)
         for gen in (
             "build/generate_whitepaper_inventory.py",
             "build/build_research_index.py",
