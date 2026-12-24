@@ -489,11 +489,15 @@ class TransitionHarness:
 def copy_prov_tree(dest):
     """Copy the files validate_research_provenance.py needs from the real tree."""
     os.makedirs(dest, exist_ok=True)
-    for name in ("data", "schemas", "research"):
+    for name in ("data", "schemas"):
         src = os.path.join(REPO, name)
         dst = os.path.join(dest, name)
         if os.path.isdir(src):
             shutil.copytree(src, dst, dirs_exist_ok=True)
+    src_gap = os.path.join(REPO, ".github", "research")
+    dst_gap = os.path.join(dest, ".github", "research")
+    if os.path.isdir(src_gap):
+        shutil.copytree(src_gap, dst_gap, dirs_exist_ok=True)
     src_idx = os.path.join(REPO, ".github", "research-index")
     dst_idx = os.path.join(dest, ".github", "research-index")
     shutil.copytree(src_idx, dst_idx, dirs_exist_ok=True)

@@ -179,13 +179,13 @@ class TestT03Inputs(unittest.TestCase):
                     doc = json.load(fh)
                 inputs = doc["header"]["current_inventory_inputs"]["inputs"]
                 doc["header"]["current_inventory_inputs"]["inputs"] = [
-                    e for e in inputs if e.get("path") != "research/03-gap-mapping.md"
+                    e for e in inputs if e.get("path") != ".github/research/03-gap-mapping.md"
                 ]
                 fx.write_json(dest, rel, doc)
             code, out = fx.run_python("validate_research_provenance.py", "--repo-root", dest)
             self.assertEqual(code, 1, out)
             self.assertIn("N23B_INPUTS", out)
-            self.assertIn("research/03-gap-mapping.md", out)
+            self.assertIn(".github/research/03-gap-mapping.md", out)
         finally:
             shutil.rmtree(td, ignore_errors=True)
 

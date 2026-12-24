@@ -39,7 +39,7 @@ raw-byte SHA-256). `repo_commit` stays the approved overlay pin
 `97b5f621017f8004f2a187a2a6c69b4b9cd0d898`; generators fail if that pin is
 missing or mismatched and do not fall back to the checkout commit.
 
-Inputs: `research/03-gap-mapping.md`, `data/research-provenance-overlay.json`,
+Inputs: `.github/research/03-gap-mapping.md`, `data/research-provenance-overlay.json`,
 and `data/research-provenance-schedule.json`. Continuous Integration stays
 offline: the schedule records weekly link checks and a 90-day content review
 without live HTTP fetches.
