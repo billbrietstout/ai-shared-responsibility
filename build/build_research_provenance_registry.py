@@ -24,9 +24,9 @@ if HERE not in sys.path:
 import inventory_inputs  # noqa: E402
 import research_crosswalk as cx  # noqa: E402
 
-REGISTRY_VERSION = "rpr-2026.12.23.4"
+REGISTRY_VERSION = "rpr-2026.12.24.1"
 SCHEMA_VERSION = "research-provenance-registry/0.1"
-BUILT_ON = "2026-12-23"
+BUILT_ON = "2026-12-24"
 CHANGELOG = [
     {
         "version": "rpr-2026.12.23.1",
@@ -53,13 +53,22 @@ CHANGELOG = [
         ),
     },
     {
-        "version": REGISTRY_VERSION,
+        "version": "rpr-2026.12.23.4",
         "change_type": "g10-header-update",
         "summary": (
             "Mark the three public data/ derived provenance files as public-safe derived "
             "views containing no held working internal gap status field. "
             ".github/research-index/ stays held with publication_hold true and "
             "gate_g10_status held-local-staging-only."
+        ),
+    },
+    {
+        "version": REGISTRY_VERSION,
+        "change_type": "source-lineage",
+        "summary": (
+            "Apply overlay source_lineage after D8 kind resolution so WP-0627 is "
+            "secondary-web-summary with origin_id and derived_from on registry records. "
+            "Public records omit optional lineage keys."
         ),
     },
 ]
@@ -148,6 +157,14 @@ def main(argv=None):
 
     d9 = cx.d9_inspection_by_arxiv_id(overlay)
     cross_by_cid = {c["canonical_source_id"]: c for c in ri["crosswalk"]}
+    try:
+        cx.validate_source_lineage(
+            overlay,
+            {c["canonical_source_id"] for c in ri["crosswalk"]},
+            cx.last_match_alias_map(ri["crosswalk"]),
+        )
+    except cx.SourceLineageError as exc:
+        raise SystemExit(f"source_lineage: {exc}") from exc
 
     records = []
     for c in ri["crosswalk"]:
@@ -255,6 +272,7 @@ def main(argv=None):
             rec["source_kind"] = "paper"
             rec["source_kind_gap_note"] = "Defaulted to paper because no shared kind was recorded."
         rec["verified_on"] = cx.verified_on_value(rec, overlay)
+        cx.apply_kind_then_lineage(rec, cid, overlay)
         records.append(rec)
 
     # Site-synthesized gap and area records (not external publications)
