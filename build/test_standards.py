@@ -2,9 +2,10 @@
 """Mutation test matrix and positive checks for Policy and Standard schemas (schema 0.5.0).
 
 Runs M01 to M48 (S17) plus M49 to M110 (S28 Wave A step A2), including both
-M98 subcases. Positive checks: schema, semantic, example drift, rendered
-output, byte-identical repeat generation, generate --check, Policy Pyramid
-export tokens, freshness --skip-network, and operating-model registry.
+M98 subcases, plus Wave B carry-forward notes. Positive checks: schema,
+semantic, example drift, rendered output, byte-identical repeat generation,
+generate --check, Policy Pyramid export tokens, freshness --skip-network,
+and operating-model registry.
 """
 import copy
 import hashlib
@@ -748,12 +749,26 @@ def run_mutation_matrix(pol_v, std_v, pol_ex, std_ex, pol_gen, std_gen, src):
         "json_schema", "SHARED_USED_AS_ACCOUNTABLE_ROLE", d)
 
     def m94():
-        src2 = copy.deepcopy(src)
         nid = rules.MANUFACTURING_NOTE_IDS[0]
-        src2["controls_by_domain"]["manufacturing"][nid]["mapping_status_note"] = ""
-        errs = val.validate_manufacturing_notes(src2)
-        rejected = any("MANUFACTURING_NOTE_MISSING" in e for e in errs)
-        return rejected, "semantic_validator" if rejected else "none_accepted", (errs[0] if errs else "ACCEPTED (BUG)")
+        src_empty = copy.deepcopy(src)
+        src_empty["controls_by_domain"]["manufacturing"][nid]["mapping_status_note"] = ""
+        errs_empty = val.validate_manufacturing_notes(src_empty)
+        src_del = copy.deepcopy(src)
+        src_del["controls_by_domain"]["manufacturing"][nid].pop("mapping_status_note", None)
+        errs_del = val.validate_manufacturing_notes(src_del)
+        src_inside = copy.deepcopy(src)
+        rec = src_inside["controls_by_domain"]["manufacturing"][nid]
+        note = rec.get("mapping_status_note")
+        rec["mappings"] = dict(rec.get("mappings") or {})
+        rec["mappings"]["mapping_status_note"] = note or "moved"
+        errs_inside = val.validate_manufacturing_notes(src_inside)
+        rejected = (
+            any("MANUFACTURING_NOTE_MISSING" in e for e in errs_empty)
+            and any("MANUFACTURING_NOTE_MISSING" in e for e in errs_del)
+            and any("MANUFACTURING_NOTE_IN_MAPPINGS" in e for e in errs_inside)
+        )
+        obs = (errs_empty + errs_del + errs_inside)[0] if (errs_empty or errs_del or errs_inside) else "ACCEPTED (BUG)"
+        return rejected, "semantic_validator" if rejected else "none_accepted", obs
 
     add("M94", "A2", "standard", "manufacturing mapping_status_note",
         "Delete or empty one of the 12 manufacturing notes",
@@ -1180,12 +1195,15 @@ def _parse_leading_json(text):
 
 
 class _N1LocalHandler(http.server.BaseHTTPRequestHandler):
-    """Loopback-only statuses for N1 link policy. No external network."""
+    """Loopback-only statuses for N1/D1/D3 link policy. No external network."""
+
+    request_count = 0
 
     def log_message(self, format, *args):
         return
 
     def _serve(self):
+        type(self).request_count += 1
         path = self.path.split("?", 1)[0]
         host = self.headers.get("Host") or "127.0.0.1"
         if path == "/ok":
@@ -1206,12 +1224,35 @@ class _N1LocalHandler(http.server.BaseHTTPRequestHandler):
         if path == "/missing":
             self.send_error(404)
             return
+        if path == "/gone":
+            self.send_error(410)
+            return
         if path == "/boom":
             self.send_error(500)
             return
         if path == "/redirect-same":
             self.send_response(302)
             self.send_header("Location", f"http://{host}/ok")
+            self.end_headers()
+            return
+        if path == "/redirect-cross":
+            self.send_response(302)
+            self.send_header("Location", f"http://localhost:{self.server.server_address[1]}/ok")
+            self.end_headers()
+            return
+        if path == "/loop":
+            self.send_response(302)
+            self.send_header("Location", f"http://{host}/loop")
+            self.end_headers()
+            return
+        if path == "/noloc":
+            self.send_response(302)
+            self.end_headers()
+            return
+        if path.startswith("/to-loopback-http"):
+            target = path.split("=", 1)[-1] if "=" in path else ""
+            self.send_response(302)
+            self.send_header("Location", target)
             self.end_headers()
             return
         self.send_error(404)
@@ -1223,9 +1264,18 @@ class _N1LocalHandler(http.server.BaseHTTPRequestHandler):
         self._serve()
 
 
+def _loopback_probe(base, path, allow_url=None):
+    regs = {"items": [{"id": "n1-probe", "url": f"{base}{path}"}]}
+    failures, warnings = fresh.check_links(
+        regs, skip_network=False, allow_url=allow_url or fresh.allow_loopback_test_url
+    )
+    return (1 if failures else 0), failures, warnings
+
+
 def check_n1_http_status_policy():
     """Local http.server on 127.0.0.1:0. 403/429 unverified; 404/500 broken; same-site 302 to 200 warn."""
     errors = []
+    _N1LocalHandler.request_count = 0
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _N1LocalHandler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
@@ -1234,9 +1284,7 @@ def check_n1_http_status_policy():
         base = f"http://127.0.0.1:{port}"
 
         def probe(path):
-            regs = {"items": [{"id": "n1-probe", "url": f"{base}{path}"}]}
-            failures, warnings = fresh.check_links(regs, skip_network=False)
-            return (1 if failures else 0), failures, warnings
+            return _loopback_probe(base, path)
 
         code_403, fail_403, warn_403 = probe("/forbidden")
         if fail_403 or any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_403):
@@ -1417,6 +1465,336 @@ def check_n2_utc_run_date():
     }
 
 
+def check_d2_site_host_key():
+    """D2: trailing dots are stripped so example.com. matches example.com."""
+    errors = []
+    if not fresh.same_site("https://example.com./", "https://example.com/"):
+        errors.append("D2_TRAILING_DOT_NOT_SAME_SITE")
+    if not fresh.same_site("https://www.example.com./", "https://example.com/"):
+        errors.append("D2_WWW_TRAILING_DOT_NOT_SAME_SITE")
+    if fresh.site_host_key("https://WWW.Example.COM.") != "example.com":
+        errors.append(f"D2_WWW_EXAMPLE_COM_DOT:{fresh.site_host_key('https://WWW.Example.COM.')}")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_d1_d3_redirect_and_status():
+    """D1/D3: loop and missing Location fail; cross-site 200 and 410 are classified."""
+    errors = []
+    _N1LocalHandler.request_count = 0
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _N1LocalHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+        code_loop, fail_loop, warn_loop = _loopback_probe(base, "/loop")
+        if code_loop != 1 or not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_loop):
+            errors.append("D1_LOOP_NOT_BROKEN")
+        if any(w.get("code") == "SOURCE_LINK_REDIRECTED" for w in warn_loop):
+            errors.append("D1_LOOP_WARNED")
+
+        code_noloc, fail_noloc, warn_noloc = _loopback_probe(base, "/noloc")
+        if code_noloc != 1 or not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_noloc):
+            errors.append("D1_NOLOC_NOT_BROKEN")
+        if any(w.get("code") == "SOURCE_LINK_REDIRECTED" for w in warn_noloc):
+            errors.append("D1_NOLOC_WARNED")
+
+        code_410, fail_410, warn_410 = _loopback_probe(base, "/gone")
+        if code_410 != 1 or not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_410):
+            errors.append("D3_410_NOT_FAILURE")
+        if warn_410:
+            errors.append("D3_410_UNEXPECTED_WARNING")
+
+        code_cross, fail_cross, warn_cross = _loopback_probe(base, "/redirect-cross")
+        if fail_cross or code_cross != 0:
+            errors.append("D3_CROSS_SITE_COUNTED_AS_FAILURE")
+        if not any(w.get("code") == "SOURCE_LINK_CROSS_SITE_REDIRECT" for w in warn_cross):
+            errors.append("D3_CROSS_SITE_NOT_WARNED")
+    finally:
+        server.shutdown()
+        server.server_close()
+    return {"passed": not errors, "errors": errors}
+
+
+def check_n4_outbound_hardening():
+    """N4/F01/F02/F04: production rejects http/file/ftp; redirect to loopback sends zero requests."""
+    errors = []
+
+    def probe_prod(url, sid):
+        regs = {"items": [{"id": sid, "url": url}]}
+        return fresh.check_links(regs, skip_network=False)
+
+    for url, sid, label in (
+        ("http://example.com/", "http-scheme", "F04_HTTP"),
+        ("file:///etc/hostname", "file-scheme", "F04_FILE"),
+        ("ftp://example.com/x", "ftp-scheme", "F04_FTP"),
+        ("javascript:alert(1)", "js-scheme", "F04_JS"),
+        ("data:text/plain,hi", "data-scheme", "F04_DATA"),
+    ):
+        fail, warn = probe_prod(url, sid)
+        if not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail):
+            errors.append(f"{label}_NOT_FINDING")
+        if warn:
+            errors.append(f"{label}_UNEXPECTED_WARNING")
+
+    class _TargetHandler(http.server.BaseHTTPRequestHandler):
+        hits = 0
+
+        def log_message(self, format, *args):
+            return
+
+        def _serve(self):
+            type(self).hits += 1
+            body = b"ok"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        def do_GET(self):
+            self._serve()
+
+        def do_HEAD(self):
+            self._serve()
+
+    _N1LocalHandler.request_count = 0
+    _TargetHandler.hits = 0
+    redirector = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _N1LocalHandler)
+    target = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _TargetHandler)
+    t1 = threading.Thread(target=redirector.serve_forever, daemon=True)
+    t2 = threading.Thread(target=target.serve_forever, daemon=True)
+    t1.start()
+    t2.start()
+    try:
+        redir_port = redirector.server_address[1]
+        target_port = target.server_address[1]
+        first = f"http://127.0.0.1:{redir_port}"
+
+        def allow_first_hop_only(url, hop_index=0):
+            if hop_index == 0:
+                return fresh.allow_loopback_test_url(url, hop_index=hop_index)
+            return fresh.allow_production_url(url, hop_index=hop_index)
+
+        for loc, label in (
+            (f"http://127.0.0.1:{target_port}/ok", "F01_HTTP_LOOPBACK"),
+            (f"https://127.0.0.1:{target_port}/ok", "F02_HTTPS_LOOPBACK"),
+        ):
+            _TargetHandler.hits = 0
+            regs = {"items": [{"id": label.lower(), "url": f"{first}/to-loopback-http={loc}"}]}
+            fail, warn = fresh.check_links(
+                regs, skip_network=False, allow_url=allow_first_hop_only
+            )
+            if _TargetHandler.hits != 0:
+                errors.append(f"{label}_TARGET_HIT_{_TargetHandler.hits}")
+            if not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail):
+                errors.append(f"{label}_NOT_BROKEN")
+            if warn:
+                errors.append(f"{label}_UNEXPECTED_WARNING")
+
+        fail_prod, _warn_prod = probe_prod(f"http://127.0.0.1:{target_port}/ok", "prod-loopback")
+        if _TargetHandler.hits != 0:
+            errors.append("N4_PROD_LOOPBACK_HIT")
+        if not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_prod):
+            errors.append("N4_PROD_LOOPBACK_NOT_BROKEN")
+    finally:
+        redirector.shutdown()
+        redirector.server_close()
+        target.shutdown()
+        target.server_close()
+    return {"passed": not errors, "errors": errors}
+
+
+def check_n5_freshness_workflow():
+    """N5: freshness workflow has timeout, concurrency, and persist-credentials: false."""
+    errors = []
+    path = os.path.join(val.ROOT, ".github", "workflows", "standards-freshness.yml")
+    text = open(path, encoding="utf-8").read()
+    if "timeout-minutes: 15" not in text:
+        errors.append("N5_MISSING_TIMEOUT")
+    if "group: standards-freshness" not in text:
+        errors.append("N5_MISSING_CONCURRENCY_GROUP")
+    if "cancel-in-progress:" not in text:
+        errors.append("N5_MISSING_CANCEL_IN_PROGRESS")
+    if "persist-credentials: false" not in text:
+        errors.append("N5_MISSING_PERSIST_CREDENTIALS")
+    if "persist-credentials: true" in text:
+        errors.append("N5_PERSIST_CREDENTIALS_TRUE")
+    if "contents: read" not in text:
+        errors.append("N5_MISSING_CONTENTS_READ")
+    if "contents: write" in text:
+        errors.append("N5_PERMISSIONS_WEAKENED")
+    if 'cron: "0 5 * * 5"' not in text:
+        errors.append("N5_CRON")
+    if "workflow_dispatch" not in text:
+        errors.append("N5_MISSING_DISPATCH")
+    if "actions/checkout@v7" not in text:
+        errors.append("N5_CHECKOUT")
+    if "actions/setup-python@v7" not in text:
+        errors.append("N5_SETUP_PYTHON")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_n5_common_source_param_type():
+    """PR #467 N5: zero source_param_type on the 41 common controls."""
+    errors = []
+    path = os.path.join(val.DATA_STANDARDS, "standards.common.generated.json")
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    reqs = doc["canonical"]["section_3"]["requirements"]
+    if len(reqs) != 41:
+        errors.append(f"N5_COMMON_COUNT:{len(reqs)}")
+    hits = []
+    for req in reqs:
+        for param in req.get("parameters") or []:
+            if "source_param_type" in param:
+                hits.append(req.get("control_id"))
+    if hits:
+        errors.append("N5_SOURCE_PARAM_TYPE_ON_COMMON:" + ",".join(hits))
+    fx = val.load_fixture_json("standards.generated.json")
+    fx_hits = []
+    for req in fx["canonical"]["section_3"]["requirements"]:
+        for param in req.get("parameters") or []:
+            if "source_param_type" in param:
+                fx_hits.append(req.get("control_id"))
+    if fx_hits:
+        errors.append("N5_SOURCE_PARAM_TYPE_ON_FIXTURE:" + ",".join(fx_hits))
+    return {"passed": not errors, "errors": errors}
+
+
+def check_pr467_n2_threshold_mappings():
+    """PR #467 N2: missing or non-object threshold/mappings fail the validator."""
+    errors = []
+    src = val.load_pinned_sources()
+    nid = next(iter(src["controls_by_domain"]["finance"]))
+    cases = (
+        ("threshold", "missing"),
+        ("threshold", "not-object"),
+        ("mappings", "missing"),
+        ("mappings", "not-object"),
+    )
+    for field, kind in cases:
+        src2 = copy.deepcopy(src)
+        rec = src2["controls_by_domain"]["finance"][nid]
+        if kind == "missing":
+            rec.pop(field, None)
+        else:
+            rec[field] = "not-an-object"
+        errs = val.validate_source_threshold_mappings(src2, ["finance"])
+        code = "THRESHOLD_NOT_OBJECT" if field == "threshold" else "MAPPINGS_NOT_OBJECT"
+        if not any(code in e for e in errs):
+            errors.append(f"N2_{field}_{kind}_NOT_CAUGHT")
+    return {"passed": not errors, "errors": errors}
+
+
+def _run_release_validator():
+    script = os.path.join(HERE, "validate_standards.py")
+    return subprocess.run(
+        [sys.executable, script, "--mode", "release"],
+        cwd=val.ROOT,
+        capture_output=True,
+        text=True,
+    )
+
+
+def _sha256_file(path):
+    with open(path, "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
+def _refresh_manifest_hash(manifest_path, rel_name, file_path):
+    with open(manifest_path, encoding="utf-8") as handle:
+        manifest = json.load(handle)
+    digest = _sha256_file(file_path)
+    for row in manifest.get("files") or []:
+        if row.get("path") == rel_name:
+            row["sha256"] = digest
+            break
+    with open(manifest_path, "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(manifest, handle, indent=2, ensure_ascii=True)
+        handle.write("\n")
+
+
+def check_n3_validator_g10_and_schema():
+    """N3: G05/G09/G10/S01 against python3 build/validate_standards.py alone must exit 1."""
+    errors = []
+    standards = val.DATA_STANDARDS
+    manifest_path = os.path.join(standards, "manifest.json")
+    backups = {}
+
+    def snapshot(rel):
+        path = os.path.join(standards, rel)
+        with open(path, "rb") as handle:
+            backups[rel] = handle.read()
+        return path
+
+    def restore():
+        for rel, data in backups.items():
+            with open(os.path.join(standards, rel), "wb") as handle:
+                handle.write(data)
+
+    snapshot("manifest.json")
+    snapshot("standards.all.generated.json")
+    snapshot("standards.all.rendered.md")
+    snapshot("README.md")
+    for domain in rules.WAVE_B_DOMAINS:
+        snapshot(f"standards.{domain}.generated.json")
+
+    try:
+        path = snapshot("manifest.json")
+        with open(path, encoding="utf-8") as handle:
+            manifest = json.load(handle)
+        manifest[rules.G10_FORBIDDEN] = "probe-g05"
+        with open(path, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(manifest, handle, indent=2, ensure_ascii=True)
+            handle.write("\n")
+        proc = _run_release_validator()
+        if proc.returncode != 1:
+            errors.append(f"G05_VALIDATOR_EXIT_{proc.returncode}")
+        restore()
+
+        md_rel = "standards.all.rendered.md"
+        md_path = os.path.join(standards, md_rel)
+        with open(md_path, "a", encoding="utf-8") as handle:
+            handle.write("\n" + rules.G10_FORBIDDEN + "\n")
+        _refresh_manifest_hash(manifest_path, md_rel, md_path)
+        proc = _run_release_validator()
+        if proc.returncode != 1:
+            errors.append(f"G09_VALIDATOR_EXIT_{proc.returncode}")
+        restore()
+
+        readme_rel = "README.md"
+        readme_path = os.path.join(standards, readme_rel)
+        with open(readme_path, "a", encoding="utf-8") as handle:
+            handle.write("\n" + rules.G10_FORBIDDEN + "\n")
+        _refresh_manifest_hash(manifest_path, readme_rel, readme_path)
+        proc = _run_release_validator()
+        if proc.returncode != 1:
+            errors.append(f"G10_VALIDATOR_EXIT_{proc.returncode}")
+        restore()
+
+        catalog_names = ["standards.all.generated.json"] + [
+            f"standards.{d}.generated.json" for d in rules.WAVE_B_DOMAINS
+        ]
+        for name in catalog_names:
+            path = os.path.join(standards, name)
+            with open(path, encoding="utf-8") as handle:
+                doc = json.load(handle)
+            doc["schema_version"] = "0.4.0"
+            with open(path, "w", encoding="utf-8", newline="\n") as handle:
+                json.dump(doc, handle, indent=2, ensure_ascii=True)
+                handle.write("\n")
+            _refresh_manifest_hash(manifest_path, name, path)
+        proc = _run_release_validator()
+        if proc.returncode != 1:
+            errors.append(f"S01_VALIDATOR_EXIT_{proc.returncode}")
+        restore()
+    finally:
+        restore()
+    return {"passed": not errors, "errors": errors}
+
+
 def check_freshness_cli():
     script = os.path.join(HERE, "check_standards_freshness.py")
     proc = subprocess.run(
@@ -1488,6 +1866,13 @@ def main(argv=None):
     freshness_cli = check_freshness_cli()
     n1_http = check_n1_http_status_policy()
     n2_utc = check_n2_utc_run_date()
+    d2_host = check_d2_site_host_key()
+    d1_d3 = check_d1_d3_redirect_and_status()
+    n4_ssrf = check_n4_outbound_hardening()
+    n5_workflow = check_n5_freshness_workflow()
+    n5_common = check_n5_common_source_param_type()
+    pr467_n2 = check_pr467_n2_threshold_mappings()
+    n3_g10 = check_n3_validator_g10_and_schema()
     pyramid_compat = val.check_policy_pyramid_export_tokens()
     om_registry = val.check_operating_model_registry(pol_schema, std_schema)
     matrix = run_mutation_matrix(pol_v, std_v, pol_ex, std_ex, pol_gen, std_gen, src)
@@ -1544,6 +1929,13 @@ def main(argv=None):
         "freshness_check_cli": freshness_cli,
         "n1_http_status_policy": n1_http,
         "n2_utc_run_date": n2_utc,
+        "d2_site_host_key": d2_host,
+        "d1_d3_redirect_and_status": d1_d3,
+        "n4_outbound_hardening": n4_ssrf,
+        "n5_freshness_workflow": n5_workflow,
+        "n5_common_source_param_type": n5_common,
+        "pr467_n2_threshold_mappings": pr467_n2,
+        "n3_validator_g10_and_schema": n3_g10,
         "policy_pyramid_export_tokens": pyramid_compat,
         "operating_model_registry": om_registry,
         "mutation_matrix_summary": {
@@ -1565,6 +1957,13 @@ def main(argv=None):
             and freshness_cli["passed"]
             and n1_http["passed"]
             and n2_utc["passed"]
+            and d2_host["passed"]
+            and d1_d3["passed"]
+            and n4_ssrf["passed"]
+            and n5_workflow["passed"]
+            and n5_common["passed"]
+            and pr467_n2["passed"]
+            and n3_g10["passed"]
             and pyramid_compat["unchanged"]
             and om_registry["passed"]
         ),
@@ -1590,6 +1989,14 @@ def main(argv=None):
         "freshness_check": freshness_cli["passed"],
         "n1_http_status_policy": n1_http["passed"],
         "n2_utc_run_date": n2_utc["passed"],
+        "d2_site_host_key": d2_host["passed"],
+        "d1_d3_redirect_and_status": d1_d3["passed"],
+        "n4_outbound_hardening": n4_ssrf["passed"],
+        "n5_freshness_workflow": n5_workflow["passed"],
+        "n5_common_source_param_type": n5_common["passed"],
+        "pr467_n2_threshold_mappings": pr467_n2["passed"],
+        "n3_g05_g09_g10_s01": n3_g10["passed"],
+        "m94": next((c["passed"] for c in matrix if c["test_id"] == "M94"), False),
         "pyramid_tokens": pyramid_compat["unchanged"],
         "operating_models": om_registry["passed"],
     }, indent=2))
@@ -1617,6 +2024,20 @@ def main(argv=None):
             print("FAILED n1 http status policy:", n1_http)
         if not n2_utc["passed"]:
             print("FAILED n2 utc run date:", n2_utc)
+        if not d2_host["passed"]:
+            print("FAILED d2 site host key:", d2_host)
+        if not d1_d3["passed"]:
+            print("FAILED d1 d3 redirect and status:", d1_d3)
+        if not n4_ssrf["passed"]:
+            print("FAILED n4 outbound hardening:", n4_ssrf)
+        if not n5_workflow["passed"]:
+            print("FAILED n5 freshness workflow:", n5_workflow)
+        if not n5_common["passed"]:
+            print("FAILED n5 common source_param_type:", n5_common)
+        if not pr467_n2["passed"]:
+            print("FAILED pr467 n2 threshold mappings:", pr467_n2)
+        if not n3_g10["passed"]:
+            print("FAILED n3 validator g10 and schema:", n3_g10)
         if not pyramid_compat["unchanged"]:
             print("FAILED pyramid tokens:", pyramid_compat)
         if not determinism["passed"]:

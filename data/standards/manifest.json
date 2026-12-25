@@ -1,5 +1,5 @@
 {
-  "dataset_version": "0.1.0",
+  "dataset_version": "0.2.0",
   "schema_version": "0.5.0",
   "release_status": "partial_not_released",
   "provenance": "site_synthesized",
@@ -7,32 +7,40 @@
     "common",
     "finance",
     "insurance",
-    "public-sector"
+    "public-sector",
+    "defense",
+    "manufacturing"
   ],
   "state_as_of": "2026-12-25",
   "control_counts": {
-    "total": 162,
-    "sector": 121,
+    "total": 260,
+    "sector": 219,
     "by_domain": {
       "common": 41,
       "finance": 41,
       "insurance": 40,
-      "public-sector": 40
+      "public-sector": 40,
+      "defense": 53,
+      "manufacturing": 45
     }
   },
-  "expected_tbd_count": 91,
+  "expected_tbd_count": 175,
   "expected_tbd_by_domain": {
     "common": 17,
     "finance": 28,
     "insurance": 19,
-    "public-sector": 27
+    "public-sector": 27,
+    "defense": 53,
+    "manufacturing": 31
   },
-  "expected_pending_mapping_count": 41,
+  "expected_pending_mapping_count": 86,
   "expected_pending_mapping_by_domain": {
     "common": 1,
     "finance": 0,
     "insurance": 0,
-    "public-sector": 40
+    "public-sector": 40,
+    "defense": 0,
+    "manufacturing": 45
   },
   "checklist_exception": {
     "decision": "t1301s4458",
@@ -45,61 +53,81 @@
   "files": [
     {
       "path": "standards.all.generated.json",
-      "sha256": "dcdef0b1d02f1af51e4aed3ae530fb5ec81b784cfd74fe265fe53321c561e481",
-      "record_count": 162
+      "sha256": "b0df71fc5926dbbae90434dfb3aa0edd29d92ebc9ec24be54231cd436ef5e374",
+      "record_count": 260
     },
     {
       "path": "standards.all.rendered.md",
-      "sha256": "bd6a80373ab6d8422a53b161d36ecb9abfbb71104d2178f870c7fc95a0e27015",
-      "record_count": 162
+      "sha256": "801cccbc4a8e6e144458e1aa04d793f26f0743964292b9b09861121eb7d97208",
+      "record_count": 260
     },
     {
       "path": "standards.common.generated.json",
-      "sha256": "c503715cd671eba661e946a6382d6d0836800c139e13cfa9f19368e845eca403",
+      "sha256": "d26887eed97975632eeca336a061e650e37fd28347113b7779280299f22d827c",
       "record_count": 41
     },
     {
       "path": "standards.common.rendered.md",
-      "sha256": "606eb69f728e18439c65fe567470b20e851d9fcffd5607d18fd49c0ce2811db4",
+      "sha256": "9f89b823d4d4bfbe34289b8be49fc775dbaee2cce6f228cc505bceec959c16ec",
       "record_count": 41
     },
     {
       "path": "standards.finance.generated.json",
-      "sha256": "ccd1dcb982521e4695a61ca78d456db52e1fb5751a179ca5f5b4096d3ad5689b",
+      "sha256": "cacff43b921a4de5d33c34c767f21b897539142df384f4488d7326900670eb9e",
       "record_count": 41
     },
     {
       "path": "standards.finance.rendered.md",
-      "sha256": "7d5cd210175ee913161e5aed30cb8b857aa383bd8cb45709585367b5fbb86ae1",
+      "sha256": "d913a23e193d10df1f4af4ad00c8ce02da59453e2e33b4a45c50436eff8bf27f",
       "record_count": 41
     },
     {
       "path": "standards.insurance.generated.json",
-      "sha256": "634ec1c61affccb89c464ad034ea433109a31dbb506adc6ad087636fc5cd4530",
+      "sha256": "82f4f04c5f197b026624d88148f4197b12751ea0413f25be994632f690acdbc6",
       "record_count": 40
     },
     {
       "path": "standards.insurance.rendered.md",
-      "sha256": "3b642c9f9c79fe5e25f79e90a3bd9b37ab5fdcdc226be58028a7fa0d744cf938",
+      "sha256": "f8d3efadac21614f993a207e4e64e872e24be483c2e66bbe5b97a2e58ccd7529",
       "record_count": 40
     },
     {
       "path": "standards.public-sector.generated.json",
-      "sha256": "7830df76ec228d7ea67d99690915ca4c6100a551d647a3379b53f45023b09928",
+      "sha256": "e76ff0be0a52746e3777448f6085c257354b298ac239424a9eb74b010ee8aa27",
       "record_count": 40
     },
     {
       "path": "standards.public-sector.rendered.md",
-      "sha256": "479733c917bfe043be3b46a94f17726cbb9e416bf0393b0bc9c91b191725a4cd",
+      "sha256": "2d4703d4e577179782cdf59f7a92e97bbc1a4e7d52dfc0d0581443978f2b9869",
       "record_count": 40
     },
     {
+      "path": "standards.defense.generated.json",
+      "sha256": "716ec32fdee4250e62bbe060c394b2f727ccc4fc56039c89d5bcf03ac5da18e0",
+      "record_count": 53
+    },
+    {
+      "path": "standards.defense.rendered.md",
+      "sha256": "424194d599a73f53072de745ea609b51a3f98892e2ee0998a265d3973abc2b0f",
+      "record_count": 53
+    },
+    {
+      "path": "standards.manufacturing.generated.json",
+      "sha256": "4c2da9f893e496475ff1b436d234e6e6643a3873c306e124651723f86a00bb76",
+      "record_count": 45
+    },
+    {
+      "path": "standards.manufacturing.rendered.md",
+      "sha256": "5af40b6e756d7fc9c609d27c26c2e5372c7b038a524a0fd45c49ae1bbd77a472",
+      "record_count": 45
+    },
+    {
       "path": "README.md",
-      "sha256": "8569e029075ead3c21d8dda03acace68c75b3efea97337ff28a58ade41c9928e"
+      "sha256": "1e58f5eb3ee51b7f74717600e4d070045d3c7887beaa4559d64ada1c8ab6f029"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ebc81265becb7c67da0f9073e7f31ec1bb768c3aacc510b36d21e0d7b0d14ff7"
+      "sha256": "de14c4a1e8ce918cf80a179aee0c29783d0d7a95b97f41507af5b8e68cbbe702"
     }
   ]
 }

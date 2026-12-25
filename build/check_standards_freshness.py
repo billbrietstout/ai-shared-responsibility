@@ -4,17 +4,25 @@
 No language model calls. Does not mutate dates or mark anything verified.
 Reports findings with owner Principal site Data and Knowledge Architect and
 status open. Optional --skip-network skips source-link fetch for offline tests.
+
+Outbound fetches require https://. Redirects are followed only after each hop
+passes HTTPS and address checks. Production never sends a request to loopback,
+private, link-local, multicast, unspecified, reserved, or cloud-metadata
+addresses. Tests inject allow_url or opener on internal helpers; there is no
+CLI flag that weakens production policy.
 """
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import os
+import socket
 import sys
 from datetime import timedelta
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.parse import urljoin, urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -25,6 +33,17 @@ import standards_rules as rules  # noqa: E402
 ROOT = os.path.dirname(HERE)
 REPORT_NAME = "standards-freshness-report.json"
 WATCH_WORDS = ("draft", "superseded", "rescinded", "suspended")
+MAX_REDIRECTS = 5
+LOOPBACK_TEST_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+METADATA_HOSTS = frozenset({
+    "metadata.google.internal",
+    "metadata",
+    "instance-data",
+})
+METADATA_IPS = {
+    ipaddress.ip_address("169.254.169.254"),
+    ipaddress.ip_address("100.100.100.200"),
+}
 
 
 def load_json(rel, root=None):
@@ -47,11 +66,32 @@ def finding(code, detail, source_id=None, status="open"):
 
 WARN_HTTP = {403, 429}
 FAIL_HTTP = {404, 410}
+REDIRECT_CODES = {301, 302, 303, 307, 308}
+
+
+class SourceLinkError(Exception):
+    """Scheme, redirect, or address policy failure. No request is implied."""
+
+
+class NoRedirectHandler(HTTPRedirectHandler):
+    """Disable urllib automatic redirects so each hop can be authorized first."""
+
+    def http_error_301(self, req, fp, code, msg, headers):
+        raise HTTPError(req.full_url, code, msg, headers, fp)
+
+    http_error_302 = http_error_301
+    http_error_303 = http_error_301
+    http_error_307 = http_error_301
+    http_error_308 = http_error_301
+
+
+def build_no_redirect_opener():
+    return build_opener(NoRedirectHandler)
 
 
 def site_host_key(url):
-    """Same host, treating a www. prefix as equivalent. No public-suffix table."""
-    host = (urlparse(url).hostname or "").lower()
+    """Same host, treating a www. prefix as equivalent. Trailing dots stripped."""
+    host = (urlparse(url).hostname or "").lower().rstrip(".")
     if host.startswith("www."):
         host = host[4:]
     return host
@@ -63,18 +103,126 @@ def same_site(url_a, url_b):
     return bool(a) and a == b
 
 
-def fetch_url_status(url, timeout=15):
-    req = Request(url, method="HEAD")
+def normalize_url_key(url):
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower().rstrip(".")
+    path = parsed.path or "/"
+    query = ("?" + parsed.query) if parsed.query else ""
+    return f"{(parsed.scheme or '').lower()}://{host}{path}{query}"
+
+
+def ip_is_blocked(ip_obj, allow_loopback=False):
+    if ip_obj.version == 6 and getattr(ip_obj, "ipv4_mapped", None):
+        ip_obj = ip_obj.ipv4_mapped
+    if ip_obj in METADATA_IPS:
+        return True
+    if allow_loopback and ip_obj.is_loopback:
+        return False
+    return (
+        ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_unspecified
+        or ip_obj.is_reserved
+    )
+
+
+def authorize_resolved_host(url, allow_loopback=False):
+    parsed = urlparse(url)
+    host = parsed.hostname
+    if not host:
+        return SourceLinkError(f"missing host in {url}")
+    host_key = host.lower().rstrip(".")
+    if host_key in METADATA_HOSTS:
+        return SourceLinkError(f"metadata host {host} in {url}")
+    default_port = 443 if (parsed.scheme or "").lower() == "https" else 80
+    port = parsed.port or default_port
     try:
-        with urlopen(req, timeout=timeout) as resp:
-            code = int(getattr(resp, "status", None) or resp.getcode() or 0)
-            final = resp.geturl() or url
-            return code, final, None
-    except HTTPError as exc:
-        final = getattr(exc, "url", None) or url
-        return int(exc.code), final, None
-    except (URLError, TimeoutError, ValueError, OSError) as exc:
-        return 0, url, exc
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        return SourceLinkError(f"DNS failed for {host}: {exc}")
+    if not infos:
+        return SourceLinkError(f"DNS returned no addresses for {host}")
+    for info in infos:
+        try:
+            ip_obj = ipaddress.ip_address(info[4][0])
+        except ValueError as exc:
+            return SourceLinkError(f"unparseable address {info[4][0]} for {host}: {exc}")
+        if ip_is_blocked(ip_obj, allow_loopback=allow_loopback):
+            return SourceLinkError(f"blocked address {ip_obj} for {host}")
+    return None
+
+
+def allow_production_url(url, hop_index=0):
+    """Production policy: https only, no private/loopback/metadata targets."""
+    del hop_index
+    parsed = urlparse(url)
+    scheme = (parsed.scheme or "").lower()
+    if scheme != "https":
+        return SourceLinkError(f"unsupported scheme {scheme or '(none)'} for {url}")
+    return authorize_resolved_host(url, allow_loopback=False)
+
+
+def allow_loopback_test_url(url, hop_index=0):
+    """Test-only hook: http or https to loopback hosts. Not used by the CLI."""
+    del hop_index
+    parsed = urlparse(url)
+    scheme = (parsed.scheme or "").lower()
+    if scheme not in ("http", "https"):
+        return SourceLinkError(f"unsupported scheme {scheme or '(none)'} for {url}")
+    host = (parsed.hostname or "").lower().rstrip(".")
+    if host not in LOOPBACK_TEST_HOSTS:
+        return SourceLinkError(f"test hook allows loopback only, got {host}")
+    return authorize_resolved_host(url, allow_loopback=True)
+
+
+def fetch_url_status(url, timeout=15, *, allow_url=None, opener=None, max_redirects=MAX_REDIRECTS):
+    """HEAD with hop-by-hop HTTPS and address checks. No automatic redirects.
+
+    allow_url(url, hop_index=...) returns None when the hop is allowed, or an
+    exception to report as SOURCE_LINK_BROKEN without sending that hop.
+    Production callers omit allow_url, so allow_production_url applies.
+    """
+    allow = allow_url or allow_production_url
+    client = opener or build_no_redirect_opener()
+    current = url
+    visited = []
+    for hop in range(max_redirects + 1):
+        blocked = allow(current, hop_index=hop)
+        if blocked is not None:
+            return 0, current, blocked
+        key = normalize_url_key(current)
+        if key in visited:
+            return 0, current, SourceLinkError(f"redirect loop at {current}")
+        visited.append(key)
+        req = Request(current, method="HEAD")
+        headers = None
+        try:
+            with client.open(req, timeout=timeout) as resp:
+                code = int(getattr(resp, "status", None) or resp.getcode() or 0)
+                headers = resp.headers
+        except HTTPError as exc:
+            code = int(exc.code)
+            headers = exc.headers
+        except (URLError, TimeoutError, ValueError, OSError) as exc:
+            return 0, current, exc
+        if code in REDIRECT_CODES:
+            loc = None
+            if headers is not None:
+                loc = headers.get("Location")
+            if loc is None or not str(loc).strip():
+                return 0, current, SourceLinkError(
+                    f"HTTP {code} missing Location for {current}"
+                )
+            nxt = urljoin(current, str(loc).strip())
+            nxt_key = normalize_url_key(nxt)
+            if nxt_key in visited:
+                return 0, current, SourceLinkError(f"redirect loop at {nxt}")
+            current = nxt
+            continue
+        return code, current, None
+    return 0, current, SourceLinkError(f"too many redirects for {url}")
 
 
 def classify_link_result(source_id, url, code, final, error):
@@ -235,23 +383,24 @@ def check_register_wording(state_doc, regs, today, root=None):
     return findings
 
 
-def check_links(regs, skip_network):
+def check_links(regs, skip_network, fetch_fn=None, allow_url=None):
     failures = []
     warnings = []
     if skip_network:
         return failures, warnings
+    fetch = fetch_fn or (lambda target: fetch_url_status(target, allow_url=allow_url))
     for item in regs.get("items") or []:
         url = item.get("url")
-        if not url or not str(url).startswith("http"):
+        if not url:
             continue
-        code, final, error = fetch_url_status(url)
+        code, final, error = fetch(url)
         fail, warn = classify_link_result(item.get("id"), url, code, final, error)
         failures.extend(fail)
         warnings.extend(warn)
     return failures, warnings
 
 
-def run_check(root=None, today=None, skip_network=False, state_doc=None):
+def run_check(root=None, today=None, skip_network=False, state_doc=None, allow_url=None, fetch_fn=None):
     root = root or ROOT
     today = today or rules.utc_today()
     if state_doc is None:
@@ -259,7 +408,9 @@ def run_check(root=None, today=None, skip_network=False, state_doc=None):
     regs = load_json("data/regulations.json", root=root)
     failures, listed = check_pending_dates(state_doc, today)
     failures.extend(check_register_wording(state_doc, regs, today, root=root))
-    link_fail, link_warn = check_links(regs, skip_network=skip_network)
+    link_fail, link_warn = check_links(
+        regs, skip_network=skip_network, fetch_fn=fetch_fn, allow_url=allow_url
+    )
     failures.extend(link_fail)
     report = {
         "run_date": today.isoformat(),
