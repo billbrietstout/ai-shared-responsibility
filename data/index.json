@@ -1,7 +1,7 @@
 {
  "description": "Machine-readable data index for aisharedresponsibility.com. All files are static JSON served from /data/. Framework concepts (layers, personas, operating models) are defined in the CoSAI AI Shared Responsibility Framework v1.0.",
  "framework_reference": "https://aisharedresponsibility.com/framework/",
- "updated": "2026-12-23",
+ "updated": "2026-12-25",
  "files": [
   {
    "file": "layers.json",
@@ -392,6 +392,140 @@
    ],
    "record_count": 26,
    "related_page": "https://aisharedresponsibility.com/tapestry/controls/"
+  },
+  {
+   "file": "standards/manifest.json",
+   "url": "https://aisharedresponsibility.com/data/standards/manifest.json",
+   "description": "Dataset version 1.0.0 manifest for the public canonical standard catalogs: declared domains, control counts, TBD counts, pending mapping counts, file hashes, checklist exception, and promotion hold.",
+   "schema_keys": [
+    "dataset_version",
+    "schema_version",
+    "release_status",
+    "provenance",
+    "declared_domains",
+    "control_counts",
+    "expected_tbd_count",
+    "expected_pending_mapping_count",
+    "files"
+   ],
+   "record_count": 327
+  },
+  {
+   "file": "standards/standards.all.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.all.generated.json",
+   "description": "Combined Wave C catalog of 327 generated standard requirements across eight domains (41 common, 41 finance, 40 insurance, 40 public sector, 53 defense, 45 manufacturing, 41 healthcare, 26 Tapestry).",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 327
+  },
+  {
+   "file": "standards/standards.common.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.common.generated.json",
+   "description": "Generated standard catalog for the 41 common controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 41
+  },
+  {
+   "file": "standards/standards.finance.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.finance.generated.json",
+   "description": "Generated standard catalog for the 41 finance controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 41
+  },
+  {
+   "file": "standards/standards.insurance.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.insurance.generated.json",
+   "description": "Generated standard catalog for the 40 insurance controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 40
+  },
+  {
+   "file": "standards/standards.public-sector.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.public-sector.generated.json",
+   "description": "Generated standard catalog for the 40 public-sector controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 40
+  },
+  {
+   "file": "standards/standards.defense.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.defense.generated.json",
+   "description": "Generated standard catalog for the 53 defense controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 53
+  },
+  {
+   "file": "standards/standards.manufacturing.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.manufacturing.generated.json",
+   "description": "Generated standard catalog for the 45 manufacturing controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 45
+  },
+  {
+   "file": "standards/standards.healthcare.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.healthcare.generated.json",
+   "description": "Generated standard catalog for the 41 healthcare controls, including FHIR evidence records and resolved clinical persona aliases.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 41
+  },
+  {
+   "file": "standards/standards.tapestry.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.tapestry.generated.json",
+   "description": "Generated standard catalog for the 26 Tapestry controls, with Federated-Consortium accountability and governance charter references.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 26
   },
   {
    "file": "threats.json",

@@ -81,7 +81,7 @@ function writeRaw(dir, name, text) {
 function validEnvelope(extra) {
   const base = {
     artifact_type: "srf-deployment-context",
-    schema_version: "1.0",
+    schema_version: "1.1",
     identity: {
       local_namespace: "local:northwind-o2c",
       context_id: "ctx-northwind01",
@@ -95,7 +95,7 @@ function validEnvelope(extra) {
     },
     source: {
       source_artifact_type: "srf-decision-record",
-      source_schema_version: "1.0",
+      source_schema_version: "1.1",
       source_local_ref: "ADR-1",
       exported_by_user_confirmed: true
     },
@@ -217,7 +217,7 @@ function unitTests() {
   const arrOmit = validEnvelope();
   arrOmit.omitted_fields = [["org"]];
   check("B2 omitted nested array rejected", !parseText(arrOmit).ok);
-  const extraToString = "{\"toString\":\"nope\",\"artifact_type\":\"srf-deployment-context\",\"schema_version\":\"1.0\",\"identity\":{\"local_namespace\":\"local:x1\",\"context_id\":\"ctx-abcdefgh\",\"context_revision\":1,\"deployment_boundary\":\"B\",\"created_at\":\"2026-12-22T10:00:00Z\",\"as_of\":\"2026-12-22\"},\"source\":{\"source_artifact_type\":\"srf-decision-record\",\"source_schema_version\":\"1.0\",\"source_local_ref\":\"ADR-1\",\"exported_by_user_confirmed\":true},\"vocabularies\":{\"matrix_version\":\"1.1\",\"oversight_levels_version\":\"1.1\"},\"confirmed_facts\":{\"model\":\"AI-SaaS\"}}";
+  const extraToString = "{\"toString\":\"nope\",\"artifact_type\":\"srf-deployment-context\",\"schema_version\":\"1.1\",\"identity\":{\"local_namespace\":\"local:x1\",\"context_id\":\"ctx-abcdefgh\",\"context_revision\":1,\"deployment_boundary\":\"B\",\"created_at\":\"2026-12-22T10:00:00Z\",\"as_of\":\"2026-12-22\"},\"source\":{\"source_artifact_type\":\"srf-decision-record\",\"source_schema_version\":\"1.1\",\"source_local_ref\":\"ADR-1\",\"exported_by_user_confirmed\":true},\"vocabularies\":{\"matrix_version\":\"1.1\",\"oversight_levels_version\":\"1.1\"},\"confirmed_facts\":{\"model\":\"AI-SaaS\"}}";
   check("B2 extra toString key rejected", !DC.parseEnvelope(extraToString, { byteSize: extraToString.length }).ok);
   check("B2 allowedValue rejects toString", !DC.allowedValue({ "AI-SaaS": true }, "toString"));
   check("B2 allowedValue accepts IaaS string", DC.allowedValue({ IaaS: true }, "IaaS"));
@@ -244,7 +244,7 @@ function unitTests() {
   check("PRV-01 missing source rejected", !parseText(noSource).ok);
 
   const snp = validEnvelope();
-  snp.identity.snapshot_id = "snap-fictional-1";
+  snp.identity.snapshot_id = "snap.fictional-1";
   snp.identity.snapshot_time = "2026-12-21T18:52:00-08:00";
   const snpParsed = parseText(snp);
   check("SNP-01 snapshot fields accepted for review", snpParsed.ok);
@@ -786,6 +786,7 @@ async function browserTests(tmpDir, browser, base) {
     return t.indexOf("Create a new record") !== -1 && t.indexOf("Replace") === -1;
   }));
   await protPage.click("#dc-preview-fact-system");
+  await protPage.click("#dc-preview-fact-model");
   await protPage.waitForFunction(() => document.getElementById("dc-preview-create") && !document.getElementById("dc-preview-create").disabled);
   await protPage.click("#dc-preview-create");
   await protPage.waitForFunction(() => {
@@ -837,13 +838,14 @@ async function browserTests(tmpDir, browser, base) {
   await previewFile(rtPage, writeJson(tmpDir, "rt-new.json", validEnvelope({
     source: {
       source_artifact_type: "srf-redteam-scope",
-      source_schema_version: "1.0",
+      source_schema_version: "1.1",
       source_local_ref: "RT-1",
       exported_by_user_confirmed: true
     }
   })));
   await rtPage.waitForSelector("#dc-preview-fact-system", { timeout: 15000 });
   await rtPage.click("#dc-preview-fact-system");
+  await rtPage.click("#dc-preview-fact-model");
   await rtPage.waitForFunction(() => document.getElementById("dc-preview-create") && !document.getElementById("dc-preview-create").disabled);
   await rtPage.click("#dc-preview-create");
   await rtPage.waitForFunction(() => {
@@ -1122,13 +1124,14 @@ async function browserTests(tmpDir, browser, base) {
     await previewFile(net2, writeJson(tmpDir, "net2.json", validEnvelope({
       source: {
         source_artifact_type: "srf-redteam-scope",
-        source_schema_version: "1.0",
+        source_schema_version: "1.1",
         source_local_ref: "RT-1",
         exported_by_user_confirmed: true
       }
     })));
     await net2.waitForSelector("#dc-preview-create", { timeout: 15000 });
     await net2.click("#dc-preview-fact-system");
+    await net2.click("#dc-preview-fact-model");
     await net2.waitForFunction(() => document.getElementById("dc-preview-create") && !document.getElementById("dc-preview-create").disabled);
     await net2.click("#dc-preview-create");
     await net2.waitForSelector("#working-record-banner", { timeout: 15000 });
@@ -1164,6 +1167,15 @@ async function browserTests(tmpDir, browser, base) {
       throw new Error("preview missing system checkbox " + JSON.stringify(detail) + " " + (err && err.message ? err.message : err));
     }
     await page.click("#dc-preview-fact-system");
+    const hasModel = await page.$("#dc-preview-fact-model");
+    if (hasModel) {
+      const modelDisabled = await page.$eval("#dc-preview-fact-model", function (el) { return el.disabled; });
+      if (!modelDisabled) await page.click("#dc-preview-fact-model");
+    }
+    const createStillDisabled = await page.$eval("#dc-preview-create", function (b) { return b.disabled; });
+    if (createStillDisabled) {
+      await page.select("#dc-choose-model", "AI-SaaS");
+    }
     await page.waitForFunction(() => {
       const b = document.getElementById("dc-preview-create");
       return b && !b.disabled;

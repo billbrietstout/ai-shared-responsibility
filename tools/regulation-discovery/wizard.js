@@ -26,6 +26,8 @@
 
   const state = emptyState();
   let lastResult = null;
+  let storageBaseline = null;
+  let storageStale = false;
 
   function emptyState() {
     return {
@@ -67,6 +69,8 @@
         populateCopy();
         wireEvents();
         loadFromStorage();
+        captureStorageBaseline();
+        wireStorageGuard();
         render();
       })
       .catch((err) => {
@@ -1000,12 +1004,40 @@
   }
 
   // ─── 6. persistence ──────────────────────────────────────────────────────
+  function readStorageRaw() {
+    if (!STORAGE_KEY) return null;
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function captureStorageBaseline() {
+    storageBaseline = readStorageRaw();
+    storageStale = false;
+  }
+
+  function isStorageStale() {
+    if (storageStale) return true;
+    return readStorageRaw() !== storageBaseline;
+  }
+
+  function wireStorageGuard() {
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    window.addEventListener("storage", function (ev) {
+      if (!STORAGE_KEY) return;
+      if (ev.key === STORAGE_KEY || ev.key === null) storageStale = true;
+    });
+  }
+
   function persist() {
     if (!STORAGE_KEY) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         step: state.step, maxStep: state.maxStep, inputs: state.inputs,
       }));
+      storageBaseline = readStorageRaw();
     } catch (e) {
       // quota or disabled storage — ignore
     }
@@ -1026,6 +1058,7 @@
       // corrupt — start fresh
     }
     reflectInputs();
+    captureStorageBaseline();
   }
 
   function exportJson() {
@@ -1077,6 +1110,7 @@
     if (!confirm('Reset all answers?')) return;
     Object.assign(state, emptyState());
     try { if (STORAGE_KEY) localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    captureStorageBaseline();
     reflectInputs();
     render();
     document.getElementById('results').hidden = true;
@@ -1281,6 +1315,14 @@
 
     doc.save(DATA.meta.pdfFilename);
   }
+
+  window.SrfRegulationDiscoveryTransfer = {
+    getInputs: function () { return cloneInputs(state.inputs); },
+    isStorageStale: isStorageStale,
+    captureStorageBaseline: captureStorageBaseline,
+    readStorageRaw: readStorageRaw,
+    storageKey: function () { return STORAGE_KEY; }
+  };
 
   window.__srfRegulationDiscoveryTest = {
     setInputs: function (inputs) {

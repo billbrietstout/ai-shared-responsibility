@@ -104,6 +104,11 @@ jobs:
       - name: Hard Gate G10 served-set scanner (Section 7.1)
         run: python3 build/check_g10_served.py --repo-root .
 
+      - name: Assessment completeness drift check
+        run: |
+          python3 build/test_assessment_completeness.py
+          python3 build/generate_assessment_completeness.py --check
+
       - name: Inventory transition ledger (N-23d)
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -209,6 +214,9 @@ jobs:
       - name: Phase 2 deployment context transfer (S42)
         run: node scripts/test_deployment_context_phase2.js
 
+      - name: S27 PR 1 context transfer (schema 1.1)
+        run: node scripts/test_s27_pr1.js
+
       - name: Lifecycle Prompt Builder routing copy matches finding routing
         run: node scripts/check_lifecycle_routing_drift.js
 
@@ -269,6 +277,13 @@ jobs:
 
       - name: Threat ID page entries
         run: python3 scripts/check_threat_entries.py
+
+      - name: Policy and Standard schemas (S28 Wave B)
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 build/generate_standards.py --check
+          python3 build/validate_standards.py --mode release
+          python3 build/test_standards.py
 
   threat-model:
     runs-on: ubuntu-latest

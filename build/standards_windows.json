@@ -1,0 +1,570 @@
+{
+  "schema_version": "0.5.0",
+  "description": "Reviewed measurement-window table for Policy and Standard generation. Every distinct threshold.window string on the 327 live controls is classified. An unknown string fails with UNCLASSIFIED_WINDOW. The S28 Rev 6 plan counted 77; the live develop pin has 79 distinct strings (12 values from the earlier allowlist plus 67 others).",
+  "state_as_of": "2026-12-25",
+  "kinds": [
+    "calendar_cadence",
+    "elapsed_duration",
+    "event_triggered",
+    "continuous",
+    "tier_defined"
+  ],
+  "windows": [
+    {
+      "window": "12mo",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "1h",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "24h",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "30d",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "6mo",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "90d",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "TIER_CVE_DISCLOSURE_WINDOW",
+      "schedule_kind": "tier_defined",
+      "slot_type": "schedule",
+      "value_status": "tier_defined",
+      "compound": false
+    },
+    {
+      "window": "TIER_DRIFT_MONITORING_WINDOW",
+      "schedule_kind": "tier_defined",
+      "slot_type": "schedule",
+      "value_status": "tier_defined",
+      "compound": false
+    },
+    {
+      "window": "TIER_FAIRNESS_TESTING_CADENCE",
+      "schedule_kind": "tier_defined",
+      "slot_type": "schedule",
+      "value_status": "tier_defined",
+      "compound": false
+    },
+    {
+      "window": "TIER_MODEL_MONITORING_WINDOW",
+      "schedule_kind": "tier_defined",
+      "slot_type": "schedule",
+      "value_status": "tier_defined",
+      "compound": false
+    },
+    {
+      "window": "TIER_VENDOR_DISCLOSURE_WINDOW",
+      "schedule_kind": "tier_defined",
+      "slot_type": "schedule",
+      "value_status": "tier_defined",
+      "compound": false
+    },
+    {
+      "window": "annual",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "annual-review",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "annual-test",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-artifact-build",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-deployment",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-each-model-load",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-each-model-update",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-model-development",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-model-onboarding",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-model-release",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-production-promotion",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-system-onboarding",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "at-validation-gate",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "ato-renewal-cycle",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "continuous",
+      "schedule_kind": "continuous",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "continuous-monitoring-cycle",
+      "schedule_kind": "continuous",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "continuous; checked on disclosure and at SLA boundary",
+      "schedule_kind": "continuous",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": true,
+      "note": "Compound continuous string; classified as continuous."
+    },
+    {
+      "window": "continuous; polling interval tier-defined",
+      "schedule_kind": "continuous",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": true,
+      "note": "Compound continuous string; classified as continuous."
+    },
+    {
+      "window": "contract-review-cycle",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "daily",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "monthly",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-ATO-cycle",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-TEVV-cycle",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-acquisition",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-agent-session",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-aggregation-cycle",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-approved-cadence",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-ato",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-base-adoption",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-change",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-contract",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-contribution",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-cve",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-decision",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-deployment",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-high-risk-inference",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-inference",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-ingestion",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-integration",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-load",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-load-event",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-market-placement",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-material-change",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-model-version",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-model-version-change",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-monitoring-cadence",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-onboarding-and-after-tos-changes",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-onboarding-and-quarterly",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-release",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-rollout",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-session",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-session and rolling-24h",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": true,
+      "note": "Compound event plus elapsed window; classified as event_triggered."
+    },
+    {
+      "window": "per-supplier-engagement",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-system",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-training-run",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "per-vulnerability",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "pre-deployment",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "pre-production-approval",
+      "schedule_kind": "event_triggered",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "quarterly",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "rolling-12-month",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "rolling-24h",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "rolling-30d",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "rolling-7d",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "rolling-90-day",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "rolling-90d",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "tier-defined",
+      "schedule_kind": "elapsed_duration",
+      "slot_type": "duration",
+      "value_status": "tier_defined",
+      "compound": false
+    },
+    {
+      "window": "triennial",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    },
+    {
+      "window": "weekly",
+      "schedule_kind": "calendar_cadence",
+      "slot_type": "schedule",
+      "value_status": "fixed",
+      "compound": false
+    }
+  ]
+}

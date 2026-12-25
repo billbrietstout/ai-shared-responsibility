@@ -205,6 +205,27 @@
   }
   #mode-why { margin:0 0 4px; max-width:78ch; }
   .bar--primary { margin-top:0; }
+  #btn-download-context { font: inherit; min-height: 32px; }
+  .dc-panel {
+    margin: 8px 10px 10px;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    max-width: 100%;
+  }
+  .dc-panel[hidden], .dc-panel:empty { display: none !important; }
+  .dc-panel__title { font-size: 16px; margin: 0 0 8px; }
+  .dc-panel__note, .dc-privacy, .dc-panel__meta, .dc-panel__warn, .dc-live { font-size: 13px; margin: 0 0 8px; }
+  .dc-facts { border: 1px solid var(--line); padding: 8px; margin: 8px 0; }
+  .dc-check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; min-height: 24px; }
+  .dc-check input[type="checkbox"] { width: 24px; height: 24px; flex-shrink: 0; margin: 0; }
+  .dc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .dc-field__label { font-size: 13px; font-weight: 600; display: block; margin-top: 8px; }
+  .dc-chooser { margin: 12px 0; padding: 10px; border: 1px solid var(--line); border-radius: 6px; }
+  .dc-chooser__title { font-size: 15px; margin: 0 0 8px; }
+  .dc-chooser .field__input, .dc-panel .field__input { width: 100%; max-width: 28rem; min-height: 44px; }
+  .dc-preview-cell { min-width: 0; overflow-wrap: break-word; }
   #assessment-mode { border:1px solid var(--line); border-radius:6px; margin:0; padding:2px 8px; flex:0 1 auto; max-width:100%; background:var(--bg); }
   #assessment-mode[open] { flex:1 1 100%; }
   #assessment-mode summary { font-weight:700; cursor:pointer; min-height:32px; line-height:32px; font-size:12px; }
@@ -399,13 +420,16 @@
     <span class="page-hero__eyebrow"><a href="/tools/">Tools</a> / Layer-by-layer threat model</span>
     <h1 class="page-hero__title">SRF layer-by-layer threat model <span class="muted" style="font-weight:400">(<span id="sys-name"></span>)</span></h1>
     <p class="page-hero__lede">Draw who owns what at each layer, then see how a failure in one layer reaches the others.</p>
-    <p class="pqc-guide-link tm-hero-guide"><a href="/tools/threat-model/pqc-guide/" target="_blank" rel="noopener noreferrer">Plain-language PQC guide <span>(opens in a new tab)</span></a></p>
+    <p class="pqc-guide-link tm-hero-guide"><a href="/tools/threat-model/pqc-guide/" target="_blank" rel="noopener noreferrer">Plain-language PQC guide <span>(opens in a new tab)</span></a>
+      <span aria-hidden="true"> · </span>
+      <a href="/tools/threat-model/changelog/">Threat Model changelog</a></p>
     <div class="callout callout--warn draft" role="note">Prototype. Every owner is a placeholder. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.</div>
   </div>
 </header>
 <section class="tool-chrome" aria-label="Tool controls" data-llm="tool-controls">
   <div class="bar bar--primary">
     <label id="example-wrap">Example <select id="example-pick"></select></label>
+    <button id="btn-download-context" type="button">Download deployment context</button>
     <details id="assessment-mode">
       <summary>Options</summary>
       <div class="options-body">
@@ -430,6 +454,7 @@
       </div>
     </details>
   </div>
+  <div id="context-export-panel" class="dc-panel" hidden></div>
 </section>
 <main id="main" class="drawer-closed">
   <section id="graph-wrap" aria-label="Component graph" data-llm="component-graph">
@@ -26882,6 +26907,8 @@ if (typeof module !== "undefined") module.exports = TM;
 })();
 
 </script>
+<script src="/shared/deployment-context.js?v=b5daca6445b0"></script>
+<script src="context-export.js?v=7ece759c903b"></script>
 <div id="pqc-sheet" aria-hidden="true"></div>
 <site-footer></site-footer>
 </body>

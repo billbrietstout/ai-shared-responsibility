@@ -7381,12 +7381,22 @@ Interactive tools for applying the SRF to real deployments.
 ### Accountability Decision Record
 URL: https://aisharedresponsibility.com/tools/decision-record/
 
-Generates a signable decision record with a one-page Scope and Interpretation appendix for one AI deployment. Pick an operating model to prefill the per-layer accountability split, then name one accountable party per SRF layer as a layer summary, record residual gaps, autonomy and override tier, and a sign-off. Document exactly one accountable party per activity separately; the layer summary is not a complete ROCA or activity-level accountability assignment. ROCA (Risk, Obligation, Control, Accountable) is this site's method for tracing a recorded risk to the obligations it links, the controls that address it, and the one accountable persona each control names for the operating model you choose. Browser-based, localStorage only, PDF and JSON export. A downloadable offline DOCX template (srf-decision-record-template.docx) mirrors the form for air-gapped or browser-restricted environments.
+Generates a signable decision record with a one-page Scope and Interpretation appendix for one AI deployment. Pick an operating model to prefill the per-layer accountability split, then name one accountable party per SRF layer as a layer summary, record residual gaps, autonomy and override tier, and a sign-off. Document exactly one accountable party per activity separately; the layer summary is not a complete ROCA or activity-level accountability assignment. ROCA (Risk, Obligation, Control, Accountable) is this site's method for tracing a recorded risk to the obligations it links, the controls that address it, and the one accountable persona each control names for the operating model you choose. Browser-based, localStorage only, PDF and JSON export. A downloadable offline DOCX template (srf-decision-record-template.docx) mirrors the form for air-gapped or browser-restricted environments. Context files use schema version 1.1.
+
+### Accountability Decision Record changelog
+URL: https://aisharedresponsibility.com/tools/decision-record/changelog/
+
+Dated record of changes to the Accountability Decision Record tool, including deployment context transfer.
 
 ### Regulation Discovery Wizard
 URL: https://aisharedresponsibility.com/tools/regulation-discovery/
 
-4-step wizard identifying applicable regulations by jurisdiction, risk tier, deployment context, and industry vertical. Outputs a layer-mapped regulatory profile with PDF export. References L1-L5 accountability assignments.
+4-step wizard identifying applicable regulations by jurisdiction, risk tier, deployment context, and industry vertical. Outputs a layer-mapped regulatory profile with PDF export. References L1-L5 accountability assignments. The wizard can download a deployment context file. Import of context files into this tool waits for a later change.
+
+### Regulation Discovery changelog
+URL: https://aisharedresponsibility.com/tools/regulation-discovery/changelog/
+
+Dated record of changes to the Regulation Discovery wizard, including deployment context export.
 
 ### Controls Assessment (AICM)
 URL: https://aisharedresponsibility.com/tools/controls-assessment/
@@ -7431,7 +7441,12 @@ Day-2 incident response playbooks for when an AI accountability boundary fails. 
 ### Layer-by-layer threat model
 URL: https://aisharedresponsibility.com/tools/threat-model/
 
-Prototype for one AI system across L1 to L5. Holistic shows each component's owner, the controls on it, and how a failure spreads, using its worked examples. Scoped assesses L2 AI Information or L5 AI Model Provider on its own, and those results feed the holistic view. L3 and L4 already have a mature threat-modeling practice. Every owner is a placeholder and every obligation is unverified. Not part of CoSAI SRF v1.0. Separate from the threat model prompt pack.
+Prototype for one AI system across L1 to L5. Holistic shows each component's owner, the controls on it, and how a failure spreads, using its worked examples. Scoped assesses L2 AI Information or L5 AI Model Provider on its own, and those results feed the holistic view. L3 and L4 already have a mature threat-modeling practice. Every owner is a placeholder and every obligation is unverified. Not part of CoSAI SRF v1.0. Separate from the threat model prompt pack. The tool can download a deployment context file. Import of context files into this tool waits for a later change.
+
+### Threat Model changelog
+URL: https://aisharedresponsibility.com/tools/threat-model/changelog/
+
+Dated record of changes to the layer-by-layer Threat Model tool, including deployment context export.
 
 ### PQC guide for the threat model
 URL: https://aisharedresponsibility.com/tools/threat-model/pqc-guide/
@@ -7441,7 +7456,12 @@ Plain-language walkthrough of post-quantum cryptography for AI systems security,
 ### Red Team Scoping Tool
 URL: https://aisharedresponsibility.com/tools/redteam-scope/
 
-Scopes an AI red team engagement with the SRF accountability overlay. Pick an operating model (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS, Federated Consortium, or Self-Managed (site extension)) and an optional industry vertical; the tool resolves each layer to one of three tiers: testable directly (the target org owns the layer), authorization required (the layer is shared or provider-evaluated; record what was granted before testing), or out of scope (the provider owns the layer outright). Pre-assigns one named finding owner per layer, flags layers with no authorization reference on file, surfaces related threats from the crosswalk per layer, and lists standard evidence-handling obligations. Produces a signable scoping record exportable to PDF and JSON, reusing the Accountability Decision Record's sign-off pattern. Supplies only the accountability overlay; methodology is the OWASP GenAI Red Teaming Guide, attack taxonomy is NIST AI 100-2.
+Scopes an AI red team engagement with the SRF accountability overlay. Pick an operating model (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS, Federated Consortium, or Self-Managed (site extension)) and an optional industry vertical; the tool resolves each layer to one of three tiers: testable directly (the target org owns the layer), authorization required (the layer is shared or provider-evaluated; record what was granted before testing), or out of scope (the provider owns the layer outright). Pre-assigns one named finding owner per layer, flags layers with no authorization reference on file, surfaces related threats from the crosswalk per layer, and lists standard evidence-handling obligations. Produces a signable scoping record exportable to PDF and JSON, reusing the Accountability Decision Record's sign-off pattern. Supplies only the accountability overlay; methodology is the OWASP GenAI Red Teaming Guide, attack taxonomy is NIST AI 100-2. Context files use schema version 1.1.
+
+### Red Team Scoping changelog
+URL: https://aisharedresponsibility.com/tools/redteam-scope/changelog/
+
+Dated record of changes to the Red Team Scoping tool, including deployment context transfer.
 
 Machine-readable matrix exports for GRC ingestion: /export/matrix.csv (flat CSV of the accountability matrix) and /export/srf-oscal-catalog.json (OSCAL 1.1.2 catalog; groups are SRF layers, controls are layer-by-operating-model accountability cells). Industry vertical controls as /export/srf-oscal-verticals-catalog.json, with one OSCAL profile per vertical under /export/srf-*.profile.json.
 

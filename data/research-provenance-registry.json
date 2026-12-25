@@ -9,7 +9,7 @@
     "snapshot_date": "2026-12-15",
     "snapshot_date_meaning": "baseline-review-date",
     "current_inventory_inputs": {
-      "inventory_updated": "2026-12-23",
+      "inventory_updated": "2026-12-25",
       "source_commit": null,
       "inputs": [
         {
@@ -20,7 +20,7 @@
         {
           "path": "build/fixtures/whitepapers.json",
           "role": "inventory-source",
-          "sha256": "e389562536a494958962a1c976f24a0224c24183736c921c8aa30f1d08083619"
+          "sha256": "8fe222174122cb28a3ceef769905bf4f25072ec2d821534797978ff87b186563"
         },
         {
           "path": "data/ai-agentic-principles.json",
@@ -60,17 +60,17 @@
         {
           "path": "data/whitepaper-inventory.slim.json",
           "role": "inventory-projection",
-          "sha256": "af3fb8051a41b3886588ad6da73b1b782a498baaf6ce07dd11d725e938a60f70"
+          "sha256": "36a71a4ed9e14faa2a5fd9e756daa98f8ae16a14f25eabec70231cabe2da85c9"
         },
         {
           "path": "data/whitepapers.json",
           "role": "inventory-projection",
-          "sha256": "c9f04d03a3f7034a5f47eb43866317560ff2d645031e1ed6540ea89d8c2b45ed"
+          "sha256": "720168c50e096f6631daaaa715cc18a669a3b3cf68a7ad54d3dd15437d78e09e"
         },
         {
           "path": "data/whitepapers.slim.json",
           "role": "inventory-projection",
-          "sha256": "62ff694df11cd849265ad08f4066dabee30c1f1e9b41600d866aef49cf03d1ae"
+          "sha256": "eca2926a357cb4d27ea5316ff78d8f169979c58093d8a949db31f1665c051d3c"
         }
       ]
     },
@@ -110,15 +110,15 @@
       }
     ],
     "counts": {
-      "crosswalk_identities": 658,
-      "public_registry_records": 655,
+      "crosswalk_identities": 659,
+      "public_registry_records": 656,
       "d7_dropped": [
         "src-2",
         "src-3",
         "src-4"
       ],
       "catalog_entries_read": 178,
-      "papers_read": 552
+      "papers_read": 553
     },
     "corpus_dates": {
       "corpus_cutoff": "2026-12-08",
@@ -14530,6 +14530,36 @@
       "date_precision": "day",
       "source_version": "",
       "url": "https://deepmind.google/blog/introducing-codemender-an-ai-agent-for-code-security/",
+      "provenance_class": "external-source",
+      "sdp_provenance": "published_source",
+      "source_kind": "paper",
+      "access_depth": "inventory-only",
+      "reviewed_on": "",
+      "verified_on": null,
+      "boundary_class": "public-open",
+      "lifecycle_state": "active",
+      "link_status": "unchecked",
+      "link_checked_on": "",
+      "catalog_origin": "",
+      "in_public_registry": true,
+      "registry_exclusion_reason": "",
+      "tier": null,
+      "tier_status": null,
+      "watchlist": false
+    },
+    {
+      "canonical_source_id": "WP-0635",
+      "aliases": [
+        "WP-0635",
+        "arXiv:2612.22758"
+      ],
+      "title": "Would You Notice? How Users Respond When a Large Language Model Assistant Is Silently Updated (arXiv 2612.22758)",
+      "publisher": "Academic paper by Zihan Chen et al. (3 authors, from the arXiv API)",
+      "org": "Academic paper by Zihan Chen et al. (3 authors, from the arXiv API)",
+      "publication_date": "December 14, 2026",
+      "date_precision": "day",
+      "source_version": "",
+      "url": "https://arxiv.org/abs/2612.22758",
       "provenance_class": "external-source",
       "sdp_provenance": "published_source",
       "source_kind": "paper",
@@ -31678,6 +31708,29 @@
       "aliases_note": "Aliases of one work count as one source."
     },
     {
+      "canonical_source_id": "WP-0635",
+      "aliases": [
+        "WP-0635",
+        "arXiv:2612.22758"
+      ],
+      "title": "Would You Notice? How Users Respond When a Large Language Model Assistant Is Silently Updated (arXiv 2612.22758)",
+      "publisher": "Academic paper by Zihan Chen et al. (3 authors, from the arXiv API)",
+      "publication_date": "December 14, 2026",
+      "date_precision": "day",
+      "source_version": "",
+      "url": "https://arxiv.org/abs/2612.22758",
+      "provenance_class": "external-source",
+      "sdp_provenance": "published_source",
+      "source_kind": "paper",
+      "access_depth": "inventory-only",
+      "reviewed_on": "",
+      "verified_on": null,
+      "boundary_class": "public-open",
+      "lifecycle_state": "active",
+      "link_status": "unchecked",
+      "aliases_note": "Aliases of one work count as one source."
+    },
+    {
       "canonical_source_id": "ext-arxiv-2603-04259",
       "aliases": [
         "arXiv:2603.04259",
@@ -35678,7 +35731,7 @@
     }
   ],
   "public_counts": {
-    "public_source_records": 655,
+    "public_source_records": 656,
     "assessment_pending": 1,
     "published_open": 4,
     "published_partially_addressed": 0,

@@ -1,0 +1,97 @@
+{
+  "description": "Fixed HTI-5 removed-content fixture copied from live healthcare-controls.json at develop 2bc67521. Used by mutation test M110 so the check stays stable if later cards edit the live file.",
+  "state_as_of_before_removal": "2026-12-25",
+  "hti5_removal_date": "2026-12-28",
+  "removed_paragraph_controls": [
+    "SRF-L2-VV-001",
+    "SRF-L5-VV-001",
+    "SRF-L2-PMS-001",
+    "SRF-L3-PMS-001",
+    "SRF-L5-PMS-001",
+    "SRF-L1-HOR-002",
+    "SRF-L3-DEV-002"
+  ],
+  "mislocated_content_controls": [
+    "SRF-L5-DEV-001",
+    "SRF-L2-DEV-001",
+    "SRF-L2-DEV-002",
+    "SRF-L2-VV-002"
+  ],
+  "remaining_b11_controls": [
+    "SRF-L1-DEV-002",
+    "SRF-L1-HOR-003",
+    "SRF-L3-DEV-001"
+  ],
+  "references": [
+    {
+      "control_id": "SRF-L2-VV-001",
+      "onc_hti1": "\u00a7170.315(b)(11)(iv): External validation process [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "External Validation Dataset Independence"
+    },
+    {
+      "control_id": "SRF-L5-VV-001",
+      "onc_hti1": "\u00a7170.315(b)(11)(iv): External validation [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Independent Clinical Validation"
+    },
+    {
+      "control_id": "SRF-L2-PMS-001",
+      "onc_hti1": "\u00a7170.315(b)(11)(v): Ongoing maintenance [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Input Distribution Drift Monitoring"
+    },
+    {
+      "control_id": "SRF-L3-PMS-001",
+      "onc_hti1": "\u00a7170.315(b)(11)(v): Ongoing maintenance assessment [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Clinician Override Rate Monitoring"
+    },
+    {
+      "control_id": "SRF-L5-PMS-001",
+      "onc_hti1": "\u00a7170.315(b)(11)(v): Ongoing maintenance assessment [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Post-Market Performance Monitoring Plan"
+    },
+    {
+      "control_id": "SRF-L1-HOR-002",
+      "onc_hti1": "\u00a7170.315(b)(11)(vi): Transparency disclosures [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Acceptable Use Policy for Clinical AI"
+    },
+    {
+      "control_id": "SRF-L3-DEV-002",
+      "onc_hti1": "\u00a7170.315(b)(11)(vi)(A): DSI transparency; rationale disclosure [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "AI Explanation Coverage for Clinical Decisions"
+    },
+    {
+      "control_id": "SRF-L5-DEV-001",
+      "onc_hti1": "\u00a7170.315(b)(11)(i): DSI source attributes disclosure [mislocated paragraph: (i) covers when an intervention appears to a user; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Model Card and SaMD Definition Statement"
+    },
+    {
+      "control_id": "SRF-L2-DEV-001",
+      "onc_hti1": "\u00a7170.315(b)(11)(iii): Training data description [mislocated paragraph: (iii) covers selecting interventions; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Training Data Provenance and Consent Documentation"
+    },
+    {
+      "control_id": "SRF-L2-DEV-002",
+      "onc_hti1": "\u00a7170.315(b)(11)(ii): Inclusivity and bias description [mislocated paragraph: (ii) covers configuration and user feedback; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Demographic Representation Assessment"
+    },
+    {
+      "control_id": "SRF-L2-VV-002",
+      "onc_hti1": "\u00a7170.315(b)(11)(ii): Bias description and fairness [mislocated paragraph: (ii) covers configuration and user feedback; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]",
+      "title": "Subgroup Performance Equivalence"
+    },
+    {
+      "control_id": "SRF-L1-DEV-002",
+      "onc_hti1": "\u00a7170.315(b)(11): Decision support interventions",
+      "title": "Clinical AI System Inventory and Registry"
+    },
+    {
+      "control_id": "SRF-L1-HOR-003",
+      "onc_hti1": "\u00a7170.315(b)(11): DSI transparency including override tracking",
+      "title": "Clinician Override Documentation Policy"
+    },
+    {
+      "control_id": "SRF-L3-DEV-001",
+      "onc_hti1": "\u00a7170.315(b)(11): DSI transparency and clinician review",
+      "title": "Human-in-the-Loop Gate for High-Stakes Outputs"
+    }
+  ]
+}
