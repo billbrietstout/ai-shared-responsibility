@@ -44,6 +44,45 @@ COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
 ASSESSMENT_NAME_RE = re.compile(r"^(WP-[0-9]{4})\.json$")
+ASSESSMENTS_PREFIX = "data/assessments/"
+ASSESSMENT_DIR_EXTRAS = frozenset({".gitkeep", "README.md"})
+PAPER_RECORD_TYPE = "paper_assessment"
+ASSESSMENT_REQUIRED_FIELDS = (
+    "schema_version",
+    "record_type",
+    "wp_id",
+    "assessment_mode",
+    "ev_basis",
+    "validation_status",
+)
+ASSESSMENT_MODES = frozenset(
+    {
+        "metadata_only_pending",
+        "backfill_from_extraction",
+        "full_fresh_read",
+        "limited_read",
+        "triggered_revalidation",
+    }
+)
+EV_BASIS_VALUES = frozenset(
+    {
+        "full-text-reviewed",
+        "passage-reviewed",
+        "abstract-only",
+        "inventory-only",
+        "not-opened",
+        None,
+    }
+)
+VALIDATION_STATUSES = frozenset(
+    {
+        "not_validated",
+        "pass",
+        "needs_update",
+        "superseded",
+        "unverifiable",
+    }
+)
 HELD_FIELD_NAME = "working_" + "internal_gap_status"
 
 OUTPUT_FIELD_ORDER = (
@@ -205,18 +244,67 @@ def is_extracted(paper: dict) -> bool:
     return False
 
 
+def require_assessment_field(record: dict, key: str, rel: str):
+    """Required fields must be present. Missing keys must not fall back."""
+    if key not in record:
+        raise CompletenessError(f"{rel} is missing required field {key}")
+    return record[key]
+
+
+def validate_assessment_record(record: object, wp_id: str, rel: str) -> dict:
+    """Require an S59 paper_assessment object with allowed enum values."""
+    if not isinstance(record, dict):
+        raise CompletenessError(f"{rel} is not a JSON object")
+    schema_version = require_assessment_field(record, "schema_version", rel)
+    if schema_version != SCHEMA_VERSION:
+        raise CompletenessError(
+            f"{rel} schema_version {schema_version!r} is not {SCHEMA_VERSION}"
+        )
+    record_type = require_assessment_field(record, "record_type", rel)
+    if record_type != PAPER_RECORD_TYPE:
+        raise CompletenessError(
+            f"{rel} record_type {record_type!r} is not {PAPER_RECORD_TYPE}"
+        )
+    record_id = require_assessment_field(record, "wp_id", rel)
+    if record_id != wp_id:
+        raise CompletenessError(
+            f"{rel} wp_id {record_id!r} does not match file name {wp_id}"
+        )
+    mode = require_assessment_field(record, "assessment_mode", rel)
+    if mode not in ASSESSMENT_MODES:
+        raise CompletenessError(f"{rel} assessment_mode {mode!r} is not allowed")
+    ev_basis = require_assessment_field(record, "ev_basis", rel)
+    if ev_basis not in EV_BASIS_VALUES:
+        raise CompletenessError(f"{rel} ev_basis {ev_basis!r} is not allowed")
+    status = require_assessment_field(record, "validation_status", rel)
+    if status not in VALIDATION_STATUSES:
+        raise CompletenessError(
+            f"{rel} validation_status {status!r} is not allowed"
+        )
+    for key in ASSESSMENT_REQUIRED_FIELDS:
+        require_assessment_field(record, key, rel)
+    return record
+
+
 def read_class(record: dict | None) -> str:
     """One class per included paper. Judged by the read recorded, not the mode label."""
-    if record is None or record.get("assessment_mode") == "metadata_only_pending":
+    if record is None:
         return "pending"
-    if (
-        record.get("validation_status") == "unverifiable"
-        or record.get("ev_basis") == "not-opened"
-    ):
+    try:
+        mode = record["assessment_mode"]
+        status = record["validation_status"]
+        ev_basis = record["ev_basis"]
+    except KeyError as exc:
+        raise CompletenessError(
+            f"assessment record missing required field {exc.args[0]}"
+        ) from exc
+    if mode == "metadata_only_pending":
+        return "pending"
+    if status == "unverifiable" or ev_basis == "not-opened":
         return "unverifiable"
-    if record.get("ev_basis") == "full-text-reviewed":
+    if ev_basis == "full-text-reviewed":
         return "full_read"
-    if record.get("assessment_mode") == "backfill_from_extraction":
+    if mode == "backfill_from_extraction":
         return "backfilled"
     return "limited_read"
 
@@ -335,10 +423,8 @@ def list_assessment_paths(repo: Path, commit: str) -> list[str]:
     result = git_run(
         repo,
         ["ls-tree", "-r", "--name-only", commit, "--", "data/assessments"],
-        check=False,
+        check=True,
     )
-    if result.returncode != 0:
-        return []
     names = [
         line.replace("\\", "/")
         for line in result.stdout.decode("utf-8").splitlines()
@@ -352,16 +438,24 @@ def load_assessments(repo: Path, commit: str) -> tuple[dict[str, dict], list[dic
     manifest: list[dict] = []
     paths = list_assessment_paths(repo, commit)
     for rel in paths:
-        base = os.path.basename(rel)
-        if base in {".gitkeep", "README.md"}:
+        rel_norm = rel.replace("\\", "/")
+        if rel_norm == "data/assessments" or rel_norm == "data/assessments/":
+            continue
+        if not rel_norm.startswith(ASSESSMENTS_PREFIX):
+            raise CompletenessError(f"unexpected assessment path {rel}")
+        rest = rel_norm[len(ASSESSMENTS_PREFIX) :]
+        if "/" in rest:
+            raise CompletenessError(
+                f"assessment records must not be in subfolders: {rel}"
+            )
+        base = rest
+        if base in ASSESSMENT_DIR_EXTRAS:
             continue
         match = ASSESSMENT_NAME_RE.fullmatch(base)
-        if rel.lower().endswith(".json") and not match:
+        if not match:
             raise CompletenessError(
                 f"unexpected assessment file name {rel}; expected WP-nnnn.json"
             )
-        if not match:
-            continue
         raw = git_bytes(repo, commit, rel)
         if raw is None:
             raise CompletenessError(f"could not read {rel} at {commit}")
@@ -371,13 +465,7 @@ def load_assessments(repo: Path, commit: str) -> tuple[dict[str, dict], list[dic
             record = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise CompletenessError(f"{rel} is not JSON: {exc}") from exc
-        if not isinstance(record, dict):
-            raise CompletenessError(f"{rel} is not a JSON object")
-        record_id = str(record.get("wp_id") or "")
-        if record_id and record_id != wp_id:
-            raise CompletenessError(
-                f"{rel} wp_id {record_id} does not match file name"
-            )
+        validate_assessment_record(record, wp_id, rel)
         if wp_id in records:
             raise CompletenessError(f"duplicate assessment record {wp_id}")
         records[wp_id] = record

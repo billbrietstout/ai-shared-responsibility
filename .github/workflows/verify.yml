@@ -105,8 +105,6 @@ jobs:
         run: python3 build/check_g10_served.py --repo-root .
 
       - name: Assessment completeness drift check
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 build/test_assessment_completeness.py
           python3 build/generate_assessment_completeness.py --check

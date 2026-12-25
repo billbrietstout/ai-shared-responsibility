@@ -23,13 +23,7 @@ HELD = "working_" + "internal_gap_status"
 EMPTY_MANIFEST_SHA256 = (
     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
 )
-PINNED_MONITOR = "0fc3f69f471caed8a44ff6befb3da9b548c6e6ed"
-PINNED_WHITEPAPERS_SHA256 = (
-    "8fe222174122cb28a3ceef769905bf4f25072ec2d821534797978ff87b186563"
-)
-PINNED_SITE_INVENTORY_SHA256 = (
-    "36a71a4ed9e14faa2a5fd9e756daa98f8ae16a14f25eabec70231cabe2da85c9"
-)
+VERIFY_YML = REPO / ".github" / "workflows" / "verify.yml"
 
 
 def run_git(cwd: Path, args: list[str], env: dict | None = None) -> str:
@@ -219,6 +213,78 @@ def check(site: Path, monitor: Path, output: Path | None = None) -> tuple[int, s
         text=True,
     )
     return buf.returncode, buf.stdout + buf.stderr
+
+
+def assert_completeness_invariants(
+    test: unittest.TestCase, payload: dict, root: Path
+) -> None:
+    """Agree with current inputs. Do not pin monitor hashes, dates, or counts."""
+    test.assertEqual(payload["schema_version"], gen.SCHEMA_VERSION)
+    test.assertEqual(payload["record_type"], gen.RECORD_TYPE)
+    test.assertEqual(payload["generator_version"], gen.GENERATOR_VERSION)
+    test.assertTrue(gen.COMMIT_RE.fullmatch(payload["monitor_commit"]))
+    test.assertTrue(gen.SHA256_RE.fullmatch(payload["monitor_whitepapers_sha256"]))
+    test.assertTrue(gen.SHA256_RE.fullmatch(payload["assessments_manifest_sha256"]))
+    test.assertTrue(gen.SHA256_RE.fullmatch(payload["site_inventory_sha256"]))
+    test.assertTrue(gen.DATE_RE.fullmatch(payload["computed_on"]))
+    test.assertTrue(gen.DATE_RE.fullmatch(payload["corpus_cutoff"]))
+    test.assertEqual(payload["assessment_record_count"], 0)
+    test.assertEqual(payload["assessments_manifest_sha256"], EMPTY_MANIFEST_SHA256)
+    test.assertEqual(payload["completeness_state"], "not_started")
+    test.assertNotEqual(payload["completeness_state"], "complete")
+    test.assertEqual(payload["full_read"], 0)
+    test.assertEqual(payload["limited_read"], 0)
+    test.assertEqual(payload["backfilled"], 0)
+    test.assertEqual(payload["unverifiable"], 0)
+    test.assertEqual(payload["pending"], payload["total_included"])
+    test.assertEqual(payload["pending_without_record"], payload["total_included"])
+    test.assertGreaterEqual(payload["total_included"], payload["cited_papers"])
+    test.assertGreaterEqual(payload["cited_papers"], 0)
+    test.assertGreaterEqual(payload["extracted"], 0)
+    test.assertGreaterEqual(payload["metadata_only"], 0)
+    test.assertGreaterEqual(payload["excluded_not_included"], 0)
+    test.assertGreaterEqual(payload["secondary_summary_overlap"], 0)
+    test.assertEqual(
+        payload["total_included"],
+        payload["full_read"]
+        + payload["limited_read"]
+        + payload["backfilled"]
+        + payload["pending"]
+        + payload["unverifiable"],
+    )
+    test.assertEqual(
+        payload["total_included"], payload["extracted"] + payload["metadata_only"]
+    )
+    test.assertEqual(gen.completeness_problems(payload), [])
+    test.assertFalse(gen.contains_held_name(json.dumps(payload).encode()))
+
+    slim_path = root / gen.SLIM_REL
+    slim_raw = slim_path.read_bytes()
+    test.assertEqual(payload["site_inventory_sha256"], gen.sha256_hex(slim_raw))
+    slim = json.loads(slim_raw.decode("utf-8"))
+    cited = gen.cited_wp_ids(slim)
+    test.assertEqual(payload["cited_papers"], len(cited))
+    slim_ids = {
+        str(row.get("i") or "")
+        for row in slim["papers"]
+        if isinstance(row, dict)
+    }
+    secondary = gen.secondary_ids_from_overlay(root)
+    test.assertEqual(
+        payload["secondary_summary_overlap"],
+        len(set(secondary) & slim_ids),
+    )
+
+
+def workflow_step_text(text: str, name: str) -> str:
+    marker = f"- name: {name}"
+    start = text.find(marker)
+    if start < 0:
+        raise AssertionError(f"missing workflow step {name}")
+    line_start = text.rfind("\n", 0, start) + 1
+    indent = start - line_start
+    nxt = text.find("\n" + (" " * indent) + "- ", start + len(marker))
+    return text[line_start : nxt if nxt >= 0 else None]
 
 
 class TestReadAndExtractionPartitions(unittest.TestCase):
@@ -491,6 +557,95 @@ class TestFailures(unittest.TestCase):
         )
         self.assertEqual(code, 1)
 
+    def test_empty_object_record_rejected(self):
+        tmp = Path(tempfile.mkdtemp(prefix="s59-empty-obj-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        papers = [paper_row("WP-0001"), paper_row("WP-0002")]
+        assessments = {"WP-0001": {}, "WP-0002": {}}
+        monitor, sha = make_monitor(tmp, papers, assessments)
+        site = make_site(tmp, papers)
+        code = gen.main(
+            [
+                "--root",
+                str(site),
+                "--monitor-checkout",
+                str(monitor),
+                "--monitor-commit",
+                sha,
+            ]
+        )
+        self.assertEqual(code, 1)
+
+    def test_bare_full_text_claim_rejected(self):
+        tmp = Path(tempfile.mkdtemp(prefix="s59-bare-ev-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        papers = [paper_row("WP-0001")]
+        assessments = {"WP-0001": {"ev_basis": "full-text-reviewed"}}
+        monitor, sha = make_monitor(tmp, papers, assessments)
+        site = make_site(tmp, papers)
+        code = gen.main(
+            [
+                "--root",
+                str(site),
+                "--monitor-checkout",
+                str(monitor),
+                "--monitor-commit",
+                sha,
+            ]
+        )
+        self.assertEqual(code, 1)
+
+    def test_nested_or_uppercase_record_file_rejected(self):
+        tmp = Path(tempfile.mkdtemp(prefix="s59-nested-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        papers = [paper_row("WP-0001")]
+        record_text = json.dumps(assessment_record("WP-0001")) + "\n"
+
+        nested_mon, nested_sha = make_monitor(
+            tmp / "nested",
+            papers,
+            extra_files={"data/assessments/extra/WP-0001.json": record_text},
+        )
+        nested_site = make_site(tmp / "nested-site", papers)
+        nested_code = gen.main(
+            [
+                "--root",
+                str(nested_site),
+                "--monitor-checkout",
+                str(nested_mon),
+                "--monitor-commit",
+                nested_sha,
+            ]
+        )
+        self.assertEqual(nested_code, 1)
+
+        upper_mon, upper_sha = make_monitor(
+            tmp / "upper",
+            papers,
+            extra_files={"data/assessments/WP-0001.JSON": record_text},
+        )
+        upper_site = make_site(tmp / "upper-site", papers)
+        upper_code = gen.main(
+            [
+                "--root",
+                str(upper_site),
+                "--monitor-checkout",
+                str(upper_mon),
+                "--monitor-commit",
+                upper_sha,
+            ]
+        )
+        self.assertEqual(upper_code, 1)
+
+    def test_ls_tree_failure_raises(self):
+        tmp = Path(tempfile.mkdtemp(prefix="s59-lstree-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        not_repo = tmp / "not-a-repo"
+        not_repo.mkdir()
+        with self.assertRaises(gen.CompletenessError) as ctx:
+            gen.list_assessment_paths(not_repo, "0" * 40)
+        self.assertIn("ls-tree", str(ctx.exception))
+
 
 class TestCheckMode(unittest.TestCase):
     def test_check_passes_on_byte_identical_master_commit(self):
@@ -571,41 +726,47 @@ class TestLivePin(unittest.TestCase):
         committed = json.loads(
             (REPO / gen.OUTPUT_REL).read_text(encoding="utf-8")
         )
-        self.assertEqual(committed["monitor_commit"], PINNED_MONITOR)
-        self.assertEqual(
-            committed["monitor_whitepapers_sha256"], PINNED_WHITEPAPERS_SHA256
+        assert_completeness_invariants(self, committed, REPO)
+
+    def test_live_file_survives_regeneration(self):
+        committed = json.loads(
+            (REPO / gen.OUTPUT_REL).read_text(encoding="utf-8")
         )
-        self.assertEqual(
-            committed["assessments_manifest_sha256"], EMPTY_MANIFEST_SHA256
+        commit = committed["monitor_commit"]
+        original_hash = committed["site_inventory_sha256"]
+        tmp = Path(tempfile.mkdtemp(prefix="s59-regen-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        site = tmp / "site"
+        (site / "data").mkdir(parents=True)
+        for rel in (gen.SLIM_REL, gen.OVERLAY_REL, gen.OUTPUT_REL):
+            src = REPO / rel
+            if not src.is_file():
+                continue
+            dest = site / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dest)
+        slim_path = site / gen.SLIM_REL
+        slim = json.loads(slim_path.read_text(encoding="utf-8"))
+        slim["refresh_marker"] = "harmless inventory refresh"
+        write_json(slim_path, slim)
+        monitor, cloned = gen.resolve_monitor_checkout(None, commit)
+        self.addCleanup(lambda: cloned.cleanup() if cloned is not None else None)
+        code = gen.main(
+            [
+                "--root",
+                str(site),
+                "--monitor-checkout",
+                str(monitor),
+                "--monitor-commit",
+                commit,
+            ]
         )
-        self.assertEqual(
-            committed["site_inventory_sha256"], PINNED_SITE_INVENTORY_SHA256
-        )
-        self.assertEqual(committed["computed_on"], "2026-12-25")
-        self.assertEqual(committed["corpus_cutoff"], "2026-12-25")
-        self.assertEqual(committed["completeness_state"], "not_started")
-        self.assertEqual(committed["total_included"], 553)
-        self.assertEqual(committed["cited_papers"], 70)
-        self.assertEqual(committed["extracted"], 202)
-        self.assertEqual(committed["metadata_only"], 351)
-        self.assertEqual(committed["full_read"], 0)
-        self.assertEqual(committed["limited_read"], 0)
-        self.assertEqual(committed["backfilled"], 0)
-        self.assertEqual(committed["pending"], 553)
-        self.assertEqual(committed["unverifiable"], 0)
-        self.assertEqual(committed["pending_without_record"], 553)
-        self.assertEqual(committed["secondary_summary_overlap"], 1)
-        self.assertEqual(committed["assessment_record_count"], 0)
-        self.assertEqual(committed["excluded_not_included"], 82)
-        self.assertEqual(committed["generator_version"], "s59-completeness/1.0.0")
-        self.assertEqual(committed["schema_version"], "s59-assessment/2.0.0")
-        self.assertEqual(committed["record_type"], "public_corpus_completeness")
-        self.assertEqual(
-            committed["pending_without_record"], committed["total_included"]
-        )
-        self.assertNotEqual(committed["completeness_state"], "complete")
-        self.assertEqual(gen.completeness_problems(committed), [])
-        self.assertFalse(gen.contains_held_name(json.dumps(committed).encode()))
+        self.assertEqual(code, 0)
+        check_code, check_out = check(site, monitor)
+        self.assertEqual(check_code, 0, check_out)
+        regenerated = json.loads((site / gen.OUTPUT_REL).read_text(encoding="utf-8"))
+        self.assertNotEqual(regenerated["site_inventory_sha256"], original_hash)
+        assert_completeness_invariants(self, regenerated, site)
 
 
 class TestHygiene(unittest.TestCase):
@@ -624,10 +785,21 @@ class TestHygiene(unittest.TestCase):
         for rel in (
             "build/generate_assessment_completeness.py",
             "build/test_assessment_completeness.py",
+            ".github/workflows/verify.yml",
         ):
             data = (REPO / rel).read_bytes()
             self.assertNotIn(em_dash, data)
             self.assertNotIn(en_dash, data)
+
+    def test_verify_yml_runs_completeness_check_without_token(self):
+        text = VERIFY_YML.read_text(encoding="utf-8")
+        step = workflow_step_text(text, "Assessment completeness drift check")
+        self.assertIn("python3 build/test_assessment_completeness.py", step)
+        self.assertIn(
+            "python3 build/generate_assessment_completeness.py --check", step
+        )
+        self.assertNotIn("GITHUB_TOKEN", step)
+        self.assertNotIn("github.token", step)
 
 
 if __name__ == "__main__":
