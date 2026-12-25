@@ -104,6 +104,11 @@ jobs:
       - name: Hard Gate G10 served-set scanner (Section 7.1)
         run: python3 build/check_g10_served.py --repo-root .
 
+      - name: Assessment completeness drift check
+        run: |
+          python3 build/test_assessment_completeness.py
+          python3 build/generate_assessment_completeness.py --check
+
       - name: Inventory transition ledger (N-23d)
         env:
           GITHUB_TOKEN: ${{ github.token }}
