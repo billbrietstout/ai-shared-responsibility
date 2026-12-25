@@ -160,6 +160,8 @@
   function save() {
     if (rtRecordsMoved()) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(persistableState())); } catch (e) { /* ignore */ }
+    var guard = ensureRtGuard();
+    if (guard) guard.capture(loadRtStore(), openRtRaw());
   }
 
   function renormalizeAssets() {
@@ -4574,13 +4576,17 @@
     return dc().loadRecordStore(dc().RT_RECORDS_KEY);
   }
 
+  function openRtRaw() {
+    try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; }
+  }
+
   var rtTabGuard = null;
   function ensureRtGuard() {
     var DC = dc();
     if (!DC) return null;
     if (!rtTabGuard) {
-      rtTabGuard = DC.createTabGuard(loadRtStore());
-      DC.attachStorageGuard(DC.RT_RECORDS_KEY, rtTabGuard, showRtStale);
+      rtTabGuard = DC.createTabGuard(loadRtStore(), openRtRaw());
+      DC.attachStorageGuard(DC.RT_RECORDS_KEY, rtTabGuard, showRtStale, [STORE_KEY]);
     }
     return rtTabGuard;
   }
@@ -4590,7 +4596,7 @@
     if (!DC) return false;
     var guard = ensureRtGuard();
     var store = loadRtStore();
-    if (guard && guard.moved(store)) {
+    if (guard && guard.moved(store, openRtRaw())) {
       showRtStale();
       return true;
     }
@@ -4638,7 +4644,7 @@
     if (!DC) return;
     var store = loadRtStore();
     var guard = ensureRtGuard();
-    if (guard && guard.moved(store)) showRtStale();
+    if (guard && guard.moved(store, openRtRaw())) showRtStale();
     DC.setWorkingBanner($("#working-record-banner"), !!store.workingFromTransfer);
     var sel = $("#local-record-select");
     if (sel) {
@@ -4737,11 +4743,11 @@
     });
   }
 
-  function commitRtTransfer(selected, envelope, live) {
+  function commitRtTransfer(selected, envelope, live, extra) {
     var DC = dc();
     var store = loadRtStore();
     var guard = ensureRtGuard();
-    if (guard && guard.moved(store)) {
+    if (guard && guard.moved(store, openRtRaw())) {
       live.textContent = DC.STALE_TAB_MESSAGE;
       showRtStale();
       return;
@@ -4757,6 +4763,10 @@
       return;
     }
     var next = DC.cleanRtRecord(selected, layerIds());
+    if (!next) {
+      live.textContent = DC.CHOOSER_INVALID;
+      return;
+    }
     var suggestedSaved = false;
     Object.keys(next.layers).forEach(function (id) {
       if (next.layers[id].ownerType) suggestedSaved = true;
@@ -4791,7 +4801,7 @@
       destination_tool: "srf-redteam-scope",
       new_record_id: newId,
       created_at: DC.nowRfc3339(),
-      moved_facts: Object.keys(selected),
+      moved_facts: (extra && extra.movedFacts) || Object.keys(selected),
       omitted_fields: envelope.omitted_fields || [],
       result: "Created " + newId,
       remaining_actions: ["Name finding owners per layer", "Set engagement window and testers"]
@@ -4805,7 +4815,7 @@
       live.textContent = wrote.error;
       return;
     }
-    if (guard) guard.capture(store);
+    if (guard) guard.capture(store, openRtRaw());
     hideRtStale();
     ui.view = "configure";
     state = next;
@@ -4873,7 +4883,7 @@
     var DC = dc();
     var store = loadRtStore();
     var guard = ensureRtGuard();
-    if (guard && guard.moved(store)) {
+    if (guard && guard.moved(store, openRtRaw())) {
       showRtStale();
       var selNow = $("#local-record-select");
       if (selNow) selNow.value = guard.loadedActiveId() || "";
@@ -4891,7 +4901,7 @@
       { key: STORE_KEY, value: JSON.stringify(rec) }
     ]);
     if (!wrote.ok) return;
-    if (guard) guard.capture(store);
+    if (guard) guard.capture(store, openRtRaw());
     hideRtStale();
     applyRtRecord(rec);
   }
@@ -4902,7 +4912,7 @@
     var id = sel && sel.value;
     var store = loadRtStore();
     var guard = ensureRtGuard();
-    if (guard && guard.moved(store)) {
+    if (guard && guard.moved(store, openRtRaw())) {
       showRtStale();
       return;
     }
@@ -4913,7 +4923,7 @@
       confirmLabel: "Delete record",
       onConfirm: function () {
         store = loadRtStore();
-        if (guard && guard.moved(store)) {
+        if (guard && guard.moved(store, openRtRaw())) {
           showRtStale();
           return;
         }
@@ -4929,7 +4939,7 @@
               { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
               { key: STORE_KEY, value: JSON.stringify(rec) }
             ]);
-            if (guard) guard.capture(store);
+            if (guard) guard.capture(store, openRtRaw());
             hideRtStale();
             applyRtRecord(rec);
           } else {
@@ -4940,7 +4950,7 @@
               { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
               { key: STORE_KEY, value: JSON.stringify(fresh) }
             ]);
-            if (guard) guard.capture(store);
+            if (guard) guard.capture(store, openRtRaw());
             hideRtStale();
             applyRtRecord(fresh);
           }
@@ -4948,7 +4958,7 @@
         }
         delete store.items[id];
         DC.atomicTransaction([{ key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) }]);
-        if (guard) guard.capture(store);
+        if (guard) guard.capture(store, openRtRaw());
         hideRtStale();
         refreshDeploymentUi();
       }

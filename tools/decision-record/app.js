@@ -110,6 +110,8 @@
   function save() {
     if (adrRecordsMoved()) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    var guard = ensureAdrGuard();
+    if (guard) guard.capture(loadAdrStore(), openAdrRaw());
   }
 
   /* The framework default for a layer under the selected operating model. */
@@ -1664,13 +1666,17 @@
     return dc().loadRecordStore(dc().ADR_RECORDS_KEY);
   }
 
+  function openAdrRaw() {
+    try { return localStorage.getItem(STORE_KEY); } catch (e) { return null; }
+  }
+
   var adrTabGuard = null;
   function ensureAdrGuard() {
     var DC = dc();
     if (!DC) return null;
     if (!adrTabGuard) {
-      adrTabGuard = DC.createTabGuard(loadAdrStore());
-      DC.attachStorageGuard(DC.ADR_RECORDS_KEY, adrTabGuard, showAdrStale);
+      adrTabGuard = DC.createTabGuard(loadAdrStore(), openAdrRaw());
+      DC.attachStorageGuard(DC.ADR_RECORDS_KEY, adrTabGuard, showAdrStale, [STORE_KEY]);
     }
     return adrTabGuard;
   }
@@ -1680,7 +1686,7 @@
     if (!DC) return false;
     var guard = ensureAdrGuard();
     var store = loadAdrStore();
-    if (guard && guard.moved(store)) {
+    if (guard && guard.moved(store, openAdrRaw())) {
       showAdrStale();
       return true;
     }
@@ -1711,7 +1717,7 @@
     if (!DC) return;
     var store = loadAdrStore();
     var guard = ensureAdrGuard();
-    if (guard && guard.moved(store)) showAdrStale();
+    if (guard && guard.moved(store, openAdrRaw())) showAdrStale();
     DC.setWorkingBanner($("#working-record-banner"), !!store.workingFromTransfer);
     var sel = $("#local-record-select");
     if (sel) {
@@ -1801,11 +1807,11 @@
     });
   }
 
-  function commitAdrTransfer(selected, envelope, live) {
+  function commitAdrTransfer(selected, envelope, live, extra) {
     var DC = dc();
     var store = loadAdrStore();
     var guard = ensureAdrGuard();
-    if (guard && guard.moved(store)) {
+    if (guard && guard.moved(store, openAdrRaw())) {
       live.textContent = DC.STALE_TAB_MESSAGE;
       showAdrStale();
       return;
@@ -1821,6 +1827,10 @@
       return;
     }
     var next = DC.cleanAdrRecord(selected, layerIds());
+    if (!next) {
+      live.textContent = DC.CHOOSER_INVALID;
+      return;
+    }
     var suggestedSaved = false;
     Object.keys(next.layers).forEach(function (id) {
       if (next.layers[id].ownerType) suggestedSaved = true;
@@ -1854,7 +1864,7 @@
       destination_tool: "srf-decision-record",
       new_record_id: newId,
       created_at: DC.nowRfc3339(),
-      moved_facts: Object.keys(selected),
+      moved_facts: (extra && extra.movedFacts) || Object.keys(selected),
       omitted_fields: envelope.omitted_fields || [],
       result: "Created " + newId,
       remaining_actions: ["Name one accountable party per layer", "Complete sign-off on this device"]
@@ -1868,7 +1878,7 @@
       live.textContent = wrote.error;
       return;
     }
-    if (guard) guard.capture(store);
+    if (guard) guard.capture(store, openAdrRaw());
     hideAdrStale();
     state = next;
     var panel = $("#context-preview-panel");
@@ -1931,7 +1941,7 @@
     var DC = dc();
     var store = loadAdrStore();
     var guard = ensureAdrGuard();
-    if (guard && guard.moved(store)) {
+    if (guard && guard.moved(store, openAdrRaw())) {
       showAdrStale();
       var selNow = $("#local-record-select");
       if (selNow) selNow.value = guard.loadedActiveId() || "";
@@ -1949,7 +1959,7 @@
       { key: STORE_KEY, value: JSON.stringify(rec) }
     ]);
     if (!wrote.ok) return;
-    if (guard) guard.capture(store);
+    if (guard) guard.capture(store, openAdrRaw());
     hideAdrStale();
     applyAdrRecord(rec);
   }
@@ -1960,7 +1970,7 @@
     var id = sel && sel.value;
     var store = loadAdrStore();
     var guard = ensureAdrGuard();
-    if (guard && guard.moved(store)) {
+    if (guard && guard.moved(store, openAdrRaw())) {
       showAdrStale();
       return;
     }
@@ -1971,7 +1981,7 @@
       confirmLabel: "Delete record",
       onConfirm: function () {
         store = loadAdrStore();
-        if (guard && guard.moved(store)) {
+        if (guard && guard.moved(store, openAdrRaw())) {
           showAdrStale();
           return;
         }
@@ -1987,7 +1997,7 @@
               { key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) },
               { key: STORE_KEY, value: JSON.stringify(rec) }
             ]);
-            if (guard) guard.capture(store);
+            if (guard) guard.capture(store, openAdrRaw());
             hideAdrStale();
             applyAdrRecord(rec);
           } else {
@@ -1998,7 +2008,7 @@
               { key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) },
               { key: STORE_KEY, value: JSON.stringify(fresh) }
             ]);
-            if (guard) guard.capture(store);
+            if (guard) guard.capture(store, openAdrRaw());
             hideAdrStale();
             applyAdrRecord(fresh);
           }
@@ -2006,7 +2016,7 @@
         }
         delete store.items[id];
         DC.atomicTransaction([{ key: DC.ADR_RECORDS_KEY, value: JSON.stringify(store) }]);
-        if (guard) guard.capture(store);
+        if (guard) guard.capture(store, openAdrRaw());
         hideAdrStale();
         refreshDeploymentUi();
       }
