@@ -5,6 +5,7 @@ Reads checked-out source files from the repository root derived from this file.
 Blob identifiers come from git hash-object. No branch name or remote ref is used.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -109,18 +110,19 @@ def load_pinned_sources():
         for c in ctrls:
             sector_controls[c["id"]] = domain
 
-    blobs = {
-        f: git_blob_sha(f)
-        for f in [
-            "tools/policy-pyramid/data.json",
-            "data/common-controls.json",
-            "data/regulations.json",
-            "data/personas.json",
-            "data/layers.json",
-            "data/sector-model-map.json",
-            "data/matrix.json",
-        ]
-    }
+    blob_files = [
+        "tools/policy-pyramid/data.json",
+        "data/common-controls.json",
+        "data/regulations.json",
+        "data/personas.json",
+        "data/layers.json",
+        "data/sector-model-map.json",
+        "data/matrix.json",
+    ]
+    for rel in rules.CONTROL_FILES.values():
+        if rel not in blob_files:
+            blob_files.append(rel)
+    blobs = {f: git_blob_sha(f) for f in blob_files}
     mk_to_reg = {r["mapping_key"]: r for r in regs["items"] if r.get("mapping_key")}
     return {
         "pyr_all": {t["id"]: t for t in pyr["templates"]},
@@ -570,7 +572,7 @@ def semantic_standard(doc, src, mode="fixture"):
             errs.append(f"BLOB_SHA_MISMATCH: generated_from {f} expected {blobs[f]}, got {gf.get('blob')}")
 
     reqs = doc["canonical"]["section_3"]["requirements"]
-    seen_cids = set()
+    seen_keys = set()
     seen_req_ids = set()
     seen_slot_ids = set()
     slots_by_id = {}
@@ -583,9 +585,11 @@ def semantic_standard(doc, src, mode="fixture"):
     for r in reqs:
         cid = r["control_id"]
         rid = r.get("id")
-        if cid in seen_cids:
+        domain = r.get("domain") or "common"
+        cid_key = (domain, cid)
+        if cid_key in seen_keys:
             errs.append(f"DUPLICATE_CONTROL_ID: {cid}")
-        seen_cids.add(cid)
+        seen_keys.add(cid_key)
         if rid in seen_req_ids:
             errs.append(f"DUPLICATE_REQUIREMENT_ID: {rid}")
         seen_req_ids.add(rid)
@@ -594,7 +598,6 @@ def semantic_standard(doc, src, mode="fixture"):
             errs.append(f"DUPLICATE_CANONICAL_ID: {canon}")
         seen_canonical.add(canon)
 
-        domain = r.get("domain") or "common"
         oms = r.get("operating_models") or []
         abm = r.get("accountable_by_model") or {}
         if domain == "tapestry" and set(abm.keys()) != {"Federated-Consortium"}:
@@ -682,15 +685,35 @@ def semantic_standard(doc, src, mode="fixture"):
             errs.append(f"CANONICAL_CONTROL_ID_MISMATCH: {cid} got {r.get('canonical_control_id')}")
 
         expected_file = rules.CONTROL_FILES.get(domain)
-        if domain == "common":
-            if r["source"].get("blob") != blobs["data/common-controls.json"]:
-                errs.append(f"SOURCE_BLOB_MISMATCH: {cid}")
-            if r["accountable_role"] != ctrl["accountable_persona"]:
-                errs.append(f"ACCOUNTABLE_ROLE_MISMATCH: {cid}")
-            if r["accountable_by_model"] != ctrl["accountable_by_model"]:
-                errs.append(f"ACCOUNTABLE_BY_MODEL_MISMATCH: {cid}")
-            if r["operating_models"] != ctrl["operating_models"]:
-                errs.append(f"OPERATING_MODELS_MISMATCH: {cid}")
+        if expected_file and expected_file in blobs and r["source"].get("blob") != blobs[expected_file]:
+            errs.append(f"SOURCE_BLOB_MISMATCH: {cid}")
+        if r["accountable_role"] != ctrl["accountable_persona"]:
+            errs.append(f"ACCOUNTABLE_ROLE_MISMATCH: {cid}")
+        if r["accountable_by_model"] != ctrl["accountable_by_model"]:
+            errs.append(f"ACCOUNTABLE_BY_MODEL_MISMATCH: {cid}")
+        try:
+            mapped_oms = rules.map_sector_operating_models(
+                ctrl.get("operating_models") or [], src["sector_map_by_name"], domain
+            )
+        except ValueError as exc:
+            errs.append(f"{exc}: {cid}")
+            mapped_oms = list(ctrl.get("operating_models") or [])
+        if r["operating_models"] != mapped_oms:
+            errs.append(f"OPERATING_MODELS_MISMATCH: {cid}")
+        raw_sector_oms = [
+            name for name in (ctrl.get("operating_models") or [])
+            if name not in ALLOWED_OPERATING_MODELS
+        ]
+        if raw_sector_oms:
+            if r.get("sector_operating_models") != raw_sector_oms:
+                errs.append(f"SECTOR_OPERATING_MODELS_MISMATCH: {cid}")
+        elif r.get("sector_operating_models"):
+            errs.append(f"SECTOR_OPERATING_MODELS_UNEXPECTED: {cid}")
+        stage_field = rules.STAGE_FIELDS.get(domain)
+        if stage_field and r.get("lifecycle_stage") != ctrl.get(stage_field):
+            errs.append(f"STAGE_MISMATCH: {cid}")
+        if stage_field and r.get("source_stage_field") != stage_field:
+            errs.append(f"SOURCE_STAGE_FIELD_MISMATCH: {cid}")
         if expected_file and r["source"].get("file") != expected_file:
             errs.append(f"SOURCE_FILE_DOMAIN_MISMATCH: {cid}")
         if r["source"].get("record_id") != cid:
@@ -718,7 +741,7 @@ def semantic_standard(doc, src, mode="fixture"):
             seen_slot_ids.add(pid)
             req_slot_ids.add(pid)
             slots_by_id[pid] = p
-            if domain == "common" and p["source"].get("blob") != blobs["data/common-controls.json"]:
+            if expected_file and expected_file in blobs and p["source"].get("blob") != blobs[expected_file]:
                 errs.append(f"PARAM_SOURCE_BLOB_MISMATCH: {pid}")
             if p["source"].get("record_id") != cid:
                 errs.append(f"PARAM_SOURCE_RECORD_MISMATCH: {pid}")
@@ -845,14 +868,15 @@ def semantic_standard(doc, src, mode="fixture"):
         errs.extend(validate_drivers(r.get("parent_driver", []), src, cid))
 
     if mode == "release":
-        expected_cids = set()
+        expected_keys = set()
         for d in declared:
-            expected_cids |= set(src["controls_by_domain"].get(d, {}))
-        if "common" in declared:
-            expected_cids |= set(cc_by_id.keys())
-        if seen_cids != expected_cids:
+            for cid0 in src["controls_by_domain"].get(d, {}):
+                expected_keys.add((d, cid0))
+        if seen_keys != expected_keys:
+            missing = sorted(f"{d}:{c}" for d, c in (expected_keys - seen_keys))
+            extra = sorted(f"{d}:{c}" for d, c in (seen_keys - expected_keys))
             errs.append(
-                f"STANDARD_COVERAGE_MISMATCH: missing={sorted(expected_cids - seen_cids)}, extra={sorted(seen_cids - expected_cids)}"
+                f"STANDARD_COVERAGE_MISMATCH: missing={missing}, extra={extra}"
             )
         expected_tier_slots = set()
         for dname in declared:
@@ -985,6 +1009,132 @@ def validate_standard_document(doc, src, std_v, mode="fixture"):
     return schema_errors, semantic_errors
 
 
+def file_sha256(rel):
+    path = os.path.join(ROOT, rel)
+    with open(path, "rb") as handle:
+        return hashlib.sha256(handle.read()).hexdigest()
+
+
+def load_catalog_json(name):
+    path = os.path.join(DATA_STANDARDS, name)
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def validate_published_catalogs(src, std_v, manifest):
+    errs = []
+    declared = list(manifest.get("declared_domains") or manifest.get("domains") or [])
+    expected_domains = list(rules.WAVE_A_DOMAINS)
+    if declared != expected_domains:
+        errs.append(f"MANIFEST_DECLARED_DOMAINS_MISMATCH: expected {expected_domains}, got {declared}")
+    expected_tbd = rules.expected_tbd_count(expected_domains)
+    expected_pending = rules.expected_pending_count(expected_domains)
+    if manifest.get("expected_tbd_count") != expected_tbd:
+        errs.append(
+            f"MANIFEST_TBD_COUNT_MISMATCH: expected {expected_tbd}, got {manifest.get('expected_tbd_count')}"
+        )
+    if manifest.get("expected_pending_mapping_count") != expected_pending:
+        errs.append(
+            f"MANIFEST_PENDING_COUNT_MISMATCH: expected {expected_pending}, got {manifest.get('expected_pending_mapping_count')}"
+        )
+    if manifest.get("release_status") != "partial_not_released":
+        errs.append(f"MANIFEST_RELEASE_STATUS: got {manifest.get('release_status')}")
+    if manifest.get("provenance") != "site_synthesized":
+        errs.append(f"MANIFEST_PROVENANCE: got {manifest.get('provenance')}")
+    if manifest.get("dataset_version") != rules.DATASET_VERSION_WAVE_A:
+        errs.append(f"MANIFEST_DATASET_VERSION: got {manifest.get('dataset_version')}")
+    if manifest.get("schema_version") != SCHEMA_VERSION_OUTPUT:
+        errs.append(f"MANIFEST_SCHEMA_VERSION: got {manifest.get('schema_version')}")
+    counts = (manifest.get("control_counts") or {})
+    if counts.get("total") != 162 or counts.get("sector") != 121:
+        errs.append(f"MANIFEST_CONTROL_COUNTS: {counts}")
+
+    for domain in rules.WAVE_BC_DOMAINS:
+        for name in (f"standards.{domain}.generated.json", f"standards.{domain}.rendered.md"):
+            if os.path.isfile(os.path.join(DATA_STANDARDS, name)):
+                errs.append(f"WAVE_BC_CATALOG_PRESENT: {name}")
+
+    catalog_specs = [("standards.all.generated.json", expected_domains, 162)]
+    for domain in expected_domains:
+        n = len(src["controls_by_domain"].get(domain, {}))
+        catalog_specs.append((f"standards.{domain}.generated.json", [domain], n))
+
+    catalog_stats = {}
+    for name, control_sets, expected_n in catalog_specs:
+        path = os.path.join(DATA_STANDARDS, name)
+        if not os.path.isfile(path):
+            errs.append(f"CATALOG_MISSING: {name}")
+            continue
+        doc = load_catalog_json(name)
+        if rules.document_contains_g10(doc):
+            errs.append(f"G10_FORBIDDEN_FIELD_IN_OUTPUT: {name}")
+        if "customer_local" in doc:
+            errs.append(f"PUBLIC_EXPORT_HAS_CUSTOMER_LOCAL: {name}")
+        errs.extend(f"{name} synthetic: {e}" for e in check_synthetic_marker(doc))
+        schema_errs, sem_errs = validate_standard_document(doc, src, std_v, mode="release")
+        errs.extend(f"{name} schema: {e}" for e in schema_errs)
+        errs.extend(f"{name} semantic: {e}" for e in sem_errs)
+        reqs = doc.get("canonical", {}).get("section_3", {}).get("requirements", [])
+        tbd_n = sum(1 for r in reqs for ev in r.get("required_evidence") or [] if ev.get("status") == "tbd")
+        pending_n = sum(len(r.get("pending_mappings") or []) for r in reqs)
+        by_domain = {}
+        for r in reqs:
+            by_domain[r.get("domain") or "common"] = by_domain.get(r.get("domain") or "common", 0) + 1
+        catalog_stats[name] = {
+            "requirements": len(reqs),
+            "tbd": tbd_n,
+            "pending_mappings": pending_n,
+            "by_domain": by_domain,
+            "control_sets": list((doc.get("generation_scope") or {}).get("control_sets") or []),
+        }
+        if len(reqs) != expected_n:
+            errs.append(f"CATALOG_COUNT_MISMATCH: {name} expected {expected_n}, got {len(reqs)}")
+        if list((doc.get("generation_scope") or {}).get("control_sets") or []) != list(control_sets):
+            errs.append(
+                f"CATALOG_CONTROL_SETS_MISMATCH: {name} expected {control_sets}, got {(doc.get('generation_scope') or {}).get('control_sets')}"
+            )
+        if (doc.get("generation_scope") or {}).get("phase") != 2:
+            errs.append(f"CATALOG_PHASE_NOT_2: {name}")
+        if doc.get("export_kind") != "public_canonical":
+            errs.append(f"CATALOG_EXPORT_KIND: {name} {doc.get('export_kind')}")
+        md_name = name.replace(".generated.json", ".rendered.md")
+        if not os.path.isfile(os.path.join(DATA_STANDARDS, md_name)):
+            errs.append(f"CATALOG_MISSING: {md_name}")
+
+    files_by_path = {row.get("path"): row for row in (manifest.get("files") or []) if row.get("path")}
+    required_files = [spec[0] for spec in catalog_specs]
+    required_files.extend(name.replace(".generated.json", ".rendered.md") for name, _, _ in catalog_specs)
+    required_files.extend(["README.md", "CHANGELOG.md"])
+    for name in required_files:
+        rel = f"data/standards/{name}"
+        path = os.path.join(DATA_STANDARDS, name)
+        if not os.path.isfile(path):
+            errs.append(f"CATALOG_MISSING: {name}")
+            continue
+        actual = file_sha256(rel)
+        row = files_by_path.get(name)
+        if not row:
+            errs.append(f"MANIFEST_FILE_ROW_MISSING: {name}")
+            continue
+        if row.get("sha256") != actual:
+            errs.append(f"MANIFEST_SHA256_MISMATCH: {name}")
+        if name.endswith(".generated.json"):
+            expected_n = next(n for fname, _, n in catalog_specs if fname == name)
+            if row.get("record_count") != expected_n:
+                errs.append(
+                    f"MANIFEST_RECORD_COUNT_MISMATCH: {name} expected {expected_n}, got {row.get('record_count')}"
+                )
+
+    for name in ("README.md", "CHANGELOG.md"):
+        text = read_text(f"data/standards/{name}")
+        if "\u2014" in text or "\u2013" in text:
+            errs.append(f"DASH_IN_DATASET_PROSE: {name}")
+        if ("/" + "opt/") in text or ("/" + "cursor/") in text:
+            errs.append(f"INTERNAL_PATH_IN_DATASET_PROSE: {name}")
+
+    return {"errors": errs, "stats": catalog_stats}
+
+
 def validate_release_fixtures(src, pol_v, std_v):
     pol_gen = load_fixture_json("policies.generated.json")
     std_gen = load_fixture_json("standards.generated.json")
@@ -1029,16 +1179,12 @@ def main(argv=None):
     if not pyramid["unchanged"]:
         errors.extend("PYRAMID_TOKEN_MISSING: " + t for t in pyramid["missing_tokens"])
     errors.extend(catalogs["errors"])
+    published = {"status": catalogs["status"]}
     if catalogs["status"] == "manifest_present":
-        # A3+: validate published catalogs against declared domains. A2 has no
-        # data/standards/ directory, so this branch is idle until catalogs exist.
         manifest = read_json("data/standards/manifest.json")
-        declared = list(manifest.get("domains") or [])
-        expected_tbd = rules.expected_tbd_count(declared)
-        if manifest.get("expected_tbd_count") not in (None, expected_tbd):
-            errors.append(
-                f"MANIFEST_TBD_COUNT_MISMATCH: expected {expected_tbd}, got {manifest.get('expected_tbd_count')}"
-            )
+        published = validate_published_catalogs(src, std_v, manifest)
+        published["status"] = "manifest_present"
+        errors.extend(published["errors"])
     if not release["passed"]:
         errors.extend(release["errors"])
     if args.mode == "fixture":
@@ -1056,7 +1202,7 @@ def main(argv=None):
         "mode": args.mode,
         "operating_model_registry": om_check,
         "policy_pyramid_export_tokens": pyramid,
-        "published_catalogs": catalogs["status"],
+        "published_catalogs": published,
         "release": {
             "passed": release["passed"],
             "policy_count": release["policy_count"],

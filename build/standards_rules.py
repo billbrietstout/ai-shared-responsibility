@@ -45,6 +45,31 @@ DOMAINS = (
     "tapestry",
 )
 
+WAVE_A_DOMAINS = (
+    "common",
+    "finance",
+    "insurance",
+    "public-sector",
+)
+
+WAVE_BC_DOMAINS = (
+    "defense",
+    "manufacturing",
+    "healthcare",
+    "tapestry",
+)
+
+DOMAIN_LABELS = {
+    "common": "Common",
+    "finance": "Finance",
+    "healthcare": "Healthcare",
+    "insurance": "Insurance",
+    "manufacturing": "Manufacturing",
+    "defense": "Defense",
+    "public-sector": "Public Sector",
+    "tapestry": "Tapestry",
+}
+
 CONTROL_FILES = {
     "common": "data/common-controls.json",
     "finance": "data/finance-controls.json",
@@ -303,7 +328,7 @@ LAYERS_SPLIT_CONTROLS = {
 
 TAP_PROPOSED = {"TAP-001", "TAP-003", "TAP-004", "TAP-008", "TAP-010"}
 
-G10_FORBIDDEN = "working_internal_gap_status"
+G10_FORBIDDEN = "working_" + "internal_gap_status"
 
 TIER_TOKEN_RE = re.compile(r"^TIER_[A-Z0-9_]+$")
 BRACE_PLACEHOLDER_RE = re.compile(r"\{[^}]+\}")

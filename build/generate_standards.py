@@ -1,22 +1,13 @@
 #!/usr/bin/env python3
-"""Deterministic Phase 1 generator for aisharedresponsibility.com Policy and Standard Schemas (schema 0.5.0).
+"""Deterministic Policy and Standard generator (schema 0.5.0, Wave A).
 
-Reads checked-out source files from the repository root (derived from this file)
-and writes common outputs and worked examples under build/fixtures/standards/:
-- policies.generated.json
-- standards.generated.json
-- policies.rendered.md
-- standards.rendered.md
-- policy.example.json
-- standard.example.json
+Reads checked-out source files from the repository root (derived from this file).
+Writes Phase 1 common fixtures under build/fixtures/standards/ and Wave A catalogs
+under data/standards/ (common, finance, insurance, public-sector). Defense,
+manufacturing, healthcare, and Tapestry catalogs are not emitted.
 
 Blob identifiers come from git hash-object on the checked-out files. No branch
 name, remote ref, timestamp, or commit hash is written into outputs.
-
-Phase 2 (the 286 sector controls) is intentionally excluded from Phase 1 generation.
-Wave A step A2 applies EXT-01/03/04/05/06/07/08/09/10/11 infrastructure, the
-reviewed window table, TBD detection, source states, and pending_mappings
-without writing files under data/standards/.
 """
 import argparse
 import hashlib
@@ -35,8 +26,10 @@ import standards_rules as rules  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 FIXTURES = os.path.join(ROOT, "build", "fixtures", "standards")
+DATA_STANDARDS = os.path.join(ROOT, "data", "standards")
 SCHEMA_VERSION = rules.SCHEMA_VERSION_OUTPUT
 BT = chr(96)
+WAVE_A_DOMAINS = list(rules.WAVE_A_DOMAINS)
 
 SOURCE_FILES_POLICY = [
     "tools/policy-pyramid/data.json",
@@ -533,254 +526,360 @@ def build_evidence(ctrl, domain="common"):
     return [rec]
 
 
-def attach_driver_state(driver, reg_id, citation, control_id, state_as_of, extra_gaps=None):
+def attach_driver_state(driver, reg_id, citation, control_id, state_as_of, extra_gaps=None, domain="common"):
     state_fields, gaps = rules.lookup_register_state(
         reg_id, citation, control_id, state_as_of, root=ROOT
     )
     extra = list(extra_gaps or [])
     extra.extend(gaps)
-    driver.update(rules.driver_provenance_fields(state_fields, extra, citation, "common"))
+    driver.update(rules.driver_provenance_fields(state_fields, extra, citation, domain))
     return driver
 
 
-def build_standards():
-    blobs = {f: git_blob_sha(f) for f in SOURCE_FILES_STANDARD}
-    cc_data = read_json("data/common-controls.json")
+def source_files_for_standard(domains, phase):
+    if phase == 1:
+        return list(SOURCE_FILES_STANDARD)
+    files = []
+    for domain in domains:
+        rel = rules.CONTROL_FILES[domain]
+        if rel not in files:
+            files.append(rel)
+    for extra in (
+        "data/sector-model-map.json",
+        "data/layers.json",
+        "data/personas.json",
+        "data/regulations.json",
+    ):
+        if extra not in files:
+            files.append(extra)
+    return files
+
+
+def catalog_title(domains, phase):
+    if phase == 1:
+        return "Artificial Intelligence Shared Responsibility Framework Phase 1 Common Controls Technical Standard"
+    if domains == ["common"]:
+        return "Artificial Intelligence Shared Responsibility Framework Wave A Common Controls Technical Standard"
+    if len(domains) == 1:
+        label = rules.DOMAIN_LABELS[domains[0]]
+        return (
+            "Artificial Intelligence Shared Responsibility Framework Wave A "
+            f"{label} Controls Technical Standard"
+        )
+    return "Artificial Intelligence Shared Responsibility Framework Wave A Combined Technical Standard"
+
+
+def catalog_document_id(domains, phase):
+    if phase == 1:
+        return "srf-phase1-common-controls-standard"
+    if len(domains) == 1:
+        return f"srf-wave-a-{domains[0]}-controls-standard"
+    return "srf-wave-a-all-controls-standard"
+
+
+def join_english(parts):
+    if not parts:
+        return ""
+    if len(parts) == 1:
+        return parts[0]
+    if len(parts) == 2:
+        return f"{parts[0]} and {parts[1]}"
+    return ", ".join(parts[:-1]) + ", and " + parts[-1]
+
+
+def catalog_scope(domains, phase, counts):
+    if phase == 1:
+        return (
+            "Applies to artificial intelligence (AI) systems across the Phase 1 common control set "
+            "(41 controls). Sector controls (286 controls) remain in Phase 2."
+        )
+    parts = [
+        f"{rules.DOMAIN_LABELS[d].lower()} ({counts[d]} controls)"
+        for d in domains
+    ]
+    total = sum(counts[d] for d in domains)
+    sector = total - (counts.get("common", 0) if "common" in domains else 0)
+    extra = ""
+    if set(domains) == set(WAVE_A_DOMAINS):
+        extra = (
+            f" Combined total {total} controls, of which {sector} are sector controls. "
+            "Defense, manufacturing, healthcare, and Tapestry catalogs are outside this release."
+        )
+    return (
+        "Applies to artificial intelligence (AI) systems across the Wave A control set: "
+        f"{join_english(parts)}.{extra}"
+    )
+
+
+def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map):
+    cid = ctrl["id"]
+    unmapped = rules.unmapped_source_fields(ctrl, domain)
+    if unmapped:
+        raise ValueError(f"UNMAPPED_SOURCE_FIELD: {cid} {unmapped}")
+    src_file = rules.CONTROL_FILES[domain]
+    slug = rules.requirement_id_for(domain, cid)
+    th = ctrl["threshold"]
+    p_info = classify_param(ctrl, domain=domain)
+    stage_field = rules.STAGE_FIELDS[domain]
+    lifecycle_stage = ctrl[stage_field]
+
+    param_id = rules.slot_id_for(domain, cid, "param")
+    win_id = rules.slot_id_for(domain, cid, "window")
+
+    param_slot = {
+        "id": param_id,
+        "label": f"Threshold parameter for {th['metric']}",
+        "type": p_info["type"],
+        "value_status": p_info["value_status"],
+        "raw_source_value": p_info["raw_source_value"],
+        "constraints": p_info["constraints"],
+        "required": True,
+        "source": {
+            "file": src_file,
+            "record_id": cid,
+            "field": "threshold.param",
+            "blob": blobs[src_file],
+        },
+    }
+    if p_info["unit"]:
+        param_slot["unit"] = p_info["unit"]
+    if p_info.get("source_param_type"):
+        param_slot["source_param_type"] = p_info["source_param_type"]
+    if p_info["value_status"] == "fixed":
+        if p_info["default_value"] is None:
+            raise ValueError(f"NULL_NUMERIC_DEFAULT: {cid}")
+        param_slot["default_value"] = p_info["default_value"]
+
+    w_type, w_kind, w_status = classify_window(th["window"])
+    win_slot = {
+        "id": win_id,
+        "label": f"Measurement window or schedule for {th['metric']}",
+        "type": w_type,
+        "schedule_kind": w_kind,
+        "value_status": w_status,
+        "raw_source_value": str(th["window"]),
+        "required": True,
+        "source": {
+            "file": src_file,
+            "record_id": cid,
+            "field": "threshold.window",
+            "blob": blobs[src_file],
+        },
+    }
+    if w_status == "fixed":
+        win_slot["default_value"] = str(th["window"])
+
+    op = th["operator"]
+    if p_info["type"] == "boolean":
+        derived_stmt = (
+            f"The organization shall verify that {th['metric']} evaluates to {{{{{param_id}}}}} "
+            f"on the {{{{{win_id}}}}} schedule."
+        )
+    else:
+        derived_stmt = (
+            f"The organization shall maintain {th['metric']} {op} {{{{{param_id}}}}} "
+            f"within the {{{{{win_id}}}}} measurement window or schedule."
+        )
+
+    parent_drivers = []
+    pending_mappings = []
+    extra_gaps = []
+    for mk in sorted(ctrl.get("mappings", {}).keys()):
+        val = ctrl["mappings"][mk]
+        kind_ph = rules.is_placeholder_mapping(val)
+        if kind_ph == "empty":
+            continue
+        if kind_ph in ("tbd_prefix", "unmatched"):
+            reg = mk_to_reg.get(mk)
+            reg_id = reg["id"] if reg else None
+            if kind_ph == "unmatched":
+                state_fields = {
+                    "lifecycle_state": "pending_effective_date",
+                    "effective_date": None,
+                    "effective_date_status": "unconfirmed",
+                    "instrument_publication_status": "final" if reg_id else "unspecified",
+                    "state_label": "Mapping pending; citation unmatched, no obligation id assigned",
+                }
+                state_gaps = ["mapping_pending"]
+            elif reg_id:
+                state_fields, state_gaps = rules.lookup_register_state(
+                    reg_id, val, cid, state_as_of, root=ROOT
+                )
+            else:
+                state_fields = {
+                    "lifecycle_state": "pending_effective_date",
+                    "effective_date": None,
+                    "effective_date_status": "unconfirmed",
+                    "instrument_publication_status": "unspecified",
+                    "state_label": "Mapping pending; no register identity resolved",
+                }
+                state_gaps = []
+            rec = rules.build_pending_mapping(mk, reg_id, val, state_fields, domain)
+            if state_gaps:
+                rec["gaps"] = state_gaps
+            pending_mappings.append(rec)
+            extra_gaps.append("mapping_pending")
+            continue
+        extra_locator = []
+        if rules.locator_has_internal_tbd(val):
+            extra_locator.append("locator_unverified")
+        reg = mk_to_reg.get(mk)
+        if reg:
+            sk = reg["source_kind"]
+            kind = "regulation" if sk == "binding" else "framework"
+            citations = [val]
+            if reg["id"] == "eu-ai-act":
+                citations = rules.split_semicolon_outside_parens(val)
+            for citation in citations:
+                driver = {
+                    "kind": kind,
+                    "id": reg["id"],
+                    "registry": "data/regulations.json",
+                    "citation": citation,
+                    "resolution": "resolved",
+                    "instrument_classification": SOURCE_KIND_MAP[sk],
+                    "resolution_scope": "instrument_identity_only",
+                }
+                attach_driver_state(
+                    driver, reg["id"], citation, cid, state_as_of, list(extra_locator), domain=domain
+                )
+                if driver.get("instrument_last_verified") is None and reg.get("last_verified"):
+                    driver["instrument_last_verified"] = reg.get("last_verified")
+                parent_drivers.append(driver)
+        else:
+            parent_drivers.append({
+                "kind": "other",
+                "registry": "none",
+                "citation": f"{mk}: {val}",
+                "resolution": "unresolved",
+                "instrument_classification": "unresolved",
+                "resolution_scope": "unresolved",
+                **rules.driver_provenance_fields(
+                    {
+                        "lifecycle_state": "active",
+                        "effective_date": None,
+                        "effective_date_status": "stated",
+                        "instrument_publication_status": "unspecified",
+                        "state_label": "Unregistered mapping key",
+                    },
+                    extra_locator,
+                    val,
+                    domain,
+                ),
+            })
+
+    ctrl_status, status_prov = rules.status_for_control(ctrl, domain)
+    evidence_recs = build_evidence(ctrl, domain=domain)
+    ev_status = evidence_recs[0]["status"]
+    req_gaps = rules.gaps_for_requirement(
+        ev_status, bool(pending_mappings), extra_gaps, ctrl["description"]
+    )
+    for drv in parent_drivers:
+        for g in drv.get("gaps") or []:
+            if g not in req_gaps:
+                req_gaps.append(g)
+
+    raw_oms = list(ctrl["operating_models"])
+    mapped_oms = rules.map_sector_operating_models(raw_oms, sector_map, domain)
+    sector_oms = [name for name in raw_oms if name not in rules.ALLOWED_OPERATING_MODELS]
+    meta = rules.sector_metadata_from(ctrl, domain)
+    req = {
+        "id": slug,
+        "control_id": cid,
+        "canonical_control_id": rules.canonical_control_id(domain, cid),
+        "domain": domain,
+        "title": ctrl["title"],
+        "statement": derived_stmt,
+        "statement_provenance": "derived_threshold_summary",
+        "covers_full_control_duties": False,
+        "omitted_duties_note": (
+            "Derived threshold summary covers the quantitative or binary metric only. "
+            "Refer to source_statement for complete control duties, including any event-triggered "
+            "reviews, escalation paths, or qualitative obligations."
+        ),
+        "source_statement": ctrl["description"],
+        "text_origin": "site_authored",
+        "component": ctrl["component"],
+        "lifecycle_stage": lifecycle_stage,
+        "source_stage_field": stage_field,
+        "operating_models": mapped_oms,
+        "parameters": [param_slot, win_slot],
+        "objective": {
+            "metric": th["metric"],
+            "description": th["description"],
+            "breach_action": th["breach_action"],
+        },
+        "required_evidence": evidence_recs,
+        "verification_method": build_verification_methods(p_info["type"], th["metric"]),
+        "parent_policy_statement_ids": [],
+        "crosswalk_status": "unreviewed",
+        "parent_driver": parent_drivers,
+        "layers": [ctrl["layer"]],
+        "accountable_role": ctrl["accountable_persona"],
+        "accountable_by_model": dict(ctrl["accountable_by_model"]),
+        "accountable_by_model_provenance": "source_field",
+        "status": ctrl_status,
+        "status_provenance": status_prov,
+        "provenance": "site_synthesized",
+        "lifecycle_state": rules.lifecycle_for_requirement(ctrl),
+        "verification": rules.verification_unverified(),
+        "watchlist": rules.watchlist_for("requirement", domain),
+        "gaps": req_gaps,
+        "source": {
+            "file": src_file,
+            "record_id": cid,
+            "field": "controls[]",
+            "blob": blobs[src_file],
+        },
+    }
+    if sector_oms:
+        req["sector_operating_models"] = sector_oms
+    if pending_mappings:
+        req["pending_mappings"] = pending_mappings
+    if meta:
+        req["sector_metadata"] = meta
+    return req
+
+
+def build_standards(domains=None, phase=1):
+    if domains is None:
+        domains = ["common"]
+    domains = list(domains)
+    if phase == 1:
+        domains = ["common"]
+    source_files = source_files_for_standard(domains, phase)
+    blobs = {f: git_blob_sha(f) for f in source_files}
     regs_data = read_json("data/regulations.json")
     mk_to_reg = {r["mapping_key"]: r for r in regs_data["items"] if r.get("mapping_key")}
     state_doc, _by_id = rules.load_source_states(root=ROOT)
     state_as_of = state_doc["state_as_of"]
-    extra = rules.unmapped_source_fields
-    _ = extra  # used by sector generation (A3); common keys are closed here
+    map_doc = read_json("data/sector-model-map.json")
+    sector_map = {m["sector_model"]: m for m in map_doc.get("mappings", [])}
 
     requirements = []
-    for ctrl in cc_data["controls"]:
-        cid = ctrl["id"]
-        domain = "common"
-        unmapped = rules.unmapped_source_fields(ctrl, domain)
-        if unmapped:
-            raise ValueError(f"UNMAPPED_SOURCE_FIELD: {cid} {unmapped}")
-        slug = rules.requirement_id_for(domain, cid)
-        th = ctrl["threshold"]
-        p_info = classify_param(ctrl, domain=domain)
-
-        param_id = rules.slot_id_for(domain, cid, "param")
-        win_id = rules.slot_id_for(domain, cid, "window")
-
-        param_slot = {
-            "id": param_id,
-            "label": f"Threshold parameter for {th['metric']}",
-            "type": p_info["type"],
-            "value_status": p_info["value_status"],
-            "raw_source_value": p_info["raw_source_value"],
-            "constraints": p_info["constraints"],
-            "required": True,
-            "source": {
-                "file": "data/common-controls.json",
-                "record_id": cid,
-                "field": "threshold.param",
-                "blob": blobs["data/common-controls.json"],
-            },
-        }
-        if p_info["unit"]:
-            param_slot["unit"] = p_info["unit"]
-        if p_info.get("source_param_type"):
-            param_slot["source_param_type"] = p_info["source_param_type"]
-        if p_info["value_status"] == "fixed":
-            if p_info["default_value"] is None:
-                raise ValueError(f"NULL_NUMERIC_DEFAULT: {cid}")
-            param_slot["default_value"] = p_info["default_value"]
-
-        w_type, w_kind, w_status = classify_window(th["window"])
-        win_slot = {
-            "id": win_id,
-            "label": f"Measurement window or schedule for {th['metric']}",
-            "type": w_type,
-            "schedule_kind": w_kind,
-            "value_status": w_status,
-            "raw_source_value": str(th["window"]),
-            "required": True,
-            "source": {
-                "file": "data/common-controls.json",
-                "record_id": cid,
-                "field": "threshold.window",
-                "blob": blobs["data/common-controls.json"],
-            },
-        }
-        if w_status == "fixed":
-            win_slot["default_value"] = str(th["window"])
-
-        op = th["operator"]
-        if p_info["type"] == "boolean":
-            derived_stmt = (
-                f"The organization shall verify that {th['metric']} evaluates to {{{{{param_id}}}}} "
-                f"on the {{{{{win_id}}}}} schedule."
+    counts = {}
+    for domain in domains:
+        ctrl_data = read_json(rules.CONTROL_FILES[domain])
+        counts[domain] = len(ctrl_data["controls"])
+        if rules.CONTROL_FILES[domain] not in blobs:
+            blobs[rules.CONTROL_FILES[domain]] = git_blob_sha(rules.CONTROL_FILES[domain])
+        for ctrl in ctrl_data["controls"]:
+            requirements.append(
+                build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map)
             )
-        else:
-            derived_stmt = (
-                f"The organization shall maintain {th['metric']} {op} {{{{{param_id}}}}} "
-                f"within the {{{{{win_id}}}}} measurement window or schedule."
-            )
-
-        parent_drivers = []
-        pending_mappings = []
-        extra_gaps = []
-        for mk in sorted(ctrl.get("mappings", {}).keys()):
-            val = ctrl["mappings"][mk]
-            kind_ph = rules.is_placeholder_mapping(val)
-            if kind_ph == "empty":
-                continue
-            if kind_ph in ("tbd_prefix", "unmatched"):
-                reg = mk_to_reg.get(mk)
-                reg_id = reg["id"] if reg else None
-                if kind_ph == "unmatched":
-                    state_fields = {
-                        "lifecycle_state": "pending_effective_date",
-                        "effective_date": None,
-                        "effective_date_status": "unconfirmed",
-                        "instrument_publication_status": "final" if reg_id else "unspecified",
-                        "state_label": "Mapping pending; citation unmatched, no obligation id assigned",
-                    }
-                    state_gaps = ["mapping_pending"]
-                elif reg_id:
-                    state_fields, state_gaps = rules.lookup_register_state(
-                        reg_id, val, cid, state_as_of, root=ROOT
-                    )
-                else:
-                    state_fields = {
-                        "lifecycle_state": "pending_effective_date",
-                        "effective_date": None,
-                        "effective_date_status": "unconfirmed",
-                        "instrument_publication_status": "unspecified",
-                        "state_label": "Mapping pending; no register identity resolved",
-                    }
-                    state_gaps = []
-                rec = rules.build_pending_mapping(mk, reg_id, val, state_fields, domain)
-                if state_gaps:
-                    rec["gaps"] = state_gaps
-                pending_mappings.append(rec)
-                extra_gaps.append("mapping_pending")
-                continue
-            extra_locator = []
-            if rules.locator_has_internal_tbd(val):
-                extra_locator.append("locator_unverified")
-            reg = mk_to_reg.get(mk)
-            if reg:
-                sk = reg["source_kind"]
-                kind = "regulation" if sk == "binding" else "framework"
-                citations = [val]
-                if reg["id"] == "eu-ai-act":
-                    citations = rules.split_semicolon_outside_parens(val)
-                for citation in citations:
-                    driver = {
-                        "kind": kind,
-                        "id": reg["id"],
-                        "registry": "data/regulations.json",
-                        "citation": citation,
-                        "resolution": "resolved",
-                        "instrument_classification": SOURCE_KIND_MAP[sk],
-                        "resolution_scope": "instrument_identity_only",
-                    }
-                    attach_driver_state(driver, reg["id"], citation, cid, state_as_of, list(extra_locator))
-                    if driver.get("instrument_last_verified") is None and reg.get("last_verified"):
-                        driver["instrument_last_verified"] = reg.get("last_verified")
-                    parent_drivers.append(driver)
-            else:
-                parent_drivers.append({
-                    "kind": "other",
-                    "registry": "none",
-                    "citation": f"{mk}: {val}",
-                    "resolution": "unresolved",
-                    "instrument_classification": "unresolved",
-                    "resolution_scope": "unresolved",
-                    **rules.driver_provenance_fields(
-                        {
-                            "lifecycle_state": "active",
-                            "effective_date": None,
-                            "effective_date_status": "stated",
-                            "instrument_publication_status": "unspecified",
-                            "state_label": "Unregistered mapping key",
-                        },
-                        extra_locator,
-                        val,
-                        domain,
-                    ),
-                })
-
-        ctrl_status, status_prov = rules.status_for_control(ctrl, domain)
-        evidence_recs = build_evidence(ctrl, domain=domain)
-        ev_status = evidence_recs[0]["status"]
-        req_gaps = rules.gaps_for_requirement(
-            ev_status, bool(pending_mappings), extra_gaps, ctrl["description"]
-        )
-        for drv in parent_drivers:
-            for g in drv.get("gaps") or []:
-                if g not in req_gaps:
-                    req_gaps.append(g)
-
-        meta = rules.sector_metadata_from(ctrl, domain)
-        req = {
-            "id": slug,
-            "control_id": cid,
-            "canonical_control_id": rules.canonical_control_id(domain, cid),
-            "domain": domain,
-            "title": ctrl["title"],
-            "statement": derived_stmt,
-            "statement_provenance": "derived_threshold_summary",
-            "covers_full_control_duties": False,
-            "omitted_duties_note": (
-                "Derived threshold summary covers the quantitative or binary metric only. "
-                "Refer to source_statement for complete control duties, including any event-triggered "
-                "reviews, escalation paths, or qualitative obligations."
-            ),
-            "source_statement": ctrl["description"],
-            "text_origin": "site_authored",
-            "component": ctrl["component"],
-            "lifecycle_stage": ctrl["lifecycle_stage"],
-            "source_stage_field": rules.STAGE_FIELDS[domain],
-            "operating_models": list(ctrl["operating_models"]),
-            "parameters": [param_slot, win_slot],
-            "objective": {
-                "metric": th["metric"],
-                "description": th["description"],
-                "breach_action": th["breach_action"],
-            },
-            "required_evidence": evidence_recs,
-            "verification_method": build_verification_methods(p_info["type"], th["metric"]),
-            "parent_policy_statement_ids": [],
-            "crosswalk_status": "unreviewed",
-            "parent_driver": parent_drivers,
-            "layers": [ctrl["layer"]],
-            "accountable_role": ctrl["accountable_persona"],
-            "accountable_by_model": dict(ctrl["accountable_by_model"]),
-            "accountable_by_model_provenance": "source_field",
-            "status": ctrl_status,
-            "status_provenance": status_prov,
-            "provenance": "site_synthesized",
-            "lifecycle_state": rules.lifecycle_for_requirement(ctrl),
-            "verification": rules.verification_unverified(),
-            "watchlist": rules.watchlist_for("requirement", domain),
-            "gaps": req_gaps,
-            "source": {
-                "file": "data/common-controls.json",
-                "record_id": cid,
-                "field": "controls[]",
-                "blob": blobs["data/common-controls.json"],
-            },
-        }
-        if pending_mappings:
-            req["pending_mappings"] = pending_mappings
-        if meta:
-            req["sector_metadata"] = meta
-        requirements.append(req)
 
     section_3 = {"requirements": requirements}
     digest = rules.content_digest_of(section_3)
+    changelog_note = (
+        "Wave A common-control catalog generated from pinned sources."
+        if phase == 1
+        else "Wave A catalog generated from pinned sources."
+    )
     doc = {
         "schema_version": SCHEMA_VERSION,
         "document_type": "standard",
-        "document_id": "srf-phase1-common-controls-standard",
-        "title": "Artificial Intelligence Shared Responsibility Framework Phase 1 Common Controls Technical Standard",
+        "document_id": catalog_document_id(domains, phase),
+        "title": catalog_title(domains, phase),
         "export_kind": "public_canonical",
         "dataset_version": rules.DATASET_VERSION_WAVE_A,
         "state_as_of": state_as_of,
@@ -789,20 +888,20 @@ def build_standards():
             {
                 "version": rules.DATASET_VERSION_WAVE_A,
                 "content_digest": digest,
-                "note": "Wave A common-control catalog generated from pinned sources.",
+                "note": changelog_note,
             }
         ],
         "generation_scope": {
-            "phase": 1,
-            "control_sets": ["common"],
+            "phase": phase,
+            "control_sets": list(domains),
         },
         "generated_from": [
-            {"file": f, "blob": blobs[f]} for f in SOURCE_FILES_STANDARD
+            {"file": f, "blob": blobs[f]} for f in source_files
         ],
         "canonical": {
             "wrapper_defaults": {
                 "purpose": "Specify measurable technical and operational requirements implementing organizational artificial intelligence (AI) policies.",
-                "scope": "Applies to artificial intelligence (AI) systems across the Phase 1 common control set (41 controls). Sector controls (286 controls) remain in Phase 2.",
+                "scope": catalog_scope(domains, phase, counts),
                 "enforcement_exceptions": "Threshold breaches trigger the stated breach_action or the organization's local override. Exceptions require documented approval.",
             },
             "section_3": section_3,
@@ -1030,7 +1129,12 @@ def render_standards_md(std_doc):
         "",
         f"- Schema version: {BT}{std_doc['schema_version']}{BT}",
         f"- Export kind: {BT}{std_doc['export_kind']}{BT}",
-        f"- Generation scope: Phase {BT}{std_doc['generation_scope']['phase']}{BT}, control sets {BT}{std_doc['generation_scope']['control_sets']}{BT} (286 sector controls remain in Phase 2)",
+        f"- Generation scope: Phase {BT}{std_doc['generation_scope']['phase']}{BT}, control sets {BT}{std_doc['generation_scope']['control_sets']}{BT}"
+        + (
+            " (286 sector controls remain in Phase 2)"
+            if std_doc["generation_scope"]["phase"] == 1
+            else ""
+        ),
         f"- Requirement count: {BT}{len(std_doc['canonical']['section_3']['requirements'])}{BT}",
         "",
         "## Section 1. Purpose",
@@ -1100,9 +1204,162 @@ OUTPUT_FILES = (
     "standard.example.json",
 )
 
+CATALOG_JSON_NAMES = (
+    "standards.all.generated.json",
+    *(f"standards.{d}.generated.json" for d in WAVE_A_DOMAINS),
+)
+CATALOG_MD_NAMES = (
+    "standards.all.rendered.md",
+    *(f"standards.{d}.rendered.md" for d in WAVE_A_DOMAINS),
+)
+CATALOG_PROSE_NAMES = ("README.md", "CHANGELOG.md", "manifest.json")
+FORBIDDEN_CATALOG_NAMES = tuple(
+    name
+    for d in rules.WAVE_BC_DOMAINS
+    for name in (f"standards.{d}.generated.json", f"standards.{d}.rendered.md")
+)
+
 
 def json_text(obj):
     return json.dumps(obj, indent=2, ensure_ascii=True) + "\n"
+
+
+def sha256_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def render_dataset_readme():
+    return """# Standards dataset (Wave A)
+
+This directory holds the public canonical technical standard catalogs for the
+Artificial Intelligence (AI) Shared Responsibility Framework.
+
+## Scope
+
+Wave A covers four domains: common (41 controls), finance (41 controls),
+insurance (40 controls), and public sector (40 controls). Combined total: 162
+controls, of which 121 are sector controls. Defense, manufacturing, healthcare,
+and Tapestry catalogs are not in this release.
+
+Each requirement names the component that is owned and the layer where it sits.
+Responsibility uses Risk, Obligation, Control, Accountable (ROCA).
+
+## Release status
+
+`release_status` is `partial_not_released`. Catalogs are in the repository so
+they can be reviewed, but they are not listed in `data/index.json`,
+`sitemap.xml`, `llms.txt`, or `llms-full.txt`, and no site HTML page links to
+them. Listing is deferred to Wave C.
+
+Provenance is `site_synthesized`. Control-to-source links are assembled from
+site-authored control text and short citations. They are not customer-local
+overlays and they are not claimed as independently verified.
+
+## Checklist exception
+
+Owner decision `t1301s4458` lets Waves A, B, and C proceed without review dates
+and verification dates, and with unverified citations. Gaps stay visible. The
+exception does not turn a gap into a pass and does not allow an invented date.
+
+## Inter-wave promotion hold
+
+Owner decision `t1290s4423`: once Wave A lands on `develop`, no promotion from
+`develop` to `main` happens until Wave C completes. Partial catalogs stay off
+the live site.
+
+## Dataset version
+
+- `dataset_version`: `0.1.0`
+- `schema_version`: `0.5.0`
+- 91 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
+  19 insurance, 27 public sector)
+- 41 pending mappings (1 common unmatched locator and 40 public-sector National
+  Institute of Standards and Technology (NIST) SP 800-53 Control Overlays for
+  Super Intelligence Systems (COSIS) prefixes)
+
+## Regeneration and validation
+
+From the repository root, with the same Python interpreter used to run other
+build scripts:
+
+```
+python3 build/generate_standards.py
+python3 build/generate_standards.py --check
+python3 build/validate_standards.py --mode release
+python3 build/validate_standards.py --mode fixture
+python3 build/test_standards.py
+python3 build/check_standards_freshness.py --skip-network
+```
+
+`--check` regenerates in memory and fails if committed files differ. Outputs
+hold no timestamps or commit hashes, so repeat runs are byte-identical.
+"""
+
+
+def render_dataset_changelog():
+    return """# Changelog
+
+## 0.1.0
+
+Wave A public canonical catalogs for the common, finance, insurance, and
+public-sector domains.
+
+- 162 controls total (41 common, 41 finance, 40 insurance, 40 public sector)
+- 121 sector controls
+- 91 To Be Determined (TBD) evidence records (17 common, 28 finance, 19 insurance,
+  27 public sector)
+- 41 pending mappings
+- `release_status`: `partial_not_released`
+- `provenance`: `site_synthesized`
+- `schema_version`: `0.5.0`
+
+Checklist exception `t1301s4458` applies: proceed without review and
+verification dates and with unverified citations across Waves A, B, and C.
+
+Promotion hold `t1290s4423`: once Wave A lands on `develop`, no promotion from
+`develop` to `main` happens until Wave C completes.
+"""
+
+
+def build_manifest(file_entries, state_as_of, counts):
+    declared = list(WAVE_A_DOMAINS)
+    tbd_by_domain = {d: rules.TBD_EXPECTED_BY_DOMAIN[d] for d in declared}
+    pending_by_domain = {d: rules.PENDING_EXPECTED_BY_DOMAIN[d] for d in declared}
+    total = sum(counts[d] for d in declared)
+    sector = total - counts["common"]
+    return {
+        "dataset_version": rules.DATASET_VERSION_WAVE_A,
+        "schema_version": SCHEMA_VERSION,
+        "release_status": "partial_not_released",
+        "provenance": "site_synthesized",
+        "declared_domains": declared,
+        "state_as_of": state_as_of,
+        "control_counts": {
+            "total": total,
+            "sector": sector,
+            "by_domain": {d: counts[d] for d in declared},
+        },
+        "expected_tbd_count": rules.expected_tbd_count(declared),
+        "expected_tbd_by_domain": tbd_by_domain,
+        "expected_pending_mapping_count": rules.expected_pending_count(declared),
+        "expected_pending_mapping_by_domain": pending_by_domain,
+        "checklist_exception": {
+            "decision": "t1301s4458",
+            "note": (
+                "Proceed without review and verification dates and with unverified "
+                "citations across Waves A, B, and C. The exception does not turn a "
+                "gap into a pass and does not allow an invented date."
+            ),
+        },
+        "promotion_hold": {
+            "decision": "t1290s4423",
+            "note": (
+                "Once Wave A lands on develop, no promotion from develop to main "
+                "happens until Wave C completes."
+            ),
+        },
+        "files": file_entries,
+    }
 
 
 def generate_outputs():
@@ -1119,6 +1376,57 @@ def generate_outputs():
     }
 
 
+def generate_catalog_outputs():
+    docs = {"all": build_standards(WAVE_A_DOMAINS, phase=2)}
+    for domain in WAVE_A_DOMAINS:
+        docs[domain] = build_standards([domain], phase=2)
+
+    outputs = {
+        "standards.all.generated.json": json_text(docs["all"]),
+        "standards.all.rendered.md": render_standards_md(docs["all"]),
+    }
+    counts = {}
+    for domain in WAVE_A_DOMAINS:
+        reqs = docs[domain]["canonical"]["section_3"]["requirements"]
+        counts[domain] = len(reqs)
+        outputs[f"standards.{domain}.generated.json"] = json_text(docs[domain])
+        outputs[f"standards.{domain}.rendered.md"] = render_standards_md(docs[domain])
+
+    outputs["README.md"] = render_dataset_readme()
+    outputs["CHANGELOG.md"] = render_dataset_changelog()
+
+    file_entries = []
+    for name in (
+        "standards.all.generated.json",
+        "standards.all.rendered.md",
+        *[item for d in WAVE_A_DOMAINS for item in (
+            f"standards.{d}.generated.json",
+            f"standards.{d}.rendered.md",
+        )],
+        "README.md",
+        "CHANGELOG.md",
+    ):
+        rec = None
+        if name == "standards.all.generated.json" or name == "standards.all.rendered.md":
+            rec = len(docs["all"]["canonical"]["section_3"]["requirements"])
+        else:
+            for domain in WAVE_A_DOMAINS:
+                if name == f"standards.{domain}.generated.json" or name == f"standards.{domain}.rendered.md":
+                    rec = counts[domain]
+                    break
+        entry = {
+            "path": name,
+            "sha256": sha256_text(outputs[name]),
+        }
+        if rec is not None:
+            entry["record_count"] = rec
+        file_entries.append(entry)
+
+    manifest = build_manifest(file_entries, docs["all"]["state_as_of"], counts)
+    outputs["manifest.json"] = json_text(manifest)
+    return outputs
+
+
 def write_outputs(outputs, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     for name, content in outputs.items():
@@ -1126,8 +1434,10 @@ def write_outputs(outputs, out_dir):
             handle.write(content)
 
 
-def check_outputs(outputs, out_dir):
+def check_outputs(outputs, out_dir, expected_names=None):
     diffs = []
+    if expected_names is None:
+        expected_names = OUTPUT_FILES
     for name, content in outputs.items():
         path = os.path.join(out_dir, name)
         if not os.path.exists(path):
@@ -1137,33 +1447,46 @@ def check_outputs(outputs, out_dir):
             existing = handle.read()
         if existing != content:
             diffs.append(f"differs {name}")
-    extra = sorted(
-        fn for fn in os.listdir(out_dir)
-        if fn in OUTPUT_FILES and fn not in outputs
-    )
-    diffs.extend(f"unexpected {fn}" for fn in extra)
+    if os.path.isdir(out_dir):
+        extra = sorted(
+            fn for fn in os.listdir(out_dir)
+            if fn in expected_names and fn not in outputs
+        )
+        diffs.extend(f"unexpected {fn}" for fn in extra)
+        forbidden = sorted(
+            fn for fn in os.listdir(out_dir) if fn in FORBIDDEN_CATALOG_NAMES
+        )
+        diffs.extend(f"forbidden {fn}" for fn in forbidden)
     return diffs
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Deterministic Phase 1 Policy and Standard generator (schema 0.5.0)"
+        description="Deterministic Policy and Standard generator (schema 0.5.0, Wave A)"
     )
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Regenerate in memory and fail if committed fixtures differ",
+        help="Regenerate in memory and fail if committed fixtures or catalogs differ",
     )
     parser.add_argument(
         "--out-dir",
         default=FIXTURES,
         help="Directory for common outputs and worked examples",
     )
+    parser.add_argument(
+        "--catalog-dir",
+        default=DATA_STANDARDS,
+        help="Directory for Wave A catalogs under data/standards/",
+    )
     args = parser.parse_args(argv)
 
     outputs = generate_outputs()
+    catalogs = generate_catalog_outputs()
+    catalog_names = tuple(catalogs.keys())
     if args.check:
         diffs = check_outputs(outputs, args.out_dir)
+        diffs.extend(check_outputs(catalogs, args.catalog_dir, expected_names=catalog_names))
         if diffs:
             print("FAILED")
             for item in diffs:
@@ -1173,16 +1496,21 @@ def main(argv=None):
         return 0
 
     write_outputs(outputs, args.out_dir)
+    write_outputs(catalogs, args.catalog_dir)
     pol_doc = json.loads(outputs["policies.generated.json"])
     std_doc = json.loads(outputs["standards.generated.json"])
+    all_doc = json.loads(catalogs["standards.all.generated.json"])
     print(
         json.dumps(
             {
                 "out_dir": args.out_dir,
+                "catalog_dir": args.catalog_dir,
                 "schema_version": SCHEMA_VERSION,
                 "policies_generated": len(pol_doc["canonical"]["section_3"]["statements"]),
                 "standards_generated": len(std_doc["canonical"]["section_3"]["requirements"]),
+                "wave_a_controls": len(all_doc["canonical"]["section_3"]["requirements"]),
                 "examples_written": True,
+                "catalogs_written": True,
             },
             indent=2,
         )
