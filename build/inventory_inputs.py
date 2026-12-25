@@ -69,7 +69,7 @@ INPUT_SPECS = (
     ("data/whitepaper-inventory.slim.json", "inventory-projection"),
     ("data/whitepapers.json", "inventory-projection"),
     ("data/whitepapers.slim.json", "inventory-projection"),
-    ("research/03-gap-mapping.md", "gap-mapping"),
+    (".github/research/03-gap-mapping.md", "gap-mapping"),
 )
 
 GENERATOR_OUTPUT_PATHS = (

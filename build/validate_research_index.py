@@ -51,7 +51,7 @@ HELD_BASENAMES = {
 
 # Reviewed boundary constants (Section 9.4). Owner-approved Version 0.4 gap
 # map expectations, not inventory paper counts. Changing them needs Bill
-# Stout's approval. Source: research/03-gap-mapping.md Version 0.4 and the
+# Stout's approval. Source: .github/research/03-gap-mapping.md Version 0.4 and the
 # approving research-index review that locked 23 gap keys and 25 gap
 # question records.
 REVIEWED_GAP_KEY_COUNT = inventory_inputs.REVIEWED_GAP_KEY_COUNT

@@ -2946,9 +2946,11 @@ def main():
         "count": len(agentic),
         "gap_index_description": (
             "Each section's own Gap note, resolved to the specific principle "
-            "id(s) in security-principles.json that the note points at. Treat "
-            "this as a known field-wide blind spot list, not a defect in any "
-            "one paper. A note with kind editorial is this document's own "
+            "id(s) in security-principles.json that the note points at. "
+            "These are coverage notes from the cited sources, not verified "
+            "claims that a capability is absent. The monitored corpus is not "
+            "yet fully assessed. Do not use these notes alone to identify a "
+            "research gap. A note with kind editorial is this document's own "
             "position. Where a section keeps its classic Gap note and also "
             "states that position, the position is editorial_position, with "
             "kind editorial."),
