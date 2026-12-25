@@ -8,12 +8,16 @@ export tokens, freshness --skip-network, and operating-model registry.
 """
 import copy
 import hashlib
+import http.server
 import json
 import os
 import subprocess
 import sys
+import tempfile
+import threading
 from collections import Counter
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -1169,6 +1173,250 @@ def check_determinism():
     return {"passed": all_match, "files": hashes}
 
 
+def _parse_leading_json(text):
+    decoder = json.JSONDecoder()
+    obj, _ = decoder.raw_decode(text.lstrip())
+    return obj
+
+
+class _N1LocalHandler(http.server.BaseHTTPRequestHandler):
+    """Loopback-only statuses for N1 link policy. No external network."""
+
+    def log_message(self, format, *args):
+        return
+
+    def _serve(self):
+        path = self.path.split("?", 1)[0]
+        host = self.headers.get("Host") or "127.0.0.1"
+        if path == "/ok":
+            body = b"ok"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+            return
+        if path == "/forbidden":
+            self.send_error(403)
+            return
+        if path == "/ratelimit":
+            self.send_error(429)
+            return
+        if path == "/missing":
+            self.send_error(404)
+            return
+        if path == "/boom":
+            self.send_error(500)
+            return
+        if path == "/redirect-same":
+            self.send_response(302)
+            self.send_header("Location", f"http://{host}/ok")
+            self.end_headers()
+            return
+        self.send_error(404)
+
+    def do_GET(self):
+        self._serve()
+
+    def do_HEAD(self):
+        self._serve()
+
+
+def check_n1_http_status_policy():
+    """Local http.server on 127.0.0.1:0. 403/429 unverified; 404/500 broken; same-site 302 to 200 warn."""
+    errors = []
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _N1LocalHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+
+        def probe(path):
+            regs = {"items": [{"id": "n1-probe", "url": f"{base}{path}"}]}
+            failures, warnings = fresh.check_links(regs, skip_network=False)
+            return (1 if failures else 0), failures, warnings
+
+        code_403, fail_403, warn_403 = probe("/forbidden")
+        if fail_403 or any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_403):
+            errors.append("N1_403_COUNTED_AS_BROKEN")
+        if code_403 != 0:
+            errors.append(f"N1_403_EXIT_{code_403}")
+        if not any(
+            w.get("code") == "SOURCE_LINK_UNVERIFIED" and w.get("status") == "unverified"
+            for w in warn_403
+        ):
+            errors.append("N1_403_NOT_UNVERIFIED")
+
+        code_429, fail_429, warn_429 = probe("/ratelimit")
+        if fail_429 or any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_429):
+            errors.append("N1_429_COUNTED_AS_BROKEN")
+        if code_429 != 0:
+            errors.append(f"N1_429_EXIT_{code_429}")
+        if not any(
+            w.get("code") == "SOURCE_LINK_UNVERIFIED" and w.get("status") == "unverified"
+            for w in warn_429
+        ):
+            errors.append("N1_429_NOT_UNVERIFIED")
+
+        code_404, fail_404, warn_404 = probe("/missing")
+        if code_404 != 1 or not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_404):
+            errors.append("N1_404_NOT_FAILURE")
+        if warn_404:
+            errors.append("N1_404_UNEXPECTED_WARNING")
+
+        code_500, fail_500, warn_500 = probe("/boom")
+        if code_500 != 1 or not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_500):
+            errors.append("N1_500_NOT_FAILURE")
+        if warn_500:
+            errors.append("N1_500_UNEXPECTED_WARNING")
+
+        code_302, fail_302, warn_302 = probe("/redirect-same")
+        if fail_302 or code_302 != 0:
+            errors.append("N1_SAME_SITE_REDIRECT_COUNTED_AS_FAILURE")
+        if not any(w.get("code") == "SOURCE_LINK_REDIRECTED" for w in warn_302):
+            errors.append("N1_SAME_SITE_REDIRECT_NOT_WARNED")
+    finally:
+        server.shutdown()
+        server.server_close()
+    return {"passed": not errors, "errors": errors}
+
+
+def check_n2_utc_run_date():
+    """UTC calendar date must match across America/Los_Angeles and Pacific/Kiritimati."""
+    errors = []
+    forbidden = "date." + "today("
+    scanned = (
+        "validate_standards.py",
+        "check_standards_freshness.py",
+        "standards_rules.py",
+        "generate_standards.py",
+        "test_standards.py",
+    )
+    for name in scanned:
+        text = open(os.path.join(HERE, name), encoding="utf-8").read()
+        if forbidden in text:
+            errors.append(f"LOCAL_CALENDAR_DATE_REINTRODUCED:{name}")
+
+    utc_d = rules.utc_today()
+    utc_iso = utc_d.isoformat()
+    now = datetime.now(timezone.utc)
+    la_local = now.astimezone(ZoneInfo("America/Los_Angeles")).date()
+    ki_local = now.astimezone(ZoneInfo("Pacific/Kiritimati")).date()
+    local_dates_differ = la_local != ki_local
+
+    results = {}
+    for tz in ("America/Los_Angeles", "Pacific/Kiritimati"):
+        env = os.environ.copy()
+        env["TZ"] = tz
+        env["PYTHONPATH"] = HERE
+        val_rel = subprocess.run(
+            [sys.executable, os.path.join(HERE, "validate_standards.py"), "--mode", "release"],
+            cwd=val.ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        val_fix = subprocess.run(
+            [sys.executable, os.path.join(HERE, "validate_standards.py"), "--mode", "fixture"],
+            cwd=val.ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        report_path = tempfile.NamedTemporaryFile(prefix="n2-fresh-", suffix=".json", delete=False).name
+        fresh_proc = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(HERE, "check_standards_freshness.py"),
+                "--skip-network",
+                "--report",
+                report_path,
+            ],
+            cwd=val.ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        probe = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import json,sys;"
+                    f"sys.path.insert(0,{HERE!r});"
+                    "import validate_standards as v, check_standards_freshness as f;"
+                    f"errs=v.validate_hti5_states([], {utc_iso!r});"
+                    "rep=f.run_check(skip_network=True);"
+                    "print(json.dumps({'hti5_errors':errs,'run_date':rep['run_date'],'passed':rep['passed']}))"
+                ),
+            ],
+            cwd=val.ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        try:
+            val_rel_json = _parse_leading_json(val_rel.stdout)
+            val_fix_json = _parse_leading_json(val_fix.stdout)
+            fresh_json = _parse_leading_json(fresh_proc.stdout)
+            probe_json = json.loads(probe.stdout.strip().splitlines()[-1])
+        except (json.JSONDecodeError, ValueError) as exc:
+            errors.append(f"N2_JSON_{tz}:{exc}")
+            results[tz] = None
+            continue
+        results[tz] = {
+            "val_rel_code": val_rel.returncode,
+            "val_rel_passed": val_rel_json.get("passed"),
+            "val_rel_errors": val_rel_json.get("errors"),
+            "val_fix_code": val_fix.returncode,
+            "val_fix_passed": val_fix_json.get("passed"),
+            "val_fix_errors": val_fix_json.get("errors"),
+            "fresh_code": fresh_proc.returncode,
+            "fresh_run_date": fresh_json.get("run_date"),
+            "probe": probe_json,
+            "probe_code": probe.returncode,
+        }
+        if fresh_json.get("run_date") != utc_iso:
+            errors.append(f"N2_FRESH_RUN_DATE_{tz}:{fresh_json.get('run_date')}")
+        if probe_json.get("run_date") != utc_iso:
+            errors.append(f"N2_PROBE_RUN_DATE_{tz}:{probe_json.get('run_date')}")
+        if probe.returncode != 0:
+            errors.append(f"N2_PROBE_EXIT_{tz}:{probe.returncode}:{probe.stderr}")
+        try:
+            os.unlink(report_path)
+        except OSError:
+            pass
+
+    la = results.get("America/Los_Angeles")
+    ki = results.get("Pacific/Kiritimati")
+    if la and ki:
+        pairs = (
+            ("val_rel_code", "N2_RELEASE_EXIT_MISMATCH"),
+            ("val_rel_passed", "N2_RELEASE_PASSED_MISMATCH"),
+            ("val_rel_errors", "N2_RELEASE_ERRORS_MISMATCH"),
+            ("val_fix_code", "N2_FIXTURE_EXIT_MISMATCH"),
+            ("val_fix_passed", "N2_FIXTURE_PASSED_MISMATCH"),
+            ("val_fix_errors", "N2_FIXTURE_ERRORS_MISMATCH"),
+            ("fresh_code", "N2_FRESH_EXIT_MISMATCH"),
+            ("fresh_run_date", "N2_FRESH_RUN_DATE_MISMATCH"),
+        )
+        for key, label in pairs:
+            if la[key] != ki[key]:
+                errors.append(f"{label}:{la[key]!r} vs {ki[key]!r}")
+        if la["probe"] != ki["probe"]:
+            errors.append(f"N2_HTI5_PROBE_MISMATCH:{la['probe']!r} vs {ki['probe']!r}")
+    return {
+        "passed": not errors,
+        "errors": errors,
+        "utc_today": utc_iso,
+        "la_local": la_local.isoformat(),
+        "kiritimati_local": ki_local.isoformat(),
+        "local_dates_differ": local_dates_differ,
+    }
+
+
 def check_freshness_cli():
     script = os.path.join(HERE, "check_standards_freshness.py")
     proc = subprocess.run(
@@ -1238,6 +1486,8 @@ def main(argv=None):
     determinism = check_determinism()
     generate_cli = check_generate_cli()
     freshness_cli = check_freshness_cli()
+    n1_http = check_n1_http_status_policy()
+    n2_utc = check_n2_utc_run_date()
     pyramid_compat = val.check_policy_pyramid_export_tokens()
     om_registry = val.check_operating_model_registry(pol_schema, std_schema)
     matrix = run_mutation_matrix(pol_v, std_v, pol_ex, std_ex, pol_gen, std_gen, src)
@@ -1292,6 +1542,8 @@ def main(argv=None):
         "determinism_verification": determinism,
         "generate_check_cli": generate_cli,
         "freshness_check_cli": freshness_cli,
+        "n1_http_status_policy": n1_http,
+        "n2_utc_run_date": n2_utc,
         "policy_pyramid_export_tokens": pyramid_compat,
         "operating_model_registry": om_registry,
         "mutation_matrix_summary": {
@@ -1311,6 +1563,8 @@ def main(argv=None):
             and determinism["passed"]
             and generate_cli["passed"]
             and freshness_cli["passed"]
+            and n1_http["passed"]
+            and n2_utc["passed"]
             and pyramid_compat["unchanged"]
             and om_registry["passed"]
         ),
@@ -1334,6 +1588,8 @@ def main(argv=None):
         "determinism": determinism["passed"],
         "generate_check": generate_cli["passed"],
         "freshness_check": freshness_cli["passed"],
+        "n1_http_status_policy": n1_http["passed"],
+        "n2_utc_run_date": n2_utc["passed"],
         "pyramid_tokens": pyramid_compat["unchanged"],
         "operating_models": om_registry["passed"],
     }, indent=2))
@@ -1357,6 +1613,10 @@ def main(argv=None):
             print("FAILED generate --check:", generate_cli)
         if not freshness_cli["passed"]:
             print("FAILED freshness --skip-network:", freshness_cli)
+        if not n1_http["passed"]:
+            print("FAILED n1 http status policy:", n1_http)
+        if not n2_utc["passed"]:
+            print("FAILED n2 utc run date:", n2_utc)
         if not pyramid_compat["unchanged"]:
             print("FAILED pyramid tokens:", pyramid_compat)
         if not determinism["passed"]:

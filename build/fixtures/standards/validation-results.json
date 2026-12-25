@@ -98,8 +98,20 @@
   "freshness_check_cli": {
     "passed": true,
     "returncode": 0,
-    "stdout": "{\n  \"passed\": true,\n  \"failure_count\": 0,\n  \"listed_count\": 2,\n  \"report\": \"build/fixtures/standards/standards-freshness-report.json\",\n  \"run_date\": \"2026-12-25\",\n  \"hti5_removal_date\": \"2026-12-28\"\n}\nok",
+    "stdout": "{\n  \"passed\": true,\n  \"failure_count\": 0,\n  \"warning_count\": 0,\n  \"listed_count\": 2,\n  \"report\": \"build/fixtures/standards/standards-freshness-report.json\",\n  \"run_date\": \"2026-12-25\",\n  \"hti5_removal_date\": \"2026-12-28\"\n}\nok",
     "stderr": ""
+  },
+  "n1_http_status_policy": {
+    "passed": true,
+    "errors": []
+  },
+  "n2_utc_run_date": {
+    "passed": true,
+    "errors": [],
+    "utc_today": "2026-12-25",
+    "la_local": "2026-12-24",
+    "kiritimati_local": "2026-12-25",
+    "local_dates_differ": true
   },
   "policy_pyramid_export_tokens": {
     "export_contract_tokens_present": true,

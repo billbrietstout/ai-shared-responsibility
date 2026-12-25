@@ -11,7 +11,6 @@ import os
 import re
 import subprocess
 import sys
-from datetime import date
 from jsonschema import Draft202012Validator, FormatChecker
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -347,7 +346,7 @@ def validate_cited_register_states(doc, src):
 def validate_hti5_states(reqs, state_as_of, run_date=None):
     errs = []
     as_of = rules.parse_date(state_as_of)
-    run = rules.parse_date(run_date) if run_date else date.today()
+    run = rules.parse_date(run_date) if run_date else rules.utc_today()
     removal = rules.parse_date(rules.HTI5_REMOVAL_DATE)
     if as_of and run and as_of > run:
         errs.append(f"STATE_AS_OF_AFTER_RUN_DATE: {state_as_of} > {run.isoformat()}")

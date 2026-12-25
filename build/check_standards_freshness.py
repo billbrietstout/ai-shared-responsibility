@@ -11,8 +11,9 @@ import argparse
 import json
 import os
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,16 +33,131 @@ def load_json(rel, root=None):
         return json.load(handle)
 
 
-def finding(code, detail, source_id=None):
+def finding(code, detail, source_id=None, status="open"):
     rec = {
         "code": code,
         "detail": detail,
         "owner": rules.FRESHNESS_OWNER,
-        "status": "open",
+        "status": status,
     }
     if source_id:
         rec["source_id"] = source_id
     return rec
+
+
+WARN_HTTP = {403, 429}
+FAIL_HTTP = {404, 410}
+
+
+def site_host_key(url):
+    """Same host, treating a www. prefix as equivalent. No public-suffix table."""
+    host = (urlparse(url).hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    return host
+
+
+def same_site(url_a, url_b):
+    a = site_host_key(url_a)
+    b = site_host_key(url_b)
+    return bool(a) and a == b
+
+
+def fetch_url_status(url, timeout=15):
+    req = Request(url, method="HEAD")
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            code = int(getattr(resp, "status", None) or resp.getcode() or 0)
+            final = resp.geturl() or url
+            return code, final, None
+    except HTTPError as exc:
+        final = getattr(exc, "url", None) or url
+        return int(exc.code), final, None
+    except (URLError, TimeoutError, ValueError, OSError) as exc:
+        return 0, url, exc
+
+
+def classify_link_result(source_id, url, code, final, error):
+    """Return (failures, warnings) using the threat-link 403/429 warn policy."""
+    failures = []
+    warnings = []
+    sid = source_id
+    if error is not None:
+        failures.append(
+            finding(
+                "SOURCE_LINK_BROKEN",
+                f"{sid} failed to fetch {url}: {error}",
+                sid,
+            )
+        )
+        return failures, warnings
+    if code in WARN_HTTP:
+        warnings.append(
+            finding(
+                "SOURCE_LINK_UNVERIFIED",
+                (
+                    f"{sid} HTTP {code} for {url}. "
+                    "A client block or rate limit is not proof of a dead link."
+                ),
+                sid,
+                status="unverified",
+            )
+        )
+        return failures, warnings
+    if code in FAIL_HTTP or code >= 500:
+        failures.append(
+            finding(
+                "SOURCE_LINK_BROKEN",
+                f"{sid} HTTP {code} for {url}",
+                sid,
+            )
+        )
+        return failures, warnings
+    if code == 200:
+        if final.rstrip("/") != url.rstrip("/"):
+            if same_site(url, final):
+                warnings.append(
+                    finding(
+                        "SOURCE_LINK_REDIRECTED",
+                        f"{sid} redirected from {url} to {final} on the same site",
+                        sid,
+                    )
+                )
+            else:
+                warnings.append(
+                    finding(
+                        "SOURCE_LINK_CROSS_SITE_REDIRECT",
+                        f"{sid} redirected from {url} to {final} on another site",
+                        sid,
+                    )
+                )
+        return failures, warnings
+    if 300 <= code < 400:
+        if same_site(url, final) and code in (301, 302, 303, 307, 308):
+            warnings.append(
+                finding(
+                    "SOURCE_LINK_REDIRECTED",
+                    f"{sid} HTTP {code} redirect from {url} to {final}",
+                    sid,
+                )
+            )
+        else:
+            failures.append(
+                finding(
+                    "SOURCE_LINK_BROKEN",
+                    f"{sid} HTTP {code} for {url}",
+                    sid,
+                )
+            )
+        return failures, warnings
+    failures.append(
+        finding(
+            "SOURCE_LINK_BROKEN",
+            f"{sid} HTTP {code} for {url}",
+            sid,
+        )
+    )
+    return failures, warnings
 
 
 def check_pending_dates(state_doc, today):
@@ -120,62 +236,31 @@ def check_register_wording(state_doc, regs, today, root=None):
 
 
 def check_links(regs, skip_network):
-    findings = []
+    failures = []
+    warnings = []
     if skip_network:
-        return findings
+        return failures, warnings
     for item in regs.get("items") or []:
         url = item.get("url")
         if not url or not str(url).startswith("http"):
             continue
-        try:
-            req = Request(url, method="HEAD")
-            with urlopen(req, timeout=15) as resp:
-                code = getattr(resp, "status", None) or resp.getcode()
-                final = resp.geturl()
-                if code and 300 <= int(code) < 400:
-                    findings.append(
-                        finding(
-                            "SOURCE_LINK_REDIRECTED",
-                            f"{item.get('id')} redirected from {url} to {final}",
-                            item.get("id"),
-                        )
-                    )
-                elif final.rstrip("/") != url.rstrip("/"):
-                    findings.append(
-                        finding(
-                            "SOURCE_LINK_REDIRECTED",
-                            f"{item.get('id')} redirected from {url} to {final}",
-                            item.get("id"),
-                        )
-                    )
-        except HTTPError as exc:
-            findings.append(
-                finding(
-                    "SOURCE_LINK_BROKEN",
-                    f"{item.get('id')} HTTP {exc.code} for {url}",
-                    item.get("id"),
-                )
-            )
-        except (URLError, TimeoutError, ValueError) as exc:
-            findings.append(
-                finding(
-                    "SOURCE_LINK_BROKEN",
-                    f"{item.get('id')} failed to fetch {url}: {exc}",
-                    item.get("id"),
-                )
-            )
-    return findings
+        code, final, error = fetch_url_status(url)
+        fail, warn = classify_link_result(item.get("id"), url, code, final, error)
+        failures.extend(fail)
+        warnings.extend(warn)
+    return failures, warnings
 
 
 def run_check(root=None, today=None, skip_network=False, state_doc=None):
     root = root or ROOT
-    today = today or date.today()
+    today = today or rules.utc_today()
     if state_doc is None:
         state_doc = load_json("build/standards_source_states.json", root=root)
     regs = load_json("data/regulations.json", root=root)
     failures, listed = check_pending_dates(state_doc, today)
     failures.extend(check_register_wording(state_doc, regs, today, root=root))
-    failures.extend(check_links(regs, skip_network=skip_network))
+    link_fail, link_warn = check_links(regs, skip_network=skip_network)
+    failures.extend(link_fail)
     report = {
         "run_date": today.isoformat(),
         "state_as_of": state_doc.get("state_as_of"),
@@ -183,6 +268,7 @@ def run_check(root=None, today=None, skip_network=False, state_doc=None):
         "skip_network": skip_network,
         "passed": len(failures) == 0,
         "failures": failures,
+        "warnings": link_warn,
         "listed": listed,
         "hti5_removal_date": rules.HTI5_REMOVAL_DATE,
     }
@@ -204,22 +290,38 @@ def main(argv=None):
     parser.add_argument("--as-of", help="Override run date (YYYY-MM-DD) for tests")
     parser.add_argument("--state-table", help="Override state table path")
     parser.add_argument("--root", default=ROOT)
+    parser.add_argument(
+        "--report",
+        help="Override report output path (default: build/fixtures/standards/standards-freshness-report.json)",
+    )
     args = parser.parse_args(argv)
-    today = rules.parse_date(args.as_of) if args.as_of else date.today()
+    today = rules.parse_date(args.as_of) if args.as_of else rules.utc_today()
     state_doc = None
     if args.state_table:
         with open(args.state_table, encoding="utf-8") as handle:
             state_doc = json.load(handle)
     report = run_check(root=args.root, today=today, skip_network=args.skip_network, state_doc=state_doc)
-    path = write_report(report, root=args.root)
+    if args.report:
+        path = args.report
+        parent = os.path.dirname(os.path.abspath(path))
+        if parent:
+            os.makedirs(parent, exist_ok=True)
+        with open(path, encoding="utf-8", mode="w", newline="\n") as handle:
+            json.dump(report, handle, indent=2, ensure_ascii=True)
+            handle.write("\n")
+    else:
+        path = write_report(report, root=args.root)
     print(json.dumps({
         "passed": report["passed"],
         "failure_count": len(report["failures"]),
+        "warning_count": len(report.get("warnings") or []),
         "listed_count": len(report["listed"]),
         "report": os.path.relpath(path, args.root),
         "run_date": report["run_date"],
         "hti5_removal_date": report["hti5_removal_date"],
     }, indent=2))
+    for item in report.get("warnings") or []:
+        print(f"WARN {item['code']}: {item['detail']}")
     if report["failures"]:
         for item in report["failures"]:
             print(f"FAIL {item['code']}: {item['detail']}")

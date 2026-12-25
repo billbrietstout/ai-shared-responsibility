@@ -11,7 +11,7 @@ import hashlib
 import json
 import os
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -373,6 +373,11 @@ def load_source_states(root=None):
     by_id = {row["id"]: row for row in doc["rows"]}
     _STATES_CACHE = (key, (doc, by_id))
     return _STATES_CACHE[1]
+
+
+def utc_today():
+    """Calendar date in Coordinated Universal Time (UTC). Never the local calendar date."""
+    return datetime.now(timezone.utc).date()
 
 
 def parse_date(value):
