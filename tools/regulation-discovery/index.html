@@ -12,10 +12,12 @@
       content="4-step CoSAI AI regulation discovery wizard. Identify which regulations apply to your planned AI system, mapped to the five CoSAI AI SRF layers. Vanilla web, no backend, no tracking."
     />
     <link rel="stylesheet" href="/shared/styles.css" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="styles.css?v=a230fd0bd232" />
     <script defer src="/shared/vendor/jspdf-2.5.1.umd.min.js"></script>
     <script defer src="/shared/pdf-text.js"></script>
-    <script defer src="wizard.js"></script>
+    <script defer src="/shared/deployment-context.js?v=18f40b998006"></script>
+    <script defer src="wizard.js?v=2f5dac466288"></script>
+    <script defer src="context-export.js?v=072ae42cef24"></script>
   
     <script type="application/ld+json">
 {
@@ -73,6 +75,7 @@
         <div>
           <h1 class="header-title" data-title>AI Regulation Discovery Wizard</h1>
           <div class="header-sub" data-subtitle>Identify which regulations apply: mapped to the CoSAI AI SRF five layers</div>
+          <p class="header-sub"><a href="/tools/regulation-discovery/changelog/">Regulation Discovery changelog</a></p>
         </div>
         <div class="header-badge" data-badge>DISCOVERY</div>
         <a class="header-home" href="/regulations/">← All tools</a>
@@ -88,10 +91,13 @@
         <div class="state-bar" role="group" aria-label="Wizard state">
           <span class="state-bar__label" id="privacy-note">Your answers stay in this browser.</span>
           <button id="btn-export" class="btn btn--ghost" type="button">Export JSON</button>
+          <button id="btn-download-context" class="btn btn--ghost" type="button">Download deployment context</button>
           <button id="btn-import" class="btn btn--ghost" type="button">Import JSON</button>
           <input id="file-import" type="file" accept="application/json,.json" />
           <button id="btn-reset" class="btn btn--ghost" type="button">Reset</button>
         </div>
+
+        <div id="context-export-panel" class="dc-panel" hidden></div>
 
         <div class="intro-block" id="intro-block">
           <p class="intro-text" id="intro-text"></p>

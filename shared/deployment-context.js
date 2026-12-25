@@ -1,5 +1,5 @@
 /* Local-only Shared Responsibility Framework (SRF) deployment context
- * transfer envelope (srf-deployment-context version 1.0).
+ * transfer envelope (srf-deployment-context version 1.1).
  * Runs in the browser only. It does not send deployment details. */
 (function (root) {
   "use strict";
@@ -11,13 +11,30 @@
   var MAX_STRING = 512;
 
   var ARTIFACT_TYPE = "srf-deployment-context";
-  var SCHEMA_VERSION = "1.0";
+  var SCHEMA_VERSION = "1.1";
   var MATRIX_VERSION = "1.1";
   var OVERSIGHT_VERSION = "1.1";
+  var SNAP_ID_RE = /^snap\.[a-z0-9-]+$/;
+  var OVERLAY_ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
+  var UNSAFE_NAME_RE = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
+
+  var TOOL_NAMES = {
+    "srf-decision-record": true,
+    "srf-redteam-scope": true,
+    "srf-threat-model": true,
+    "srf-regulation-discovery": true
+  };
+  var ADR_RT_MODELS = {
+    "AI-SaaS": true,
+    "AI-PaaS": true,
+    "Agent-PaaS": true,
+    "IaaS": true,
+    "Self-Managed": true
+  };
 
   var PRIVACY_NOTICE = "This tool reads the file on this device. It sends no deployment details.";
   var WORKING_BANNER = "Working record. Not approved.";
-  var SNAPSHOT_NOTE = "Snapshot reference from the source. This tool does not check whether it is current.";
+  var SNAPSHOT_NOTE = "This tool does not check whether these are current, and it does not change any value because of them.";
   var AI_SAAS_NOTICE = "AI-SaaS is the default value. Check this box only if you confirmed AI-SaaS for this deployment.";
   var CREATE_LABEL = "Create a new record";
   var CANCEL_LABEL = "Cancel";
@@ -25,6 +42,41 @@
   var DELETE_RECORD_LABEL = "Delete local record";
   var IDENTITY_ACK = "This system name already appears on a local record with a different context identifier. Create a distinct new record.";
   var STALE_TAB_MESSAGE = "This page is out of date because another tab changed local records. Reload this page. No records were changed.";
+  var MSG_SCHEMA_10 = "This transfer file was saved in an older format (version 1.0). This updated tool reads only the newer format (version 1.1). Nothing in your current work was changed. To fix this, open the tool that created the file, make sure that page is up to date, and use Download deployment context to save a new transfer file. Then preview the new file here.";
+  var MSG_SOURCE_SCHEMA_10 = "This transfer file names an older format version (1.0) for the tool that created it. This updated tool reads only the newer format (version 1.1). Nothing in your current work was changed. To fix this, open the tool that created the file, make sure that page is up to date, and use Download deployment context to save a new transfer file. Then preview the new file here.";
+  var MSG_SCHEMA_OTHER = "This transfer file uses a format version this tool cannot read. Transfer files must use version 1.1. Nothing in your current work was changed. Open the tool that created the file and use Download deployment context to save a new transfer file.";
+  var MSG_SOURCE_SCHEMA_OTHER = "This file uses a source schema version this transfer cannot read. Context files must use source schema version 1.1 (text). Reopen a corrected context file.";
+  var NOT_SUPPORTED_REASON = "This tool does not use this value. It is shown for reference only.";
+  var CHOOSER_HEADING = "Your choice for this tool";
+  var CHOOSER_LABEL = "Operating model for the new record";
+  var CHOOSER_PLACEHOLDER = "Choose an operating model";
+  var CHOOSER_HELP = "This transfer file did not provide an operating model that this tool can use. Choose one before you continue.";
+  var CHOOSER_REASON = "Choose an operating model to continue.";
+  var CHOOSER_INVALID = "Choose an operating model before you create the new record.";
+  var OMITTED_LABELS = {
+    org: "Organization",
+    vendor: "Vendor",
+    modelOwnership: "Model ownership",
+    deploymentCharacteristics: "Deployment characteristics",
+    providerEnforcedTermination: "Provider-enforced termination",
+    decision: "Decision",
+    approver: "Approver",
+    date: "Date",
+    review: "Review",
+    layers: "Layers",
+    gaps: "Gaps",
+    testers: "Testers",
+    window: "Window",
+    evidenceNotes: "Evidence notes",
+    authRef: "Authorization reference",
+    supporting: "Supporting",
+    interventionContact: "Intervention contact",
+    inventoryRef: "Inventory reference",
+    inventoryLastReviewed: "Inventory last reviewed",
+    contractClauseRef: "Contract clause reference",
+    includedExcludedThreats: "Included or excluded threats",
+    assets: "Assets"
+  };
 
   var CORE_MODELS = {
     "AI-SaaS": true,
@@ -400,15 +452,18 @@
     if (data.artifact_type !== ARTIFACT_TYPE) {
       return "This file is not a deployment context. Open a file downloaded with Download deployment context, or use the native Import JSON control for a saved record.";
     }
+    if (data.schema_version === "1.0") {
+      return MSG_SCHEMA_10;
+    }
     if (data.schema_version !== SCHEMA_VERSION) {
-      return "This file uses a schema version this transfer cannot read. Context files must use schema version 1.0 (text). Reopen a corrected context file.";
+      return MSG_SCHEMA_OTHER;
     }
     var marker = findNativeMarkers(data);
     if (marker) {
       return "This file mixes a native tool record with a deployment context. Use Preview deployment context only for a separate context file.";
     }
     if (hasOwn(data, "target_tool")) {
-      if (data.target_tool !== "srf-decision-record" && data.target_tool !== "srf-redteam-scope") {
+      if (!allowedValue(TOOL_NAMES, data.target_tool)) {
         return "This file names a target tool this page does not support. Reopen a corrected context file.";
       }
       if (destTool && data.target_tool !== destTool) {
@@ -443,7 +498,7 @@
       return "This file has an invalid as-of date. Use YYYY-MM-DD. Reopen a corrected context file.";
     }
     if (hasOwn(idn, "snapshot_id") && idn.snapshot_id !== null) {
-      if (typeof idn.snapshot_id !== "string" || idn.snapshot_id.length > 128) {
+      if (typeof idn.snapshot_id !== "string" || idn.snapshot_id.length > 128 || !SNAP_ID_RE.test(idn.snapshot_id)) {
         return "This file has an invalid snapshot reference. Reopen a corrected context file.";
       }
     }
@@ -458,7 +513,7 @@
       }
       for (var o = 0; o < idn.active_overlays.length; o += 1) {
         var ov = idn.active_overlays[o];
-        if (typeof ov !== "string" || ov.length < 1 || ov.length > 64) {
+        if (typeof ov !== "string" || ov.length < 1 || ov.length > 64 || !OVERLAY_ID_RE.test(ov)) {
           return "This file has an invalid snapshot overlay name. Reopen a corrected context file.";
         }
       }
@@ -467,11 +522,14 @@
       return "This file includes source fields this transfer cannot read. Reopen a corrected context file.";
     }
     var src = data.source;
-    if (src.source_artifact_type !== "srf-decision-record" && src.source_artifact_type !== "srf-redteam-scope") {
+    if (!allowedValue(TOOL_NAMES, src.source_artifact_type)) {
       return "This file names a source tool this transfer cannot read. Reopen a corrected context file.";
     }
+    if (src.source_schema_version === "1.0") {
+      return MSG_SOURCE_SCHEMA_10;
+    }
     if (src.source_schema_version !== SCHEMA_VERSION) {
-      return "This file uses a source schema version this transfer cannot read. Reopen a corrected context file.";
+      return MSG_SOURCE_SCHEMA_OTHER;
     }
     if (!nonEmptyTrim(src.source_local_ref) || src.source_local_ref.length > 128) {
       return "This file has an empty or invalid source reference. Reopen a corrected context file.";
@@ -495,7 +553,7 @@
     var facts = data.confirmed_facts;
     var factCount = 0;
     if (hasOwn(facts, "system")) {
-      if (!nonEmptyTrim(facts.system) || facts.system.length > 200) {
+      if (!nonEmptyTrim(facts.system) || facts.system.length > 200 || UNSAFE_NAME_RE.test(facts.system)) {
         return "This file has an empty or invalid system name. Reopen a corrected context file.";
       }
       factCount += 1;
@@ -611,7 +669,7 @@
     return {
       badge: "Not supported here",
       selectable: false,
-      reason: "This operating model is not transferred in this release."
+      reason: NOT_SUPPORTED_REASON
     };
   }
 
@@ -679,7 +737,7 @@
     for (var i = 0; i < omitted.length; i += 1) {
       rows.push({
         field: omitted[i],
-        label: omitted[i],
+        label: OMITTED_LABELS[omitted[i]] || omitted[i],
         source: "",
         dest: "",
         badge: "Never moves",
@@ -745,6 +803,24 @@
     if (!parseDateOnly(opts.asOf)) {
       return fail("Enter an as-of date as YYYY-MM-DD.");
     }
+    if (facts.system && UNSAFE_NAME_RE.test(facts.system)) {
+      return fail("The system name includes characters this transfer cannot carry.");
+    }
+    var snapId = opts.snapshotId == null ? null : opts.snapshotId;
+    if (snapId !== null && (typeof snapId !== "string" || !SNAP_ID_RE.test(snapId))) {
+      return fail("The snapshot reference is not a known snapshot identifier.");
+    }
+    var snapTime = opts.snapshotTime == null ? null : opts.snapshotTime;
+    if (snapTime !== null && !parseDateTime(snapTime)) {
+      return fail("The snapshot time is not a valid date and time.");
+    }
+    var overlays = Array.isArray(opts.activeOverlays) ? opts.activeOverlays.slice() : [];
+    var oi;
+    for (oi = 0; oi < overlays.length; oi += 1) {
+      if (typeof overlays[oi] !== "string" || !OVERLAY_ID_RE.test(overlays[oi])) {
+        return fail("An overlay name is not a known overlay identifier.");
+      }
+    }
     var envelope = {
       artifact_type: ARTIFACT_TYPE,
       schema_version: SCHEMA_VERSION,
@@ -755,9 +831,9 @@
         deployment_boundary: String(opts.deploymentBoundary).trim(),
         created_at: nowRfc3339(),
         as_of: opts.asOf,
-        snapshot_id: null,
-        snapshot_time: null,
-        active_overlays: []
+        snapshot_id: snapId,
+        snapshot_time: snapTime,
+        active_overlays: overlays
       },
       source: {
         source_artifact_type: opts.sourceArtifactType,
@@ -767,7 +843,7 @@
       },
       vocabularies: {
         matrix_version: MATRIX_VERSION,
-        oversight_levels_version: opts.oversightVersion == null ? OVERSIGHT_VERSION : opts.oversightVersion
+        oversight_levels_version: hasOwn(opts, "oversightVersion") ? opts.oversightVersion : OVERSIGHT_VERSION
       },
       confirmed_facts: facts,
       omitted_fields: opts.omittedFields || []
@@ -791,12 +867,21 @@
     return layers;
   }
 
+  function chosenAdrRtModel(selected) {
+    if (!selected || typeof selected.model !== "string") return "";
+    var model = selected.model.trim();
+    if (!allowedValue(ADR_RT_MODELS, model)) return "";
+    return model;
+  }
+
   function cleanAdrRecord(selected, layerIds) {
+    var model = chosenAdrRtModel(selected);
+    if (!model) return null;
     return {
       system: selected.system || "",
       org: "",
       vendor: "",
-      model: selected.model || "AI-SaaS",
+      model: model,
       vertical: selected.vertical || "",
       autonomy: selected.autonomy || "",
       override: selected.override || "",
@@ -807,18 +892,20 @@
       approver: "",
       review: "",
       modelOwnership: "",
-      l5OwnerNeedsReconfirmation: selected.model === "Self-Managed"
+      l5OwnerNeedsReconfirmation: model === "Self-Managed"
     };
   }
 
   function cleanRtRecord(selected, layerIds) {
+    var model = chosenAdrRtModel(selected);
+    if (!model) return null;
     var autonomy = selected.autonomy || "";
     return {
       system: selected.system || "",
       org: "",
       vendor: "",
       testers: "",
-      model: selected.model || "AI-SaaS",
+      model: model,
       vertical: selected.vertical || "",
       autonomy: autonomy,
       autonomyLevel: autonomy,
@@ -840,7 +927,7 @@
       includedExcludedThreats: [],
       includedExcludedVertical: "",
       providerEnforcedTermination: "unknown",
-      l5OwnerNeedsReconfirmation: selected.model === "Self-Managed",
+      l5OwnerNeedsReconfirmation: model === "Self-Managed",
       oversightLevelsVersion: "1.1",
       assets: []
     };
@@ -953,15 +1040,36 @@
     asOf.id = "dc-export-asof";
     asOf.type = "date";
     asOf.required = true;
+    if (opts.defaultAsOf) asOf.value = opts.defaultAsOf;
     host.appendChild(asOfLab);
     host.appendChild(asOf);
 
     if (opts.defaultModelUnconfirmed) {
-      host.appendChild(el("p", "dc-panel__warn", AI_SAAS_NOTICE));
+      host.appendChild(el("p", "dc-panel__warn", opts.modelConfirmNotice || AI_SAAS_NOTICE));
     }
     if (opts.autonomyConflict) {
       host.appendChild(el("p", "dc-panel__warn",
         "Autonomy values on this record disagree. Resolve them in this tool or omit autonomy."));
+    }
+    if (opts.stayNote) {
+      host.appendChild(el("p", "dc-panel__note", opts.stayNote));
+    }
+    if (opts.extraNotes && opts.extraNotes.length) {
+      opts.extraNotes.forEach(function (note) {
+        host.appendChild(el("p", "dc-panel__note", note));
+      });
+    }
+
+    var typedSystem = null;
+    if (opts.typedSystemName) {
+      var sysLab = el("label", "dc-field__label", "System name (optional). Type the name you want to send. The \"What does it do?\" text is never copied.");
+      sysLab.setAttribute("for", "dc-export-system");
+      typedSystem = el("input", "field__input");
+      typedSystem.id = "dc-export-system";
+      typedSystem.type = "text";
+      typedSystem.maxLength = 200;
+      host.appendChild(sysLab);
+      host.appendChild(typedSystem);
     }
 
     var list = el("fieldset", "dc-facts");
@@ -985,7 +1093,7 @@
       }
       if (key === "model" && opts.defaultModelUnconfirmed) {
         row.appendChild(cb);
-        row.appendChild(el("span", null, "model (" + String(val || "AI-SaaS") + ")"));
+        row.appendChild(el("span", null, "model (" + String(val) + ")"));
         list.appendChild(row);
         boxes[key] = cb;
         return;
@@ -1017,6 +1125,7 @@
       FACT_KEYS.forEach(function (key) {
         if (boxes[key] && boxes[key].checked && !boxes[key].disabled) any = true;
       });
+      if (typedSystem && typedSystem.value.trim()) any = true;
       download.disabled = !any || !bound.value.trim() || !asOf.value;
     }
     FACT_KEYS.forEach(function (key) {
@@ -1024,14 +1133,25 @@
     });
     bound.addEventListener("input", refresh);
     asOf.addEventListener("change", refresh);
+    if (typedSystem) typedSystem.addEventListener("input", refresh);
     refresh();
 
     download.addEventListener("click", function () {
+      if (typeof opts.beforeDownload === "function") {
+        var blocked = opts.beforeDownload();
+        if (blocked) {
+          setError(live, blocked);
+          return;
+        }
+      }
       var selected = {};
       FACT_KEYS.forEach(function (key) {
         if (boxes[key] && boxes[key].checked && !boxes[key].disabled) selected[key] = opts.facts[key];
       });
-      var built = buildEnvelope({
+      if (typedSystem && typedSystem.value.trim()) {
+        selected.system = typedSystem.value.trim();
+      }
+      var envelopeOpts = {
         facts: selected,
         deploymentBoundary: bound.value,
         asOf: asOf.value,
@@ -1040,9 +1160,13 @@
         localNamespace: opts.localNamespace,
         contextId: opts.contextId,
         omittedFields: opts.omittedFields,
-        oversightVersion: opts.oversightVersion,
-        targetTool: opts.targetTool || undefined
-      });
+        targetTool: opts.targetTool || undefined,
+        snapshotId: opts.snapshotId,
+        snapshotTime: opts.snapshotTime,
+        activeOverlays: opts.activeOverlays
+      };
+      if (hasOwn(opts, "oversightVersion")) envelopeOpts.oversightVersion = opts.oversightVersion;
+      var built = buildEnvelope(envelopeOpts);
       if (!built.ok) {
         setError(live, built.error, bound.value.trim() ? asOf : bound);
         return;
@@ -1071,12 +1195,32 @@
 
     var envelope = opts.envelope;
     var identity = envelope.identity || {};
+    var srcType = envelope.source && envelope.source.source_artifact_type;
+    if (srcType === "srf-threat-model") {
+      host.appendChild(el("p", "dc-panel__note",
+        "Source tool: Threat Model (site prototype, not part of CoSAI SRF v1.0)"));
+    } else if (srcType === "srf-regulation-discovery") {
+      host.appendChild(el("p", "dc-panel__note",
+        "Source tool: Regulation Discovery (site wizard)"));
+    } else if (srcType === "srf-decision-record") {
+      host.appendChild(el("p", "dc-panel__note", "Source tool: Accountability Decision Record"));
+    } else if (srcType === "srf-redteam-scope") {
+      host.appendChild(el("p", "dc-panel__note", "Source tool: Red Team Scoping"));
+    }
     host.appendChild(el("p", "dc-panel__meta",
       "Deployment boundary: " + identity.deployment_boundary));
     if (snapshotPresent(identity)) {
-      host.appendChild(el("p", "dc-panel__note",
-        "Snapshot: " + (identity.snapshot_id || "(none)") +
-        (identity.snapshot_time ? " at " + identity.snapshot_time : "")));
+      var snapLine = "Snapshot: " + (identity.snapshot_id || "(none)");
+      if (identity.snapshot_time) snapLine += " at " + identity.snapshot_time;
+      snapLine += " (not checked for currency).";
+      var overlayNames = Array.isArray(identity.active_overlays) ? identity.active_overlays : [];
+      if (opts.overlayDisplayNames && opts.overlayDisplayNames.length) {
+        overlayNames = opts.overlayDisplayNames;
+      }
+      if (overlayNames.length) {
+        snapLine += " Overlay names: " + overlayNames.join(", ") + " (not checked for currency).";
+      }
+      host.appendChild(el("p", "dc-panel__note", snapLine));
       host.appendChild(el("p", "dc-panel__note", SNAPSHOT_NOTE));
     }
     if (opts.identityCollision) {
@@ -1138,11 +1282,40 @@
     });
     host.appendChild(table);
 
+    var destModels = opts.destinationModels || ["AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS", "Self-Managed"];
+    var chooserWrap = el("div", "dc-chooser");
+    chooserWrap.id = "dc-model-chooser";
+    chooserWrap.appendChild(el("h3", "dc-chooser__title", CHOOSER_HEADING));
+    var chooserLab = el("label", "dc-field__label", opts.chooserLabel || CHOOSER_LABEL);
+    chooserLab.setAttribute("for", "dc-choose-model");
+    var chooser = el("select", "field__input");
+    chooser.id = "dc-choose-model";
+    chooser.setAttribute("aria-describedby", "dc-choose-model-help dc-choose-model-reason");
+    var emptyOpt = el("option", null, CHOOSER_PLACEHOLDER);
+    emptyOpt.value = "";
+    chooser.appendChild(emptyOpt);
+    destModels.forEach(function (id) {
+      var o = el("option", null, id === "Self-Managed" ? "Self-Managed (site extension)" : id);
+      o.value = id;
+      chooser.appendChild(o);
+    });
+    chooser.selectedIndex = 0;
+    var chooserHelp = el("p", "dc-panel__note", CHOOSER_HELP);
+    chooserHelp.id = "dc-choose-model-help";
+    var chooserReason = el("p", "dc-chooser__reason", CHOOSER_REASON);
+    chooserReason.id = "dc-choose-model-reason";
+    chooserWrap.appendChild(chooserLab);
+    chooserWrap.appendChild(chooser);
+    chooserWrap.appendChild(chooserHelp);
+    chooserWrap.appendChild(chooserReason);
+    host.appendChild(chooserWrap);
+
     var actions = el("div", "dc-actions");
     var create = el("button", "btn btn--primary", CREATE_LABEL);
     create.type = "button";
     create.id = "dc-preview-create";
     create.disabled = true;
+    create.setAttribute("aria-describedby", "dc-choose-model-reason");
     var cancel = el("button", "btn btn--ghost", CANCEL_LABEL);
     cancel.type = "button";
     cancel.id = "dc-preview-cancel";
@@ -1160,11 +1333,20 @@
       });
       return out;
     }
+    function transferredModelReady() {
+      var facts = selectedFacts();
+      return !!(facts.model && allowedValue(ADR_RT_MODELS, facts.model));
+    }
     function refresh() {
       var facts = selectedFacts();
       var n = ownNames(facts).length;
-      var blockedRequired = false;
-      create.disabled = n === 0 || blockedRequired;
+      var modelReady = transferredModelReady() || !!chooser.value;
+      chooserWrap.hidden = transferredModelReady();
+      if (transferredModelReady()) {
+        chooser.value = "";
+        chooser.removeAttribute("aria-invalid");
+      }
+      create.disabled = n === 0 || !modelReady;
       if (opts.identityCollision) {
         var ackBox = document.getElementById("dc-identity-ack");
         if (ackBox && !ackBox.checked) create.disabled = true;
@@ -1172,6 +1354,11 @@
     }
     rows.forEach(function (row) {
       if (boxes[row.field]) boxes[row.field].addEventListener("change", refresh);
+    });
+    chooser.addEventListener("change", function () {
+      if (!chooser.value) chooser.setAttribute("aria-invalid", "true");
+      else chooser.removeAttribute("aria-invalid");
+      refresh();
     });
     var ackBox = document.getElementById("dc-identity-ack");
     if (ackBox) ackBox.addEventListener("change", refresh);
@@ -1183,6 +1370,19 @@
         setError(live, "Check at least one fact before creating a record.", create);
         return;
       }
+      var writerFacts = {};
+      ownNames(facts).forEach(function (k) { writerFacts[k] = facts[k]; });
+      var moved = ownNames(facts);
+      var chosenModel = "";
+      if (!writerFacts.model) {
+        chosenModel = chooser.value;
+        if (!chosenModel) {
+          chooser.setAttribute("aria-invalid", "true");
+          setError(live, CHOOSER_INVALID, chooser);
+          return;
+        }
+        writerFacts.model = chosenModel;
+      }
       if (opts.identityCollision) {
         var ackNow = document.getElementById("dc-identity-ack");
         if (!ackNow || !ackNow.checked) {
@@ -1190,7 +1390,7 @@
           return;
         }
       }
-      if (opts.onCreate) opts.onCreate(facts, envelope, live);
+      if (opts.onCreate) opts.onCreate(writerFacts, envelope, live, { movedFacts: moved, chosenModel: chosenModel });
     });
     cancel.addEventListener("click", function () {
       host.hidden = true;
@@ -1248,30 +1448,57 @@
     };
   }
 
-  function storeFingerprint(store) {
+  function storeFingerprint(store, openRaw) {
     return JSON.stringify({
       activeId: store && typeof store.activeId === "string" ? store.activeId : "",
-      items: store && store.items ? store.items : {}
+      items: store && store.items ? store.items : {},
+      open: openRaw == null ? null : String(openRaw)
     });
   }
 
-  function createTabGuard(initialStore) {
+  function createTabGuard(initialStore, openRaw) {
     var loadedActiveId = "";
     var fingerprint = "";
     var stale = false;
-    function capture(store) {
+    function capturedOpen() {
+      try {
+        var prev = JSON.parse(fingerprint);
+        return Object.prototype.hasOwnProperty.call(prev, "open") ? prev.open : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    function capturedStore() {
+      try {
+        var prev = JSON.parse(fingerprint);
+        return {
+          activeId: typeof prev.activeId === "string" ? prev.activeId : "",
+          items: prev.items || {}
+        };
+      } catch (e) {
+        return { activeId: "", items: {} };
+      }
+    }
+    function capture(store, openNow) {
       loadedActiveId = store && typeof store.activeId === "string" ? store.activeId : "";
-      fingerprint = storeFingerprint(store);
+      fingerprint = storeFingerprint(store, openNow);
       stale = false;
     }
-    capture(initialStore || { activeId: "", items: {} });
+    capture(initialStore || { activeId: "", items: {} }, openRaw);
     return {
       capture: capture,
+      captureOpen: function (openNow) {
+        fingerprint = storeFingerprint(capturedStore(), openNow);
+      },
       loadedActiveId: function () { return loadedActiveId; },
       markStale: function () { stale = true; },
-      moved: function (store) {
+      moved: function (store, openNow) {
         if (stale) return true;
-        return storeFingerprint(store) !== fingerprint;
+        return storeFingerprint(store, openNow) !== fingerprint;
+      },
+      transferMoved: function (store) {
+        if (stale) return true;
+        return storeFingerprint(store, capturedOpen()) !== fingerprint;
       }
     };
   }
@@ -1331,10 +1558,12 @@
     try { ok.focus(); } catch (e) { /* ignore */ }
   }
 
-  function attachStorageGuard(recordsKey, guard, onStale) {
+  function attachStorageGuard(recordsKey, guard, onStale, extraKeys) {
     if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    var extras = extraKeys || [];
     window.addEventListener("storage", function (ev) {
-      if (ev.key === recordsKey || ev.key === null) {
+      var extraHit = extras.indexOf(ev.key) !== -1;
+      if (ev.key === recordsKey || ev.key === null || extraHit) {
         guard.markStale();
         if (typeof onStale === "function") onStale();
       }
@@ -1378,6 +1607,12 @@
     ARTIFACT_TYPE: ARTIFACT_TYPE,
     SCHEMA_VERSION: SCHEMA_VERSION,
     MATRIX_VERSION: MATRIX_VERSION,
+    TOOL_NAMES: TOOL_NAMES,
+    SNAP_ID_RE: SNAP_ID_RE,
+    OVERLAY_ID_RE: OVERLAY_ID_RE,
+    MSG_SCHEMA_10: MSG_SCHEMA_10,
+    MSG_SOURCE_SCHEMA_10: MSG_SOURCE_SCHEMA_10,
+    MSG_SCHEMA_OTHER: MSG_SCHEMA_OTHER,
     PRIVACY_NOTICE: PRIVACY_NOTICE,
     WORKING_BANNER: WORKING_BANNER,
     SNAPSHOT_NOTE: SNAPSHOT_NOTE,
@@ -1387,6 +1622,7 @@
     DELETE_REPORT_LABEL: DELETE_REPORT_LABEL,
     DELETE_RECORD_LABEL: DELETE_RECORD_LABEL,
     STALE_TAB_MESSAGE: STALE_TAB_MESSAGE,
+    CHOOSER_INVALID: CHOOSER_INVALID,
     REPORTS_KEY: REPORTS_KEY,
     DUTIES_KEY: DUTIES_KEY,
     ADR_RECORDS_KEY: ADR_RECORDS_KEY,
@@ -1400,6 +1636,7 @@
     snapshotPresent: snapshotPresent,
     cleanAdrRecord: cleanAdrRecord,
     cleanRtRecord: cleanRtRecord,
+    chosenAdrRtModel: chosenAdrRtModel,
     unassignedLayers: unassignedLayers,
     isProtectedRecord: isProtectedRecord,
     atomicTransaction: atomicTransaction,
