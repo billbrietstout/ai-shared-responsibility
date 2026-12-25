@@ -23,12 +23,12 @@ HELD = "working_" + "internal_gap_status"
 EMPTY_MANIFEST_SHA256 = (
     "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
 )
-PINNED_MONITOR = "0cdb1053f3cb9666968e952b671a828015bbd2da"
+PINNED_MONITOR = "0fc3f69f471caed8a44ff6befb3da9b548c6e6ed"
 PINNED_WHITEPAPERS_SHA256 = (
-    "e389562536a494958962a1c976f24a0224c24183736c921c8aa30f1d08083619"
+    "8fe222174122cb28a3ceef769905bf4f25072ec2d821534797978ff87b186563"
 )
 PINNED_SITE_INVENTORY_SHA256 = (
-    "af3fb8051a41b3886588ad6da73b1b782a498baaf6ce07dd11d725e938a60f70"
+    "36a71a4ed9e14faa2a5fd9e756daa98f8ae16a14f25eabec70231cabe2da85c9"
 )
 
 
@@ -581,19 +581,19 @@ class TestLivePin(unittest.TestCase):
         self.assertEqual(
             committed["site_inventory_sha256"], PINNED_SITE_INVENTORY_SHA256
         )
-        self.assertEqual(committed["computed_on"], "2026-12-24")
-        self.assertEqual(committed["corpus_cutoff"], "2026-12-23")
+        self.assertEqual(committed["computed_on"], "2026-12-25")
+        self.assertEqual(committed["corpus_cutoff"], "2026-12-25")
         self.assertEqual(committed["completeness_state"], "not_started")
-        self.assertEqual(committed["total_included"], 552)
+        self.assertEqual(committed["total_included"], 553)
         self.assertEqual(committed["cited_papers"], 70)
         self.assertEqual(committed["extracted"], 202)
-        self.assertEqual(committed["metadata_only"], 350)
+        self.assertEqual(committed["metadata_only"], 351)
         self.assertEqual(committed["full_read"], 0)
         self.assertEqual(committed["limited_read"], 0)
         self.assertEqual(committed["backfilled"], 0)
-        self.assertEqual(committed["pending"], 552)
+        self.assertEqual(committed["pending"], 553)
         self.assertEqual(committed["unverifiable"], 0)
-        self.assertEqual(committed["pending_without_record"], 552)
+        self.assertEqual(committed["pending_without_record"], 553)
         self.assertEqual(committed["secondary_summary_overlap"], 1)
         self.assertEqual(committed["assessment_record_count"], 0)
         self.assertEqual(committed["excluded_not_included"], 82)
