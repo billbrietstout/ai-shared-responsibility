@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic builder for the working research index (research layer).
 
-Reads repository data files and research/03-gap-mapping.md. Writes held
+Reads repository data files and .github/research/03-gap-mapping.md. Writes held
 artifacts under .github/research-index/ (not published by GitHub Pages).
 Does not change live site pages or data/sources.json. Gate G10 publication
 hold stays in force.
@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_REPO = os.path.dirname(HERE)
-GAP_MD = os.path.join(DEFAULT_REPO, "research", "03-gap-mapping.md")
+GAP_MD = os.path.join(DEFAULT_REPO, ".github", "research", "03-gap-mapping.md")
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
@@ -233,7 +233,7 @@ def main(argv=None):
     args = parse_args(argv)
     repo = os.path.abspath(args.repo_root)
     data_dir = os.path.join(repo, "data")
-    gap_md = args.gap_md or os.path.join(repo, "research", "03-gap-mapping.md")
+    gap_md = args.gap_md or os.path.join(repo, ".github", "research", "03-gap-mapping.md")
     out_dir = args.out_dir or cx.research_index_dir(repo)
     os.makedirs(out_dir, exist_ok=True)
     out_index = os.path.join(out_dir, "research-index.json")
@@ -799,7 +799,7 @@ def main(argv=None):
             "schema_version": SCHEMA_VERSION,
             "index_version": INDEX_VERSION,
             "built_on": BUILT_ON,
-            "spec_reference": "research/03-gap-mapping.md Version 0.4; S24 research provenance Revision 2",
+            "spec_reference": ".github/research/03-gap-mapping.md Version 0.4; S24 research provenance Revision 2",
             "publication_hold": True,
             "gate_g10_status": "held-local-staging-only",
             "repo_commit": commit,

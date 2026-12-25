@@ -6,7 +6,7 @@
     <title>Whitepaper Assessment Prompt Changelog: CoSAI SRF</title>
     <meta
       name="description"
-      content="What changed in whitepaper assessment prompt v2.2, v2.1, and v2.0, and which older assessment reports stay valid."
+      content="What changed in whitepaper assessment prompt v2.3, v2.2, v2.1, and v2.0, and which older assessment reports stay valid."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="stylesheet" href="/shared/styles.css" />
@@ -43,7 +43,7 @@
   "@type": "TechArticle",
   "name": "Whitepaper Assessment Prompt Changelog",
   "url": "https://aisharedresponsibility.com/assess/whitepaper-assessment/changes/",
-  "description": "What changed in whitepaper assessment prompt v2.2, v2.1, and v2.0, and which older assessment reports stay valid.",
+  "description": "What changed in whitepaper assessment prompt v2.3, v2.2, v2.1, and v2.0, and which older assessment reports stay valid.",
   "publisher": {
     "@type": "Organization",
     "name": "AI Shared Responsibility",
@@ -57,7 +57,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Whitepaper Assessment Prompt Changelog: CoSAI SRF" />
-    <meta property="og:description" content="What changed in whitepaper assessment prompt v2.2, v2.1, and v2.0, and which older assessment reports stay valid." />
+    <meta property="og:description" content="What changed in whitepaper assessment prompt v2.3, v2.2, v2.1, and v2.0, and which older assessment reports stay valid." />
     <meta property="og:url" content="https://aisharedresponsibility.com/assess/whitepaper-assessment/changes/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -80,14 +80,41 @@
         <span class="page-hero__eyebrow"><a href="/assess/">Assess</a> / Whitepaper assessment</span>
         <h1 class="page-hero__title">Whitepaper assessment changelog</h1>
         <p class="page-hero__lede">
-          Prompt versions 2.2, 2.1, and 2.0, plus catalog-data refreshes that
+          Prompt versions 2.3, 2.2, 2.1, and 2.0, plus catalog-data refreshes that
           affect what those prompts check. The live prompt is
-          <a href="/assess/whitepaper-assessment/">v2.2</a>.
+          <a href="/assess/whitepaper-assessment/">v2.3</a>.
         </p>
       </div>
     </header>
 
     <main id="main" class="page-body">
+      <h2 class="section-label">What changed in 2.3</h2>
+      <p class="lede-p">
+        Prompt v2.3, December 2026, replaces field-wide blind-spot wording
+        for <code>gap_index</code> with owner-approved coverage-note language.
+        An assessment produced under 2.2 stays valid; it used the same mapping
+        steps and treated <code>gap_index</code> as notes, not as a defect in
+        the paper under review.
+      </p>
+      <div class="table-scroll">
+        <table class="tier-table">
+          <caption>Prompt changes in version 2.3</caption>
+          <thead>
+            <tr><th scope="col">Change</th><th scope="col">Reason</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="tier">Neutral <code>gap_index</code> coverage notes</td>
+              <td>The live prompt and catalog description now say these are coverage notes from the cited sources, not verified claims that a capability is absent. The monitored corpus is not yet fully assessed. Do not use these notes alone to identify a research gap.</td>
+            </tr>
+            <tr>
+              <td class="tier">Prompt text SHA-256</td>
+              <td>SHA-256 of the rendered v2.3 prompt is <code>a0c1b12ee08aa7a445180f4639a4deae656a2d276b0d8678b3558da2043b39b0</code>. Method: UTF-8 encoding of the browser <code>textContent</code> of <code>#assess-block pre</code> on <code>/assess/whitepaper-assessment/</code> (the same string the Copy button writes). Newlines are the LF characters already in that text node. HTML tags inside the <code>pre</code> (inventory count spans) are not hashed; only their rendered text is. No BOM, no trailing newline added beyond what <code>textContent</code> returns.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
       <h2 class="section-label">Catalog data, 2026-10-30</h2>
       <p class="lede-p">
         The assessment prompt version stays at 2.2. The catalogs it fetches

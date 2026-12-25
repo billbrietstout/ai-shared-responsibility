@@ -553,7 +553,7 @@ class ForbiddenPathTests(unittest.TestCase):
             ROOT / ".github" / "workflows" / "verify.yml",
             ROOT / "data" / "research-provenance-overlay.json",
             ROOT / "data" / "research-provenance-schedule.json",
-            ROOT / "research" / "03-gap-mapping.md",
+            ROOT / ".github" / "research" / "03-gap-mapping.md",
         ]
         for path in roots:
             text = path.read_text(encoding="utf-8")

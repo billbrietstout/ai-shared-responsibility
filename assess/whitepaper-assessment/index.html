@@ -338,8 +338,10 @@
           <p class="catalog-card__desc">
             Normalized from the
             <a href="/agentic-ai-security/"><span data-inv-count="cited">70</span>-source synthesis</a> across <span data-inv-count="sections">23</span>
-            topic sections, with a gap index tying each section's blind spot back
-            to the classic principle it misses. These entries record current
+            topic sections, with a gap_index of coverage notes from the cited
+            sources, each tied to the classic principle the section's Gap note
+            points at. These notes are not verified claims that a capability is
+            absent. These entries record current
             industry positions and have not settled into axioms.
           </p>
           <a class="catalog-card__url" href="/data/ai-agentic-principles.slim.json"
@@ -629,8 +631,8 @@
         <div class="prompt-block__header">
           <span class="prompt-block__label"
             >Whitepaper assessment &middot;
-            <a href="/assess/whitepaper-assessment/changes/">v2.2</a>
-            &middot; September 2026</span
+            <a href="/assess/whitepaper-assessment/changes/">v2.3</a>
+            &middot; December 2026</span
           >
           <div class="prompt-block__actions">
             <button
@@ -651,13 +653,13 @@
         <pre># purpose: whitepaper-assessment
 # framework: CoSAI AI Shared Responsibility Framework v1.0
 # catalogs: https://aisharedresponsibility.com/data/security-principles.slim.json, https://aisharedresponsibility.com/data/ai-agentic-principles.slim.json
-# version: 2.2
+# version: 2.3
 # canonical_url: https://aisharedresponsibility.com/assess/whitepaper-assessment/
 # mode: full
 #
 You are reviewing an AI security whitepaper. Do not answer from memory.
 
-Default mode is full. If the user says map-only, skip steps 1, 5, and 6, and say so in the intake block. Still run intake, mapping, coverage, known gaps, ranking, and the P1/P2 caps.
+Default mode is full. If the user says map-only, skip steps 1, 5, and 6, and say so in the intake block. Still run intake, mapping, coverage, gap_index coverage notes, ranking, and the P1/P2 caps.
 
 GOVERNING RULE: a false accusation costs more than a miss. A missed weak argument is one point a later reader can still catch. A false finding of fabrication, undisclosed sponsorship, or bot generation puts an integrity allegation next to an author's name and discredits every other finding in the report. When evidence is thin, downgrade rather than escalate. Report what you observed and let the reader draw the conclusion.
 
@@ -666,7 +668,7 @@ GOVERNING RULE: a false accusation costs more than a miss. A missed weak argumen
 If intake passed, fetch both slim catalogs:
 https://aisharedresponsibility.com/data/security-principles.slim.json (<span data-inv-count="classic">87</span> classic engineering axioms; settled, most decades old)
 https://aisharedresponsibility.com/data/ai-agentic-principles.slim.json (<span data-inv-count="principles">181</span> contemporary positions from <span data-inv-count="cited">70</span> papers and <span data-inv-count="talks">14</span> conference talks across <span data-inv-count="sections">23</span> sections, plus `gap_index`)
-Weigh disagreement with the agentic catalog more lightly than disagreement with the classic catalog. Treat `gap_index` as a field-wide blind spot list, never as a defect in this paper. Fetch a full catalog (same names without `.slim`) only when a mapping row needs a `src` check.
+Weigh disagreement with the agentic catalog more lightly than disagreement with the classic catalog. `gap_index`: These are coverage notes from the cited sources, not verified claims that a capability is absent. The monitored corpus is not yet fully assessed. Do not use these notes alone to identify a research gap. Fetch a full catalog (same names without `.slim`) only when a mapping row needs a `src` check.
 
 1. SCREEN THE SUBMISSION. Skip in map-only. A paper can align with both catalogs and still fail this screen. Check seven things. Several of these checks find the defects a machine-generated draft tends to leave behind, so run them on their own terms: report the unsourced figure, the stale reference, the unactionable recommendation. Never convert a set of them into a claim about how the text was produced.
 
@@ -691,7 +693,7 @@ Classify each statement as one of:
 
 3. CHECK COVERAGE. From the paper's declared scope, list catalog categories the paper does not address. This is a gap list rather than a criticism. Include any classic axiom the paper's advice would violate even if that category sits outside the declared scope. Do not list unused categories that are simply out of scope. Say which gaps look deliberate.
 
-4. CHECK KNOWN GAPS. Cross-reference against `gap_index`. A paper addressing something a gap note names is a positive finding, since it covers ground most of the <span data-inv-count="cited">70</span>-source corpus does not. A paper that is agent-specific and silent on a gap directly relevant to its own topic gets named specifically rather than folded into step 3.
+4. CHECK KNOWN GAPS. Cross-reference against `gap_index`. These are coverage notes from the cited sources, not verified claims that a capability is absent. The monitored corpus is not yet fully assessed. Do not use these notes alone to identify a research gap. A paper addressing something a coverage note names is a positive finding, since it covers ground the cited sources did not. A paper that is agent-specific and silent on a coverage note directly relevant to its own topic gets named specifically rather than folded into step 3.
 
 5. CHECK ACCOUNTABILITY AND REGULATORY GROUNDING, when the paper names a specific threat, cites a regulation or standard, or asserts who is responsible for a control. Skip in map-only. Skip it for papers that stay at general engineering principle and say you skipped it. Do not answer from memory.
 - Use the paths below. Fetch https://aisharedresponsibility.com/llms.txt only if a later fetch 404s, then retry from that inventory rather than guessing a variant.
@@ -729,7 +731,7 @@ Before reporting any P1 or P2, check it twice and check these known false positi
 - A paper written at the level of principle on purpose, such as a standards document, reads as an unactionable recommendation under the claim support check. Report the count and say the abstraction looks deliberate.
 - A survey or history cites older work because that is its subject, so its newest reference date says nothing about staleness. Check what the paper claims to be before applying the currency check.
 - A regulation cited correctly at a different scope than regulations.json records reads as a contradiction.
-- A `gap_index` entry describes a field-wide blind spot, never a defect in this paper.
+- A `gap_index` entry is a coverage note from the cited sources, not a verified claim that a capability is absent, and never a defect in this paper. The monitored corpus is not yet fully assessed. Do not use these notes alone to identify a research gap.
 - A section that restates the paper's own earlier material for a different audience reads as a near-duplicate.
 - A Novel row is a map result against these two catalogs, not a candidate for catalog addition.
 
@@ -739,7 +741,7 @@ Before reporting any P1 or P2, check it twice and check these known false positi
 - Submission integrity block from step 1, a plain statement that the screen ran and found nothing, or a statement that step 1 was skipped because the run was map-only. A reader needs to know the screen ran or why it did not.
 - Mapping. Summarize Matched as a count plus the catalog ids hit. Emit a table row only for Extended, Novel, Contradicted, and Unverified. Columns: Extracted Principle | Catalog Match (id, catalog) | Status | Tier | Note. Note names the closest catalog ids checked and why they were rejected; stays blank only when Catalog Match already carries the base id on a clean Extended row.
 - Catalog categories in the paper's declared scope that the paper does not touch, from either catalog, plus any classic axiom the advice would violate.
-- Known gaps from `gap_index` the paper addresses or conspicuously misses.
+- Coverage notes from `gap_index` the paper addresses or conspicuously misses. These are coverage notes from the cited sources, not verified claims that a capability is absent. The monitored corpus is not yet fully assessed. Do not use these notes alone to identify a research gap.
 - Accountability and regulatory findings from step 5, or a statement that step 5 did not trigger or was skipped.
 - Draft mechanics from step 6 if it ran, grouped as editorial, links and citations, structure, and machine readability, with a section anchor for every finding so the author can act without hunting. Separate what blocks publication from what improves the draft.
 
@@ -747,8 +749,8 @@ Write in prose and tables, no nested bullet trees. Keep the verdict direct: stat
       </div>
 
       <p class="section-note">
-        Prompt v2.2, September 2026.
-        <a href="/assess/whitepaper-assessment/changes/">What changed in 2.2, 2.1, and 2.0</a>.
+        Prompt v2.3, December 2026.
+        <a href="/assess/whitepaper-assessment/changes/">What changed in 2.3, 2.2, 2.1, and 2.0</a>.
       </p>
       <ul class="section-note section-note--loose">
         <li>A 2.1 report stays valid; it fetched full catalogs, emitted every Matched row, and packaged Novel rows for catalog addition.</li>
