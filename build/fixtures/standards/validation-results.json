@@ -52,13 +52,13 @@
     "passed": true,
     "files": {
       "policies.generated.json": {
-        "sha256": "4b706bd1a22b5b74e71cd5af4d32c5aa8b29af7149575e5046fabd1cc0fb2f52",
+        "sha256": "ed1da12e5c71ddb208d12797d6d852034c09c5440d9e354e79ae587d11d26f2e",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
       },
       "standards.generated.json": {
-        "sha256": "6e99aa50c3b5cf596bcdbf9b5985575c19ab014833e0d4fef4fffbc223baf90d",
+        "sha256": "23fde3a46cd8450a0c95dbcc230fb107a0eba0aee24dd1b5792f964a0f2b991b",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
@@ -70,19 +70,19 @@
         "identical": true
       },
       "standards.rendered.md": {
-        "sha256": "65c226b6a71281dca216cc909c3f3075d5c38abd0ef56940993b724a908e8a25",
+        "sha256": "f129896eea5aaf183fa2279d909bc3810a9f8d72c581124cc6936f2f635a3350",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
       },
       "policy.example.json": {
-        "sha256": "af0e469820809f7ecf84723e3e70c763f1ad7f3962225894c4ea84b813205f06",
+        "sha256": "db79f18261470a802b5c53c53803aad26a3fb0fb245ed26f9d5d1798b410e837",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
       },
       "standard.example.json": {
-        "sha256": "2ac80536cc6342555520579b2549de2fa0d7c221d39ae9a13c43371fc21aad42",
+        "sha256": "b5154129fc4e358850d948a6196376d527ce64f3e3a165738175ed97eac59413",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
@@ -95,6 +95,12 @@
     "stdout": "ok",
     "stderr": ""
   },
+  "freshness_check_cli": {
+    "passed": true,
+    "returncode": 0,
+    "stdout": "{\n  \"passed\": true,\n  \"failure_count\": 0,\n  \"listed_count\": 2,\n  \"report\": \"build/fixtures/standards/standards-freshness-report.json\",\n  \"run_date\": \"2026-12-25\",\n  \"hti5_removal_date\": \"2026-12-28\"\n}\nok",
+    "stderr": ""
+  },
   "policy_pyramid_export_tokens": {
     "export_contract_tokens_present": true,
     "missing_tokens": [],
@@ -105,13 +111,13 @@
     "errors": []
   },
   "mutation_matrix_summary": {
-    "total": 48,
-    "rejected": 48,
-    "layer_matched": 48,
-    "passed": 48,
+    "total": 111,
+    "rejected": 111,
+    "layer_matched": 111,
+    "passed": 111,
     "by_layer": {
-      "json_schema": 25,
-      "semantic_validator": 23
+      "json_schema": 43,
+      "semantic_validator": 68
     },
     "by_finding": {
       "P1": 6,
@@ -123,7 +129,8 @@
       "Rev4-Fix1": 3,
       "Rev4-Fix2": 3,
       "Rev4-Fix3": 2,
-      "Rev4-Opt": 3
+      "Rev4-Opt": 3,
+      "A2": 63
     }
   },
   "all_passed": true

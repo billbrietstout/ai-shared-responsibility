@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aisharedresponsibility.com/schemas/policy.schema.json",
   "title": "Artificial Intelligence Shared Responsibility Policy Document Schema",
-  "description": "Data-driven schema for organizational artificial intelligence (AI) policy documents aligned with SysAdmin, Audit, Network, and Security (SANS) Institute policy sections (Purpose, Scope, Policy, Enforcement and Exceptions, Revision History). Separates canonical data from organization-local overlays. Revision 4 (S17) resolves GPT-001 findings P1 through P6 and Security Lead's four bounded review fixes. Schema version 0.5.0 (Wave A step A1) accepts 0.4.0 and 0.5.0 and adds Self-Managed and Federated-Consortium to the operating model list. Shared is never an allowed operating model value.",
+  "description": "Data-driven schema for organizational artificial intelligence (AI) policy documents aligned with SysAdmin, Audit, Network, and Security (SANS) Institute policy sections (Purpose, Scope, Policy, Enforcement and Exceptions, Revision History). Schema version 0.5.0 (Wave A) accepts 0.4.0 and 0.5.0. Shared is never an allowed operating model value.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -102,6 +102,41 @@
     },
     "customer_local": {
       "$ref": "#/$defs/customer_local"
+    },
+    "dataset_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "state_as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "changelog": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "content_digest"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "content_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -227,6 +262,7 @@
             "control",
             "customer_demand",
             "company_interest",
+            "governance_charter",
             "other"
           ]
         },
@@ -240,6 +276,8 @@
           "enum": [
             "data/regulations.json",
             "tools/policy-pyramid/data.json",
+            "data/tapestry-controls.json",
+            "data/layers.json",
             "none"
           ]
         },
@@ -270,6 +308,7 @@
             "binding_instrument",
             "voluntary_standard",
             "catalog",
+            "governance_instrument",
             "unresolved"
           ],
           "description": "Classifies binding instruments, voluntary standards, and catalogs separately using data/regulations.json source_kind."
@@ -281,6 +320,84 @@
             "unresolved"
           ],
           "description": "A key match establishes instrument identity only and does not infer legal applicability, mandatory force, or an approved policy-to-control link."
+        },
+        "lifecycle_state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending_effective_date",
+            "superseded",
+            "deprecated"
+          ]
+        },
+        "effective_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "effective_date_status": {
+          "type": "string",
+          "enum": [
+            "stated",
+            "none_draft",
+            "none_proposed",
+            "unconfirmed"
+          ]
+        },
+        "instrument_publication_status": {
+          "type": "string"
+        },
+        "state_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "successor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "published_source",
+            "site_defined",
+            "site_synthesized"
+          ]
+        },
+        "instrument_identity_provenance": {
+          "type": "string",
+          "enum": [
+            "published_source",
+            "site_defined",
+            "site_synthesized"
+          ]
+        },
+        "locator_status": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "approximate",
+            "unverified"
+          ]
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "watchlist": {
+          "$ref": "#/$defs/watchlist"
+        },
+        "instrument_last_verified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
         }
       },
       "allOf": [
@@ -301,14 +418,17 @@
               "registry": {
                 "enum": [
                   "data/regulations.json",
-                  "tools/policy-pyramid/data.json"
+                  "tools/policy-pyramid/data.json",
+                  "data/tapestry-controls.json",
+                  "data/layers.json"
                 ]
               },
               "instrument_classification": {
                 "enum": [
                   "binding_instrument",
                   "voluntary_standard",
-                  "catalog"
+                  "catalog",
+                  "governance_instrument"
                 ]
               },
               "resolution_scope": {
@@ -372,7 +492,8 @@
             "calendar_cadence",
             "event_triggered",
             "continuous",
-            "elapsed_duration"
+            "elapsed_duration",
+            "tier_defined"
           ]
         },
         "unit": {
@@ -437,6 +558,10 @@
         },
         "source": {
           "$ref": "#/$defs/source_ref"
+        },
+        "source_param_type": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "allOf": [
@@ -1370,6 +1495,103 @@
           "additionalProperties": true
         }
       }
+    },
+    "watchlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flag",
+        "note",
+        "last_review_date",
+        "review_state"
+      ],
+      "properties": {
+        "flag": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "last_review_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "review_state": {
+          "type": "string",
+          "enum": [
+            "not_reviewed",
+            "reviewed"
+          ]
+        }
+      }
+    },
+    "clause_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verified_on",
+        "review_interval_days"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "verified"
+          ]
+        },
+        "verified_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "review_interval_days": {
+          "type": "integer",
+          "const": 7
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unverified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verified_on": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "verified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verified_on": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

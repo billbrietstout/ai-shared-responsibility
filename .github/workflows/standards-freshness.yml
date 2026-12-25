@@ -1,0 +1,27 @@
+name: Standards source freshness
+
+# Weekly check for pending and removal dates, register wording, and source
+# links used by the Policy and Standard catalog. Read-only. Opens no issue
+# or pull request. Makes no language model calls. Scheduled workflows run
+# from the default branch, so this starts once Wave A is merged to develop.
+
+on:
+  schedule:
+    - cron: "0 5 * * 5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Check standards source freshness
+        run: python3 build/check_standards_freshness.py

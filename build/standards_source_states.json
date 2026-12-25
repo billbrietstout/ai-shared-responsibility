@@ -1,0 +1,347 @@
+{
+  "schema_version": "0.5.0",
+  "state_as_of": "2026-12-25",
+  "description": "Reviewed source-state table for Policy and Standard driver references. Quoted text must remain present in the named live source. Output state follows state_as_of, not the clock.",
+  "quote_notes": [
+    "Plan Section 6.5 quoted naic-ai-eval-tool version 4.0 (draft, optional supplemental exhibits). Live develop 2bc67521 version is 7.0 (adopted 2026-12-14; optional supplemental exhibits). This table quotes the live string and treats the entry as reviewed-current (active), not draft.",
+    "Plan Section 6.5 quoted onc-hti-1 before S52. Live scope cites 91 FR 67916 and 91 FR 81404 and last_verified 2026-12-24. This table quotes the live strings.",
+    "Manufacturing header live text is 'The general application date of Regulation (EU) 2023/1230 is January 20, 2027' rather than the shorter plan phrase 'applies from January 20, 2027'."
+  ],
+  "keyword_watch": [
+    "draft",
+    "proposed",
+    "applies from",
+    "superseded",
+    "rescinded",
+    "suspended",
+    "revises"
+  ],
+  "rows": [
+    {
+      "id": "eu-machinery-regulation",
+      "kind": "register",
+      "quoted_text": "Applies from January 2027",
+      "quote_source": "data/regulations.json items[eu-machinery-regulation].scope",
+      "secondary_quoted_text": "January 20, 2027",
+      "secondary_quote_source": "data/manufacturing-controls.json regulatory_context",
+      "lifecycle_state": "pending_effective_date",
+      "effective_date": "2027-01-20",
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "Applies from January 20, 2027 (EU Machinery Regulation)",
+      "gap": "cites_pending_instrument",
+      "pending_or_removal_date": "2027-01-20"
+    },
+    {
+      "id": "eu-ai-act",
+      "kind": "register",
+      "quoted_text": "apply from 2 December 2027 for Annex III systems and from 2 August 2028 for Annex I product systems",
+      "quote_source": "data/regulations.json items[eu-ai-act].scope",
+      "lifecycle_state": "pending_effective_date",
+      "effective_date": null,
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "By provision; see provision_rules",
+      "gap": null,
+      "provision_rules": [
+        {
+          "id": "eu-ai-act-ch3-s1-s3",
+          "articles": [
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27
+          ],
+          "annexes": [
+            "III",
+            "IV"
+          ],
+          "lifecycle_state": "pending_effective_date",
+          "effective_date": "2027-12-02",
+          "effective_date_status": "stated",
+          "state_label": "High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028",
+          "gap": "cites_pending_instrument"
+        },
+        {
+          "id": "eu-ai-act-held",
+          "articles": [
+            43,
+            47,
+            49,
+            72,
+            73,
+            86
+          ],
+          "annexes": [
+            "VI",
+            "VII"
+          ],
+          "lifecycle_state": "pending_effective_date",
+          "effective_date": null,
+          "effective_date_status": "unconfirmed",
+          "state_label": "Acts on high-risk systems; official date unconfirmed pending reviewer check of Articles 43, 47, 49, 72, 73, and 86",
+          "gap": "effective_date_unconfirmed"
+        },
+        {
+          "id": "eu-ai-act-active",
+          "articles": [
+            4,
+            51,
+            52,
+            53
+          ],
+          "annexes": [],
+          "lifecycle_state": "active",
+          "effective_date": null,
+          "effective_date_status": "stated",
+          "state_label": "Article in force (Articles 4, 51, 52, 53)",
+          "gap": null
+        }
+      ]
+    },
+    {
+      "id": "naic-ai-eval-tool",
+      "kind": "reviewed_current",
+      "quoted_text": "7.0 (adopted 2026-12-14; optional supplemental exhibits)",
+      "quote_source": "data/regulations.json items[naic-ai-eval-tool].version",
+      "lifecycle_state": "active",
+      "effective_date": "2026-12-14",
+      "effective_date_status": "stated",
+      "instrument_publication_status": "adopted_optional",
+      "state_label": "NAIC AI Risk Evaluation Supplement 7.0 adopted 14 December 2026; optional examiner supplement, not a model law",
+      "gap": null,
+      "plan_mismatch": "Section 6.5 quoted version 4.0 (draft, optional supplemental exhibits) and would have applied pending_effective_date / none_draft / cites_draft_instrument. Live text is adopted 7.0."
+    },
+    {
+      "id": "fda-tplc",
+      "kind": "register",
+      "quoted_text": "Draft guidance, January 2025",
+      "quote_source": "data/regulations.json items[fda-tplc].version",
+      "lifecycle_state": "pending_effective_date",
+      "effective_date": null,
+      "effective_date_status": "none_draft",
+      "instrument_publication_status": "draft",
+      "state_label": "FDA TPLC draft guidance, January 2025",
+      "gap": "cites_draft_instrument"
+    },
+    {
+      "id": "nistir-8605a",
+      "kind": "register",
+      "quoted_text": "pre-draft",
+      "quote_source": "data/regulations.json items[nistir-8605a].version",
+      "lifecycle_state": "pending_effective_date",
+      "effective_date": null,
+      "effective_date_status": "none_draft",
+      "instrument_publication_status": "pre-draft",
+      "state_label": "NISTIR 8605A pre-draft (COSIS); state applies on the pending_mappings record",
+      "gap": "cites_draft_instrument",
+      "applies_to": "pending_mappings"
+    },
+    {
+      "id": "nist-cyber-ai-profile",
+      "kind": "register",
+      "quoted_text": "draft",
+      "quote_source": "data/regulations.json items[nist-cyber-ai-profile].lifecycle",
+      "lifecycle_state": "pending_effective_date",
+      "effective_date": null,
+      "effective_date_status": "none_draft",
+      "instrument_publication_status": "draft",
+      "state_label": "NIST IR 8596 Cyber AI Profile preliminary draft; state applies on the pending_mappings record",
+      "gap": "cites_draft_instrument",
+      "applies_to": "pending_mappings"
+    },
+    {
+      "id": "dodi-5000-89",
+      "kind": "register",
+      "quoted_text": "OT&E and LFT&E content superseded by DoDI 5000.98 (2024-12-09)",
+      "quote_source": "data/regulations.json items[dodi-5000-89].version",
+      "lifecycle_state": "active",
+      "effective_date": null,
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "DoDI 5000.89 remains for non-OT&E/LFT&E segments; OT&E and LFT&E superseded by DoDI 5000.98 (9 December 2024)",
+      "gap": "cites_superseded_content",
+      "successor": "DoDI 5000.98",
+      "segment_rules": [
+        {
+          "id": "dodi-5000-89-ote-lfte",
+          "controls": [
+            "SRF-L3-TEVV-001",
+            "SRF-L5-OPS-006"
+          ],
+          "sections": [
+            "6.4",
+            "4.4.d"
+          ],
+          "lifecycle_state": "superseded",
+          "successor": "DoDI 5000.98",
+          "state_label": "OT&E and LFT&E content superseded by DoDI 5000.98 (9 December 2024)",
+          "gap": "cites_superseded_content"
+        }
+      ]
+    },
+    {
+      "id": "onc-hti-1",
+      "kind": "register",
+      "quoted_text": "effective December 28, 2026",
+      "quote_source": "data/regulations.json items[onc-hti-1].scope",
+      "secondary_quoted_text": "91 FR 67916",
+      "lifecycle_state": "active",
+      "effective_date": "2026-12-28",
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "ONC HTI-1 as amended by HTI-5 (91 FR 67916), Instruction 11 effective December 28, 2026",
+      "gap": null,
+      "pending_or_removal_date": "2026-12-28",
+      "last_verified_live": "2026-12-24",
+      "live_also_quotes": "91 FR 81404",
+      "hti5_removal_date": "2026-12-28",
+      "removed_paragraph_controls": [
+        "SRF-L2-VV-001",
+        "SRF-L5-VV-001",
+        "SRF-L2-PMS-001",
+        "SRF-L3-PMS-001",
+        "SRF-L5-PMS-001",
+        "SRF-L1-HOR-002",
+        "SRF-L3-DEV-002"
+      ],
+      "mislocated_content_controls": [
+        "SRF-L5-DEV-001",
+        "SRF-L2-DEV-001",
+        "SRF-L2-DEV-002",
+        "SRF-L2-VV-002"
+      ],
+      "remaining_b11_controls": [
+        "SRF-L1-DEV-002",
+        "SRF-L1-HOR-003",
+        "SRF-L3-DEV-001"
+      ],
+      "before_removal": {
+        "lifecycle_state": "active",
+        "effective_date": "2026-12-28",
+        "state_label": "Removed effective December 28, 2026 (HTI-5, 91 FR 67916)",
+        "gap_removed": "cites_superseded_content",
+        "gap_d1": "locator_unverified"
+      },
+      "from_removal": {
+        "lifecycle_state": "superseded",
+        "successor": null,
+        "effective_date": "2026-12-28",
+        "state_label": "Removed by HTI-5 effective December 28, 2026 (91 FR 67916)",
+        "gap_removed": "cites_superseded_content",
+        "gap_d1": "locator_unverified"
+      },
+      "remaining_label": "Section 170.315(b)(11) amended effective December 28, 2026; content not yet rechecked",
+      "remaining_gap": "amended_provision_content_check"
+    },
+    {
+      "id": "tapestry-proposed-records",
+      "kind": "governance",
+      "quoted_text": "Proposed",
+      "quote_source": "Tapestry TAP-001, TAP-003, TAP-004, TAP-008, TAP-010 Status field (Wave C source_documents)",
+      "lifecycle_state": "pending_effective_date",
+      "effective_date": null,
+      "effective_date_status": "none_proposed",
+      "instrument_publication_status": "proposed",
+      "state_label": "Tapestry TAP-001, TAP-003, TAP-004, TAP-008, TAP-010 Status: Proposed",
+      "gap": "cites_proposed_document",
+      "records": [
+        "TAP-001",
+        "TAP-003",
+        "TAP-004",
+        "TAP-008",
+        "TAP-010"
+      ]
+    },
+    {
+      "id": "hipaa-security-rule",
+      "kind": "reviewed_current",
+      "quoted_text": "update proposed 2025-01-06 (not final)",
+      "quote_source": "data/regulations.json items[hipaa-security-rule].version",
+      "lifecycle_state": "active",
+      "effective_date": null,
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "HIPAA Security Rule in force; proposed 2025 update is not final",
+      "gap": null
+    },
+    {
+      "id": "gdpr",
+      "kind": "reviewed_current",
+      "quoted_text": "Those proposals are not law",
+      "quote_source": "data/regulations.json items[gdpr].scope",
+      "lifecycle_state": "active",
+      "effective_date": null,
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "GDPR in force; Digital Omnibus proposals are not law",
+      "gap": null
+    },
+    {
+      "id": "sr-26-2",
+      "kind": "reviewed_current",
+      "quoted_text": "superseding SR 11-7 (2011) and SR 21-8",
+      "quote_source": "data/regulations.json items[sr-26-2].scope",
+      "lifecycle_state": "active",
+      "effective_date": "2026-04-17",
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "SR 26-2 supersedes SR 11-7 and SR 21-8; current MRM guidance",
+      "gap": null
+    },
+    {
+      "id": "nist-sp-800-63-4",
+      "kind": "reviewed_current",
+      "quoted_text": "Supersedes SP 800-63-3 as of 2025-08-01",
+      "quote_source": "data/regulations.json items[nist-sp-800-63-4].scope",
+      "lifecycle_state": "active",
+      "effective_date": "2025-08-01",
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "NIST SP 800-63-4 current; supersedes SP 800-63-3",
+      "gap": null
+    },
+    {
+      "id": "dod-rai-strategy",
+      "kind": "reviewed_current",
+      "quoted_text": "revises responsible-AI contracting language",
+      "quote_source": "data/regulations.json items[dod-rai-strategy].scope",
+      "lifecycle_state": "active",
+      "effective_date": null,
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "2022 pathway; treat as historical context while a January 2026 strategy is put into effect",
+      "gap": null
+    },
+    {
+      "id": "cmmc-2-0",
+      "kind": "reviewed_current",
+      "quoted_text": "suspended CMMC Phase II",
+      "quote_source": "data/regulations.json items[cmmc-2-0].scope",
+      "lifecycle_state": "active",
+      "effective_date": null,
+      "effective_date_status": "stated",
+      "instrument_publication_status": "final",
+      "state_label": "Phase II suspended July 13, 2026; Phase I self-assessment requirements remain",
+      "gap": null
+    }
+  ]
+}

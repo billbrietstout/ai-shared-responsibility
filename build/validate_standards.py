@@ -10,23 +10,24 @@ import os
 import re
 import subprocess
 import sys
+from datetime import date
 from jsonschema import Draft202012Validator, FormatChecker
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import standards_rules as rules  # noqa: E402
+
+ROOT = os.path.dirname(HERE)
 FIXTURES = os.path.join(ROOT, "build", "fixtures", "standards")
 SCHEMA_DIR = os.path.join(ROOT, "schemas")
-SCHEMA_VERSION_OUTPUT = "0.5.0"
-ALLOWED_SCHEMA_VERSIONS = ("0.4.0", "0.5.0")
-ALLOWED_OPERATING_MODELS = [
-    "AI-SaaS",
-    "AI-PaaS",
-    "Agent-PaaS",
-    "IaaS",
-    "Self-Managed",
-    "Federated-Consortium",
-]
-COSAI_CORE_MODELS = {"AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS"}
-SITE_EXTENSION_MODELS = {"Self-Managed", "Federated-Consortium"}
+DATA_STANDARDS = os.path.join(ROOT, "data", "standards")
+SCHEMA_VERSION_OUTPUT = rules.SCHEMA_VERSION_OUTPUT
+ALLOWED_SCHEMA_VERSIONS = rules.ALLOWED_SCHEMA_VERSIONS
+ALLOWED_OPERATING_MODELS = rules.ALLOWED_OPERATING_MODELS
+COSAI_CORE_MODELS = rules.COSAI_CORE_MODELS
+SITE_EXTENSION_MODELS = rules.SITE_EXTENSION_MODELS
 
 SECTOR_FILES = [
     "data/finance-controls.json",
@@ -37,17 +38,6 @@ SECTOR_FILES = [
     "data/public-sector-controls.json",
     "data/tapestry-controls.json",
 ]
-
-CALENDAR_WINDOWS = {"annual", "annual-review", "quarterly", "monthly"}
-EVENT_WINDOWS = {
-    "per-deployment",
-    "per-load",
-    "per-release",
-    "per-rollout",
-    "per-system",
-    "per-vulnerability",
-}
-CONTINUOUS_WINDOWS = {"continuous"}
 
 PLACEHOLDER_RE = re.compile(r"\{\{([a-z0-9][a-z0-9._-]*)\}\}")
 SYNTHETIC_MARKER = "SYNTHETIC_CUSTOMER_MARKER_ACME_991"
@@ -70,15 +60,32 @@ def git_blob_sha(rel):
 
 
 def expected_schedule_kind(win_val):
-    if win_val == "tier-defined":
-        return "elapsed_duration"
-    if win_val in CALENDAR_WINDOWS:
-        return "calendar_cadence"
-    if win_val in EVENT_WINDOWS:
-        return "event_triggered"
-    if win_val in CONTINUOUS_WINDOWS:
-        return "continuous"
-    return "calendar_cadence"
+    try:
+        _slot, kind, _status = rules.classify_window(win_val, root=ROOT)
+        return kind
+    except ValueError as exc:
+        raise ValueError(str(exc)) from exc
+
+
+def catalog_presence():
+    """A2: fixtures only. If data/standards/ exists without manifest.json, fail.
+
+    Once data/standards/manifest.json exists (A3), release mode validates
+    published catalogs and declared-domain TBD/pending counts. Absence of the
+    directory is the A2 no-catalog state and is not treated as a silent pass
+    over missing catalogs.
+    """
+    if not os.path.isdir(DATA_STANDARDS):
+        return {"status": "not_present_a2", "errors": []}
+    manifest = os.path.join(DATA_STANDARDS, "manifest.json")
+    if not os.path.isfile(manifest):
+        return {
+            "status": "present_without_manifest",
+            "errors": [
+                "CATALOG_DIR_WITHOUT_MANIFEST: data/standards/ exists without manifest.json"
+            ],
+        }
+    return {"status": "manifest_present", "errors": [], "manifest_path": manifest}
 
 
 def load_pinned_sources():
@@ -87,13 +94,20 @@ def load_pinned_sources():
     regs = read_json("data/regulations.json")
     personas = read_json("data/personas.json")
     layers = read_json("data/layers.json")
-    sector_controls = set()
+    sector_map = read_json("data/sector-model-map.json")
+    matrix = read_json("data/matrix.json")
+    tapestry = read_json("data/tapestry-controls.json")
+    sector_controls = {}
     sector_count = 0
-    for f in SECTOR_FILES:
-        ctrls = read_json(f)["controls"]
+    controls_by_domain = {"common": {c["id"]: c for c in cc["controls"]}}
+    for domain, rel in rules.CONTROL_FILES.items():
+        if domain == "common":
+            continue
+        ctrls = read_json(rel)["controls"]
         sector_count += len(ctrls)
+        controls_by_domain[domain] = {c["id"]: c for c in ctrls}
         for c in ctrls:
-            sector_controls.add(c["id"])
+            sector_controls[c["id"]] = domain
 
     blobs = {
         f: git_blob_sha(f)
@@ -103,18 +117,37 @@ def load_pinned_sources():
             "data/regulations.json",
             "data/personas.json",
             "data/layers.json",
+            "data/sector-model-map.json",
+            "data/matrix.json",
         ]
     }
+    mk_to_reg = {r["mapping_key"]: r for r in regs["items"] if r.get("mapping_key")}
     return {
         "pyr_all": {t["id"]: t for t in pyr["templates"]},
         "pyr_pols": {t["id"]: t for t in pyr["templates"] if t.get("level") == "POLICY"},
         "cc_by_id": {c["id"]: c for c in cc["controls"]},
-        "all_control_ids": set(c["id"] for c in cc["controls"]) | sector_controls,
+        "controls_by_domain": controls_by_domain,
+        "all_control_ids": set(c["id"] for c in cc["controls"]) | set(sector_controls),
+        "sector_controls": sector_controls,
         "regs_by_id": {r["id"]: r for r in regs["items"]},
+        "regs_items": regs["items"],
+        "mk_to_reg": mk_to_reg,
         "personas_by_id": {p["id"]: p for p in personas["personas"]},
+        "persona_aliases": {
+            p["id"]: p.get("specializes")
+            for p in personas.get("sector_specializations", [])
+            if p.get("specializes")
+        },
         "layers_by_id": {l["id"]: l for l in layers["layers"]},
+        "layers_raw": layers,
+        "sector_map_rows": sector_map.get("mappings", []),
+        "sector_map_by_name": {m["sector_model"]: m for m in sector_map.get("mappings", [])},
+        "matrix": matrix,
+        "tapestry": tapestry,
         "blobs": blobs,
         "sector_count": sector_count,
+        "windows": rules.load_windows(root=ROOT)[1],
+        "source_states": rules.load_source_states(root=ROOT),
     }
 
 
@@ -207,8 +240,25 @@ def validate_drivers(drivers, src, ctx_id):
         "voluntary_standard": "voluntary_standard",
         "catalog": "catalog",
     }
+    tapestry_docs = src["tapestry"].get("source_documents") or {}
     for d in drivers:
+        if d.get("kind") == "governance_charter" and d.get("kind") == "regulation":
+            errs.append(f"CHARTER_MARKED_REGULATION: {ctx_id}")
+        if d.get("kind") == "governance_charter" and d.get("instrument_classification") == "binding_instrument":
+            errs.append(f"CHARTER_MARKED_REGULATION: {ctx_id}")
+        if d.get("provenance") == "published_source":
+            errs.append(f"CONTROL_TO_SOURCE_PUBLISHED_SOURCE: {ctx_id}")
         if d.get("resolution") == "resolved":
+            cit = str(d.get("citation") or "")
+            if cit.startswith("TBD") or cit.startswith("Unmatched"):
+                errs.append(f"PLACEHOLDER_EMITTED_AS_RESOLVED: {ctx_id} {cit[:80]}")
+            if d.get("locator_status") == "exact" and (
+                rules.UNNAMED_ARTICLE_RE.search(cit) and not rules.ARTICLE_RE.search(cit)
+                or rules.UNNAMED_ITEM_RE.search(cit)
+            ):
+                errs.append(f"UNNAMED_LOCATOR_MARKED_EXACT: {ctx_id}")
+            if d.get("lifecycle_state") is None:
+                errs.append(f"MISSING_DRIVER_LIFECYCLE: {ctx_id}")
             reg_id = d.get("id")
             registry = d.get("registry")
             if registry == "data/regulations.json":
@@ -224,6 +274,115 @@ def validate_drivers(drivers, src, ctx_id):
             elif registry == "tools/policy-pyramid/data.json":
                 if reg_id not in pyr_all:
                     errs.append(f"UNRESOLVED_PYRAMID_REGISTRY_ID: {ctx_id} driver {reg_id} not in tools/policy-pyramid/data.json")
+            elif registry == "data/tapestry-controls.json":
+                if isinstance(tapestry_docs, dict) and reg_id not in tapestry_docs:
+                    errs.append(f"UNRESOLVED_TAPESTRY_SOURCE: {ctx_id} {reg_id}")
+            elif registry == "data/layers.json":
+                if reg_id not in src["layers_by_id"]:
+                    errs.append(f"LAYER_REF_NOT_IN_LAYERS_JSON: {ctx_id} {reg_id}")
+            elif d.get("kind") == "governance_charter" and registry == "data/tapestry-controls.json":
+                errs.append(f"LAYER_REF_RESOLVED_AGAINST_TAPESTRY: {ctx_id}")
+        elif d.get("resolution") == "unresolved" and d.get("id"):
+            errs.append(f"UNRESOLVED_KEY_MARKED_RESOLVED: {ctx_id}")
+    return errs
+
+
+def validate_sector_model_map(src):
+    errs = []
+    for row in src["sector_map_rows"]:
+        if row.get("sector_model") == "Federated-Consortium" or row.get("srf_model") == "Federated-Consortium":
+            errs.append("FEDERATED_CONSORTIUM_IN_SECTOR_MAP")
+        if row.get("srf_model") == rules.FORBIDDEN_SHARED:
+            errs.append("SHARED_IN_SECTOR_MAP")
+        if row.get("srf_model") not in {"AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS"}:
+            errs.append(f"SECTOR_MAP_SRF_MODEL_NOT_COSAI_CORE: {row.get('srf_model')}")
+    return errs
+
+
+def validate_manufacturing_notes(src):
+    errs = []
+    ctrls = src["controls_by_domain"].get("manufacturing", {})
+    for nid in rules.MANUFACTURING_NOTE_IDS:
+        rec = ctrls.get(nid)
+        if not rec or not str(rec.get("mapping_status_note") or "").strip():
+            errs.append(f"MANUFACTURING_NOTE_MISSING: {nid}")
+    return errs
+
+
+def validate_source_state_quotes(src):
+    errs = []
+    state_doc, _by_id = src["source_states"]
+    for row in state_doc["rows"]:
+        ok, reason = rules.quoted_text_present(row, root=ROOT)
+        if not ok:
+            errs.append(f"STATE_ROW_QUOTE_GONE: {row.get('id')} {reason}")
+    return errs
+
+
+def validate_cited_register_states(doc, src):
+    errs = []
+    _state_doc, by_id = src["source_states"]
+    cited = set()
+    for r in doc.get("canonical", {}).get("section_3", {}).get("requirements", []):
+        for d in r.get("parent_driver") or []:
+            if d.get("registry") == "data/regulations.json" and d.get("id"):
+                cited.add(d["id"])
+        for pm in r.get("pending_mappings") or []:
+            if pm.get("registry_id"):
+                cited.add(pm["registry_id"])
+    for s in doc.get("canonical", {}).get("section_3", {}).get("statements", []):
+        for d in s.get("parent_driver") or []:
+            if d.get("registry") == "data/regulations.json" and d.get("id"):
+                cited.add(d["id"])
+    regs_by_id = src["regs_by_id"]
+    for rid in sorted(cited):
+        item = regs_by_id.get(rid)
+        if item and rules.register_needs_state_row(item, by_id):
+            errs.append(f"REGISTER_WATCHWORD_WITHOUT_STATE_ROW: {rid}")
+    return errs
+
+
+def validate_hti5_states(reqs, state_as_of, run_date=None):
+    errs = []
+    as_of = rules.parse_date(state_as_of)
+    run = rules.parse_date(run_date) if run_date else date.today()
+    removal = rules.parse_date(rules.HTI5_REMOVAL_DATE)
+    if as_of and run and as_of > run:
+        errs.append(f"STATE_AS_OF_AFTER_RUN_DATE: {state_as_of} > {run.isoformat()}")
+    if run and removal and as_of and run >= removal and as_of < removal:
+        errs.append(
+            f"HTI5_STATE_AS_OF_STALE: run date {run.isoformat()} is on or after "
+            f"{rules.HTI5_REMOVAL_DATE} but state_as_of is {state_as_of}"
+        )
+    after = as_of is not None and removal is not None and as_of >= removal
+    for r in reqs:
+        cid = r.get("control_id")
+        if cid not in rules.HTI5_ALL_ELEVEN:
+            continue
+        for d in r.get("parent_driver") or []:
+            if d.get("id") != "onc-hti-1":
+                continue
+            if after and d.get("lifecycle_state") == "active":
+                errs.append(f"HTI5_REMOVED_CONTENT_ACTIVE: {cid}")
+    return errs
+
+
+def validate_ext_document_fields(doc, errs):
+    if rules.document_contains_g10(doc):
+        errs.append("G10_FORBIDDEN_FIELD_IN_OUTPUT")
+    digest = doc.get("content_digest")
+    section_3 = doc.get("canonical", {}).get("section_3")
+    if digest and section_3 is not None:
+        expected = rules.content_digest_of(section_3)
+        if digest != expected:
+            errs.append("CONTENT_DIGEST_MISMATCH")
+    if doc.get("schema_version") == SCHEMA_VERSION_OUTPUT:
+        if not doc.get("dataset_version"):
+            errs.append("MISSING_DATASET_VERSION")
+        if digest and doc.get("dataset_version") is None:
+            errs.append("CHANGED_OUTPUT_WITHOUT_DATASET_VERSION")
+    ver = doc.get("verification") if False else None
+    _ = ver
     return errs
 
 
@@ -231,6 +390,7 @@ def semantic_policy(doc, src, mode="fixture"):
     errs = []
     blobs = src["blobs"]
     pyr_pols = src["pyr_pols"]
+    validate_ext_document_fields(doc, errs)
 
     # Fix 1: Release canonical exports must explicitly be public_canonical
     if mode == "release" and doc.get("export_kind") != "public_canonical":
@@ -373,8 +533,29 @@ def semantic_standard(doc, src, mode="fixture"):
     errs = []
     blobs = src["blobs"]
     cc_by_id = src["cc_by_id"]
+    phase = (doc.get("generation_scope") or {}).get("phase", 1)
+    declared = list((doc.get("generation_scope") or {}).get("control_sets") or ["common"])
+    validate_ext_document_fields(doc, errs)
+    errs.extend(validate_sector_model_map(src))
+    errs.extend(validate_source_state_quotes(src))
+    errs.extend(validate_cited_register_states(doc, src))
+    errs.extend(validate_manufacturing_notes(src))
+    errs.extend(
+        validate_hti5_states(
+            doc.get("canonical", {}).get("section_3", {}).get("requirements", []),
+            doc.get("state_as_of"),
+        )
+    )
+
+    for gf in doc.get("generated_from", []):
+        f = gf.get("file")
+        allow = rules.PHASE2_SOURCE_ALLOWLIST if phase == 2 else rules.PHASE1_SOURCE_ALLOWLIST
+        if f and f not in allow:
+            errs.append(f"SOURCE_FILE_OUTSIDE_ALLOWLIST: {f}")
 
     # Fix 1: Release canonical exports must explicitly be public_canonical
+    if mode == "release" and doc.get("export_kind") == "illustrative_combined_example":
+        errs.append("ILLUSTRATIVE_EXPORT_IN_RELEASE")
     if mode == "release" and doc.get("export_kind") != "public_canonical":
         errs.append(f"RELEASE_EXPORT_KIND_NOT_PUBLIC_CANONICAL: got {doc.get('export_kind')}")
 
@@ -390,40 +571,134 @@ def semantic_standard(doc, src, mode="fixture"):
 
     reqs = doc["canonical"]["section_3"]["requirements"]
     seen_cids = set()
+    seen_req_ids = set()
+    seen_slot_ids = set()
     slots_by_id = {}
     observed_tier_slots = set()
     tbd_ev_count = 0
     unverified_ev_ids = []
+    pending_count = 0
+    seen_canonical = set()
 
     for r in reqs:
         cid = r["control_id"]
+        rid = r.get("id")
         if cid in seen_cids:
             errs.append(f"DUPLICATE_CONTROL_ID: {cid}")
         seen_cids.add(cid)
+        if rid in seen_req_ids:
+            errs.append(f"DUPLICATE_REQUIREMENT_ID: {rid}")
+        seen_req_ids.add(rid)
+        canon = r.get("canonical_control_id")
+        if canon in seen_canonical:
+            errs.append(f"DUPLICATE_CANONICAL_ID: {canon}")
+        seen_canonical.add(canon)
 
-        ctrl = cc_by_id.get(cid)
-        if not ctrl:
-            errs.append(f"UNKNOWN_COMMON_CONTROL: {cid}")
-            continue
+        domain = r.get("domain") or "common"
+        oms = r.get("operating_models") or []
+        abm = r.get("accountable_by_model") or {}
+        if domain == "tapestry" and set(abm.keys()) != {"Federated-Consortium"}:
+            errs.append(f"TAPESTRY_PROJECTED_TO_IAAS: {cid}")
+        if phase == 2 and not r.get("domain"):
+            errs.append(f"MISSING_DOMAIN: {cid}")
+        if r.get("domain") and r.get("domain") != domain:
+            errs.append(f"DOMAIN_MISMATCH: {cid}")
+        pat = rules.CONTROL_ID_PATTERNS.get(domain)
+        if pat and not pat.match(cid):
+            errs.append(f"BAD_CONTROL_ID_PATTERN: {cid} domain={domain}")
+        expected_canon = rules.canonical_control_id(domain, cid)
+        if canon and canon != expected_canon:
+            errs.append(f"WRONG_DOMAIN_IN_CANONICAL_ID: {cid} got {canon}")
+        m = rules.CANONICAL_ID_RE.match(canon or "")
+        if m and m.group(1) != domain:
+            errs.append(f"WRONG_DOMAIN_IN_CANONICAL_ID: {cid} got {canon}")
+
+        ctrl = None
+        if domain == "common":
+            ctrl = cc_by_id.get(cid)
+            if not ctrl:
+                errs.append(f"UNKNOWN_COMMON_CONTROL: {cid}")
+                continue
+        else:
+            ctrl = src["controls_by_domain"].get(domain, {}).get(cid)
+            if not ctrl and phase == 2:
+                errs.append(f"UNKNOWN_SECTOR_CONTROL: {cid}")
+                continue
+            if not ctrl:
+                continue
+
+        if "Shared" in (r.get("operating_models") or []) or rules.FORBIDDEN_SHARED in (r.get("accountable_by_model") or {}):
+            errs.append(f"SHARED_INJECTED: {cid}")
+        if "Federated-Consortium" in (r.get("operating_models") or []) and domain != "tapestry":
+            errs.append(f"FEDERATED_CONSORTIUM_NON_TAPESTRY: {cid}")
+        oms = r.get("operating_models") or []
+        abm = r.get("accountable_by_model") or {}
+        if "Self-Managed" in oms and "Self-Managed" not in abm:
+            errs.append(f"SELF_MANAGED_MISSING_ACCOUNTABLE_KEY: {cid}")
+        if not abm:
+            errs.append(f"MISSING_ACCOUNTABLE_BY_MODEL: {cid}")
+        if domain == "tapestry":
+            if set(abm.keys()) != {"Federated-Consortium"}:
+                errs.append(f"TAPESTRY_PROJECTED_TO_IAAS: {cid}")
+        role = r.get("accountable_role")
+        if role == "shared" or role == rules.FORBIDDEN_SHARED:
+            errs.append(f"SHARED_USED_AS_ACCOUNTABLE_ROLE: {cid}")
+        aliases = src.get("persona_aliases") or {}
+        personas = src["personas_by_id"]
+        if role and role not in personas and role not in aliases:
+            errs.append(f"INVALID_PERSONA: {cid} {role}")
+        if r.get("source_persona_alias"):
+            alias = r["source_persona_alias"]
+            resolved = aliases.get(alias) or rules.PERSONA_ALIASES.get(alias)
+            if not resolved:
+                errs.append(f"UNRESOLVED_PERSONA_ALIAS: {cid} {alias}")
+        if not r.get("lifecycle_stage"):
+            errs.append(f"MISSING_STAGE: {cid}")
+        if r.get("provenance") is None and doc.get("schema_version") == SCHEMA_VERSION_OUTPUT:
+            errs.append(f"MISSING_PROVENANCE: {cid}")
+        if r.get("provenance") == "site_synthesized" and not r.get("watchlist"):
+            errs.append(f"SYNTHESIZED_WITHOUT_WATCHLIST: {cid}")
+        ver = r.get("verification") or {}
+        if ver.get("status") == "unverified" and ver.get("verified_on") not in (None,):
+            errs.append(f"DATE_ON_UNVERIFIED_RECORD: {cid}")
+        if r.get("lifecycle_state") is None and doc.get("schema_version") == SCHEMA_VERSION_OUTPUT:
+            errs.append(f"MISSING_LIFECYCLE: {cid}")
+        if r.get("accountable_role") == "shared":
+            errs.append(f"SHARED_USED_AS_ACCOUNTABLE_ROLE: {cid}")
+        meta = r.get("sector_metadata") or {}
+        allowed_meta = rules.SECTOR_METADATA_KEYS.get(domain, set())
+        for key in meta:
+            if key not in allowed_meta:
+                if any(key in rules.SECTOR_METADATA_KEYS[d] for d in rules.SECTOR_METADATA_KEYS if d != domain):
+                    errs.append(f"METADATA_KEY_FROM_OTHER_DOMAIN: {cid} {key}")
+                else:
+                    errs.append(f"UNLISTED_METADATA_KEY: {cid} {key}")
+        extra_fields = rules.unmapped_source_fields(ctrl, domain)
+        if extra_fields:
+            errs.append(f"UNLISTED_NEW_SOURCE_KEY: {cid} {extra_fields}")
 
         # Cross-check canonical_control_id (optional improvement)
-        if r.get("canonical_control_id") != f"srf.control.common.{cid}":
+        if domain == "common" and r.get("canonical_control_id") != f"srf.control.common.{cid}":
             errs.append(f"CANONICAL_CONTROL_ID_MISMATCH: {cid} got {r.get('canonical_control_id')}")
 
-        if r["source"].get("blob") != blobs["data/common-controls.json"]:
-            errs.append(f"SOURCE_BLOB_MISMATCH: {cid}")
+        expected_file = rules.CONTROL_FILES.get(domain)
+        if domain == "common":
+            if r["source"].get("blob") != blobs["data/common-controls.json"]:
+                errs.append(f"SOURCE_BLOB_MISMATCH: {cid}")
+            if r["accountable_role"] != ctrl["accountable_persona"]:
+                errs.append(f"ACCOUNTABLE_ROLE_MISMATCH: {cid}")
+            if r["accountable_by_model"] != ctrl["accountable_by_model"]:
+                errs.append(f"ACCOUNTABLE_BY_MODEL_MISMATCH: {cid}")
+            if r["operating_models"] != ctrl["operating_models"]:
+                errs.append(f"OPERATING_MODELS_MISMATCH: {cid}")
+        if expected_file and r["source"].get("file") != expected_file:
+            errs.append(f"SOURCE_FILE_DOMAIN_MISMATCH: {cid}")
         if r["source"].get("record_id") != cid:
             errs.append(f"SOURCE_RECORD_ID_MISMATCH: {cid}")
         if r["source_statement"] != ctrl["description"]:
             errs.append(f"SOURCE_STATEMENT_NOT_VERBATIM: {cid}")
         if r["layers"] != [ctrl["layer"]]:
             errs.append(f"LAYER_MISMATCH: {cid}")
-        if r["accountable_role"] != ctrl["accountable_persona"]:
-            errs.append(f"ACCOUNTABLE_ROLE_MISMATCH: {cid}")
-        if r["accountable_by_model"] != ctrl["accountable_by_model"]:
-            errs.append(f"ACCOUNTABLE_BY_MODEL_MISMATCH: {cid}")
-        if r["operating_models"] != ctrl["operating_models"]:
-            errs.append(f"OPERATING_MODELS_MISMATCH: {cid}")
         if ctrl.get("common_status") == "draft" and r["status"] != "draft_control":
             errs.append(f"DRAFT_STATUS_MISMATCH: {cid}")
 
@@ -438,24 +713,40 @@ def semantic_standard(doc, src, mode="fixture"):
         req_slot_ids = set()
         for p in r["parameters"]:
             pid = p["id"]
+            if pid in seen_slot_ids:
+                errs.append(f"DUPLICATE_SLOT_ID: {pid}")
+            seen_slot_ids.add(pid)
             req_slot_ids.add(pid)
             slots_by_id[pid] = p
-            if p["source"].get("blob") != blobs["data/common-controls.json"]:
+            if domain == "common" and p["source"].get("blob") != blobs["data/common-controls.json"]:
                 errs.append(f"PARAM_SOURCE_BLOB_MISMATCH: {pid}")
             if p["source"].get("record_id") != cid:
                 errs.append(f"PARAM_SOURCE_RECORD_MISMATCH: {pid}")
             if p["value_status"] == "tier_defined":
                 observed_tier_slots.add((cid, p["source"]["field"]))
+                if "default_value" in p:
+                    errs.append(f"FIXED_DEFAULT_ON_TIER_WINDOW: {pid}")
+            if p["value_status"] == "fixed" and p.get("type") in ("number", "percentage") and p.get("default_value") is None:
+                errs.append(f"NULL_NUMERIC_DEFAULT: {pid}")
+            if p["value_status"] == "fixed" and p.get("type") == "boolean":
+                if str(p.get("raw_source_value")) != "true" or p.get("default_value") is not True:
+                    errs.append(f"INVENTED_TRUE_DEFAULT: {pid}")
             if p["source"]["field"] == "threshold.window":
                 if p.get("constraints", {}).get("operator"):
                     errs.append(f"WINDOW_SLOT_HAS_COMPARISON_OPERATOR: {pid}")
-                exp_sk = expected_schedule_kind(ctrl["threshold"]["window"])
-                if p.get("schedule_kind") != exp_sk:
-                    errs.append(f"SCHEDULE_KIND_MISMATCH: {pid} expected {exp_sk}, got {p.get('schedule_kind')}")
+                win_val = p.get("raw_source_value") or ctrl["threshold"]["window"]
+                if win_val not in src["windows"]:
+                    errs.append(f"UNCLASSIFIED_WINDOW: {win_val}")
+                else:
+                    exp_sk = expected_schedule_kind(win_val)
+                    if p.get("schedule_kind") != exp_sk:
+                        errs.append(f"SCHEDULE_KIND_MISMATCH: {pid} expected {exp_sk}, got {p.get('schedule_kind')}")
             if p["source"]["field"] == "threshold.param" and p["type"] in ("percentage", "number", "duration"):
                 methods = {v["method"] for v in r["verification_method"]}
                 if "test" not in methods:
                     errs.append(f"G4_MISSING_TEST_VERIFICATION_METHOD: {cid}")
+            if domain != "common" and p["source"]["field"] == "threshold.param" and not p.get("source_param_type"):
+                errs.append(f"MISSING_SECTOR_PARAM_TYPE: {cid}")
 
         used_phs = set(PLACEHOLDER_RE.findall(r["statement"]))
         dangling = used_phs - req_slot_ids
@@ -464,35 +755,131 @@ def semantic_standard(doc, src, mode="fixture"):
         if re.search(r"review window\s+\{\{[^}]+-param\}\}", r["statement"], re.IGNORECASE):
             errs.append(f"BOOLEAN_PARAM_IN_REVIEW_WINDOW: {cid}")
 
+        src_ev = (ctrl.get("threshold") or {}).get("evidence") or {}
+        expected_status = rules.detect_evidence_status(src_ev)
+        expected_std = rules.evidence_standard_of(ctrl)
         for ev in r["required_evidence"]:
             if ev["status"] == "tbd":
                 tbd_ev_count += 1
             if ev["status"] == "unverified_proposal":
                 unverified_ev_ids.append(cid)
-            if ev["ocsf_class"] != ctrl["threshold"]["evidence"]["ocsf_class"]:
-                errs.append(f"OCSF_CLASS_NOT_VERBATIM: {cid}")
+            if ev.get("establishes_control_effectiveness"):
+                errs.append(f"TBD_CLAIMS_EFFECTIVENESS: {cid}")
+            if expected_status == "tbd" and ev.get("status") == "specified":
+                if mode != "release":
+                    errs.append(f"ATTRIBUTE_ONLY_TBD_MARKED_SPECIFIED: {cid}")
+            elif ev.get("status") != expected_status:
+                errs.append(f"EVIDENCE_STATUS_MISMATCH: {cid} expected {expected_status} got {ev.get('status')}")
+            std = ev.get("evidence_standard") or "ocsf"
+            if std == "ocsf":
+                if "fhir_resource" in ev:
+                    errs.append(f"FHIR_FORCED_INTO_OCSF: {cid}")
+                if "ocsf_class" not in ev:
+                    errs.append(f"MISSING_OCSF_CLASS: {cid}")
+                elif src_ev.get("ocsf_class") is not None and ev["ocsf_class"] != src_ev["ocsf_class"]:
+                    errs.append(f"OCSF_CLASS_NOT_VERBATIM: {cid}")
+            elif std == "fhir":
+                if "ocsf_class" in ev and expected_std == "fhir":
+                    errs.append(f"FHIR_FORCED_INTO_OCSF: {cid}")
+            elif std == "disclosure_tier":
+                if not ev.get("disclosure_tier"):
+                    errs.append(f"MISSING_DISCLOSURE_TIER: {cid}")
+            if domain != "common" and ev.get("status") == "tbd" and ev.get("artifact_type") != "unspecified":
+                errs.append(f"SECTOR_TBD_ARTIFACT_NOT_UNSPECIFIED: {cid}")
+
+        pending = r.get("pending_mappings") or []
+        pending_count += len(pending)
+        src_mappings = ctrl.get("mappings") or {}
+        for mk, val in src_mappings.items():
+            kind_ph = rules.is_placeholder_mapping(val)
+            if kind_ph in ("tbd_prefix", "unmatched"):
+                found = any(pm.get("mapping_key") == mk for pm in pending)
+                if not found:
+                    errs.append(f"PLACEHOLDER_DROPPED_NO_PENDING: {cid} {mk}")
+                for d in r.get("parent_driver") or []:
+                    if d.get("citation") == val and d.get("resolution") == "resolved":
+                        errs.append(f"PLACEHOLDER_EMITTED_AS_RESOLVED: {cid} {mk}")
+            if mk == "mapping_status_note":
+                errs.append(f"NOTE_TURNED_INTO_DRIVER: {cid}")
+        for pm in pending:
+            if pm.get("resolution"):
+                errs.append(f"PENDING_HAS_RESOLUTION: {cid}")
+            if pm.get("mapping_status") != "mapping_pending":
+                errs.append(f"UNRESOLVED_KEY_MARKED_RESOLVED: {cid}")
+
+        for d in r.get("parent_driver") or []:
+            if d.get("kind") == "regulation" and (r.get("sector_metadata") or {}).get("mapping_status_note"):
+                note = (r.get("sector_metadata") or {}).get("mapping_status_note")
+                if note and d.get("citation") == note:
+                    errs.append(f"NOTE_TURNED_INTO_DRIVER: {cid}")
+            if d.get("id") == "eu-machinery-regulation" and d.get("lifecycle_state") == "active":
+                errs.append(f"MACHINERY_SHOWN_ACTIVE: {cid}")
+            if d.get("id") == "eu-ai-act" and d.get("lifecycle_state") == "active":
+                bucket = rules.eu_provision_bucket(d.get("citation") or "")
+                if bucket == "ch3":
+                    errs.append(f"EU_AI_ACT_HIGHRISK_SHOWN_ACTIVE: {cid}")
+                if bucket == "held":
+                    errs.append(f"EU_AI_ACT_HELD_SHOWN_ACTIVE: {cid}")
+            if d.get("id") in ("naic-ai-eval-tool", "fda-tplc", "nistir-8605a", "nist-cyber-ai-profile"):
+                row = src["source_states"][1].get(d["id"]) or {}
+                if row.get("lifecycle_state") == "pending_effective_date" and d.get("lifecycle_state") == "active":
+                    errs.append(f"DRAFT_SHOWN_ACTIVE: {cid} {d['id']}")
+            if d.get("instrument_publication_status") == "proposed" and d.get("lifecycle_state") == "active":
+                errs.append(f"PROPOSED_TAPESTRY_SHOWN_ACTIVE: {cid}")
+            if d.get("id") == "dodi-5000-89":
+                _doc, by_id = src["source_states"]
+                row = by_id.get("dodi-5000-89") or {}
+                for seg in row.get("segment_rules", []):
+                    if cid in seg.get("controls", []) and d.get("lifecycle_state") == "active":
+                        errs.append(f"SUPERSEDED_DODI_SEGMENT_ACTIVE: {cid}")
+            if (
+                d.get("kind") == "governance_charter"
+                and d.get("id") in ("L1", "L3", "L4")
+                and d.get("registry") == "data/tapestry-controls.json"
+            ):
+                errs.append(f"LAYER_REF_RESOLVED_AGAINST_TAPESTRY: {cid}")
+            if d.get("id") in ("tap-003", "TAP-003") and "tap-003" not in (src["tapestry"].get("source_documents") or {}):
+                if d.get("resolution") == "resolved":
+                    errs.append(f"TAP003_RESOLVED_WITHOUT_SOURCE_ENTRY: {cid}")
 
         errs.extend(validate_drivers(r.get("parent_driver", []), src, cid))
 
     if mode == "release":
-        expected_cids = set(cc_by_id.keys())
+        expected_cids = set()
+        for d in declared:
+            expected_cids |= set(src["controls_by_domain"].get(d, {}))
+        if "common" in declared:
+            expected_cids |= set(cc_by_id.keys())
         if seen_cids != expected_cids:
-            errs.append(f"STANDARD_COVERAGE_MISMATCH: missing={sorted(expected_cids - seen_cids)}, extra={sorted(seen_cids - expected_cids)}")
-        expected_tier_slots = set()
-        for cid, ctrl in cc_by_id.items():
-            if ctrl["threshold"]["param"] == "tier-defined":
-                expected_tier_slots.add((cid, "threshold.param"))
-            if ctrl["threshold"]["window"] == "tier-defined":
-                expected_tier_slots.add((cid, "threshold.window"))
-        if observed_tier_slots != expected_tier_slots:
             errs.append(
-                f"TIER_SLOT_EXACT_MISMATCH: missing={sorted(expected_tier_slots - observed_tier_slots)}, "
-                f"extra={sorted(observed_tier_slots - expected_tier_slots)}"
+                f"STANDARD_COVERAGE_MISMATCH: missing={sorted(expected_cids - seen_cids)}, extra={sorted(seen_cids - expected_cids)}"
             )
-        if tbd_ev_count != 17:
-            errs.append(f"TBD_EVIDENCE_COUNT_MISMATCH: expected 17, got {tbd_ev_count}")
-        if unverified_ev_ids != ["SRF-COM-L2-004"]:
+        expected_tier_slots = set()
+        for dname in declared:
+            for cid0, ctrl0 in src["controls_by_domain"].get(dname, {}).items() if dname != "common" else cc_by_id.items():
+                if dname == "common":
+                    ctrl0 = cc_by_id[cid0]
+                if ctrl0["threshold"]["param"] == "tier-defined":
+                    expected_tier_slots.add((cid0, "threshold.param"))
+                if ctrl0["threshold"]["window"] == "tier-defined":
+                    expected_tier_slots.add((cid0, "threshold.window"))
+        if "common" in declared and observed_tier_slots != expected_tier_slots and phase == 1:
+            if observed_tier_slots != expected_tier_slots:
+                errs.append(
+                    f"TIER_SLOT_EXACT_MISMATCH: missing={sorted(expected_tier_slots - observed_tier_slots)}, "
+                    f"extra={sorted(observed_tier_slots - expected_tier_slots)}"
+                )
+        expected_tbd = rules.expected_tbd_count(declared)
+        if tbd_ev_count != expected_tbd:
+            errs.append(f"TBD_EVIDENCE_COUNT_MISMATCH: expected {expected_tbd}, got {tbd_ev_count}")
+        expected_pending = rules.expected_pending_count(declared)
+        if pending_count != expected_pending:
+            errs.append(f"PENDING_MAPPING_COUNT_MISMATCH: expected {expected_pending}, got {pending_count}")
+        if "common" in declared and unverified_ev_ids != ["SRF-COM-L2-004"] and set(declared) == {"common"}:
             errs.append(f"UNVERIFIED_PROPOSAL_MISMATCH: expected ['SRF-COM-L2-004'], got {unverified_ev_ids}")
+        for r in reqs:
+            if any(pid == "pol5-hipaa" for pid in r.get("parent_policy_statement_ids") or []):
+                errs.append(f"LINK_TO_WITHHELD_POLICY: {r.get('control_id')}")
 
     cl = doc.get("customer_local")
     if cl:
@@ -634,12 +1021,24 @@ def main(argv=None):
     pol_schema, std_schema, pol_v, std_v = load_schema_validators()
     om_check = check_operating_model_registry(pol_schema, std_schema)
     pyramid = check_policy_pyramid_export_tokens()
+    catalogs = catalog_presence()
     release = validate_release_fixtures(src, pol_v, std_v)
     errors = []
     if not om_check["passed"]:
         errors.extend(om_check["errors"])
     if not pyramid["unchanged"]:
         errors.extend("PYRAMID_TOKEN_MISSING: " + t for t in pyramid["missing_tokens"])
+    errors.extend(catalogs["errors"])
+    if catalogs["status"] == "manifest_present":
+        # A3+: validate published catalogs against declared domains. A2 has no
+        # data/standards/ directory, so this branch is idle until catalogs exist.
+        manifest = read_json("data/standards/manifest.json")
+        declared = list(manifest.get("domains") or [])
+        expected_tbd = rules.expected_tbd_count(declared)
+        if manifest.get("expected_tbd_count") not in (None, expected_tbd):
+            errors.append(
+                f"MANIFEST_TBD_COUNT_MISMATCH: expected {expected_tbd}, got {manifest.get('expected_tbd_count')}"
+            )
     if not release["passed"]:
         errors.extend(release["errors"])
     if args.mode == "fixture":
@@ -657,6 +1056,7 @@ def main(argv=None):
         "mode": args.mode,
         "operating_model_registry": om_check,
         "policy_pyramid_export_tokens": pyramid,
+        "published_catalogs": catalogs["status"],
         "release": {
             "passed": release["passed"],
             "policy_count": release["policy_count"],

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://aisharedresponsibility.com/schemas/standard.schema.json",
   "title": "Artificial Intelligence Shared Responsibility Standard Document Schema",
-  "description": "Data-driven schema for technical artificial intelligence (AI) security standards aligned with SysAdmin, Audit, Network, and Security (SANS) Institute sections and Open Security Controls Assessment Language (OSCAL) assessment methods. Phase 1 covers the 41 common controls only; the 286 sector controls remain in Phase 2. Revision 4 (S17) resolves GPT-001 findings P1 through P6 and Security Lead's four bounded review fixes. Schema version 0.5.0 (Wave A step A1) accepts 0.4.0 and 0.5.0 and adds Self-Managed and Federated-Consortium to the operating model list. Shared is never an allowed operating model value.",
+  "description": "Data-driven schema for technical artificial intelligence (AI) security standards aligned with SysAdmin, Audit, Network, and Security (SANS) Institute sections and Open Security Controls Assessment Language (OSCAL) assessment methods. Schema version 0.5.0 (Wave A) accepts 0.4.0 and 0.5.0. Phase 1 covers the 41 common controls. Phase 2 required fields are conditional on generation_scope.phase equal to 2. Shared is never an allowed operating model value. No public Activity entity is added.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -154,6 +154,41 @@
     },
     "customer_local": {
       "$ref": "#/$defs/customer_local"
+    },
+    "dataset_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "state_as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "content_digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "changelog": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "content_digest"
+        ],
+        "properties": {
+          "version": {
+            "type": "string"
+          },
+          "content_digest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -242,6 +277,84 @@
                               }
                             }
                           }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "generation_scope": {
+            "properties": {
+              "phase": {
+                "const": 2
+              }
+            },
+            "required": [
+              "phase"
+            ]
+          }
+        },
+        "required": [
+          "generation_scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "dataset_version",
+          "state_as_of",
+          "content_digest"
+        ],
+        "properties": {
+          "generated_from": {
+            "items": {
+              "properties": {
+                "file": {
+                  "enum": [
+                    "data/common-controls.json",
+                    "data/finance-controls.json",
+                    "data/healthcare-controls.json",
+                    "data/insurance-controls.json",
+                    "data/manufacturing-controls.json",
+                    "data/defense-controls.json",
+                    "data/public-sector-controls.json",
+                    "data/tapestry-controls.json",
+                    "data/sector-model-map.json",
+                    "data/matrix.json",
+                    "data/layers.json",
+                    "data/personas.json",
+                    "data/regulations.json",
+                    "tools/policy-pyramid/data.json"
+                  ]
+                }
+              }
+            }
+          },
+          "canonical": {
+            "properties": {
+              "section_3": {
+                "properties": {
+                  "requirements": {
+                    "items": {
+                      "required": [
+                        "domain",
+                        "provenance",
+                        "lifecycle_state",
+                        "verification",
+                        "watchlist",
+                        "gaps",
+                        "text_origin"
+                      ],
+                      "properties": {
+                        "canonical_control_id": {
+                          "pattern": "^srf\\.control\\.(common|finance|healthcare|insurance|manufacturing|defense|public-sector|tapestry)\\..+$"
                         }
                       }
                     }
@@ -356,6 +469,7 @@
             "control",
             "customer_demand",
             "company_interest",
+            "governance_charter",
             "other"
           ]
         },
@@ -369,6 +483,8 @@
           "enum": [
             "data/regulations.json",
             "tools/policy-pyramid/data.json",
+            "data/tapestry-controls.json",
+            "data/layers.json",
             "none"
           ]
         },
@@ -399,6 +515,7 @@
             "binding_instrument",
             "voluntary_standard",
             "catalog",
+            "governance_instrument",
             "unresolved"
           ],
           "description": "Classifies binding instruments, voluntary standards, and catalogs separately using data/regulations.json source_kind."
@@ -410,6 +527,84 @@
             "unresolved"
           ],
           "description": "A key match establishes instrument identity only and does not infer legal applicability, mandatory force, or an approved policy-to-control link."
+        },
+        "lifecycle_state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending_effective_date",
+            "superseded",
+            "deprecated"
+          ]
+        },
+        "effective_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "effective_date_status": {
+          "type": "string",
+          "enum": [
+            "stated",
+            "none_draft",
+            "none_proposed",
+            "unconfirmed"
+          ]
+        },
+        "instrument_publication_status": {
+          "type": "string"
+        },
+        "state_label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "successor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "published_source",
+            "site_defined",
+            "site_synthesized"
+          ]
+        },
+        "instrument_identity_provenance": {
+          "type": "string",
+          "enum": [
+            "published_source",
+            "site_defined",
+            "site_synthesized"
+          ]
+        },
+        "locator_status": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "approximate",
+            "unverified"
+          ]
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "watchlist": {
+          "$ref": "#/$defs/watchlist"
+        },
+        "instrument_last_verified": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
         }
       },
       "allOf": [
@@ -430,14 +625,17 @@
               "registry": {
                 "enum": [
                   "data/regulations.json",
-                  "tools/policy-pyramid/data.json"
+                  "tools/policy-pyramid/data.json",
+                  "data/tapestry-controls.json",
+                  "data/layers.json"
                 ]
               },
               "instrument_classification": {
                 "enum": [
                   "binding_instrument",
                   "voluntary_standard",
-                  "catalog"
+                  "catalog",
+                  "governance_instrument"
                 ]
               },
               "resolution_scope": {
@@ -501,7 +699,8 @@
             "calendar_cadence",
             "event_triggered",
             "continuous",
-            "elapsed_duration"
+            "elapsed_duration",
+            "tier_defined"
           ]
         },
         "unit": {
@@ -566,6 +765,10 @@
         },
         "source": {
           "$ref": "#/$defs/source_ref"
+        },
+        "source_param_type": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "allOf": [
@@ -931,9 +1134,6 @@
         "retention_status",
         "measurement_window",
         "collection_cadence",
-        "ocsf_class",
-        "ocsf_attribute",
-        "ocsf_version",
         "status",
         "establishes_control_effectiveness"
       ],
@@ -1005,6 +1205,35 @@
           "type": "boolean",
           "const": false,
           "description": "Canonical evidence definitions describe expected artifacts only; incomplete evidence or unverified proposals cannot establish control effectiveness."
+        },
+        "evidence_standard": {
+          "type": "string",
+          "enum": [
+            "ocsf",
+            "fhir",
+            "disclosure_tier",
+            "unspecified"
+          ]
+        },
+        "fhir_resource": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fhir_attribute": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fhir_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "disclosure_tier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supplemental_note": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "allOf": [
@@ -1020,6 +1249,80 @@
             "properties": {
               "retention": {
                 "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_standard": {
+                "const": "ocsf"
+              }
+            },
+            "required": [
+              "evidence_standard"
+            ]
+          },
+          "then": {
+            "required": [
+              "ocsf_class",
+              "ocsf_attribute",
+              "ocsf_version"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_standard": {
+                "const": "fhir"
+              }
+            },
+            "required": [
+              "evidence_standard"
+            ]
+          },
+          "then": {
+            "required": [
+              "fhir_resource",
+              "fhir_attribute",
+              "fhir_version"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "evidence_standard": {
+                "const": "disclosure_tier"
+              }
+            },
+            "required": [
+              "evidence_standard"
+            ]
+          },
+          "then": {
+            "required": [
+              "disclosure_tier"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "specified"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "establishes_control_effectiveness": {
+                "const": false
               }
             }
           }
@@ -1130,7 +1433,8 @@
         },
         "canonical_control_id": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "pattern": "^srf\\.control\\.(common|finance|healthcare|insurance|manufacturing|defense|public-sector|tapestry)\\..+$"
         },
         "oscal_control_id": {
           "type": "string"
@@ -1289,6 +1593,88 @@
         },
         "source": {
           "$ref": "#/$defs/source_ref"
+        },
+        "domain": {
+          "$ref": "#/$defs/domain"
+        },
+        "source_stage_field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sector_operating_models": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "source_persona_alias": {
+          "type": "string",
+          "minLength": 1
+        },
+        "accountable_by_model_provenance": {
+          "type": "string",
+          "enum": [
+            "source_field",
+            "derived_single_model"
+          ]
+        },
+        "status_provenance": {
+          "type": "string",
+          "enum": [
+            "source_field",
+            "default_no_source_field"
+          ]
+        },
+        "text_origin": {
+          "type": "string",
+          "const": "site_authored"
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "published_source",
+            "site_defined",
+            "site_synthesized"
+          ]
+        },
+        "lifecycle_state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending_effective_date",
+            "superseded",
+            "deprecated"
+          ]
+        },
+        "verification": {
+          "$ref": "#/$defs/clause_verification"
+        },
+        "watchlist": {
+          "$ref": "#/$defs/watchlist"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "pending_mappings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pending_mapping"
+          }
+        },
+        "sector_metadata": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "source_notes": {
+          "type": "object",
+          "additionalProperties": true
         }
       },
       "allOf": [
@@ -1312,6 +1698,199 @@
           }
         }
       ]
+    },
+    "watchlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "flag",
+        "note",
+        "last_review_date",
+        "review_state"
+      ],
+      "properties": {
+        "flag": {
+          "type": "boolean"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "last_review_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "review_state": {
+          "type": "string",
+          "enum": [
+            "not_reviewed",
+            "reviewed"
+          ]
+        }
+      }
+    },
+    "clause_verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "verified_on",
+        "review_interval_days"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "unverified",
+            "verified"
+          ]
+        },
+        "verified_on": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "review_interval_days": {
+          "type": "integer",
+          "const": 7
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "unverified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verified_on": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "verified"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "verified_on": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "pending_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mapping_key",
+        "source_text",
+        "mapping_status",
+        "provenance",
+        "watchlist",
+        "lifecycle_state",
+        "effective_date_status"
+      ],
+      "properties": {
+        "mapping_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "registry_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mapping_status": {
+          "type": "string",
+          "const": "mapping_pending"
+        },
+        "provenance": {
+          "type": "string",
+          "const": "site_synthesized"
+        },
+        "instrument_identity_provenance": {
+          "type": "string",
+          "enum": [
+            "published_source",
+            "site_defined",
+            "site_synthesized"
+          ]
+        },
+        "watchlist": {
+          "$ref": "#/$defs/watchlist"
+        },
+        "lifecycle_state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "pending_effective_date",
+            "superseded",
+            "deprecated"
+          ]
+        },
+        "effective_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "effective_date_status": {
+          "type": "string",
+          "enum": [
+            "stated",
+            "none_draft",
+            "none_proposed",
+            "unconfirmed"
+          ]
+        },
+        "instrument_publication_status": {
+          "type": "string"
+        },
+        "state_label": {
+          "type": "string"
+        },
+        "successor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "not": {
+        "required": [
+          "resolution"
+        ]
+      }
     }
   }
 }
