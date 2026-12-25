@@ -1,0 +1,149 @@
+{
+  "schema_version": "0.5.0",
+  "schemas_valid_draft_2020_12": true,
+  "positive_validations": {
+    "policy_example": {
+      "schema_errors": [],
+      "semantic_errors": []
+    },
+    "standard_example": {
+      "schema_errors": [],
+      "semantic_errors": []
+    },
+    "policies_generated_full_10": {
+      "count": 10,
+      "schema_errors": [],
+      "semantic_errors": []
+    },
+    "standards_generated_full_41": {
+      "count": 41,
+      "schema_errors": [],
+      "semantic_errors": []
+    }
+  },
+  "example_drift_check": {
+    "passed": true,
+    "errors": []
+  },
+  "generated_drift_check": {
+    "passed": true,
+    "errors": []
+  },
+  "phase_1_inventory": {
+    "policy_templates": 10,
+    "policies_with_must": 5,
+    "positive_must_to_shall_replacements": 6,
+    "negative_must_not_to_shall_not_replacements": 1,
+    "common_controls_phase_1": 41,
+    "sector_controls_deferred_to_phase_2": 286,
+    "tier_defined_param_slots": 39,
+    "tier_defined_window_slots": 9,
+    "total_tier_defined_slots": 48,
+    "tbd_evidence_classes_preserved": 17,
+    "unverified_proposal_evidence_preserved": [
+      "SRF-COM-L2-004"
+    ]
+  },
+  "rendered_output_checks": {
+    "passed": true,
+    "errors": []
+  },
+  "determinism_verification": {
+    "passed": true,
+    "files": {
+      "policies.generated.json": {
+        "sha256": "ed1da12e5c71ddb208d12797d6d852034c09c5440d9e354e79ae587d11d26f2e",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "standards.generated.json": {
+        "sha256": "23fde3a46cd8450a0c95dbcc230fb107a0eba0aee24dd1b5792f964a0f2b991b",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "policies.rendered.md": {
+        "sha256": "3b0fda95e0f5a2bf7bdbae4d921f36d5bbc8ea47fe2c51452a42c3f975696e08",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "standards.rendered.md": {
+        "sha256": "f129896eea5aaf183fa2279d909bc3810a9f8d72c581124cc6936f2f635a3350",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "policy.example.json": {
+        "sha256": "db79f18261470a802b5c53c53803aad26a3fb0fb245ed26f9d5d1798b410e837",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "standard.example.json": {
+        "sha256": "b5154129fc4e358850d948a6196376d527ce64f3e3a165738175ed97eac59413",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      }
+    }
+  },
+  "generate_check_cli": {
+    "passed": true,
+    "returncode": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  "freshness_check_cli": {
+    "passed": true,
+    "returncode": 0,
+    "stdout": "{\n  \"passed\": true,\n  \"failure_count\": 0,\n  \"warning_count\": 0,\n  \"listed_count\": 2,\n  \"report\": \"build/fixtures/standards/standards-freshness-report.json\",\n  \"run_date\": \"2026-12-25\",\n  \"hti5_removal_date\": \"2026-12-28\"\n}\nok",
+    "stderr": ""
+  },
+  "n1_http_status_policy": {
+    "passed": true,
+    "errors": []
+  },
+  "n2_utc_run_date": {
+    "passed": true,
+    "errors": [],
+    "utc_today": "2026-12-25",
+    "la_local": "2026-12-24",
+    "kiritimati_local": "2026-12-25",
+    "local_dates_differ": true
+  },
+  "policy_pyramid_export_tokens": {
+    "export_contract_tokens_present": true,
+    "missing_tokens": [],
+    "unchanged": true
+  },
+  "operating_model_registry": {
+    "passed": true,
+    "errors": []
+  },
+  "mutation_matrix_summary": {
+    "total": 111,
+    "rejected": 111,
+    "layer_matched": 111,
+    "passed": 111,
+    "by_layer": {
+      "json_schema": 43,
+      "semantic_validator": 68
+    },
+    "by_finding": {
+      "P1": 6,
+      "P2": 7,
+      "P3": 7,
+      "P4": 7,
+      "P5": 7,
+      "P6": 3,
+      "Rev4-Fix1": 3,
+      "Rev4-Fix2": 3,
+      "Rev4-Fix3": 2,
+      "Rev4-Opt": 3,
+      "A2": 63
+    }
+  },
+  "all_passed": true
+}

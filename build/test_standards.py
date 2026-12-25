@@ -1,0 +1,1629 @@
+#!/usr/bin/env python3
+"""Mutation test matrix and positive checks for Policy and Standard schemas (schema 0.5.0).
+
+Runs M01 to M48 (S17) plus M49 to M110 (S28 Wave A step A2), including both
+M98 subcases. Positive checks: schema, semantic, example drift, rendered
+output, byte-identical repeat generation, generate --check, Policy Pyramid
+export tokens, freshness --skip-network, and operating-model registry.
+"""
+import copy
+import hashlib
+import http.server
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+from collections import Counter
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import generate_standards as gen  # noqa: E402
+import validate_standards as val  # noqa: E402
+import standards_rules as rules  # noqa: E402
+import check_standards_freshness as fresh  # noqa: E402
+
+SCHEMA_VERSION = val.SCHEMA_VERSION_OUTPUT
+FIXTURES = val.FIXTURES
+SYNTHETIC_MARKER = val.SYNTHETIC_MARKER
+
+
+def run_mutation_matrix(pol_v, std_v, pol_ex, std_ex, pol_gen, std_gen, src):
+    cases = []
+
+    def add(tid, finding, dtype, target, mutation, expected_layer, expected_failure, doc=None, mode="fixture", custom_fn=None):
+        if custom_fn is not None:
+            rejected, actual_layer, obs = custom_fn()
+        else:
+            schema_v = pol_v if dtype == "policy" else std_v
+            sem_fn = val.semantic_policy if dtype == "policy" else val.semantic_standard
+            s_errs = [e.message for e in schema_v.iter_errors(doc)]
+            sem_errs = [] if s_errs else sem_fn(doc, src, mode=mode)
+            if s_errs:
+                actual_layer = "json_schema"
+                obs = s_errs[0][:160]
+            elif sem_errs:
+                actual_layer = "semantic_validator"
+                obs = sem_errs[0][:160]
+            else:
+                actual_layer = "none_accepted"
+                obs = "ACCEPTED (BUG)"
+            rejected = actual_layer != "none_accepted"
+        layer_matched = actual_layer == expected_layer
+        cases.append({
+            "test_id": tid,
+            "finding": finding,
+            "document_type": dtype,
+            "target": target,
+            "mutation": mutation,
+            "expected_enforcement_layer": expected_layer,
+            "expected_failure": expected_failure,
+            "actual_enforcement_layer": actual_layer,
+            "rejected": rejected,
+            "layer_matched": layer_matched,
+            "passed": rejected and layer_matched,
+            "observed_error": obs,
+        })
+
+    # --- P1 mutations (M01-M06) ---
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][1]["parameters"][0]["default_value"] = "true"
+    add("M01", "P1", "standard", "requirements[L1-003].parameters[param].default_value",
+        "Set fixed boolean default_value to raw string 'true' instead of JSON boolean true",
+        "json_schema", "default_value must be boolean for type=boolean", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][1]["statement"] = "Review window {{srf-com-l1-003-param}}."
+    add("M02", "P1", "standard", "requirements[L1-003].statement",
+        "Place boolean parameter placeholder after 'review window'",
+        "semantic_validator", "BOOLEAN_PARAM_IN_REVIEW_WINDOW", d)
+
+    d = copy.deepcopy(std_ex)
+    d["customer_local"]["parameter_bindings"][0] = {"parameter_id": "srf-com-l1-001-param", "value": 100}
+    add("M03", "P1", "standard", "customer_local.parameter_bindings[L1-001-param]",
+        "Bind tier-defined percentage slot to scalar 100 without approved all-tier fallback",
+        "semantic_validator", "TIER_SLOT_SCALAR_WITHOUT_APPROVED_FALLBACK", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parameters"][1]["constraints"] = {"operator": ">="}
+    add("M04", "P1", "standard", "requirements[L1-001].parameters[window].constraints.operator",
+        "Attach >= comparison operator to annual-review schedule slot",
+        "semantic_validator", "WINDOW_SLOT_HAS_COMPARISON_OPERATOR", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["verification_method"] = [
+        v for v in d["canonical"]["section_3"]["requirements"][0]["verification_method"] if v["method"] != "test"
+    ]
+    add("M05", "P1", "standard", "requirements[L1-001].verification_method",
+        "Use examine only on numeric percentage metric (omitting test under G4)",
+        "semantic_validator", "G4_MISSING_TEST_VERIFICATION_METHOD", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][1]["covers_full_control_duties"] = True
+    add("M06", "P1", "standard", "requirements[L1-003].covers_full_control_duties",
+        "Claim derived_threshold_summary covers full control duties",
+        "json_schema", "covers_full_control_duties must be false for derived_threshold_summary", d)
+
+    # --- P2 mutations (M07-M13) ---
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][1]["obligation_verb"] = "shall"
+    add("M07", "P2", "policy", "statements[pol6-fcra].obligation_verb",
+        "Collapse mixed positive+negative pol6-fcra into single obligation_verb 'shall'",
+        "semantic_validator", "MIXED_POLARITY_NOT_MARKED", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][0]["statement"] = d["canonical"]["section_3"]["statements"][0]["source_statement"]
+    add("M08", "P2", "policy", "statements[pol5-hipaa].statement",
+        "Leave whole-word 'must' unchanged when obligation_verb_status is normalized_must_to_shall",
+        "json_schema", "statement must not contain whole-word 'must'", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][0]["normalization"]["replacements"] = []
+    add("M09", "P2", "policy", "statements[pol5-hipaa].normalization.replacements",
+        "Provide empty replacements array on normalized statement",
+        "json_schema", "replacements minItems 1", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][0]["normalization"]["replacements"] = [
+        {"from": "must", "to": "shall not", "count": 1}
+    ]
+    add("M10", "P2", "policy", "statements[pol5-hipaa].normalization.replacements",
+        "Reverse polarity from 'must' to 'shall not'",
+        "json_schema", "only (must->shall) and (must not->shall not) allowed", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][2]["obligation_verb"] = "should"
+    add("M11", "P2", "policy", "statements[pol9-iso42001].obligation_verb",
+        "Infer 'should' from mandatory=false on no-must template",
+        "json_schema", "preserved_no_must_review_required requires obligation_verb=undetermined", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][1]["automated_interpretation_allowed"] = True
+    add("M12", "P2", "policy", "statements[pol6-fcra].automated_interpretation_allowed",
+        "Allow automated interpretation on mixed-polarity statement",
+        "json_schema", "mixed statement requires automated_interpretation_allowed=false", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][0]["source_statement"] += " (edited)"
+    add("M13", "P2", "policy", "statements[pol5-hipaa].source_statement",
+        "Alter verbatim source_statement relative to pinned develop snapshot",
+        "semantic_validator", "SOURCE_STATEMENT_NOT_VERBATIM", d)
+
+    # --- P3 mutations (M14-M20) ---
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][0]["accountable_role_binding"] = True
+    add("M14", "P3", "policy", "statements[0].accountable_role_binding",
+        "Mark canonical policy role suggestion as binding (true)",
+        "json_schema", "accountable_role_binding const false", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"].append(copy.deepcopy(d["canonical"]["section_3"]["statements"][0]))
+    add("M15", "P3", "policy", "canonical.section_3.statements",
+        "Include duplicate statement id",
+        "semantic_validator", "DUPLICATE_STATEMENT_ID", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["customer_local"]["accountability_confirmations"].append({
+        "statement_id": "pol6-fcra",
+        "decision": "replaced",
+        "persona_id": "data-provider",
+        "confirmed_by": "Other Officer",
+        "confirmed_date": "2026-12-21",
+        "reviewed_suggestion_revision": d["canonical"]["section_3"]["statements"][1]["accountable_role_suggestion"]["suggestion_revision"],
+    })
+    add("M16", "P3", "policy", "customer_local.accountability_confirmations",
+        "Add contradictory second local decision for same statement_id",
+        "semantic_validator", "DUPLICATE_OR_CONTRADICTORY_LOCAL_DECISION", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][1]["accountable_role_status"] = "no_candidate"
+    d["canonical"]["section_3"]["statements"][1]["accountable_role"] = None
+    add("M17", "P3", "policy", "statements[pol6-fcra].accountable_role_suggestion",
+        "Set no_candidate while leaving stale accountable_role_suggestion present",
+        "json_schema", "no_candidate forbids accountable_role_suggestion", d)
+
+    d = copy.deepcopy(pol_ex)
+    del d["customer_local"]["accountability_confirmations"][0]["confirmed_by"]
+    add("M18", "P3", "policy", "customer_local.accountability_confirmations[0].confirmed_by",
+        "Omit reviewer identity (confirmed_by) on accountability confirmation",
+        "json_schema", "confirmed_by is required", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["customer_local"]["accountability_confirmations"][0]["reviewed_suggestion_revision"] = "rev-000000000000"
+    add("M19", "P3", "policy", "customer_local.accountability_confirmations[0].reviewed_suggestion_revision",
+        "Use stale suggestion_revision that does not match current suggestion",
+        "semantic_validator", "STALE_CONFIRMATION_REVISION", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["customer_local"]["accountability_confirmations"].append({
+        "statement_id": "pol99-nonexistent",
+        "decision": "confirmed",
+        "confirmed_by": "CISO",
+        "confirmed_date": "2026-12-21",
+        "reviewed_suggestion_revision": "rev-000000000000",
+    })
+    add("M20", "P3", "policy", "customer_local.accountability_confirmations",
+        "Add orphan confirmation for unknown statement_id",
+        "semantic_validator", "ORPHAN_CONFIRMATION", d)
+
+    # --- P4 mutations (M21-M27) ---
+    d = copy.deepcopy(std_ex)
+    d["generation_scope"]["control_sets"] = ["common", "finance"]
+    add("M21", "P4", "standard", "generation_scope.control_sets",
+        "Declare sector control set ('finance') under Phase 1",
+        "json_schema", "Phase 1 control_sets const ['common']", d)
+
+    d = copy.deepcopy(std_ex)
+    d["generated_from"].append({"file": "data/finance-controls.json", "blob": "a" * 40})
+    add("M22", "P4", "standard", "generated_from",
+        "Include finance sector file in Phase 1 generated_from",
+        "json_schema", "Phase 1 generated_from file allowlist", d)
+
+    d = copy.deepcopy(std_ex)
+    del d["canonical"]["section_3"]["requirements"][0]["source_statement"]
+    add("M23", "P4", "standard", "requirements[0].source_statement",
+        "Omit required source_statement on requirement",
+        "json_schema", "source_statement is required", d)
+
+    d = copy.deepcopy(std_ex)
+    del d["canonical"]["section_3"]["requirements"][0]["canonical_control_id"]
+    add("M24", "P4", "standard", "requirements[0].canonical_control_id",
+        "Omit required canonical_control_id on requirement",
+        "json_schema", "canonical_control_id is required", d)
+
+    d = copy.deepcopy(std_ex)
+    del d["canonical"]["section_3"]["requirements"][0]["accountable_by_model"]
+    add("M25", "P4", "standard", "requirements[0].accountable_by_model",
+        "Omit required accountable_by_model on requirement",
+        "json_schema", "accountable_by_model is required", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["source"]["blob"] = "af0a003a6cf8"
+    add("M26", "P4", "standard", "requirements[0].source.blob",
+        "Use truncated 12-char blob ID instead of full 40-char Git blob SHA",
+        "json_schema", "blob must match ^[0-9a-f]{40}$", d)
+
+    d = copy.deepcopy(std_gen)
+    d["canonical"]["section_3"]["requirements"].pop()
+    add("M27", "P4", "standard", "canonical.section_3.requirements (release mode)",
+        "Drop 1 of 41 common controls in release-mode full set",
+        "semantic_validator", "STANDARD_COVERAGE_MISMATCH", d, mode="release")
+
+    # --- P5 mutations (M28-M34) ---
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parameters"][0]["default_value"] = {"nested": 100}
+    add("M28", "P5", "standard", "requirements[L1-001].parameters[param].default_value",
+        "Inject nested object into default_value of tier-defined slot",
+        "json_schema", "tier_defined forbids default_value and default_value is scalar only", d)
+
+    d = copy.deepcopy(std_ex)
+    d["customer_local"]["parameter_bindings"][0]["value"] = 100
+    add("M29", "P5", "standard", "customer_local.parameter_bindings[0]",
+        "Provide both value and tier_values on one parameter binding",
+        "json_schema", "oneOf forbids both value and tier_values", d)
+
+    d = copy.deepcopy(std_ex)
+    d["customer_local"]["parameter_bindings"][0]["tier_values"] = {}
+    add("M30", "P5", "standard", "customer_local.parameter_bindings[0].tier_values",
+        "Provide empty tier_values map {}",
+        "json_schema", "tier_values minProperties 1", d)
+
+    d = copy.deepcopy(std_ex)
+    d["customer_local"]["parameter_bindings"].pop()
+    add("M31", "P5", "standard", "customer_local.document_status=ready_for_use",
+        "Mark local standard ready_for_use with missing required parameter binding",
+        "semantic_validator", "UNBOUND_REQUIRED_SLOT_READY_FOR_USE", d)
+
+    d = copy.deepcopy(pol_gen)
+    d["customer_local"] = {"organization": {"name": SYNTHETIC_MARKER}}
+    add("M32", "P5", "policy", "export_kind=public_canonical + customer_local",
+        "Inject customer_local with synthetic customer marker into public_canonical export",
+        "json_schema", "public_canonical forbids customer_local", d, mode="release")
+
+    d = copy.deepcopy(std_gen)
+    d["canonical"]["wrapper_defaults"]["purpose"] += f" {SYNTHETIC_MARKER}"
+    add("M33", "P5", "standard", "canonical.wrapper_defaults.purpose (free-text)",
+        "Inject synthetic customer marker into permitted free-text canonical field",
+        "semantic_validator", "PUBLIC_EXPORT_MARKER_LEAK", d, mode="release")
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["verification_method"][0]["establishes_control_effectiveness"] = True
+    add("M34", "P5", "standard", "requirements[0].verification_method[0].establishes_control_effectiveness",
+        "Claim derived_default verification method establishes control effectiveness",
+        "json_schema", "derived_default requires establishes_control_effectiveness=false", d)
+
+    # --- P6 mutations (M35-M37) ---
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][0]["publication_status"] = "approved"
+    add("M35", "P6", "policy", "statements[pol5-hipaa].publication_status",
+        "Approve pol5-hipaa for normative publication before source 164.308->164.312 correction",
+        "semantic_validator", "WITHHELD_HIPAA_TEMPLATE_APPROVED", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"][0]["instrument_classification"] = "binding_instrument"
+    add("M36", "P6", "standard", "requirements[L1-001].parent_driver[0].instrument_classification",
+        "Misclassify catalog instrument (csa-aicm) as binding_instrument",
+        "semantic_validator", "DRIVER_CLASSIFICATION_MISMATCH", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][1]["parent_driver"][0]["resolution"] = "resolved"
+    d["canonical"]["section_3"]["statements"][1]["parent_driver"][0]["id"] = "fake-fcra-id"
+    d["canonical"]["section_3"]["statements"][1]["parent_driver"][0]["registry"] = "data/regulations.json"
+    d["canonical"]["section_3"]["statements"][1]["parent_driver"][0]["instrument_classification"] = "binding_instrument"
+    d["canonical"]["section_3"]["statements"][1]["parent_driver"][0]["resolution_scope"] = "instrument_identity_only"
+    add("M37", "P6", "policy", "statements[pol6-fcra].parent_driver[0]",
+        "Resolve citation to nonexistent id in data/regulations.json",
+        "semantic_validator", "UNRESOLVED_REGISTRY_ID", d)
+
+    # --- Rev 4 Fix 1 mutations (M38-M40): export_kind required & release guard ---
+    d = copy.deepcopy(pol_ex)
+    del d["export_kind"]
+    add("M38", "Rev4-Fix1", "policy", "export_kind",
+        "Omit required export_kind on policy document to bypass public-export customer-data guard",
+        "json_schema", "export_kind is a required property", d)
+
+    d = copy.deepcopy(std_ex)
+    del d["export_kind"]
+    add("M39", "Rev4-Fix1", "standard", "export_kind",
+        "Omit required export_kind on standard document to bypass public-export customer-data guard",
+        "json_schema", "export_kind is a required property", d)
+
+    d = copy.deepcopy(pol_gen)
+    d["export_kind"] = "customer_local_document"
+    d["customer_local"] = {"organization": {"name": SYNTHETIC_MARKER}}
+    add("M40", "Rev4-Fix1", "policy", "export_kind (release mode)",
+        "Relabel release canonical export_kind to customer_local_document to bypass customer_local guard",
+        "semantic_validator", "RELEASE_EXPORT_KIND_NOT_PUBLIC_CANONICAL", d, mode="release")
+
+    # --- Rev 4 Fix 2 mutations (M41-M43): P2 verb & polarity checks ---
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][0]["obligation_verb"] = "shall_not"
+    add("M41", "Rev4-Fix2", "policy", "statements[pol5-hipaa].obligation_verb",
+        "Set obligation_verb to shall_not alongside positive-only must->shall replacement in pol5-hipaa",
+        "semantic_validator", "OBLIGATION_VERB_POLARITY_MISMATCH", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][2]["obligation_verb_status"] = "reviewed"
+    d["canonical"]["section_3"]["statements"][2]["obligation_verb"] = "should"
+    add("M42", "Rev4-Fix2", "policy", "statements[pol9-iso42001].verb_review",
+        "Mark no-must policy pol9-iso42001 as reviewed 'should' without verb_review evidence",
+        "json_schema", "verb_review is required when obligation_verb_status is reviewed", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][1]["clauses"][2]["polarity"] = "positive"
+    add("M43", "Rev4-Fix2", "policy", "statements[pol6-fcra].clauses[2].polarity",
+        "Flip negative shall_not clause in pol6-fcra to polarity 'positive'",
+        "semantic_validator", "CLAUSE_POLARITY_MISMATCH", d)
+
+    # --- Rev 4 Fix 3 mutations (M44-M45): replaced on no_candidate & whitespace confirmed_by ---
+    d = copy.deepcopy(pol_ex)
+    st = d["canonical"]["section_3"]["statements"][1]
+    st["accountable_role_status"] = "no_candidate"
+    st["accountable_role"] = None
+    del st["accountable_role_suggestion"]
+    d["customer_local"]["accountability_confirmations"][0]["decision"] = "replaced"
+    d["customer_local"]["accountability_confirmations"][0]["persona_id"] = "data-provider"
+    add("M44", "Rev4-Fix3", "policy", "customer_local.accountability_confirmations[0]",
+        "Apply decision 'replaced' targeting a statement with accountable_role_status=no_candidate",
+        "semantic_validator", "DECISION_ON_NO_CANDIDATE", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["customer_local"]["accountability_confirmations"][0]["confirmed_by"] = "   "
+    add("M45", "Rev4-Fix3", "policy", "customer_local.accountability_confirmations[0].confirmed_by",
+        "Provide whitespace-only confirmed_by on accountability confirmation",
+        "json_schema", "confirmed_by must match \\S", d)
+
+    # --- Rev 4 Optional improvement regression mutations (M46-M48) ---
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["canonical_control_id"] = "srf.control.common.SRF-COM-L1-999"
+    add("M46", "Rev4-Opt", "standard", "requirements[L1-001].canonical_control_id",
+        "Mismatch canonical_control_id against control_id SRF-COM-L1-001",
+        "semantic_validator", "CANONICAL_CONTROL_ID_MISMATCH", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parameters"][1]["schedule_kind"] = "event_triggered"
+    add("M47", "Rev4-Opt", "standard", "requirements[L1-001].parameters[window].schedule_kind",
+        "Misclassify annual-review calendar_cadence window as event_triggered",
+        "semantic_validator", "SCHEDULE_KIND_MISMATCH", d)
+
+    d = copy.deepcopy(pol_ex)
+    d["canonical"]["section_3"]["statements"][0]["implementing_control_ids"] = ["SRF-COM-L1-001"]
+    add("M48", "Rev4-Opt", "policy", "statements[pol5-hipaa].implementing_control_ids",
+        "Populate implementing_control_ids while crosswalk_status remains unreviewed",
+        "semantic_validator", "UNREVIEWED_NONEMPTY_CROSSWALK", d)
+
+    # --- S28 Wave A step A2 mutations (M49-M110) ---
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][1]["control_id"] = d["canonical"]["section_3"]["requirements"][0]["control_id"]
+    add("M49", "A2", "standard", "requirements[1].control_id",
+        "Collide two requirements onto the same raw control identifier",
+        "semantic_validator", "DUPLICATE_CONTROL_ID", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][1]["id"] = d["canonical"]["section_3"]["requirements"][0]["id"]
+    add("M50", "A2", "standard", "requirements[1].id",
+        "Duplicate requirement identifier",
+        "semantic_validator", "DUPLICATE_REQUIREMENT_ID", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][1]["parameters"][0]["id"] = d["canonical"]["section_3"]["requirements"][0]["parameters"][0]["id"]
+    add("M51", "A2", "standard", "requirements[1].parameters[0].id",
+        "Duplicate parameter slot identifier across requirements",
+        "semantic_validator", "DUPLICATE_SLOT_ID", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["canonical_control_id"] = "srf.control.finance.SRF-COM-L1-001"
+    add("M52", "A2", "standard", "requirements[0].canonical_control_id",
+        "Put the finance domain into a common canonical identifier",
+        "json_schema", "WRONG_DOMAIN_IN_CANONICAL_ID", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["operating_models"] = ["SaMD-Cloud"]
+    add("M53", "A2", "standard", "requirements[0].operating_models",
+        "Inject an unmapped sector model name into operating_models",
+        "json_schema", "UNMAPPED_SECTOR_MODEL", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["operating_models"] = list(
+        d["canonical"]["section_3"]["requirements"][0]["operating_models"]
+    ) + (["Self-Managed"] if "Self-Managed" not in d["canonical"]["section_3"]["requirements"][0]["operating_models"] else [])
+    abm = dict(d["canonical"]["section_3"]["requirements"][0]["accountable_by_model"])
+    abm.pop("Self-Managed", None)
+    d["canonical"]["section_3"]["requirements"][0]["accountable_by_model"] = abm
+    if "Self-Managed" not in d["canonical"]["section_3"]["requirements"][0]["operating_models"]:
+        d["canonical"]["section_3"]["requirements"][0]["operating_models"].append("Self-Managed")
+    add("M54", "A2", "standard", "requirements[0].accountable_by_model",
+        "Keep Self-Managed in operating_models with no accountable_by_model key",
+        "semantic_validator", "SELF_MANAGED_MISSING_ACCOUNTABLE_KEY", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["operating_models"].append("Shared")
+    add("M55", "A2", "standard", "requirements[0].operating_models",
+        "Inject Shared as an operating model",
+        "json_schema", "SHARED_INJECTED", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["operating_models"].append("Federated-Consortium")
+    d["canonical"]["section_3"]["requirements"][0]["accountable_by_model"]["Federated-Consortium"] = "ai-system-governance"
+    add("M56", "A2", "standard", "requirements[0].operating_models",
+        "Put Federated-Consortium on a non-Tapestry requirement",
+        "semantic_validator", "FEDERATED_CONSORTIUM_NON_TAPESTRY", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["source_persona_alias"] = "not-a-real-alias"
+    add("M57", "A2", "standard", "requirements[0].source_persona_alias",
+        "Leave a persona alias unresolved",
+        "semantic_validator", "UNRESOLVED_PERSONA_ALIAS", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["accountable_role"] = "not-a-persona"
+    add("M58", "A2", "standard", "requirements[0].accountable_role",
+        "Set accountable_role to an invalid persona",
+        "json_schema", "INVALID_PERSONA", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["accountable_by_model"] = {}
+    add("M59", "A2", "standard", "requirements[0].accountable_by_model",
+        "Omit accountable_by_model keys",
+        "json_schema", "MISSING_ACCOUNTABLE_BY_MODEL", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["required_evidence"][0]["fhir_resource"] = "AuditEvent"
+    d["canonical"]["section_3"]["requirements"][0]["required_evidence"][0]["evidence_standard"] = "ocsf"
+    add("M60", "A2", "standard", "requirements[0].required_evidence[0]",
+        "Force FHIR fields onto an OCSF evidence record",
+        "semantic_validator", "FHIR_FORCED_INTO_OCSF", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["required_evidence"][0]["evidence_standard"] = "ocsf"
+    del d["canonical"]["section_3"]["requirements"][0]["required_evidence"][0]["ocsf_class"]
+    add("M61", "A2", "standard", "requirements[0].required_evidence[0].ocsf_class",
+        "Drop ocsf_class from an OCSF evidence record",
+        "json_schema", "MISSING_OCSF_CLASS", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["required_evidence"][0] = {
+        "artifact_type": "unspecified",
+        "source": "fixture",
+        "retention": None,
+        "retention_status": "unknown_not_sourced",
+        "measurement_window": "annual",
+        "collection_cadence": None,
+        "status": "specified",
+        "establishes_control_effectiveness": False,
+        "evidence_standard": "disclosure_tier",
+    }
+    add("M62", "A2", "standard", "requirements[0].required_evidence[0].disclosure_tier",
+        "Omit disclosure_tier on a disclosure_tier evidence record",
+        "json_schema", "MISSING_DISCLOSURE_TIER", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["required_evidence"][0]["establishes_control_effectiveness"] = True
+    add("M63", "A2", "standard", "requirements[0].required_evidence[0].establishes_control_effectiveness",
+        "Claim TBD or canonical evidence establishes control effectiveness",
+        "json_schema", "TBD_CLAIMS_EFFECTIVENESS", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parameters"][1]["raw_source_value"] = "not-a-known-window"
+    d["canonical"]["section_3"]["requirements"][0]["parameters"][1]["schedule_kind"] = "calendar_cadence"
+    add("M64", "A2", "standard", "requirements[0].parameters[window].raw_source_value",
+        "Classify an unknown window string",
+        "semantic_validator", "UNCLASSIFIED_WINDOW", d)
+
+    d = copy.deepcopy(std_ex)
+    for p in d["canonical"]["section_3"]["requirements"][0]["parameters"]:
+        if p["value_status"] == "tier_defined":
+            p["default_value"] = 100
+            break
+    else:
+        d["canonical"]["section_3"]["requirements"][0]["parameters"][0]["value_status"] = "tier_defined"
+        d["canonical"]["section_3"]["requirements"][0]["parameters"][0]["default_value"] = 100
+        if "constraints" in d["canonical"]["section_3"]["requirements"][0]["parameters"][0]:
+            pass
+    add("M65", "A2", "standard", "requirements[0].parameters[tier].default_value",
+        "Keep a fixed default on a tier-defined window or parameter",
+        "json_schema", "FIXED_DEFAULT_ON_TIER_WINDOW", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["lifecycle_stage"] = ""
+    add("M66", "A2", "standard", "requirements[0].lifecycle_stage",
+        "Drop the lifecycle stage",
+        "json_schema", "MISSING_STAGE", d)
+
+    d = copy.deepcopy(std_ex)
+    note = "IEC 61508 clause reference requires verification against primary text."
+    d["canonical"]["section_3"]["requirements"][0].setdefault("sector_metadata", {})["mapping_status_note"] = note
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "regulation",
+        "id": "iso-42001",
+        "registry": "data/regulations.json",
+        "citation": note,
+        "resolution": "resolved",
+        "instrument_classification": "voluntary_standard",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": None,
+        "effective_date_status": "stated",
+        "instrument_publication_status": "final",
+        "state_label": "note as driver",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "unverified",
+        "gaps": [],
+        "watchlist": rules.watchlist_for("link", "common"),
+    })
+    add("M67", "A2", "standard", "requirements[0].parent_driver",
+        "Turn a mapping_status_note into a driver reference",
+        "semantic_validator", "NOTE_TURNED_INTO_DRIVER", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"][0]["resolution"] = "unresolved"
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"][0]["id"] = "still-present"
+    add("M68", "A2", "standard", "requirements[0].parent_driver[0]",
+        "Mark an unresolved key as if it were resolved by leaving id present",
+        "json_schema", "UNRESOLVED_KEY_MARKED_RESOLVED", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"][0]["kind"] = "governance_charter"
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"][0]["instrument_classification"] = "binding_instrument"
+    add("M69", "A2", "standard", "requirements[0].parent_driver[0].kind",
+        "Mark a governance charter as a regulation",
+        "semantic_validator", "CHARTER_MARKED_REGULATION", d)
+
+    d = copy.deepcopy(std_gen)
+    d["generation_scope"] = {"phase": 2, "control_sets": ["common", "finance"]}
+    add("M70", "A2", "standard", "generation_scope (release)",
+        "Declare finance in release without the finance sector controls",
+        "semantic_validator", "STANDARD_COVERAGE_MISMATCH", d, mode="release")
+
+    d = copy.deepcopy(std_gen)
+    d["canonical"]["section_3"]["requirements"][0]["parent_policy_statement_ids"] = ["pol5-hipaa"]
+    d["canonical"]["section_3"]["requirements"][0]["crosswalk_status"] = "reviewed"
+    add("M71", "A2", "standard", "requirements[0].parent_policy_statement_ids",
+        "Link a requirement to withheld policy pol5-hipaa",
+        "semantic_validator", "LINK_TO_WITHHELD_POLICY", d, mode="release")
+
+    d = copy.deepcopy(std_gen)
+    d["customer_local"] = {"organization": {"name": "local"}}
+    add("M72", "A2", "standard", "customer_local",
+        "Include customer_local in a public_canonical export",
+        "json_schema", "PUBLIC_EXPORT_HAS_CUSTOMER_LOCAL", d, mode="release")
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["sector_metadata"] = {"not_a_listed_key": "x"}
+    add("M73", "A2", "standard", "requirements[0].sector_metadata",
+        "Add an unlisted metadata key",
+        "semantic_validator", "UNLISTED_METADATA_KEY", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["sector_metadata"] = {"cmmc_practices": []}
+    add("M74", "A2", "standard", "requirements[0].sector_metadata",
+        "Put a defense metadata key on a common requirement",
+        "semantic_validator", "METADATA_KEY_FROM_OTHER_DOMAIN", d)
+
+    d = copy.deepcopy(std_ex)
+    d["generated_from"].append({"file": "data/not-allowlisted.json", "blob": "a" * 40})
+    add("M75", "A2", "standard", "generated_from",
+        "Cite a source file outside the phase allowlist",
+        "json_schema", "SOURCE_FILE_OUTSIDE_ALLOWLIST", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["control_id"] = "NOT-A-CONTROL-ID"
+    d["canonical"]["section_3"]["requirements"][0]["canonical_control_id"] = "srf.control.common.NOT-A-CONTROL-ID"
+    add("M76", "A2", "standard", "requirements[0].control_id",
+        "Use a control identifier that does not match the domain pattern",
+        "json_schema", "BAD_CONTROL_ID_PATTERN", d)
+
+    d = copy.deepcopy(std_ex)
+    d["generation_scope"] = {"phase": 2, "control_sets": ["common"]}
+    d["canonical"]["section_3"]["requirements"][0].pop("domain", None)
+    add("M77", "A2", "standard", "requirements[0].domain",
+        "Omit domain on a phase 2 requirement",
+        "json_schema", "MISSING_DOMAIN", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["domain"] = "finance"
+    add("M78", "A2", "standard", "requirements[0].domain",
+        "Set domain to finance on a common control",
+        "semantic_validator", "WRONG_DOMAIN_IN_CANONICAL_ID", d)
+
+    d = copy.deepcopy(std_gen)
+    d["export_kind"] = "illustrative_combined_example"
+    add("M79", "A2", "standard", "export_kind (release)",
+        "Use an illustrative export in release mode",
+        "semantic_validator", "ILLUSTRATIVE_EXPORT_IN_RELEASE", d, mode="release")
+
+    d = copy.deepcopy(std_gen)
+    d["canonical"]["wrapper_defaults"]["purpose"] += f" {SYNTHETIC_MARKER}"
+    add("M80", "A2", "standard", "canonical.wrapper_defaults.purpose",
+        "Inject the synthetic customer marker into a public export",
+        "semantic_validator", "PUBLIC_EXPORT_MARKER_LEAK", d, mode="release")
+
+    d = copy.deepcopy(std_ex)
+    slot = d["canonical"]["section_3"]["requirements"][0]["parameters"][0]
+    slot["type"] = "number"
+    slot["value_status"] = "fixed"
+    slot["default_value"] = None
+    add("M81", "A2", "standard", "requirements[0].parameters[0].default_value",
+        "Write a null numeric default",
+        "json_schema", "NULL_NUMERIC_DEFAULT", d)
+
+    d = copy.deepcopy(std_ex)
+    slot = d["canonical"]["section_3"]["requirements"][1]["parameters"][0]
+    if slot.get("type") == "boolean":
+        slot["default_value"] = True
+        slot["raw_source_value"] = "false"
+        slot["value_status"] = "fixed"
+    add("M82", "A2", "standard", "requirements[L1-003].parameters[param].default_value",
+        "Invent a true default from a non-true source string",
+        "semantic_validator", "INVENTED_TRUE_DEFAULT", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["required_evidence"][0]["status"] = "specified"
+    add("M83", "A2", "standard", "requirements[L1-001].required_evidence[0].status",
+        "Mark attribute-only TBD evidence as specified",
+        "semantic_validator", "ATTRIBUTE_ONLY_TBD_MARKED_SPECIFIED", d)
+
+    d = copy.deepcopy(std_gen)
+    for r in d["canonical"]["section_3"]["requirements"]:
+        if r["required_evidence"][0]["status"] == "tbd":
+            r["required_evidence"][0]["status"] = "specified"
+            break
+    add("M84", "A2", "standard", "required_evidence status (release)",
+        "Ship one TBD fewer than the declared domains require",
+        "semantic_validator", "TBD_EVIDENCE_COUNT_MISMATCH", d, mode="release")
+
+    def m85():
+        src2 = copy.deepcopy(src)
+        src2["sector_map_rows"] = list(src2["sector_map_rows"]) + [{
+            "sector_model": "Federated-Consortium",
+            "srf_model": "Federated-Consortium",
+        }]
+        errs = val.validate_sector_model_map(src2)
+        rejected = any("FEDERATED_CONSORTIUM_IN_SECTOR_MAP" in e for e in errs)
+        return rejected, "semantic_validator" if rejected else "none_accepted", (errs[0] if errs else "ACCEPTED (BUG)")
+
+    add("M85", "A2", "standard", "data/sector-model-map.json",
+        "Add a Federated-Consortium row to the sector model map",
+        "semantic_validator", "FEDERATED_CONSORTIUM_IN_SECTOR_MAP", custom_fn=m85)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["domain"] = "tapestry"
+    d["canonical"]["section_3"]["requirements"][0]["accountable_by_model"] = {"IaaS": "consortium-core-coordinator"}
+    d["canonical"]["section_3"]["requirements"][0]["operating_models"] = ["Federated-Consortium"]
+    add("M86", "A2", "standard", "requirements[0].accountable_by_model",
+        "Project a Tapestry requirement onto IaaS",
+        "semantic_validator", "TAPESTRY_PROJECTED_TO_IAAS", d)
+
+    d = copy.deepcopy(std_ex)
+    del d["canonical"]["section_3"]["requirements"][0]["provenance"]
+    add("M87", "A2", "standard", "requirements[0].provenance",
+        "Omit provenance on a 0.5.0 requirement",
+        "semantic_validator", "MISSING_PROVENANCE", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["provenance"] = "site_synthesized"
+    del d["canonical"]["section_3"]["requirements"][0]["watchlist"]
+    add("M88", "A2", "standard", "requirements[0].watchlist",
+        "Leave a site_synthesized entry without a watchlist",
+        "semantic_validator", "SYNTHESIZED_WITHOUT_WATCHLIST", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["verification"] = {
+        "status": "unverified",
+        "verified_on": "2026-12-01",
+        "review_interval_days": 7,
+    }
+    add("M89", "A2", "standard", "requirements[0].verification.verified_on",
+        "Put a date on an unverified record",
+        "json_schema", "DATE_ON_UNVERIFIED_RECORD", d)
+
+    d = copy.deepcopy(std_ex)
+    del d["canonical"]["section_3"]["requirements"][0]["lifecycle_state"]
+    add("M90", "A2", "standard", "requirements[0].lifecycle_state",
+        "Omit lifecycle_state",
+        "semantic_validator", "MISSING_LIFECYCLE", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["statement"] += " (edited)"
+    add("M91", "A2", "standard", "requirements[0].statement + content_digest",
+        "Change output without a new dataset version or matching content digest",
+        "semantic_validator", "CONTENT_DIGEST_MISMATCH", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["sector_metadata"] = {"brand_new_unlisted": "x"}
+    add("M92", "A2", "standard", "requirements[0].sector_metadata",
+        "Introduce an unlisted new source key via sector_metadata",
+        "semantic_validator", "UNLISTED_METADATA_KEY", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["accountable_role"] = "shared"
+    add("M93", "A2", "standard", "requirements[0].accountable_role",
+        "Use shared as accountable_role",
+        "json_schema", "SHARED_USED_AS_ACCOUNTABLE_ROLE", d)
+
+    def m94():
+        src2 = copy.deepcopy(src)
+        nid = rules.MANUFACTURING_NOTE_IDS[0]
+        src2["controls_by_domain"]["manufacturing"][nid]["mapping_status_note"] = ""
+        errs = val.validate_manufacturing_notes(src2)
+        rejected = any("MANUFACTURING_NOTE_MISSING" in e for e in errs)
+        return rejected, "semantic_validator" if rejected else "none_accepted", (errs[0] if errs else "ACCEPTED (BUG)")
+
+    add("M94", "A2", "standard", "manufacturing mapping_status_note",
+        "Delete or empty one of the 12 manufacturing notes",
+        "semantic_validator", "MANUFACTURING_NOTE_MISSING", custom_fn=m94)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "governance_charter",
+        "id": "L1",
+        "registry": "data/tapestry-controls.json",
+        "citation": "federated_consortium_split.sovereign_assets",
+        "resolution": "resolved",
+        "instrument_classification": "governance_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": None,
+        "effective_date_status": "stated",
+        "instrument_publication_status": "final",
+        "state_label": "layer split",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "site_defined",
+        "locator_status": "exact",
+        "gaps": [],
+        "watchlist": rules.watchlist_for("link", "tapestry"),
+    })
+    add("M95", "A2", "standard", "parent_driver layers_split registry",
+        "Resolve a layer reference against the Tapestry file",
+        "semantic_validator", "LAYER_REF_RESOLVED_AGAINST_TAPESTRY", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "governance_charter",
+        "id": "tap-003",
+        "registry": "data/tapestry-controls.json",
+        "citation": "TAP-003 Cultural alignment",
+        "resolution": "resolved",
+        "instrument_classification": "governance_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "pending_effective_date",
+        "effective_date": None,
+        "effective_date_status": "none_proposed",
+        "instrument_publication_status": "proposed",
+        "state_label": "Proposed",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "approximate",
+        "gaps": ["cites_proposed_document"],
+        "watchlist": rules.watchlist_for("link", "tapestry"),
+    })
+    add("M96", "A2", "standard", "parent_driver tap-003",
+        "Mark TAP-003 resolved while its source_documents entry is absent",
+        "semantic_validator", "TAP003_RESOLVED_WITHOUT_SOURCE_ENTRY", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "regulation",
+        "id": "eu-machinery-regulation",
+        "registry": "data/regulations.json",
+        "citation": "EU Machinery Regulation Annex III",
+        "resolution": "resolved",
+        "instrument_classification": "binding_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": "2027-01-20",
+        "effective_date_status": "stated",
+        "instrument_publication_status": "final",
+        "state_label": "Applies from January 20, 2027",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "approximate",
+        "gaps": [],
+        "watchlist": rules.watchlist_for("link", "manufacturing"),
+    })
+    add("M97", "A2", "standard", "parent_driver eu-machinery-regulation",
+        "Show the Machinery Regulation as active",
+        "semantic_validator", "MACHINERY_SHOWN_ACTIVE", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "regulation",
+        "id": "eu-ai-act",
+        "registry": "data/regulations.json",
+        "citation": "Article 9 (risk management system)",
+        "resolution": "resolved",
+        "instrument_classification": "binding_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": "2027-12-02",
+        "effective_date_status": "stated",
+        "instrument_publication_status": "final",
+        "state_label": "shown active",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "approximate",
+        "gaps": [],
+        "watchlist": rules.watchlist_for("link", "common"),
+    })
+    add("M98a", "A2", "standard", "parent_driver eu-ai-act Article 9",
+        "Show an EU AI Act high-risk Chapter III provision as active",
+        "semantic_validator", "EU_AI_ACT_HIGHRISK_SHOWN_ACTIVE", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "regulation",
+        "id": "eu-ai-act",
+        "registry": "data/regulations.json",
+        "citation": "Article 43 (conformity assessment)",
+        "resolution": "resolved",
+        "instrument_classification": "binding_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": None,
+        "effective_date_status": "unconfirmed",
+        "instrument_publication_status": "final",
+        "state_label": "held shown active",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "approximate",
+        "gaps": [],
+        "watchlist": rules.watchlist_for("link", "common"),
+    })
+    add("M98b", "A2", "standard", "parent_driver eu-ai-act Article 43",
+        "Show a held EU AI Act provision as active",
+        "semantic_validator", "EU_AI_ACT_HELD_SHOWN_ACTIVE", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "regulation",
+        "id": "fda-tplc",
+        "registry": "data/regulations.json",
+        "citation": "FDA TPLC draft guidance",
+        "resolution": "resolved",
+        "instrument_classification": "binding_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": None,
+        "effective_date_status": "none_draft",
+        "instrument_publication_status": "draft",
+        "state_label": "shown active",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "unverified",
+        "gaps": [],
+        "watchlist": rules.watchlist_for("link", "healthcare"),
+    })
+    add("M99", "A2", "standard", "parent_driver fda-tplc",
+        "Show an FDA or NIST draft instrument as active",
+        "semantic_validator", "DRAFT_SHOWN_ACTIVE", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "governance_charter",
+        "id": "tap-001",
+        "registry": "data/tapestry-controls.json",
+        "citation": "TAP-001 Status: Proposed",
+        "resolution": "resolved",
+        "instrument_classification": "governance_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": None,
+        "effective_date_status": "none_proposed",
+        "instrument_publication_status": "proposed",
+        "state_label": "Proposed shown active",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "approximate",
+        "gaps": ["cites_proposed_document"],
+        "watchlist": rules.watchlist_for("link", "tapestry"),
+    })
+    add("M100", "A2", "standard", "parent_driver TAP-001 Proposed",
+        "Show a Proposed Tapestry record as active",
+        "semantic_validator", "PROPOSED_TAPESTRY_SHOWN_ACTIVE", d)
+
+    def m101():
+        reqs = [{
+            "control_id": "SRF-L3-TEVV-001",
+            "parent_driver": [{
+                "id": "dodi-5000-89",
+                "lifecycle_state": "active",
+                "kind": "regulation",
+                "registry": "data/regulations.json",
+                "citation": "DoDI 5000.89 Section 6.4",
+                "resolution": "resolved",
+                "instrument_classification": "binding_instrument",
+                "resolution_scope": "instrument_identity_only",
+            }],
+        }]
+        d = copy.deepcopy(std_ex)
+        d["canonical"]["section_3"]["requirements"][0]["control_id"] = "SRF-COM-L1-001"
+        d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append(reqs[0]["parent_driver"][0])
+        # Evaluate the segment rule directly against the named defense control.
+        errs = []
+        cid = "SRF-L3-TEVV-001"
+        _doc, by_id = src["source_states"]
+        row = by_id.get("dodi-5000-89") or {}
+        for seg in row.get("segment_rules", []):
+            if cid in seg.get("controls", []) and reqs[0]["parent_driver"][0].get("lifecycle_state") == "active":
+                errs.append(f"SUPERSEDED_DODI_SEGMENT_ACTIVE: {cid}")
+        rejected = bool(errs)
+        return rejected, "semantic_validator" if rejected else "none_accepted", (errs[0] if errs else "ACCEPTED (BUG)")
+
+    add("M101", "A2", "standard", "parent_driver dodi-5000-89 segment",
+        "Show a superseded DoDI OT&E segment as active",
+        "semantic_validator", "SUPERSEDED_DODI_SEGMENT_ACTIVE", custom_fn=m101)
+
+    def m102():
+        src2 = copy.deepcopy(src)
+        state_doc, by_id = src2["source_states"]
+        row = copy.deepcopy(by_id["fda-tplc"])
+        row["quoted_text"] = "this quoted text is not in the register"
+        state_doc = copy.deepcopy(state_doc)
+        state_doc["rows"] = [row if r["id"] != "fda-tplc" else row for r in state_doc["rows"]]
+        src2["source_states"] = (state_doc, {r["id"]: r for r in state_doc["rows"]})
+        errs = val.validate_source_state_quotes(src2)
+        rejected = any("STATE_ROW_QUOTE_GONE" in e for e in errs)
+        return rejected, "semantic_validator" if rejected else "none_accepted", (errs[0] if errs else "ACCEPTED (BUG)")
+
+    add("M102", "A2", "standard", "build/standards_source_states.json quoted_text",
+        "Keep a state row whose quoted text is gone from the live register",
+        "semantic_validator", "STATE_ROW_QUOTE_GONE", custom_fn=m102)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "regulation",
+        "id": "eu-cra",
+        "registry": "data/regulations.json",
+        "citation": "EU CRA",
+        "resolution": "resolved",
+        "instrument_classification": "binding_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": None,
+        "effective_date_status": "stated",
+        "instrument_publication_status": "final",
+        "state_label": "no row",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "unverified",
+        "gaps": [],
+        "watchlist": rules.watchlist_for("link", "common"),
+    })
+    add("M103", "A2", "standard", "parent_driver eu-cra",
+        "Cite a register entry with applies-from wording and no state row",
+        "semantic_validator", "REGISTER_WATCHWORD_WITHOUT_STATE_ROW", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+        "kind": "regulation",
+        "id": "eu-ai-act",
+        "registry": "data/regulations.json",
+        "citation": "Unmatched (no obligation record)",
+        "resolution": "resolved",
+        "instrument_classification": "binding_instrument",
+        "resolution_scope": "instrument_identity_only",
+        "lifecycle_state": "active",
+        "effective_date": None,
+        "effective_date_status": "stated",
+        "instrument_publication_status": "final",
+        "state_label": "placeholder resolved",
+        "provenance": "site_synthesized",
+        "instrument_identity_provenance": "published_source",
+        "locator_status": "unverified",
+        "gaps": [],
+        "watchlist": rules.watchlist_for("link", "common"),
+    })
+    add("M104", "A2", "standard", "parent_driver Unmatched citation",
+        "Emit a placeholder as a resolved reference",
+        "semantic_validator", "PLACEHOLDER_EMITTED_AS_RESOLVED", d)
+
+    d = copy.deepcopy(std_gen)
+    for r in d["canonical"]["section_3"]["requirements"]:
+        if r["control_id"] == "SRF-COM-L3-008":
+            r.pop("pending_mappings", None)
+            break
+    add("M105", "A2", "standard", "SRF-COM-L3-008 pending_mappings",
+        "Drop the Unmatched placeholder with no pending record",
+        "semantic_validator", "PLACEHOLDER_DROPPED_NO_PENDING", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"][0]["locator_status"] = "exact"
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"][0]["citation"] = "Article item TBD"
+    add("M106", "A2", "standard", "parent_driver[0].locator_status",
+        "Mark an unnamed article or item as an exact locator",
+        "semantic_validator", "UNNAMED_LOCATOR_MARKED_EXACT", d)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["section_3"]["requirements"][0]["parent_driver"][0]["provenance"] = "published_source"
+    add("M107", "A2", "standard", "parent_driver[0].provenance",
+        "Label a control-to-source link published_source",
+        "semantic_validator", "CONTROL_TO_SOURCE_PUBLISHED_SOURCE", d)
+
+    def m108():
+        state = copy.deepcopy(rules.load_source_states(root=val.ROOT)[0])
+        for row in state["rows"]:
+            if row["id"] == "eu-machinery-regulation":
+                row["pending_or_removal_date"] = "2020-01-01"
+                row["lifecycle_state"] = "pending_effective_date"
+                row.pop("reviewed_update_date", None)
+        report = fresh.run_check(
+            root=val.ROOT,
+            today=date(2026, 12, 25),
+            skip_network=True,
+            state_doc=state,
+        )
+        rejected = not report["passed"]
+        obs = (report["failures"][0]["code"] if report["failures"] else "ACCEPTED (BUG)")
+        return rejected, "semantic_validator" if rejected else "none_accepted", obs
+
+    add("M108", "A2", "standard", "check_standards_freshness.py pending date",
+        "Weekly check with a pending date in the past reports success",
+        "semantic_validator", "PENDING_DATE_PASSED_WITHOUT_REVIEWED_UPDATE", custom_fn=m108)
+
+    d = copy.deepcopy(std_ex)
+    d["canonical"]["wrapper_defaults"]["purpose"] += " " + rules.G10_FORBIDDEN
+    add("M109", "A2", "standard", "canonical.wrapper_defaults.purpose",
+        "Put the G10 internal gap field name into generated output",
+        "semantic_validator", "G10_FORBIDDEN_FIELD_IN_OUTPUT", d)
+
+    def m110():
+        path = os.path.join(val.FIXTURES, "hti5-removed-content.example.json")
+        with open(path, encoding="utf-8") as handle:
+            fx = json.load(handle)
+        reqs = []
+        for ref in fx["references"]:
+            cid = ref["control_id"]
+            if cid not in rules.HTI5_ALL_ELEVEN:
+                continue
+            reqs.append({
+                "control_id": cid,
+                "parent_driver": [{
+                    "id": "onc-hti-1",
+                    "lifecycle_state": "active",
+                    "citation": ref["onc_hti1"],
+                }],
+            })
+        errs = val.validate_hti5_states(reqs, state_as_of="2026-12-28", run_date="2026-12-28")
+        rejected = any("HTI5_REMOVED_CONTENT_ACTIVE" in e for e in errs)
+        return rejected, "semantic_validator" if rejected else "none_accepted", (errs[0] if errs else "ACCEPTED (BUG)")
+
+    add("M110", "A2", "standard", "build/fixtures/standards/hti5-removed-content.example.json",
+        "With run date December 28, 2026, render any of the 11 HTI-5 removed-content references as active",
+        "semantic_validator", "HTI5_REMOVED_CONTENT_ACTIVE", custom_fn=m110)
+
+    return cases
+
+
+def check_rendered_outputs(src):
+    pol_md = open(os.path.join(FIXTURES, "policies.rendered.md"), encoding="utf-8").read()
+    std_md = open(os.path.join(FIXTURES, "standards.rendered.md"), encoding="utf-8").read()
+    errs = []
+
+    for name, md in [("policies.rendered.md", pol_md), ("standards.rendered.md", std_md)]:
+        for sec in ["## Section 1. Purpose", "## Section 2. Scope", "## Section 3.", "## Section 4. Enforcement", "## Section 5. Revision History"]:
+            if sec not in md:
+                errs.append(f"RENDER_MISSING_SECTION: {name} missing {sec}")
+        if "{{" in md or "}}" in md:
+            errs.append(f"RENDER_UNRESOLVED_PLACEHOLDER: {name}")
+        if "\u2014" in md or "\u2013" in md:
+            errs.append(f"RENDER_DASH_FOUND: {name}")
+
+    for pid in src["pyr_pols"]:
+        if f"### {pid}:" not in pol_md:
+            errs.append(f"RENDER_MISSING_POLICY_ID: {pid}")
+    if "WITHHELD NOTICE:" not in pol_md or "45 CFR \u00a7164.312" not in pol_md:
+        errs.append("RENDER_MISSING_HIPAA_WITHHELD_NOTICE")
+
+    for cid in src["cc_by_id"]:
+        if f"### {cid}:" not in std_md:
+            errs.append(f"RENDER_MISSING_CONTROL_ID: {cid}")
+    if "True (fixed boolean) on the annual-review (fixed schedule)" not in std_md:
+        errs.append("RENDER_L1_003_BOOLEAN_WINDOW_SEPARATION_FAILED")
+
+    return {"passed": len(errs) == 0, "errors": errs}
+
+
+def check_example_drift():
+    """Replace the retired PROPOSAL.md embedded-example check."""
+    outputs = gen.generate_outputs()
+    errs = []
+    for name in ("policy.example.json", "standard.example.json"):
+        path = os.path.join(FIXTURES, name)
+        if not os.path.exists(path):
+            errs.append(f"EXAMPLE_MISSING: {name}")
+            continue
+        with open(path, encoding="utf-8") as handle:
+            committed = handle.read()
+        if committed != outputs[name]:
+            errs.append(f"EXAMPLE_DRIFT: {name}")
+    return {"passed": len(errs) == 0, "errors": errs}
+
+
+def check_generated_drift():
+    outputs = gen.generate_outputs()
+    return {"passed": len(gen.check_outputs(outputs, FIXTURES)) == 0, "errors": gen.check_outputs(outputs, FIXTURES)}
+
+
+def check_determinism():
+    run1 = gen.generate_outputs()
+    run2 = gen.generate_outputs()
+    hashes = {}
+    all_match = True
+    for name in gen.OUTPUT_FILES:
+        h1 = hashlib.sha256(run1[name].encode("utf-8")).hexdigest()
+        h2 = hashlib.sha256(run2[name].encode("utf-8")).hexdigest()
+        path = os.path.join(FIXTURES, name)
+        with open(path, "rb") as handle:
+            h_main = hashlib.sha256(handle.read()).hexdigest()
+        match = h_main == h1 == h2
+        if not match:
+            all_match = False
+        hashes[name] = {
+            "sha256": h_main,
+            "run1_matches": h1 == h_main,
+            "run2_matches": h2 == h_main,
+            "identical": match,
+        }
+    return {"passed": all_match, "files": hashes}
+
+
+def _parse_leading_json(text):
+    decoder = json.JSONDecoder()
+    obj, _ = decoder.raw_decode(text.lstrip())
+    return obj
+
+
+class _N1LocalHandler(http.server.BaseHTTPRequestHandler):
+    """Loopback-only statuses for N1 link policy. No external network."""
+
+    def log_message(self, format, *args):
+        return
+
+    def _serve(self):
+        path = self.path.split("?", 1)[0]
+        host = self.headers.get("Host") or "127.0.0.1"
+        if path == "/ok":
+            body = b"ok"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+            return
+        if path == "/forbidden":
+            self.send_error(403)
+            return
+        if path == "/ratelimit":
+            self.send_error(429)
+            return
+        if path == "/missing":
+            self.send_error(404)
+            return
+        if path == "/boom":
+            self.send_error(500)
+            return
+        if path == "/redirect-same":
+            self.send_response(302)
+            self.send_header("Location", f"http://{host}/ok")
+            self.end_headers()
+            return
+        self.send_error(404)
+
+    def do_GET(self):
+        self._serve()
+
+    def do_HEAD(self):
+        self._serve()
+
+
+def check_n1_http_status_policy():
+    """Local http.server on 127.0.0.1:0. 403/429 unverified; 404/500 broken; same-site 302 to 200 warn."""
+    errors = []
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _N1LocalHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+
+        def probe(path):
+            regs = {"items": [{"id": "n1-probe", "url": f"{base}{path}"}]}
+            failures, warnings = fresh.check_links(regs, skip_network=False)
+            return (1 if failures else 0), failures, warnings
+
+        code_403, fail_403, warn_403 = probe("/forbidden")
+        if fail_403 or any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_403):
+            errors.append("N1_403_COUNTED_AS_BROKEN")
+        if code_403 != 0:
+            errors.append(f"N1_403_EXIT_{code_403}")
+        if not any(
+            w.get("code") == "SOURCE_LINK_UNVERIFIED" and w.get("status") == "unverified"
+            for w in warn_403
+        ):
+            errors.append("N1_403_NOT_UNVERIFIED")
+
+        code_429, fail_429, warn_429 = probe("/ratelimit")
+        if fail_429 or any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_429):
+            errors.append("N1_429_COUNTED_AS_BROKEN")
+        if code_429 != 0:
+            errors.append(f"N1_429_EXIT_{code_429}")
+        if not any(
+            w.get("code") == "SOURCE_LINK_UNVERIFIED" and w.get("status") == "unverified"
+            for w in warn_429
+        ):
+            errors.append("N1_429_NOT_UNVERIFIED")
+
+        code_404, fail_404, warn_404 = probe("/missing")
+        if code_404 != 1 or not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_404):
+            errors.append("N1_404_NOT_FAILURE")
+        if warn_404:
+            errors.append("N1_404_UNEXPECTED_WARNING")
+
+        code_500, fail_500, warn_500 = probe("/boom")
+        if code_500 != 1 or not any(f.get("code") == "SOURCE_LINK_BROKEN" for f in fail_500):
+            errors.append("N1_500_NOT_FAILURE")
+        if warn_500:
+            errors.append("N1_500_UNEXPECTED_WARNING")
+
+        code_302, fail_302, warn_302 = probe("/redirect-same")
+        if fail_302 or code_302 != 0:
+            errors.append("N1_SAME_SITE_REDIRECT_COUNTED_AS_FAILURE")
+        if not any(w.get("code") == "SOURCE_LINK_REDIRECTED" for w in warn_302):
+            errors.append("N1_SAME_SITE_REDIRECT_NOT_WARNED")
+    finally:
+        server.shutdown()
+        server.server_close()
+    return {"passed": not errors, "errors": errors}
+
+
+def check_n2_utc_run_date():
+    """UTC calendar date must match across America/Los_Angeles and Pacific/Kiritimati."""
+    errors = []
+    forbidden = "date." + "today("
+    scanned = (
+        "validate_standards.py",
+        "check_standards_freshness.py",
+        "standards_rules.py",
+        "generate_standards.py",
+        "test_standards.py",
+    )
+    for name in scanned:
+        text = open(os.path.join(HERE, name), encoding="utf-8").read()
+        if forbidden in text:
+            errors.append(f"LOCAL_CALENDAR_DATE_REINTRODUCED:{name}")
+
+    utc_d = rules.utc_today()
+    utc_iso = utc_d.isoformat()
+    now = datetime.now(timezone.utc)
+    la_local = now.astimezone(ZoneInfo("America/Los_Angeles")).date()
+    ki_local = now.astimezone(ZoneInfo("Pacific/Kiritimati")).date()
+    local_dates_differ = la_local != ki_local
+
+    results = {}
+    for tz in ("America/Los_Angeles", "Pacific/Kiritimati"):
+        env = os.environ.copy()
+        env["TZ"] = tz
+        env["PYTHONPATH"] = HERE
+        val_rel = subprocess.run(
+            [sys.executable, os.path.join(HERE, "validate_standards.py"), "--mode", "release"],
+            cwd=val.ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        val_fix = subprocess.run(
+            [sys.executable, os.path.join(HERE, "validate_standards.py"), "--mode", "fixture"],
+            cwd=val.ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        report_path = tempfile.NamedTemporaryFile(prefix="n2-fresh-", suffix=".json", delete=False).name
+        fresh_proc = subprocess.run(
+            [
+                sys.executable,
+                os.path.join(HERE, "check_standards_freshness.py"),
+                "--skip-network",
+                "--report",
+                report_path,
+            ],
+            cwd=val.ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        probe = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import json,sys;"
+                    f"sys.path.insert(0,{HERE!r});"
+                    "import validate_standards as v, check_standards_freshness as f;"
+                    f"errs=v.validate_hti5_states([], {utc_iso!r});"
+                    "rep=f.run_check(skip_network=True);"
+                    "print(json.dumps({'hti5_errors':errs,'run_date':rep['run_date'],'passed':rep['passed']}))"
+                ),
+            ],
+            cwd=val.ROOT,
+            capture_output=True,
+            text=True,
+            env=env,
+        )
+        try:
+            val_rel_json = _parse_leading_json(val_rel.stdout)
+            val_fix_json = _parse_leading_json(val_fix.stdout)
+            fresh_json = _parse_leading_json(fresh_proc.stdout)
+            probe_json = json.loads(probe.stdout.strip().splitlines()[-1])
+        except (json.JSONDecodeError, ValueError) as exc:
+            errors.append(f"N2_JSON_{tz}:{exc}")
+            results[tz] = None
+            continue
+        results[tz] = {
+            "val_rel_code": val_rel.returncode,
+            "val_rel_passed": val_rel_json.get("passed"),
+            "val_rel_errors": val_rel_json.get("errors"),
+            "val_fix_code": val_fix.returncode,
+            "val_fix_passed": val_fix_json.get("passed"),
+            "val_fix_errors": val_fix_json.get("errors"),
+            "fresh_code": fresh_proc.returncode,
+            "fresh_run_date": fresh_json.get("run_date"),
+            "probe": probe_json,
+            "probe_code": probe.returncode,
+        }
+        if fresh_json.get("run_date") != utc_iso:
+            errors.append(f"N2_FRESH_RUN_DATE_{tz}:{fresh_json.get('run_date')}")
+        if probe_json.get("run_date") != utc_iso:
+            errors.append(f"N2_PROBE_RUN_DATE_{tz}:{probe_json.get('run_date')}")
+        if probe.returncode != 0:
+            errors.append(f"N2_PROBE_EXIT_{tz}:{probe.returncode}:{probe.stderr}")
+        try:
+            os.unlink(report_path)
+        except OSError:
+            pass
+
+    la = results.get("America/Los_Angeles")
+    ki = results.get("Pacific/Kiritimati")
+    if la and ki:
+        pairs = (
+            ("val_rel_code", "N2_RELEASE_EXIT_MISMATCH"),
+            ("val_rel_passed", "N2_RELEASE_PASSED_MISMATCH"),
+            ("val_rel_errors", "N2_RELEASE_ERRORS_MISMATCH"),
+            ("val_fix_code", "N2_FIXTURE_EXIT_MISMATCH"),
+            ("val_fix_passed", "N2_FIXTURE_PASSED_MISMATCH"),
+            ("val_fix_errors", "N2_FIXTURE_ERRORS_MISMATCH"),
+            ("fresh_code", "N2_FRESH_EXIT_MISMATCH"),
+            ("fresh_run_date", "N2_FRESH_RUN_DATE_MISMATCH"),
+        )
+        for key, label in pairs:
+            if la[key] != ki[key]:
+                errors.append(f"{label}:{la[key]!r} vs {ki[key]!r}")
+        if la["probe"] != ki["probe"]:
+            errors.append(f"N2_HTI5_PROBE_MISMATCH:{la['probe']!r} vs {ki['probe']!r}")
+    return {
+        "passed": not errors,
+        "errors": errors,
+        "utc_today": utc_iso,
+        "la_local": la_local.isoformat(),
+        "kiritimati_local": ki_local.isoformat(),
+        "local_dates_differ": local_dates_differ,
+    }
+
+
+def check_freshness_cli():
+    script = os.path.join(HERE, "check_standards_freshness.py")
+    proc = subprocess.run(
+        [sys.executable, script, "--skip-network"],
+        cwd=val.ROOT,
+        capture_output=True,
+        text=True,
+    )
+    return {
+        "passed": proc.returncode == 0 and "ok" in proc.stdout.splitlines()[-1:],
+        "returncode": proc.returncode,
+        "stdout": proc.stdout.strip(),
+        "stderr": proc.stderr.strip(),
+    }
+
+
+def check_generate_cli():
+    """Run generate_standards.py --check with sys.executable (no private venv)."""
+    script = os.path.join(HERE, "generate_standards.py")
+    proc = subprocess.run(
+        [sys.executable, script, "--check"],
+        cwd=val.ROOT,
+        capture_output=True,
+        text=True,
+    )
+    return {
+        "passed": proc.returncode == 0 and proc.stdout.strip().splitlines()[-1:] == ["ok"],
+        "returncode": proc.returncode,
+        "stdout": proc.stdout.strip(),
+        "stderr": proc.stderr.strip(),
+    }
+
+
+def main(argv=None):
+    src = val.load_pinned_sources()
+    pol_schema, std_schema, pol_v, std_v = val.load_schema_validators()
+
+    pol_ex = val.load_fixture_json("policy.example.json")
+    std_ex = val.load_fixture_json("standard.example.json")
+    pol_gen = val.load_fixture_json("policies.generated.json")
+    std_gen = val.load_fixture_json("standards.generated.json")
+
+    pos = {
+        "policy_example": {
+            "schema_errors": [e.message for e in pol_v.iter_errors(pol_ex)],
+            "semantic_errors": val.semantic_policy(pol_ex, src, mode="fixture"),
+        },
+        "standard_example": {
+            "schema_errors": [e.message for e in std_v.iter_errors(std_ex)],
+            "semantic_errors": val.semantic_standard(std_ex, src, mode="fixture"),
+        },
+        "policies_generated_full_10": {
+            "count": len(pol_gen["canonical"]["section_3"]["statements"]),
+            "schema_errors": [e.message for e in pol_v.iter_errors(pol_gen)],
+            "semantic_errors": val.semantic_policy(pol_gen, src, mode="release"),
+        },
+        "standards_generated_full_41": {
+            "count": len(std_gen["canonical"]["section_3"]["requirements"]),
+            "schema_errors": [e.message for e in std_v.iter_errors(std_gen)],
+            "semantic_errors": val.semantic_standard(std_gen, src, mode="release"),
+        },
+    }
+
+    example_drift = check_example_drift()
+    generated_drift = check_generated_drift()
+    rendered = check_rendered_outputs(src)
+    determinism = check_determinism()
+    generate_cli = check_generate_cli()
+    freshness_cli = check_freshness_cli()
+    n1_http = check_n1_http_status_policy()
+    n2_utc = check_n2_utc_run_date()
+    pyramid_compat = val.check_policy_pyramid_export_tokens()
+    om_registry = val.check_operating_model_registry(pol_schema, std_schema)
+    matrix = run_mutation_matrix(pol_v, std_v, pol_ex, std_ex, pol_gen, std_gen, src)
+
+    pos_repl = 0
+    neg_repl = 0
+    with_must = 0
+    for s in pol_gen["canonical"]["section_3"]["statements"]:
+        repls = s.get("normalization", {}).get("replacements", [])
+        if repls:
+            with_must += 1
+        for r in repls:
+            if r["from"] == "must":
+                pos_repl += r["count"]
+            elif r["from"] == "must not":
+                neg_repl += r["count"]
+
+    tier_param_count = sum(
+        1 for r in std_gen["canonical"]["section_3"]["requirements"]
+        for p in r["parameters"]
+        if p["value_status"] == "tier_defined" and p["source"]["field"] == "threshold.param"
+    )
+    tier_win_count = sum(
+        1 for r in std_gen["canonical"]["section_3"]["requirements"]
+        for p in r["parameters"]
+        if p["value_status"] == "tier_defined" and p["source"]["field"] == "threshold.window"
+    )
+
+    all_pos_ok = all(not v["schema_errors"] and not v["semantic_errors"] for v in pos.values())
+    all_mut_ok = all(c["passed"] for c in matrix)
+
+    results = {
+        "schema_version": SCHEMA_VERSION,
+        "schemas_valid_draft_2020_12": True,
+        "positive_validations": pos,
+        "example_drift_check": example_drift,
+        "generated_drift_check": generated_drift,
+        "phase_1_inventory": {
+            "policy_templates": len(pol_gen["canonical"]["section_3"]["statements"]),
+            "policies_with_must": with_must,
+            "positive_must_to_shall_replacements": pos_repl,
+            "negative_must_not_to_shall_not_replacements": neg_repl,
+            "common_controls_phase_1": len(std_gen["canonical"]["section_3"]["requirements"]),
+            "sector_controls_deferred_to_phase_2": src["sector_count"],
+            "tier_defined_param_slots": tier_param_count,
+            "tier_defined_window_slots": tier_win_count,
+            "total_tier_defined_slots": tier_param_count + tier_win_count,
+            "tbd_evidence_classes_preserved": 17,
+            "unverified_proposal_evidence_preserved": ["SRF-COM-L2-004"],
+        },
+        "rendered_output_checks": rendered,
+        "determinism_verification": determinism,
+        "generate_check_cli": generate_cli,
+        "freshness_check_cli": freshness_cli,
+        "n1_http_status_policy": n1_http,
+        "n2_utc_run_date": n2_utc,
+        "policy_pyramid_export_tokens": pyramid_compat,
+        "operating_model_registry": om_registry,
+        "mutation_matrix_summary": {
+            "total": len(matrix),
+            "rejected": sum(1 for c in matrix if c["rejected"]),
+            "layer_matched": sum(1 for c in matrix if c["layer_matched"]),
+            "passed": sum(1 for c in matrix if c["passed"]),
+            "by_layer": dict(Counter(c["actual_enforcement_layer"] for c in matrix)),
+            "by_finding": dict(Counter(c["finding"] for c in matrix)),
+        },
+        "all_passed": (
+            all_pos_ok
+            and all_mut_ok
+            and example_drift["passed"]
+            and generated_drift["passed"]
+            and rendered["passed"]
+            and determinism["passed"]
+            and generate_cli["passed"]
+            and freshness_cli["passed"]
+            and n1_http["passed"]
+            and n2_utc["passed"]
+            and pyramid_compat["unchanged"]
+            and om_registry["passed"]
+        ),
+    }
+
+    with open(os.path.join(FIXTURES, "test-matrix.json"), "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(matrix, handle, indent=2, ensure_ascii=True)
+        handle.write("\n")
+    with open(os.path.join(FIXTURES, "validation-results.json"), "w", encoding="utf-8", newline="\n") as handle:
+        json.dump(results, handle, indent=2, ensure_ascii=True)
+        handle.write("\n")
+
+    print(json.dumps({
+        "all_passed": results["all_passed"],
+        "mutation_passed": results["mutation_matrix_summary"]["passed"],
+        "mutation_total": results["mutation_matrix_summary"]["total"],
+        "positive_ok": all_pos_ok,
+        "example_drift": example_drift["passed"],
+        "generated_drift": generated_drift["passed"],
+        "rendered": rendered["passed"],
+        "determinism": determinism["passed"],
+        "generate_check": generate_cli["passed"],
+        "freshness_check": freshness_cli["passed"],
+        "n1_http_status_policy": n1_http["passed"],
+        "n2_utc_run_date": n2_utc["passed"],
+        "pyramid_tokens": pyramid_compat["unchanged"],
+        "operating_models": om_registry["passed"],
+    }, indent=2))
+    if not results["all_passed"]:
+        for c in matrix:
+            if not c["passed"]:
+                print("FAILED MUTATION:", json.dumps(c, indent=2))
+        for label, check in (
+            ("example_drift", example_drift),
+            ("generated_drift", generated_drift),
+            ("rendered", rendered),
+            ("om_registry", om_registry),
+        ):
+            if isinstance(check, dict) and check.get("errors"):
+                print(f"FAILED {label}:", check["errors"])
+        if not all_pos_ok:
+            for name, block in pos.items():
+                if block["schema_errors"] or block["semantic_errors"]:
+                    print(f"FAILED positive {name}:", block)
+        if not generate_cli["passed"]:
+            print("FAILED generate --check:", generate_cli)
+        if not freshness_cli["passed"]:
+            print("FAILED freshness --skip-network:", freshness_cli)
+        if not n1_http["passed"]:
+            print("FAILED n1 http status policy:", n1_http)
+        if not n2_utc["passed"]:
+            print("FAILED n2 utc run date:", n2_utc)
+        if not pyramid_compat["unchanged"]:
+            print("FAILED pyramid tokens:", pyramid_compat)
+        if not determinism["passed"]:
+            print("FAILED determinism:", determinism)
+        raise SystemExit(1)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

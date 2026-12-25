@@ -270,6 +270,13 @@ jobs:
       - name: Threat ID page entries
         run: python3 scripts/check_threat_entries.py
 
+      - name: Policy and Standard schemas (S28 Wave A)
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 build/generate_standards.py --check
+          python3 build/validate_standards.py --mode release
+          python3 build/test_standards.py
+
   threat-model:
     runs-on: ubuntu-latest
     steps:

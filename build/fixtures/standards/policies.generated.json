@@ -1,0 +1,943 @@
+{
+  "schema_version": "0.5.0",
+  "document_type": "policy",
+  "document_id": "srf-phase1-canonical-policies",
+  "title": "Artificial Intelligence Shared Responsibility Framework Phase 1 Canonical Policy Statements",
+  "export_kind": "public_canonical",
+  "dataset_version": "0.1.0",
+  "state_as_of": "2026-12-25",
+  "content_digest": "2fdab7c39576ecfd4605d54d50a86e48309a14666fccfdeb76483be4ee98b5a1",
+  "generated_from": [
+    {
+      "file": "tools/policy-pyramid/data.json",
+      "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+      "version": "1.0.0"
+    },
+    {
+      "file": "data/layers.json",
+      "blob": "b7174c165b7cfd9c24927a036b99bae58908ad64"
+    },
+    {
+      "file": "data/common-controls.json",
+      "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+    },
+    {
+      "file": "data/personas.json",
+      "blob": "a26ce13a858834d5dee08829afd01842c0a183a7"
+    },
+    {
+      "file": "data/regulations.json",
+      "blob": "757a9c3dbd8d314135f3bd6b2ae1b300ef8fe8fb"
+    }
+  ],
+  "canonical": {
+    "wrapper_defaults": {
+      "purpose": "State the organization's rules for developing, procuring, and using artificial intelligence (AI) systems.",
+      "scope": "Applies to artificial intelligence (AI) systems in scope of the statements in Section 3.",
+      "enforcement_exceptions": "Exceptions require documented approval by the approval authority. Enforcement follows the organization's own governance policy."
+    },
+    "section_3": {
+      "statements": [
+        {
+          "id": "pol1-euaia-provider",
+          "title": "EU AI Act Provider Obligations",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "undetermined",
+          "obligation_verb_status": "preserved_no_must_review_required",
+          "automated_interpretation_allowed": false,
+          "statement": "As a provider of AI systems placed on the EU market, we comply with all obligations under EU AI Act Articles 16\u201327: conformity assessment, technical documentation, quality management, post-market monitoring, and incident reporting for high-risk AI systems.",
+          "source_statement": "As a provider of AI systems placed on the EU market, we comply with all obligations under EU AI Act Articles 16\u201327: conformity assessment, technical documentation, quality management, post-market monitoring, and incident reporting for high-risk AI systems.",
+          "statement_provenance": "verbatim_source",
+          "accountable_role": "ai-system-governance",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_common_controls_majority",
+            "rationale": "Layer L1 (AI Business & Usage) lists 2 personas in data/layers.json (ai-system-users, ai-system-governance). In data/common-controls.json, ai-system-governance is the accountable persona for 8 of 10 controls at layer L1. Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer frequency alone cannot establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-df4e1c0b4c6d",
+            "source": {
+              "file": "data/common-controls.json",
+              "record_id": "layer:L1",
+              "field": "controls[].accountable_persona",
+              "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L1"
+            ]
+          },
+          "source_driver_text": "EU AI Act Art. 16-27",
+          "parent_driver": [
+            {
+              "kind": "regulation",
+              "id": "eu-ai-act",
+              "registry": "data/regulations.json",
+              "citation": "EU AI Act Art. 16-27",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "binding_instrument",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "cites_pending_instrument",
+                "locator_unverified"
+              ],
+              "lifecycle_state": "pending_effective_date",
+              "effective_date": "2027-12-02",
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028",
+              "instrument_last_verified": "2026-12-04"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p4-accountability",
+            "p5-safety"
+          ],
+          "mandatory": true,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol1-euaia-provider",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol2-euaia-deployer",
+          "title": "EU AI Act Deployer Obligations",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "undetermined",
+          "obligation_verb_status": "preserved_no_must_review_required",
+          "automated_interpretation_allowed": false,
+          "statement": "As a deployer of high-risk AI systems we comply with EU AI Act Article 26 obligations: maintaining human oversight, using systems only for intended purposes, ensuring staff competency, and logging operations as required.",
+          "source_statement": "As a deployer of high-risk AI systems we comply with EU AI Act Article 26 obligations: maintaining human oversight, using systems only for intended purposes, ensuring staff competency, and logging operations as required.",
+          "statement_provenance": "verbatim_source",
+          "accountable_role": "ai-system-governance",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_common_controls_majority",
+            "rationale": "Layer L1 (AI Business & Usage) lists 2 personas in data/layers.json (ai-system-users, ai-system-governance). In data/common-controls.json, ai-system-governance is the accountable persona for 8 of 10 controls at layer L1. Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer frequency alone cannot establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-9c81a18b1883",
+            "source": {
+              "file": "data/common-controls.json",
+              "record_id": "layer:L1",
+              "field": "controls[].accountable_persona",
+              "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L1"
+            ]
+          },
+          "source_driver_text": "EU AI Act Art. 26",
+          "parent_driver": [
+            {
+              "kind": "regulation",
+              "id": "eu-ai-act",
+              "registry": "data/regulations.json",
+              "citation": "EU AI Act Art. 26",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "binding_instrument",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "cites_pending_instrument",
+                "locator_unverified"
+              ],
+              "lifecycle_state": "pending_effective_date",
+              "effective_date": "2027-12-02",
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028",
+              "instrument_last_verified": "2026-12-04"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p4-accountability"
+          ],
+          "mandatory": false,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol2-euaia-deployer",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol3-euaia-high-risk",
+          "title": "High-Risk AI System Controls",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "undetermined",
+          "obligation_verb_status": "preserved_no_must_review_required",
+          "automated_interpretation_allowed": false,
+          "statement": "AI systems classified as high-risk under EU AI Act Annex III require: risk management systems, data governance, technical documentation, transparency to users, human oversight measures, accuracy standards, and cybersecurity controls.",
+          "source_statement": "AI systems classified as high-risk under EU AI Act Annex III require: risk management systems, data governance, technical documentation, transparency to users, human oversight measures, accuracy standards, and cybersecurity controls.",
+          "statement_provenance": "verbatim_source",
+          "accountable_role": "application-developer",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_common_controls_majority",
+            "rationale": "Layer L3 (AI Application) lists 2 personas in data/layers.json (application-developer, agentic-platform-provider). In data/common-controls.json, application-developer is the accountable persona for 8 of 8 controls at layer L3. Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer frequency alone cannot establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-2a02191359e3",
+            "source": {
+              "file": "data/common-controls.json",
+              "record_id": "layer:L3",
+              "field": "controls[].accountable_persona",
+              "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L3"
+            ]
+          },
+          "source_driver_text": "EU AI Act Annex III; Art. 9-15",
+          "parent_driver": [
+            {
+              "kind": "regulation",
+              "id": "eu-ai-act",
+              "registry": "data/regulations.json",
+              "citation": "EU AI Act Annex III; Art. 9-15",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "binding_instrument",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "approximate",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "cites_pending_instrument",
+                "locator_approximate"
+              ],
+              "lifecycle_state": "pending_effective_date",
+              "effective_date": "2027-12-02",
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028",
+              "instrument_last_verified": "2026-12-04"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p2-transparency",
+            "p4-accountability",
+            "p5-safety",
+            "p7-robustness"
+          ],
+          "mandatory": false,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol3-euaia-high-risk",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol4-nist-govern",
+          "title": "AI Risk Governance Policy",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "undetermined",
+          "obligation_verb_status": "preserved_no_must_review_required",
+          "automated_interpretation_allowed": false,
+          "statement": "We implement an AI risk governance framework aligned with NIST AI RMF GOVERN function. This includes defining AI risk tolerance, establishing roles and responsibilities, creating policies and procedures, and ensuring organizational accountability for AI risk management.",
+          "source_statement": "We implement an AI risk governance framework aligned with NIST AI RMF GOVERN function. This includes defining AI risk tolerance, establishing roles and responsibilities, creating policies and procedures, and ensuring organizational accountability for AI risk management.",
+          "statement_provenance": "verbatim_source",
+          "accountable_role": "ai-system-governance",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_common_controls_majority",
+            "rationale": "Layer L1 (AI Business & Usage) lists 2 personas in data/layers.json (ai-system-users, ai-system-governance). In data/common-controls.json, ai-system-governance is the accountable persona for 8 of 10 controls at layer L1. Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer frequency alone cannot establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-1042c47d63d7",
+            "source": {
+              "file": "data/common-controls.json",
+              "record_id": "layer:L1",
+              "field": "controls[].accountable_persona",
+              "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L1"
+            ]
+          },
+          "source_driver_text": "NIST AI RMF GOVERN 1.1-6.2",
+          "parent_driver": [
+            {
+              "kind": "framework",
+              "id": "nist-ai-rmf",
+              "registry": "data/regulations.json",
+              "citation": "NIST AI RMF GOVERN 1.1-6.2",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "voluntary_standard",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_unverified"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": null,
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "Register entry treated as current; no reviewed state row",
+              "instrument_last_verified": "2026-12-04"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p4-accountability"
+          ],
+          "mandatory": false,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol4-nist-govern",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol5-hipaa",
+          "title": "AI & HIPAA Compliance",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "shall",
+          "obligation_verb_status": "normalized_must_to_shall",
+          "automated_interpretation_allowed": false,
+          "normalization": {
+            "rule": "must_to_shall",
+            "replacements": [
+              {
+                "from": "must",
+                "to": "shall",
+                "count": 1
+              }
+            ]
+          },
+          "statement": "AI systems that access, process, or generate Protected Health Information (PHI) shall comply with HIPAA Security Rule \u00a7164.308: access controls, audit controls, integrity controls, and transmission security. All AI vendors with PHI access require a Business Associate Agreement (BAA).",
+          "source_statement": "AI systems that access, process, or generate Protected Health Information (PHI) must comply with HIPAA Security Rule \u00a7164.308: access controls, audit controls, integrity controls, and transmission security. All AI vendors with PHI access require a Business Associate Agreement (BAA).",
+          "statement_provenance": "normalized_from_source",
+          "accountable_role": "data-provider",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_single_persona",
+            "rationale": "Layer L2 (AI Information) lists one persona in data/layers.json: Data Provider (resolved via data/personas.json to data-provider). Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer membership alone does not establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-a3ff6f4696d4",
+            "source": {
+              "file": "data/layers.json",
+              "record_id": "L2",
+              "field": "layers[].personas",
+              "blob": "b7174c165b7cfd9c24927a036b99bae58908ad64"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L2"
+            ]
+          },
+          "source_driver_text": "HIPAA Security Rule \u00a7164.308; \u00a7164.314",
+          "parent_driver": [
+            {
+              "kind": "regulation",
+              "id": "hipaa-security-rule",
+              "registry": "data/regulations.json",
+              "citation": "HIPAA Security Rule \u00a7164.308; \u00a7164.314",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "binding_instrument",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_unverified"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": null,
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "HIPAA Security Rule in force; proposed 2025 update is not final",
+              "instrument_last_verified": "2026-12-04"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p6-privacy"
+          ],
+          "mandatory": true,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "withheld_source_correction_required",
+          "source_correction_note": "Source template pol5-hipaa in tools/policy-pyramid/data.json (line 218) attributes technical safeguards (access controls, audit controls, integrity controls, and transmission security) to 45 CFR \u00a7164.308 (Administrative Safeguards). Those technical safeguards belong under 45 CFR \u00a7164.312 (Technical Safeguards) per United States Department of Health and Human Services (HHS) technical safeguards guidance (https://www.hhs.gov/sites/default/files/ocr/privacy/hipaa/administrative/securityrule/techsafeguards.pdf). In addition, the Health Insurance Portability and Accountability Act (HIPAA) Security Rule applies specifically to electronic Protected Health Information (ePHI), and Business Associate Agreement requirements depend on whether the vendor is a business associate under 45 CFR \u00a7160.103 and \u00a7164.314 per HHS business associate guidance (https://www.hhs.gov/hipaa/for-professionals/faq/do-the-hipaa-rules-require-csps/index.html). Original source text is preserved verbatim; this template is withheld from approved normative output until the source file is corrected and reviewed.",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol5-hipaa",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol6-fcra",
+          "title": "AI & Fair Credit Reporting",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "mixed",
+          "obligation_verb_status": "normalized_must_to_shall",
+          "automated_interpretation_allowed": false,
+          "clauses": [
+            {
+              "clause_index": 1,
+              "verb": "shall",
+              "polarity": "positive",
+              "text": "AI systems used in credit decisioning shall comply with the Fair Credit Reporting Act.",
+              "source_text": "AI systems used in credit decisioning must comply with the Fair Credit Reporting Act."
+            },
+            {
+              "clause_index": 2,
+              "verb": "shall",
+              "polarity": "positive",
+              "text": "Adverse action notices shall be provided when AI contributes to credit denials.",
+              "source_text": "Adverse action notices must be provided when AI contributes to credit denials."
+            },
+            {
+              "clause_index": 3,
+              "verb": "shall_not",
+              "polarity": "negative",
+              "text": "AI models shall not use prohibited data as proxy variables for credit decisions.",
+              "source_text": "AI models must not use prohibited data as proxy variables for credit decisions."
+            }
+          ],
+          "normalization": {
+            "rule": "must_to_shall",
+            "replacements": [
+              {
+                "from": "must",
+                "to": "shall",
+                "count": 2
+              },
+              {
+                "from": "must not",
+                "to": "shall not",
+                "count": 1
+              }
+            ]
+          },
+          "statement": "AI systems used in credit decisioning shall comply with the Fair Credit Reporting Act. Adverse action notices shall be provided when AI contributes to credit denials. AI models shall not use prohibited data as proxy variables for credit decisions.",
+          "source_statement": "AI systems used in credit decisioning must comply with the Fair Credit Reporting Act. Adverse action notices must be provided when AI contributes to credit denials. AI models must not use prohibited data as proxy variables for credit decisions.",
+          "statement_provenance": "normalized_from_source",
+          "accountable_role": "ai-system-governance",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_common_controls_majority",
+            "rationale": "Layer L1 (AI Business & Usage) lists 2 personas in data/layers.json (ai-system-users, ai-system-governance). In data/common-controls.json, ai-system-governance is the accountable persona for 8 of 10 controls at layer L1. Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer frequency alone cannot establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-fc7dc4a1f062",
+            "source": {
+              "file": "data/common-controls.json",
+              "record_id": "layer:L1",
+              "field": "controls[].accountable_persona",
+              "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L1"
+            ]
+          },
+          "source_driver_text": "FCRA \u00a71681; CFPB Circular 2022-03",
+          "parent_driver": [
+            {
+              "kind": "regulation",
+              "registry": "none",
+              "citation": "FCRA \u00a71681; CFPB Circular 2022-03",
+              "driver_type": "REGULATION",
+              "resolution": "unresolved",
+              "instrument_classification": "unresolved",
+              "resolution_scope": "unresolved",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_unverified"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": null,
+              "effective_date_status": "stated",
+              "instrument_publication_status": "unspecified",
+              "state_label": "Unresolved citation; no register identity"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p3-fairness",
+            "p2-transparency"
+          ],
+          "mandatory": false,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol6-fcra",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol7-sr117",
+          "title": "Model Risk Management (SR 26-2)",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "shall",
+          "obligation_verb_status": "normalized_must_to_shall",
+          "automated_interpretation_allowed": true,
+          "normalization": {
+            "rule": "must_to_shall",
+            "replacements": [
+              {
+                "from": "must",
+                "to": "shall",
+                "count": 1
+              }
+            ]
+          },
+          "statement": "AI and ML models used in financial decision-making shall follow model risk management practices per Federal Reserve SR 26-2 (April 17, 2026), which supersedes SR 11-7 and SR 21-8: model validation, documentation, ongoing monitoring, and board-level oversight of material model risk.",
+          "source_statement": "AI and ML models used in financial decision-making must follow model risk management practices per Federal Reserve SR 26-2 (April 17, 2026), which supersedes SR 11-7 and SR 21-8: model validation, documentation, ongoing monitoring, and board-level oversight of material model risk.",
+          "statement_provenance": "normalized_from_source",
+          "accountable_role": "ai-system-governance",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_common_controls_majority",
+            "rationale": "Layer L1 (AI Business & Usage) lists 2 personas in data/layers.json (ai-system-users, ai-system-governance). In data/common-controls.json, ai-system-governance is the accountable persona for 8 of 10 controls at layer L1. Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer frequency alone cannot establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-2d08794057a1",
+            "source": {
+              "file": "data/common-controls.json",
+              "record_id": "layer:L1",
+              "field": "controls[].accountable_persona",
+              "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L1"
+            ]
+          },
+          "source_driver_text": "Federal Reserve SR 26-2; OCC Bulletin 2026-13",
+          "parent_driver": [
+            {
+              "kind": "regulation",
+              "id": "sr-26-2",
+              "registry": "data/regulations.json",
+              "citation": "Federal Reserve SR 26-2",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "binding_instrument",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_unverified"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": "2026-04-17",
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "SR 26-2 supersedes SR 11-7 and SR 21-8; current MRM guidance",
+              "instrument_last_verified": "2026-07-28"
+            },
+            {
+              "kind": "regulation",
+              "registry": "none",
+              "citation": "OCC Bulletin 2026-13",
+              "driver_type": "REGULATION",
+              "resolution": "unresolved",
+              "instrument_classification": "unresolved",
+              "resolution_scope": "unresolved",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_unverified"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": null,
+              "effective_date_status": "stated",
+              "instrument_publication_status": "unspecified",
+              "state_label": "Unresolved citation; no register identity"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p4-accountability"
+          ],
+          "mandatory": false,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol7-sr117",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol8-gdpr",
+          "title": "AI & GDPR Obligations",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "shall",
+          "obligation_verb_status": "normalized_must_to_shall",
+          "automated_interpretation_allowed": true,
+          "normalization": {
+            "rule": "must_to_shall",
+            "replacements": [
+              {
+                "from": "must",
+                "to": "shall",
+                "count": 1
+              }
+            ]
+          },
+          "statement": "AI systems processing personal data of EU/UK residents shall comply with GDPR. Article 22 restrictions on solely automated decision-making apply. DPIAs are required for high-risk AI processing. Data subjects retain rights to explanation and human review.",
+          "source_statement": "AI systems processing personal data of EU/UK residents must comply with GDPR. Article 22 restrictions on solely automated decision-making apply. DPIAs are required for high-risk AI processing. Data subjects retain rights to explanation and human review.",
+          "statement_provenance": "normalized_from_source",
+          "accountable_role": "data-provider",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_single_persona",
+            "rationale": "Layer L2 (AI Information) lists one persona in data/layers.json: Data Provider (resolved via data/personas.json to data-provider). Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer membership alone does not establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-c4bcd99922d8",
+            "source": {
+              "file": "data/layers.json",
+              "record_id": "L2",
+              "field": "layers[].personas",
+              "blob": "b7174c165b7cfd9c24927a036b99bae58908ad64"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L2"
+            ]
+          },
+          "source_driver_text": "GDPR Art. 22; Art. 35; Recital 71",
+          "parent_driver": [
+            {
+              "kind": "regulation",
+              "id": "gdpr",
+              "registry": "data/regulations.json",
+              "citation": "GDPR Art. 22; Art. 35; Recital 71",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "binding_instrument",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_unverified"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": null,
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "GDPR in force; Digital Omnibus proposals are not law",
+              "instrument_last_verified": "2026-11-12"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p6-privacy",
+            "p2-transparency"
+          ],
+          "mandatory": false,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol8-gdpr",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol9-iso42001",
+          "title": "ISO 42001 AI Management System Policy",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "undetermined",
+          "obligation_verb_status": "preserved_no_must_review_required",
+          "automated_interpretation_allowed": false,
+          "statement": "The organization commits to establishing, implementing, maintaining, and continually improving an AI Management System (AIMS) aligned with ISO/IEC 42001. Top management establishes an AI policy appropriate to the organization's purpose and supporting strategic direction.",
+          "source_statement": "The organization commits to establishing, implementing, maintaining, and continually improving an AI Management System (AIMS) aligned with ISO/IEC 42001. Top management establishes an AI policy appropriate to the organization's purpose and supporting strategic direction.",
+          "statement_provenance": "verbatim_source",
+          "accountable_role": "ai-system-governance",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_common_controls_majority",
+            "rationale": "Layer L1 (AI Business & Usage) lists 2 personas in data/layers.json (ai-system-users, ai-system-governance). In data/common-controls.json, ai-system-governance is the accountable persona for 8 of 10 controls at layer L1. Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer frequency alone cannot establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-e75d58457749",
+            "source": {
+              "file": "data/common-controls.json",
+              "record_id": "layer:L1",
+              "field": "controls[].accountable_persona",
+              "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L1"
+            ]
+          },
+          "source_driver_text": "ISO/IEC 42001:2023 Clause 5.2",
+          "parent_driver": [
+            {
+              "kind": "framework",
+              "id": "iso-42001",
+              "registry": "data/regulations.json",
+              "citation": "ISO/IEC 42001:2023 Clause 5.2",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "voluntary_standard",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "approximate",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_approximate"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": null,
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "Register entry treated as current; no reviewed state row",
+              "instrument_last_verified": "2026-12-04"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p4-accountability"
+          ],
+          "mandatory": false,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol9-iso42001",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        },
+        {
+          "id": "pol10-eo14110",
+          "title": "Federal AI Use (OMB M-25-21)",
+          "pyramid_level": "POLICY",
+          "obligation_verb": "shall",
+          "obligation_verb_status": "normalized_must_to_shall",
+          "automated_interpretation_allowed": true,
+          "normalization": {
+            "rule": "must_to_shall",
+            "replacements": [
+              {
+                "from": "must",
+                "to": "shall",
+                "count": 1
+              }
+            ]
+          },
+          "statement": "Executive Order 14110 is revoked (EO 14148, \"Initial Rescissions of Harmful Executive Orders and Actions\", January 20, 2025). OMB M-24-10 was rescinded and replaced by OMB M-25-21 (April 3, 2025). Federal agencies shall follow M-25-21 for AI governance, high-impact use cases, and minimum risk management practices.",
+          "source_statement": "Executive Order 14110 is revoked (EO 14148, \"Initial Rescissions of Harmful Executive Orders and Actions\", January 20, 2025). OMB M-24-10 was rescinded and replaced by OMB M-25-21 (April 3, 2025). Federal agencies must follow M-25-21 for AI governance, high-impact use cases, and minimum risk management practices.",
+          "statement_provenance": "normalized_from_source",
+          "accountable_role": "ai-system-governance",
+          "accountable_role_status": "suggested",
+          "accountable_role_binding": false,
+          "accountable_role_suggestion": {
+            "basis": "layer_common_controls_majority",
+            "rationale": "Layer L1 (AI Business & Usage) lists 2 personas in data/layers.json (ai-system-users, ai-system-governance). In data/common-controls.json, ai-system-governance is the accountable persona for 8 of 10 controls at layer L1. Candidate suggestion only; non-binding until confirmed by the adopting organization. Layer frequency alone cannot establish responsibility for a specific activity.",
+            "text_provenance": "derived_from_source",
+            "suggestion_revision": "rev-724b80969b55",
+            "source": {
+              "file": "data/common-controls.json",
+              "record_id": "layer:L1",
+              "field": "controls[].accountable_persona",
+              "blob": "9f211759c05832369a31ad37ba9e5d51bfbddb58"
+            }
+          },
+          "scope": {
+            "layers": [
+              "L1"
+            ]
+          },
+          "source_driver_text": "OMB M-25-21; EO 14148 revokes EO 14110",
+          "parent_driver": [
+            {
+              "kind": "regulation",
+              "id": "omb-m-25-21",
+              "registry": "data/regulations.json",
+              "citation": "OMB M-25-21",
+              "driver_type": "REGULATION",
+              "resolution": "resolved",
+              "instrument_classification": "binding_instrument",
+              "resolution_scope": "instrument_identity_only",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_unverified"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": null,
+              "effective_date_status": "stated",
+              "instrument_publication_status": "final",
+              "state_label": "Register entry treated as current; no reviewed state row",
+              "instrument_last_verified": "2026-12-04"
+            },
+            {
+              "kind": "regulation",
+              "registry": "none",
+              "citation": "EO 14148 revokes EO 14110",
+              "driver_type": "REGULATION",
+              "resolution": "unresolved",
+              "instrument_classification": "unresolved",
+              "resolution_scope": "unresolved",
+              "provenance": "site_synthesized",
+              "instrument_identity_provenance": "published_source",
+              "locator_status": "unverified",
+              "watchlist": {
+                "flag": true,
+                "note": "Watch for a published crosswalk that states the same control-to-source link.",
+                "last_review_date": null,
+                "review_state": "not_reviewed"
+              },
+              "gaps": [
+                "locator_unverified"
+              ],
+              "lifecycle_state": "active",
+              "effective_date": null,
+              "effective_date_status": "stated",
+              "instrument_publication_status": "unspecified",
+              "state_label": "Unresolved citation; no register identity"
+            }
+          ],
+          "pyramid_parent_ids": [
+            "p5-safety",
+            "p7-robustness"
+          ],
+          "mandatory": false,
+          "implementing_control_ids": [],
+          "crosswalk_status": "unreviewed",
+          "publication_status": "eligible_for_review",
+          "source": {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": "pol10-eo14110",
+            "field": "templates[]",
+            "blob": "af0a003a6cf8477ea0fc216c09fd8e3eb47aa4ab",
+            "version": "1.0.0"
+          }
+        }
+      ]
+    }
+  }
+}
