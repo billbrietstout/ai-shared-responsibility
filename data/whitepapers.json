@@ -1,11 +1,11 @@
 {
   "$schema_version": "1.0",
   "description": "Included AI security whitepapers from the MOSAIC monitor inventory. Each record is one GitHub issue. Axioms, invariables, and principles are copied from that issue. This file is an inventory, not a principle catalog. The accepted catalogs remain security-principles.json and ai-agentic-principles.json.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "generated_from": "https://raw.githubusercontent.com/billbrietstout/ai-security-whitepaper-monitor/master/data/whitepapers.json",
   "monitor": "https://github.com/billbrietstout/ai-security-whitepaper-monitor",
   "source": "github-issues",
-  "count": 552,
+  "count": 553,
   "extracted_count": 202,
   "papers": [
     {
@@ -14599,6 +14599,23 @@
       "category": "",
       "file_type": "",
       "summary": "Google DeepMind introduces CodeMender, an artificial intelligence (AI) agent that finds and fixes software vulnerabilities and rewrites existing code to remove classes of vulnerabilities. The post reports 72 security fixes upstreamed to open source projects over six months, and says human researchers reviewed all generated patches before submission at the time of writing.",
+      "axioms": [],
+      "invariants": [],
+      "invariables": [],
+      "principles": [],
+      "opencre_topics": []
+    },
+    {
+      "wp_id": "WP-0635",
+      "issue_number": 681,
+      "issue_url": "https://github.com/billbrietstout/ai-security-whitepaper-monitor/issues/681",
+      "title": "Would You Notice? How Users Respond When a Large Language Model Assistant Is Silently Updated (arXiv 2612.22758)",
+      "source_org": "Academic paper by Zihan Chen et al. (3 authors, from the arXiv API)",
+      "url": "https://arxiv.org/abs/2612.22758",
+      "date_published": "2026-12-14 (arXiv v1, from the arXiv API)",
+      "category": "",
+      "file_type": "",
+      "summary": "From the arXiv abstract (the authors' own claims, not checked): Providers of AI assistants routinely replace the model behind an assistant's name without telling its users. Research on AI use, grounded in instance-based learning, holds that people learn a system from experience and adapt their use. We observe what users of a free chatbot service built on large language models did at seven unannounced replacements and two announced ones, dated by the service's public code history and observed in its public conversation logs (866,527 conversations, April 2023 to September 2024). The answers changed every time: a text classifier separates replies written before and after a replacement with an AUC of 0.70 to 0.88, against 0.57 at dates without one, while users' requests alone do not separate the two weeks. At single replacements, \"As an AI language model\" openings fell from 5.0% to 0.8% of first replies, and coding requests answered with code free of placeholders rose from 35.0% to 42.9%. Use did not follow. Across the five replacements of the GPT-4 model the share of conversations with a follow-up changed by +0.2 points, with the effect placed between -1.0 and +2.9 points, and experienced and first-time visitors responded alike. Visitors who had met the old model's gaps in code kept asking for complete code, and a search for remarks that the assistant had changed finds 11. Use did follow single answers: conversations that begin with a declining reply are 10.7 points less likely to continue. Use registered the answer at hand, not the model behind it: no visitor had enough conversations to tell the versions apart, and experience with the old model carried over in no way the logs can show. Measures of the answers flag 5 of the 7 silent replacements at a 5% false-alarm budget; measures of engagement flag none.",
       "axioms": [],
       "invariants": [],
       "invariables": [],
