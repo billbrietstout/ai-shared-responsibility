@@ -1,0 +1,1084 @@
+#!/usr/bin/env python3
+"""Deterministic Phase 1 generator for aisharedresponsibility.com Policy and Standard Schemas (schema 0.5.0).
+
+Reads checked-out source files from the repository root (derived from this file)
+and writes common outputs and worked examples under build/fixtures/standards/:
+- policies.generated.json
+- standards.generated.json
+- policies.rendered.md
+- standards.rendered.md
+- policy.example.json
+- standard.example.json
+
+Blob identifiers come from git hash-object on the checked-out files. No branch
+name, remote ref, timestamp, or commit hash is written into outputs.
+
+Phase 2 (the 286 sector controls) is intentionally excluded from Phase 1 generation.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from collections import Counter
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FIXTURES = os.path.join(ROOT, "build", "fixtures", "standards")
+SCHEMA_VERSION = "0.5.0"
+BT = chr(96)
+
+SOURCE_FILES_POLICY = [
+    "tools/policy-pyramid/data.json",
+    "data/layers.json",
+    "data/common-controls.json",
+    "data/personas.json",
+    "data/regulations.json",
+]
+
+SOURCE_FILES_STANDARD = [
+    "data/common-controls.json",
+    "data/regulations.json",
+    "data/personas.json",
+    "data/layers.json",
+]
+
+LAYER_CODE_MAP = {
+    "L1_BUSINESS": "L1",
+    "L2_INFORMATION": "L2",
+    "L3_APPLICATION": "L3",
+    "L4_PLATFORM": "L4",
+    "L5_MODEL": "L5",
+}
+
+SOURCE_KIND_MAP = {
+    "binding": "binding_instrument",
+    "voluntary_standard": "voluntary_standard",
+    "catalog": "catalog",
+}
+
+CALENDAR_WINDOWS = {"annual", "annual-review", "quarterly", "monthly"}
+EVENT_WINDOWS = {
+    "per-deployment",
+    "per-load",
+    "per-release",
+    "per-rollout",
+    "per-system",
+    "per-vulnerability",
+}
+CONTINUOUS_WINDOWS = {"continuous"}
+
+POLICY_DRIVER_MAP = {
+    "pol1-euaia-provider": [
+        {"id": "eu-ai-act", "citation": "EU AI Act Art. 16-27", "kind": "regulation"}
+    ],
+    "pol2-euaia-deployer": [
+        {"id": "eu-ai-act", "citation": "EU AI Act Art. 26", "kind": "regulation"}
+    ],
+    "pol3-euaia-high-risk": [
+        {"id": "eu-ai-act", "citation": "EU AI Act Annex III; Art. 9-15", "kind": "regulation"}
+    ],
+    "pol4-nist-govern": [
+        {"id": "nist-ai-rmf", "citation": "NIST AI RMF GOVERN 1.1-6.2", "kind": "framework"}
+    ],
+    "pol5-hipaa": [
+        {"id": "hipaa-security-rule", "citation": "HIPAA Security Rule \u00a7164.308; \u00a7164.314", "kind": "regulation"}
+    ],
+    "pol6-fcra": [
+        {"id": None, "citation": "FCRA \u00a71681; CFPB Circular 2022-03", "kind": "regulation"}
+    ],
+    "pol7-sr117": [
+        {"id": "sr-26-2", "citation": "Federal Reserve SR 26-2", "kind": "regulation"},
+        {"id": None, "citation": "OCC Bulletin 2026-13", "kind": "regulation"},
+    ],
+    "pol8-gdpr": [
+        {"id": "gdpr", "citation": "GDPR Art. 22; Art. 35; Recital 71", "kind": "regulation"}
+    ],
+    "pol9-iso42001": [
+        {"id": "iso-42001", "citation": "ISO/IEC 42001:2023 Clause 5.2", "kind": "framework"}
+    ],
+    "pol10-eo14110": [
+        {"id": "omb-m-25-21", "citation": "OMB M-25-21", "kind": "regulation"},
+        {"id": None, "citation": "EO 14148 revokes EO 14110", "kind": "regulation"},
+    ],
+}
+
+POL5_HIPAA_CORRECTION_NOTE = (
+    "Source template pol5-hipaa in tools/policy-pyramid/data.json (line 218) attributes technical safeguards "
+    "(access controls, audit controls, integrity controls, and transmission security) to 45 CFR \u00a7164.308 "
+    "(Administrative Safeguards). Those technical safeguards belong under 45 CFR \u00a7164.312 (Technical Safeguards) "
+    "per United States Department of Health and Human Services (HHS) technical safeguards guidance "
+    "(https://www.hhs.gov/sites/default/files/ocr/privacy/hipaa/administrative/securityrule/techsafeguards.pdf). "
+    "In addition, the Health Insurance Portability and Accountability Act (HIPAA) Security Rule applies specifically "
+    "to electronic Protected Health Information (ePHI), and Business Associate Agreement requirements depend on "
+    "whether the vendor is a business associate under 45 CFR \u00a7160.103 and \u00a7164.314 per HHS business associate "
+    "guidance (https://www.hhs.gov/hipaa/for-professionals/faq/do-the-hipaa-rules-require-csps/index.html). "
+    "Original source text is preserved verbatim; this template is withheld from approved normative output until "
+    "the source file is corrected and reviewed."
+)
+
+
+def read_text(rel):
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def read_json(rel):
+    return json.loads(read_text(rel))
+
+
+def git_blob_sha(rel):
+    return subprocess.check_output(
+        ["git", "-C", ROOT, "hash-object", rel],
+        text=True,
+    ).strip()
+
+
+def normalize_must_to_shall(text):
+    must_not_re = re.compile(r"\b(must)(\s+not)\b", re.IGNORECASE)
+    must_re = re.compile(r"\bmust\b", re.IGNORECASE)
+
+    def repl_must_not(m):
+        w = m.group(1)
+        sh = "Shall" if w[0].isupper() else "shall"
+        return sh + m.group(2)
+
+    def repl_must(m):
+        w = m.group(0)
+        return "Shall" if w[0].isupper() else "shall"
+
+    step1, n_neg = must_not_re.subn(repl_must_not, text)
+    step2, n_pos = must_re.subn(repl_must, step1)
+
+    replacements = []
+    if n_pos > 0:
+        replacements.append({"from": "must", "to": "shall", "count": n_pos})
+    if n_neg > 0:
+        replacements.append({"from": "must not", "to": "shall not", "count": n_neg})
+    return step2, replacements, n_pos, n_neg
+
+
+def split_clauses(norm_text, src_text):
+    norm_sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", norm_text.strip()) if s.strip()]
+    src_sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", src_text.strip()) if s.strip()]
+    clauses = []
+    for idx, (ns, ss) in enumerate(zip(norm_sents, src_sents), start=1):
+        if re.search(r"\bshall\s+not\b", ns, re.IGNORECASE):
+            verb, pol = "shall_not", "negative"
+        elif re.search(r"\bshall\b", ns, re.IGNORECASE):
+            verb, pol = "shall", "positive"
+        else:
+            verb, pol = "undetermined", "neutral"
+        clauses.append({
+            "clause_index": idx,
+            "verb": verb,
+            "polarity": pol,
+            "text": ns,
+            "source_text": ss,
+        })
+    return clauses
+
+
+def make_suggestion_revision(statement_id, role, basis, blobs_used):
+    payload = json.dumps(
+        {"statement_id": statement_id, "role": role, "basis": basis, "blobs": blobs_used},
+        sort_keys=True,
+    ).encode("utf-8")
+    return "rev-" + hashlib.sha256(payload).hexdigest()[:12]
+
+
+def suggest_persona_for_layer(layer_id, layers_by_id, persona_name_to_id, cc_controls, blobs):
+    layer_rec = layers_by_id[layer_id]
+    layer_persona_names = layer_rec.get("personas", [])
+    resolved_ids = []
+    for name in layer_persona_names:
+        pid = persona_name_to_id.get(name)
+        if not pid:
+            raise ValueError(f"Unresolved persona name in data/layers.json: {name}")
+        resolved_ids.append(pid)
+
+    if len(resolved_ids) == 1:
+        pid = resolved_ids[0]
+        basis = "layer_single_persona"
+        rationale = (
+            f"Layer {layer_id} ({layer_rec['name']}) lists one persona in data/layers.json: "
+            f"{layer_persona_names[0]} (resolved via data/personas.json to {pid}). "
+            "Candidate suggestion only; non-binding until confirmed by the adopting organization. "
+            "Layer membership alone does not establish responsibility for a specific activity."
+        )
+        src = {
+            "file": "data/layers.json",
+            "record_id": layer_id,
+            "field": "layers[].personas",
+            "blob": blobs["data/layers.json"],
+        }
+        return pid, basis, rationale, src
+
+    counts = Counter(
+        c["accountable_persona"] for c in cc_controls if c.get("layer") == layer_id
+    )
+    if not counts:
+        return None, None, None, None
+    ranked = counts.most_common()
+    if len(ranked) > 1 and ranked[0][1] == ranked[1][1]:
+        return None, None, None, None
+    pid, top_count = ranked[0]
+    total = sum(counts.values())
+    basis = "layer_common_controls_majority"
+    rationale = (
+        f"Layer {layer_id} ({layer_rec['name']}) lists {len(resolved_ids)} personas in data/layers.json "
+        f"({', '.join(resolved_ids)}). In data/common-controls.json, {pid} is the accountable persona for "
+        f"{top_count} of {total} controls at layer {layer_id}. "
+        "Candidate suggestion only; non-binding until confirmed by the adopting organization. "
+        "Layer frequency alone cannot establish responsibility for a specific activity."
+    )
+    src = {
+        "file": "data/common-controls.json",
+        "record_id": f"layer:{layer_id}",
+        "field": "controls[].accountable_persona",
+        "blob": blobs["data/common-controls.json"],
+    }
+    return pid, basis, rationale, src
+
+
+def build_policies():
+    blobs = {f: git_blob_sha(f) for f in SOURCE_FILES_POLICY}
+    pyr = read_json("tools/policy-pyramid/data.json")
+    layers_data = read_json("data/layers.json")
+    cc_data = read_json("data/common-controls.json")
+    personas_data = read_json("data/personas.json")
+    regs_data = read_json("data/regulations.json")
+
+    layers_by_id = {l["id"]: l for l in layers_data["layers"]}
+    persona_name_to_id = {p["name"]: p["id"] for p in personas_data["personas"]}
+    regs_by_id = {r["id"]: r for r in regs_data["items"]}
+    pyr_version = pyr.get("meta", {}).get("version", "1.0.0")
+
+    statements = []
+    for tmpl in pyr["templates"]:
+        if tmpl.get("level") != "POLICY":
+            continue
+        tid = tmpl["id"]
+        src_stmt = tmpl["statement"]
+        norm_stmt, replacements, n_pos, n_neg = normalize_must_to_shall(src_stmt)
+
+        if replacements:
+            ov_status = "normalized_must_to_shall"
+            stmt_prov = "normalized_from_source"
+            if n_pos > 0 and n_neg > 0:
+                ov = "mixed"
+                auto_ok = False
+                clauses = split_clauses(norm_stmt, src_stmt)
+            elif n_neg > 0:
+                ov = "shall_not"
+                auto_ok = True
+                clauses = None
+            else:
+                ov = "shall"
+                auto_ok = True
+                clauses = None
+        else:
+            ov = "undetermined"
+            ov_status = "preserved_no_must_review_required"
+            stmt_prov = "verbatim_source"
+            auto_ok = False
+            clauses = None
+
+        layer_id = LAYER_CODE_MAP[tmpl["primaryLayer"]]
+        pid, basis, rationale, sug_src = suggest_persona_for_layer(
+            layer_id, layers_by_id, persona_name_to_id, cc_data["controls"], blobs
+        )
+
+        driver_specs = POLICY_DRIVER_MAP[tid]
+        parent_drivers = []
+        for ds in driver_specs:
+            if ds["id"] is not None:
+                reg = regs_by_id[ds["id"]]
+                parent_drivers.append({
+                    "kind": ds["kind"],
+                    "id": reg["id"],
+                    "registry": "data/regulations.json",
+                    "citation": ds["citation"],
+                    "driver_type": tmpl["driverType"],
+                    "resolution": "resolved",
+                    "instrument_classification": SOURCE_KIND_MAP[reg["source_kind"]],
+                    "resolution_scope": "instrument_identity_only",
+                })
+            else:
+                parent_drivers.append({
+                    "kind": ds["kind"],
+                    "registry": "none",
+                    "citation": ds["citation"],
+                    "driver_type": tmpl["driverType"],
+                    "resolution": "unresolved",
+                    "instrument_classification": "unresolved",
+                    "resolution_scope": "unresolved",
+                })
+
+        pub_status = "eligible_for_review"
+        src_corr_note = None
+        if tid == "pol5-hipaa":
+            pub_status = "withheld_source_correction_required"
+            src_corr_note = POL5_HIPAA_CORRECTION_NOTE
+            auto_ok = False
+
+        rec = {
+            "id": tid,
+            "title": tmpl["title"],
+            "pyramid_level": "POLICY",
+            "obligation_verb": ov,
+            "obligation_verb_status": ov_status,
+            "automated_interpretation_allowed": auto_ok,
+        }
+        if clauses is not None:
+            rec["clauses"] = clauses
+        if replacements:
+            rec["normalization"] = {
+                "rule": "must_to_shall",
+                "replacements": replacements,
+            }
+        rec["statement"] = norm_stmt
+        rec["source_statement"] = src_stmt
+        rec["statement_provenance"] = stmt_prov
+        rec["accountable_role"] = pid
+        rec["accountable_role_status"] = "suggested" if pid else "no_candidate"
+        rec["accountable_role_binding"] = False
+        if pid:
+            rev_token = make_suggestion_revision(
+                tid,
+                pid,
+                basis,
+                {
+                    "layers": blobs["data/layers.json"],
+                    "common_controls": blobs["data/common-controls.json"],
+                    "personas": blobs["data/personas.json"],
+                },
+            )
+            rec["accountable_role_suggestion"] = {
+                "basis": basis,
+                "rationale": rationale,
+                "text_provenance": "derived_from_source",
+                "suggestion_revision": rev_token,
+                "source": sug_src,
+            }
+        rec["scope"] = {"layers": [layer_id]}
+        rec["source_driver_text"] = tmpl["driverSource"]
+        rec["parent_driver"] = parent_drivers
+        rec["pyramid_parent_ids"] = list(tmpl.get("parentIds", []))
+        rec["mandatory"] = bool(tmpl.get("mandatory", False))
+        rec["implementing_control_ids"] = []
+        rec["crosswalk_status"] = "unreviewed"
+        rec["publication_status"] = pub_status
+        if src_corr_note:
+            rec["source_correction_note"] = src_corr_note
+        rec["source"] = {
+            "file": "tools/policy-pyramid/data.json",
+            "record_id": tid,
+            "field": "templates[]",
+            "blob": blobs["tools/policy-pyramid/data.json"],
+            "version": pyr_version,
+        }
+        statements.append(rec)
+
+    doc = {
+        "schema_version": SCHEMA_VERSION,
+        "document_type": "policy",
+        "document_id": "srf-phase1-canonical-policies",
+        "title": "Artificial Intelligence Shared Responsibility Framework Phase 1 Canonical Policy Statements",
+        "export_kind": "public_canonical",
+        "generated_from": [
+            {"file": f, "blob": blobs[f], **({"version": pyr_version} if f == "tools/policy-pyramid/data.json" else {})}
+            for f in SOURCE_FILES_POLICY
+        ],
+        "canonical": {
+            "wrapper_defaults": {
+                "purpose": "State the organization's rules for developing, procuring, and using artificial intelligence (AI) systems.",
+                "scope": "Applies to artificial intelligence (AI) systems in scope of the statements in Section 3.",
+                "enforcement_exceptions": "Exceptions require documented approval by the approval authority. Enforcement follows the organization's own governance policy.",
+            },
+            "section_3": {
+                "statements": statements,
+            },
+        },
+    }
+    return doc
+
+
+def classify_window(win_val):
+    if win_val == "tier-defined":
+        return "duration", "elapsed_duration", "tier_defined"
+    if win_val in CALENDAR_WINDOWS:
+        return "schedule", "calendar_cadence", "fixed"
+    if win_val in EVENT_WINDOWS:
+        return "schedule", "event_triggered", "fixed"
+    if win_val in CONTINUOUS_WINDOWS:
+        return "schedule", "continuous", "fixed"
+    return "schedule", "calendar_cadence", "fixed"
+
+
+def classify_param(ctrl):
+    th = ctrl["threshold"]
+    desc = th["description"]
+    op = th["operator"]
+    raw_p = th["param"]
+    if raw_p == "true" or desc.startswith("Binary:"):
+        return {
+            "type": "boolean",
+            "unit": None,
+            "value_status": "fixed",
+            "default_value": True,
+            "raw_source_value": str(raw_p),
+            "constraints": {"operator": op},
+        }
+    if desc.startswith("Percentage of"):
+        return {
+            "type": "percentage",
+            "unit": "percent",
+            "value_status": "tier_defined" if raw_p == "tier-defined" else "fixed",
+            "default_value": None,
+            "raw_source_value": str(raw_p),
+            "constraints": {"operator": op, "minimum": 0, "maximum": 100},
+        }
+    if "drift score" in desc.lower():
+        return {
+            "type": "number",
+            "unit": "score",
+            "value_status": "tier_defined" if raw_p == "tier-defined" else "fixed",
+            "default_value": None,
+            "raw_source_value": str(raw_p),
+            "constraints": {"operator": op, "minimum": 0},
+        }
+    if "measured time" in desc.lower() or "rollback" in desc.lower():
+        return {
+            "type": "duration",
+            "unit": "elapsed_time",
+            "value_status": "tier_defined" if raw_p == "tier-defined" else "fixed",
+            "default_value": None,
+            "raw_source_value": str(raw_p),
+            "constraints": {"operator": op},
+        }
+    return {
+        "type": "number",
+        "unit": "value",
+        "value_status": "tier_defined" if raw_p == "tier-defined" else "fixed",
+        "default_value": None,
+        "raw_source_value": str(raw_p),
+        "constraints": {"operator": op},
+    }
+
+
+def build_verification_methods(param_type, metric_name):
+    if param_type == "boolean":
+        return [
+            {
+                "method": "examine",
+                "guidance": (
+                    f"Examine the authoritative governance artifact, version history, and review records "
+                    f"for metric {metric_name}."
+                ),
+                "status": "derived_default",
+                "text_provenance": "derived_from_source",
+                "establishes_control_effectiveness": False,
+            },
+            {
+                "method": "interview",
+                "guidance": (
+                    f"Interview the designated governance owner to confirm review execution and escalation "
+                    f"handling for metric {metric_name}."
+                ),
+                "status": "derived_default",
+                "text_provenance": "derived_from_source",
+                "establishes_control_effectiveness": False,
+            },
+        ]
+    return [
+        {
+            "method": "test",
+            "guidance": (
+                f"Test the computed {param_type} metric ({metric_name}) against the organization's bound "
+                f"threshold value using source records or telemetry."
+            ),
+            "status": "derived_default",
+            "text_provenance": "derived_from_source",
+            "establishes_control_effectiveness": False,
+        },
+        {
+            "method": "examine",
+            "guidance": (
+                f"Examine underlying records, configuration baselines, or telemetry artifacts supporting "
+                f"the {metric_name} calculation."
+            ),
+            "status": "derived_default",
+            "text_provenance": "derived_from_source",
+            "establishes_control_effectiveness": False,
+        },
+    ]
+
+
+def build_evidence(ctrl):
+    th = ctrl["threshold"]
+    ev = th["evidence"]
+    ocsf_class = ev["ocsf_class"]
+    ocsf_attr = ev.get("attribute", "TBD")
+    ocsf_ver = ev.get("ocsf_version", "1.8.0")
+    ev_status_raw = ev.get("ocsf_class_status", "")
+
+    if ev_status_raw == "unverified-proposal":
+        ev_status = "unverified_proposal"
+        art_type = "telemetry"
+    elif "TBD" in ocsf_class:
+        ev_status = "tbd"
+        art_type = "records" if "record" in ocsf_class.lower() else "unspecified"
+    else:
+        ev_status = "specified"
+        art_type = "telemetry"
+
+    return [
+        {
+            "artifact_type": art_type,
+            "source": "data/common-controls.json threshold.evidence",
+            "retention": None,
+            "retention_status": "unknown_not_sourced",
+            "measurement_window": th["window"],
+            "collection_cadence": None,
+            "collection_cadence_note": (
+                "Measurement window is taken from threshold.window; evidence collection cadence is not "
+                "specified in the source dataset and need not equal the measurement window."
+            ),
+            "ocsf_class": ocsf_class,
+            "ocsf_attribute": ocsf_attr,
+            "ocsf_version": ocsf_ver,
+            "status": ev_status,
+            "establishes_control_effectiveness": False,
+        }
+    ]
+
+
+def build_standards():
+    blobs = {f: git_blob_sha(f) for f in SOURCE_FILES_STANDARD}
+    cc_data = read_json("data/common-controls.json")
+    regs_data = read_json("data/regulations.json")
+    mk_to_reg = {r["mapping_key"]: r for r in regs_data["items"] if r.get("mapping_key")}
+
+    requirements = []
+    for ctrl in cc_data["controls"]:
+        cid = ctrl["id"]
+        slug = cid.lower()
+        th = ctrl["threshold"]
+        p_info = classify_param(ctrl)
+
+        param_id = f"{slug}-param"
+        win_id = f"{slug}-window"
+
+        param_slot = {
+            "id": param_id,
+            "label": f"Threshold parameter for {th['metric']}",
+            "type": p_info["type"],
+            "value_status": p_info["value_status"],
+            "raw_source_value": p_info["raw_source_value"],
+            "constraints": p_info["constraints"],
+            "required": True,
+            "source": {
+                "file": "data/common-controls.json",
+                "record_id": cid,
+                "field": "threshold.param",
+                "blob": blobs["data/common-controls.json"],
+            },
+        }
+        if p_info["unit"]:
+            param_slot["unit"] = p_info["unit"]
+        if p_info["value_status"] == "fixed":
+            param_slot["default_value"] = p_info["default_value"]
+
+        w_type, w_kind, w_status = classify_window(th["window"])
+        win_slot = {
+            "id": win_id,
+            "label": f"Measurement window or schedule for {th['metric']}",
+            "type": w_type,
+            "schedule_kind": w_kind,
+            "value_status": w_status,
+            "raw_source_value": str(th["window"]),
+            "required": True,
+            "source": {
+                "file": "data/common-controls.json",
+                "record_id": cid,
+                "field": "threshold.window",
+                "blob": blobs["data/common-controls.json"],
+            },
+        }
+        if w_status == "fixed":
+            win_slot["default_value"] = str(th["window"])
+
+        op = th["operator"]
+        if p_info["type"] == "boolean":
+            derived_stmt = (
+                f"The organization shall verify that {th['metric']} evaluates to {{{{{param_id}}}}} "
+                f"on the {{{{{win_id}}}}} schedule."
+            )
+        else:
+            derived_stmt = (
+                f"The organization shall maintain {th['metric']} {op} {{{{{param_id}}}}} "
+                f"within the {{{{{win_id}}}}} measurement window or schedule."
+            )
+
+        parent_drivers = []
+        for mk in sorted(ctrl.get("mappings", {}).keys()):
+            val = ctrl["mappings"][mk]
+            if not val or val == "N/A":
+                continue
+            reg = mk_to_reg.get(mk)
+            if reg:
+                sk = reg["source_kind"]
+                kind = "regulation" if sk == "binding" else "framework"
+                parent_drivers.append({
+                    "kind": kind,
+                    "id": reg["id"],
+                    "registry": "data/regulations.json",
+                    "citation": val,
+                    "resolution": "resolved",
+                    "instrument_classification": SOURCE_KIND_MAP[sk],
+                    "resolution_scope": "instrument_identity_only",
+                })
+            else:
+                parent_drivers.append({
+                    "kind": "other",
+                    "registry": "none",
+                    "citation": f"{mk}: {val}",
+                    "resolution": "unresolved",
+                    "instrument_classification": "unresolved",
+                    "resolution_scope": "unresolved",
+                })
+
+        status_map = {"draft": "draft_control", "reviewed": "reviewed_control", "deprecated": "deprecated_control"}
+        ctrl_status = status_map[ctrl.get("common_status", "draft")]
+
+        req = {
+            "id": slug,
+            "control_id": cid,
+            "canonical_control_id": f"srf.control.common.{cid}",
+            "title": ctrl["title"],
+            "statement": derived_stmt,
+            "statement_provenance": "derived_threshold_summary",
+            "covers_full_control_duties": False,
+            "omitted_duties_note": (
+                "Derived threshold summary covers the quantitative or binary metric only. "
+                "Refer to source_statement for complete control duties, including any event-triggered "
+                "reviews, escalation paths, or qualitative obligations."
+            ),
+            "source_statement": ctrl["description"],
+            "component": ctrl["component"],
+            "lifecycle_stage": ctrl["lifecycle_stage"],
+            "operating_models": list(ctrl["operating_models"]),
+            "parameters": [param_slot, win_slot],
+            "objective": {
+                "metric": th["metric"],
+                "description": th["description"],
+                "breach_action": th["breach_action"],
+            },
+            "required_evidence": build_evidence(ctrl),
+            "verification_method": build_verification_methods(p_info["type"], th["metric"]),
+            "parent_policy_statement_ids": [],
+            "crosswalk_status": "unreviewed",
+            "parent_driver": parent_drivers,
+            "layers": [ctrl["layer"]],
+            "accountable_role": ctrl["accountable_persona"],
+            "accountable_by_model": dict(ctrl["accountable_by_model"]),
+            "status": ctrl_status,
+            "source": {
+                "file": "data/common-controls.json",
+                "record_id": cid,
+                "field": "controls[]",
+                "blob": blobs["data/common-controls.json"],
+            },
+        }
+        requirements.append(req)
+
+    doc = {
+        "schema_version": SCHEMA_VERSION,
+        "document_type": "standard",
+        "document_id": "srf-phase1-common-controls-standard",
+        "title": "Artificial Intelligence Shared Responsibility Framework Phase 1 Common Controls Technical Standard",
+        "export_kind": "public_canonical",
+        "generation_scope": {
+            "phase": 1,
+            "control_sets": ["common"],
+        },
+        "generated_from": [
+            {"file": f, "blob": blobs[f]} for f in SOURCE_FILES_STANDARD
+        ],
+        "canonical": {
+            "wrapper_defaults": {
+                "purpose": "Specify measurable technical and operational requirements implementing organizational artificial intelligence (AI) policies.",
+                "scope": "Applies to artificial intelligence (AI) systems across the Phase 1 common control set (41 controls). Sector controls (286 controls) remain in Phase 2.",
+                "enforcement_exceptions": "Threshold breaches trigger the stated breach_action or the organization's local override. Exceptions require documented approval.",
+            },
+            "section_3": {
+                "requirements": requirements,
+            },
+        },
+    }
+    return doc
+
+
+def build_worked_examples(pol_doc, std_doc):
+    pol_by_id = {s["id"]: s for s in pol_doc["canonical"]["section_3"]["statements"]}
+    ex_pol_stmts = [pol_by_id["pol5-hipaa"], pol_by_id["pol6-fcra"], pol_by_id["pol9-iso42001"]]
+
+    pol_example = {
+        "schema_version": SCHEMA_VERSION,
+        "document_type": "policy",
+        "document_id": "example-ai-acceptable-use-and-compliance-policy",
+        "title": "Example: Artificial Intelligence Acceptable Use and Compliance Policy (Illustrative Combined Draft)",
+        "export_kind": "illustrative_combined_example",
+        "generated_from": pol_doc["generated_from"],
+        "canonical": {
+            "wrapper_defaults": pol_doc["canonical"]["wrapper_defaults"],
+            "section_3": {"statements": ex_pol_stmts},
+        },
+        "customer_local": {
+            "document_status": "draft",
+            "organization": {
+                "name": "Example Organization (Illustrative)",
+                "identifier": "org-example-001",
+            },
+            "document_owner": "Chief Information Security Officer (CISO)",
+            "approval_authority": "Artificial Intelligence Governance Committee",
+            "effective_date": "2027-01-15",
+            "review_date": "2028-01-15",
+            "classification": "Internal",
+            "purpose": "Define binding internal rules for artificial intelligence (AI) compliance and governance across Example Organization.",
+            "scope": {
+                "statement": "Applies to all production and pilot artificial intelligence (AI) systems operated by Example Organization.",
+                "applies_to": ["Employees", "Contractors", "Third-party artificial intelligence vendors"],
+                "exclusions": ["Isolated personal research sandboxes with synthetic data only"],
+                "layers": ["L1", "L2"],
+                "operating_models": ["AI-SaaS", "AI-PaaS"],
+                "domains": ["common"],
+            },
+            "enforcement_exceptions": {
+                "enforcement": "Policy violations follow the corporate disciplinary and vendor management process.",
+                "exception_process": "Written exception request with compensating controls and fixed expiration date.",
+                "exception_authority": "Chief Information Security Officer (CISO)",
+            },
+            "revision_history": [
+                {
+                    "version": SCHEMA_VERSION,
+                    "date": "2026-12-21",
+                    "author": "Artificial Intelligence Governance Lead",
+                    "approved_by": "Pending review",
+                    "description": "Illustrative schema 0.5.0 policy draft with six operating models.",
+                }
+            ],
+            "role_bindings": [
+                {"persona_id": "ai-system-governance", "organization_role": "Artificial Intelligence Governance Committee"},
+                {"persona_id": "data-provider", "organization_role": "Enterprise Data Governance Office"},
+            ],
+            "accountability_confirmations": [
+                {
+                    "statement_id": "pol6-fcra",
+                    "decision": "confirmed",
+                    "confirmed_by": "Chief Compliance Officer",
+                    "confirmed_date": "2026-12-21",
+                    "reviewed_suggestion_revision": pol_by_id["pol6-fcra"]["accountable_role_suggestion"]["suggestion_revision"],
+                    "note": "Confirmed suggested governance persona for credit decisioning policy review.",
+                },
+                {
+                    "statement_id": "pol9-iso42001",
+                    "decision": "confirmed",
+                    "confirmed_by": "Chief Information Security Officer",
+                    "confirmed_date": "2026-12-21",
+                    "reviewed_suggestion_revision": pol_by_id["pol9-iso42001"]["accountable_role_suggestion"]["suggestion_revision"],
+                    "note": "Confirmed suggested governance persona pending normative verb review.",
+                },
+            ],
+        },
+    }
+
+    req_by_cid = {r["control_id"]: r for r in std_doc["canonical"]["section_3"]["requirements"]}
+    ex_std_reqs = [req_by_cid["SRF-COM-L1-001"], req_by_cid["SRF-COM-L1-003"], req_by_cid["SRF-COM-L2-004"]]
+
+    std_example = {
+        "schema_version": SCHEMA_VERSION,
+        "document_type": "standard",
+        "document_id": "example-phase1-common-controls-standard",
+        "title": "Example: Phase 1 Common Controls Technical Standard (Illustrative Combined Draft)",
+        "export_kind": "illustrative_combined_example",
+        "generation_scope": {"phase": 1, "control_sets": ["common"]},
+        "generated_from": std_doc["generated_from"],
+        "canonical": {
+            "wrapper_defaults": std_doc["canonical"]["wrapper_defaults"],
+            "section_3": {"requirements": ex_std_reqs},
+        },
+        "customer_local": {
+            "document_status": "ready_for_use",
+            "required_tiers": ["tier-1", "tier-2", "tier-3"],
+            "organization": {
+                "name": "Example Organization (Illustrative)",
+                "identifier": "org-example-001",
+            },
+            "document_owner": "Chief Information Security Officer (CISO)",
+            "approval_authority": "Artificial Intelligence Governance Committee",
+            "effective_date": "2027-01-15",
+            "review_date": "2028-01-15",
+            "classification": "Internal",
+            "revision_history": [
+                {
+                    "version": SCHEMA_VERSION,
+                    "date": "2026-12-21",
+                    "author": "Security Architecture Lead",
+                    "approved_by": "Artificial Intelligence Governance Committee",
+                    "description": "Illustrative schema 0.5.0 standard draft with six operating models, binding tier-defined parameters for three Phase 1 common controls.",
+                }
+            ],
+            "parameter_bindings": [
+                {
+                    "parameter_id": "srf-com-l1-001-param",
+                    "tier_values": {"tier-1": 100, "tier-2": 98, "tier-3": 95},
+                    "rationale": "Tier-defined acceptable use policy acknowledgment percentage thresholds under G1.",
+                    "approved_by": "Artificial Intelligence Governance Committee",
+                },
+                {
+                    "parameter_id": "srf-com-l1-001-window",
+                    "value": "annual-review",
+                    "rationale": "Retains canonical annual-review schedule.",
+                    "approved_by": "Artificial Intelligence Governance Committee",
+                },
+                {
+                    "parameter_id": "srf-com-l1-003-param",
+                    "value": True,
+                    "rationale": "Confirms fixed boolean requirement that a current versioned acceptable use policy exists.",
+                    "approved_by": "Artificial Intelligence Governance Committee",
+                },
+                {
+                    "parameter_id": "srf-com-l1-003-window",
+                    "value": "annual-review",
+                    "rationale": "Retains canonical annual-review schedule.",
+                    "approved_by": "Artificial Intelligence Governance Committee",
+                },
+                {
+                    "parameter_id": "srf-com-l2-004-param",
+                    "tier_values": {"tier-1": 0.1, "tier-2": 0.2, "tier-3": 0.25},
+                    "rationale": "Tier-defined Population Stability Index (PSI) drift upper bounds.",
+                    "approved_by": "Model Risk Committee",
+                },
+                {
+                    "parameter_id": "srf-com-l2-004-window",
+                    "tier_values": {"tier-1": "7d", "tier-2": "30d", "tier-3": "90d"},
+                    "rationale": "Tier-defined drift monitoring elapsed duration windows.",
+                    "approved_by": "Model Risk Committee",
+                },
+            ],
+        },
+    }
+    return pol_example, std_example
+
+
+def render_policies_md(pol_doc):
+    lines = [
+        f"# {pol_doc['title']}",
+        "",
+        f"- Schema version: {BT}{pol_doc['schema_version']}{BT}",
+        f"- Export kind: {BT}{pol_doc['export_kind']}{BT}",
+        f"- Statement count: {BT}{len(pol_doc['canonical']['section_3']['statements'])}{BT}",
+        "",
+        "## Section 1. Purpose",
+        pol_doc["canonical"]["wrapper_defaults"]["purpose"],
+        "",
+        "## Section 2. Scope",
+        pol_doc["canonical"]["wrapper_defaults"]["scope"],
+        "",
+        "## Section 3. Policy Statements",
+        "",
+    ]
+    for s in pol_doc["canonical"]["section_3"]["statements"]:
+        stmt_display = s["statement"].replace("\u2013", "-").replace("\u2014", "-")
+        lines.append(f"### {s['id']}: {s['title']}")
+        lines.append(f"- Obligation verb: {BT}{s['obligation_verb']}{BT} ({BT}{s['obligation_verb_status']}{BT})")
+        lines.append(f"- Automated interpretation allowed: {BT}{s['automated_interpretation_allowed']}{BT}")
+        lines.append(f"- Publication status: {BT}{s['publication_status']}{BT}")
+        lines.append(f"- Suggested accountable role (non-binding): {BT}{s['accountable_role']}{BT} ({BT}{s['accountable_role_status']}{BT})")
+        lines.append(f"- Layers: {BT}{', '.join(s['scope'].get('layers', []))}{BT}")
+        lines.append(f"- Source driver text (verbatim): {BT}{s['source_driver_text']}{BT}")
+        drivers_str = "; ".join(
+            f"{d.get('id', 'UNRESOLVED')} [{d['resolution']}, {d['instrument_classification']}, {d['resolution_scope']}]"
+            for d in s["parent_driver"]
+        )
+        lines.append(f"- Parent drivers: {drivers_str}")
+        if s["publication_status"] == "withheld_source_correction_required":
+            lines.append(f"- WITHHELD NOTICE: {s['source_correction_note']}")
+        lines.append(f"- Statement ({s['statement_provenance']}): {stmt_display}")
+        if "clauses" in s:
+            lines.append("- Clauses:")
+            for cl in s["clauses"]:
+                lines.append(f"  - Clause {cl['clause_index']} ({BT}{cl['verb']}{BT}, {BT}{cl['polarity']}{BT}): {cl['text']}")
+        lines.append("")
+    lines.extend([
+        "## Section 4. Enforcement and Exceptions",
+        pol_doc["canonical"]["wrapper_defaults"]["enforcement_exceptions"],
+        "",
+        "## Section 5. Revision History",
+        f"Maintained in organization-local overlays ({BT}customer_local.revision_history{BT}).",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+def render_standards_md(std_doc):
+    lines = [
+        f"# {std_doc['title']}",
+        "",
+        f"- Schema version: {BT}{std_doc['schema_version']}{BT}",
+        f"- Export kind: {BT}{std_doc['export_kind']}{BT}",
+        f"- Generation scope: Phase {BT}{std_doc['generation_scope']['phase']}{BT}, control sets {BT}{std_doc['generation_scope']['control_sets']}{BT} (286 sector controls remain in Phase 2)",
+        f"- Requirement count: {BT}{len(std_doc['canonical']['section_3']['requirements'])}{BT}",
+        "",
+        "## Section 1. Purpose",
+        std_doc["canonical"]["wrapper_defaults"]["purpose"],
+        "",
+        "## Section 2. Scope",
+        std_doc["canonical"]["wrapper_defaults"]["scope"],
+        "",
+        "## Section 3. Technical Standard Requirements",
+        "",
+    ]
+    for r in std_doc["canonical"]["section_3"]["requirements"]:
+        rendered_stmt = r["statement"]
+        for p in r["parameters"]:
+            tok = "{{" + p["id"] + "}}"
+            if p["value_status"] == "fixed":
+                rep = f"{p['default_value']} (fixed {p['type']})"
+            else:
+                rep = f"[{p['id']}: {p['value_status']} {p['type']}]"
+            rendered_stmt = rendered_stmt.replace(tok, rep)
+        lines.append(f"### {r['control_id']}: {r['title']}")
+        lines.append(f"- Canonical control identifier: {BT}{r['canonical_control_id']}{BT} | Status: {BT}{r['status']}{BT}")
+        lines.append(f"- Layer: {BT}{', '.join(r['layers'])}{BT} | Accountable role: {BT}{r['accountable_role']}{BT}")
+        lines.append(f"- Statement provenance: {BT}{r['statement_provenance']}{BT} | Covers full control duties: {BT}{r['covers_full_control_duties']}{BT}")
+        lines.append(f"- Rendered requirement summary: {rendered_stmt}")
+        lines.append(f"- Omitted duties notice: {r['omitted_duties_note']}")
+        ev = r["required_evidence"][0]
+        lines.append(
+            f"- Evidence: status={BT}{ev['status']}{BT}, retention={BT}{ev['retention']}{BT} ({BT}{ev['retention_status']}{BT}), "
+            f"measurement_window={BT}{ev['measurement_window']}{BT}, collection_cadence={BT}{ev['collection_cadence']}{BT}, "
+            f"establishes_control_effectiveness={BT}{ev['establishes_control_effectiveness']}{BT}"
+        )
+        vm = ", ".join(
+            f"{v['method']} ({v['status']}, effectiveness={v['establishes_control_effectiveness']})"
+            for v in r["verification_method"]
+        )
+        lines.append(f"- Verification methods: {vm}")
+        lines.append(f"- Parent drivers count: {BT}{len(r['parent_driver'])}{BT} (instrument identity only)")
+        lines.append("")
+    lines.extend([
+        "## Section 4. Enforcement and Exceptions",
+        std_doc["canonical"]["wrapper_defaults"]["enforcement_exceptions"],
+        "",
+        "## Section 5. Revision History",
+        f"Maintained in organization-local overlays ({BT}customer_local.revision_history{BT}).",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+OUTPUT_FILES = (
+    "policies.generated.json",
+    "standards.generated.json",
+    "policies.rendered.md",
+    "standards.rendered.md",
+    "policy.example.json",
+    "standard.example.json",
+)
+
+
+def json_text(obj):
+    return json.dumps(obj, indent=2, ensure_ascii=True) + "\n"
+
+
+def generate_outputs():
+    pol_doc = build_policies()
+    std_doc = build_standards()
+    pol_ex, std_ex = build_worked_examples(pol_doc, std_doc)
+    return {
+        "policies.generated.json": json_text(pol_doc),
+        "standards.generated.json": json_text(std_doc),
+        "policies.rendered.md": render_policies_md(pol_doc),
+        "standards.rendered.md": render_standards_md(std_doc),
+        "policy.example.json": json_text(pol_ex),
+        "standard.example.json": json_text(std_ex),
+    }
+
+
+def write_outputs(outputs, out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    for name, content in outputs.items():
+        with open(os.path.join(out_dir, name), "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(content)
+
+
+def check_outputs(outputs, out_dir):
+    diffs = []
+    for name, content in outputs.items():
+        path = os.path.join(out_dir, name)
+        if not os.path.exists(path):
+            diffs.append(f"missing {name}")
+            continue
+        with open(path, encoding="utf-8") as handle:
+            existing = handle.read()
+        if existing != content:
+            diffs.append(f"differs {name}")
+    extra = sorted(
+        fn for fn in os.listdir(out_dir)
+        if fn in OUTPUT_FILES and fn not in outputs
+    )
+    diffs.extend(f"unexpected {fn}" for fn in extra)
+    return diffs
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Deterministic Phase 1 Policy and Standard generator (schema 0.5.0)"
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Regenerate in memory and fail if committed fixtures differ",
+    )
+    parser.add_argument(
+        "--out-dir",
+        default=FIXTURES,
+        help="Directory for common outputs and worked examples",
+    )
+    args = parser.parse_args(argv)
+
+    outputs = generate_outputs()
+    if args.check:
+        diffs = check_outputs(outputs, args.out_dir)
+        if diffs:
+            print("FAILED")
+            for item in diffs:
+                print(" -", item)
+            return 1
+        print("ok")
+        return 0
+
+    write_outputs(outputs, args.out_dir)
+    pol_doc = json.loads(outputs["policies.generated.json"])
+    std_doc = json.loads(outputs["standards.generated.json"])
+    print(
+        json.dumps(
+            {
+                "out_dir": args.out_dir,
+                "schema_version": SCHEMA_VERSION,
+                "policies_generated": len(pol_doc["canonical"]["section_3"]["statements"]),
+                "standards_generated": len(std_doc["canonical"]["section_3"]["requirements"]),
+                "examples_written": True,
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,130 @@
+{
+  "schema_version": "0.5.0",
+  "schemas_valid_draft_2020_12": true,
+  "positive_validations": {
+    "policy_example": {
+      "schema_errors": [],
+      "semantic_errors": []
+    },
+    "standard_example": {
+      "schema_errors": [],
+      "semantic_errors": []
+    },
+    "policies_generated_full_10": {
+      "count": 10,
+      "schema_errors": [],
+      "semantic_errors": []
+    },
+    "standards_generated_full_41": {
+      "count": 41,
+      "schema_errors": [],
+      "semantic_errors": []
+    }
+  },
+  "example_drift_check": {
+    "passed": true,
+    "errors": []
+  },
+  "generated_drift_check": {
+    "passed": true,
+    "errors": []
+  },
+  "phase_1_inventory": {
+    "policy_templates": 10,
+    "policies_with_must": 5,
+    "positive_must_to_shall_replacements": 6,
+    "negative_must_not_to_shall_not_replacements": 1,
+    "common_controls_phase_1": 41,
+    "sector_controls_deferred_to_phase_2": 286,
+    "tier_defined_param_slots": 39,
+    "tier_defined_window_slots": 9,
+    "total_tier_defined_slots": 48,
+    "tbd_evidence_classes_preserved": 17,
+    "unverified_proposal_evidence_preserved": [
+      "SRF-COM-L2-004"
+    ]
+  },
+  "rendered_output_checks": {
+    "passed": true,
+    "errors": []
+  },
+  "determinism_verification": {
+    "passed": true,
+    "files": {
+      "policies.generated.json": {
+        "sha256": "4b706bd1a22b5b74e71cd5af4d32c5aa8b29af7149575e5046fabd1cc0fb2f52",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "standards.generated.json": {
+        "sha256": "6e99aa50c3b5cf596bcdbf9b5985575c19ab014833e0d4fef4fffbc223baf90d",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "policies.rendered.md": {
+        "sha256": "3b0fda95e0f5a2bf7bdbae4d921f36d5bbc8ea47fe2c51452a42c3f975696e08",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "standards.rendered.md": {
+        "sha256": "65c226b6a71281dca216cc909c3f3075d5c38abd0ef56940993b724a908e8a25",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "policy.example.json": {
+        "sha256": "af0e469820809f7ecf84723e3e70c763f1ad7f3962225894c4ea84b813205f06",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      },
+      "standard.example.json": {
+        "sha256": "2ac80536cc6342555520579b2549de2fa0d7c221d39ae9a13c43371fc21aad42",
+        "run1_matches": true,
+        "run2_matches": true,
+        "identical": true
+      }
+    }
+  },
+  "generate_check_cli": {
+    "passed": true,
+    "returncode": 0,
+    "stdout": "ok",
+    "stderr": ""
+  },
+  "policy_pyramid_export_tokens": {
+    "export_contract_tokens_present": true,
+    "missing_tokens": [],
+    "unchanged": true
+  },
+  "operating_model_registry": {
+    "passed": true,
+    "errors": []
+  },
+  "mutation_matrix_summary": {
+    "total": 48,
+    "rejected": 48,
+    "layer_matched": 48,
+    "passed": 48,
+    "by_layer": {
+      "json_schema": 25,
+      "semantic_validator": 23
+    },
+    "by_finding": {
+      "P1": 6,
+      "P2": 7,
+      "P3": 7,
+      "P4": 7,
+      "P5": 7,
+      "P6": 3,
+      "Rev4-Fix1": 3,
+      "Rev4-Fix2": 3,
+      "Rev4-Fix3": 2,
+      "Rev4-Opt": 3
+    }
+  },
+  "all_passed": true
+}

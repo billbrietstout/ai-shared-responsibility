@@ -1,0 +1,1375 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/policy.schema.json",
+  "title": "Artificial Intelligence Shared Responsibility Policy Document Schema",
+  "description": "Data-driven schema for organizational artificial intelligence (AI) policy documents aligned with SysAdmin, Audit, Network, and Security (SANS) Institute policy sections (Purpose, Scope, Policy, Enforcement and Exceptions, Revision History). Separates canonical data from organization-local overlays. Revision 4 (S17) resolves GPT-001 findings P1 through P6 and Security Lead's four bounded review fixes. Schema version 0.5.0 (Wave A step A1) accepts 0.4.0 and 0.5.0 and adds Self-Managed and Federated-Consortium to the operating model list. Shared is never an allowed operating model value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document_type",
+    "document_id",
+    "title",
+    "generated_from",
+    "canonical",
+    "export_kind"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "0.4.0",
+        "0.5.0"
+      ]
+    },
+    "document_type": {
+      "type": "string",
+      "const": "policy"
+    },
+    "document_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "export_kind": {
+      "type": "string",
+      "enum": [
+        "public_canonical",
+        "illustrative_combined_example",
+        "customer_local_document"
+      ],
+      "description": "Distinguishes public canonical exports (which must omit customer_local) from illustrative combined examples and customer-local documents."
+    },
+    "generated_from": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Pinned repository source files and full 40-character Git blob SHA-1 identifiers used to generate the canonical section.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "blob"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blob": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$",
+            "description": "Full 40-character lowercase hexadecimal Git blob identifier."
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "canonical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wrapper_defaults",
+        "section_3"
+      ],
+      "description": "Public canonical layer generated strictly from allowlisted repository datasets. Must never contain organization-local values.",
+      "properties": {
+        "wrapper_defaults": {
+          "$ref": "#/$defs/wrapper_defaults"
+        },
+        "section_3": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "statements"
+          ],
+          "properties": {
+            "statements": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/$defs/policy_statement"
+              }
+            }
+          }
+        }
+      }
+    },
+    "customer_local": {
+      "$ref": "#/$defs/customer_local"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "export_kind": {
+            "const": "public_canonical"
+          }
+        },
+        "required": [
+          "export_kind"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "customer_local"
+          ]
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "layer_id": {
+      "type": "string",
+      "enum": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ]
+    },
+    "operating_model": {
+      "type": "string",
+      "enum": [
+        "AI-SaaS",
+        "AI-PaaS",
+        "Agent-PaaS",
+        "IaaS",
+        "Self-Managed",
+        "Federated-Consortium"
+      ]
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "common",
+        "finance",
+        "healthcare",
+        "insurance",
+        "manufacturing",
+        "defense",
+        "public-sector",
+        "tapestry"
+      ]
+    },
+    "persona_id": {
+      "type": "string",
+      "enum": [
+        "ai-system-users",
+        "ai-system-governance",
+        "data-provider",
+        "application-developer",
+        "agentic-platform-provider",
+        "ai-platform-provider",
+        "ai-model-serving",
+        "model-provider",
+        "sovereign-participant-node",
+        "consortium-core-coordinator"
+      ]
+    },
+    "source_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "record_id",
+        "field",
+        "blob"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1
+        },
+        "blob": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "driver_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "citation",
+        "resolution",
+        "instrument_classification",
+        "resolution_scope"
+      ],
+      "description": "Reference to a source driver. Preserves the verbatim source citation and separates instrument identity resolution from legal applicability.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "regulation",
+            "framework",
+            "pyramid_entry",
+            "control",
+            "customer_demand",
+            "company_interest",
+            "other"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Canonical identifier in the named registry when resolution is resolved."
+        },
+        "registry": {
+          "type": "string",
+          "enum": [
+            "data/regulations.json",
+            "tools/policy-pyramid/data.json",
+            "none"
+          ]
+        },
+        "citation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Verbatim citation text from the source record (for example, driverSource)."
+        },
+        "driver_type": {
+          "type": "string",
+          "enum": [
+            "REGULATION",
+            "CUSTOMER_DEMAND",
+            "COMPANY_INTEREST"
+          ]
+        },
+        "resolution": {
+          "type": "string",
+          "enum": [
+            "resolved",
+            "unresolved",
+            "not_applicable"
+          ]
+        },
+        "instrument_classification": {
+          "type": "string",
+          "enum": [
+            "binding_instrument",
+            "voluntary_standard",
+            "catalog",
+            "unresolved"
+          ],
+          "description": "Classifies binding instruments, voluntary standards, and catalogs separately using data/regulations.json source_kind."
+        },
+        "resolution_scope": {
+          "type": "string",
+          "enum": [
+            "instrument_identity_only",
+            "unresolved"
+          ],
+          "description": "A key match establishes instrument identity only and does not infer legal applicability, mandatory force, or an approved policy-to-control link."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "resolution": {
+                "const": "resolved"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "id",
+              "registry"
+            ],
+            "properties": {
+              "registry": {
+                "enum": [
+                  "data/regulations.json",
+                  "tools/policy-pyramid/data.json"
+                ]
+              },
+              "instrument_classification": {
+                "enum": [
+                  "binding_instrument",
+                  "voluntary_standard",
+                  "catalog"
+                ]
+              },
+              "resolution_scope": {
+                "const": "instrument_identity_only"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "id"
+              ]
+            },
+            "properties": {
+              "instrument_classification": {
+                "const": "unresolved"
+              },
+              "resolution_scope": {
+                "const": "unresolved"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "parameter_slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "type",
+        "value_status",
+        "required",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "boolean",
+            "number",
+            "percentage",
+            "duration",
+            "schedule",
+            "string",
+            "selection"
+          ]
+        },
+        "schedule_kind": {
+          "type": "string",
+          "enum": [
+            "calendar_cadence",
+            "event_triggered",
+            "continuous",
+            "elapsed_duration"
+          ]
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value_status": {
+          "type": "string",
+          "enum": [
+            "fixed",
+            "tier_defined",
+            "customer_defined"
+          ]
+        },
+        "default_value": {
+          "type": [
+            "boolean",
+            "number",
+            "string"
+          ],
+          "description": "Typed scalar default value allowed only when value_status is fixed."
+        },
+        "raw_source_value": {
+          "type": "string",
+          "description": "Verbatim raw value string from the source dataset for provenance (for example, raw string true)."
+        },
+        "constraints": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operator": {
+              "type": "string",
+              "enum": [
+                ">=",
+                "<=",
+                "==",
+                "<",
+                ">",
+                "within-control-limits"
+              ]
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "allowed_values": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "source": {
+          "$ref": "#/$defs/source_ref"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "value_status": {
+                "const": "fixed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "default_value"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "default_value"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "value_status": {
+                "const": "fixed"
+              },
+              "type": {
+                "const": "boolean"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "default_value": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "value_status": {
+                "const": "fixed"
+              },
+              "type": {
+                "enum": [
+                  "number",
+                  "percentage"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "default_value": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "value_status": {
+                "const": "fixed"
+              },
+              "type": {
+                "enum": [
+                  "duration",
+                  "schedule",
+                  "string",
+                  "selection"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "default_value": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "wrapper_defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "purpose",
+        "scope",
+        "enforcement_exceptions"
+      ],
+      "properties": {
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enforcement_exceptions": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "normative_clause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "clause_index",
+        "verb",
+        "polarity",
+        "text",
+        "source_text"
+      ],
+      "properties": {
+        "clause_index": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "verb": {
+          "type": "string",
+          "enum": [
+            "shall",
+            "shall_not",
+            "should",
+            "should_not",
+            "may",
+            "undetermined"
+          ]
+        },
+        "polarity": {
+          "type": "string",
+          "enum": [
+            "positive",
+            "negative",
+            "neutral"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_text": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "policy_statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "obligation_verb",
+        "obligation_verb_status",
+        "automated_interpretation_allowed",
+        "statement",
+        "source_statement",
+        "statement_provenance",
+        "accountable_role",
+        "accountable_role_status",
+        "accountable_role_binding",
+        "scope",
+        "parent_driver",
+        "source_driver_text",
+        "crosswalk_status",
+        "publication_status",
+        "source"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pyramid_level": {
+          "type": "string",
+          "enum": [
+            "PRINCIPLE",
+            "POLICY",
+            "STANDARD",
+            "GUIDELINE",
+            "BASELINE"
+          ]
+        },
+        "obligation_verb": {
+          "type": "string",
+          "enum": [
+            "shall",
+            "shall_not",
+            "should",
+            "should_not",
+            "may",
+            "mixed",
+            "undetermined"
+          ]
+        },
+        "obligation_verb_status": {
+          "type": "string",
+          "enum": [
+            "source_field",
+            "normalized_must_to_shall",
+            "preserved_no_must_review_required",
+            "reviewed"
+          ]
+        },
+        "automated_interpretation_allowed": {
+          "type": "boolean",
+          "description": "Must be false when obligation_verb is mixed or undetermined, when obligation_verb_status is preserved_no_must_review_required, or when publication_status is withheld_source_correction_required."
+        },
+        "clauses": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/normative_clause"
+          },
+          "description": "Per-clause normative verbs and polarity. Required when obligation_verb is mixed."
+        },
+        "normalization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "rule",
+            "replacements"
+          ],
+          "properties": {
+            "rule": {
+              "type": "string",
+              "const": "must_to_shall"
+            },
+            "replacements": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "from",
+                      "to",
+                      "count"
+                    ],
+                    "properties": {
+                      "from": {
+                        "const": "must"
+                      },
+                      "to": {
+                        "const": "shall"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "from",
+                      "to",
+                      "count"
+                    ],
+                    "properties": {
+                      "from": {
+                        "const": "must not"
+                      },
+                      "to": {
+                        "const": "shall not"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Verbatim statement text copied from tools/policy-pyramid/data.json."
+        },
+        "statement_provenance": {
+          "type": "string",
+          "enum": [
+            "verbatim_source",
+            "normalized_from_source"
+          ]
+        },
+        "accountable_role": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/persona_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "accountable_role_status": {
+          "type": "string",
+          "enum": [
+            "suggested",
+            "no_candidate"
+          ]
+        },
+        "accountable_role_binding": {
+          "type": "boolean",
+          "const": false,
+          "description": "Canonical policy role suggestions are always non-binding."
+        },
+        "accountable_role_suggestion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "rationale",
+            "text_provenance",
+            "suggestion_revision",
+            "source"
+          ],
+          "properties": {
+            "basis": {
+              "type": "string",
+              "enum": [
+                "layer_single_persona",
+                "layer_common_controls_majority",
+                "manual_review"
+              ]
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "text_provenance": {
+              "type": "string",
+              "const": "derived_from_source"
+            },
+            "suggestion_revision": {
+              "type": "string",
+              "pattern": "^rev-[0-9a-f]{12}$",
+              "description": "Deterministic revision token tied to the suggested persona, basis, and pinned source blobs. Customer confirmations must reference this exact revision."
+            },
+            "source": {
+              "$ref": "#/$defs/source_ref"
+            }
+          }
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/layer_id"
+              },
+              "uniqueItems": true
+            },
+            "operating_models": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/operating_model"
+              },
+              "uniqueItems": true
+            },
+            "domains": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/domain"
+              },
+              "uniqueItems": true
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "source_driver_text": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Verbatim tools/policy-pyramid/data.json templates[].driverSource."
+        },
+        "parent_driver": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/driver_ref"
+          }
+        },
+        "pyramid_parent_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mandatory": {
+          "type": "boolean"
+        },
+        "parameter_slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter_slot"
+          }
+        },
+        "implementing_control_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "crosswalk_status": {
+          "type": "string",
+          "enum": [
+            "unreviewed",
+            "reviewed"
+          ]
+        },
+        "publication_status": {
+          "type": "string",
+          "enum": [
+            "eligible_for_review",
+            "withheld_source_correction_required",
+            "approved"
+          ]
+        },
+        "source_correction_note": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "verb_review": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "reviewed_by",
+            "reviewed_date",
+            "rationale"
+          ],
+          "description": "Human review evidence required when obligation_verb_status is reviewed.",
+          "properties": {
+            "reviewed_by": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "reviewed_date": {
+              "type": "string",
+              "format": "date"
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "accountable_role_status": {
+                "const": "no_candidate"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "accountable_role": {
+                "type": "null"
+              }
+            },
+            "not": {
+              "required": [
+                "accountable_role_suggestion"
+              ]
+            }
+          },
+          "else": {
+            "properties": {
+              "accountable_role": {
+                "$ref": "#/$defs/persona_id"
+              }
+            },
+            "required": [
+              "accountable_role_suggestion"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "obligation_verb_status": {
+                "const": "normalized_must_to_shall"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "normalization"
+            ],
+            "properties": {
+              "statement_provenance": {
+                "const": "normalized_from_source"
+              },
+              "statement": {
+                "not": {
+                  "pattern": "(^|[^A-Za-z])[Mm][Uu][Ss][Tt]([^A-Za-z]|$)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "obligation_verb_status": {
+                "const": "preserved_no_must_review_required"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "normalization"
+              ]
+            },
+            "properties": {
+              "obligation_verb": {
+                "const": "undetermined"
+              },
+              "statement_provenance": {
+                "const": "verbatim_source"
+              },
+              "automated_interpretation_allowed": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "obligation_verb": {
+                "const": "mixed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "clauses"
+            ],
+            "properties": {
+              "clauses": {
+                "minItems": 2
+              },
+              "automated_interpretation_allowed": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "publication_status": {
+                "const": "withheld_source_correction_required"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "source_correction_note"
+            ],
+            "properties": {
+              "automated_interpretation_allowed": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "obligation_verb_status": {
+                "const": "reviewed"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "verb_review"
+            ]
+          }
+        }
+      ]
+    },
+    "customer_local": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Organization-local overlay. Never included in public canonical exports.",
+      "properties": {
+        "document_status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "in_review",
+            "ready_for_use",
+            "approved"
+          ]
+        },
+        "required_tiers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "organization": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1
+            },
+            "identifier": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "document_owner": {
+          "type": "string"
+        },
+        "approval_authority": {
+          "type": "string"
+        },
+        "effective_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "review_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "classification": {
+          "type": "string"
+        },
+        "purpose": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "statement": {
+              "type": "string"
+            },
+            "applies_to": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "exclusions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "layers": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/layer_id"
+              }
+            },
+            "operating_models": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/operating_model"
+              }
+            },
+            "domains": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/domain"
+              }
+            }
+          }
+        },
+        "enforcement_exceptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enforcement": {
+              "type": "string"
+            },
+            "exception_process": {
+              "type": "string"
+            },
+            "exception_authority": {
+              "type": "string"
+            },
+            "breach_actions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "revision_history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "version",
+              "date",
+              "description"
+            ],
+            "properties": {
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "author": {
+                "type": "string"
+              },
+              "approved_by": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "role_bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "persona_id",
+              "organization_role"
+            ],
+            "properties": {
+              "persona_id": {
+                "$ref": "#/$defs/persona_id"
+              },
+              "organization_role": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "parameter_bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "parameter_id"
+            ],
+            "properties": {
+              "parameter_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "tier_values": {
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              },
+              "all_tier_fallback_approved": {
+                "type": "boolean"
+              },
+              "rationale": {
+                "type": "string"
+              },
+              "approved_by": {
+                "type": "string"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "value"
+                ],
+                "not": {
+                  "required": [
+                    "tier_values"
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "tier_values"
+                ],
+                "not": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "accountability_confirmations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement_id",
+              "decision",
+              "confirmed_by",
+              "confirmed_date",
+              "reviewed_suggestion_revision"
+            ],
+            "properties": {
+              "statement_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision": {
+                "type": "string",
+                "enum": [
+                  "confirmed",
+                  "replaced"
+                ]
+              },
+              "persona_id": {
+                "$ref": "#/$defs/persona_id"
+              },
+              "confirmed_by": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "confirmed_date": {
+                "type": "string",
+                "format": "date"
+              },
+              "reviewed_suggestion_revision": {
+                "type": "string",
+                "pattern": "^rev-[0-9a-f]{12}$"
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "decision": {
+                      "const": "replaced"
+                    }
+                  }
+                },
+                "then": {
+                  "required": [
+                    "persona_id"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "persona_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "local_extensions": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    }
+  }
+}
