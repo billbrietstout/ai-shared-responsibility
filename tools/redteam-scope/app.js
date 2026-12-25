@@ -2893,8 +2893,20 @@
     scrollSampleBannerIntoView();
   }
 
+  function rtTransferStoreMoved() {
+    var guard = ensureRtGuard();
+    var store = loadRtStore();
+    if (guard && typeof guard.transferMoved === "function" && guard.transferMoved(store)) {
+      showRtStale();
+      return true;
+    }
+    return false;
+  }
+
   function applyImportedRecord(data, sampleId) {
-    if (rtRecordsMoved()) return false;
+    if (rtTransferStoreMoved()) return false;
+    var guard = ensureRtGuard();
+    if (guard && typeof guard.captureOpen === "function") guard.captureOpen(openRtRaw());
     var trimmedLabels = trimImportFields(data);
     delete data._assetsNormalized;
     state = normalizeState(assignAllowlistedState(data), { imported: true });
@@ -4586,7 +4598,7 @@
     if (!DC) return null;
     if (!rtTabGuard) {
       rtTabGuard = DC.createTabGuard(loadRtStore(), openRtRaw());
-      DC.attachStorageGuard(DC.RT_RECORDS_KEY, rtTabGuard, showRtStale, [STORE_KEY]);
+      DC.attachStorageGuard(DC.RT_RECORDS_KEY, rtTabGuard, showRtStale);
     }
     return rtTabGuard;
   }

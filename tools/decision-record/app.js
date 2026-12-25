@@ -1004,8 +1004,20 @@
     scrollSampleBannerIntoView();
   }
 
+  function adrTransferStoreMoved() {
+    var guard = ensureAdrGuard();
+    var store = loadAdrStore();
+    if (guard && typeof guard.transferMoved === "function" && guard.transferMoved(store)) {
+      showAdrStale();
+      return true;
+    }
+    return false;
+  }
+
   function applyImportedRecord(data, sampleId) {
-    if (adrRecordsMoved()) return false;
+    if (adrTransferStoreMoved()) return false;
+    var guard = ensureAdrGuard();
+    if (guard && typeof guard.captureOpen === "function") guard.captureOpen(openAdrRaw());
     state = recordFromImport(data);
     save();
     if (sampleId && SAMPLE_CATALOG[sampleId]) writeSampleOrigin(sampleId, false);
@@ -1121,7 +1133,6 @@
 
   function offerReplaceThenApply(data, sampleId, replaceOpts) {
     function apply() {
-      if (adrRecordsMoved()) return;
       var ok = applyImportedRecord(data, sampleId);
       if (!ok) return;
       if (sampleId) {
@@ -1676,7 +1687,7 @@
     if (!DC) return null;
     if (!adrTabGuard) {
       adrTabGuard = DC.createTabGuard(loadAdrStore(), openAdrRaw());
-      DC.attachStorageGuard(DC.ADR_RECORDS_KEY, adrTabGuard, showAdrStale, [STORE_KEY]);
+      DC.attachStorageGuard(DC.ADR_RECORDS_KEY, adrTabGuard, showAdrStale);
     }
     return adrTabGuard;
   }

@@ -1460,6 +1460,25 @@
     var loadedActiveId = "";
     var fingerprint = "";
     var stale = false;
+    function capturedOpen() {
+      try {
+        var prev = JSON.parse(fingerprint);
+        return Object.prototype.hasOwnProperty.call(prev, "open") ? prev.open : null;
+      } catch (e) {
+        return null;
+      }
+    }
+    function capturedStore() {
+      try {
+        var prev = JSON.parse(fingerprint);
+        return {
+          activeId: typeof prev.activeId === "string" ? prev.activeId : "",
+          items: prev.items || {}
+        };
+      } catch (e) {
+        return { activeId: "", items: {} };
+      }
+    }
     function capture(store, openNow) {
       loadedActiveId = store && typeof store.activeId === "string" ? store.activeId : "";
       fingerprint = storeFingerprint(store, openNow);
@@ -1468,11 +1487,18 @@
     capture(initialStore || { activeId: "", items: {} }, openRaw);
     return {
       capture: capture,
+      captureOpen: function (openNow) {
+        fingerprint = storeFingerprint(capturedStore(), openNow);
+      },
       loadedActiveId: function () { return loadedActiveId; },
       markStale: function () { stale = true; },
       moved: function (store, openNow) {
         if (stale) return true;
         return storeFingerprint(store, openNow) !== fingerprint;
+      },
+      transferMoved: function (store) {
+        if (stale) return true;
+        return storeFingerprint(store, capturedOpen()) !== fingerprint;
       }
     };
   }
