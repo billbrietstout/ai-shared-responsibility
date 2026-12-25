@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JSON Schema and semantic validator for Policy and Standard documents (schema 0.5.0, Wave B).
+"""JSON Schema and semantic validator for Policy and Standard documents (schema 0.5.0, Wave C).
 
 Reads checked-out source files from the repository root derived from this file.
 Blob identifiers come from git hash-object. No branch name or remote ref is used.
@@ -301,9 +301,13 @@ def validate_sector_model_map(src):
 
 
 def validate_manufacturing_notes(src):
-    """PR #467 N1/M94: exact 12 IDs keep a non-empty control-level note, none inside mappings."""
+    """PR #467 N1/M94: exact 12 IDs keep a non-empty control-level note, none inside mappings.
+
+    A note on any unlisted control fails (Wave B security review M4).
+    """
     errs = []
     ctrls = src["controls_by_domain"].get("manufacturing", {})
+    listed = set(rules.MANUFACTURING_NOTE_IDS)
     for nid in rules.MANUFACTURING_NOTE_IDS:
         rec = ctrls.get(nid)
         if rec is None:
@@ -315,6 +319,14 @@ def validate_manufacturing_notes(src):
         mappings = rec.get("mappings")
         if isinstance(mappings, dict) and "mapping_status_note" in mappings:
             errs.append(f"MANUFACTURING_NOTE_IN_MAPPINGS: {nid}")
+    for cid, rec in ctrls.items():
+        if cid in listed:
+            continue
+        if not isinstance(rec, dict):
+            continue
+        note = rec.get("mapping_status_note")
+        if isinstance(note, str) and note.strip():
+            errs.append(f"MANUFACTURING_NOTE_UNLISTED: {cid}")
     return errs
 
 
@@ -590,12 +602,14 @@ def semantic_standard(doc, src, mode="fixture"):
     cc_by_id = src["cc_by_id"]
     phase = (doc.get("generation_scope") or {}).get("phase", 1)
     declared = list((doc.get("generation_scope") or {}).get("control_sets") or ["common"])
+    shape_errs = validate_source_threshold_mappings(src, declared)
+    if shape_errs:
+        return shape_errs
     validate_ext_document_fields(doc, errs)
     errs.extend(validate_sector_model_map(src))
     errs.extend(validate_source_state_quotes(src))
     errs.extend(validate_cited_register_states(doc, src))
     errs.extend(validate_manufacturing_notes(src))
-    errs.extend(validate_source_threshold_mappings(src, declared))
     errs.extend(
         validate_hti5_states(
             doc.get("canonical", {}).get("section_3", {}).get("requirements", []),
@@ -741,9 +755,19 @@ def semantic_standard(doc, src, mode="fixture"):
         expected_file = rules.CONTROL_FILES.get(domain)
         if expected_file and expected_file in blobs and r["source"].get("blob") != blobs[expected_file]:
             errs.append(f"SOURCE_BLOB_MISMATCH: {cid}")
-        if r["accountable_role"] != ctrl["accountable_persona"]:
+        raw_persona = ctrl["accountable_persona"]
+        expected_role = aliases.get(raw_persona) or rules.PERSONA_ALIASES.get(raw_persona) or raw_persona
+        if r["accountable_role"] != expected_role:
             errs.append(f"ACCOUNTABLE_ROLE_MISMATCH: {cid}")
-        if r["accountable_by_model"] != ctrl["accountable_by_model"]:
+        if expected_role != raw_persona and r.get("source_persona_alias") != raw_persona:
+            errs.append(f"SOURCE_PERSONA_ALIAS_MISMATCH: {cid}")
+        if domain == "tapestry":
+            expected_abm = {"Federated-Consortium": expected_role}
+        else:
+            expected_abm = {}
+            for model, persona in (ctrl.get("accountable_by_model") or {}).items():
+                expected_abm[model] = aliases.get(persona) or rules.PERSONA_ALIASES.get(persona) or persona
+        if r.get("accountable_by_model") != expected_abm:
             errs.append(f"ACCOUNTABLE_BY_MODEL_MISMATCH: {cid}")
         try:
             mapped_oms = rules.map_sector_operating_models(
@@ -1079,7 +1103,7 @@ def load_catalog_json(name):
 def validate_published_catalogs(src, std_v, manifest):
     errs = []
     declared = list(manifest.get("declared_domains") or manifest.get("domains") or [])
-    expected_domains = list(rules.WAVE_B_DOMAINS)
+    expected_domains = list(rules.WAVE_C_DOMAINS)
     if declared != expected_domains:
         errs.append(f"MANIFEST_DECLARED_DOMAINS_MISMATCH: expected {expected_domains}, got {declared}")
     expected_tbd = rules.expected_tbd_count(expected_domains)
@@ -1092,26 +1116,21 @@ def validate_published_catalogs(src, std_v, manifest):
         errs.append(
             f"MANIFEST_PENDING_COUNT_MISMATCH: expected {expected_pending}, got {manifest.get('expected_pending_mapping_count')}"
         )
-    if manifest.get("release_status") != "partial_not_released":
+    if manifest.get("release_status") != rules.RELEASE_STATUS_WAVE_C:
         errs.append(f"MANIFEST_RELEASE_STATUS: got {manifest.get('release_status')}")
     if manifest.get("provenance") != "site_synthesized":
         errs.append(f"MANIFEST_PROVENANCE: got {manifest.get('provenance')}")
-    if manifest.get("dataset_version") != rules.DATASET_VERSION_WAVE_B:
+    if manifest.get("dataset_version") != rules.DATASET_VERSION_WAVE_C:
         errs.append(f"MANIFEST_DATASET_VERSION: got {manifest.get('dataset_version')}")
     if manifest.get("schema_version") != SCHEMA_VERSION_OUTPUT:
         errs.append(f"MANIFEST_SCHEMA_VERSION: got {manifest.get('schema_version')}")
     counts = (manifest.get("control_counts") or {})
-    if counts.get("total") != rules.WAVE_B_TOTAL_CONTROLS or counts.get("sector") != rules.WAVE_B_SECTOR_CONTROLS:
+    if counts.get("total") != rules.WAVE_C_TOTAL_CONTROLS or counts.get("sector") != rules.WAVE_C_SECTOR_CONTROLS:
         errs.append(f"MANIFEST_CONTROL_COUNTS: {counts}")
 
     errs.extend(scan_data_standards_g10())
 
-    for domain in rules.WAVE_C_DOMAINS:
-        for name in (f"standards.{domain}.generated.json", f"standards.{domain}.rendered.md"):
-            if os.path.isfile(os.path.join(DATA_STANDARDS, name)):
-                errs.append(f"WAVE_BC_CATALOG_PRESENT: {name}")
-
-    catalog_specs = [("standards.all.generated.json", expected_domains, rules.WAVE_B_TOTAL_CONTROLS)]
+    catalog_specs = [("standards.all.generated.json", expected_domains, rules.WAVE_C_TOTAL_CONTROLS)]
     for domain in expected_domains:
         n = len(src["controls_by_domain"].get(domain, {}))
         catalog_specs.append((f"standards.{domain}.generated.json", [domain], n))
@@ -1191,7 +1210,45 @@ def validate_published_catalogs(src, std_v, manifest):
         if ("/" + "opt/") in text or ("/" + "cursor/") in text:
             errs.append(f"INTERNAL_PATH_IN_DATASET_PROSE: {name}")
 
+    errs.extend(validate_site_discovery(catalog_specs, manifest))
+
     return {"errors": errs, "stats": catalog_stats}
+
+
+def validate_site_discovery(catalog_specs, manifest):
+    """Wave C: one index.json entry per JSON catalog and the manifest; sitemap and llms.txt listing."""
+    errs = []
+    index = read_json("data/index.json")
+    files = index.get("files") or []
+    by_file = {row.get("file"): row for row in files if row.get("file")}
+    json_catalogs = [name for name, _, _ in catalog_specs]
+    required = json_catalogs + ["manifest.json"]
+    for name in required:
+        rel = f"standards/{name}"
+        row = by_file.get(rel)
+        if not row:
+            errs.append(f"INDEX_ENTRY_MISSING: {rel}")
+            continue
+        if name == "manifest.json":
+            expected_n = rules.WAVE_C_TOTAL_CONTROLS
+        else:
+            expected_n = next(n for fname, _, n in catalog_specs if fname == name)
+        if row.get("record_count") != expected_n:
+            errs.append(
+                f"INDEX_RECORD_COUNT_MISMATCH: {rel} expected {expected_n}, got {row.get('record_count')}"
+            )
+    sitemap = read_text("sitemap.xml")
+    llms = read_text("llms.txt")
+    base = "https://aisharedresponsibility.com/data/standards/"
+    for name in json_catalogs + ["manifest.json"]:
+        url = base + name
+        if f"<loc>{url}</loc>" not in sitemap:
+            errs.append(f"SITEMAP_URL_MISSING: {url}")
+    if base + "manifest.json" not in llms:
+        errs.append("LLMS_TXT_MISSING_MANIFEST")
+    if base + "standards.all.generated.json" not in llms:
+        errs.append("LLMS_TXT_MISSING_COMBINED_CATALOG")
+    return errs
 
 
 def validate_release_fixtures(src, pol_v, std_v):
