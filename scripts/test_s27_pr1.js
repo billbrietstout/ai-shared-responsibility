@@ -431,6 +431,78 @@ async function shot(page, name) {
   console.log("SHOT " + file);
 }
 
+async function openPeerTab(browser, base, toolPath) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 900 });
+  await page.goto(base + toolPath, { waitUntil: "networkidle0", timeout: 60000 });
+  await page.waitForSelector("#f-system", { timeout: 30000 });
+  return page;
+}
+
+async function typeOpenRecord(page, marker) {
+  await page.evaluate(function (text) {
+    const n = document.querySelector("#f-system");
+    n.focus();
+    n.value = text;
+    n.dispatchEvent(new Event("input", { bubbles: true }));
+  }, marker);
+  await page.waitForFunction(function (text) {
+    const n = document.querySelector("#f-system");
+    return n && n.value === text;
+  }, { timeout: 15000 }, marker);
+}
+
+async function waitConfirmOk(page, ms) {
+  const limit = ms || 15000;
+  await page.waitForFunction(function () {
+    const d = document.getElementById("dc-confirm-dialog");
+    const ok = document.getElementById("dc-confirm-ok");
+    return !!(d && (d.open || d.hasAttribute("open")) && ok);
+  }, { timeout: limit });
+}
+
+async function confirmNativeReplace(page) {
+  await waitConfirmOk(page, 15000);
+  await page.click("#dc-confirm-ok");
+  await new Promise(function (r) { setTimeout(r, 400); });
+}
+
+async function importNativeFile(page, absPath) {
+  const [chooser] = await Promise.all([
+    page.waitForFileChooser(),
+    page.click("#btn-import")
+  ]);
+  await chooser.accept([absPath]);
+  await confirmNativeReplace(page);
+}
+
+async function loadSampleAndConfirm(page, sampleId) {
+  await page.evaluate(function (id) {
+    const picker = document.getElementById("sample-picker");
+    if (picker) picker.open = true;
+    const groupB = document.getElementById("sample-group-b");
+    if (groupB && (id === "edge" || id === "malformed")) groupB.open = true;
+    const btn = document.querySelector("[data-sample-load='" + id + "']");
+    if (btn) btn.click();
+  }, sampleId);
+  await confirmNativeReplace(page);
+}
+
+async function interceptJsonDownloads(page) {
+  await page.evaluate(function () {
+    window.__json = "";
+    window.__downloadCount = 0;
+    const orig = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = function (blob) {
+      window.__downloadCount += 1;
+      if (blob && blob.type === "application/json") {
+        blob.text().then(function (text) { window.__json = text; });
+      }
+      return orig(blob);
+    };
+  });
+}
+
 async function browserTests(tmpDir, browser, base) {
   const example = loadExample();
   const tmFacts = TM.factsFromModel(example);
@@ -598,40 +670,134 @@ async function browserTests(tmpDir, browser, base) {
 
   const tabA = await openTool(browser, base, "/tools/decision-record/", []);
   await tabA.waitForSelector("#f-system", { timeout: 30000 });
-  const tabB = await browser.newPage();
-  await tabB.setViewport({ width: 1280, height: 900 });
-  await tabB.goto(base + "/tools/decision-record/", { waitUntil: "networkidle0", timeout: 60000 });
-  await tabB.waitForSelector("#f-system", { timeout: 30000 });
-  await tabB.click("#f-system", { clickCount: 3 });
-  await tabB.keyboard.press("Backspace");
-  await tabB.type("#f-system", "TabBOpenRecordEditZX91");
-  await tabB.waitForFunction(() => {
-    const n = document.querySelector("#f-system");
-    return n && n.value === "TabBOpenRecordEditZX91";
-  });
+  const tabB = await openPeerTab(browser, base, "/tools/decision-record/");
+  await typeOpenRecord(tabB, "TabBOpenRecordEditZX91");
   await tabA.bringToFront();
   await previewFile(tabA, writeJson(tmpDir, "tab-01.json", validEnvelope()));
-  await tabA.waitForSelector("#dc-preview-fact-system, #dc-preview-live, #dc-tab-status", { timeout: 20000 });
-  if (await tabA.$("#dc-preview-fact-system")) {
-    await tabA.click("#dc-preview-fact-system");
-    if (await tabA.$("#dc-preview-fact-model")) await tabA.click("#dc-preview-fact-model");
-    const ready = await tabA.$eval("#dc-preview-create", function (b) { return !b.disabled; });
-    if (ready) await tabA.click("#dc-preview-create");
-  }
-  await new Promise(function (r) { setTimeout(r, 400); });
-  const tabState = await tabA.evaluate(() => {
+  await tabA.waitForSelector("#context-preview-panel", { timeout: 20000 });
+  const tab01Preview = await tabA.evaluate(function () {
+    const panel = document.getElementById("context-preview-panel");
+    const system = document.getElementById("dc-preview-fact-system");
+    const model = document.getElementById("dc-preview-fact-model");
+    const create = document.getElementById("dc-preview-create");
     const live = document.getElementById("dc-preview-live");
-    const status = document.getElementById("dc-tab-status");
-    const text = ((live && live.textContent) || "") + " " + ((status && status.textContent) || "");
     return {
-      text: text,
-      open: localStorage.getItem("srf-decision-record-v1") || ""
+      panel: !!(panel && !panel.hidden),
+      system: !!system,
+      model: !!model,
+      create: !!create,
+      live: !!live
     };
   });
-  check("TAB-01 stale message", tabState.text.indexOf("out of date") !== -1, tabState.text);
-  check("TAB-01 tab B open-record edit survives", tabState.open.indexOf("TabBOpenRecordEditZX91") !== -1);
+  check("TAB-01 preview panel shown", tab01Preview.panel);
+  check("TAB-01 system fact present", tab01Preview.system);
+  check("TAB-01 model fact present", tab01Preview.model);
+  check("TAB-01 Create button present", tab01Preview.create);
+  check("TAB-01 preview live region present", tab01Preview.live);
+  if (!tab01Preview.panel || !tab01Preview.system || !tab01Preview.model || !tab01Preview.create || !tab01Preview.live) {
+    check("TAB-01 Create clicked", false, "preview, facts, or Create missing");
+  } else {
+    await tabA.click("#dc-preview-fact-system");
+    await tabA.click("#dc-preview-fact-model");
+    await tabA.waitForFunction(function () {
+      const system = document.getElementById("dc-preview-fact-system");
+      const model = document.getElementById("dc-preview-fact-model");
+      const create = document.getElementById("dc-preview-create");
+      return system && system.checked && model && model.checked && create && !create.disabled;
+    }, { timeout: 15000 });
+    const tab01Ready = await tabA.evaluate(function () {
+      const system = document.getElementById("dc-preview-fact-system");
+      const model = document.getElementById("dc-preview-fact-model");
+      const create = document.getElementById("dc-preview-create");
+      return {
+        systemChecked: !!(system && system.checked),
+        modelChecked: !!(model && model.checked),
+        createEnabled: !!(create && !create.disabled)
+      };
+    });
+    check("TAB-01 system fact checked", tab01Ready.systemChecked);
+    check("TAB-01 model fact checked", tab01Ready.modelChecked);
+    check("TAB-01 Create enabled", tab01Ready.createEnabled);
+    if (!tab01Ready.systemChecked || !tab01Ready.modelChecked || !tab01Ready.createEnabled) {
+      check("TAB-01 Create clicked", false, "checked facts or enabled Create missing");
+    } else {
+      await tabA.click("#dc-preview-create");
+      try {
+        await tabA.waitForFunction(function () {
+          const live = document.getElementById("dc-preview-live");
+          return live && live.textContent && live.textContent.indexOf("out of date") !== -1;
+        }, { timeout: 15000 });
+      } catch (err) {
+        check("TAB-01 Create produced a stale preview message", false,
+          String(err && err.message ? err.message : err));
+      }
+    }
+  }
+  const tab01Live = await tabA.evaluate(function () {
+    const live = document.getElementById("dc-preview-live");
+    return live ? live.textContent : "";
+  });
+  check("TAB-01 stale message", tab01Live.indexOf("out of date") !== -1, tab01Live);
+  const tab01Open = await tabA.evaluate(function () {
+    return localStorage.getItem("srf-decision-record-v1") || "";
+  });
+  check("TAB-01 tab B open-record edit survives", tab01Open.indexOf("TabBOpenRecordEditZX91") !== -1);
   await tabA.close();
   await tabB.close();
+
+  async function tab01bTool(label, toolPath, storeKey, sampleId, importRel, marker) {
+    const pageA = await openTool(browser, base, toolPath, []);
+    await pageA.waitForSelector("#f-system", { timeout: 30000 });
+    await pageA.waitForSelector("[data-sample-load='" + sampleId + "']", { timeout: 15000 });
+    await pageA.evaluate(function (id) {
+      const picker = document.getElementById("sample-picker");
+      if (picker) picker.open = true;
+      const btn = document.querySelector("[data-sample-load='" + id + "']");
+      if (btn) btn.click();
+    }, sampleId);
+    await pageA.waitForFunction(function () {
+      const n = document.querySelector("#f-system");
+      return n && n.value && n.value.trim();
+    }, { timeout: 20000 });
+    const pageB = await openPeerTab(browser, base, toolPath);
+    await pageB.waitForFunction(function () {
+      const n = document.querySelector("#f-system");
+      return n && n.value && n.value.trim();
+    }, { timeout: 20000 });
+    await typeOpenRecord(pageB, marker);
+    await pageA.bringToFront();
+    await new Promise(function (r) { setTimeout(r, 400); });
+    await importNativeFile(pageA, path.join(ROOT, importRel));
+    const afterImport = await pageA.evaluate(function (key) {
+      return localStorage.getItem(key) || "";
+    }, storeKey);
+    check("TAB-01b " + label + " import leaves tab B text",
+      afterImport.indexOf(marker) !== -1, afterImport.slice(0, 200));
+    await loadSampleAndConfirm(pageA, sampleId);
+    const afterSample = await pageA.evaluate(function (key) {
+      return localStorage.getItem(key) || "";
+    }, storeKey);
+    check("TAB-01b " + label + " sample load leaves tab B text",
+      afterSample.indexOf(marker) !== -1, afterSample.slice(0, 200));
+    await pageA.close();
+    await pageB.close();
+  }
+  await tab01bTool(
+    "ADR",
+    "/tools/decision-record/",
+    "srf-decision-record-v1",
+    "starter-common",
+    "tools/decision-record/examples/example-common-knowledge-assistant-v1.json",
+    "TabBAdrOpenZX91"
+  );
+  await tab01bTool(
+    "RT",
+    "/tools/redteam-scope/",
+    "srf-redteam-scope-v1",
+    "starter",
+    "tools/redteam-scope/examples/example-plant-floor-agent-v1.json",
+    "TabBRtOpenZX91"
+  );
 
   const rdA = await openTool(browser, base, "/tools/regulation-discovery/", []);
   await rdA.waitForFunction(() => window.__srfRegulationDiscoveryTest && window.SrfRegulationDiscoveryTransfer, { timeout: 30000 });
@@ -673,6 +839,70 @@ async function browserTests(tmpDir, browser, base) {
   await shot(rdA, "s27-pr1-rd-stale-export-1280.png");
   await rdA.close();
   await rdB.close();
+
+  const rdA2 = await openTool(browser, base, "/tools/regulation-discovery/", []);
+  await rdA2.waitForFunction(() => window.__srfRegulationDiscoveryTest && window.SrfRegulationDiscoveryTransfer, { timeout: 30000 });
+  await rdA2.evaluate(() => {
+    window.__srfRegulationDiscoveryTest.setInputs({
+      operatingModel: "AI_PAAS",
+      verticals: ["HEALTHCARE"],
+      autonomyLevel: "L3",
+      description: "Tab A first answers"
+    });
+  });
+  const rdB2 = await browser.newPage();
+  await rdB2.setViewport({ width: 1280, height: 900 });
+  await rdB2.goto(base + "/tools/regulation-discovery/", { waitUntil: "networkidle0", timeout: 60000 });
+  await rdB2.waitForFunction(() => window.__srfRegulationDiscoveryTest, { timeout: 30000 });
+  await rdB2.evaluate(() => {
+    window.__srfRegulationDiscoveryTest.setInputs({
+      operatingModel: "AI_SAAS",
+      verticals: ["INSURANCE"],
+      autonomyLevel: "L1",
+      description: "Tab B saved answers"
+    });
+  });
+  await rdA2.bringToFront();
+  await rdA2.waitForFunction(() => {
+    return window.SrfRegulationDiscoveryTransfer &&
+      typeof window.SrfRegulationDiscoveryTransfer.isStorageStale === "function" &&
+      window.SrfRegulationDiscoveryTransfer.isStorageStale();
+  }, { timeout: 15000 });
+  await rdA2.waitForSelector("#description", { timeout: 15000 });
+  await rdA2.evaluate(function () {
+    const desc = document.getElementById("description");
+    desc.value = "Tab A typed after stale";
+    desc.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await interceptJsonDownloads(rdA2);
+  await rdA2.click("#btn-download-context");
+  await rdA2.waitForSelector("#dc-export-download", { timeout: 15000 });
+  await rdA2.type("#dc-export-system", "Fictional typed name");
+  await rdA2.type("#dc-export-boundary", "Fictional plant boundary");
+  await rdA2.evaluate(() => {
+    const asOf = document.getElementById("dc-export-asof");
+    asOf.value = "2026-12-25";
+    asOf.dispatchEvent(new Event("change", { bubbles: true }));
+    asOf.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await rdA2.waitForFunction(() => document.getElementById("dc-export-download") && !document.getElementById("dc-export-download").disabled);
+  await rdA2.click("#dc-export-download");
+  await new Promise(function (r) { setTimeout(r, 400); });
+  const rd02 = await rdA2.evaluate(function () {
+    const live = document.getElementById("dc-export-live");
+    return {
+      live: live ? live.textContent : "",
+      downloads: window.__downloadCount || 0,
+      json: window.__json || ""
+    };
+  });
+  check("RD-STALE-EXPORT-02 export refused after typing",
+    rd02.live.indexOf("out of date") !== -1, rd02.live);
+  check("RD-STALE-EXPORT-02 no file downloaded",
+    rd02.downloads === 0 && rd02.json === "",
+    "downloads=" + rd02.downloads + " json=" + String(rd02.json).slice(0, 80));
+  await rdA2.close();
+  await rdB2.close();
 
   const pages = [
     ["/tools/decision-record/changelog/", "s27-pr1-adr-changelog-1280.png"],

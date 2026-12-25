@@ -1004,20 +1004,17 @@
     scrollSampleBannerIntoView();
   }
 
-  function adrTransferStoreMoved() {
+  function applyImportedRecord(data, sampleId) {
     var guard = ensureAdrGuard();
     var store = loadAdrStore();
-    if (guard && typeof guard.transferMoved === "function" && guard.transferMoved(store)) {
+    if (recordHasData()) {
+      if (adrRecordsMoved()) return false;
+    } else if (guard && typeof guard.transferMoved === "function" && guard.transferMoved(store)) {
       showAdrStale();
-      return true;
+      return false;
+    } else if (guard && typeof guard.captureOpen === "function") {
+      guard.captureOpen(openAdrRaw());
     }
-    return false;
-  }
-
-  function applyImportedRecord(data, sampleId) {
-    if (adrTransferStoreMoved()) return false;
-    var guard = ensureAdrGuard();
-    if (guard && typeof guard.captureOpen === "function") guard.captureOpen(openAdrRaw());
     state = recordFromImport(data);
     save();
     if (sampleId && SAMPLE_CATALOG[sampleId]) writeSampleOrigin(sampleId, false);
