@@ -33,8 +33,8 @@
     }
     if (found) {
       out.snapshotId = found.id;
-      if (found.as_of && /^\d{4}-\d{2}-\d{2}$/.test(found.as_of)) {
-        out.snapshotTime = found.as_of + "T00:00:00Z";
+      if (found.recorded_at && typeof found.recorded_at === "string") {
+        out.snapshotTime = found.recorded_at;
       }
     }
     var enabled = model.system.overlays_enabled || [];

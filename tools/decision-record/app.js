@@ -107,9 +107,11 @@
     } catch (e) { /* ignore */ }
     return defaultState();
   }
-  function save() {
+  var skipPreserveAdr = false;
+  function save(fromReset) {
     if (adrRecordsMoved()) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+    if (!fromReset) skipPreserveAdr = false;
     var guard = ensureAdrGuard();
     if (guard) guard.capture(loadAdrStore(), openAdrRaw());
   }
@@ -705,6 +707,7 @@
     return items.slice(0, -1).join(", ") + ", and " + items[items.length - 1];
   }
   function ownerTypeOk(key) {
+    if (key == null || key === "") return true;
     for (var i = 0; i < OWNER_TYPES.length; i++) {
       if (OWNER_TYPES[i].key === key) return true;
     }
@@ -1699,6 +1702,21 @@
     node.textContent = dc().STALE_TAB_MESSAGE;
   }
 
+  function showAdrStoreMessage(text) {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = text || "";
+  }
+
+  function adrStoreWritable(store) {
+    if (store && store.corrupt) {
+      showAdrStoreMessage(dc().STORE_DAMAGED_MESSAGE);
+      return false;
+    }
+    return true;
+  }
+
   function hideAdrStale() {
     var node = $("#dc-tab-status");
     if (!node) return;
@@ -1715,6 +1733,10 @@
     var DC = dc();
     if (!DC) return;
     var store = loadAdrStore();
+    if (store.corrupt) {
+      showAdrStoreMessage(DC.STORE_DAMAGED_MESSAGE);
+      return;
+    }
     var guard = ensureAdrGuard();
     if (guard && guard.moved(store, openAdrRaw())) showAdrStale();
     DC.setWorkingBanner($("#working-record-banner"), !!store.workingFromTransfer);
@@ -1747,6 +1769,11 @@
 
   function preserveActiveInto(store) {
     var DC = dc();
+    if (store && store.corrupt) return "";
+    if (skipPreserveAdr) {
+      skipPreserveAdr = false;
+      return store.activeId || "(none)";
+    }
     var guard = ensureAdrGuard();
     var ids = Object.keys(store.items);
     var targetId = guard && guard.loadedActiveId();
@@ -1809,6 +1836,10 @@
   function commitAdrTransfer(selected, envelope, live, extra) {
     var DC = dc();
     var store = loadAdrStore();
+    if (!adrStoreWritable(store)) {
+      live.textContent = DC.STORE_DAMAGED_MESSAGE;
+      return;
+    }
     var guard = ensureAdrGuard();
     if (guard && guard.moved(store, openAdrRaw())) {
       live.textContent = DC.STALE_TAB_MESSAGE;
@@ -1939,6 +1970,7 @@
   function switchAdrRecord(nextId) {
     var DC = dc();
     var store = loadAdrStore();
+    if (!adrStoreWritable(store)) return;
     var guard = ensureAdrGuard();
     if (guard && guard.moved(store, openAdrRaw())) {
       showAdrStale();
@@ -1968,6 +2000,7 @@
     var sel = $("#local-record-select");
     var id = sel && sel.value;
     var store = loadAdrStore();
+    if (!adrStoreWritable(store)) return;
     var guard = ensureAdrGuard();
     if (guard && guard.moved(store, openAdrRaw())) {
       showAdrStale();
@@ -2081,7 +2114,19 @@
           if (adrRecordsMoved()) return;
           undoSnapshot = JSON.parse(JSON.stringify(state));
           state = defaultState();
-          save();
+          skipPreserveAdr = true;
+          save(true);
+          var store = loadAdrStore();
+          if (adrStoreWritable(store)) {
+            store.activeId = "";
+            store.workingFromTransfer = false;
+            dc().atomicTransaction([
+              { key: dc().ADR_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: STORE_KEY, value: JSON.stringify(state) }
+            ]);
+            var guard = ensureAdrGuard();
+            if (guard) guard.capture(store, openAdrRaw());
+          }
           try { sessionStorage.removeItem(SAMPLE_STORE_KEY); } catch (e) { /* ignore */ }
           rerenderAll();
           renderSampleBanner();

@@ -623,6 +623,25 @@ body {
 .dc-chooser .field__input, .dc-panel .field__input { width: 100%; max-width: 28rem; min-height: 44px; }
 .dc-chooser__reason { font-size: var(--text-sm); margin: 8px 0 0; }
 .dc-preview-cell { min-width: 0; overflow-wrap: break-word; }
+.dc-confirm {
+  max-width: 32rem;
+  width: calc(100% - 2rem);
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius);
+  background: var(--surface, #fff);
+  color: inherit;
+}
+.dc-confirm::backdrop { background: rgba(15, 23, 42, 0.45); }
+.dc-confirm__title { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.dc-confirm__message { margin: 0 0 0.25rem; }
+.dc-confirm .dc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+#dc-confirm-cancel, #dc-confirm-ok, #dc-preserve-download, #btn-undo-transfer, #btn-preview-context {
+  min-height: 44px;
+}
+@media (max-width: 360px) {
+  .dc-confirm .dc-actions, .dc-actions { flex-direction: column; align-items: stretch; }
+}
 .dc-preview-table { display: flex; flex-direction: column; gap: 8px; }
 .dc-preview-row {
   display: grid;

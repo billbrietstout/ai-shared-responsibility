@@ -226,6 +226,47 @@
   .dc-chooser__title { font-size: 15px; margin: 0 0 8px; }
   .dc-chooser .field__input, .dc-panel .field__input { width: 100%; max-width: 28rem; min-height: 44px; }
   .dc-preview-cell { min-width: 0; overflow-wrap: break-word; }
+  .dc-preview-table { display: flex; flex-direction: column; gap: 8px; }
+  .dc-preview-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 0.9fr) auto;
+    gap: 8px;
+    align-items: start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .dc-preview-row--head { font-weight: 700; }
+  .dc-confirm {
+    max-width: 32rem;
+    width: calc(100% - 2rem);
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: inherit;
+  }
+  .dc-confirm::backdrop { background: rgba(15, 23, 42, 0.45); }
+  .dc-confirm__title { margin: 0 0 0.5rem; font-size: 1.1rem; }
+  .dc-confirm__message { margin: 0 0 0.25rem; }
+  .dc-confirm .dc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  #dc-confirm-cancel, #dc-confirm-ok, #dc-preserve-download, #btn-undo-transfer, #btn-preview-context {
+    min-height: 44px;
+  }
+  .dc-check input[type="checkbox"] { width: 24px; height: 24px; }
+  @media (max-width: 900px) {
+    .dc-preview-row { grid-template-columns: 1fr; }
+    .dc-preview-row--head { display: none !important; }
+    .dc-preview-cell[data-label]::before {
+      content: attr(data-label);
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 360px) {
+    .dc-confirm .dc-actions, .dc-actions { flex-direction: column; align-items: stretch; }
+  }
   #assessment-mode { border:1px solid var(--line); border-radius:6px; margin:0; padding:2px 8px; flex:0 1 auto; max-width:100%; background:var(--bg); }
   #assessment-mode[open] { flex:1 1 100%; }
   #assessment-mode summary { font-weight:700; cursor:pointer; min-height:32px; line-height:32px; font-size:12px; }
@@ -430,6 +471,9 @@
   <div class="bar bar--primary">
     <label id="example-wrap">Example <select id="example-pick"></select></label>
     <button id="btn-download-context" type="button">Download deployment context</button>
+    <button id="btn-preview-context" type="button">Preview deployment context</button>
+    <input id="file-context-import" type="file" accept="application/json,.json" hidden />
+    <button id="btn-undo-transfer" type="button" hidden>Undo transfer</button>
     <details id="assessment-mode">
       <summary>Options</summary>
       <div class="options-body">
@@ -455,6 +499,8 @@
     </details>
   </div>
   <div id="context-export-panel" class="dc-panel" hidden></div>
+  <div id="context-preview-panel" class="dc-panel" hidden></div>
+  <p id="dc-tm-live" class="dc-live" role="status" aria-live="polite"></p>
 </section>
 <main id="main" class="drawer-closed">
   <section id="graph-wrap" aria-label="Component graph" data-llm="component-graph">
@@ -25046,7 +25092,7 @@ if (typeof module !== "undefined") module.exports = TM;
     drawerOpen = true;
     render();
   }
-  function load(model) {
+  function applyLoadedModel(model) {
     STATE.model = clone(model);
     STATE.selected = null; STATE.selectedThreat = null;
     drawerOpen = false;
@@ -25057,6 +25103,16 @@ if (typeof module !== "undefined") module.exports = TM;
     STATE.pqcOpenTp = "";
     pqcDirty = true;
     syncHeader(); render();
+  }
+  function load(model) {
+    var current = STATE.model;
+    var next = model;
+    function proceed() { applyLoadedModel(next); }
+    if (window.SrfThreatModelPreserve && typeof window.SrfThreatModelPreserve.requestLoad === "function") {
+      window.SrfThreatModelPreserve.requestLoad(current, next, proceed);
+      return;
+    }
+    proceed();
   }
   function syncHeader() {
     var s = STATE.model.system;
@@ -26500,7 +26556,18 @@ if (typeof module !== "undefined") module.exports = TM;
     });
     var di = $("do-import");
     if (di) di.addEventListener("click", function () {
-      try { var m = JSON.parse($("import-text").value); if (!m.components || !m.relationships || !m.system) throw new Error("missing system, components or relationships"); ["obligations", "controls", "threats"].forEach(function (k) { m[k] = m[k] || []; }); var notice = normalizeImportedModel(m); load(m); $("import-msg").textContent = notice || ""; }
+      try {
+        var m = JSON.parse($("import-text").value);
+        if (m && m.artifact_type === "srf-deployment-context") {
+          $("import-msg").textContent = "This file is a deployment context transfer file, not a Threat Model. Use Preview deployment context. The open model was left unchanged.";
+          return;
+        }
+        if (!m.components || !m.relationships || !m.system) throw new Error("missing system, components or relationships");
+        ["obligations", "controls", "threats"].forEach(function (k) { m[k] = m[k] || []; });
+        var notice = normalizeImportedModel(m);
+        load(m);
+        $("import-msg").textContent = notice || "";
+      }
       catch (err) { $("import-msg").textContent = "Could not load: " + err.message; }
     });
     var rs = $("reset"); if (rs) rs.addEventListener("click", function () { load(EXAMPLE()); });
@@ -26902,13 +26969,14 @@ if (typeof module !== "undefined") module.exports = TM;
       ensurePqc().then(function () { pqcDirty = true; render(); });
     }
   }
-  window.TM_UI = { load: load, selectComponent: selectComponent, selectThreat: selectThreat, render: render, state: STATE, EXAMPLE_CATALOG: EXAMPLE_CATALOG, EXAMPLE: EXAMPLE, columnCount: columnCount, openOverlay: openOverlay, closeOverlay: closeOverlay, setAssessment: setAssessment };
+  window.TM_UI = { load: load, selectComponent: selectComponent, selectThreat: selectThreat, render: render, state: STATE, EXAMPLE_CATALOG: EXAMPLE_CATALOG, EXAMPLE: EXAMPLE, columnCount: columnCount, openOverlay: openOverlay, closeOverlay: closeOverlay, setAssessment: setAssessment, applyLoadedModel: applyLoadedModel };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
 })();
 
 </script>
-<script src="/shared/deployment-context.js?v=b5daca6445b0"></script>
-<script src="context-export.js?v=7ece759c903b"></script>
+<script src="/shared/deployment-context.js?v=fd1f67b16ab8"></script>
+<script src="context-export.js?v=fb59029a798d"></script>
+<script src="context-import.js?v=171a7c6ccff8"></script>
 <div id="pqc-sheet" aria-hidden="true"></div>
 <site-footer></site-footer>
 </body>
