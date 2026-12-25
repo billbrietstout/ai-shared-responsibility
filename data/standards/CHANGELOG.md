@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.0.0
+
+Wave C public canonical catalogs add the healthcare and Tapestry domains
+and publish dataset version 1.0.0.
+
+- 327 controls total (41 common, 41 finance, 40 insurance, 40 public sector,
+  53 defense, 45 manufacturing, 41 healthcare, 26 Tapestry)
+- 286 sector controls
+- 175 To Be Determined (TBD) evidence records (17 common, 28 finance, 19 insurance,
+  27 public sector, 53 defense, 31 manufacturing, 0 healthcare, 0 Tapestry)
+- 86 pending mappings (1 common unmatched locator, 40 public-sector COSIS
+  prefixes, 45 manufacturing NIST Cyber AI Profile prefixes)
+- eight domains: common, finance, insurance, public-sector, defense,
+  manufacturing, healthcare, tapestry
+- `release_status`: `released` (transition from `partial_not_released`)
+- `provenance`: `site_synthesized`
+- `schema_version`: `0.5.0`
+- JSON catalogs and the manifest are listed in `data/index.json` and
+  `sitemap.xml`; `llms.txt` lists the manifest and the combined catalog
+- Wave B security review notes M1 through M6: outbound address pinning and
+  proxy disable, hermetic address-policy tests, per-source link errors,
+  exact 12 manufacturing notes, threshold and mappings object-type check
+  first, and structural freshness workflow lint
+
+Checklist exception `t1301s4458` applies: proceed without review and
+verification dates and with unverified citations across Waves A, B, and C.
+
+Promotion hold `t1290s4423`: Wave C completes the catalog required before any
+promotion from `develop` to `main`. Only Bill Stout merges and promotes.
+
 ## 0.2.0
 
 Wave B public canonical catalogs add the defense and manufacturing domains.

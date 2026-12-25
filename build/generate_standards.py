@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Deterministic Policy and Standard generator (schema 0.5.0, Wave B).
+"""Deterministic Policy and Standard generator (schema 0.5.0, Wave C).
 
 Reads checked-out source files from the repository root (derived from this file).
-Writes Phase 1 common fixtures under build/fixtures/standards/ and Wave B catalogs
-under data/standards/ (common, finance, insurance, public-sector, defense,
-manufacturing). Healthcare and Tapestry catalogs are not emitted.
+Writes Phase 1 common fixtures under build/fixtures/standards/ and Wave C catalogs
+under data/standards/ for all eight domains (common, finance, insurance,
+public-sector, defense, manufacturing, healthcare, tapestry).
 
 Blob identifiers come from git hash-object on the checked-out files. No branch
 name, remote ref, timestamp, or commit hash is written into outputs.
@@ -31,6 +31,7 @@ SCHEMA_VERSION = rules.SCHEMA_VERSION_OUTPUT
 BT = chr(96)
 WAVE_A_DOMAINS = list(rules.WAVE_A_DOMAINS)
 WAVE_B_DOMAINS = list(rules.WAVE_B_DOMAINS)
+WAVE_C_ADDED_DOMAINS = list(rules.WAVE_C_ADDED_DOMAINS)
 WAVE_C_DOMAINS = list(rules.WAVE_C_DOMAINS)
 
 SOURCE_FILES_POLICY = [
@@ -561,22 +562,22 @@ def catalog_title(domains, phase):
     if phase == 1:
         return "Artificial Intelligence Shared Responsibility Framework Phase 1 Common Controls Technical Standard"
     if domains == ["common"]:
-        return "Artificial Intelligence Shared Responsibility Framework Wave B Common Controls Technical Standard"
+        return "Artificial Intelligence Shared Responsibility Framework Wave C Common Controls Technical Standard"
     if len(domains) == 1:
         label = rules.DOMAIN_LABELS[domains[0]]
         return (
-            "Artificial Intelligence Shared Responsibility Framework Wave B "
+            "Artificial Intelligence Shared Responsibility Framework Wave C "
             f"{label} Controls Technical Standard"
         )
-    return "Artificial Intelligence Shared Responsibility Framework Wave B Combined Technical Standard"
+    return "Artificial Intelligence Shared Responsibility Framework Wave C Combined Technical Standard"
 
 
 def catalog_document_id(domains, phase):
     if phase == 1:
         return "srf-phase1-common-controls-standard"
     if len(domains) == 1:
-        return f"srf-wave-b-{domains[0]}-controls-standard"
-    return "srf-wave-b-all-controls-standard"
+        return f"srf-wave-c-{domains[0]}-controls-standard"
+    return "srf-wave-c-all-controls-standard"
 
 
 def join_english(parts):
@@ -602,18 +603,114 @@ def catalog_scope(domains, phase, counts):
     total = sum(counts[d] for d in domains)
     sector = total - (counts.get("common", 0) if "common" in domains else 0)
     extra = ""
-    if set(domains) == set(WAVE_B_DOMAINS):
+    if set(domains) == set(WAVE_C_DOMAINS):
         extra = (
-            f" Combined total {total} controls, of which {sector} are sector controls. "
-            "Healthcare and Tapestry catalogs are outside this release."
+            f" Combined total {total} controls, of which {sector} are sector controls."
         )
     return (
-        "Applies to artificial intelligence (AI) systems across the Wave B control set: "
+        "Applies to artificial intelligence (AI) systems across the Wave C control set: "
         f"{join_english(parts)}.{extra}"
     )
 
 
-def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map):
+def tapestry_publication_state(doc_id):
+    rec = rules.tap_record_name(doc_id) if doc_id else None
+    if rec in rules.TAP_PROPOSED:
+        return (
+            {
+                "lifecycle_state": "pending_effective_date",
+                "effective_date": None,
+                "effective_date_status": "none_proposed",
+                "instrument_publication_status": "proposed",
+                "state_label": "Status: Proposed",
+            },
+            ["cites_proposed_document"],
+        )
+    return (
+        {
+            "lifecycle_state": "active",
+            "effective_date": None,
+            "effective_date_status": "stated",
+            "instrument_publication_status": "final",
+            "state_label": "Tapestry governance document treated as current",
+        },
+        [],
+    )
+
+
+def build_governance_drivers(mk, val, cid, domain, extra_locator, tapestry_docs):
+    kind, registry = rules.GOVERNANCE_KEYS[mk]
+    entries = []
+    if mk == "tap_adr":
+        parts = rules.split_tap_adr(val)
+        if not parts:
+            parts = [(None, val)]
+        for doc_id, citation in parts:
+            entries.append((doc_id, citation, "published_source"))
+    elif mk == "layers_split":
+        layer_id = rules.LAYERS_SPLIT_CONTROLS.get(cid)
+        if layer_id is None:
+            match = re.search(r"\b(L[1-5])\b", str(val))
+            layer_id = match.group(1) if match else None
+        entries.append((layer_id, val, "site_defined"))
+        registry = "data/layers.json"
+    else:
+        doc_id = rules.GOVERNANCE_ENTRY_IDS.get(mk)
+        entries.append((doc_id, val, "published_source"))
+    drivers = []
+    for doc_id, citation, ident_prov in entries:
+        if registry == "data/tapestry-controls.json" and mk in ("tap_adr",):
+            state_fields, gaps = tapestry_publication_state(doc_id)
+        elif registry == "data/tapestry-controls.json" and mk in (
+            "anti_capture_principle",
+            "work_group_charter",
+        ):
+            state_fields, gaps = tapestry_publication_state(None)
+        else:
+            state_fields, gaps = (
+                {
+                    "lifecycle_state": "active",
+                    "effective_date": None,
+                    "effective_date_status": "stated",
+                    "instrument_publication_status": "final",
+                    "state_label": "Site layer reference in data/layers.json",
+                },
+                [],
+            )
+        extra = list(extra_locator) + list(gaps)
+        driver = {
+            "kind": kind,
+            "registry": registry,
+            "citation": citation,
+            "resolution": "resolved" if doc_id else "unresolved",
+            "instrument_classification": "governance_instrument",
+            "resolution_scope": "instrument_identity_only" if doc_id else "unresolved",
+        }
+        if doc_id:
+            driver["id"] = doc_id
+            if registry == "data/tapestry-controls.json" and doc_id not in tapestry_docs:
+                driver["resolution"] = "unresolved"
+                driver["resolution_scope"] = "unresolved"
+        driver.update(rules.driver_provenance_fields(state_fields, extra, citation, domain))
+        driver["instrument_identity_provenance"] = ident_prov
+        drivers.append(driver)
+    return drivers
+
+
+def resolve_accountable(ctrl, domain, personas_by_id):
+    raw = ctrl["accountable_persona"]
+    role, alias = rules.resolve_persona(raw, personas_by_id)
+    if domain == "tapestry":
+        return role, alias, {"Federated-Consortium": role}, "derived_single_model"
+    raw_abm = dict(ctrl.get("accountable_by_model") or {})
+    abm = {}
+    for model, persona in raw_abm.items():
+        resolved, _alias = rules.resolve_persona(persona, personas_by_id)
+        abm[model] = resolved
+    return role, alias, abm, "source_field"
+
+
+def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map, personas_by_id, tapestry_docs):
     cid = ctrl["id"]
     unmapped = rules.unmapped_source_fields(ctrl, domain)
     if unmapped:
@@ -725,6 +822,15 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map):
         extra_locator = []
         if rules.locator_has_internal_tbd(val):
             extra_locator.append("locator_unverified")
+        if (domain, cid) in rules.HIPAA_PRIVACY_ON_SECURITY_RULE and mk == "hipaa":
+            extra_locator.append("registry_entry_mismatch")
+        if mk in rules.GOVERNANCE_KEYS:
+            parent_drivers.extend(
+                build_governance_drivers(
+                    mk, val, cid, domain, extra_locator, tapestry_docs
+                )
+            )
+            continue
         reg = mk_to_reg.get(mk)
         if reg:
             sk = reg["source_kind"]
@@ -785,6 +891,7 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map):
     mapped_oms = rules.map_sector_operating_models(raw_oms, sector_map, domain)
     sector_oms = [name for name in raw_oms if name not in rules.ALLOWED_OPERATING_MODELS]
     meta = rules.sector_metadata_from(ctrl, domain)
+    role, alias, abm, abm_prov = resolve_accountable(ctrl, domain, personas_by_id)
     req = {
         "id": slug,
         "control_id": cid,
@@ -817,9 +924,9 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map):
         "crosswalk_status": "unreviewed",
         "parent_driver": parent_drivers,
         "layers": [ctrl["layer"]],
-        "accountable_role": ctrl["accountable_persona"],
-        "accountable_by_model": dict(ctrl["accountable_by_model"]),
-        "accountable_by_model_provenance": "source_field",
+        "accountable_role": role,
+        "accountable_by_model": abm,
+        "accountable_by_model_provenance": abm_prov,
         "status": ctrl_status,
         "status_provenance": status_prov,
         "provenance": "site_synthesized",
@@ -834,6 +941,8 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map):
             "blob": blobs[src_file],
         },
     }
+    if alias:
+        req["source_persona_alias"] = alias
     if sector_oms:
         req["sector_operating_models"] = sector_oms
     if pending_mappings:
@@ -846,7 +955,7 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map):
 def catalog_dataset_version(phase):
     if phase == 1:
         return rules.DATASET_VERSION_WAVE_A
-    return rules.DATASET_VERSION_WAVE_B
+    return rules.DATASET_VERSION_WAVE_C
 
 
 def build_standards(domains=None, phase=1):
@@ -864,6 +973,9 @@ def build_standards(domains=None, phase=1):
     state_as_of = state_doc["state_as_of"]
     map_doc = read_json("data/sector-model-map.json")
     sector_map = {m["sector_model"]: m for m in map_doc.get("mappings", [])}
+    personas_doc = read_json("data/personas.json")
+    personas_by_id = rules.persona_lookup(personas_doc)
+    tapestry_docs = (read_json("data/tapestry-controls.json").get("source_documents") or {})
 
     requirements = []
     counts = {}
@@ -874,7 +986,16 @@ def build_standards(domains=None, phase=1):
             blobs[rules.CONTROL_FILES[domain]] = git_blob_sha(rules.CONTROL_FILES[domain])
         for ctrl in ctrl_data["controls"]:
             requirements.append(
-                build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map)
+                build_requirement(
+                    ctrl,
+                    domain,
+                    blobs,
+                    mk_to_reg,
+                    state_as_of,
+                    sector_map,
+                    personas_by_id,
+                    tapestry_docs,
+                )
             )
 
     section_3 = {"requirements": requirements}
@@ -882,7 +1003,7 @@ def build_standards(domains=None, phase=1):
     changelog_note = (
         "Wave A common-control catalog generated from pinned sources."
         if phase == 1
-        else "Wave B catalog generated from pinned sources."
+        else "Wave C catalog generated from pinned sources."
     )
     doc = {
         "schema_version": SCHEMA_VERSION,
@@ -1215,18 +1336,14 @@ OUTPUT_FILES = (
 
 CATALOG_JSON_NAMES = (
     "standards.all.generated.json",
-    *(f"standards.{d}.generated.json" for d in WAVE_B_DOMAINS),
+    *(f"standards.{d}.generated.json" for d in WAVE_C_DOMAINS),
 )
 CATALOG_MD_NAMES = (
     "standards.all.rendered.md",
-    *(f"standards.{d}.rendered.md" for d in WAVE_B_DOMAINS),
+    *(f"standards.{d}.rendered.md" for d in WAVE_C_DOMAINS),
 )
 CATALOG_PROSE_NAMES = ("README.md", "CHANGELOG.md", "manifest.json")
-FORBIDDEN_CATALOG_NAMES = tuple(
-    name
-    for d in WAVE_C_DOMAINS
-    for name in (f"standards.{d}.generated.json", f"standards.{d}.rendered.md")
-)
+FORBIDDEN_CATALOG_NAMES = ()
 
 
 def json_text(obj):
@@ -1238,27 +1355,26 @@ def sha256_text(text):
 
 
 def render_dataset_readme():
-    return """# Standards dataset (Wave B)
+    return """# Standards dataset (Wave C)
 
 This directory holds the public canonical technical standard catalogs for the
 Artificial Intelligence (AI) Shared Responsibility Framework.
 
 ## Scope
 
-Wave B covers six domains: common (41 controls), finance (41 controls),
+Wave C covers eight domains: common (41 controls), finance (41 controls),
 insurance (40 controls), public sector (40 controls), defense (53 controls),
-and manufacturing (45 controls). Combined total: 260 controls, of which 219
-are sector controls. Healthcare and Tapestry catalogs are not in this release.
+manufacturing (45 controls), healthcare (41 controls), and Tapestry
+(26 controls). Combined total: 327 controls, of which 286 are sector controls.
 
 Each requirement names the component that is owned and the layer where it sits.
 Responsibility uses Risk, Obligation, Control, Accountable (ROCA).
 
 ## Release status
 
-`release_status` is `partial_not_released`. Catalogs are in the repository so
-they can be reviewed, but they are not listed in `data/index.json`,
-`sitemap.xml`, `llms.txt`, or `llms-full.txt`, and no site HTML page links to
-them. Listing is deferred to Wave C.
+`release_status` is `released`. JSON catalogs and the dataset manifest are
+listed in `data/index.json` and `sitemap.xml`. `llms.txt` lists the manifest
+and the combined catalog. No site HTML page is added in this card.
 
 Provenance is `site_synthesized`. Control-to-source links are assembled from
 site-authored control text and short citations. They are not customer-local
@@ -1273,15 +1389,17 @@ exception does not turn a gap into a pass and does not allow an invented date.
 ## Inter-wave promotion hold
 
 Owner decision `t1290s4423`: once Wave A lands on `develop`, no promotion from
-`develop` to `main` happens until Wave C completes. The hold stays active
-through Wave B. Partial catalogs stay off the live site.
+`develop` to `main` happens until Wave C completes. Wave C completes the
+catalog required by that hold. Only Bill Stout merges to `develop` or promotes
+to `main`.
 
 ## Dataset version
 
-- `dataset_version`: `0.2.0`
+- `dataset_version`: `1.0.0`
 - `schema_version`: `0.5.0`
 - 175 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
-  19 insurance, 27 public sector, 53 defense, 31 manufacturing)
+  19 insurance, 27 public sector, 53 defense, 31 manufacturing, 0 healthcare,
+  0 Tapestry)
 - 86 pending mappings (1 common unmatched locator, 40 public-sector National
   Institute of Standards and Technology (NIST) SP 800-53 Control Overlays for
   Super Intelligence Systems (COSIS) prefixes, and 45 manufacturing NIST Cyber
@@ -1308,6 +1426,36 @@ hold no timestamps or commit hashes, so repeat runs are byte-identical.
 
 def render_dataset_changelog():
     return """# Changelog
+
+## 1.0.0
+
+Wave C public canonical catalogs add the healthcare and Tapestry domains
+and publish dataset version 1.0.0.
+
+- 327 controls total (41 common, 41 finance, 40 insurance, 40 public sector,
+  53 defense, 45 manufacturing, 41 healthcare, 26 Tapestry)
+- 286 sector controls
+- 175 To Be Determined (TBD) evidence records (17 common, 28 finance, 19 insurance,
+  27 public sector, 53 defense, 31 manufacturing, 0 healthcare, 0 Tapestry)
+- 86 pending mappings (1 common unmatched locator, 40 public-sector COSIS
+  prefixes, 45 manufacturing NIST Cyber AI Profile prefixes)
+- eight domains: common, finance, insurance, public-sector, defense,
+  manufacturing, healthcare, tapestry
+- `release_status`: `released` (transition from `partial_not_released`)
+- `provenance`: `site_synthesized`
+- `schema_version`: `0.5.0`
+- JSON catalogs and the manifest are listed in `data/index.json` and
+  `sitemap.xml`; `llms.txt` lists the manifest and the combined catalog
+- Wave B security review notes M1 through M6: outbound address pinning and
+  proxy disable, hermetic address-policy tests, per-source link errors,
+  exact 12 manufacturing notes, threshold and mappings object-type check
+  first, and structural freshness workflow lint
+
+Checklist exception `t1301s4458` applies: proceed without review and
+verification dates and with unverified citations across Waves A, B, and C.
+
+Promotion hold `t1290s4423`: Wave C completes the catalog required before any
+promotion from `develop` to `main`. Only Bill Stout merges and promotes.
 
 ## 0.2.0
 
@@ -1354,15 +1502,15 @@ Promotion hold `t1290s4423`: once Wave A lands on `develop`, no promotion from
 
 
 def build_manifest(file_entries, state_as_of, counts):
-    declared = list(WAVE_B_DOMAINS)
+    declared = list(WAVE_C_DOMAINS)
     tbd_by_domain = {d: rules.TBD_EXPECTED_BY_DOMAIN[d] for d in declared}
     pending_by_domain = {d: rules.PENDING_EXPECTED_BY_DOMAIN[d] for d in declared}
     total = sum(counts[d] for d in declared)
     sector = total - counts["common"]
     return {
-        "dataset_version": rules.DATASET_VERSION_WAVE_B,
+        "dataset_version": rules.DATASET_VERSION_WAVE_C,
         "schema_version": SCHEMA_VERSION,
-        "release_status": "partial_not_released",
+        "release_status": rules.RELEASE_STATUS_WAVE_C,
         "provenance": "site_synthesized",
         "declared_domains": declared,
         "state_as_of": state_as_of,
@@ -1409,8 +1557,8 @@ def generate_outputs():
 
 
 def generate_catalog_outputs():
-    docs = {"all": build_standards(WAVE_B_DOMAINS, phase=2)}
-    for domain in WAVE_B_DOMAINS:
+    docs = {"all": build_standards(WAVE_C_DOMAINS, phase=2)}
+    for domain in WAVE_C_DOMAINS:
         docs[domain] = build_standards([domain], phase=2)
 
     outputs = {
@@ -1418,7 +1566,7 @@ def generate_catalog_outputs():
         "standards.all.rendered.md": render_standards_md(docs["all"]),
     }
     counts = {}
-    for domain in WAVE_B_DOMAINS:
+    for domain in WAVE_C_DOMAINS:
         reqs = docs[domain]["canonical"]["section_3"]["requirements"]
         counts[domain] = len(reqs)
         outputs[f"standards.{domain}.generated.json"] = json_text(docs[domain])
@@ -1431,7 +1579,7 @@ def generate_catalog_outputs():
     for name in (
         "standards.all.generated.json",
         "standards.all.rendered.md",
-        *[item for d in WAVE_B_DOMAINS for item in (
+        *[item for d in WAVE_C_DOMAINS for item in (
             f"standards.{d}.generated.json",
             f"standards.{d}.rendered.md",
         )],
@@ -1442,7 +1590,7 @@ def generate_catalog_outputs():
         if name == "standards.all.generated.json" or name == "standards.all.rendered.md":
             rec = len(docs["all"]["canonical"]["section_3"]["requirements"])
         else:
-            for domain in WAVE_B_DOMAINS:
+            for domain in WAVE_C_DOMAINS:
                 if name == f"standards.{domain}.generated.json" or name == f"standards.{domain}.rendered.md":
                     rec = counts[domain]
                     break
@@ -1494,13 +1642,13 @@ def check_outputs(outputs, out_dir, expected_names=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Deterministic Policy and Standard generator (schema 0.5.0, Wave B)"
+        description="Deterministic Policy and Standard generator (schema 0.5.0, Wave C)"
     )
     parser.add_argument(
         "--mode",
         choices=("release", "fixture"),
         default="release",
-        help="release writes Wave B catalogs and Phase 1 fixtures; fixture is an alias for the same write",
+        help="release writes Wave C catalogs and Phase 1 fixtures; fixture is an alias for the same write",
     )
     parser.add_argument(
         "--check",
@@ -1515,7 +1663,7 @@ def main(argv=None):
     parser.add_argument(
         "--catalog-dir",
         default=DATA_STANDARDS,
-        help="Directory for Wave B catalogs under data/standards/",
+        help="Directory for Wave C catalogs under data/standards/",
     )
     args = parser.parse_args(argv)
 
@@ -1547,7 +1695,7 @@ def main(argv=None):
                 "policies_generated": len(pol_doc["canonical"]["section_3"]["statements"]),
                 "standards_generated": len(std_doc["canonical"]["section_3"]["requirements"]),
                 "mode": args.mode,
-                "wave_b_controls": len(all_doc["canonical"]["section_3"]["requirements"]),
+                "wave_c_controls": len(all_doc["canonical"]["section_3"]["requirements"]),
                 "examples_written": True,
                 "catalogs_written": True,
             },

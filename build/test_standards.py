@@ -2,23 +2,30 @@
 """Mutation test matrix and positive checks for Policy and Standard schemas (schema 0.5.0).
 
 Runs M01 to M48 (S17) plus M49 to M110 (S28 Wave A step A2), including both
-M98 subcases, plus Wave B carry-forward notes. Positive checks: schema,
-semantic, example drift, rendered output, byte-identical repeat generation,
-generate --check, Policy Pyramid export tokens, freshness --skip-network,
-and operating-model registry.
+M98 subcases, plus Wave B carry-forward notes and Wave C M1 through M6
+regression tests. Positive checks: schema, semantic, example drift, rendered
+output, byte-identical repeat generation, generate --check, Policy Pyramid
+export tokens, freshness --skip-network, and operating-model registry.
 """
 import copy
 import hashlib
+import http.client
 import http.server
+import ipaddress
 import json
 import os
+import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 from collections import Counter
 from datetime import date, datetime, timezone
+from unittest import mock
 from zoneinfo import ZoneInfo
+
+import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -798,29 +805,40 @@ def run_mutation_matrix(pol_v, std_v, pol_ex, std_ex, pol_gen, std_gen, src):
         "Resolve a layer reference against the Tapestry file",
         "semantic_validator", "LAYER_REF_RESOLVED_AGAINST_TAPESTRY", d)
 
-    d = copy.deepcopy(std_ex)
-    d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
-        "kind": "governance_charter",
-        "id": "tap-003",
-        "registry": "data/tapestry-controls.json",
-        "citation": "TAP-003 Cultural alignment",
-        "resolution": "resolved",
-        "instrument_classification": "governance_instrument",
-        "resolution_scope": "instrument_identity_only",
-        "lifecycle_state": "pending_effective_date",
-        "effective_date": None,
-        "effective_date_status": "none_proposed",
-        "instrument_publication_status": "proposed",
-        "state_label": "Proposed",
-        "provenance": "site_synthesized",
-        "instrument_identity_provenance": "published_source",
-        "locator_status": "approximate",
-        "gaps": ["cites_proposed_document"],
-        "watchlist": rules.watchlist_for("link", "tapestry"),
-    })
+    def m96():
+        src2 = copy.deepcopy(src)
+        docs = dict((src2.get("tapestry") or {}).get("source_documents") or {})
+        docs.pop("tap-003", None)
+        src2["tapestry"] = dict(src2.get("tapestry") or {})
+        src2["tapestry"]["source_documents"] = docs
+        d = copy.deepcopy(std_ex)
+        d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
+            "kind": "governance_charter",
+            "id": "tap-003",
+            "registry": "data/tapestry-controls.json",
+            "citation": "TAP-003 Cultural alignment",
+            "resolution": "resolved",
+            "instrument_classification": "governance_instrument",
+            "resolution_scope": "instrument_identity_only",
+            "lifecycle_state": "pending_effective_date",
+            "effective_date": None,
+            "effective_date_status": "none_proposed",
+            "instrument_publication_status": "proposed",
+            "state_label": "Proposed",
+            "provenance": "site_synthesized",
+            "instrument_identity_provenance": "published_source",
+            "locator_status": "approximate",
+            "gaps": ["cites_proposed_document"],
+            "watchlist": rules.watchlist_for("link", "tapestry"),
+        })
+        errs = val.semantic_standard(d, src2, mode="fixture")
+        rejected = any("TAP003_RESOLVED_WITHOUT_SOURCE_ENTRY" in e for e in errs)
+        obs = next((e for e in errs if "TAP003_RESOLVED_WITHOUT_SOURCE_ENTRY" in e), "ACCEPTED (BUG)")
+        return rejected, "semantic_validator" if rejected else "none_accepted", obs
+
     add("M96", "A2", "standard", "parent_driver tap-003",
         "Mark TAP-003 resolved while its source_documents entry is absent",
-        "semantic_validator", "TAP003_RESOLVED_WITHOUT_SOURCE_ENTRY", d)
+        "semantic_validator", "TAP003_RESOLVED_WITHOUT_SOURCE_ENTRY", custom_fn=m96)
 
     d = copy.deepcopy(std_ex)
     d["canonical"]["section_3"]["requirements"][0]["parent_driver"].append({
@@ -1255,6 +1273,20 @@ class _N1LocalHandler(http.server.BaseHTTPRequestHandler):
             self.send_header("Location", target)
             self.end_headers()
             return
+        if path == "/badloc":
+            self.send_response(302)
+            self.send_header("Location", "http://[bad")
+            self.end_headers()
+            return
+        if path == "/badstatus":
+            self.close_connection = True
+            self.wfile.write(b"HTTP/1.1 not-a-status\r\n\r\n")
+            return
+        if path == "/longline":
+            self.send_response(200)
+            self.send_header("X-Long", "a" * 70000)
+            self.end_headers()
+            return
         self.send_error(404)
 
     def do_GET(self):
@@ -1606,33 +1638,319 @@ def check_n4_outbound_hardening():
     return {"passed": not errors, "errors": errors}
 
 
+LITERAL_MANUFACTURING_NOTE_IDS = [
+    "SRF-L1-CHG-010",
+    "SRF-L2-OPS-006",
+    "SRF-L3-VAL-002",
+    "SRF-L3-OPS-003",
+    "SRF-L3-VAL-004",
+    "SRF-L3-VAL-006",
+    "SRF-L3-VAL-007",
+    "SRF-L3-OPS-008",
+    "SRF-L4-OPS-003",
+    "SRF-L4-CHG-004",
+    "SRF-L5-CHG-003",
+    "SRF-L5-VAL-006",
+]
+
+
+def _workflow_triggers(data):
+    triggers = data.get("on")
+    if triggers is None:
+        triggers = data.get(True)
+    return triggers or {}
+
+
 def check_n5_freshness_workflow():
-    """N5: freshness workflow has timeout, concurrency, and persist-credentials: false."""
+    """N5/M6: parse the workflow YAML and assert exact triggers, permissions, and step keys."""
     errors = []
     path = os.path.join(val.ROOT, ".github", "workflows", "standards-freshness.yml")
     text = open(path, encoding="utf-8").read()
-    if "timeout-minutes: 15" not in text:
+    data = yaml.safe_load(text)
+    if not isinstance(data, dict):
+        return {"passed": False, "errors": ["N5_YAML_NOT_OBJECT"]}
+    triggers = _workflow_triggers(data)
+    if set(triggers.keys()) != {"schedule", "workflow_dispatch"}:
+        errors.append(f"N5_TRIGGERS:{sorted(triggers.keys())}")
+    if "pull_request_target" in triggers:
+        errors.append("N5_PULL_REQUEST_TARGET")
+    cron = (triggers.get("schedule") or [{}])[0].get("cron")
+    if cron != "0 5 * * 5":
+        errors.append(f"N5_CRON:{cron}")
+    perms = data.get("permissions")
+    if perms != {"contents": "read"}:
+        errors.append(f"N5_PERMISSIONS:{perms}")
+    job = (data.get("jobs") or {}).get("freshness") or {}
+    if job.get("timeout-minutes") != 15:
         errors.append("N5_MISSING_TIMEOUT")
-    if "group: standards-freshness" not in text:
+    if job.get("permissions") == "write-all":
+        errors.append("N5_JOB_WRITE_ALL")
+    conc = data.get("concurrency") or {}
+    if conc.get("group") != "standards-freshness":
         errors.append("N5_MISSING_CONCURRENCY_GROUP")
-    if "cancel-in-progress:" not in text:
+    if "cancel-in-progress" not in conc:
         errors.append("N5_MISSING_CANCEL_IN_PROGRESS")
-    if "persist-credentials: false" not in text:
-        errors.append("N5_MISSING_PERSIST_CREDENTIALS")
-    if "persist-credentials: true" in text:
-        errors.append("N5_PERSIST_CREDENTIALS_TRUE")
-    if "contents: read" not in text:
-        errors.append("N5_MISSING_CONTENTS_READ")
-    if "contents: write" in text:
-        errors.append("N5_PERMISSIONS_WEAKENED")
-    if 'cron: "0 5 * * 5"' not in text:
-        errors.append("N5_CRON")
-    if "workflow_dispatch" not in text:
-        errors.append("N5_MISSING_DISPATCH")
-    if "actions/checkout@v7" not in text:
+    steps = job.get("steps") or []
+    allowed_step_keys = {"uses", "name", "with", "run"}
+    for i, step in enumerate(steps):
+        extra = set(step.keys()) - allowed_step_keys
+        if extra:
+            errors.append(f"N5_STEP_KEYS_{i}:{sorted(extra)}")
+    checkout = next((s for s in steps if str(s.get("uses") or "").startswith("actions/checkout@")), None)
+    if checkout is None:
         errors.append("N5_CHECKOUT")
-    if "actions/setup-python@v7" not in text:
+    else:
+        persist = (checkout.get("with") or {}).get("persist-credentials")
+        if persist is not False:
+            errors.append(f"N5_MISSING_PERSIST_CREDENTIALS:{persist}")
+    if not any(str(s.get("uses") or "").startswith("actions/setup-python@") for s in steps):
         errors.append("N5_SETUP_PYTHON")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_m6_workflow_mutations():
+    """M6: commented timeout, commented persist-credentials, job write-all, and pull_request_target fail."""
+    errors = []
+    path = os.path.join(val.ROOT, ".github", "workflows", "standards-freshness.yml")
+    original = open(path, encoding="utf-8").read()
+
+    def parse_and_check(text):
+        data = yaml.safe_load(text)
+        triggers = _workflow_triggers(data)
+        job = (data.get("jobs") or {}).get("freshness") or {}
+        steps = job.get("steps") or []
+        checkout = next((s for s in steps if str(s.get("uses") or "").startswith("actions/checkout@")), {})
+        persist = (checkout.get("with") or {}).get("persist-credentials")
+        problems = []
+        if job.get("timeout-minutes") != 15:
+            problems.append("timeout")
+        if persist is not False:
+            problems.append("persist")
+        if job.get("permissions") == "write-all":
+            problems.append("write-all")
+        if "pull_request_target" in (triggers or {}):
+            problems.append("pull_request_target")
+        if set((triggers or {}).keys()) != {"schedule", "workflow_dispatch"}:
+            problems.append("triggers")
+        return problems
+
+    commented_timeout = original.replace("timeout-minutes: 15", "# timeout-minutes: 15")
+    if "timeout" not in parse_and_check(commented_timeout):
+        errors.append("M6_COMMENTED_TIMEOUT_NOT_CAUGHT")
+    commented_persist = original.replace("persist-credentials: false", "# persist-credentials: false")
+    if "persist" not in parse_and_check(commented_persist):
+        errors.append("M6_COMMENTED_PERSIST_NOT_CAUGHT")
+    with_write_all = original.replace(
+        "    timeout-minutes: 15\n",
+        "    permissions: write-all\n    timeout-minutes: 15\n",
+    )
+    if "write-all" not in parse_and_check(with_write_all):
+        errors.append("M6_JOB_WRITE_ALL_NOT_CAUGHT")
+    with_prt = original.replace(
+        "  workflow_dispatch:\n",
+        "  workflow_dispatch:\n  pull_request_target:\n",
+    )
+    if "pull_request_target" not in parse_and_check(with_prt) and "triggers" not in parse_and_check(with_prt):
+        errors.append("M6_PULL_REQUEST_TARGET_NOT_CAUGHT")
+    return {"passed": not errors, "errors": errors}
+
+
+def _fake_addrinfo(ip, port=443):
+    version = socket.AF_INET6 if ":" in str(ip) else socket.AF_INET
+    sockaddr = (ip, port, 0, 0) if version == socket.AF_INET6 else (ip, port)
+    return [(version, socket.SOCK_STREAM, 0, "", sockaddr)]
+
+
+def check_m1_outbound_pinning():
+    """M1: extra blocked ranges, DNS rebinding does not connect to loopback, proxies disabled."""
+    errors = []
+    for ip, url in (
+        ("100.64.0.1", "https://100.64.0.1/"),
+        ("fec0::1", "https://[fec0::1]/"),
+        ("100.127.255.254", "https://100.127.255.254/"),
+        ("192.88.99.1", "https://192.88.99.1/"),
+    ):
+        err = fresh.allow_production_url(url)
+        if err is None:
+            errors.append(f"M1_ALLOWED_{ip}")
+
+    answers = [
+        _fake_addrinfo("93.184.216.34", 443),
+        _fake_addrinfo("127.0.0.1", 443),
+    ]
+
+    def fake_getaddrinfo(host, port, *args, **kwargs):
+        del host, args, kwargs
+        if not answers:
+            return _fake_addrinfo("127.0.0.1", port or 443)
+        return answers.pop(0)
+
+    recorded = []
+    orig_connect = socket.socket.connect
+
+    def rec_connect(self, address):
+        recorded.append(address)
+        raise OSError("refused")
+
+    with mock.patch("socket.getaddrinfo", side_effect=fake_getaddrinfo), mock.patch.object(
+        socket.socket, "connect", rec_connect
+    ):
+        fresh.fetch_url_status("https://example.com/", timeout=1)
+    for addr in recorded:
+        host = addr[0] if isinstance(addr, tuple) else addr
+        if str(host) in {"127.0.0.1", "::1"}:
+            errors.append(f"M1_REBIND_LOOPBACK_CONNECT:{addr}")
+
+    proxy_recorded = []
+
+    def rec_connect_proxy(self, address):
+        proxy_recorded.append(address)
+        raise OSError("refused")
+
+    env = os.environ.copy()
+    env["https_proxy"] = "http://127.0.0.1:9"
+    env["HTTPS_PROXY"] = "http://127.0.0.1:9"
+    with mock.patch.dict(os.environ, env, clear=False), mock.patch(
+        "socket.getaddrinfo", return_value=_fake_addrinfo("93.184.216.34", 443)
+    ), mock.patch.object(socket.socket, "connect", rec_connect_proxy):
+        fresh.fetch_url_status("https://example.com/", timeout=1)
+    for addr in proxy_recorded:
+        host = addr[0] if isinstance(addr, tuple) else addr
+        port = addr[1] if isinstance(addr, tuple) and len(addr) > 1 else None
+        if str(host) in {"127.0.0.1", "::1"} and port == 9:
+            errors.append(f"M1_PROXY_CONNECT:{addr}")
+    del orig_connect
+    return {"passed": not errors, "errors": errors}
+
+
+def check_m2_hermetic_address_policy():
+    """M2: each blocked address class errors; http:// with a public answer errors."""
+    errors = []
+    cases = (
+        ("127.0.0.1", "https://loop.example/", "loopback"),
+        ("10.0.0.1", "https://priv.example/", "private"),
+        ("169.254.1.1", "https://ll.example/", "link_local"),
+        ("169.254.169.254", "https://metadata.example/", "metadata"),
+        ("100.100.100.200", "https://aliyun-meta.example/", "metadata_aliyun"),
+        ("224.0.0.1", "https://mc.example/", "multicast"),
+        ("100.64.0.1", "https://cgn.example/", "cgnat"),
+        ("fec0::1", "https://site-local.example/", "site_local"),
+        ("192.88.99.1", "https://sixtofour.example/", "sixtofour"),
+    )
+    for ip, url, label in cases:
+        with mock.patch("socket.getaddrinfo", return_value=_fake_addrinfo(ip, 443)):
+            err = fresh.allow_production_url(url)
+        if err is None:
+            errors.append(f"M2_ALLOWED_{label}_{ip}")
+    with mock.patch("socket.getaddrinfo", return_value=_fake_addrinfo("8.8.8.8", 80)):
+        err_http = fresh.allow_production_url("http://example.com/")
+    if err_http is None:
+        errors.append("M2_HTTP_PUBLIC_ALLOWED")
+    if ipaddress.ip_address("169.254.169.254") not in fresh.METADATA_IPS:
+        errors.append("M2_METADATA_AWS_MISSING")
+    if ipaddress.ip_address("100.100.100.200") not in fresh.METADATA_IPS:
+        errors.append("M2_METADATA_ALIYUN_MISSING")
+    with mock.patch("socket.getaddrinfo", return_value=_fake_addrinfo("8.8.8.8", 443)):
+        err_meta_host = fresh.allow_production_url("https://metadata.google.internal/")
+    if err_meta_host is None:
+        errors.append("M2_METADATA_HOST_ALLOWED")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_m3_malformed_replies():
+    """M3: /badloc, /badstatus, /longline each SOURCE_LINK_BROKEN; a later good source is still checked."""
+    errors = []
+    _N1LocalHandler.request_count = 0
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _N1LocalHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        base = f"http://127.0.0.1:{port}"
+        regs = {
+            "items": [
+                {"id": "badloc", "url": f"{base}/badloc"},
+                {"id": "badstatus", "url": f"{base}/badstatus"},
+                {"id": "longline", "url": f"{base}/longline"},
+                {"id": "good", "url": f"{base}/ok"},
+            ]
+        }
+        fail, warn = fresh.check_links(
+            regs, skip_network=False, allow_url=fresh.allow_loopback_test_url
+        )
+        by_sid = {}
+        for rec in fail:
+            by_sid.setdefault(rec.get("source_id"), []).append(rec)
+        for sid in ("badloc", "badstatus", "longline"):
+            if not any(r.get("code") == "SOURCE_LINK_BROKEN" for r in by_sid.get(sid, [])):
+                errors.append(f"M3_{sid.upper()}_NOT_BROKEN")
+        if any(r.get("code") == "SOURCE_LINK_BROKEN" for r in by_sid.get("good", [])):
+            errors.append("M3_GOOD_MARKED_BROKEN")
+        if not any(item.get("id") == "good" for item in regs["items"]):
+            errors.append("M3_GOOD_SOURCE_DROPPED")
+        if _N1LocalHandler.request_count < 4:
+            errors.append(f"M3_GOOD_NOT_CHECKED:{_N1LocalHandler.request_count}")
+    finally:
+        server.shutdown()
+        server.server_close()
+    return {"passed": not errors, "errors": errors}
+
+
+def check_m4_manufacturing_notes_exact():
+    """M4: unlisted thirteenth note fails; shortened MANUFACTURING_NOTE_IDS fails the literal list."""
+    errors = []
+    if list(rules.MANUFACTURING_NOTE_IDS) != LITERAL_MANUFACTURING_NOTE_IDS:
+        errors.append("M4_NOTE_IDS_DRIFT")
+    if len(rules.MANUFACTURING_NOTE_IDS) != 12:
+        errors.append(f"M4_NOTE_IDS_COUNT:{len(rules.MANUFACTURING_NOTE_IDS)}")
+    src = val.load_pinned_sources()
+    thirteenth = "SRF-L1-DES-001"
+    src2 = copy.deepcopy(src)
+    rec = src2["controls_by_domain"]["manufacturing"][thirteenth]
+    rec["mapping_status_note"] = "extra unlisted note"
+    errs = val.validate_manufacturing_notes(src2)
+    if not any("MANUFACTURING_NOTE_UNLISTED" in e for e in errs):
+        errors.append("M4_THIRTEENTH_NOTE_NOT_CAUGHT")
+    shortened = list(rules.MANUFACTURING_NOTE_IDS)[:-1]
+    if shortened == LITERAL_MANUFACTURING_NOTE_IDS:
+        errors.append("M4_SHORTENED_LIST_STILL_MATCHES")
+    with mock.patch.object(rules, "MANUFACTURING_NOTE_IDS", shortened):
+        short_errs = val.validate_manufacturing_notes(src)
+    if not any("MANUFACTURING_NOTE_UNLISTED" in e for e in short_errs):
+        errors.append("M4_SHORTENED_LIST_NOT_CAUGHT")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_m5_validator_cli_shape():
+    """M5: validator CLI on a temporary copy reports THRESHOLD_NOT_OBJECT and MAPPINGS_NOT_OBJECT."""
+    errors = []
+    tmp = tempfile.mkdtemp(prefix="m5-standards-")
+    try:
+        shutil.copytree(val.ROOT, tmp, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".git", "node_modules"))
+        src_path = os.path.join(tmp, "data", "finance-controls.json")
+        with open(src_path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        data["controls"][0]["threshold"] = "not-an-object"
+        data["controls"][0]["mappings"] = "not-an-object"
+        with open(src_path, "w", encoding="utf-8", newline="\n") as handle:
+            json.dump(data, handle, indent=2, ensure_ascii=True)
+            handle.write("\n")
+        script = os.path.join(tmp, "build", "validate_standards.py")
+        proc = subprocess.run(
+            [sys.executable, script, "--mode", "release"],
+            cwd=tmp,
+            capture_output=True,
+            text=True,
+        )
+        out = proc.stdout + proc.stderr
+        if "THRESHOLD_NOT_OBJECT" not in out:
+            errors.append("M5_THRESHOLD_NOT_OBJECT_MISSING")
+        if "MAPPINGS_NOT_OBJECT" not in out:
+            errors.append("M5_MAPPINGS_NOT_OBJECT_MISSING")
+        if proc.returncode == 0:
+            errors.append("M5_VALIDATOR_EXIT_0")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
     return {"passed": not errors, "errors": errors}
 
 
@@ -1738,7 +2056,7 @@ def check_n3_validator_g10_and_schema():
     snapshot("standards.all.generated.json")
     snapshot("standards.all.rendered.md")
     snapshot("README.md")
-    for domain in rules.WAVE_B_DOMAINS:
+    for domain in rules.WAVE_C_DOMAINS:
         snapshot(f"standards.{domain}.generated.json")
 
     try:
@@ -1775,7 +2093,7 @@ def check_n3_validator_g10_and_schema():
         restore()
 
         catalog_names = ["standards.all.generated.json"] + [
-            f"standards.{d}.generated.json" for d in rules.WAVE_B_DOMAINS
+            f"standards.{d}.generated.json" for d in rules.WAVE_C_DOMAINS
         ]
         for name in catalog_names:
             path = os.path.join(standards, name)
@@ -1873,6 +2191,12 @@ def main(argv=None):
     n5_common = check_n5_common_source_param_type()
     pr467_n2 = check_pr467_n2_threshold_mappings()
     n3_g10 = check_n3_validator_g10_and_schema()
+    m1_pin = check_m1_outbound_pinning()
+    m2_addr = check_m2_hermetic_address_policy()
+    m3_malformed = check_m3_malformed_replies()
+    m4_notes = check_m4_manufacturing_notes_exact()
+    m5_cli = check_m5_validator_cli_shape()
+    m6_yaml = check_m6_workflow_mutations()
     pyramid_compat = val.check_policy_pyramid_export_tokens()
     om_registry = val.check_operating_model_registry(pol_schema, std_schema)
     matrix = run_mutation_matrix(pol_v, std_v, pol_ex, std_ex, pol_gen, std_gen, src)
@@ -1936,6 +2260,12 @@ def main(argv=None):
         "n5_common_source_param_type": n5_common,
         "pr467_n2_threshold_mappings": pr467_n2,
         "n3_validator_g10_and_schema": n3_g10,
+        "m1_outbound_pinning": m1_pin,
+        "m2_hermetic_address_policy": m2_addr,
+        "m3_malformed_replies": m3_malformed,
+        "m4_manufacturing_notes_exact": m4_notes,
+        "m5_validator_cli_shape": m5_cli,
+        "m6_workflow_mutations": m6_yaml,
         "policy_pyramid_export_tokens": pyramid_compat,
         "operating_model_registry": om_registry,
         "mutation_matrix_summary": {
@@ -1964,6 +2294,12 @@ def main(argv=None):
             and n5_common["passed"]
             and pr467_n2["passed"]
             and n3_g10["passed"]
+            and m1_pin["passed"]
+            and m2_addr["passed"]
+            and m3_malformed["passed"]
+            and m4_notes["passed"]
+            and m5_cli["passed"]
+            and m6_yaml["passed"]
             and pyramid_compat["unchanged"]
             and om_registry["passed"]
         ),
@@ -1996,6 +2332,12 @@ def main(argv=None):
         "n5_common_source_param_type": n5_common["passed"],
         "pr467_n2_threshold_mappings": pr467_n2["passed"],
         "n3_g05_g09_g10_s01": n3_g10["passed"],
+        "m1_outbound_pinning": m1_pin["passed"],
+        "m2_hermetic_address_policy": m2_addr["passed"],
+        "m3_malformed_replies": m3_malformed["passed"],
+        "m4_manufacturing_notes_exact": m4_notes["passed"],
+        "m5_validator_cli_shape": m5_cli["passed"],
+        "m6_workflow_mutations": m6_yaml["passed"],
         "m94": next((c["passed"] for c in matrix if c["test_id"] == "M94"), False),
         "pyramid_tokens": pyramid_compat["unchanged"],
         "operating_models": om_registry["passed"],
@@ -2038,6 +2380,18 @@ def main(argv=None):
             print("FAILED pr467 n2 threshold mappings:", pr467_n2)
         if not n3_g10["passed"]:
             print("FAILED n3 validator g10 and schema:", n3_g10)
+        if not m1_pin["passed"]:
+            print("FAILED m1 outbound pinning:", m1_pin)
+        if not m2_addr["passed"]:
+            print("FAILED m2 hermetic address policy:", m2_addr)
+        if not m3_malformed["passed"]:
+            print("FAILED m3 malformed replies:", m3_malformed)
+        if not m4_notes["passed"]:
+            print("FAILED m4 manufacturing notes:", m4_notes)
+        if not m5_cli["passed"]:
+            print("FAILED m5 validator cli shape:", m5_cli)
+        if not m6_yaml["passed"]:
+            print("FAILED m6 workflow mutations:", m6_yaml)
         if not pyramid_compat["unchanged"]:
             print("FAILED pyramid tokens:", pyramid_compat)
         if not determinism["passed"]:

@@ -394,6 +394,140 @@
    "related_page": "https://aisharedresponsibility.com/tapestry/controls/"
   },
   {
+   "file": "standards/manifest.json",
+   "url": "https://aisharedresponsibility.com/data/standards/manifest.json",
+   "description": "Dataset version 1.0.0 manifest for the public canonical standard catalogs: declared domains, control counts, TBD counts, pending mapping counts, file hashes, checklist exception, and promotion hold.",
+   "schema_keys": [
+    "dataset_version",
+    "schema_version",
+    "release_status",
+    "provenance",
+    "declared_domains",
+    "control_counts",
+    "expected_tbd_count",
+    "expected_pending_mapping_count",
+    "files"
+   ],
+   "record_count": 327
+  },
+  {
+   "file": "standards/standards.all.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.all.generated.json",
+   "description": "Combined Wave C catalog of 327 generated standard requirements across eight domains (41 common, 41 finance, 40 insurance, 40 public sector, 53 defense, 45 manufacturing, 41 healthcare, 26 Tapestry).",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 327
+  },
+  {
+   "file": "standards/standards.common.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.common.generated.json",
+   "description": "Generated standard catalog for the 41 common controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 41
+  },
+  {
+   "file": "standards/standards.finance.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.finance.generated.json",
+   "description": "Generated standard catalog for the 41 finance controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 41
+  },
+  {
+   "file": "standards/standards.insurance.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.insurance.generated.json",
+   "description": "Generated standard catalog for the 40 insurance controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 40
+  },
+  {
+   "file": "standards/standards.public-sector.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.public-sector.generated.json",
+   "description": "Generated standard catalog for the 40 public-sector controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 40
+  },
+  {
+   "file": "standards/standards.defense.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.defense.generated.json",
+   "description": "Generated standard catalog for the 53 defense controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 53
+  },
+  {
+   "file": "standards/standards.manufacturing.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.manufacturing.generated.json",
+   "description": "Generated standard catalog for the 45 manufacturing controls.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 45
+  },
+  {
+   "file": "standards/standards.healthcare.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.healthcare.generated.json",
+   "description": "Generated standard catalog for the 41 healthcare controls, including FHIR evidence records and resolved clinical persona aliases.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 41
+  },
+  {
+   "file": "standards/standards.tapestry.generated.json",
+   "url": "https://aisharedresponsibility.com/data/standards/standards.tapestry.generated.json",
+   "description": "Generated standard catalog for the 26 Tapestry controls, with Federated-Consortium accountability and governance charter references.",
+   "schema_keys": [
+    "schema_version",
+    "document_type",
+    "dataset_version",
+    "generation_scope",
+    "canonical"
+   ],
+   "record_count": 26
+  },
+  {
    "file": "threats.json",
    "url": "https://aisharedresponsibility.com/data/threats.json",
    "description": "Threat-to-accountability crosswalk. Sixteen OWASP AI Exchange security-matrix threats plus fifteen OWASP GenAI Data Security (DSGAI 2026) data-plane failures the AI Exchange slug set does not name, plus eleven draft L1 business and usage risks cited to the MIT AI Risk Repository and the OECD AI Incidents Monitor. Each row maps to the SRF layer where it lands, with related control ids and obligation links. Where a row has an accountability object, that object is a legacy derived summary: a pre-existing threat-level representation retained for compatibility. It is non-authoritative and is not SRF accountability for an activity. Includes external IDs (OWASP LLM Top 10 2025, MITRE ATLAS, BIML LLM24, DSGAI01 to DSGAI21, MIT domain and causal labels, OECD principle and AIM citations) and related control IDs. DSGAI07 and DSGAI08 have no rows: they are a control gap and a compliance outcome, not attack techniques. Threat definitions and severity belong to their external sources; this file does not assign SRF accountability for an activity. obligations[] links a threat to a requirement when a related control cites that requirement, or when the cited provision's wording covers the risk, and stores the basis and the citation. Layer counts: L1 12, L2 7, L3 8, L4 8, L5 7. A named_citation link is a derived duty: the requirement addresses the risk, the text does not state the harm, and no related control cites it.",

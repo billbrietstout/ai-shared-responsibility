@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared Policy and Standard generation and validation rules (schema 0.5.0, Wave B).
+"""Shared Policy and Standard generation and validation rules (schema 0.5.0, Wave C).
 
 Holds the reviewed window table, source-state table, TBD detection, parameter
 rules, placeholder handling, domain allowlists, and expected TBD counts.
@@ -57,16 +57,21 @@ WAVE_B_DOMAINS = WAVE_A_DOMAINS + (
     "manufacturing",
 )
 
-WAVE_C_DOMAINS = (
+WAVE_C_ADDED_DOMAINS = (
     "healthcare",
     "tapestry",
 )
 
-# Remaining unpublished domains after Wave B (healthcare and Tapestry).
-WAVE_BC_DOMAINS = WAVE_C_DOMAINS
+WAVE_C_DOMAINS = WAVE_B_DOMAINS + WAVE_C_ADDED_DOMAINS
 
 WAVE_B_TOTAL_CONTROLS = 260
 WAVE_B_SECTOR_CONTROLS = 219
+WAVE_C_TOTAL_CONTROLS = 327
+WAVE_C_SECTOR_CONTROLS = 286
+
+RELEASE_STATUS_WAVE_A = "partial_not_released"
+RELEASE_STATUS_WAVE_B = "partial_not_released"
+RELEASE_STATUS_WAVE_C = "released"
 
 DOMAIN_LABELS = {
     "common": "Common",
@@ -287,6 +292,18 @@ MANUFACTURING_NOTE_IDS = [
     "SRF-L5-CHG-003",
     "SRF-L5-VAL-006",
 ]
+
+HIPAA_PRIVACY_ON_SECURITY_RULE = {
+    ("healthcare", "SRF-L1-DEV-004"),
+    ("healthcare", "SRF-L2-DEV-001"),
+}
+
+GOVERNANCE_ENTRY_IDS = {
+    "anti_capture_principle": "anti-capture-principle",
+    "work_group_charter": "governance-participation-work-group",
+}
+
+TAP_ADR_RECORD_RE = re.compile(r"TAP-(\d+)")
 
 HTI5_REMOVAL_DATE = "2026-12-28"
 HTI5_REMOVED = [
@@ -787,6 +804,15 @@ def classify_param(ctrl, domain="common"):
     return out
 
 
+def persona_lookup(personas_doc):
+    """Canonical personas plus sector_specializations (field specializes)."""
+    by_id = {p["id"]: p for p in personas_doc.get("personas") or []}
+    for spec in personas_doc.get("sector_specializations") or []:
+        if spec.get("id"):
+            by_id[spec["id"]] = spec
+    return by_id
+
+
 def resolve_persona(raw_persona, personas_by_id):
     if raw_persona in personas_by_id:
         rec = personas_by_id[raw_persona]
@@ -796,6 +822,28 @@ def resolve_persona(raw_persona, personas_by_id):
     if raw_persona in PERSONA_ALIASES:
         return PERSONA_ALIASES[raw_persona], raw_persona
     raise ValueError(f"UNRESOLVED_PERSONA_ALIAS: {raw_persona}")
+
+
+def tap_source_id(tap_number):
+    return f"tap-{int(tap_number):03d}"
+
+
+def tap_record_name(source_id):
+    num = str(source_id).split("-")[-1]
+    return f"TAP-{int(num):03d}"
+
+
+def split_tap_adr(text):
+    """One driver per TAP-NNN record named in a tap_adr string."""
+    matches = list(TAP_ADR_RECORD_RE.finditer(text or ""))
+    if not matches:
+        return []
+    parts = []
+    for i, match in enumerate(matches):
+        end = matches[i + 1].start() if i + 1 < len(matches) else len(text)
+        chunk = text[match.start():end].strip().rstrip(";").strip()
+        parts.append((tap_source_id(match.group(1)), chunk))
+    return parts
 
 
 def domain_of_control_id(control_id):
@@ -981,7 +1029,11 @@ def locator_status_for(citation):
         return "unverified"
     if UNNAMED_ARTICLE_RE.search(text) and not ARTICLE_RE.search(text):
         return "unverified"
-    if re.search(r"\b(clause|section|article|annex)\b", text, re.IGNORECASE):
+    if (
+        re.search(r"\b(clause|section|article|annex)\b", text, re.IGNORECASE)
+        or "\u00a7" in text
+        or TAP_ADR_RECORD_RE.search(text)
+    ):
         return "approximate"
     return "unverified"
 
