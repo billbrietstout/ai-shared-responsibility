@@ -1037,7 +1037,7 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         step: state.step, maxStep: state.maxStep, inputs: state.inputs,
       }));
-      captureStorageBaseline();
+      storageBaseline = readStorageRaw();
     } catch (e) {
       // quota or disabled storage — ignore
     }

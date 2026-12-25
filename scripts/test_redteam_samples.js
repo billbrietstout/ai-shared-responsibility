@@ -1700,14 +1700,26 @@ async function browserChecks() {
     const openedReplace = await waitDialog(tab2, 6000);
     check("two-tab: second Load sample still confirms", openedReplace);
     if (openedReplace) await tab2.click("#dc-confirm-ok");
-    await tab2.waitForFunction(function () {
-      const sys = document.querySelector("#f-system");
-      return sys && sys.value.indexOf("Autonomous plant-floor") !== -1;
-    }, { timeout: 15000 });
-    await tab1.waitForFunction(function () {
-      const n = document.getElementById("dc-tab-status");
-      return n && !n.hidden && n.textContent.indexOf("out of date") !== -1;
-    }, { timeout: 8000 });
+    try {
+      await tab2.waitForFunction(function () {
+        const n = document.getElementById("dc-tab-status");
+        const sys = document.querySelector("#f-system");
+        return n && !n.hidden && n.textContent.indexOf("out of date") !== -1 &&
+          sys && sys.value.indexOf("Autonomous plant-floor") === -1;
+      }, { timeout: 15000 });
+    } catch (err) {
+      const dump = await tab2.evaluate(function () {
+        const n = document.getElementById("dc-tab-status");
+        const sys = document.querySelector("#f-system");
+        return {
+          notice: n ? n.textContent : "",
+          hidden: n ? n.hidden : true,
+          system: sys ? sys.value : "",
+          stored: localStorage.getItem("srf-redteam-scope-v1") || ""
+        };
+      });
+      throw new Error("tab 2 did not refuse the stale sample replace " + JSON.stringify(dump).slice(0, 500) + " " + err.message);
+    }
     const afterReplace = await tab1.evaluate(function () {
       const n = document.getElementById("dc-tab-status");
       const sys = document.querySelector("#f-system");
@@ -1718,13 +1730,24 @@ async function browserChecks() {
         stored: localStorage.getItem("srf-redteam-scope-v1") || ""
       };
     });
-    check("two-tab: Replace updates persisted storage",
-      afterReplace.stored.indexOf("Autonomous plant-floor") !== -1,
+    const tab2AfterReplace = await tab2.evaluate(function () {
+      const n = document.getElementById("dc-tab-status");
+      const sys = document.querySelector("#f-system");
+      return {
+        notice: n ? n.textContent : "",
+        system: sys ? sys.value : ""
+      };
+    });
+    check("two-tab: confirmed replace does not overwrite the other tab's open record",
+      afterReplace.stored.indexOf("Plant-floor agent") !== -1 &&
+      afterReplace.stored.indexOf("Autonomous plant-floor") === -1,
       afterReplace.stored.slice(0, 120));
-    check("two-tab: tab 1 shows out of date notice after replace",
-      afterReplace.hidden === false &&
-      afterReplace.notice.indexOf("another tab changed the saved scoping record") !== -1,
-      afterReplace.notice);
+    check("two-tab: tab 2 form does not take the sample after a stale confirm",
+      tab2AfterReplace.system.indexOf("Autonomous plant-floor") === -1,
+      tab2AfterReplace.system);
+    check("two-tab: tab 2 shows out of date notice after refused replace",
+      tab2AfterReplace.notice.indexOf("out of date") !== -1,
+      tab2AfterReplace.notice);
     check("two-tab: tab 1 on-screen form is not clobbered by replace",
       afterReplace.system.indexOf("Plant-floor agent") !== -1 &&
       afterReplace.system.indexOf("Autonomous") === -1,

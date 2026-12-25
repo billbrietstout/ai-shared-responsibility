@@ -2893,20 +2893,8 @@
     scrollSampleBannerIntoView();
   }
 
-  function rtTransferStoreMoved() {
-    var guard = ensureRtGuard();
-    var store = loadRtStore();
-    if (guard && typeof guard.transferMoved === "function" && guard.transferMoved(store)) {
-      showRtStale();
-      return true;
-    }
-    return false;
-  }
-
   function applyImportedRecord(data, sampleId) {
-    if (rtTransferStoreMoved()) return false;
-    var guard = ensureRtGuard();
-    if (guard && typeof guard.captureOpen === "function") guard.captureOpen(openRtRaw());
+    if (rtRecordsMoved()) return false;
     var trimmedLabels = trimImportFields(data);
     delete data._assetsNormalized;
     state = normalizeState(assignAllowlistedState(data), { imported: true });
