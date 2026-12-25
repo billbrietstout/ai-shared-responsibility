@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JSON Schema and semantic validator for Policy and Standard documents (schema 0.5.0).
+"""JSON Schema and semantic validator for Policy and Standard documents (schema 0.5.0, Wave B).
 
 Reads checked-out source files from the repository root derived from this file.
 Blob identifiers come from git hash-object. No branch name or remote ref is used.
@@ -301,12 +301,66 @@ def validate_sector_model_map(src):
 
 
 def validate_manufacturing_notes(src):
+    """PR #467 N1/M94: exact 12 IDs keep a non-empty control-level note, none inside mappings."""
     errs = []
     ctrls = src["controls_by_domain"].get("manufacturing", {})
     for nid in rules.MANUFACTURING_NOTE_IDS:
         rec = ctrls.get(nid)
-        if not rec or not str(rec.get("mapping_status_note") or "").strip():
+        if rec is None:
             errs.append(f"MANUFACTURING_NOTE_MISSING: {nid}")
+            continue
+        note = rec.get("mapping_status_note")
+        if not isinstance(note, str) or not note.strip():
+            errs.append(f"MANUFACTURING_NOTE_MISSING: {nid}")
+        mappings = rec.get("mappings")
+        if isinstance(mappings, dict) and "mapping_status_note" in mappings:
+            errs.append(f"MANUFACTURING_NOTE_IN_MAPPINGS: {nid}")
+    return errs
+
+
+def validate_source_threshold_mappings(src, domains=None):
+    """PR #467 N2: threshold and mappings must be present objects on every control."""
+    errs = []
+    domain_list = list(domains) if domains is not None else list(src.get("controls_by_domain") or {})
+    for domain in domain_list:
+        for cid, rec in (src.get("controls_by_domain") or {}).get(domain, {}).items():
+            if not isinstance(rec, dict):
+                errs.append(f"THRESHOLD_NOT_OBJECT: {domain} {cid}")
+                errs.append(f"MAPPINGS_NOT_OBJECT: {domain} {cid}")
+                continue
+            if "threshold" not in rec or not isinstance(rec.get("threshold"), dict):
+                errs.append(f"THRESHOLD_NOT_OBJECT: {domain} {cid}")
+            if "mappings" not in rec or not isinstance(rec.get("mappings"), dict):
+                errs.append(f"MAPPINGS_NOT_OBJECT: {domain} {cid}")
+    return errs
+
+
+def scan_data_standards_g10(root=None):
+    """N3: scan every file under data/standards/ (including prose and dotfiles) for G10."""
+    errs = []
+    folder = os.path.join(root or ROOT, "data", "standards")
+    if not os.path.isdir(folder):
+        return errs
+    for dirpath, _dirnames, filenames in os.walk(folder):
+        for name in filenames:
+            path = os.path.join(dirpath, name)
+            rel = os.path.relpath(path, root or ROOT).replace("\\", "/")
+            try:
+                raw = open(path, "rb").read()
+            except OSError as exc:
+                errs.append(f"G10_SCAN_READ_ERROR: {rel} {exc}")
+                continue
+            text = None
+            for enc in ("utf-8-sig", "utf-16", "utf-16-le", "utf-16-be"):
+                try:
+                    text = raw.decode(enc)
+                    break
+                except UnicodeDecodeError:
+                    continue
+            if text is None:
+                text = raw.decode("latin-1")
+            if rules.text_contains_g10(text):
+                errs.append(f"G10_FORBIDDEN_FIELD_IN_OUTPUT: {rel}")
     return errs
 
 
@@ -541,6 +595,7 @@ def semantic_standard(doc, src, mode="fixture"):
     errs.extend(validate_source_state_quotes(src))
     errs.extend(validate_cited_register_states(doc, src))
     errs.extend(validate_manufacturing_notes(src))
+    errs.extend(validate_source_threshold_mappings(src, declared))
     errs.extend(
         validate_hti5_states(
             doc.get("canonical", {}).get("section_3", {}).get("requirements", []),
@@ -756,7 +811,7 @@ def semantic_standard(doc, src, mode="fixture"):
             if p["source"]["field"] == "threshold.window":
                 if p.get("constraints", {}).get("operator"):
                     errs.append(f"WINDOW_SLOT_HAS_COMPARISON_OPERATOR: {pid}")
-                win_val = p.get("raw_source_value") or ctrl["threshold"]["window"]
+                win_val = p.get("raw_source_value") or (ctrl.get("threshold") or {}).get("window")
                 if win_val not in src["windows"]:
                     errs.append(f"UNCLASSIFIED_WINDOW: {win_val}")
                 else:
@@ -882,9 +937,10 @@ def semantic_standard(doc, src, mode="fixture"):
             for cid0, ctrl0 in src["controls_by_domain"].get(dname, {}).items() if dname != "common" else cc_by_id.items():
                 if dname == "common":
                     ctrl0 = cc_by_id[cid0]
-                if ctrl0["threshold"]["param"] == "tier-defined":
+                th0 = ctrl0.get("threshold") if isinstance(ctrl0.get("threshold"), dict) else {}
+                if th0.get("param") == "tier-defined":
                     expected_tier_slots.add((cid0, "threshold.param"))
-                if ctrl0["threshold"]["window"] == "tier-defined":
+                if th0.get("window") == "tier-defined":
                     expected_tier_slots.add((cid0, "threshold.window"))
         if "common" in declared and observed_tier_slots != expected_tier_slots and phase == 1:
             if observed_tier_slots != expected_tier_slots:
@@ -1023,7 +1079,7 @@ def load_catalog_json(name):
 def validate_published_catalogs(src, std_v, manifest):
     errs = []
     declared = list(manifest.get("declared_domains") or manifest.get("domains") or [])
-    expected_domains = list(rules.WAVE_A_DOMAINS)
+    expected_domains = list(rules.WAVE_B_DOMAINS)
     if declared != expected_domains:
         errs.append(f"MANIFEST_DECLARED_DOMAINS_MISMATCH: expected {expected_domains}, got {declared}")
     expected_tbd = rules.expected_tbd_count(expected_domains)
@@ -1040,20 +1096,22 @@ def validate_published_catalogs(src, std_v, manifest):
         errs.append(f"MANIFEST_RELEASE_STATUS: got {manifest.get('release_status')}")
     if manifest.get("provenance") != "site_synthesized":
         errs.append(f"MANIFEST_PROVENANCE: got {manifest.get('provenance')}")
-    if manifest.get("dataset_version") != rules.DATASET_VERSION_WAVE_A:
+    if manifest.get("dataset_version") != rules.DATASET_VERSION_WAVE_B:
         errs.append(f"MANIFEST_DATASET_VERSION: got {manifest.get('dataset_version')}")
     if manifest.get("schema_version") != SCHEMA_VERSION_OUTPUT:
         errs.append(f"MANIFEST_SCHEMA_VERSION: got {manifest.get('schema_version')}")
     counts = (manifest.get("control_counts") or {})
-    if counts.get("total") != 162 or counts.get("sector") != 121:
+    if counts.get("total") != rules.WAVE_B_TOTAL_CONTROLS or counts.get("sector") != rules.WAVE_B_SECTOR_CONTROLS:
         errs.append(f"MANIFEST_CONTROL_COUNTS: {counts}")
 
-    for domain in rules.WAVE_BC_DOMAINS:
+    errs.extend(scan_data_standards_g10())
+
+    for domain in rules.WAVE_C_DOMAINS:
         for name in (f"standards.{domain}.generated.json", f"standards.{domain}.rendered.md"):
             if os.path.isfile(os.path.join(DATA_STANDARDS, name)):
                 errs.append(f"WAVE_BC_CATALOG_PRESENT: {name}")
 
-    catalog_specs = [("standards.all.generated.json", expected_domains, 162)]
+    catalog_specs = [("standards.all.generated.json", expected_domains, rules.WAVE_B_TOTAL_CONTROLS)]
     for domain in expected_domains:
         n = len(src["controls_by_domain"].get(domain, {}))
         catalog_specs.append((f"standards.{domain}.generated.json", [domain], n))
@@ -1065,6 +1123,8 @@ def validate_published_catalogs(src, std_v, manifest):
             errs.append(f"CATALOG_MISSING: {name}")
             continue
         doc = load_catalog_json(name)
+        if doc.get("schema_version") != SCHEMA_VERSION_OUTPUT:
+            errs.append(f"CATALOG_SCHEMA_VERSION_NOT_OUTPUT: {name} {doc.get('schema_version')}")
         if rules.document_contains_g10(doc):
             errs.append(f"G10_FORBIDDEN_FIELD_IN_OUTPUT: {name}")
         if "customer_local" in doc:

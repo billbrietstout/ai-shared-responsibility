@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Deterministic Policy and Standard generator (schema 0.5.0, Wave A).
+"""Deterministic Policy and Standard generator (schema 0.5.0, Wave B).
 
 Reads checked-out source files from the repository root (derived from this file).
-Writes Phase 1 common fixtures under build/fixtures/standards/ and Wave A catalogs
-under data/standards/ (common, finance, insurance, public-sector). Defense,
-manufacturing, healthcare, and Tapestry catalogs are not emitted.
+Writes Phase 1 common fixtures under build/fixtures/standards/ and Wave B catalogs
+under data/standards/ (common, finance, insurance, public-sector, defense,
+manufacturing). Healthcare and Tapestry catalogs are not emitted.
 
 Blob identifiers come from git hash-object on the checked-out files. No branch
 name, remote ref, timestamp, or commit hash is written into outputs.
@@ -30,6 +30,8 @@ DATA_STANDARDS = os.path.join(ROOT, "data", "standards")
 SCHEMA_VERSION = rules.SCHEMA_VERSION_OUTPUT
 BT = chr(96)
 WAVE_A_DOMAINS = list(rules.WAVE_A_DOMAINS)
+WAVE_B_DOMAINS = list(rules.WAVE_B_DOMAINS)
+WAVE_C_DOMAINS = list(rules.WAVE_C_DOMAINS)
 
 SOURCE_FILES_POLICY = [
     "tools/policy-pyramid/data.json",
@@ -559,22 +561,22 @@ def catalog_title(domains, phase):
     if phase == 1:
         return "Artificial Intelligence Shared Responsibility Framework Phase 1 Common Controls Technical Standard"
     if domains == ["common"]:
-        return "Artificial Intelligence Shared Responsibility Framework Wave A Common Controls Technical Standard"
+        return "Artificial Intelligence Shared Responsibility Framework Wave B Common Controls Technical Standard"
     if len(domains) == 1:
         label = rules.DOMAIN_LABELS[domains[0]]
         return (
-            "Artificial Intelligence Shared Responsibility Framework Wave A "
+            "Artificial Intelligence Shared Responsibility Framework Wave B "
             f"{label} Controls Technical Standard"
         )
-    return "Artificial Intelligence Shared Responsibility Framework Wave A Combined Technical Standard"
+    return "Artificial Intelligence Shared Responsibility Framework Wave B Combined Technical Standard"
 
 
 def catalog_document_id(domains, phase):
     if phase == 1:
         return "srf-phase1-common-controls-standard"
     if len(domains) == 1:
-        return f"srf-wave-a-{domains[0]}-controls-standard"
-    return "srf-wave-a-all-controls-standard"
+        return f"srf-wave-b-{domains[0]}-controls-standard"
+    return "srf-wave-b-all-controls-standard"
 
 
 def join_english(parts):
@@ -600,13 +602,13 @@ def catalog_scope(domains, phase, counts):
     total = sum(counts[d] for d in domains)
     sector = total - (counts.get("common", 0) if "common" in domains else 0)
     extra = ""
-    if set(domains) == set(WAVE_A_DOMAINS):
+    if set(domains) == set(WAVE_B_DOMAINS):
         extra = (
             f" Combined total {total} controls, of which {sector} are sector controls. "
-            "Defense, manufacturing, healthcare, and Tapestry catalogs are outside this release."
+            "Healthcare and Tapestry catalogs are outside this release."
         )
     return (
-        "Applies to artificial intelligence (AI) systems across the Wave A control set: "
+        "Applies to artificial intelligence (AI) systems across the Wave B control set: "
         f"{join_english(parts)}.{extra}"
     )
 
@@ -841,12 +843,19 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map):
     return req
 
 
+def catalog_dataset_version(phase):
+    if phase == 1:
+        return rules.DATASET_VERSION_WAVE_A
+    return rules.DATASET_VERSION_WAVE_B
+
+
 def build_standards(domains=None, phase=1):
     if domains is None:
         domains = ["common"]
     domains = list(domains)
     if phase == 1:
         domains = ["common"]
+    dataset_version = catalog_dataset_version(phase)
     source_files = source_files_for_standard(domains, phase)
     blobs = {f: git_blob_sha(f) for f in source_files}
     regs_data = read_json("data/regulations.json")
@@ -873,7 +882,7 @@ def build_standards(domains=None, phase=1):
     changelog_note = (
         "Wave A common-control catalog generated from pinned sources."
         if phase == 1
-        else "Wave A catalog generated from pinned sources."
+        else "Wave B catalog generated from pinned sources."
     )
     doc = {
         "schema_version": SCHEMA_VERSION,
@@ -881,12 +890,12 @@ def build_standards(domains=None, phase=1):
         "document_id": catalog_document_id(domains, phase),
         "title": catalog_title(domains, phase),
         "export_kind": "public_canonical",
-        "dataset_version": rules.DATASET_VERSION_WAVE_A,
+        "dataset_version": dataset_version,
         "state_as_of": state_as_of,
         "content_digest": digest,
         "changelog": [
             {
-                "version": rules.DATASET_VERSION_WAVE_A,
+                "version": dataset_version,
                 "content_digest": digest,
                 "note": changelog_note,
             }
@@ -1206,16 +1215,16 @@ OUTPUT_FILES = (
 
 CATALOG_JSON_NAMES = (
     "standards.all.generated.json",
-    *(f"standards.{d}.generated.json" for d in WAVE_A_DOMAINS),
+    *(f"standards.{d}.generated.json" for d in WAVE_B_DOMAINS),
 )
 CATALOG_MD_NAMES = (
     "standards.all.rendered.md",
-    *(f"standards.{d}.rendered.md" for d in WAVE_A_DOMAINS),
+    *(f"standards.{d}.rendered.md" for d in WAVE_B_DOMAINS),
 )
 CATALOG_PROSE_NAMES = ("README.md", "CHANGELOG.md", "manifest.json")
 FORBIDDEN_CATALOG_NAMES = tuple(
     name
-    for d in rules.WAVE_BC_DOMAINS
+    for d in WAVE_C_DOMAINS
     for name in (f"standards.{d}.generated.json", f"standards.{d}.rendered.md")
 )
 
@@ -1229,17 +1238,17 @@ def sha256_text(text):
 
 
 def render_dataset_readme():
-    return """# Standards dataset (Wave A)
+    return """# Standards dataset (Wave B)
 
 This directory holds the public canonical technical standard catalogs for the
 Artificial Intelligence (AI) Shared Responsibility Framework.
 
 ## Scope
 
-Wave A covers four domains: common (41 controls), finance (41 controls),
-insurance (40 controls), and public sector (40 controls). Combined total: 162
-controls, of which 121 are sector controls. Defense, manufacturing, healthcare,
-and Tapestry catalogs are not in this release.
+Wave B covers six domains: common (41 controls), finance (41 controls),
+insurance (40 controls), public sector (40 controls), defense (53 controls),
+and manufacturing (45 controls). Combined total: 260 controls, of which 219
+are sector controls. Healthcare and Tapestry catalogs are not in this release.
 
 Each requirement names the component that is owned and the layer where it sits.
 Responsibility uses Risk, Obligation, Control, Accountable (ROCA).
@@ -1264,18 +1273,19 @@ exception does not turn a gap into a pass and does not allow an invented date.
 ## Inter-wave promotion hold
 
 Owner decision `t1290s4423`: once Wave A lands on `develop`, no promotion from
-`develop` to `main` happens until Wave C completes. Partial catalogs stay off
-the live site.
+`develop` to `main` happens until Wave C completes. The hold stays active
+through Wave B. Partial catalogs stay off the live site.
 
 ## Dataset version
 
-- `dataset_version`: `0.1.0`
+- `dataset_version`: `0.2.0`
 - `schema_version`: `0.5.0`
-- 91 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
-  19 insurance, 27 public sector)
-- 41 pending mappings (1 common unmatched locator and 40 public-sector National
+- 175 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
+  19 insurance, 27 public sector, 53 defense, 31 manufacturing)
+- 86 pending mappings (1 common unmatched locator, 40 public-sector National
   Institute of Standards and Technology (NIST) SP 800-53 Control Overlays for
-  Super Intelligence Systems (COSIS) prefixes)
+  Super Intelligence Systems (COSIS) prefixes, and 45 manufacturing NIST Cyber
+  AI Profile prefixes)
 
 ## Regeneration and validation
 
@@ -1283,7 +1293,7 @@ From the repository root, with the same Python interpreter used to run other
 build scripts:
 
 ```
-python3 build/generate_standards.py
+python3 build/generate_standards.py --mode release
 python3 build/generate_standards.py --check
 python3 build/validate_standards.py --mode release
 python3 build/validate_standards.py --mode fixture
@@ -1298,6 +1308,28 @@ hold no timestamps or commit hashes, so repeat runs are byte-identical.
 
 def render_dataset_changelog():
     return """# Changelog
+
+## 0.2.0
+
+Wave B public canonical catalogs add the defense and manufacturing domains.
+
+- 260 controls total (41 common, 41 finance, 40 insurance, 40 public sector,
+  53 defense, 45 manufacturing)
+- 219 sector controls
+- 175 To Be Determined (TBD) evidence records (17 common, 28 finance, 19 insurance,
+  27 public sector, 53 defense, 31 manufacturing)
+- 86 pending mappings (1 common unmatched locator, 40 public-sector COSIS
+  prefixes, 45 manufacturing NIST Cyber AI Profile prefixes)
+- `release_status`: `partial_not_released`
+- `provenance`: `site_synthesized`
+- `schema_version`: `0.5.0`
+
+Checklist exception `t1301s4458` applies: proceed without review and
+verification dates and with unverified citations across Waves A, B, and C.
+
+Promotion hold `t1290s4423`: once Wave A lands on `develop`, no promotion from
+`develop` to `main` happens until Wave C completes. The hold stays active
+through Wave B.
 
 ## 0.1.0
 
@@ -1322,13 +1354,13 @@ Promotion hold `t1290s4423`: once Wave A lands on `develop`, no promotion from
 
 
 def build_manifest(file_entries, state_as_of, counts):
-    declared = list(WAVE_A_DOMAINS)
+    declared = list(WAVE_B_DOMAINS)
     tbd_by_domain = {d: rules.TBD_EXPECTED_BY_DOMAIN[d] for d in declared}
     pending_by_domain = {d: rules.PENDING_EXPECTED_BY_DOMAIN[d] for d in declared}
     total = sum(counts[d] for d in declared)
     sector = total - counts["common"]
     return {
-        "dataset_version": rules.DATASET_VERSION_WAVE_A,
+        "dataset_version": rules.DATASET_VERSION_WAVE_B,
         "schema_version": SCHEMA_VERSION,
         "release_status": "partial_not_released",
         "provenance": "site_synthesized",
@@ -1377,8 +1409,8 @@ def generate_outputs():
 
 
 def generate_catalog_outputs():
-    docs = {"all": build_standards(WAVE_A_DOMAINS, phase=2)}
-    for domain in WAVE_A_DOMAINS:
+    docs = {"all": build_standards(WAVE_B_DOMAINS, phase=2)}
+    for domain in WAVE_B_DOMAINS:
         docs[domain] = build_standards([domain], phase=2)
 
     outputs = {
@@ -1386,7 +1418,7 @@ def generate_catalog_outputs():
         "standards.all.rendered.md": render_standards_md(docs["all"]),
     }
     counts = {}
-    for domain in WAVE_A_DOMAINS:
+    for domain in WAVE_B_DOMAINS:
         reqs = docs[domain]["canonical"]["section_3"]["requirements"]
         counts[domain] = len(reqs)
         outputs[f"standards.{domain}.generated.json"] = json_text(docs[domain])
@@ -1399,7 +1431,7 @@ def generate_catalog_outputs():
     for name in (
         "standards.all.generated.json",
         "standards.all.rendered.md",
-        *[item for d in WAVE_A_DOMAINS for item in (
+        *[item for d in WAVE_B_DOMAINS for item in (
             f"standards.{d}.generated.json",
             f"standards.{d}.rendered.md",
         )],
@@ -1410,7 +1442,7 @@ def generate_catalog_outputs():
         if name == "standards.all.generated.json" or name == "standards.all.rendered.md":
             rec = len(docs["all"]["canonical"]["section_3"]["requirements"])
         else:
-            for domain in WAVE_A_DOMAINS:
+            for domain in WAVE_B_DOMAINS:
                 if name == f"standards.{domain}.generated.json" or name == f"standards.{domain}.rendered.md":
                     rec = counts[domain]
                     break
@@ -1462,7 +1494,13 @@ def check_outputs(outputs, out_dir, expected_names=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Deterministic Policy and Standard generator (schema 0.5.0, Wave A)"
+        description="Deterministic Policy and Standard generator (schema 0.5.0, Wave B)"
+    )
+    parser.add_argument(
+        "--mode",
+        choices=("release", "fixture"),
+        default="release",
+        help="release writes Wave B catalogs and Phase 1 fixtures; fixture is an alias for the same write",
     )
     parser.add_argument(
         "--check",
@@ -1477,7 +1515,7 @@ def main(argv=None):
     parser.add_argument(
         "--catalog-dir",
         default=DATA_STANDARDS,
-        help="Directory for Wave A catalogs under data/standards/",
+        help="Directory for Wave B catalogs under data/standards/",
     )
     args = parser.parse_args(argv)
 
@@ -1508,7 +1546,8 @@ def main(argv=None):
                 "schema_version": SCHEMA_VERSION,
                 "policies_generated": len(pol_doc["canonical"]["section_3"]["statements"]),
                 "standards_generated": len(std_doc["canonical"]["section_3"]["requirements"]),
-                "wave_a_controls": len(all_doc["canonical"]["section_3"]["requirements"]),
+                "mode": args.mode,
+                "wave_b_controls": len(all_doc["canonical"]["section_3"]["requirements"]),
                 "examples_written": True,
                 "catalogs_written": True,
             },

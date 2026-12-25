@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared Policy and Standard generation and validation rules (schema 0.5.0, Wave A step A2).
+"""Shared Policy and Standard generation and validation rules (schema 0.5.0, Wave B).
 
 Holds the reviewed window table, source-state table, TBD detection, parameter
 rules, placeholder handling, domain allowlists, and expected TBD counts.
@@ -52,12 +52,21 @@ WAVE_A_DOMAINS = (
     "public-sector",
 )
 
-WAVE_BC_DOMAINS = (
+WAVE_B_DOMAINS = WAVE_A_DOMAINS + (
     "defense",
     "manufacturing",
+)
+
+WAVE_C_DOMAINS = (
     "healthcare",
     "tapestry",
 )
+
+# Remaining unpublished domains after Wave B (healthcare and Tapestry).
+WAVE_BC_DOMAINS = WAVE_C_DOMAINS
+
+WAVE_B_TOTAL_CONTROLS = 260
+WAVE_B_SECTOR_CONTROLS = 219
 
 DOMAIN_LABELS = {
     "common": "Common",
@@ -885,8 +894,32 @@ def content_digest_of(section_3):
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 
+def decode_json_unicode_escapes(text):
+    """Decode JSON \\uXXXX escapes so a G10 scan cannot skip an escaped name."""
+
+    def repl(match):
+        try:
+            return chr(int(match.group(1), 16))
+        except ValueError:
+            return match.group(0)
+
+    return re.sub(r"\\u([0-9a-fA-F]{4})", repl, text or "")
+
+
+def text_contains_g10(text):
+    """Case-insensitive G10 name match, including JSON unicode escapes."""
+    if not text:
+        return False
+    needle = G10_FORBIDDEN.casefold()
+    if needle in text.casefold():
+        return True
+    decoded = decode_json_unicode_escapes(text)
+    return needle in decoded.casefold()
+
+
 def document_contains_g10(obj):
-    return G10_FORBIDDEN in json.dumps(obj, ensure_ascii=True)
+    blob = json.dumps(obj, ensure_ascii=True)
+    return text_contains_g10(blob)
 
 
 def lifecycle_for_requirement(ctrl):

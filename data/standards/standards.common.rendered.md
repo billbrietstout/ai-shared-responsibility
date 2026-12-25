@@ -1,4 +1,4 @@
-# Artificial Intelligence Shared Responsibility Framework Wave A Common Controls Technical Standard
+# Artificial Intelligence Shared Responsibility Framework Wave B Common Controls Technical Standard
 
 - Schema version: `0.5.0`
 - Export kind: `public_canonical`
@@ -9,7 +9,7 @@
 Specify measurable technical and operational requirements implementing organizational artificial intelligence (AI) policies.
 
 ## Section 2. Scope
-Applies to artificial intelligence (AI) systems across the Wave A control set: common (41 controls).
+Applies to artificial intelligence (AI) systems across the Wave B control set: common (41 controls).
 
 ## Section 3. Technical Standard Requirements
 
