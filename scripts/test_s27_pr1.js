@@ -749,21 +749,12 @@ async function browserTests(tmpDir, browser, base) {
     const pageA = await openTool(browser, base, toolPath, []);
     await pageA.waitForSelector("#f-system", { timeout: 30000 });
     await pageA.waitForSelector("[data-sample-load='" + sampleId + "']", { timeout: 15000 });
-    await pageA.evaluate(function (id) {
-      const picker = document.getElementById("sample-picker");
-      if (picker) picker.open = true;
-      const btn = document.querySelector("[data-sample-load='" + id + "']");
-      if (btn) btn.click();
-    }, sampleId);
-    await pageA.waitForFunction(function () {
+    const pageAEmpty = await pageA.evaluate(function () {
       const n = document.querySelector("#f-system");
-      return n && n.value && n.value.trim();
-    }, { timeout: 20000 });
+      return n ? n.value : "missing";
+    });
+    check("TAB-01b " + label + " tab A starts empty", pageAEmpty === "", pageAEmpty);
     const pageB = await openPeerTab(browser, base, toolPath);
-    await pageB.waitForFunction(function () {
-      const n = document.querySelector("#f-system");
-      return n && n.value && n.value.trim();
-    }, { timeout: 20000 });
     await typeOpenRecord(pageB, marker);
     await pageA.bringToFront();
     await new Promise(function (r) { setTimeout(r, 400); });

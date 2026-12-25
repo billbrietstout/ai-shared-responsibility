@@ -1005,16 +1005,7 @@
   }
 
   function applyImportedRecord(data, sampleId) {
-    var guard = ensureAdrGuard();
-    var store = loadAdrStore();
-    if (recordHasData()) {
-      if (adrRecordsMoved()) return false;
-    } else if (guard && typeof guard.transferMoved === "function" && guard.transferMoved(store)) {
-      showAdrStale();
-      return false;
-    } else if (guard && typeof guard.captureOpen === "function") {
-      guard.captureOpen(openAdrRaw());
-    }
+    if (adrRecordsMoved()) return false;
     state = recordFromImport(data);
     save();
     if (sampleId && SAMPLE_CATALOG[sampleId]) writeSampleOrigin(sampleId, false);

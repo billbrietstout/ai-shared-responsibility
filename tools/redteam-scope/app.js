@@ -2894,16 +2894,7 @@
   }
 
   function applyImportedRecord(data, sampleId) {
-    var guard = ensureRtGuard();
-    var store = loadRtStore();
-    if (recordHasEntries()) {
-      if (rtRecordsMoved()) return false;
-    } else if (guard && typeof guard.transferMoved === "function" && guard.transferMoved(store)) {
-      showRtStale();
-      return false;
-    } else if (guard && typeof guard.captureOpen === "function") {
-      guard.captureOpen(openRtRaw());
-    }
+    if (rtRecordsMoved()) return false;
     var trimmedLabels = trimImportFields(data);
     delete data._assetsNormalized;
     state = normalizeState(assignAllowlistedState(data), { imported: true });
