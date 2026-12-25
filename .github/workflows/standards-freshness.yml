@@ -13,11 +13,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: standards-freshness
+  cancel-in-progress: false
+
 jobs:
   freshness:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v7
         with:
