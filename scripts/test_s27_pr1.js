@@ -670,11 +670,23 @@ async function browserTests(tmpDir, browser, base) {
 
   const tabA = await openTool(browser, base, "/tools/decision-record/", []);
   await tabA.waitForSelector("#f-system", { timeout: 30000 });
+  await tabA.waitForSelector("#btn-preview-context", { timeout: 30000 });
   const tabB = await openPeerTab(browser, base, "/tools/decision-record/");
   await typeOpenRecord(tabB, "TabBOpenRecordEditZX91");
   await tabA.bringToFront();
   await previewFile(tabA, writeJson(tmpDir, "tab-01.json", validEnvelope()));
-  await tabA.waitForSelector("#context-preview-panel", { timeout: 20000 });
+  try {
+    await tabA.waitForFunction(function () {
+      const panel = document.getElementById("context-preview-panel");
+      const system = document.getElementById("dc-preview-fact-system");
+      const model = document.getElementById("dc-preview-fact-model");
+      const create = document.getElementById("dc-preview-create");
+      const live = document.getElementById("dc-preview-live");
+      return !!(panel && !panel.hidden && system && model && create && live);
+    }, { timeout: 20000 });
+  } catch (err) {
+    check("TAB-01 preview rendered", false, String(err && err.message ? err.message : err));
+  }
   const tab01Preview = await tabA.evaluate(function () {
     const panel = document.getElementById("context-preview-panel");
     const system = document.getElementById("dc-preview-fact-system");
@@ -699,12 +711,17 @@ async function browserTests(tmpDir, browser, base) {
   } else {
     await tabA.click("#dc-preview-fact-system");
     await tabA.click("#dc-preview-fact-model");
-    await tabA.waitForFunction(function () {
-      const system = document.getElementById("dc-preview-fact-system");
-      const model = document.getElementById("dc-preview-fact-model");
-      const create = document.getElementById("dc-preview-create");
-      return system && system.checked && model && model.checked && create && !create.disabled;
-    }, { timeout: 15000 });
+    try {
+      await tabA.waitForFunction(function () {
+        const system = document.getElementById("dc-preview-fact-system");
+        const model = document.getElementById("dc-preview-fact-model");
+        const create = document.getElementById("dc-preview-create");
+        return system && system.checked && model && model.checked && create && !create.disabled;
+      }, { timeout: 15000 });
+    } catch (err) {
+      check("TAB-01 facts checked and Create enabled", false,
+        String(err && err.message ? err.message : err));
+    }
     const tab01Ready = await tabA.evaluate(function () {
       const system = document.getElementById("dc-preview-fact-system");
       const model = document.getElementById("dc-preview-fact-model");
