@@ -162,18 +162,23 @@
   </section>
 
   <section data-llm="paste-back-validator">
-  <details class="om-details">
+  <details class="om-details" id="om-step4">
     <summary>Step 4. Check a model's JSON answer (optional)</summary>
-    <p class="om-help">Paste the model's JavaScript Object Notation (JSON) answer, or load a JSON file from your device. Both stay in page memory. No upload to any server.</p>
+    <p class="om-help" id="om-step4-help">Paste the model's JSON answer, or load a JSON file from your device. Both stay in page memory. No upload to any server.</p>
     <label class="om-label" for="om-paste">Paste the model's JSON answer</label>
     <textarea class="om-textarea om-prompt" id="om-paste"></textarea>
-    <label class="om-label" for="om-load-json">Load a JSON file from your device</label>
-    <input class="om-input" id="om-load-json" type="file" accept="application/json,.json">
+    <div class="om-file-row">
+      <button type="button" class="om-btn om-btn--secondary" id="om-load-json-btn" aria-describedby="om-loaded-file">Load JSON file</button>
+      <input class="om-file-input" id="om-load-json" type="file" accept="application/json,.json" tabindex="-1" aria-label="JSON file to load">
+      <p class="om-help" id="om-loaded-file" hidden></p>
+    </div>
     <div class="om-btn-row">
       <button type="button" class="om-btn" id="om-validate">Check JSON</button>
-      <button type="button" class="om-btn om-btn--secondary" id="om-download-checked">Download checked result (JSON)</button>
-      <button type="button" class="om-btn om-btn--secondary" id="om-undo-replace" hidden>Undo replace</button>
+      <button type="button" class="om-btn om-btn--secondary" id="om-download-checked" disabled aria-describedby="om-download-help">Download checked result (JSON)</button>
+      <button type="button" class="om-btn om-btn--secondary" id="om-clear">Clear</button>
+      <button type="button" class="om-btn om-btn--secondary" id="om-undo-replace" hidden>Undo</button>
     </div>
+    <p class="om-help" id="om-download-help">Available after you check an answer.</p>
     <div id="om-validate-out"></div>
   </details>
   </section>
