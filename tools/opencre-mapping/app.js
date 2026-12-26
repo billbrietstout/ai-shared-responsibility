@@ -107,13 +107,16 @@ function pathBelongsTo(itemPath, basePath) {
   return itemPath === basePath || itemPath.indexOf(basePath + ".") === 0;
 }
 
-function isDocumentLevelIssue(item) {
+function isPlainMapping(value) {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function isDocumentLevelIssue(item, cards) {
   if (!item) return true;
   if (item.code === "E_ACCOUNTABILITY_FIELD" || item.code === "E_DECISION_CONFLICT" || item.code === "E_JSON_PARSE") {
     return true;
   }
-  if (item.path && /mappings\[\d+\]/.test(item.path)) return false;
-  if (Array.isArray(item.fields) && item.fields.some((field) => /mappings\[\d+\]/.test(field))) return false;
+  if ((cards || []).some((card) => issueBelongsToMapping(item, card.path))) return false;
   return true;
 }
 
@@ -185,15 +188,15 @@ function collectResultCards(parsed, errors, warnings) {
     if (!obligation || typeof obligation !== "object" || Array.isArray(obligation)) return;
     if (!Array.isArray(obligation.mappings)) return;
     obligation.mappings.forEach((mapping, mIndex) => {
-      if (!mapping || typeof mapping !== "object") return;
       const basePath = mappingBasePath(oIndex, mIndex);
+      const valid = isPlainMapping(mapping);
       cards.push({
         obligation: obligation,
-        mapping: mapping,
+        mapping: valid ? mapping : null,
         oIndex: oIndex,
         number: cards.length + 1,
         path: basePath,
-        status: cardStatusFor(basePath, errors, warnings)
+        status: valid ? cardStatusFor(basePath, errors, warnings) : "Failed"
       });
     });
   });
@@ -207,6 +210,20 @@ function renderMappingCard(card, errors, warnings, quotes) {
   appendBadge(head, card.status);
   head.appendChild(el("span", "om-result-card__title-text", "Mapping " + card.number + ", " + card.status));
   article.appendChild(head);
+
+  if (!isPlainMapping(mapping)) {
+    const mappingErrors = (errors || []).filter((item) => issueBelongsToMapping(item, card.path));
+    const list = el("ul", "om-problem-list");
+    if (mappingErrors.length) {
+      mappingErrors.forEach((item) => {
+        list.appendChild(el("li", "om-problem", "Problem: " + (item.message || "") + " (" + item.code + ")"));
+      });
+    } else {
+      list.appendChild(el("li", "om-problem", "Problem: This JSON does not follow the expected answer format. The fields named below are missing or have the wrong type. (E_SCHEMA)"));
+    }
+    article.appendChild(list);
+    return article;
+  }
 
   const creId = mapping.cre_id == null ? "" : String(mapping.cre_id);
   const rec = creId && state.catalog ? catalogRecord(creId) : null;
@@ -526,7 +543,7 @@ function applyClear() {
   $("om-undo-replace").hidden = !state.previousChecked;
 }
 
-function runValidator(raw, replace) {
+function runValidator(raw, replace, nextFileName) {
   if (state.checked && !replace) {
     if (!state.pendingAction) state.pendingAction = "check";
     state.pendingPaste = raw;
@@ -537,6 +554,9 @@ function runValidator(raw, replace) {
     state.previousChecked = state.checked;
     state.previousPaste = state.checked.raw;
     state.previousLoadedFile = state.loadedFileName;
+  }
+  if (nextFileName !== undefined) {
+    setLoadedFileLabel(nextFileName || "");
   }
   clearCheckedResult();
   try {
@@ -563,8 +583,8 @@ function renderValidation(result) {
   const quotes = result.quotes || [];
   const quoteMissing = warnings.filter((item) => item.code === "W_QUOTE_NOT_FOUND").length;
   const catalogMismatch = warnings.find((item) => item.code === "W_CATALOG_MISMATCH");
-  const documentErrors = errors.filter(isDocumentLevelIssue);
   const cards = collectResultCards(result.parsed, errors, warnings);
+  const documentErrors = errors.filter((item) => isDocumentLevelIssue(item, cards));
   const passedCount = cards.filter((card) => card.status === "Passed").length;
   const failedCount = cards.filter((card) => card.status === "Failed").length;
   const headerFailed = !result.ok || failedCount > 0 || documentErrors.length > 0;
@@ -738,8 +758,7 @@ function bind() {
         return;
       }
       $("om-paste").value = raw;
-      setLoadedFileLabel(name);
-      runValidator(raw, true);
+      runValidator(raw, true, name);
     };
     reader.readAsText(file);
     event.target.value = "";
@@ -770,13 +789,11 @@ function bind() {
     }
     if (action === "load") {
       $("om-paste").value = raw;
-      setLoadedFileLabel(fileName);
-      runValidator(raw, true);
+      runValidator(raw, true, fileName);
       return;
     }
     if (raw != null) {
-      setLoadedFileLabel("");
-      runValidator(raw, true);
+      runValidator(raw, true, "");
     }
   });
   $("om-replace-download").addEventListener("click", downloadChecked);

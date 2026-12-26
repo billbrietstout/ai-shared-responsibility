@@ -291,12 +291,51 @@ const threeFailFixture = JSON.stringify({
     }
   ]
 });
+const validMappingEntry = {
+  cre_id: "217-168",
+  relationship: "related",
+  rationale: "Audit records are the topic of this CRE.",
+  evidence: ["Keep audit records"]
+};
+const nullMappingFixture = JSON.stringify({
+  result_schema_version: "0.1.0",
+  catalog_version: "0.1.0",
+  decision: "mapped",
+  obligations: [{
+    obligation_id: "o1",
+    obligation_text: "Keep audit records of privileged actions so they can be reviewed.",
+    mappings: [validMappingEntry, null]
+  }]
+});
+const nonObjectMappingFixture = JSON.stringify({
+  result_schema_version: "0.1.0",
+  catalog_version: "0.1.0",
+  decision: "mapped",
+  obligations: [{
+    obligation_id: "o1",
+    obligation_text: "Keep audit records of privileged actions so they can be reviewed.",
+    mappings: [validMappingEntry, "not-an-object", 12, ["array-entry"]]
+  }]
+});
 
 async function submitPaste(page, jsonText) {
   await page.fill("#om-paste", jsonText);
   await page.click("#om-validate");
   const opened = await page.waitForSelector("#om-replace-back.is-open", { timeout: 4000 }).catch(() => null);
   if (opened) await page.click("#om-replace-now");
+}
+
+async function loadJsonFile(page, filePath) {
+  await page.setInputFiles("#om-load-json", filePath);
+  const opened = await page.waitForSelector("#om-replace-back.is-open", { timeout: 4000 }).catch(() => null);
+  if (opened) await page.click("#om-replace-now");
+}
+
+async function loadedFileLabelState(page) {
+  return page.locator("#om-loaded-file").evaluate((el) => ({
+    hidden: !!el.hidden,
+    text: el.textContent || ""
+  }));
 }
 
 async function downloadCheckedText(page) {
@@ -564,6 +603,161 @@ async function main() {
   check("S4-2 Undo restores the checked result", await page.locator(".om-result-card").count() === 1);
   check("S4-2 Undo restores paste", (await page.locator("#om-paste").inputValue()).indexOf("217-168") !== -1);
   check("S4-2 Download enabled after Undo", await page.locator("#om-download-checked").isDisabled() === false);
+
+  const goodJsonPath = path.join(os.tmpdir(), "good.json");
+  const badJsonPath = path.join(os.tmpdir(), "bad.json");
+  fs.writeFileSync(goodJsonPath, passFixture);
+  fs.writeFileSync(badJsonPath, failFixture);
+  await loadJsonFile(page, goodJsonPath);
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    return el && (el.textContent || "").indexOf("Checked file: good.json") !== -1;
+  });
+  await loadJsonFile(page, badJsonPath);
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    return el && (el.textContent || "").indexOf("Checked file: bad.json") !== -1;
+  });
+  await page.click("#om-undo-replace");
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    return el && (el.textContent || "").indexOf("Checked file: good.json") !== -1;
+  });
+  const undoReplaceVisible = await page.locator("#om-validate-out").innerText();
+  const undoReplaceLabel = await loadedFileLabelState(page);
+  check(
+    "Undo after file replace shows the earlier file name",
+    undoReplaceVisible.indexOf("Checked file: good.json") !== -1 &&
+      undoReplaceVisible.indexOf("Checked file: bad.json") === -1 &&
+      undoReplaceLabel.text === "good.json" &&
+      undoReplaceLabel.hidden === false &&
+      /1 of 1 mappings passed/.test(undoReplaceVisible),
+    JSON.stringify({ visible: undoReplaceVisible.slice(0, 400), label: undoReplaceLabel })
+  );
+
+  await page.click("#om-clear");
+  await page.waitForSelector("#om-replace-back.is-open");
+  await page.click("#om-replace-now");
+  check("S4-2 Clear after file load empties result", (await page.locator("#om-validate-out").innerText()).trim() === "");
+  const clearLabel = await loadedFileLabelState(page);
+  check("S4-2 Clear hides the loaded file label", clearLabel.hidden === true && clearLabel.text === "", JSON.stringify(clearLabel));
+  await page.click("#om-undo-replace");
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    return el && (el.textContent || "").indexOf("Checked file: good.json") !== -1;
+  });
+  const undoClearVisible = await page.locator("#om-validate-out").innerText();
+  const undoClearLabel = await loadedFileLabelState(page);
+  check(
+    "Undo after Clear restores the earlier file name",
+    undoClearVisible.indexOf("Checked file: good.json") !== -1 &&
+      undoClearLabel.text === "good.json" &&
+      undoClearLabel.hidden === false,
+    JSON.stringify({ visible: undoClearVisible.slice(0, 400), label: undoClearLabel })
+  );
+
+  await submitPaste(page, passFixture);
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    const label = document.querySelector("#om-loaded-file");
+    return el && /1 of 1 mappings passed/.test(el.innerText || "") &&
+      (el.textContent || "").indexOf("Checked file:") === -1 &&
+      label && label.hidden;
+  });
+  const pasteBeforeFileLoad = await page.locator("#om-validate-out").innerText();
+  check(
+    "Check JSON after a file load clears the file name",
+    pasteBeforeFileLoad.indexOf("Checked file:") === -1,
+    pasteBeforeFileLoad.slice(0, 300)
+  );
+  await loadJsonFile(page, badJsonPath);
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    return el && (el.textContent || "").indexOf("Checked file: bad.json") !== -1;
+  });
+  await page.click("#om-undo-replace");
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    const label = document.querySelector("#om-loaded-file");
+    return el && /1 of 1 mappings passed/.test(el.innerText || "") &&
+      (el.textContent || "").indexOf("Checked file: bad.json") === -1 &&
+      label && label.hidden;
+  });
+  const undoPasteLoadVisible = await page.locator("#om-validate-out").innerText();
+  const undoPasteLoadLabel = await loadedFileLabelState(page);
+  check(
+    "Undo after paste then file load restores the earlier empty file name",
+    undoPasteLoadVisible.indexOf("Checked file: bad.json") === -1 &&
+      undoPasteLoadVisible.indexOf("Checked file:") === -1 &&
+      /1 of 1 mappings passed/.test(undoPasteLoadVisible) &&
+      undoPasteLoadLabel.hidden === true &&
+      undoPasteLoadLabel.text === "",
+    JSON.stringify({ visible: undoPasteLoadVisible.slice(0, 400), label: undoPasteLoadLabel })
+  );
+  fs.unlinkSync(goodJsonPath);
+  fs.unlinkSync(badJsonPath);
+
+  await page.fill("#om-requirement", "Keep audit records of privileged actions so they can be reviewed.");
+  await submitPaste(page, nullMappingFixture);
+  await page.waitForFunction(() => document.querySelectorAll("#om-validate-out .om-result-card").length === 2);
+  const nullVisible = await page.locator("#om-validate-out").innerText();
+  const nullCards = page.locator(".om-result-card");
+  const nullCardTexts = [await nullCards.nth(0).innerText(), await nullCards.nth(1).innerText()];
+  const nullDetailsOpen = await page.locator(".om-check-details").evaluate((el) => !!el.open);
+  check("M2 null mapping renders two cards", await nullCards.count() === 2);
+  check(
+    "M2 null mapping header counts the failed entry",
+    /1 of 2 mappings passed/.test(nullVisible) &&
+      /1 mapping failed/.test(nullVisible) &&
+      nullVisible.indexOf("1 of 1 mappings passed") === -1 &&
+      nullVisible.includes("x Failed"),
+    nullVisible.slice(0, 500)
+  );
+  check("M2 null mapping first card passed", nullCardTexts[0].includes("OK Passed") && nullCardTexts[0].includes("217-168"), nullCardTexts[0].slice(0, 400));
+  check(
+    "M2 null mapping card shows E_SCHEMA outside Check details",
+    !nullDetailsOpen &&
+      nullCardTexts[1].includes("x Failed") &&
+      nullCardTexts[1].includes("E_SCHEMA") &&
+      nullVisible.includes("E_SCHEMA"),
+    JSON.stringify({ detailsOpen: nullDetailsOpen, card: nullCardTexts[1].slice(0, 400), visible: nullVisible.slice(0, 400) })
+  );
+
+  await submitPaste(page, nonObjectMappingFixture);
+  await page.waitForFunction(() => document.querySelectorAll("#om-validate-out .om-result-card").length === 4);
+  const nonObjectVisible = await page.locator("#om-validate-out").innerText();
+  const nonObjectCards = page.locator(".om-result-card");
+  const nonObjectCardTexts = [];
+  for (let i = 0; i < 4; i += 1) nonObjectCardTexts.push(await nonObjectCards.nth(i).innerText());
+  const nonObjectDetailsOpen = await page.locator(".om-check-details").evaluate((el) => !!el.open);
+  check("M2 non-object mapping renders four cards", await nonObjectCards.count() === 4);
+  check(
+    "M2 non-object mapping header counts failed entries",
+    /1 of 4 mappings passed/.test(nonObjectVisible) &&
+      /3 mappings failed/.test(nonObjectVisible) &&
+      nonObjectVisible.indexOf("1 of 1 mappings passed") === -1 &&
+      nonObjectVisible.includes("x Failed"),
+    nonObjectVisible.slice(0, 500)
+  );
+  check("M2 non-object first card passed", nonObjectCardTexts[0].includes("OK Passed") && nonObjectCardTexts[0].includes("217-168"), nonObjectCardTexts[0].slice(0, 400));
+  check(
+    "M2 string mapping card shows E_SCHEMA outside Check details",
+    !nonObjectDetailsOpen &&
+      nonObjectCardTexts[1].includes("x Failed") &&
+      nonObjectCardTexts[1].includes("E_SCHEMA") &&
+      nonObjectVisible.includes("E_SCHEMA"),
+    JSON.stringify({ detailsOpen: nonObjectDetailsOpen, card: nonObjectCardTexts[1].slice(0, 400) })
+  );
+  check(
+    "M2 number mapping card shows E_SCHEMA",
+    nonObjectCardTexts[2].includes("x Failed") && nonObjectCardTexts[2].includes("E_SCHEMA"),
+    nonObjectCardTexts[2].slice(0, 400)
+  );
+  check(
+    "M2 array mapping card shows E_SCHEMA",
+    nonObjectCardTexts[3].includes("x Failed") && nonObjectCardTexts[3].includes("E_SCHEMA"),
+    nonObjectCardTexts[3].slice(0, 400)
+  );
 
   await page.keyboard.press("Escape");
   await page.locator("#om-step4 > summary").focus();
