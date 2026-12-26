@@ -127,19 +127,12 @@ def main() -> int:
     check("assignment values include application-developer", "application-developer" in values)
     check("assignment values include srf.role.model-provider", "srf.role.model-provider" in values)
     check("assignment values include Clinical AI Governance", "Clinical AI Governance" in values)
-    validator_src = open(os.path.join(ROOT, "shared", "opencre-validator.mjs"), encoding="utf-8").read()
-    closed_keys = validator_src.split("export const CLOSED_ACCOUNTABILITY_KEYS = [", 1)[1].split("];", 1)[0]
-    closed_count = closed_keys.count('"')
-    check("validator lists 26 closed keys", closed_count == 52, str(closed_count))
     check("H2 CRE 217-168 name is in catalog", any(r["cre_id"] == "217-168" for r in compact["records"]))
 
     if jsonschema:
         jsonschema.Draft202012Validator(load("schemas/opencre-enriched.schema.json")).validate(enriched)
         jsonschema.Draft202012Validator(load("schemas/opencre-compact.schema.json")).validate(compact)
-        jsonschema.Draft202012Validator(load("schemas/opencre-mapping-result.schema.json")).validate(
-            load("build/fixtures/opencre/af-pass-1.json")
-        )
-        check("jsonschema accepts enriched, compact, and AF-PASS-1", True)
+        check("jsonschema accepts enriched and compact", True)
         unlabeled = load("build/fixtures/opencre/compact-unlabeled-scope.json")
         path_ok = unlabeled["records"][0]["scope"] != rec["217-168"]["published_source"]["hierarchy_path"]
         check("M6 unlabeled site prose does not match hierarchy path", path_ok)

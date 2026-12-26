@@ -26,7 +26,6 @@ const WIZARD_HREFS = [
   "/tools/layer-matrix/",
   "/tools/relationship-map/",
   "/tools/srf-stress/",
-  "/tools/opencre-mapping/",
   "/tools/vendor-risk/",
   "/tools/schema/",
   "/tools/streaming-bsp/",
@@ -229,7 +228,7 @@ function unitTests() {
   check("second section is Assessment Wizards", sections[1] && sections[1].title === "Assessment Wizards");
   check("third section is System Instructions", sections[2] && sections[2].title === "System Instructions");
   check("shared context count is 4 tools", sections[0] && sections[0].count === "4 tools");
-  check("Assessment Wizards count is 10 tools", sections[1] && sections[1].count === "10 tools");
+  check("Assessment Wizards count is 9 tools", sections[1] && sections[1].count === "9 tools");
   check("System Instructions count is 2 tools", sections[2] && sections[2].count === "2 tools");
   check("shared context intro names the file and standalone use",
     sections[0].block.indexOf("The file stays on your device, and every tool also works on its own.") !== -1);
@@ -239,9 +238,9 @@ function unitTests() {
   check("Assessment Wizards remaining cards in relative order",
     JSON.stringify(sections[1].hrefs) === JSON.stringify(WIZARD_HREFS),
     JSON.stringify(sections[1].hrefs));
-  check("Assessment Wizards card count is 10", sections[1].hrefs.length === 10);
-  check("OpenCRE Mapping Lab stays in Assessment Wizards",
-    sections[1].hrefs.indexOf("/tools/opencre-mapping/") !== -1);
+  check("Assessment Wizards card count is 9", sections[1].hrefs.length === 9);
+  check("tools page has no custom OpenCRE mapping card",
+    html.indexOf("/tools/" + "open" + "cre-mapping/") === -1);
   SHARED_CONTEXT_HREFS.forEach(function (href) {
     const hits = sections.reduce(function (n, sec) {
       return n + sec.hrefs.filter(function (h) { return h === href; }).length;
@@ -284,10 +283,14 @@ function unitTests() {
   });
 
   const changelog = fs.readFileSync(path.join(ROOT, "changelog/index.html"), "utf8");
+  check("changelog records OpenCRE Mapping Lab removed",
+    changelog.indexOf("OpenCRE Mapping Lab removed") !== -1);
   check("changelog keeps OpenCRE Mapping Lab validator security fix",
     changelog.indexOf("OpenCRE Mapping Lab validator security fix") !== -1);
   check("changelog keeps Saved lists entry", changelog.indexOf("Saved lists, Undo transfer, and name checks") !== -1);
   check("changelog keeps OpenCRE Mapping Lab Phase 1", changelog.indexOf("OpenCRE Mapping Lab (Phase 1)") !== -1);
+  check("changelog has no live OpenCRE mapping tool link",
+    changelog.indexOf("/tools/" + "open" + "cre-mapping/") === -1);
   check("changelog keeps Deployment context transfer version 1.1",
     changelog.indexOf("Deployment context transfer version 1.1") !== -1);
   check("changelog has S61 grouping entry on December 25, 2026",
@@ -453,9 +456,9 @@ async function browserTests(browser, base) {
       "System Instructions"
     ]), JSON.stringify(toolsUi.titles));
   check("rendered shared count", toolsUi.counts[0] === "4 tools");
-  check("rendered wizards count", toolsUi.counts[1] === "10 tools");
+  check("rendered wizards count", toolsUi.counts[1] === "9 tools");
   check("rendered shared hrefs", JSON.stringify(toolsUi.firstHrefs) === JSON.stringify(SHARED_CONTEXT_HREFS));
-  check("rendered wizard card count", toolsUi.wizardCount === 10);
+  check("rendered wizard card count", toolsUi.wizardCount === 9);
   check("rendered PQC guide with threat model card", toolsUi.pqc);
   check("rendered four context badges", toolsUi.badges.length === 4);
   toolsUi.badges.forEach(function (b, i) {

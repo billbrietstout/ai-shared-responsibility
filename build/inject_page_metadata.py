@@ -213,7 +213,6 @@ def classify(rel):
         if "layer-matrix" in rel:        return "tool", LAYERS + OPMODELS
         if "policy-pyramid" in rel:      return "tool", LAYERS + ["srf.concept.responsibility-cascade"]
         if "srf-stress" in rel:          return "tool", ACCT + LAYERS
-        if "opencre-mapping" in rel:     return "tool", ["srf.framework.cosai-srf"] + LAYERS
         if "regulation-discovery" in rel:return "tool", ext_frameworks()[:6] + LAYERS
         if "redteam-scope" in rel:       return "tool", ["srf.framework.cosai-srf"] + LAYERS + ["srf.data.threats"]
         if "whitepaper-assessment" in rel:
