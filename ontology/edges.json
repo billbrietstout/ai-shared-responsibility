@@ -34,7 +34,7 @@
     "superseded_by",
     "triggers_obligation"
   ],
-  "count": 7771,
+  "count": 7778,
   "edges": [
     {
       "source": "srf.framework.cosai-srf",
@@ -1570,6 +1570,42 @@
     },
     {
       "source": "ext.framework.hipaa-security-rule",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.healthcare",
+      "source_of_truth": "derived+declared"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L1"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L2"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L3"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L4"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L5"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "issued_in_jurisdiction",
+      "target": "srf.jurisdiction.us-federal"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
       "rel": "applies_to_vertical",
       "target": "srf.vertical.healthcare",
       "source_of_truth": "derived+declared"

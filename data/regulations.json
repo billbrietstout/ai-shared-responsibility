@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-26",
   "stale_threshold_days": 180,
   "items": [
     {
@@ -186,13 +186,14 @@
       "id": "nistir-8605a",
       "source_kind": "catalog",
       "source_kind_note": "SP 800-53 control overlay. A control catalog, not a duty.",
-      "name": "NISTIR 8605A — Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
-      "short": "NISTIR 8605A (COSAiS)",
+      "name": "NISTIR 8605A Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
+      "short": "NISTIR 8605A (COSIS)",
       "body": "NIST",
-      "url": "https://csrc.nist.gov/projects/cosis",
-      "version": "Annotated outline, Jan 2026 (pre-draft); project renamed COSIS on 2026-10-20",
-      "published": "2026-01-14",
-      "last_verified": "2026-12-04",
+      "url": "https://csrc.nist.gov/pubs/ir/8605/a/ipd",
+      "version": "Initial public draft, December 11, 2026; comments due February 12, 2027",
+      "published": "2026-12-11",
+      "last_verified": "2026-12-26",
+      "lifecycle": "draft",
       "srf_layers": [
         "L1",
         "L2",
@@ -200,7 +201,7 @@
         "L4",
         "L5"
       ],
-      "scope": "SP 800-53 control overlays tailoring the 800-53B moderate baseline (FIPS 199 moderate) for AI systems. Part of the COSIS series (formerly COSAiS): NISTIR 8605 (Overview and Methodology), 8605A (Predictive AI, this entry), 8605B (Generative AI), 8605C (AI Developers), 8605D (Agentic AI, single and multi-agent). On 20 October 2026 NIST renamed the project SP 800-53 Control Overlays for Super Intelligence Systems (COSIS) under Executive Order 14434 (https://csrc.nist.gov/projects/cosis). Overlays map the NIST AI 100-2e2025 adversarial ML taxonomy to 800-53 controls across AI lifecycle phases. Annotated outline issued for Cyber AI Profile Workshop #2 (14 January 2026). As of 4 December 2026 the project page lists no initial public draft; the earlier Q3 FY2026 draft target has passed without a published draft. Subject to change.",
+      "scope": "SP 800-53 control overlays tailoring the 800-53B moderate baseline (FIPS 199 moderate) for AI systems. Part of the COSIS series (formerly COSAiS): NISTIR 8605 (Overview and Methodology), 8605A (Predictive AI, this entry), 8605B (Generative AI), 8605C (AI Developers), 8605D (Agentic AI, single and multi-agent). On October 20, 2026 NIST renamed the project SP 800-53 Control Overlays for Super Intelligence Systems (COSIS) under Executive Order 14434 (https://csrc.nist.gov/projects/cosis). NIST published initial public drafts of NISTIR 8605 and 8605A on December 11, 2026, with public comments due February 12, 2027 (https://csrc.nist.gov/pubs/ir/8605/ipd and https://csrc.nist.gov/pubs/ir/8605/a/ipd). Overlay control IDs stay unbound in this catalog until comment resolution. Subject to change.",
       "tags": [
         "guidance",
         "risk",
@@ -210,12 +211,28 @@
       ],
       "references": [
         {
-          "title": "NIST SP 800-53 Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI — Annotated Outline for Cyber AI Profile Workshop #2",
+          "title": "NISTIR 8605 Control Overlays for Super Intelligence Systems: Overview and Methodology (Initial Public Draft)",
+          "url": "https://csrc.nist.gov/pubs/ir/8605/ipd",
+          "type": "initial-public-draft",
+          "date": "2026-12-11",
+          "retrieved": "2026-12-26",
+          "note": "Public comments close February 12, 2027."
+        },
+        {
+          "title": "NISTIR 8605A Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI (Initial Public Draft)",
+          "url": "https://csrc.nist.gov/pubs/ir/8605/a/ipd",
+          "type": "initial-public-draft",
+          "date": "2026-12-11",
+          "retrieved": "2026-12-26",
+          "note": "Public comments close February 12, 2027."
+        },
+        {
+          "title": "NIST SP 800-53 Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI Annotated Outline for Cyber AI Profile Workshop #2",
           "url": "https://csrc.nist.gov/csrc/media/Projects/cosais/documents/COSAiS-Predictive-AI-annotated-outline-Jan2026.pdf",
           "type": "annotated-outline",
           "date": "2026-01",
           "retrieved": "2026-07-05",
-          "note": "Draft content to be incorporated into NISTIR 8605 and 8605A. Comment deadline Feb 13, 2026."
+          "note": "Preceded the December 11, 2026 initial public drafts."
         }
       ],
       "jurisdiction": "us-federal",
@@ -225,7 +242,7 @@
         "public-sector"
       ],
       "applicable_verticals_source": "declared-sector",
-      "vertical_scope_note": "Author-declared scope, no evidence edge. The public-sector schema carries a cosais key on every control, but each value is a TBD placeholder because the overlays were still pre-draft (annotated outline only) when the schema was written, and inventing overlay IDs was rejected. The generator skips placeholders, so the evidence path stays empty until the initial public drafts land and real overlay IDs replace the placeholders."
+      "vertical_scope_note": "Author-declared scope, no evidence edge. The public-sector schema carries a cosais key on every control, and each value stays a TBD placeholder because overlay control IDs are not bound until the December 11, 2026 initial public drafts complete comment resolution on February 12, 2027. Inventing overlay IDs was rejected. The generator skips placeholders, so the evidence path stays empty until real overlay IDs replace the placeholders."
     },
     {
       "id": "nist-csf-2",
@@ -674,6 +691,35 @@
       "last_verified": "2026-12-04",
       "version": "45 CFR Part 160 and Part 164 Subparts A and C; update proposed 2025-01-06 (not final)",
       "published": "2003-02-20"
+    },
+    {
+      "id": "hipaa-privacy-rule",
+      "source_kind": "binding",
+      "source_kind_note": "Privacy Rule. A regulation.",
+      "name": "HIPAA Privacy Rule",
+      "short": "HIPAA Privacy",
+      "body": "US Department of Health and Human Services",
+      "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/",
+      "jurisdiction": "us-federal",
+      "mapping_key": "hipaa_privacy",
+      "scope": "Standards for the use and disclosure of protected health information, including business associate disclosures and de-identification. Constrains how clinical AI systems may use, share, and de-identify PHI. The current Privacy Rule (45 CFR Part 160 and Part 164 Subparts A and E) dates from the 2000 final rule, with later HITECH and Omnibus amendments.",
+      "depth": "reference",
+      "verification_status": "verified",
+      "tags": [],
+      "srf_layers": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
+      ],
+      "applicable_verticals": [
+        "healthcare"
+      ],
+      "applicable_verticals_source": "derived+declared",
+      "last_verified": "2026-12-26",
+      "version": "45 CFR Part 160 and Part 164 Subparts A and E",
+      "published": "2000-12-28"
     },
     {
       "id": "fda-tplc",

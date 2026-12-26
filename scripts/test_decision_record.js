@@ -324,6 +324,59 @@ async function run() {
     await page.waitForFunction(() => document.querySelector("#f-system") && document.querySelector("#f-system").value === "Claims triage assistant", { timeout: 15000 });
     check("legacy JSON without modelOwnership still imports",
       await page.$eval("#f-model", (el) => el.value === "AI-PaaS"));
+
+    await page.evaluate(() => localStorage.removeItem("srf-decision-record-v1"));
+    await page.reload({ waitUntil: "networkidle0", timeout: 60000 });
+    await page.waitForSelector("#f-system");
+    await page.$eval("#f-system", (el) => {
+      el.value = "Alpha system";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.click("#btn-download-context");
+    await page.waitForSelector("#dc-fact-system");
+    await page.$eval("#dc-export-boundary", (el) => {
+      el.value = "Boundary A";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await page.$eval("#dc-export-asof", (el) => {
+      el.value = "2026-12-26";
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    const labelOpen = await page.evaluate(() => {
+      const cb = document.querySelector("#dc-fact-system");
+      return cb && cb.parentNode ? cb.parentNode.innerText : "";
+    });
+    check("export panel shows the system name captured at open",
+      labelOpen.indexOf("Alpha system") !== -1, labelOpen);
+    await page.$eval("#f-system", (el) => {
+      el.value = "Beta system";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    const labelLive = await page.evaluate(() => {
+      const cb = document.querySelector("#dc-fact-system");
+      return cb && cb.parentNode ? cb.parentNode.innerText : "";
+    });
+    check("open export panel refreshes the live system name",
+      labelLive.indexOf("Beta system") !== -1 && labelLive.indexOf("Alpha system") === -1,
+      labelLive);
+    await page.click("#dc-fact-system");
+    await page.evaluate(() => {
+      window.__dcJson = "";
+      const orig = URL.createObjectURL.bind(URL);
+      URL.createObjectURL = function (blob) {
+        if (blob && blob.type === "application/json") {
+          blob.text().then((text) => { window.__dcJson = text; });
+        }
+        return orig(blob);
+      };
+    });
+    await page.click("#dc-export-download");
+    await page.waitForFunction(() => window.__dcJson, { timeout: 15000 });
+    const liveEnvelope = JSON.parse(await page.evaluate(() => window.__dcJson));
+    check("downloaded JSON uses the live system name",
+      liveEnvelope && liveEnvelope.confirmed_facts &&
+      liveEnvelope.confirmed_facts.system === "Beta system",
+      JSON.stringify((liveEnvelope && liveEnvelope.confirmed_facts) || {}));
   } finally {
     await browser.close();
     await new Promise((resolve) => server.close(resolve));

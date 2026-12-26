@@ -52,13 +52,13 @@
     "passed": true,
     "files": {
       "policies.generated.json": {
-        "sha256": "d22218eb5d22e0c1d079e882fe26d61afe591efab9347be49e6faac1d2c8a624",
+        "sha256": "d3b359215ea3ae03937e7209cae1345c58c524ee86ac054daa23b78095ce2c3f",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
       },
       "standards.generated.json": {
-        "sha256": "23fde3a46cd8450a0c95dbcc230fb107a0eba0aee24dd1b5792f964a0f2b991b",
+        "sha256": "ddfa75f0b51ea40f0e22a29fab5be551bc6183238e02b65350caee1a8814609b",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
@@ -76,13 +76,13 @@
         "identical": true
       },
       "policy.example.json": {
-        "sha256": "bdd865b7fd5b7a894820b3b848e9acf6f25f1381be1d052beeee8e4f222ee65f",
+        "sha256": "7983737fac1415daceb57b3c12b8ad56a1bb4ac06c032e5f2c8843d87d65519b",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
       },
       "standard.example.json": {
-        "sha256": "b5154129fc4e358850d948a6196376d527ce64f3e3a165738175ed97eac59413",
+        "sha256": "ca971b55afbecc7e94aef32b9e5920bcb06e7fea6c4690623e65cf6a6803591c",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
@@ -98,7 +98,7 @@
   "freshness_check_cli": {
     "passed": true,
     "returncode": 0,
-    "stdout": "{\n  \"passed\": true,\n  \"failure_count\": 0,\n  \"warning_count\": 0,\n  \"listed_count\": 2,\n  \"report\": \"build/fixtures/standards/standards-freshness-report.json\",\n  \"run_date\": \"2026-12-25\",\n  \"hti5_removal_date\": \"2026-12-28\"\n}\nok",
+    "stdout": "{\n  \"passed\": true,\n  \"failure_count\": 0,\n  \"warning_count\": 0,\n  \"listed_count\": 2,\n  \"report\": \"build/fixtures/standards/standards-freshness-report.json\",\n  \"run_date\": \"2026-12-26\",\n  \"hti5_removal_date\": \"2026-12-28\"\n}\nok",
     "stderr": ""
   },
   "n1_http_status_policy": {
@@ -108,9 +108,9 @@
   "n2_utc_run_date": {
     "passed": true,
     "errors": [],
-    "utc_today": "2026-12-25",
-    "la_local": "2026-12-25",
-    "kiritimati_local": "2026-12-26",
+    "utc_today": "2026-12-26",
+    "la_local": "2026-12-26",
+    "kiritimati_local": "2026-12-27",
     "local_dates_differ": true
   },
   "d2_site_host_key": {
@@ -146,6 +146,26 @@
     "errors": []
   },
   "m2_hermetic_address_policy": {
+    "passed": true,
+    "errors": []
+  },
+  "tls_hostname_mismatch": {
+    "passed": true,
+    "errors": []
+  },
+  "proxy_pinned_443": {
+    "passed": true,
+    "errors": []
+  },
+  "non_global_address_blocked": {
+    "passed": true,
+    "errors": []
+  },
+  "special_ranges_blocked": {
+    "passed": true,
+    "errors": []
+  },
+  "w4_hipaa_privacy_citations": {
     "passed": true,
     "errors": []
   },

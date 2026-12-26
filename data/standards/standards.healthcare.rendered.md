@@ -80,12 +80,12 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `Article 25 (responsibilities along the AI value chain)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Article 26 (obligations of deployers of high-risk AI systems)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Section 3.2: Cybersecurity and supply chain` -> `FDA TPLC draft guidance, January 2025`
-- Citation state: `45 CFR §164.308(b): Business associate contracts; 45 CFR §164.502(e): Disclosures to business associates` -> `HIPAA Security Rule in force; proposed 2025 update is not final`
+- Citation state: `45 CFR §164.308(b): Business associate contracts; 45 CFR §164.502(e): Disclosures to business associates` -> `HIPAA Privacy Rule in force`
 - Citation state: `§8: Software configuration management; SOUP documentation` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `§4.2: Hazard identification (from third-party components)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `GOVERN 6.1 (policies address AI risks associated with third-party entities); GOVERN 2.1 (roles and responsibilities are documented)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `LLM03: Supply Chain` -> `Register entry treated as current; no reviewed state row`
-- Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, cites_pending_instrument, locator_approximate, cites_draft_instrument, registry_entry_mismatch`
+- Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, cites_pending_instrument, locator_approximate, cites_draft_instrument`
 
 ### SRF-L1-HOR-001: Clinical AI Governance Review Cadence
 - Canonical control identifier: `srf.control.healthcare.SRF-L1-HOR-001` | Status: `draft_control`
@@ -200,12 +200,12 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `Article 10 (Data and data governance)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Principle 3: Evidence-based` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Section 2.2: Data management for AI/ML SaMD` -> `FDA TPLC draft guidance, January 2025`
-- Citation state: `45 CFR §164.514: De-identification standards` -> `HIPAA Security Rule in force; proposed 2025 update is not final`
+- Citation state: `45 CFR §164.514: De-identification standards` -> `HIPAA Privacy Rule in force`
 - Citation state: `§4.2: Risk analysis data` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MAP 4.1 (legal and technology risks of third-party data and software are mapped); MEASURE 2.10 (privacy risk is examined and documented)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `§170.315(b)(11)(iii): Training data description [mislocated paragraph: (iii) covers selecting interventions; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
 - Citation state: `LLM03: Supply Chain (training data source and licensing provenance)` -> `Register entry treated as current; no reviewed state row`
-- Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, cites_pending_instrument, locator_approximate, cites_draft_instrument, registry_entry_mismatch, cites_superseded_content`
+- Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, cites_pending_instrument, locator_approximate, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L2-DEV-002: Demographic Representation Assessment
 - Canonical control identifier: `srf.control.healthcare.SRF-L2-DEV-002` | Status: `draft_control`

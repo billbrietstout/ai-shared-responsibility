@@ -90,6 +90,7 @@
         "ext.framework.finra-reg-notice-24-09",
         "ext.framework.gao-ai-accountability-framework",
         "ext.framework.gdpr",
+        "ext.framework.hipaa-privacy-rule",
         "ext.framework.hipaa-security-rule",
         "ext.framework.iec-61508",
         "ext.framework.iec-62304",
@@ -355,6 +356,7 @@
         "ext.framework.finos-aigf",
         "ext.framework.gao-ai-accountability-framework",
         "ext.framework.gdpr",
+        "ext.framework.hipaa-privacy-rule",
         "ext.framework.hipaa-security-rule",
         "ext.framework.iec-61508",
         "ext.framework.iec-62304",
@@ -567,6 +569,7 @@
         "ext.framework.fedramp-20x-ksi",
         "ext.framework.finos-aigf",
         "ext.framework.finra-reg-notice-24-09",
+        "ext.framework.hipaa-privacy-rule",
         "ext.framework.hipaa-security-rule",
         "ext.framework.iec-61508",
         "ext.framework.iec-62304",
@@ -788,6 +791,7 @@
         "ext.framework.fda-tplc",
         "ext.framework.fedramp-20x-ksi",
         "ext.framework.finos-aigf",
+        "ext.framework.hipaa-privacy-rule",
         "ext.framework.hipaa-security-rule",
         "ext.framework.iec-61508",
         "ext.framework.iec-62304",
@@ -993,6 +997,7 @@
         "ext.framework.finos-aigf",
         "ext.framework.finra-reg-notice-24-09",
         "ext.framework.gao-ai-accountability-framework",
+        "ext.framework.hipaa-privacy-rule",
         "ext.framework.hipaa-security-rule",
         "ext.framework.iec-61508",
         "ext.framework.iec-62304",
@@ -2900,6 +2905,7 @@
         "ext.framework.fedramp-20x-ksi",
         "ext.framework.finra-reg-notice-24-09",
         "ext.framework.gao-ai-accountability-framework",
+        "ext.framework.hipaa-privacy-rule",
         "ext.framework.hipaa-security-rule",
         "ext.framework.nist-ai-600-1",
         "ext.framework.nist-ai-rmf",
@@ -3195,6 +3201,7 @@
         "ext.framework.fda-pccp",
         "ext.framework.fda-tplc",
         "ext.framework.gdpr",
+        "ext.framework.hipaa-privacy-rule",
         "ext.framework.hipaa-security-rule",
         "ext.framework.iec-62304",
         "ext.framework.india-meity-ai-advisory",
@@ -4418,9 +4425,9 @@
     },
     {
       "id": "ext.framework.nistir-8605a",
-      "label": "NISTIR 8605A — Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
+      "label": "NISTIR 8605A Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
       "type": "framework",
-      "url": "https://csrc.nist.gov/projects/cosis",
+      "url": "https://csrc.nist.gov/pubs/ir/8605/a/ipd",
       "related": [
         "srf.jurisdiction.us-federal",
         "srf.layer.L1",
@@ -4431,6 +4438,7 @@
         "srf.vertical.public-sector"
       ],
       "depth": "full",
+      "lifecycle": "draft",
       "source_kind": "catalog",
       "current_obligation": false
     },
@@ -5222,6 +5230,25 @@
         "outcome": 2
       },
       "moral_rollup_rule": "max-salience-per-dimension"
+    },
+    {
+      "id": "ext.framework.hipaa-privacy-rule",
+      "label": "HIPAA Privacy Rule",
+      "type": "framework",
+      "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/",
+      "related": [
+        "srf.jurisdiction.us-federal",
+        "srf.layer.L1",
+        "srf.layer.L2",
+        "srf.layer.L3",
+        "srf.layer.L4",
+        "srf.layer.L5",
+        "srf.vertical.healthcare"
+      ],
+      "depth": "reference",
+      "verification_status": "verified",
+      "source_kind": "binding",
+      "current_obligation": true
     },
     {
       "id": "ext.framework.fda-tplc",
@@ -24139,6 +24166,42 @@
     },
     {
       "source": "ext.framework.hipaa-security-rule",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.healthcare",
+      "source_of_truth": "derived+declared"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L1"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L2"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L3"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L4"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L5"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "issued_in_jurisdiction",
+      "target": "srf.jurisdiction.us-federal"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
       "rel": "applies_to_vertical",
       "target": "srf.vertical.healthcare",
       "source_of_truth": "derived+declared"

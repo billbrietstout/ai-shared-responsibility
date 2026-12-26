@@ -22,6 +22,7 @@
       @media (max-width: 640px) {
         .rel { grid-template-columns: 1fr; gap: var(--sp-3); }
         .rel__body { border-left: none; padding-left: 0; }
+        .page-hero__eyebrow { letter-spacing: 0.04em; }
       }
     </style>
     <script type="application/ld+json">
@@ -62,7 +63,7 @@
 
     <header class="page-hero" data-llm="summary">
       <div class="page-hero__inner">
-        <span class="page-hero__eyebrow"><a href="/tools/">Tools</a> / <a href="/tools/threat-model/">Layer-by-layer threat model</a> / Changelog</span>
+        <span class="page-hero__eyebrow"><a href="/tools/">Tools</a> / <a href="/tools/threat-model/">Layer-by-layer threat model</a>&nbsp;/&nbsp;Changelog</span>
         <h1 class="page-hero__title">Threat Model changelog</h1>
         <p class="page-hero__lede">
           What changed in this tool and when. See also the
@@ -72,6 +73,20 @@
     </header>
 
     <main id="main" class="page-body" data-llm="threat-model-changelog">
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 26, 2026</div>
+          <span class="rel__tag">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Phone breadcrumb and download control height</h2>
+            <p class="rel__desc">
+              On a phone, Changelog stays with the tool name in the breadcrumb. The Download deployment context control is at least 44 pixels tall, matching the other phone controls on that page.
+            </p>
+          </div>
+        </div>
+      </div>
       <div class="rel">
         <div class="rel__meta">
           <div class="rel__date">December 26, 2026</div>
@@ -109,7 +124,7 @@
           <div class="rel__entry">
             <h2 class="rel__title">Download a deployment context file</h2>
             <p class="rel__desc">
-              The tool can download a deployment context file for use in the Accountability Decision Record or Red Team Scoping. The user types or checks each fact. Owners, threats, controls, and stakeholders stay in the Threat Model.
+              The tool can download a deployment context file for use in the Accountability Decision Record or Red Team Scoping. You type or check each fact. Owners, threats, controls, and stakeholders stay in the Threat Model.
             </p>
           </div>
         </div>
