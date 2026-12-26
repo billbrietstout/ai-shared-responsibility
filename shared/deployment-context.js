@@ -71,6 +71,38 @@
   var PRESERVE_TM_MESSAGE = "The open Threat Model has changes that are not saved anywhere. Download the open model first, or confirm that it will be replaced.";
   var PRESERVE_RD_MESSAGE = "Regulation Discovery keeps one set of answers in this browser. Download the current answers first, or confirm that they will be replaced.";
   var DOWNLOAD_STARTED_NOTE = "Download started. Your browser may ask where to save the file. Nothing has been replaced.";
+  var CONTEXT_FILE_NAME = "srf-deployment-context.json";
+  var HANDOFF_HEADING = "Use this file next in...";
+  var HANDOFF_INTRO = "Open one of these tools, choose Preview deployment context, and pick the file you downloaded.";
+  var HANDOFF_FOOT = "These links open the tool only. They do not carry your file or your answers. The file stays on your device unless you move it.";
+  var DOWNLOAD_OK_MESSAGE = "Downloaded " + CONTEXT_FILE_NAME + ". To use it, open one of the tools listed under Use this file next in and choose Preview deployment context.";
+  var HANDOFF_STYLE_ID = "dc-handoff-style";
+  var HANDOFF_TOOLS = [
+    {
+      id: "srf-regulation-discovery",
+      href: "/tools/regulation-discovery/",
+      name: "Regulation Discovery",
+      why: "review the checked facts before you use them in a regulatory profile."
+    },
+    {
+      id: "srf-threat-model",
+      href: "/tools/threat-model/",
+      name: "Layer-by-layer threat model",
+      why: "review the checked facts before you use them in a threat model."
+    },
+    {
+      id: "srf-decision-record",
+      href: "/tools/decision-record/",
+      name: "Accountability Decision Record",
+      why: "start a new decision record from the checked facts."
+    },
+    {
+      id: "srf-redteam-scope",
+      href: "/tools/redteam-scope/",
+      name: "Red Team Scoping Tool",
+      why: "start a new scoping record from the checked facts."
+    }
+  ];
   var STORE_DAMAGED_MESSAGE = "Saved local records on this device are damaged. This page left them unchanged. Reload after you restore a backup, or clear this site's storage for this tool.";
   var TM_MODELS = {
     "AI-SaaS": true,
@@ -1170,6 +1202,67 @@
     }
   }
 
+  function ensureHandoffStyles() {
+    if (typeof document === "undefined" || !document.head) return;
+    if (document.getElementById(HANDOFF_STYLE_ID)) return;
+    var style = document.createElement("style");
+    style.id = HANDOFF_STYLE_ID;
+    style.textContent = [
+      ".dc-handoff { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--slate-200, #d5dae3); max-width: 100%; min-width: 0; overflow-wrap: break-word; }",
+      ".dc-handoff__title { font-size: 1rem; font-weight: 700; margin: 0 0 8px; }",
+      ".dc-handoff__intro, .dc-handoff__foot, .dc-handoff__why { font-size: 13px; margin: 0 0 8px; line-height: 1.45; }",
+      ".dc-handoff__list { list-style: none; margin: 0 0 8px; padding: 0; max-width: 100%; }",
+      ".dc-handoff__item { display: flex; flex-direction: column; align-items: stretch; margin: 0 0 8px; max-width: 100%; min-width: 0; }",
+      ".dc-handoff__link { display: flex; align-items: center; min-height: 44px; width: 100%; max-width: 100%; box-sizing: border-box; padding: 8px 4px; overflow-wrap: break-word; word-break: normal; color: var(--cosai-blue, #1a3a6b); text-decoration: underline; text-underline-offset: 3px; }",
+      ".dc-handoff__link:focus-visible { outline: 3px solid #1a3a6b; outline-offset: 2px; box-shadow: var(--focus-ring, 0 0 0 3px #1a3a6b); border-radius: 2px; }",
+      "@media (prefers-color-scheme: dark) { .dc-handoff { border-top-color: var(--slate-200, #6a7684); } .dc-handoff__link { color: var(--cosai-blue, #c5d8f8); } .dc-handoff__link:focus-visible { outline-color: #9ebff5; box-shadow: 0 0 0 3px #9ebff5; } }"
+    ].join(" ");
+    document.head.appendChild(style);
+  }
+
+  function currentHandoffId(opts) {
+    if (opts && opts.sourceArtifactType) {
+      var i;
+      for (i = 0; i < HANDOFF_TOOLS.length; i += 1) {
+        if (HANDOFF_TOOLS[i].id === opts.sourceArtifactType) return opts.sourceArtifactType;
+      }
+    }
+    if (typeof location === "undefined" || !location.pathname) return "";
+    var path = location.pathname;
+    if (path.indexOf("/tools/regulation-discovery/") !== -1) return "srf-regulation-discovery";
+    if (path.indexOf("/tools/threat-model/") !== -1) return "srf-threat-model";
+    if (path.indexOf("/tools/decision-record/") !== -1) return "srf-decision-record";
+    if (path.indexOf("/tools/redteam-scope/") !== -1) return "srf-redteam-scope";
+    return "";
+  }
+
+  function renderHandoffList(host, opts) {
+    ensureHandoffStyles();
+    var skip = currentHandoffId(opts);
+    var wrap = el("section", "dc-handoff");
+    wrap.id = "dc-handoff";
+    var heading = el("h3", "dc-handoff__title", HANDOFF_HEADING);
+    heading.id = "dc-handoff-heading";
+    wrap.setAttribute("aria-labelledby", "dc-handoff-heading");
+    wrap.appendChild(heading);
+    wrap.appendChild(el("p", "dc-handoff__intro", HANDOFF_INTRO));
+    var list = el("ul", "dc-handoff__list");
+    var i;
+    for (i = 0; i < HANDOFF_TOOLS.length; i += 1) {
+      var tool = HANDOFF_TOOLS[i];
+      if (tool.id === skip) continue;
+      var item = el("li", "dc-handoff__item");
+      var link = el("a", "dc-handoff__link", tool.name);
+      link.setAttribute("href", tool.href);
+      item.appendChild(link);
+      item.appendChild(el("span", "dc-handoff__why", tool.why));
+      list.appendChild(item);
+    }
+    wrap.appendChild(list);
+    wrap.appendChild(el("p", "dc-handoff__foot", HANDOFF_FOOT));
+    host.appendChild(wrap);
+  }
+
   function renderExportPanel(host, opts) {
     clearNode(host);
     host.hidden = false;
@@ -1278,6 +1371,7 @@
     actions.appendChild(download);
     actions.appendChild(cancel);
     host.appendChild(actions);
+    renderHandoffList(host, opts);
 
     function refresh() {
       var any = false;
@@ -1331,6 +1425,7 @@
         return;
       }
       if (opts.onDownload) opts.onDownload(built);
+      setError(live, DOWNLOAD_OK_MESSAGE);
     });
     cancel.addEventListener("click", function () {
       host.hidden = true;
