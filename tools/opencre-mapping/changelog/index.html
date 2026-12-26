@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenCRE Mapping Lab changelog | AI Shared Responsibility</title>
+    <meta
+      name="description"
+      content="Dated record of changes to the Open Common Requirement Enumeration (OpenCRE) Mapping Lab."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://aisharedresponsibility.com/tools/opencre-mapping/changelog/" />
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <style>
+      .rel { display: grid; grid-template-columns: 160px 1fr; gap: var(--sp-6); margin-bottom: var(--sp-12); }
+      .rel__date { font-size: var(--text-sm); font-weight: 800; color: var(--slate-900); }
+      .rel__tag { display: inline-block; margin-top: var(--sp-2); font-size: var(--text-xs); font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 9px; border-radius: 999px; color: var(--cosai-blue); background: var(--cosai-blue-light); border: 1px solid var(--cosai-blue-soft); }
+      .rel__body { border-left: 2px solid var(--slate-200); padding-left: var(--sp-6); }
+      .rel__title { font-size: var(--text-base); font-weight: 700; color: var(--slate-900); margin: 0 0 var(--sp-2); }
+      .rel__desc { font-size: var(--text-sm); color: var(--slate-600); line-height: var(--leading-normal); margin: 0; }
+      .rel__desc a { color: var(--cosai-blue); }
+      @media (max-width: 640px) {
+        .rel { grid-template-columns: 1fr; gap: var(--sp-3); }
+        .rel__body { border-left: none; padding-left: 0; }
+      }
+    </style>
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "name": "OpenCRE Mapping Lab changelog",
+  "url": "https://aisharedresponsibility.com/tools/opencre-mapping/changelog/",
+  "description": "Dated record of changes to the Open Common Requirement Enumeration (OpenCRE) Mapping Lab.",
+  "publisher": {
+    "@type": "Organization",
+    "name": "AI Shared Responsibility",
+    "url": "https://aisharedresponsibility.com/"
+  }
+}
+    </script>
+    <!-- social:meta -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content="OpenCRE Mapping Lab changelog | AI Shared Responsibility" />
+    <meta property="og:description" content="Dated record of changes to the Open Common Requirement Enumeration (OpenCRE) Mapping Lab." />
+    <meta property="og:url" content="https://aisharedresponsibility.com/tools/opencre-mapping/changelog/" />
+    <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- /social:meta -->
+    <!-- llm:meta -->
+    <meta name="llm:type" content="tool" />
+    <meta name="llm:canonical-id" content="srf.page.tools-opencre-mapping-changelog" />
+    <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.layer.L1, srf.layer.L2, srf.layer.L3, srf.layer.L4, srf.layer.L5" />
+    <!-- /llm:meta -->
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <script type="module" src="/shared/components.js"></script>
+    <site-nav current="tools"></site-nav>
+
+    <header class="page-hero" data-llm="summary">
+      <div class="page-hero__inner">
+        <span class="page-hero__eyebrow"><a href="/tools/">Tools</a> / <a href="/tools/opencre-mapping/">OpenCRE Mapping Lab</a> / Changelog</span>
+        <h1 class="page-hero__title">OpenCRE Mapping Lab changelog</h1>
+        <p class="page-hero__lede">
+          What changed in this tool and when. See also the
+          <a href="/changelog/">site-wide changelog</a>.
+        </p>
+      </div>
+    </header>
+
+    <main id="main" class="page-body" data-llm="opencre-mapping-changelog">
+      <div class="rel">
+        <div class="rel__meta">
+          <div class="rel__date">December 25, 2026</div>
+          <span class="rel__tag">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Paste-back validator security fix</h2>
+            <p class="rel__desc">
+              The client-side checker now walks every object key and every non-exempt text value,
+              including list items and nested objects under rationale, obligation text, and evidence.
+              Malformed answers return a schema error instead of leaving an earlier pass on screen.
+              Required obligation fields are enforced. The analytics CI check executes the live guard
+              and scans Mapping Lab page files for visitor-analytics tags.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Phase 1 Mapping Lab</h2>
+            <p class="rel__desc">
+              Publishes the Open Common Requirement Enumeration (OpenCRE) Mapping Lab at
+              <a href="/tools/opencre-mapping/">/tools/opencre-mapping/</a>
+              with requirement input, Mode A (default 15 candidates, adjustable 10 to 20),
+              Mode B full-catalog attachment, and a client-side paste-back validator with local JSON export.
+              Public catalogs
+              <a href="/export/opencre-enriched.json">opencre-enriched.json</a>
+              and
+              <a href="/export/opencre-compact.json">opencre-compact.json</a>
+              stay on the Creative Commons Zero (CC0) 1.0 field allowlist.
+              The page loads no GoatCounter analytics. Mapping Comparison, Evidence Inspector,
+              Public Benchmark, and Ontology Gap Discovery stay held for Phase 2.
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <site-footer></site-footer>
+  </body>
+</html>

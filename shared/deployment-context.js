@@ -16,7 +16,7 @@
   var OVERSIGHT_VERSION = "1.1";
   var SNAP_ID_RE = /^snap\.[a-z0-9-]+$/;
   var OVERLAY_ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
-  var UNSAFE_NAME_RE = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
+  var UNSAFE_NAME_RE = /[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069]/;
 
   var TOOL_NAMES = {
     "srf-decision-record": true,
@@ -53,6 +53,51 @@
   var CHOOSER_HELP = "This transfer file did not provide an operating model that this tool can use. Choose one before you continue.";
   var CHOOSER_REASON = "Choose an operating model to continue.";
   var CHOOSER_INVALID = "Choose an operating model before you create the new record.";
+  var CHOOSER_LABEL_TM = "Operating model for the new model";
+  var CHOOSER_LABEL_RD = "Operating model for the new answers";
+  var CHOOSER_INVALID_TM = "Choose an operating model before you create the new model.";
+  var CHOOSER_INVALID_RD = "Choose an operating model before you create the new answers.";
+  var CREATE_LABEL_TM = "Create a new model";
+  var CREATE_LABEL_RD = "Create new answers";
+  var RD_MIXED_NOTE = "Mixed / multi-model is available here because you can choose it yourself. It is never copied from a transfer file.";
+  var SYSTEM_NAME_REQUIRED = "Type a system name before you create the new model.";
+  var SYSTEM_REF_REASON = "This is for reference only. It is not copied into 'What does it do?' and it is not used to find regulations.";
+  var STALE_RD_PREVIEW = "The preview did not open. Another tab changed the saved Regulation Discovery answers, so this page is out of date. Reload this page to see the newer answers.";
+  var STALE_RD_REPLACE = "Nothing was replaced. Another tab changed the saved Regulation Discovery answers, so this page is out of date. Open the other tab to see the newer answers. If you reload this page, you will see the newer answers, and any change made only in this tab will be lost.";
+  var STALE_RD_DOWNLOAD = "Nothing was downloaded. Another tab changed the saved Regulation Discovery answers, so this page is out of date and cannot save a backup of the newer answers. Open the other tab and use Download current answers there. If you reload this page, you will see the newer answers, and any change made only in this tab will be lost.";
+  var STALE_RD_UNDO = "Undo did not run. Another tab changed the saved Regulation Discovery answers after the transfer, so this page is out of date. Open the other tab to see the newer answers. If you reload this page, you will see the newer answers.";
+  var STALE_RD_SAVE = "Nothing was saved. Another tab changed the saved Regulation Discovery answers, so this page is out of date. Open the other tab to see the newer answers. If you reload this page, you will see the newer answers, and any change made only in this tab will be lost.";
+  var STALE_RD_RESET = "Nothing was reset. Another tab changed the saved Regulation Discovery answers, so this page is out of date. Open the other tab to see the newer answers. If you reload this page, you will see the newer answers, and any change made only in this tab will be lost.";
+  var PRESERVE_TM_MESSAGE = "The open Threat Model has changes that are not saved anywhere. Download the open model first, or confirm that it will be replaced.";
+  var PRESERVE_RD_MESSAGE = "Regulation Discovery keeps one set of answers in this browser. Download the current answers first, or confirm that they will be replaced.";
+  var DOWNLOAD_STARTED_NOTE = "Download started. Your browser may ask where to save the file. Nothing has been replaced.";
+  var STORE_DAMAGED_MESSAGE = "Saved local records on this device are damaged. This page left them unchanged. Reload after you restore a backup, or clear this site's storage for this tool.";
+  var TM_MODELS = {
+    "AI-SaaS": true,
+    "AI-PaaS": true,
+    "Agent-PaaS": true,
+    "IaaS": true
+  };
+  var RD_MODELS = {
+    "AI-SaaS": true,
+    "AI-PaaS": true,
+    "Agent-PaaS": true,
+    "IaaS": true,
+    MIXED: true
+  };
+  var RD_MODEL_TO_INPUT = {
+    "AI-SaaS": "AI_SAAS",
+    "AI-PaaS": "AI_PAAS",
+    "Agent-PaaS": "AGENT_PAAS",
+    IaaS: "IAAS",
+    MIXED: "MIXED"
+  };
+  var RD_VERTICAL_TO_INPUT = {
+    healthcare: "HEALTHCARE",
+    finance: "FINANCIAL_SERVICES",
+    insurance: "INSURANCE",
+    "public-sector": "PUBLIC_SECTOR"
+  };
   var OMITTED_LABELS = {
     org: "Organization",
     vendor: "Vendor",
@@ -488,7 +533,8 @@
         Math.floor(idn.context_revision) !== idn.context_revision || idn.context_revision < 1) {
       return "This file has an invalid context revision. Reopen a corrected context file.";
     }
-    if (!nonEmptyTrim(idn.deployment_boundary) || idn.deployment_boundary.length > 256) {
+    if (!nonEmptyTrim(idn.deployment_boundary) || idn.deployment_boundary.length > 256 ||
+        UNSAFE_NAME_RE.test(idn.deployment_boundary)) {
       return "This file has an empty or invalid deployment boundary. Reopen a corrected context file.";
     }
     if (!parseDateTime(idn.created_at) || String(idn.created_at).length > 40) {
@@ -657,9 +703,12 @@
     return envelope.vocabularies && envelope.vocabularies.oversight_levels_version === OVERSIGHT_VERSION;
   }
 
-  function badgeForModel(model) {
-    if (allowedValue(CORE_MODELS, model)) return { badge: "Exact match", selectable: true, reason: "" };
-    if (model === "Self-Managed") {
+  function badgeForModel(model, supportedModels) {
+    var supported = supportedModels || ADR_RT_MODELS;
+    if (allowedValue(CORE_MODELS, model) && allowedValue(supported, model)) {
+      return { badge: "Exact match", selectable: true, reason: "" };
+    }
+    if (model === "Self-Managed" && allowedValue(supported, model)) {
       return {
         badge: "Check this",
         selectable: true,
@@ -673,24 +722,56 @@
     };
   }
 
-  function buildPreviewRows(envelope) {
+  function fieldSupported(caps, field) {
+    if (!caps || !caps.fields) return true;
+    return !!caps.fields[field];
+  }
+
+  function buildPreviewRows(envelope, destCaps) {
     var facts = envelope.confirmed_facts || {};
     var omitted = envelope.omitted_fields || [];
     var rows = [];
     var ovOk = oversightOk(envelope);
+    var caps = destCaps || {};
+    var supportedModels = caps.models || ADR_RT_MODELS;
+    var supportedVerticals = caps.verticals || VERTICALS;
     if (hasOwn(facts, "system")) {
-      rows.push({
-        field: "system",
-        label: "System name",
-        source: facts.system,
-        dest: facts.system,
-        badge: "Exact match",
-        selectable: true,
-        reason: ""
-      });
+      if (caps.systemMode === "reference") {
+        rows.push({
+          field: "system",
+          label: "System name from source",
+          source: facts.system,
+          dest: facts.system,
+          badge: "Reference only",
+          selectable: false,
+          reason: SYSTEM_REF_REASON
+        });
+      } else if (fieldSupported(caps, "system")) {
+        rows.push({
+          field: "system",
+          label: "System name",
+          source: facts.system,
+          dest: facts.system,
+          badge: "Exact match",
+          selectable: true,
+          reason: ""
+        });
+      } else {
+        rows.push({
+          field: "system",
+          label: "System name",
+          source: facts.system,
+          dest: "",
+          badge: "Not supported here",
+          selectable: false,
+          reason: NOT_SUPPORTED_REASON
+        });
+      }
     }
     if (hasOwn(facts, "model")) {
-      var mb = badgeForModel(facts.model);
+      var mb = fieldSupported(caps, "model")
+        ? badgeForModel(facts.model, supportedModels)
+        : { badge: "Not supported here", selectable: false, reason: NOT_SUPPORTED_REASON };
       rows.push({
         field: "model",
         label: "Operating model",
@@ -702,36 +783,43 @@
       });
     }
     if (hasOwn(facts, "vertical")) {
+      var vertOk = fieldSupported(caps, "vertical") && allowedValue(supportedVerticals, facts.vertical);
       rows.push({
         field: "vertical",
         label: "Industry context",
         source: facts.vertical,
-        dest: facts.vertical,
-        badge: "Exact match",
-        selectable: true,
-        reason: ""
+        dest: vertOk ? facts.vertical : "",
+        badge: vertOk ? "Exact match" : "Not supported here",
+        selectable: vertOk,
+        reason: vertOk ? "" : NOT_SUPPORTED_REASON
       });
     }
     if (hasOwn(facts, "autonomy")) {
+      var autoOk = fieldSupported(caps, "autonomy");
       rows.push({
         field: "autonomy",
         label: "Agent autonomy",
         source: facts.autonomy,
-        dest: facts.autonomy,
-        badge: ovOk ? "Exact match" : "Check this",
-        selectable: true,
-        reason: ovOk ? "" : "The source did not confirm oversight-levels version 1.1."
+        dest: autoOk ? facts.autonomy : "",
+        badge: autoOk ? (ovOk ? "Exact match" : "Check this") : "Not supported here",
+        selectable: autoOk,
+        reason: autoOk
+          ? (ovOk ? "" : "The source did not confirm oversight-levels version 1.1.")
+          : NOT_SUPPORTED_REASON
       });
     }
     if (hasOwn(facts, "override")) {
+      var ovOkField = fieldSupported(caps, "override");
       rows.push({
         field: "override",
         label: "Human override tier",
         source: facts.override,
-        dest: facts.override,
-        badge: ovOk ? "Exact match" : "Check this",
-        selectable: true,
-        reason: ovOk ? "" : "The source did not confirm oversight-levels version 1.1."
+        dest: ovOkField ? facts.override : "",
+        badge: ovOkField ? (ovOk ? "Exact match" : "Check this") : "Not supported here",
+        selectable: ovOkField,
+        reason: ovOkField
+          ? (ovOk ? "" : "The source did not confirm oversight-levels version 1.1.")
+          : NOT_SUPPORTED_REASON
       });
     }
     for (var i = 0; i < omitted.length; i += 1) {
@@ -799,6 +887,9 @@
     if (!ownNames(facts).length) return fail("Check at least one fact before downloading a context file.");
     if (!nonEmptyTrim(opts.deploymentBoundary)) {
       return fail("Enter a deployment boundary.");
+    }
+    if (UNSAFE_NAME_RE.test(String(opts.deploymentBoundary))) {
+      return fail("The deployment boundary includes characters this transfer cannot carry.");
     }
     if (!parseDateOnly(opts.asOf)) {
       return fail("Enter an as-of date as YYYY-MM-DD.");
@@ -894,6 +985,74 @@
       modelOwnership: "",
       l5OwnerNeedsReconfirmation: model === "Self-Managed"
     };
+  }
+
+  function cleanTmModel(selected, envelope, disclaimer) {
+    if (!selected || typeof selected.model !== "string") return null;
+    var model = selected.model.trim();
+    if (!allowedValue(TM_MODELS, model)) return null;
+    var name = "";
+    if (typeof selected.system === "string") name = selected.system.trim();
+    if (!name && typeof selected.typedSystem === "string") name = selected.typedSystem.trim();
+    if (!name || name.length > 200 || UNSAFE_NAME_RE.test(name)) return null;
+    var asOf = envelope && envelope.identity && envelope.identity.as_of;
+    if (!parseDateOnly(asOf)) return null;
+    return {
+      tm_schema_version: "0.2.0-draft",
+      system: {
+        id: "sys.transferred",
+        name: name,
+        operating_model: model,
+        as_of: asOf,
+        disclaimer: disclaimer || "",
+        snapshot_id: null,
+        overlays_enabled: [],
+        assessment_mode: "holistic"
+      },
+      components: [],
+      relationships: [],
+      obligations: [],
+      controls: [],
+      threats: []
+    };
+  }
+
+  function emptyRdInputs() {
+    return {
+      verticals: ["GENERAL"],
+      deployment: "",
+      euNotApplicable: false,
+      euEstablished: false,
+      euExclusion: "none",
+      assetType: "",
+      description: "",
+      businessFunction: "",
+      euEntity: "",
+      operatingModel: "",
+      autonomyLevel: "",
+      decisionsAffectingPeople: false,
+      interactsWithEndUsers: false,
+      dataTypes: [],
+      euResidentsData: "",
+      euTransparencyTypes: [],
+      expectedRiskLevel: "",
+      vulnerablePopulations: false
+    };
+  }
+
+  function cleanRdAnswers(selected) {
+    if (!selected || typeof selected.model !== "string") return null;
+    var model = selected.model.trim();
+    if (!RD_MODEL_TO_INPUT[model]) return null;
+    var inputs = emptyRdInputs();
+    inputs.operatingModel = RD_MODEL_TO_INPUT[model];
+    if (selected.vertical && RD_VERTICAL_TO_INPUT[selected.vertical]) {
+      inputs.verticals = [RD_VERTICAL_TO_INPUT[selected.vertical]];
+    }
+    if (selected.autonomy && AUTONOMY[selected.autonomy]) {
+      inputs.autonomyLevel = selected.autonomy;
+    }
+    return { step: 1, maxStep: 1, inputs: inputs };
   }
 
   function cleanRtRecord(selected, layerIds) {
@@ -1283,6 +1442,8 @@
     host.appendChild(table);
 
     var destModels = opts.destinationModels || ["AI-SaaS", "AI-PaaS", "Agent-PaaS", "IaaS", "Self-Managed"];
+    var destModelSet = {};
+    destModels.forEach(function (id) { destModelSet[id] = true; });
     var chooserWrap = el("div", "dc-chooser");
     chooserWrap.id = "dc-model-chooser";
     chooserWrap.appendChild(el("h3", "dc-chooser__title", CHOOSER_HEADING));
@@ -1295,23 +1456,46 @@
     emptyOpt.value = "";
     chooser.appendChild(emptyOpt);
     destModels.forEach(function (id) {
-      var o = el("option", null, id === "Self-Managed" ? "Self-Managed (site extension)" : id);
+      var label = id;
+      if (id === "Self-Managed") label = "Self-Managed (site extension)";
+      if (id === "MIXED") label = "Mixed / multi-model";
+      var o = el("option", null, label);
       o.value = id;
       chooser.appendChild(o);
     });
     chooser.selectedIndex = 0;
     var chooserHelp = el("p", "dc-panel__note", CHOOSER_HELP);
     chooserHelp.id = "dc-choose-model-help";
-    var chooserReason = el("p", "dc-chooser__reason", CHOOSER_REASON);
+    var chooserReason = el("p", "dc-chooser__reason", opts.chooserInvalid || CHOOSER_REASON);
     chooserReason.id = "dc-choose-model-reason";
     chooserWrap.appendChild(chooserLab);
     chooserWrap.appendChild(chooser);
     chooserWrap.appendChild(chooserHelp);
     chooserWrap.appendChild(chooserReason);
+    if (opts.chooserNote) {
+      chooserWrap.appendChild(el("p", "dc-panel__note", opts.chooserNote));
+    }
     host.appendChild(chooserWrap);
 
+    var typedWrap = el("div", "dc-chooser");
+    typedWrap.id = "dc-typed-system";
+    typedWrap.hidden = true;
+    var typedLab = el("label", "dc-field__label", "System name for the new model");
+    typedLab.setAttribute("for", "dc-typed-system-name");
+    var typedName = el("input", "field__input");
+    typedName.id = "dc-typed-system-name";
+    typedName.type = "text";
+    typedName.maxLength = 200;
+    typedName.setAttribute("aria-describedby", "dc-typed-system-help");
+    var typedHelp = el("p", "dc-panel__note", "This transfer file did not provide a system name. Type one before you continue.");
+    typedHelp.id = "dc-typed-system-help";
+    typedWrap.appendChild(typedLab);
+    typedWrap.appendChild(typedName);
+    typedWrap.appendChild(typedHelp);
+    host.appendChild(typedWrap);
+
     var actions = el("div", "dc-actions");
-    var create = el("button", "btn btn--primary", CREATE_LABEL);
+    var create = el("button", "btn btn--primary", opts.createLabel || CREATE_LABEL);
     create.type = "button";
     create.id = "dc-preview-create";
     create.disabled = true;
@@ -1335,7 +1519,13 @@
     }
     function transferredModelReady() {
       var facts = selectedFacts();
-      return !!(facts.model && allowedValue(ADR_RT_MODELS, facts.model));
+      return !!(facts.model && destModelSet[facts.model] && facts.model !== "MIXED");
+    }
+    function systemNameReady() {
+      if (!opts.requireSystemName) return true;
+      var facts = selectedFacts();
+      if (facts.system && String(facts.system).trim()) return true;
+      return !!(typedName.value && typedName.value.trim());
     }
     function refresh() {
       var facts = selectedFacts();
@@ -1346,7 +1536,9 @@
         chooser.value = "";
         chooser.removeAttribute("aria-invalid");
       }
-      create.disabled = n === 0 || !modelReady;
+      var needTyped = !!opts.requireSystemName && !facts.system;
+      typedWrap.hidden = !needTyped;
+      create.disabled = n === 0 || !modelReady || !systemNameReady();
       if (opts.identityCollision) {
         var ackBox = document.getElementById("dc-identity-ack");
         if (ackBox && !ackBox.checked) create.disabled = true;
@@ -1360,6 +1552,7 @@
       else chooser.removeAttribute("aria-invalid");
       refresh();
     });
+    typedName.addEventListener("input", refresh);
     var ackBox = document.getElementById("dc-identity-ack");
     if (ackBox) ackBox.addEventListener("change", refresh);
     refresh();
@@ -1378,10 +1571,18 @@
         chosenModel = chooser.value;
         if (!chosenModel) {
           chooser.setAttribute("aria-invalid", "true");
-          setError(live, CHOOSER_INVALID, chooser);
+          setError(live, opts.chooserInvalid || CHOOSER_INVALID, chooser);
           return;
         }
         writerFacts.model = chosenModel;
+      }
+      if (opts.requireSystemName && !writerFacts.system) {
+        var typed = typedName.value.trim();
+        if (!typed || typed.length > 200 || UNSAFE_NAME_RE.test(typed)) {
+          setError(live, SYSTEM_NAME_REQUIRED, typedName);
+          return;
+        }
+        writerFacts.typedSystem = typed;
       }
       if (opts.identityCollision) {
         var ackNow = document.getElementById("dc-identity-ack");
@@ -1414,6 +1615,12 @@
       card.appendChild(el("p", null, "Context: " + (rep.context_id || "") + " revision " + (rep.context_revision || "")));
       card.appendChild(el("p", null, "Facts moved: " + ((rep.moved_facts || []).join(", ") || "(none)")));
       card.appendChild(el("p", null, "Omitted names: " + ((rep.omitted_fields || []).join(", ") || "(none)")));
+      if (rep.snapshot_id || rep.snapshot_time) {
+        var snapRep = "Snapshot reference: " + (rep.snapshot_id || "(none)");
+        if (rep.snapshot_time) snapRep += " at " + rep.snapshot_time;
+        snapRep += " (not checked for currency).";
+        card.appendChild(el("p", "dc-panel__note", snapRep));
+      }
       card.appendChild(el("p", "dc-panel__note",
         "Deleting a report leaves its destination record intact and cannot remove a downloaded context file."));
       var del = el("button", "btn btn--ghost", DELETE_REPORT_LABEL);
@@ -1437,14 +1644,55 @@
     }
   }
 
+  function serializeRecordStore(store) {
+    var items = {};
+    if (store && isPlainObject(store.items)) items = store.items;
+    return JSON.stringify({
+      activeId: store && typeof store.activeId === "string" ? store.activeId : "",
+      workingFromTransfer: !!(store && store.workingFromTransfer),
+      items: items
+    });
+  }
+
   function loadRecordStore(key) {
-    var data = readJsonKey(key);
-    if (!isPlainObject(data)) return { activeId: "", workingFromTransfer: false, items: {} };
+    var raw = null;
+    try {
+      raw = localStorage.getItem(key);
+    } catch (e) {
+      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true };
+    }
+    if (raw == null || raw === "") {
+      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: false };
+    }
+    var data;
+    try {
+      data = JSON.parse(raw);
+    } catch (e) {
+      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true };
+    }
+    if (!isPlainObject(data) || (data.items != null && !isPlainObject(data.items))) {
+      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true };
+    }
     var items = isPlainObject(data.items) ? data.items : {};
-    return {
+    var cleaned = {
       activeId: typeof data.activeId === "string" ? data.activeId : "",
       workingFromTransfer: !!data.workingFromTransfer,
       items: items
+    };
+    var extra = false;
+    ownNames(data).forEach(function (name) {
+      if (name !== "activeId" && name !== "workingFromTransfer" && name !== "items") extra = true;
+    });
+    if (extra) {
+      try {
+        localStorage.setItem(key, serializeRecordStore(cleaned));
+      } catch (e) { /* leave the stored list unchanged if rewrite cannot save */ }
+    }
+    return {
+      activeId: cleaned.activeId,
+      workingFromTransfer: cleaned.workingFromTransfer,
+      items: cleaned.items,
+      corrupt: false
     };
   }
 
@@ -1501,14 +1749,18 @@
     var cancel = el("button", "btn btn--ghost", opts.cancelLabel || CANCEL_LABEL);
     cancel.type = "button";
     cancel.id = "dc-confirm-cancel";
-    actions.appendChild(ok);
     actions.appendChild(cancel);
+    actions.appendChild(ok);
     dialog.appendChild(title);
     dialog.appendChild(message);
     dialog.appendChild(actions);
     document.body.appendChild(dialog);
 
     var settled = false;
+    var openedAt = Date.now();
+    function tooSoon() {
+      return Date.now() - openedAt < 400;
+    }
     function finish(accepted) {
       if (settled) return;
       settled = true;
@@ -1527,9 +1779,118 @@
       ev.preventDefault();
       finish(false);
     });
+    dialog.addEventListener("keydown", function (ev) {
+      if (ev.repeat && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      if (tooSoon() && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      if (ev.key !== "Tab") return;
+      var nodes = [cancel, ok];
+      var idx = nodes.indexOf(document.activeElement);
+      if (idx < 0) idx = 0;
+      if (ev.shiftKey) idx = idx <= 0 ? nodes.length - 1 : idx - 1;
+      else idx = idx >= nodes.length - 1 ? 0 : idx + 1;
+      ev.preventDefault();
+      nodes[idx].focus();
+    });
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "open");
-    try { ok.focus(); } catch (e) { /* ignore */ }
+    try { cancel.focus(); } catch (e) { /* ignore */ }
+  }
+
+  function confirmPreserveAction(opts) {
+    opts = opts || {};
+    if (typeof document === "undefined") return;
+    var existing = document.getElementById("dc-confirm-dialog");
+    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+    var dialog = el("dialog", "dc-confirm");
+    dialog.id = "dc-confirm-dialog";
+    dialog.setAttribute("aria-labelledby", "dc-confirm-title");
+    dialog.setAttribute("aria-describedby", "dc-confirm-message");
+    var title = el("h2", "dc-confirm__title", opts.title || "Replace open work");
+    title.id = "dc-confirm-title";
+    var message = el("p", "dc-confirm__message", opts.message || "");
+    message.id = "dc-confirm-message";
+    var status = el("p", "dc-live");
+    status.id = "dc-preserve-live";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    var actions = el("div", "dc-actions");
+    var download = el("button", "btn btn--ghost", opts.downloadLabel || "Download");
+    download.type = "button";
+    download.id = "dc-preserve-download";
+    var cancel = el("button", "btn btn--ghost", opts.cancelLabel || CANCEL_LABEL);
+    cancel.type = "button";
+    cancel.id = "dc-confirm-cancel";
+    var ok = el("button", "btn btn--primary", opts.replaceLabel || "Replace");
+    ok.type = "button";
+    ok.id = "dc-confirm-ok";
+    actions.appendChild(download);
+    actions.appendChild(cancel);
+    actions.appendChild(ok);
+    dialog.appendChild(title);
+    dialog.appendChild(message);
+    dialog.appendChild(status);
+    dialog.appendChild(actions);
+    document.body.appendChild(dialog);
+
+    var settled = false;
+    var openedAt = Date.now();
+    function tooSoon() {
+      return Date.now() - openedAt < 400;
+    }
+    function finish(accepted) {
+      if (settled) return;
+      settled = true;
+      try {
+        if (dialog.open && typeof dialog.close === "function") dialog.close();
+      } catch (e) { /* ignore */ }
+      if (dialog.parentNode) dialog.parentNode.removeChild(dialog);
+      if (accepted) afterCrossTabSync(function () {
+        if (opts.onReplace) opts.onReplace();
+      });
+      else if (opts.onCancel) opts.onCancel();
+    }
+    download.addEventListener("click", function () {
+      if (opts.onDownload) opts.onDownload();
+      status.textContent = DOWNLOAD_STARTED_NOTE;
+      try { cancel.focus(); } catch (e) { /* ignore */ }
+    });
+    cancel.addEventListener("click", function () { finish(false); });
+    ok.addEventListener("click", function () { finish(true); });
+    dialog.addEventListener("cancel", function (ev) {
+      ev.preventDefault();
+      finish(false);
+    });
+    dialog.addEventListener("keydown", function (ev) {
+      if (ev.repeat && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      if (tooSoon() && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      if (ev.key !== "Tab") return;
+      var nodes = [download, cancel, ok];
+      var idx = nodes.indexOf(document.activeElement);
+      if (idx < 0) idx = 1;
+      if (ev.shiftKey) idx = idx <= 0 ? nodes.length - 1 : idx - 1;
+      else idx = idx >= nodes.length - 1 ? 0 : idx + 1;
+      ev.preventDefault();
+      nodes[idx].focus();
+    });
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "open");
+    try { cancel.focus(); } catch (e) { /* ignore */ }
   }
 
   function attachStorageGuard(recordsKey, guard, onStale, extraKeys) {
@@ -1596,7 +1957,25 @@
     DELETE_REPORT_LABEL: DELETE_REPORT_LABEL,
     DELETE_RECORD_LABEL: DELETE_RECORD_LABEL,
     STALE_TAB_MESSAGE: STALE_TAB_MESSAGE,
+    STALE_RD_PREVIEW: STALE_RD_PREVIEW,
+    STALE_RD_REPLACE: STALE_RD_REPLACE,
+    STALE_RD_DOWNLOAD: STALE_RD_DOWNLOAD,
+    STALE_RD_UNDO: STALE_RD_UNDO,
+    STALE_RD_SAVE: STALE_RD_SAVE,
+    STALE_RD_RESET: STALE_RD_RESET,
+    PRESERVE_TM_MESSAGE: PRESERVE_TM_MESSAGE,
+    PRESERVE_RD_MESSAGE: PRESERVE_RD_MESSAGE,
+    DOWNLOAD_STARTED_NOTE: DOWNLOAD_STARTED_NOTE,
+    STORE_DAMAGED_MESSAGE: STORE_DAMAGED_MESSAGE,
     CHOOSER_INVALID: CHOOSER_INVALID,
+    CHOOSER_INVALID_TM: CHOOSER_INVALID_TM,
+    CHOOSER_INVALID_RD: CHOOSER_INVALID_RD,
+    CHOOSER_LABEL_TM: CHOOSER_LABEL_TM,
+    CHOOSER_LABEL_RD: CHOOSER_LABEL_RD,
+    CREATE_LABEL_TM: CREATE_LABEL_TM,
+    CREATE_LABEL_RD: CREATE_LABEL_RD,
+    RD_MIXED_NOTE: RD_MIXED_NOTE,
+    SYSTEM_NAME_REQUIRED: SYSTEM_NAME_REQUIRED,
     REPORTS_KEY: REPORTS_KEY,
     DUTIES_KEY: DUTIES_KEY,
     ADR_RECORDS_KEY: ADR_RECORDS_KEY,
@@ -1610,6 +1989,14 @@
     snapshotPresent: snapshotPresent,
     cleanAdrRecord: cleanAdrRecord,
     cleanRtRecord: cleanRtRecord,
+    cleanTmModel: cleanTmModel,
+    cleanRdAnswers: cleanRdAnswers,
+    emptyRdInputs: emptyRdInputs,
+    TM_MODELS: TM_MODELS,
+    RD_MODELS: RD_MODELS,
+    ADR_RT_MODELS: ADR_RT_MODELS,
+    CORE_MODELS: CORE_MODELS,
+    badgeForModel: badgeForModel,
     chosenAdrRtModel: chosenAdrRtModel,
     unassignedLayers: unassignedLayers,
     isProtectedRecord: isProtectedRecord,
@@ -1625,9 +2012,11 @@
     setWorkingBanner: setWorkingBanner,
     loadReports: loadReports,
     loadRecordStore: loadRecordStore,
+    serializeRecordStore: serializeRecordStore,
     createTabGuard: createTabGuard,
     attachStorageGuard: attachStorageGuard,
     confirmAction: confirmAction,
+    confirmPreserveAction: confirmPreserveAction,
     afterCrossTabSync: afterCrossTabSync,
     allowedValue: allowedValue,
     identityCollision: identityCollision,

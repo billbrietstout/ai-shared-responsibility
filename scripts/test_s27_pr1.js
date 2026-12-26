@@ -312,7 +312,7 @@ function unitTests() {
   snapModel.system.overlays_enabled = ["banking"];
   const snapMeta = TM.snapshotFromModel(snapModel);
   check("TM-EXP-01 snapshot id", snapMeta.snapshotId === "snap.dec01");
-  check("TM-EXP-01 snapshot time", snapMeta.snapshotTime === "2026-12-01T00:00:00Z");
+  check("TM-EXP-01 snapshot time not invented", snapMeta.snapshotTime == null);
   check("TM-EXP-01 overlay id", snapMeta.overlays.indexOf("banking") !== -1);
   const snapBuilt = buildFromFacts(TM.factsFromModel(snapModel).facts, {
     sourceArtifactType: "srf-threat-model",
@@ -324,11 +324,12 @@ function unitTests() {
     oversightVersion: null
   });
   check("TM-EXP-01 envelope ok", snapBuilt.ok, snapBuilt.error);
-  check("TM-EXP-01 envelope snapshot fields",
-    snapBuilt.ok &&
-    snapBuilt.envelope.identity.snapshot_id === "snap.dec01" &&
-    snapBuilt.envelope.identity.snapshot_time === "2026-12-01T00:00:00Z" &&
-    snapBuilt.envelope.identity.active_overlays.indexOf("banking") !== -1);
+  check("TM-EXP-01 envelope snapshot id",
+    snapBuilt.ok && snapBuilt.envelope.identity.snapshot_id === "snap.dec01");
+  check("TM-EXP-01 envelope snapshot time not invented",
+    snapBuilt.ok && snapBuilt.envelope.identity.snapshot_time == null);
+  check("TM-EXP-01 envelope overlay",
+    snapBuilt.ok && snapBuilt.envelope.identity.active_overlays.indexOf("banking") !== -1);
   check("TM-EXP-01 schema 1.1", snapBuilt.ok && snapBuilt.envelope.schema_version === "1.1");
 
   const adrExport = buildFromFacts({ system: "Fictional ADR", model: "AI-SaaS" }, {
@@ -664,7 +665,10 @@ async function browserTests(tmpDir, browser, base) {
   check("TM-EXP-01 preview shows snapshot id", snapText.indexOf("snap.dec01") !== -1);
   check("TM-EXP-01 preview shows snapshot time", snapText.indexOf("2026-12-01T00:00:00Z") !== -1);
   check("TM-EXP-01 preview shows overlay", snapText.indexOf("banking") !== -1);
-  check("TM-EXP-01 not checked for currency", snapText.indexOf("not checked for currency") !== -1);
+  check("TM-EXP-01 snapshot not checked for currency",
+    /Snapshot: snap\.dec01 at 2026-12-01T00:00:00Z \(not checked for currency\)/.test(snapText), snapText.slice(0, 400));
+  check("TM-EXP-01 overlay not checked for currency",
+    /Overlay names: banking \(not checked for currency\)/.test(snapText), snapText.slice(0, 400));
   await shot(snapPage, "s27-pr1-adr-snapshot-preview-1280.png");
   await snapPage.close();
 

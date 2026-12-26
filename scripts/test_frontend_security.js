@@ -3,13 +3,24 @@
 
 const fs = require("fs");
 const http = require("http");
+const os = require("os");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUPPETEER = path.join(ROOT, "tools/relationship-map/tests/node_modules/puppeteer-core");
 const Export = require(path.join(ROOT, "tools/redteam-scope/export-record.js"));
-const ARTIFACT_DIR = "/opt/cursor/artifacts";
+const ARTIFACT_DIR = process.env.FRONTEND_SECURITY_ARTIFACT_DIR
+  ? path.resolve(process.env.FRONTEND_SECURITY_ARTIFACT_DIR)
+  : fs.mkdtempSync(path.join(os.tmpdir(), "frontend-security-"));
+if (!process.env.FRONTEND_SECURITY_ARTIFACT_DIR) {
+  const tmpRoot = os.tmpdir();
+  if (ARTIFACT_DIR.indexOf(tmpRoot) !== 0) {
+    console.log("FAIL C3 artifact dir is not under the temporary folder");
+    process.exit(1);
+  }
+}
 const CSP = "default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'";
+const CSP_NO_ANALYTICS = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'";
 
 let failed = 0;
 function check(name, cond, detail) {
@@ -66,7 +77,10 @@ function toolPages() {
   function walk(dir) {
     fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
       const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
+      if (entry.isDirectory()) {
+        if (entry.name === "node_modules") return;
+        walk(full);
+      }
       else if (entry.name.endsWith(".html")) out.push(path.relative(ROOT, full).split(path.sep).join("/"));
     });
   }
@@ -128,7 +142,8 @@ async function main() {
   pages.forEach((rel) => {
     const html = fs.readFileSync(path.join(ROOT, rel), "utf8");
     const meta = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/);
-    check("CSP meta is present on " + rel, !!meta && meta[1] === CSP, meta ? meta[1] : "missing");
+    const expected = rel.indexOf("tools/opencre-mapping/") === 0 ? CSP_NO_ANALYTICS : CSP;
+    check("CSP meta is present on " + rel, !!meta && meta[1] === expected, meta ? meta[1] : "missing");
   });
 
   const prefixes = ["=1+1", "+1", "-1", "@cmd", "\t=1", "\r=1", "  =1+1", " \t+1"];
@@ -298,7 +313,12 @@ async function main() {
     const threatCsp = await cspHits(threat.page, threat.csp);
     check("ASR-SEC-05 threat model has no CSP violations", threatCsp.length === 0, threatCsp.join(" | "));
     check("threat model has no page errors", threat.errors.length === 0, threat.errors.join(" | "));
-    await threat.page.click('.tab[data-tab="details"]');
+    await threat.page.evaluate(() => {
+      const dlg = document.getElementById("dc-confirm-cancel");
+      if (dlg) dlg.click();
+      const tab = document.querySelector('.tab[data-tab="details"]');
+      if (tab) tab.click();
+    });
     await threat.page.screenshot({ path: path.join(ARTIFACT_DIR, "threat-model-1280.png") });
 
     const map = await openPage(browser, base + "/tools/relationship-map/?type=risk&node=directpromptinjection", 1280);

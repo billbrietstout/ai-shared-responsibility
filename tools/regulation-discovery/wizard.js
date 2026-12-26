@@ -28,6 +28,11 @@
   let lastResult = null;
   let storageBaseline = null;
   let storageStale = false;
+  let storageDamaged = false;
+  let storageListener = null;
+  let undoAnswers = null;
+  let undoWrittenRaw = null;
+  let sourceSystemName = '';
 
   function emptyState() {
     return {
@@ -1020,48 +1025,127 @@
 
   function isStorageStale() {
     if (storageStale) return true;
+    if (storageDamaged) return true;
     return readStorageRaw() !== storageBaseline;
+  }
+
+  function isStorageDamaged() {
+    return storageDamaged;
+  }
+
+  function staleCopy(kind) {
+    const DC = window.SrfDeploymentContext || {};
+    if (kind === 'preview') return DC.STALE_RD_PREVIEW || '';
+    if (kind === 'download') return DC.STALE_RD_DOWNLOAD || '';
+    if (kind === 'undo') return DC.STALE_RD_UNDO || '';
+    if (kind === 'reset') return DC.STALE_RD_RESET || '';
+    if (kind === 'save') return DC.STALE_RD_SAVE || '';
+    return DC.STALE_RD_REPLACE || '';
+  }
+
+  function showTransferLive(text) {
+    const n = document.getElementById('rd-transfer-live');
+    if (n) n.textContent = text || '';
+  }
+
+  function markStaleFromStorage() {
+    storageStale = true;
   }
 
   function wireStorageGuard() {
     if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
-    window.addEventListener("storage", function (ev) {
+    storageListener = function (ev) {
       if (!STORAGE_KEY) return;
-      if (ev.key === STORAGE_KEY || ev.key === null) storageStale = true;
+      if (ev.key === STORAGE_KEY || ev.key === null) markStaleFromStorage();
+    };
+    window.addEventListener("storage", storageListener);
+  }
+
+  function disableStorageListener() {
+    if (storageListener && typeof window.removeEventListener === "function") {
+      window.removeEventListener("storage", storageListener);
+      storageListener = null;
+    }
+  }
+
+  function answersPayload() {
+    return JSON.stringify({
+      step: state.step, maxStep: state.maxStep, inputs: state.inputs,
     });
   }
 
-  function persist() {
-    if (!STORAGE_KEY) return;
+  function answersDifferFromEmpty() {
+    const empty = emptyState();
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        step: state.step, maxStep: state.maxStep, inputs: state.inputs,
-      }));
-      storageBaseline = readStorageRaw();
+      return JSON.stringify({ step: state.step, maxStep: state.maxStep, inputs: state.inputs }) !==
+        JSON.stringify(empty);
     } catch (e) {
-      // quota or disabled storage — ignore
+      return true;
+    }
+  }
+
+  function persist() {
+    if (!STORAGE_KEY) return false;
+    if (storageDamaged) {
+      showTransferLive((window.SrfDeploymentContext && window.SrfDeploymentContext.STORE_DAMAGED_MESSAGE) || '');
+      return false;
+    }
+    const storedNow = readStorageRaw();
+    if (storageStale || storedNow !== storageBaseline) {
+      storageStale = true;
+      showTransferLive(staleCopy('save'));
+      return false;
+    }
+    const text = answersPayload();
+    try {
+      localStorage.setItem(STORAGE_KEY, text);
+      const got = localStorage.getItem(STORAGE_KEY);
+      if (got !== text) throw new Error('read-back mismatch');
+      storageBaseline = got;
+      storageStale = false;
+      hideUndoAfterEdit();
+      return true;
+    } catch (e) {
+      const quota = e && (e.name === 'QuotaExceededError' || e.code === 22);
+      showTransferLive(quota
+        ? 'Browser storage is full. Free browser storage and retry. No records were changed.'
+        : 'Could not save the new record. No records were changed. Free browser storage and retry.');
+      return false;
     }
   }
 
   function loadFromStorage() {
     if (!STORAGE_KEY) return;
+    storageDamaged = false;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) { reflectInputs(); return; }
+      if (!raw) { reflectInputs(); captureStorageBaseline(); return; }
       const parsed = JSON.parse(raw);
       if (parsed && isPlainObject(parsed.inputs)) {
         state.inputs = copyAllowlistedInputs(parsed.inputs);
         state.step = Math.max(1, Math.min(STEP_COUNT, parsed.step || 1));
         state.maxStep = Math.max(state.step, parsed.maxStep || 1);
+      } else {
+        storageDamaged = true;
+        showTransferLive((window.SrfDeploymentContext && window.SrfDeploymentContext.STORE_DAMAGED_MESSAGE) || '');
       }
     } catch (e) {
-      // corrupt — start fresh
+      storageDamaged = true;
+      showTransferLive((window.SrfDeploymentContext && window.SrfDeploymentContext.STORE_DAMAGED_MESSAGE) || '');
     }
     reflectInputs();
     captureStorageBaseline();
   }
 
   function exportJson() {
+    if (storageDamaged) {
+      showTransferLive((window.SrfDeploymentContext && window.SrfDeploymentContext.STORE_DAMAGED_MESSAGE) || '');
+      return;
+    }
+    if (isStorageStale()) {
+      showTransferLive(staleCopy('save'));
+      return;
+    }
     const blob = new Blob(
       [JSON.stringify(buildExportPayload(), null, 2)],
       { type: 'application/json' }
@@ -1080,6 +1164,16 @@
   function importJson(e) {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    if (storageDamaged) {
+      showTransferLive((window.SrfDeploymentContext && window.SrfDeploymentContext.STORE_DAMAGED_MESSAGE) || '');
+      e.target.value = '';
+      return;
+    }
+    if (isStorageStale()) {
+      showTransferLive(staleCopy('save'));
+      e.target.value = '';
+      return;
+    }
     if (file.size > NATIVE_IMPORT_MAX_BYTES) {
       alert('This file is larger than 1,048,576 bytes (1 mebibyte). Import did not read the file. This form was left unchanged.');
       e.target.value = '';
@@ -1093,10 +1187,14 @@
         if (message) {
           alert(message);
         } else {
-          state.inputs = copyAllowlistedInputs(parsed.inputs);
-          reflectInputs();
-          persist();
-          render();
+          if (isStorageStale()) {
+            showTransferLive(staleCopy('save'));
+          } else {
+            state.inputs = copyAllowlistedInputs(parsed.inputs);
+            reflectInputs();
+            persist();
+            render();
+          }
         }
       } catch (err) {
         alert('Could not parse that JSON file.');
@@ -1107,15 +1205,38 @@
   }
 
   function resetAll() {
+    if (storageDamaged) {
+      showTransferLive((window.SrfDeploymentContext && window.SrfDeploymentContext.STORE_DAMAGED_MESSAGE) || '');
+      return;
+    }
+    if (isStorageStale()) {
+      showTransferLive(staleCopy('reset'));
+      return;
+    }
     if (!confirm('Reset all answers?')) return;
+    if (isStorageStale()) {
+      showTransferLive(staleCopy('reset'));
+      return;
+    }
     Object.assign(state, emptyState());
-    try { if (STORAGE_KEY) localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    try {
+      if (STORAGE_KEY) localStorage.removeItem(STORAGE_KEY);
+      const got = localStorage.getItem(STORAGE_KEY);
+      if (got != null) throw new Error('read-back mismatch');
+    } catch (e) {
+      showTransferLive('Could not save the new record. No records were changed. Free browser storage and retry.');
+      return;
+    }
     captureStorageBaseline();
+    lastResult = null;
+    hideUndoAfterEdit();
+    sourceSystemName = '';
+    const ref = document.getElementById('rd-system-ref');
+    if (ref) { ref.hidden = true; ref.textContent = ''; }
     reflectInputs();
     render();
     document.getElementById('results').hidden = true;
     document.getElementById('btn-pdf').disabled = true;
-    lastResult = null;
   }
 
   function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
@@ -1316,11 +1437,107 @@
     doc.save(DATA.meta.pdfFilename);
   }
 
+  function hideUndoAfterEdit() {
+    if (!undoAnswers) return;
+    undoAnswers = null;
+    undoWrittenRaw = null;
+    const btn = document.getElementById('btn-undo-transfer');
+    if (btn) btn.hidden = true;
+  }
+
+  function clearResultsUi() {
+    lastResult = null;
+    const results = document.getElementById('results');
+    if (results) results.hidden = true;
+    const pdf = document.getElementById('btn-pdf');
+    if (pdf) pdf.disabled = true;
+  }
+
+  function downloadCurrentAnswers() {
+    if (storageDamaged) {
+      showTransferLive((window.SrfDeploymentContext && window.SrfDeploymentContext.STORE_DAMAGED_MESSAGE) || '');
+      return false;
+    }
+    if (isStorageStale()) {
+      showTransferLive(staleCopy('download'));
+      return false;
+    }
+    exportJson();
+    return true;
+  }
+
+  function applyTransferredAnswers(next, sourceName) {
+    if (storageDamaged) return false;
+    if (isStorageStale()) return false;
+    const previous = cloneState(state);
+    const prevResult = lastResult;
+    Object.assign(state, emptyState());
+    state.step = 1;
+    state.maxStep = 1;
+    state.inputs = copyAllowlistedInputs(next && next.inputs ? next.inputs : {});
+    const text = answersPayload();
+    try {
+      localStorage.setItem(STORAGE_KEY, text);
+      const got = localStorage.getItem(STORAGE_KEY);
+      if (got !== text) throw new Error('read-back mismatch');
+      storageBaseline = got;
+      storageStale = false;
+    } catch (e) {
+      try {
+        Object.assign(state, previous);
+      } catch (restoreErr) { /* ignore */ }
+      return false;
+    }
+    undoAnswers = previous;
+    undoWrittenRaw = text;
+    lastResult = null;
+    sourceSystemName = sourceName || '';
+    clearResultsUi();
+    reflectInputs();
+    render();
+    return true;
+  }
+
+  function undoTransfer() {
+    if (!undoAnswers) return false;
+    if (storageDamaged) return 'stale';
+    const now = readStorageRaw();
+    if (storageStale || now !== undoWrittenRaw) {
+      storageStale = true;
+      return 'stale';
+    }
+    Object.assign(state, cloneState(undoAnswers));
+    const text = answersPayload();
+    try {
+      localStorage.setItem(STORAGE_KEY, text);
+      const got = localStorage.getItem(STORAGE_KEY);
+      if (got !== text) throw new Error('read-back mismatch');
+      storageBaseline = got;
+      storageStale = false;
+    } catch (e) {
+      return false;
+    }
+    undoAnswers = null;
+    undoWrittenRaw = null;
+    lastResult = null;
+    sourceSystemName = '';
+    clearResultsUi();
+    reflectInputs();
+    render();
+    return true;
+  }
+
   window.SrfRegulationDiscoveryTransfer = {
     getInputs: function () { return cloneInputs(state.inputs); },
     isStorageStale: isStorageStale,
+    isStorageDamaged: isStorageDamaged,
     captureStorageBaseline: captureStorageBaseline,
     readStorageRaw: readStorageRaw,
+    disableStorageListener: disableStorageListener,
+    answersDifferFromEmpty: answersDifferFromEmpty,
+    downloadCurrentAnswers: downloadCurrentAnswers,
+    applyTransferredAnswers: applyTransferredAnswers,
+    undoTransfer: undoTransfer,
     storageKey: function () { return STORAGE_KEY; }
   };
 
