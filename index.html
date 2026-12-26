@@ -773,6 +773,99 @@
         .layers__header { flex-direction: column; align-items: flex-start; }
         .layers__header p { text-align: left; }
       }
+
+      /* ── Core model in 30 seconds (TF-H1) ──────────────────────── */
+      .core-model {
+        padding: var(--sp-8) 0;
+        background: var(--surface);
+        border-bottom: 1px solid var(--slate-200);
+      }
+      .core-model:focus { outline: none; }
+      .core-model:focus-visible { box-shadow: var(--focus-ring); }
+      .core-model__inner {
+        max-width: var(--max-w);
+        margin-inline: auto;
+        padding-inline: var(--page-pad);
+        min-width: 0;
+      }
+      .core-model__title {
+        font-family: var(--font-display);
+        font-size: var(--text-xl);
+        font-weight: 600;
+        color: var(--ink);
+        margin: 0 0 var(--sp-5);
+        line-height: var(--leading-snug);
+      }
+      .core-model ol {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--sp-4);
+        counter-reset: core-step;
+      }
+      .core-model li {
+        counter-increment: core-step;
+        min-width: 0;
+        background: var(--paper);
+        border: 1px solid var(--slate-200);
+        padding: var(--sp-5);
+        display: flex;
+        flex-direction: column;
+        gap: var(--sp-3);
+      }
+      .core-model li::before {
+        content: counter(core-step);
+        font-size: var(--text-xs);
+        font-weight: 700;
+        color: var(--cosai-blue);
+        border: 1px solid var(--cosai-blue-soft);
+        border-radius: 999px;
+        width: 1.75rem;
+        height: 1.75rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .core-model li p {
+        font-size: var(--text-sm);
+        color: var(--slate-600);
+        line-height: var(--leading-normal);
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .core-model li p:first-of-type { color: var(--ink); }
+      .core-model strong {
+        color: var(--ink);
+        font-weight: 700;
+      }
+      .core-model a {
+        font-weight: 700;
+        color: var(--cosai-blue);
+        text-decoration: none;
+        border-bottom: 1px solid var(--cosai-blue-soft);
+        overflow-wrap: anywhere;
+      }
+      .core-model a:hover {
+        border-bottom-color: var(--cosai-blue);
+        text-decoration: none;
+      }
+      .core-model a:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+        border-radius: var(--radius-sm);
+      }
+      .core-model__shortcut {
+        margin: var(--sp-5) 0 0;
+        font-size: var(--text-sm);
+        color: var(--slate-600);
+      }
+      @media (max-width: 760px) {
+        .core-model ol { grid-template-columns: 1fr; }
+        .core-model li { padding: var(--sp-4); }
+      }
     </style>
   
     <script type="application/ld+json">
@@ -1072,6 +1165,27 @@
             <a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener">Download V1.0 PDF →</a>
           </div>
 
+        </div>
+      </section>
+
+      <section class="core-model" id="core-model" aria-labelledby="core-model-heading" data-llm="core-model-in-30-seconds" tabindex="-1">
+        <div class="core-model__inner">
+          <h2 class="core-model__title" id="core-model-heading">The core model in 30 seconds</h2>
+          <ol>
+            <li>
+              <p><strong>Operating model.</strong> How you get your AI sets who carries which duties. The SRF names four: AI-SaaS, AI-PaaS, Agent-PaaS, and IaaS.</p>
+              <p><a href="/operating-models/">Compare the four operating models</a></p>
+            </li>
+            <li>
+              <p><strong>Five layers.</strong> L1 AI Business &amp; Usage, L2 AI Information, L3 AI Application, L4 AI Platform, L5 AI Model Provider.</p>
+              <p><a href="#layers-heading">See the five layers</a></p>
+            </li>
+            <li>
+              <p><strong>Accountability.</strong> Exactly one accountable party per component. A component is something someone owns; a layer is where it sits.</p>
+              <p><a href="/start/what-you-know/">Read the plain-language introduction</a></p>
+            </li>
+          </ol>
+          <p class="core-model__shortcut">Already know the model? <a href="/tools/">Go to Tools &amp; Explorers</a></p>
         </div>
       </section>
 

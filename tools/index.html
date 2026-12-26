@@ -187,6 +187,66 @@
       @media (max-width: 580px) {
         .tool-grid { grid-template-columns: 1fr; }
       }
+
+      /* How the tools fit the core model (TF-T1) */
+      .tools-orient {
+        margin: 0 0 var(--sp-10);
+        padding: var(--sp-5);
+        background: var(--surface);
+        border: 1px solid var(--slate-200);
+        max-width: 100%;
+        min-width: 0;
+      }
+      .tools-orient__title {
+        font-size: var(--text-lg);
+        font-weight: 700;
+        color: var(--slate-900);
+        letter-spacing: -0.02em;
+        margin: 0 0 var(--sp-4);
+        line-height: var(--leading-snug);
+      }
+      .tools-orient p,
+      .tools-orient li {
+        font-size: var(--text-sm);
+        color: var(--slate-600);
+        line-height: var(--leading-normal);
+        overflow-wrap: anywhere;
+      }
+      .tools-orient p {
+        margin: 0 0 var(--sp-4);
+        max-width: 46rem;
+      }
+      .tools-orient ul {
+        margin: 0 0 var(--sp-4);
+        padding-left: 1.25rem;
+        max-width: 46rem;
+      }
+      .tools-orient li { margin: 0 0 var(--sp-2); }
+      .tools-orient li:last-child { margin-bottom: 0; }
+      .tools-orient strong {
+        color: var(--slate-900);
+        font-weight: 700;
+      }
+      .tools-orient a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-weight: 700;
+        color: var(--cosai-blue);
+        text-decoration: none;
+        border-bottom: 1px solid var(--cosai-blue-soft);
+        overflow-wrap: anywhere;
+      }
+      .tools-orient a:hover {
+        border-bottom-color: var(--cosai-blue);
+        text-decoration: none;
+      }
+      .tools-orient a:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+        border-radius: var(--radius-sm);
+      }
+      .tools-orient__shortcut { margin: 0; }
     </style>
   
     <script type="application/ld+json">
@@ -272,6 +332,20 @@
     </header>
 
     <main id="main" class="page-body" data-llm="tools">
+
+      <section class="tools-orient" id="tools-core-model" aria-labelledby="tools-orient-heading" data-llm="how-the-tools-fit-the-core-model">
+        <h2 class="tools-orient__title" id="tools-orient-heading">How the tools fit the core model</h2>
+        <p>
+          Start with your <strong>operating model</strong>, find the <strong>layers</strong> involved, and name <strong>one accountable party per component</strong>. Then use a tool to check the result.
+        </p>
+        <ul>
+          <li>Tools that share a deployment context file carry facts such as the operating model from one tool to the next.</li>
+          <li>Other tools each answer one question, such as which controls, policies, vendors, or requirements apply.</li>
+        </ul>
+        <p class="tools-orient__shortcut">
+          New here? <a href="/#core-model">Read the core model in 30 seconds</a> or <a href="/start/what-you-know/">start with the plain-language introduction</a>.
+        </p>
+      </section>
 
       <!-- ── Tools that share a deployment context file ──── -->
       <section class="tools-section" aria-labelledby="shared-context-heading" data-llm="shared-context">
