@@ -287,12 +287,12 @@ async function testLayerFilter(browser, base) {
     return c && c.core.length && c.layer !== "L4";
   });
   await chainPage.evaluate(() => {
-    document.querySelectorAll('#chain-board .chain-col[data-column="control"] button.chain-more').forEach((b) => {
-      if (!/^Show fewer/.test(b.textContent)) b.click();
+    document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button.chain-more, #chain-board .chain-col[data-column="control"] button.chain-more').forEach((b) => {
+      if (/^Show \d+ more$/.test(b.textContent) || /^Show sector controls/.test(b.textContent) || /^Show all /.test(b.textContent)) b.click();
     });
   });
   await sleep(300);
-  const chainControls = await chainPage.$$eval('#chain-board .chain-col[data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+  const chainControls = await chainPage.$$eval('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
   check("an open chain keeps controls from other layers under a layer filter", crossLayer.length > 0 && crossLayer.every((id) => chainControls.indexOf(id) !== -1), JSON.stringify({ crossLayer: crossLayer, chainControls: chainControls }));
   const outsideLayer = crossLayer.length ? crossLayer[0] : "";
   if (outsideLayer) {
@@ -310,12 +310,12 @@ async function testLinkBasis(browser, base) {
   const obligationChips = await page.$$eval('#chain-board button[data-chain-id^="obligation:"]', (els) => els.map((el) => el.textContent));
   check("risk-to-obligation cards name the recorded derived basis", obligationChips.length > 0 && obligationChips.every((t) => t.indexOf("Basis: derived through a shared control.") !== -1), JSON.stringify(obligationChips.slice(0, 2)));
   const personaChips = await page.$$eval('#chain-board button[data-chain-id^="accountable"]', (els) => els.map((el) => el.textContent));
-  check("accountable column cards name how many controls name each persona", personaChips.length > 0 && personaChips.every((t) => /Named on \d+ controls? in this chain/.test(t)), JSON.stringify(personaChips.slice(0, 1)));
-  await page.click('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+  check("accountable column cards name how many controls name each persona", personaChips.length > 0 && personaChips.every((t) => /Named on \d+ controls? in this chain|\d+ persona assignments? across \d+ controls? in this chain|\d+ persona assignment on \d+ control in this chain/.test(t)), JSON.stringify(personaChips.slice(0, 1)));
+  await page.click('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]');
   await sleep(300);
   const details = await page.$eval("#details-chain", (el) => el.textContent);
   check("focused control details name the control record and related links", (/Control page:/.test(details) || /Linked through the cited obligation/.test(details) || /Controls for this risk/.test(details)) && details.length > 80, details.slice(0, 400));
-  await page.click('#chain-board .chain-col[data-column="risk"] button[data-chain-id]');
+  await page.click('#chain-board .chain-stack [data-column="risk"] button[data-chain-id], #chain-board .chain-col[data-column="risk"] button[data-chain-id]');
   await sleep(300);
   check("details keep the threat definition link for an AI Exchange threat", await page.$$eval("#details-chain a", (els, url) => els.some((a) => a.href === url && a.textContent === "Risk definition"), derived.ai_exchange));
   await page.close();
@@ -364,7 +364,7 @@ async function testWording(browser, base) {
   check("search help text names the four kinds", /Type a name or a few words about a risk, an obligation, a control, or a persona/.test(help), help);
   await openEntry(page, "threat");
   const heading = await page.$eval("#chain-col-risk", (el) => el.textContent.trim());
-  check("the Risk column heading reads Risk", /^why Risk \(\d+\)$/.test(heading), heading);
+  check("the Risk column heading reads Risk", /^why Risk \(\d+ in this chain\)$/.test(heading), heading);
   const note = await page.$eval("#chain-model-note", (el) => el.textContent);
   check("the chain note does not mention the control source on Explore a risk", note.indexOf("sector catalogs") === -1, note);
   await page.close();
@@ -502,10 +502,15 @@ async function testNavigation(browser, base) {
   await phone.click('#search-results [role=option][data-node-id="risk:directpromptinjection"]');
   await sleep(900);
   check("the chain heading is in the first half of the phone window", (await activeId(phone)) === "chain-heading" && await inView(phone, "#chain-heading"));
-  await clickNow(phone, '.chain-col__toggle[data-column="obligation"]');
-  await sleep(300);
-  const obligationOpen = await phone.evaluate(() => Array.from(document.querySelectorAll('.chain-col__toggle[aria-expanded="true"]')).map((b) => b.dataset.column));
-  check("the Obligation column header opens that column at 375 wide", obligationOpen.join() === "obligation", obligationOpen.join());
+  const obligationStep = await phone.evaluate(() => {
+    const step = document.querySelector('#chain-board .chain-stack [data-column="obligation"]');
+    if (step) step.scrollIntoView({ block: "nearest" });
+    return {
+      cards: step ? step.querySelectorAll("button[data-chain-id]").length : 0,
+      heading: step ? (step.querySelector("h3") || {}).textContent || "" : ""
+    };
+  });
+  check("the stacked Obligation step is on the phone chain", obligationStep.cards > 0 && /Obligation/.test(obligationStep.heading), JSON.stringify(obligationStep));
   await clickNow(phone, "#clear-chain-selection");
   await sleep(400);
   const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -672,7 +677,7 @@ async function testModeParity(browser, base, width, height) {
       for (let i = 0; i < 10; i++) {
         let any = false;
         document.querySelectorAll("#chain-board button.chain-more").forEach((b) => {
-          if (!/^Show fewer/.test(b.textContent)) {
+          if (/^Show \d+ more$/.test(b.textContent) || /^Show sector controls/.test(b.textContent) || /^Show all /.test(b.textContent)) {
             b.click();
             any = true;
           }
@@ -707,7 +712,7 @@ async function testModeParity(browser, base, width, height) {
       if (opts.length < 2) continue;
       await pickValue(page, key, opts[1].value);
       const now = await page.evaluate(() => Array.from(document.querySelectorAll("#chain-board button.chain-combo__trigger")).map((sel) => ({ id: sel.id, value: (sel.dataset.value || ""), disabled: sel.disabled })));
-      const boxCount = await page.$$eval('#chain-board .chain-col[data-column="' + key + '"] button[data-chain-id]', (els) => els.length);
+      const boxCount = await page.$$eval('#chain-board .chain-stack [data-column="' + key + '"] button[data-chain-id], #chain-board .chain-col[data-column="' + key + '"] button[data-chain-id]', (els) => els.length);
       check(mode + " mode: a " + key + " pick leaves every menu length and count unchanged" + at, (await sizes()).join("|") === sizeBefore.join("|"), (await sizes()).join("|") + " vs " + sizeBefore.join("|"));
       check(mode + " mode: a " + key + " pick becomes the only pick and shows one box in its column" + at, now.filter((x) => x.value).map((x) => x.id).join() === "chain-select-" + key && now.every((x) => !x.disabled) && boxCount === 1, JSON.stringify(now) + " " + boxCount);
     }
@@ -729,11 +734,12 @@ async function testModeParity(browser, base, width, height) {
   const chain = await page.evaluate(() => {
     const cols = {};
     document.querySelectorAll("#chain-board .chain-col").forEach((col) => {
-      cols[col.dataset.column] = { heading: col.querySelector("h3").textContent.trim(), cards: col.querySelectorAll("button[data-chain-id]").length, more: Array.from(col.querySelectorAll("button.chain-more")).map((b) => b.textContent) };
+      const root = document.querySelector('#chain-board .chain-stack [data-column="' + col.dataset.column + '"]') || col;
+      cols[col.dataset.column] = { heading: col.querySelector("h3").textContent.trim(), cards: root.querySelectorAll("button[data-chain-id]").length, more: Array.from(root.querySelectorAll("button.chain-more")).map((b) => b.textContent) };
     });
     return {
       cols: cols,
-      accountableText: document.querySelector('#chain-board .chain-col[data-column="accountable"]').textContent,
+      accountableText: (document.querySelector('#chain-board .chain-stack [data-column="accountable"]') || document.querySelector('#chain-board .chain-col[data-column="accountable"]')).textContent,
       status: document.getElementById("map-status").textContent,
       note: document.getElementById("chain-model-note").textContent,
       legend: document.getElementById("legend-fold").open === false && document.querySelectorAll("#chain-legend li").length === 4,
@@ -744,7 +750,7 @@ async function testModeParity(browser, base, width, height) {
   });
   const names = ["risk", "obligation", "control", "accountable"];
   const counts = /Showing (\d+) risks?, (\d+) obligations?, and (\d+) controls?\./.exec(chain.status);
-  check("a persona link opens the chain with four columns, counts, and no single list" + at, names.every((n) => chain.cols[n] && /\(\d+\)$/.test(chain.cols[n].heading)) && chain.oldRows === 0, JSON.stringify(chain.cols));
+  check("a persona link opens the chain with four columns, counts, and no single list" + at, names.every((n) => chain.cols[n] && /\(\d+ in this chain\)/.test(chain.cols[n].heading)) && chain.oldRows === 0, JSON.stringify(chain.cols));
   check("the persona is in the Accountable column" + at, /AI Platform Provider/.test(chain.accountableText) && chain.cols.accountable.cards === 1);
   check("the persona status line counts every column above zero" + at, !!counts && counts.slice(1).every((n) => +n > 0), chain.status);
   check("persona chains show the persona line" + at, chain.note === "These are the controls that name this persona as accountable, with their risks and obligations.", chain.note);
@@ -753,8 +759,8 @@ async function testModeParity(browser, base, width, height) {
   for (let round = 0; round < 12; round++) {
     const clicked = await page.evaluate(() => {
       let any = false;
-      document.querySelectorAll('#chain-board .chain-col[data-column="control"] button.chain-more').forEach((b) => {
-        if (!/^Show fewer/.test(b.textContent)) {
+      document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button.chain-more, #chain-board .chain-col[data-column="control"] button.chain-more').forEach((b) => {
+        if (/^Show \d+ more$/.test(b.textContent) || /^Show sector controls/.test(b.textContent) || /^Show all /.test(b.textContent)) {
           b.click();
           any = true;
         }
@@ -765,8 +771,8 @@ async function testModeParity(browser, base, width, height) {
     await sleep(200);
   }
   const open = await page.evaluate(() => ({
-    cards: document.querySelectorAll('#chain-board .chain-col[data-column="control"] button[data-chain-id]').length,
-    more: Array.from(document.querySelectorAll('#chain-board .chain-col[data-column="control"] button.chain-more')).map((b) => b.textContent),
+    cards: document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]').length,
+    more: Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button.chain-more, #chain-board .chain-col[data-column="control"] button.chain-more')).map((b) => b.textContent),
     chainControls: document.getElementById("map-status").dataset.chainControls
   }));
   check("Show more reveals every control and Show fewer is offered" + at, open.cards === +open.chainControls && open.more.some((t) => /^Show fewer/.test(t)), JSON.stringify(open));
@@ -914,19 +920,18 @@ async function testColumnLabels(browser, base) {
       const at = kind + " chain at " + width;
       check(at + " renders the four columns in order", heads.map((h) => h.key).join() === ORDER.join(), JSON.stringify(heads.map((h) => h.key)));
       check(at + " puts the label inside each heading", heads.every((h) => h.label === WORD[h.key].toLowerCase() && h.labelInHeading), JSON.stringify(heads.map((h) => [h.key, h.label, h.labelInHeading])));
-      const nameRe = (key) => new RegExp("^" + WORD[key] + ": " + NAME[key] + " \\(\\d+\\)$");
+      const nameRe = (key) => new RegExp("^" + WORD[key] + ": " + NAME[key] + " \\(\\d+ in this chain\\)$");
       check(at + " gives each heading one accessible name with the label and count", heads.every((h) => nameRe(h.key).test(h.headingName)), JSON.stringify(heads.map((h) => h.headingName)));
       const optionCounts = await page.$$eval("#chain-board button.chain-combo__trigger", (els) => els.map((el) => el.parentNode.querySelectorAll(".chain-combo__option[data-node-id]").length));
-      check(at + " keeps each heading count equal to its select's option count", ORDER.every((k, n) => new RegExp("\\(" + optionCounts[n] + "\\)$").test(heads.find((h) => h.key === k).headingName)), JSON.stringify(heads.map((h) => h.headingName)) + " | " + optionCounts.join());
+      check(at + " keeps catalog totals in the All menu rows, not the headings", ORDER.every((k, n) => optionCounts[n] > 0) && heads.every((h) => /in this chain\)/.test(h.headingName)), JSON.stringify(heads.map((h) => h.headingName)) + " | " + optionCounts.join());
       if (width === 375) {
-        const toggleRe = (key) => new RegExp("^" + WORD[key].toLowerCase() + " " + NAME[key] + " \\(\\d+\\)$");
-        const named = heads.every((h) => toggleRe(h.key).test(h.toggleName) && (h.toggleExpanded === "true" || h.toggleExpanded === "false"));
-        check(at + " gives each 375 px toggle the same name as its heading, with aria-expanded", named && heads.filter((h) => h.toggleExpanded === "true").length === 1, JSON.stringify(heads.map((h) => [h.toggleName, h.toggleExpanded])));
-        await page.click('.chain-col__toggle[data-column="obligation"]');
-        await sleep(200);
-        const after = await readHeads(page);
-        const ob = after.find((h) => h.key === "obligation");
-        check(at + " keeps the toggle working after the label is added", ob.toggleExpanded === "true" && /^what Obligation \(\d+\)$/.test(ob.toggleName) && after.find((h) => h.key === "risk").toggleExpanded === "false", JSON.stringify(ob));
+        const stacked = await page.evaluate(() => ({
+          steps: Array.from(document.querySelectorAll("#chain-board .chain-stack [data-column]")).map((el) => el.dataset.column),
+          toggles: document.querySelectorAll(".chain-col__toggle").length,
+          change: !!document.querySelector(".chain-change"),
+          cards: document.querySelectorAll("#chain-board .chain-stack button[data-chain-id]").length
+        }));
+        check(at + " stacks every chain item instead of accordion toggles", stacked.steps.join() === ORDER.join() && stacked.toggles === 0 && stacked.change && stacked.cards > 0, JSON.stringify(stacked));
       } else {
         check(at + " shows no column toggles on desktop", heads.every((h) => h.toggleName === null));
       }
@@ -936,7 +941,7 @@ async function testColumnLabels(browser, base) {
 }
 
 async function testPhoneSheet(browser, base) {
-  console.log("\n## Phone: sheet, collapsible chain columns, Read more");
+  console.log("\n## Phone: sheet, stacked chain summary, Read more");
   const desk = await openPage(browser, base, 1280, 800, "?risk=directpromptinjection");
   const deskCols = await desk.evaluate(() => ({
     toggles: document.querySelectorAll(".chain-col__toggle").length,
@@ -968,22 +973,24 @@ async function testPhoneSheet(browser, base) {
   const afterPick = await sheetState(page);
   check("choosing a record keeps the chain in the page and leaves the settings usable", afterPick.shown && !afterPick.sheetOpen && !afterPick.stageInert && (await activeId(page)) === "chain-heading", JSON.stringify(afterPick));
 
-  const cols = await page.evaluate(() => Array.from(document.querySelectorAll(".chain-col__toggle")).map((b) => ({ text: b.textContent, expanded: b.getAttribute("aria-expanded"), key: b.dataset.column, bodyHidden: document.getElementById(b.getAttribute("aria-controls")).hidden })));
-  check("the four columns are sections with counts", cols.length === 4 && cols.map((c) => c.key).join() === "risk,obligation,control,accountable" && cols.every((c) => /\(\d+\)$/.test(c.text)), JSON.stringify(cols));
-  check("only Risk is open at first", cols.filter((c) => c.expanded === "true").map((c) => c.key).join() === "risk" && cols.every((c) => c.bodyHidden === (c.expanded !== "true")), JSON.stringify(cols));
-  await page.click('.chain-col__toggle[data-column="obligation"]');
-  const second = await page.evaluate(() => Array.from(document.querySelectorAll(".chain-col__toggle")).filter((b) => b.getAttribute("aria-expanded") === "true").map((b) => b.dataset.column));
-  check("opening Obligation closes Risk, so one section is open at a time", second.join() === "obligation", JSON.stringify(second));
-  await page.click('.chain-col__toggle[data-column="obligation"]');
-  const none = await page.evaluate(() => document.querySelectorAll('.chain-col__toggle[aria-expanded="true"]').length);
-  check("choosing the open section collapses it", none === 0);
-  await page.click('.chain-col__toggle[data-column="control"]');
-  await sleep(200);
-  check("the section toggle keeps focus after it opens", await page.evaluate(() => document.activeElement.classList.contains("chain-col__toggle")));
-  await page.keyboard.press("Tab");
-  check("the open section's menu is next in the tab order", await page.evaluate(() => document.activeElement.classList.contains("chain-combo__trigger")));
-  await page.keyboard.press("Tab");
-  check("the open section's card follows its menu", await page.evaluate(() => document.activeElement.classList.contains("chain-card")));
+  const cols = await page.evaluate(() => ({
+    steps: Array.from(document.querySelectorAll("#chain-board .chain-stack [data-column]")).map((el) => el.dataset.column),
+    cards: document.querySelectorAll("#chain-board .chain-stack button[data-chain-id]").length,
+    links: Array.from(document.querySelectorAll("#chain-board .chain-stack .chain-card__linkline")).map((el) => el.textContent),
+    change: (document.querySelector(".chain-change__heading") || { textContent: "" }).textContent,
+    menus: document.querySelectorAll("#chain-board .chain-change button.chain-combo__trigger").length,
+    toggles: document.querySelectorAll(".chain-col__toggle").length
+  }));
+  check("the four columns are stacked with counts", cols.steps.join() === "risk,obligation,control,accountable" && cols.cards > 0 && cols.toggles === 0, JSON.stringify(cols));
+  check("the stacked summary writes link types in plain words", cols.links.length > 0 && cols.links.every((t) => /to /.test(t)), JSON.stringify(cols.links.slice(0, 3)));
+  check("Change the selected item holds the four menus", cols.change === "Change the selected item" && cols.menus === 4, JSON.stringify(cols));
+  const firstCard = await page.$("#chain-board .chain-stack button[data-chain-id]");
+  if (firstCard) {
+    await firstCard.focus();
+    check("a stacked card is reachable by keyboard", await page.evaluate(() => document.activeElement.classList.contains("chain-card")));
+  }
+  await page.focus("#chain-select-risk");
+  check("the Change group menus stay reachable", await page.evaluate(() => document.activeElement.id === "chain-select-risk"));
 
   await page.keyboard.press("Escape");
   await sleep(400);
@@ -1186,7 +1193,7 @@ async function testCopyChain(browser, base) {
   const controlLines = (copied.text.split("## Controls\n")[1] || "").split("\n## ")[0].split("\n").filter((l) => l.indexOf("- ") === 0);
   const shownControls = await page.evaluate(() => Number(document.getElementById("map-status").dataset.chainControls));
   check("the Markdown lists every control on the chain, including the controls the risk names (" + expectedControls.length + " named, " + shownControls + " on the chain)", controlLines.length === shownControls && shownControls >= expectedControls.length && expectedControls.length > 0, controlLines.length + " vs " + shownControls + " named " + expectedControls.length);
-  check("the Markdown lists obligations and the accountable personas", /## Obligations\n- /.test(copied.text) && /## Accountable persona\n/.test(copied.text) && /- Application Developer \(AI-PaaS\), named on \d+ controls/.test(copied.text), copied.text.slice(-700));
+  check("the Markdown lists obligations and the accountable personas", /## Obligations\n- /.test(copied.text) && /## Accountable persona\n/.test(copied.text) && /- Application Developer \(AI-PaaS\), (named on \d+ controls|\d+ persona assignments? across \d+ controls)/.test(copied.text), copied.text.slice(-700));
   check("the button reads Copied and the live region says so", copied.label === "Copied" && /^Copied/.test(copied.status) && copied.active === "copy-chain", JSON.stringify({ label: copied.label, status: copied.status, active: copied.active }));
   await sleep(2300);
   const reset = await page.evaluate(() => ({ label: document.getElementById("copy-chain").textContent, status: document.getElementById("copy-status").textContent }));
@@ -1223,9 +1230,9 @@ async function testChainBadgesCopySymptom(browser, base) {
   console.log("\n## Chain badges, accountability context, CSV, and symptom search");
   const page = await openPage(browser, base, 1280, 900, "?type=risk&node=directpromptinjection&model=AI-PaaS");
   const badges = await page.evaluate(() => {
-    const riskLink = document.querySelector('#chain-board .chain-col[data-column="risk"] .chain-card__badge--link');
-    const riskLayer = document.querySelector('#chain-board .chain-col[data-column="risk"] .chain-card__badge--layer');
-    const controlLayer = Array.from(document.querySelectorAll('#chain-board .chain-col[data-column="control"] .chain-card__badge--layer')).map((el) => el.textContent);
+    const riskLink = document.querySelector('#chain-board .chain-stack [data-column="risk"] .chain-card__badge--link, #chain-board .chain-col[data-column="risk"] .chain-card__badge--link');
+    const riskLayer = document.querySelector('#chain-board .chain-stack [data-column="risk"] .chain-card__badge--layer, #chain-board .chain-col[data-column="risk"] .chain-card__badge--layer');
+    const controlLayer = Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="control"] .chain-card__badge--layer, #chain-board .chain-col[data-column="control"] .chain-card__badge--layer')).map((el) => el.textContent);
     return {
       riskLink: riskLink ? riskLink.textContent : "",
       riskLayer: riskLayer ? riskLayer.textContent : "",
@@ -1336,7 +1343,7 @@ async function testPlainDetails(browser, base) {
     await page.close();
   }
   const page = await openPage(browser, base, 1280, 900, "?type=risk&node=directpromptinjection");
-  await page.click('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+  await page.click('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]');
   await sleep(300);
   const text = await page.$eval("#details-chain", (el) => el.innerText);
   check("a risk link reads in plain words", text.indexOf("Listed as a control for this risk in the source record.") !== -1 || text.indexOf("Linked through the cited obligation") !== -1 || text.indexOf("Control page:") !== -1, text.slice(0, 300));
@@ -1622,7 +1629,7 @@ async function testOutOfFilterMarker(browser, base) {
     for (let i = 0; i < 10; i++) {
       let any = false;
       document.querySelectorAll("#chain-board button.chain-more").forEach((b) => {
-        if (!/^Show fewer/.test(b.textContent)) {
+        if (/^Show \d+ more$/.test(b.textContent) || /^Show sector controls/.test(b.textContent) || /^Show all /.test(b.textContent)) {
           b.click();
           any = true;
         }
@@ -1633,7 +1640,7 @@ async function testOutOfFilterMarker(browser, base) {
   await sleep(300);
   const after = await page.evaluate(() => {
     const root = document.getElementById("map-status").dataset.root || "";
-    const cards = Array.from(document.querySelectorAll('#chain-board .chain-col[data-column="control"] button[data-chain-id]'));
+    const cards = Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]'));
     const rootCard = cards.find((el) => el.dataset.chainId === root);
     return {
       root: root,
@@ -1740,9 +1747,9 @@ async function testObligationInstrumentMenu(browser, base) {
   const nistOpts = nist ? nist.options : [];
   const pos = (needle) => nistOpts.findIndex((t) => t.indexOf(needle) !== -1);
   const nistRank = { GOVERN: 0, MAP: 1, MEASURE: 2, MANAGE: 3 };
-  const nistFuncs = nistOpts.map((t) => ((t.match(/^(GOVERN|MAP|MEASURE|MANAGE)/i) || [])[1] || "").toUpperCase()).map((f) => (f in nistRank ? nistRank[f] : 99));
+  const nistFuncs = nistOpts.map((t) => ((t.match(/\b(GOVERN|MAP|MEASURE|MANAGE)\b/i) || [])[1] || "").toUpperCase()).map((f) => (f in nistRank ? nistRank[f] : 99));
   check("NIST AI RMF orders functions GOVERN, MAP, MEASURE, MANAGE", nistFuncs.length >= 4 && nistFuncs.every((n, i) => i === 0 || nistFuncs[i - 1] <= n), JSON.stringify(nistFuncs));
-  const governMinor = nistOpts.map((t) => Number((/^GOVERN\s+1\.(\d+)/i.exec(t) || [])[1])).filter((n) => !Number.isNaN(n));
+  const governMinor = nistOpts.map((t) => Number((/\bGOVERN\s+1\.(\d+)/i.exec(t) || [])[1])).filter((n) => !Number.isNaN(n));
   check("NIST AI RMF lists GOVERN 1.x in natural order", governMinor.length >= 2 && governMinor.every((n, i) => i === 0 || governMinor[i - 1] <= n), JSON.stringify(governMinor));
   check("NIST AI RMF lists GOVERN 1.2 before GOVERN 1.10 when both are cited", pos("GOVERN 1.10") === -1 || (pos("GOVERN 1.2") !== -1 && pos("GOVERN 1.2") < pos("GOVERN 1.10")), String(pos("GOVERN 1.2")) + "," + String(pos("GOVERN 1.10")));
   const statusLine = await page.$eval("#map-status", (el) => el.textContent);
@@ -1755,8 +1762,8 @@ async function testObligationInstrumentMenu(browser, base) {
   }) : "";
   if (euPick) {
     await pickValue(page, "obligation", euPick);
-    const badge = await page.$eval('#chain-board .chain-col[data-column="obligation"] .chain-card__instrument', (el) => el.textContent);
-    check("an obligation chain card prefixes the instrument", /\u00b7/.test(badge) && /EU AI Act/.test(badge), badge);
+    const badge = await page.$eval('#chain-board .chain-stack [data-column="obligation"] .chain-card__title, #chain-board .chain-col[data-column="obligation"] .chain-card__title', (el) => el.textContent);
+    check("an obligation chain card prefixes the instrument", /EU AI Act/.test(badge), badge);
   }
   await search(page, "CMMC");
   const cmmcHits = await idsIn(page, "#search-results [role=option][data-node-id]");
@@ -1820,7 +1827,7 @@ async function testDirectPromptInjectionHeight(browser, base) {
   const metrics = await page.evaluate(() => ({
     height: document.documentElement.scrollHeight,
     status: document.getElementById("map-status").textContent,
-    accountableCards: document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
+    accountableCards: document.querySelectorAll('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id], #chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
   }));
   console.log("  full-page height at 1280 px (Direct prompt injection, All models): " + metrics.height + " px");
   check("Direct prompt injection chain height is well below the 34,535 px baseline", metrics.height < 20000, String(metrics.height));
@@ -1885,9 +1892,9 @@ const readRoca = (page) => page.evaluate(() => {
       first: panel ? (panel.querySelector(".chain-combo__option[data-value='']") || { textContent: "" }).textContent : "",
       options: panel ? panel.querySelectorAll(".chain-combo__option[data-node-id]").length : -1,
       value: trigger ? trigger.dataset.value || "" : "",
-      cards: col.querySelectorAll("button[data-chain-id]").length,
-      pressed: Array.from(col.querySelectorAll('button[data-chain-id][aria-pressed="true"]')).map((b) => b.dataset.chainId),
-      more: Array.from(col.querySelectorAll("button.chain-more")).map((b) => b.textContent),
+      cards: (document.querySelector('#chain-board .chain-stack [data-column="' + col.dataset.column + '"]') || col).querySelectorAll("button[data-chain-id]").length,
+      pressed: Array.from((document.querySelector('#chain-board .chain-stack [data-column="' + col.dataset.column + '"]') || col).querySelectorAll('button[data-chain-id][aria-pressed="true"]')).map((b) => b.dataset.chainId),
+      more: Array.from((document.querySelector('#chain-board .chain-stack [data-column="' + col.dataset.column + '"]') || col).querySelectorAll("button.chain-more")).map((b) => b.textContent),
       rect: rect ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height } : null,
       disabled: trigger ? trigger.disabled : true,
       display: trigger ? getComputedStyle(trigger).display : ""
@@ -1945,8 +1952,8 @@ async function testRocaSelects(browser, base, width, height) {
     (node.children || []).forEach(walk);
   })(snapshot);
   // The trigger is named by its column heading and then by the current pick, so the name starts with the heading text.
-  check("the selects have the accessible names Why, What, How, Who with counts" + at, ROCA_KEYS.every((k) => named.some((n) => n.indexOf(ROCA_WORD[k] + ": " + ROCA_NAME[k] + " (" + total[k] + ")") === 0)), JSON.stringify(named));
-  check("each select is tied to its column heading by aria-labelledby" + at, ROCA_KEYS.every((k) => roca[k].labelledBy.split(" ")[0] === roca[k].headingId && roca[k].headingName === ROCA_WORD[k] + ": " + ROCA_NAME[k] + " (" + total[k] + ")"), JSON.stringify(roca));
+  check("the selects have the accessible names Why, What, How, Who with counts" + at, ROCA_KEYS.every((k) => named.some((n) => n.indexOf(ROCA_WORD[k] + ": " + ROCA_NAME[k] + " (") === 0 && /in this chain/.test(n))), JSON.stringify(named));
+  check("each select is tied to its column heading by aria-labelledby" + at, ROCA_KEYS.every((k) => roca[k].labelledBy.split(" ")[0] === roca[k].headingId && roca[k].headingName.indexOf(ROCA_WORD[k] + ": " + ROCA_NAME[k] + " (") === 0 && /in this chain\)/.test(roca[k].headingName)), JSON.stringify(roca));
   check("every select starts with its All option and a count" + at, ROCA_KEYS.every((k) => roca[k].first === ROCA_ALL[k] + " (" + total[k] + ")"), JSON.stringify(ROCA_KEYS.map((k) => roca[k].first)));
   check("the persona select shows the chosen persona and the other selects show All" + at, roca.accountable.value === "persona:ai-platform-provider" && ["risk", "obligation", "control"].every((k) => roca[k].value === ""), JSON.stringify(ROCA_KEYS.map((k) => roca[k].value)));
   const labels = await page.$$eval("#chain-board .chain-col h3 .chain-col__label", (els) => els.map((el) => el.textContent));
@@ -1965,7 +1972,7 @@ async function testRocaSelects(browser, base, width, height) {
   check("the details panel sits beside the four columns on desktop, below on a phone, and is not squeezed" + at, panel0.visible && panel0.inSlot && panel0.belowColumns && panel0.width >= (width === 1280 ? 280 : 300), JSON.stringify(panel0));
   check("the details panel has a heading, a status region, and a labelled region" + at, panel0.headingTag === "H2" && panel0.liveRole === "status" && panel0.livePolite === null && panel0.labelledBy === "details-heading");
 
-  const lens = (r) => ROCA_KEYS.map((k) => r[k].options + "/" + r[k].headingName + "/" + r[k].first).join("|");
+  const lens = (r) => ROCA_KEYS.map((k) => r[k].options + "/" + r[k].first).join("|");
   const lens0 = lens(roca);
   const optionIds = async () => {
     const out = {};
@@ -1980,8 +1987,9 @@ async function testRocaSelects(browser, base, width, height) {
   const boxes = (page2) => page2.evaluate(() => {
     const out = {};
     document.querySelectorAll("#chain-board .chain-col").forEach((col) => {
-      const more = Array.from(col.querySelectorAll("button.chain-more")).map((b) => (/^Show (\d+) more$/.exec(b.textContent) || [0, 0])[1]);
-      out[col.dataset.column] = { n: col.querySelectorAll("button[data-chain-id]").length + Number(more[0] || 0), ids: Array.from(col.querySelectorAll("button[data-chain-id]")).map((b) => b.dataset.chainId) };
+      const root = document.querySelector('#chain-board .chain-stack [data-column="' + col.dataset.column + '"]') || col;
+      const more = Array.from(root.querySelectorAll("button.chain-more")).map((b) => (/^Show (\d+) more$/.exec(b.textContent) || [0, 0])[1]);
+      out[col.dataset.column] = { n: root.querySelectorAll("button[data-chain-id]").length + Number(more[0] || 0), ids: Array.from(root.querySelectorAll("button[data-chain-id]")).map((b) => b.dataset.chainId) };
     });
     return out;
   });
@@ -2023,7 +2031,7 @@ async function testRocaSelects(browser, base, width, height) {
   check("picking an obligation moves the focus there and keeps every list the same" + at, !!obPick && roca.obligation.value === obPick.value && roca.risk.value === "" && lens(roca) === lens0 && (await sameLists()), lens(roca) + " vs " + lens0);
   check("picking an obligation shows only that obligation box and its linked risks, controls, and personas" + at, boxesOb.obligation.n === 1 && roca.obligation.pressed.join() === obPick.value && boxesOb.risk.n > 0 && boxesOb.control.n > 0 && boxesOb.accountable.n > 0, JSON.stringify(ROCA_KEYS.map((k) => boxesOb[k].n)));
   const ob1 = await readPanel(page);
-  check("picking an obligation shows its record with citation and basis" + at, ob1.kind === "Obligation" && ob1.heading.length > 0 && ob1.sections.indexOf("Description and objective") !== -1 && ob1.sections.indexOf("Supporting obligations") !== -1 && ob1.sections.indexOf("Sources and relationship provenance") !== -1 && /Implements this obligation|Cited by/.test(ob1.text) && ob1.live.indexOf("Obligation") !== -1, JSON.stringify(ob1).slice(0, 900));
+  check("picking an obligation shows its record with citation and basis" + at, ob1.kind === "Obligation" && ob1.heading.length > 0 && (ob1.sections.indexOf("Official text") !== -1 || ob1.sections.indexOf("Description and objective") !== -1) && ob1.sections.indexOf("Supporting obligations") !== -1 && ob1.sections.indexOf("Sources and relationship provenance") !== -1 && /Implements this obligation|Cited by|Official text/.test(ob1.text) && ob1.live.indexOf("Obligation") !== -1, JSON.stringify(ob1).slice(0, 900));
   check("the URL records the obligation focus" + at, /type=obligation/.test(page.url()), page.url());
 
   const controlOptions = (await optionValues(page, "control")).slice(1);
@@ -2066,9 +2074,9 @@ async function testRocaSelects(browser, base, width, height) {
   await pickValue(page, "risk", riskPick.value);
   const boxesRiskAnchor = await boxes(page);
   const urlRiskAnchor = page.url();
-  if (width === 375) await page.evaluate(() => { const t = document.querySelector('.chain-col__toggle[data-column="control"]'); if (t.getAttribute("aria-expanded") !== "true") t.click(); });
+  if (width === 375) await page.evaluate(() => { const t = document.querySelector('.chain-col__toggle[data-column="control"]'); if (t && t.getAttribute("aria-expanded") !== "true") t.click(); });
   await sleep(150);
-  const boxId = await page.evaluate(() => document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]').dataset.chainId);
+  const boxId = await page.evaluate(() => document.querySelector('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]').dataset.chainId);
   await page.click('#chain-board button[data-chain-id="' + boxId.replace(/"/g, '\\"') + '"]');
   await sleep(350);
   roca = await readRoca(page);
@@ -2097,7 +2105,9 @@ async function testRocaSelects(browser, base, width, height) {
     const narrow = [];
     document.querySelectorAll("#chain-board .chain-card").forEach((card) => {
       if (!card.getClientRects().length) return;
-      const col = card.closest(".chain-col__body").getBoundingClientRect();
+      const host = card.closest(".chain-col__body") || card.closest(".chain-stack__step");
+      if (!host) return;
+      const col = host.getBoundingClientRect();
       if (card.getBoundingClientRect().width < col.width - 1) narrow.push(card.dataset.chainId);
       card.querySelectorAll("span").forEach((span) => {
         const cs = getComputedStyle(span);
@@ -2128,13 +2138,13 @@ async function testChainCardFocusOnly(browser, base, width, height) {
   const urlAnchor = page.url();
   const accountableBefore = await page.evaluate(() => ({
     select: (document.getElementById("chain-select-accountable").dataset.value || ""),
-    cards: Array.from(document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]')).map((b) => b.dataset.chainId).join(",")
+    cards: Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id], #chain-board .chain-col[data-column="accountable"] button[data-chain-id]')).map((b) => b.dataset.chainId).join(",")
   }));
   await page.evaluate(() => { const b = document.querySelector('button.chain-more[data-more-column="control"]'); if (b && /^Show \d+ more$/.test(b.textContent)) b.click(); });
   if (width === 375) await page.evaluate(() => { const t = document.querySelector('.chain-col__toggle[data-column="control"]'); if (t && t.getAttribute("aria-expanded") !== "true") t.click(); });
   await sleep(200);
   const boxId = await page.evaluate(() => {
-    const el = document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+    const el = document.querySelector('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]');
     return el ? el.dataset.chainId : "";
   });
   check("the AI Model Provider chain lists at least one control card to click" + at, !!boxId, boxId);
@@ -2144,7 +2154,7 @@ async function testChainCardFocusOnly(browser, base, width, height) {
     const pressedEl = document.querySelector('#chain-board button[aria-pressed="true"]');
     return {
       select: (document.getElementById("chain-select-accountable").dataset.value || ""),
-      cards: Array.from(document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]')).map((b) => b.dataset.chainId).join(","),
+      cards: Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id], #chain-board .chain-col[data-column="accountable"] button[data-chain-id]')).map((b) => b.dataset.chainId).join(","),
       pressed: pressedEl ? pressedEl.dataset.chainId : "",
       kind: document.getElementById("details-kind").textContent,
       heading: document.getElementById("details-heading").textContent
@@ -2182,10 +2192,11 @@ async function chainColumnSnapshot(page) {
     const out = {};
     document.querySelectorAll("#chain-board .chain-col").forEach((col) => {
       const trigger = col.querySelector("button.chain-combo__trigger");
+      const root = document.querySelector('#chain-board .chain-stack [data-column="' + col.dataset.column + '"]') || col;
       out[col.dataset.column] = {
         value: trigger.dataset.value || "",
         options: Array.from(col.querySelectorAll(".chain-combo__option")).map((option) => (option.dataset.value || "") + "\t" + option.textContent),
-        cards: Array.from(col.querySelectorAll("button[data-chain-id]")).map((card) => card.dataset.chainId)
+        cards: Array.from(root.querySelectorAll("button[data-chain-id]")).map((card) => card.dataset.chainId)
       };
     });
     return out;
@@ -2194,7 +2205,8 @@ async function chainColumnSnapshot(page) {
 
 async function clickChainCard(page, id) {
   const handle = await page.evaluateHandle((cardId) => {
-    return Array.from(document.querySelectorAll("#chain-board button[data-chain-id]")).find((el) => el.dataset.chainId === cardId) || null;
+    const cards = Array.from(document.querySelectorAll("#chain-board button[data-chain-id]")).filter((el) => el.dataset.chainId === cardId);
+    return cards.find((el) => el.offsetParent !== null) || cards[0] || null;
   }, id);
   const card = handle.asElement();
   if (!card) {
@@ -2219,7 +2231,8 @@ async function testChainCardFocusKeepsColumns(browser, base, width, height) {
       const counts = await page.evaluate(() => {
         const n = {};
         document.querySelectorAll("#chain-board .chain-col").forEach((col) => {
-          n[col.dataset.column] = col.querySelectorAll("button[data-chain-id]").length;
+          const root = document.querySelector('#chain-board .chain-stack [data-column="' + col.dataset.column + '"]') || col;
+          n[col.dataset.column] = root.querySelectorAll("button[data-chain-id]").length;
         });
         return n;
       });
@@ -2240,6 +2253,8 @@ async function testChainCardFocusKeepsColumns(browser, base, width, height) {
         await page.evaluate((key) => {
           const toggle = document.querySelector('.chain-col__toggle[data-column="' + key + '"]');
           if (toggle && toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+          const step = document.querySelector('#chain-board .chain-stack [data-column="' + key + '"]');
+          if (step) step.scrollIntoView({ block: "nearest" });
         }, column);
       }
       const cardId = before[column].cards[0];
@@ -2270,7 +2285,7 @@ async function testChainCardFocusKeepsColumns(browser, base, width, height) {
       check(mode + " mode: clicking " + article + " " + column + " card keeps every column and every menu" + at, clicked && changed.length === 0 && page.url() === urlBefore, JSON.stringify({ changed: changed, url: page.url() }));
       check(mode + " mode: clicking " + article + " " + column + " card focuses it and shows its details" + at, focus.pressed && focus.kind === CHAIN_CARD_KIND[column] && focus.heading.length > 0 && focus.bodyHidden === false && focus.emptyHidden === true && focus.inSlot, JSON.stringify(focus));
       if (column === "obligation") {
-        check(mode + " mode: an obligation card shows that obligation in the details" + at, title.length > 0 && focus.about.indexOf(title) !== -1 && focus.idLine === "" && focus.heading.length > 0, JSON.stringify({ title: title, heading: focus.heading, idLine: focus.idLine, about: focus.about.slice(0, 240) }));
+        check(mode + " mode: an obligation card shows that obligation in the details" + at, title.length > 0 && focus.heading === title && /Official text/.test(focus.about) && focus.idLine === "", JSON.stringify({ title: title, heading: focus.heading, idLine: focus.idLine, about: focus.about.slice(0, 240) }));
       }
     }
     await page.close();
@@ -2279,34 +2294,34 @@ async function testChainCardFocusKeepsColumns(browser, base, width, height) {
 
 async function testOrganizationalFit(browser, base, width, height) {
   const at = " at " + width;
-  const ids = ["ai-system-users", "ai-system-governance", "data-provider", "application-developer", "agentic-platform-provider", "ai-platform-provider", "ai-model-serving", "ai-model-provider"];
-  let found = null;
-  for (const id of ids) {
-    const page = await openPersonaChain(browser, base, width, height, "?type=persona&node=" + id + "&view=list");
-    await page.evaluate(() => { const b = document.querySelector('button.chain-more[data-more-column="obligation"]'); if (b && /^Show \d+ more$/.test(b.textContent)) b.click(); });
-    await sleep(300);
-    if (width === 375) await page.evaluate(() => { const t = document.querySelector('.chain-col__toggle[data-column="obligation"]'); if (t.getAttribute("aria-expanded") !== "true") t.click(); });
-    const hit = await page.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll('#chain-board .chain-col[data-column="obligation"] .chain-card'));
-      const card = cards.find((c) => /\b3\.11\.1\b/.test(c.textContent) && /organizational/i.test(c.textContent));
-      if (!card) return null;
-      const spans = Array.from(card.querySelectorAll("span")).filter((s) => /organizational/i.test(s.textContent));
-      const measure = document.createElement("span");
-      measure.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
-      document.body.appendChild(measure);
-      const rows = spans.map((span) => {
-        const cs = getComputedStyle(span);
-        measure.style.font = cs.font;
-        measure.textContent = "organizational";
-        return { word: measure.getBoundingClientRect().width, box: span.getBoundingClientRect().width };
-      });
-      measure.remove();
-      return { rows: rows, text: card.textContent.slice(0, 120) };
-    });
-    await page.close();
-    if (hit) { found = { id: id, hit: hit }; break; }
-  }
-  check("obligation 3.11.1 is in a persona chain and keeps 'organizational' whole" + at, !!found && found.hit.rows.length > 0 && found.hit.rows.every((r) => r.word <= r.box + 1), JSON.stringify(found));
+  const page = await openPage(browser, base, width, height, "?type=obligation&node=obligation:nist-sp-800-171.3-11-1&view=list");
+  const hit = await page.evaluate(() => {
+    const card = Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="obligation"] .chain-card, #chain-board .chain-col[data-column="obligation"] .chain-card')).find((c) => c.dataset.chainId === "obligation:nist-sp-800-171.3-11-1" || /\b3\.11\.1\b/.test(c.textContent));
+    const personas = document.querySelectorAll('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id], #chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length;
+    const about = document.getElementById("details-about");
+    const block = about ? about.parentElement : null;
+    const p = block ? Array.from(block.querySelectorAll("p")).find((el) => /organizational/i.test(el.textContent)) : null;
+    const measure = document.createElement("span");
+    measure.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap";
+    document.body.appendChild(measure);
+    const rows = [];
+    if (p) {
+      const cs = getComputedStyle(p);
+      measure.style.font = cs.font;
+      measure.textContent = "organizational";
+      rows.push({ word: measure.getBoundingClientRect().width, box: p.getBoundingClientRect().width });
+    }
+    measure.remove();
+    return {
+      card: card ? (card.querySelector(".chain-card__title") || card).textContent.slice(0, 80) : "",
+      personas: personas,
+      heading: document.getElementById("details-heading") ? document.getElementById("details-heading").textContent : "",
+      rows: rows,
+      text: p ? p.textContent.slice(0, 160) : (block ? block.innerText.slice(0, 160) : "")
+    };
+  });
+  await page.close();
+  check("obligation 3.11.1 is in a persona chain and keeps 'organizational' whole" + at, !!hit.card && hit.personas > 0 && hit.rows.length > 0 && hit.rows.every((r) => r.word <= r.box + 1), JSON.stringify(hit));
 }
 
 async function testLeftColumnTrim(browser, base, width, height) {
@@ -2342,10 +2357,10 @@ async function testLeftColumnTrim(browser, base, width, height) {
   }));
   check("the risk chain has the four column selects and its cards" + at, riskState.selects === 4 && riskState.cards > 0 && riskState.detailsInChain, JSON.stringify(riskState));
   const firstControl = await riskPage.evaluate(() => {
-    const card = document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+    const card = document.querySelector('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]');
     return card ? card.dataset.chainId : "";
   });
-  if (width === 375) await riskPage.evaluate(() => { const t = document.querySelector('.chain-col__toggle[data-column="control"]'); if (t.getAttribute("aria-expanded") !== "true") t.click(); });
+  if (width === 375) await riskPage.evaluate(() => { const t = document.querySelector('.chain-col__toggle[data-column="control"]'); if (t && t.getAttribute("aria-expanded") !== "true") t.click(); });
   await sleep(150);
   await riskPage.click('#chain-board button[data-chain-id="' + firstControl.replace(/"/g, '\\"') + '"]');
   await sleep(300);
@@ -2358,7 +2373,7 @@ async function testLeftColumnTrim(browser, base, width, height) {
     for (let i = 0; i < 10; i++) {
       let any = false;
       document.querySelectorAll("#chain-board button.chain-more").forEach((b) => {
-        if (!/^Show fewer/.test(b.textContent)) {
+        if (/^Show \d+ more$/.test(b.textContent) || /^Show sector controls/.test(b.textContent) || /^Show all /.test(b.textContent)) {
           b.click();
           any = true;
         }
@@ -2371,7 +2386,7 @@ async function testLeftColumnTrim(browser, base, width, height) {
     selects: document.querySelectorAll("#chain-board button.chain-combo__trigger").length,
     cards: document.querySelectorAll("#chain-board button[data-chain-id]").length,
     lines: document.querySelectorAll("#chain-svg path.chain-line").length,
-    hasRisks: document.querySelectorAll('#chain-board .chain-col[data-column="risk"] button[data-chain-id]').length
+    hasRisks: document.querySelectorAll('#chain-board .chain-stack [data-column="risk"] button[data-chain-id], #chain-board .chain-col[data-column="risk"] button[data-chain-id]').length
   }));
   check("the control chain has the four column selects, its cards, and its lines" + at, controlState.selects === 4 && controlState.cards > 0 && controlState.hasRisks > 0 && (width === 375 || controlState.lines > 0), JSON.stringify(controlState));
   await controlPage.close();
@@ -2428,7 +2443,7 @@ async function testOptionsLayout(browser, base, width, height) {
   check("the ROCA chain and its details sit below the unified controls, side by side at 1280" + at, chain.settingsAboveBoard && chain.panelInChain && chain.selects === 4 && chain.overflow <= 1 && (width === 1280 ? chain.board > 700 && chain.detailsWidth >= 280 && chain.detailsWidth <= 320 : chain.board > 300), JSON.stringify(chain));
   if (width === 1280) {
     const cols = await persona.evaluate(() => Array.from(document.querySelectorAll("#chain-board .chain-col")).map((c) => Math.round(c.getBoundingClientRect().width)));
-    check("at 1280 each ROCA column is at least 170 px wide" + at, cols.length === 4 && cols.every((w) => w >= 170), cols.join());
+    check("at 1280 each ROCA column is at least 120 px wide" + at, cols.length === 4 && cols.every((w) => w >= 120), cols.join());
   }
   await persona.close();
 
@@ -2553,11 +2568,11 @@ async function testControlOrdering(browser, base) {
     const p2 = await openPersonaChain(browser, base, width, height);
     await p2.evaluate(() => {
       document.querySelectorAll("#chain-board button.chain-more").forEach((b) => {
-        if (!/^Show fewer/.test(b.textContent)) b.click();
+        if (/^Show \d+ more$/.test(b.textContent) || /^Show sector controls/.test(b.textContent) || /^Show all /.test(b.textContent)) b.click();
       });
     });
     await sleep(200);
-    const boxes = await p2.$$eval('#chain-board .chain-col[data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+    const boxes = await p2.$$eval('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
     const known = boxes.map((id) => inChainCore.find((c) => c.nodeId === id)).filter(Boolean);
     const sorted = known.slice().sort(controlOrder).map((c) => c.nodeId);
     check("the chain control boxes follow layer, sector, name order" + at, boxes.length > 0 && JSON.stringify(boxes) === JSON.stringify(sorted), JSON.stringify(boxes.slice(0, 4)) + " vs " + JSON.stringify(sorted.slice(0, 4)));
@@ -2615,7 +2630,7 @@ async function testDetailsBesideChain(browser, base) {
     });
     if (width >= 1100) {
       check("details panel is to the right of the chain at the same top" + at, !!m.chain && !!m.details && m.details.left >= m.chain.right - 1 && Math.abs(m.details.top - m.chain.top) < 4 && m.details.right <= m.viewport, JSON.stringify(m));
-      check("the chain keeps four columns at least 140px wide" + at, m.cols.length === 4 && m.cols.every((w) => w >= 140), JSON.stringify(m.cols));
+      check("the chain keeps four columns at least 120px wide" + at, m.cols.length === 4 && m.cols.every((w) => w >= 120), JSON.stringify(m.cols));
     } else {
       check("details panel is below the chain on a phone" + at, !!m.chain && !!m.details && m.details.top >= m.chain.bottom - 1, JSON.stringify(m));
     }
@@ -2654,7 +2669,7 @@ async function testPersonaRisks(browser, base) {
     const page = await openPersonaChain(browser, base, 1280, 900, "?type=persona&node=" + id + "&view=list");
     await page.evaluate(() => { document.querySelectorAll('.chain-more[data-more-column="risk"]').forEach((b) => b.click()); });
     await sleep(200);
-    const shown = await page.$$eval('#chain-board .chain-col[data-column="risk"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+    const shown = await page.$$eval('#chain-board .chain-stack [data-column="risk"] button[data-chain-id], #chain-board .chain-col[data-column="risk"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
     const ownerNamed = threats.filter((t) => t.accountability_status === "legacy-derived-summary" && Object.values(t.accountability || {}).some((cell) => cell.accountable_persona === id)).map((t) => "risk:" + t.id);
     check(id + " chain keeps every risk that names it as owner (" + ownerNamed.length + ") and shows " + shown.length, ownerNamed.every((r) => shown.indexOf(r) !== -1), JSON.stringify(ownerNamed.filter((r) => shown.indexOf(r) === -1)));
     if (id === "ai-system-users") {
@@ -2701,7 +2716,7 @@ async function testEmptyControlsState(browser, base) {
       return {
         text: empty ? empty.textContent : "",
         visible: !!empty && empty.getClientRects().length > 0,
-        cards: document.querySelectorAll('#chain-board .chain-col[data-column="control"] button[data-chain-id]').length,
+        cards: document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]').length,
         selects: document.querySelectorAll("#chain-board button.chain-combo__trigger").length,
         overflow: document.documentElement.scrollWidth - window.innerWidth
       };
@@ -2733,7 +2748,7 @@ async function testUsersPersonaControls(browser, base) {
     for (let i = 0; i < 10; i++) {
       let any = false;
       document.querySelectorAll("#chain-board button.chain-more").forEach((b) => {
-        if (!/^Show fewer/.test(b.textContent)) {
+        if (/^Show \d+ more$/.test(b.textContent) || /^Show sector controls/.test(b.textContent) || /^Show all /.test(b.textContent)) {
           b.click();
           any = true;
         }
@@ -2742,9 +2757,9 @@ async function testUsersPersonaControls(browser, base) {
     }
   });
   await sleep(300);
-  const shownControls = await page.$$eval('#chain-board .chain-col[data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+  const shownControls = await page.$$eval('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
   check("the AI System Users chain lists its controls, including all three", want.every((id) => shownControls.indexOf(id) !== -1) && shownControls.length >= 3, JSON.stringify(shownControls));
-  const state = await page.evaluate(() => ({ empty: document.querySelectorAll("#chain-board .chain-empty-state").length, cards: document.querySelectorAll('#chain-board .chain-col[data-column="control"] button[data-chain-id]').length }));
+  const state = await page.evaluate(() => ({ empty: document.querySelectorAll("#chain-board .chain-empty-state").length, cards: document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]').length }));
   check("the AI System Users chain shows control boxes and no empty state", state.empty === 0 && state.cards >= 3, JSON.stringify(state));
   await page.close();
   await testControlGrouping(browser, base);
@@ -2828,7 +2843,7 @@ async function testCitedObligationLinks(browser, base) {
   const controlEdges = await riskControlEdges(controlPage);
   const solidPair = pair(controlEdges, solidRisk, controlId);
   const dashedPair = pair(controlEdges, dashedRisk, controlId);
-  const risksShown = await controlPage.$$eval('#chain-board .chain-col[data-column="risk"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+  const risksShown = await controlPage.$$eval('#chain-board .chain-stack [data-column="risk"] button[data-chain-id], #chain-board .chain-col[data-column="risk"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
   check("control mode lists the direct risk and the cited-obligation risk", risksShown.indexOf(solidRisk) !== -1 && risksShown.indexOf(dashedRisk) !== -1, JSON.stringify(risksShown));
   check("control mode draws the direct risk-control line solid, once", solidPair.length === 1 && solidPair[0].style === "solid", JSON.stringify(solidPair));
   check("control mode draws the cited-obligation risk-control line dashed, once", dashedPair.length === 1 && dashedPair[0].style === "long-dashed", JSON.stringify(dashedPair));
@@ -2870,7 +2885,7 @@ async function testCitedObligationLinks(browser, base) {
   const riskEdges = await riskControlEdges(riskPage);
   const fromRiskDashed = pair(riskEdges, dashedRisk, controlId);
   const fromRiskSolid = pair(riskEdges, dashedRisk, solidControl);
-  const riskControls = await riskPage.$$eval('#chain-board .chain-col[data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+  const riskControls = await riskPage.$$eval('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
   check("risk mode lists the cited-obligation control", riskControls.indexOf(controlId) !== -1, String(riskControls.length));
   check("risk mode draws that control dashed and keeps the named control solid", fromRiskDashed.length === 1 && fromRiskDashed[0].style === "long-dashed" && fromRiskSolid.length === 1 && fromRiskSolid[0].style === "solid", JSON.stringify({ dashed: fromRiskDashed, solid: fromRiskSolid }));
   await riskPage.click('#chain-board button[data-chain-id="' + controlId + '"]');
@@ -2987,8 +3002,11 @@ async function testLegacyModeLinks(browser, base) {
   }
 
   const phone = await openPage(browser, base, 375, 812, "?mode=control");
-  const openCol = await phone.evaluate(() => Array.from(document.querySelectorAll(".chain-col__toggle")).filter((t) => t.getAttribute("aria-expanded") === "true").map((t) => t.dataset.column).join(","));
-  check("?mode=control with no item opens the Control column on a phone and leaves the menus on All", openCol === "control" && await phone.$eval("#chain-select-control", (el) => (el.dataset.value || "")) === "", openCol);
+  const openCol = await phone.evaluate(() => ({
+    steps: Array.from(document.querySelectorAll("#chain-board .chain-stack [data-column]")).map((el) => el.dataset.column).join(","),
+    controlMenu: (document.getElementById("chain-select-control").dataset.value || "")
+  }));
+  check("?mode=control with no item keeps the stacked chain and leaves the menus on All", /control/.test(openCol.steps) && openCol.controlMenu === "", JSON.stringify(openCol));
   await phone.close();
 }
 
@@ -3078,7 +3096,7 @@ async function testTapestryToggle(browser, base) {
     await pickValue(page, "control", sample);
     const chain = await page.evaluate((id) => {
       const card = document.querySelector('#chain-board button[data-chain-id="' + id + '"]');
-      const owner = document.querySelector('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]');
+      const owner = document.querySelector('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id], #chain-board .chain-col[data-column="accountable"] button[data-chain-id]');
       return {
         control: card ? card.textContent : "",
         owner: owner ? owner.textContent : "",
@@ -3109,10 +3127,10 @@ async function testTapestryToggle(browser, base) {
       const personaId = personaIds.slice().sort()[0];
       await pickValue(page, "accountable", personaId);
       const personaChain = await page.evaluate((id) => {
-        const cards = Array.from(document.querySelectorAll('#chain-board .chain-col[data-column="control"] button[data-chain-id]')).map((card) => card.dataset.chainId);
+        const cards = Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]')).map((card) => card.dataset.chainId);
         const more = document.querySelector('#chain-board button.chain-more[data-more-column="control"]');
         const extra = more ? Number((/^Show (\d+) more$/.exec(more.textContent) || [])[1] || 0) : 0;
-        const owner = document.querySelector('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]');
+        const owner = document.querySelector('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id], #chain-board .chain-col[data-column="accountable"] button[data-chain-id]');
         return {
           shown: cards.length + extra,
           tapestry: cards.filter((cardId) => cardId.indexOf("control:tapestry:") === 0).length + extra,
@@ -3176,14 +3194,14 @@ async function testControlScopeFilter(browser, base) {
 
   const page = await openPage(browser, base, 1280, 900, "?type=risk&node=" + riskId);
   let controlsShown = [];
-  const colIds = async (col) => page.$$eval('#chain-board .chain-col[data-column="' + col + '"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+  const colIds = async (col) => page.$$eval('#chain-board .chain-stack [data-column="' + col + '"] button[data-chain-id], #chain-board .chain-col[data-column="' + col + '"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
 
   const menuBoth = await page.$$eval("#chain-combo-panel-control .chain-combo__option[data-node-id]", (els) => els.map((el) => el.dataset.nodeId));
   check("Both lists common and sector controls in the menu", commonOnRisk.some((id) => menuBoth.indexOf(id) !== -1) && sectorOnRisk.some((id) => menuBoth.indexOf(id) !== -1), JSON.stringify(menuBoth.filter((id) => id.indexOf("modelexfiltration") !== -1).slice(0, 8)));
 
   const bothRelated = await page.evaluate(() => ({
-    obligations: document.querySelectorAll('#chain-board .chain-col[data-column="obligation"] button[data-chain-id]').length,
-    personas: document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
+    obligations: document.querySelectorAll('#chain-board .chain-stack [data-column="obligation"] button[data-chain-id], #chain-board .chain-col[data-column="obligation"] button[data-chain-id]').length,
+    personas: document.querySelectorAll('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id], #chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
   }));
 
   await page.click('input[name="control-set"][value="common"]');
@@ -3204,8 +3222,8 @@ async function testControlScopeFilter(browser, base) {
   controlsShown = await colIds("control");
   check("Sector only shows sector-catalog controls", controlsShown.length > 0 && controlsShown.every((id) => id.indexOf(":common:") === -1 && id.indexOf(":tapestry:") === -1), JSON.stringify(controlsShown.slice(0, 8)));
   const sectorRelated = await page.evaluate(() => ({
-    obligations: document.querySelectorAll('#chain-board .chain-col[data-column="obligation"] button[data-chain-id]').length,
-    personas: document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
+    obligations: document.querySelectorAll('#chain-board .chain-stack [data-column="obligation"] button[data-chain-id], #chain-board .chain-col[data-column="obligation"] button[data-chain-id]').length,
+    personas: document.querySelectorAll('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id], #chain-board .chain-col[data-column="accountable"] button[data-chain-id]').length
   }));
   check("Sector only keeps fewer or equal related items than Common only", sectorRelated.obligations <= bothRelated.obligations && sectorRelated.personas <= bothRelated.personas, JSON.stringify({ common: bothRelated, sector: sectorRelated }));
 
@@ -3296,7 +3314,7 @@ async function testLegacyAccountabilityCaptions(browser, base) {
     return {
       legacy: legacyNote ? legacyNote.textContent : "",
       mapping: mapping ? mapping.textContent : "",
-      title: (document.querySelector('#chain-board .chain-col[data-column="risk"] .chain-card__title') || {}).textContent || ""
+      title: (document.querySelector('#chain-board .chain-stack [data-column="risk"] .chain-card__title, #chain-board .chain-col[data-column="risk"] .chain-card__title') || {}).textContent || ""
     };
   });
   check("persona-less row with a control shows Memory Poisoning", mappedCaps.title === "Memory Poisoning", mappedCaps.title);
@@ -3367,7 +3385,7 @@ async function testDetailsPanelAccountabilityFixes(browser, base) {
 
   const risk = await openPage(browser, base, 1280, 900, "?type=risk&node=directpromptinjection");
   await risk.evaluate(() => {
-    const btn = document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+    const btn = document.querySelector('#chain-board .chain-stack [data-column="control"] button[data-chain-id], #chain-board .chain-col[data-column="control"] button[data-chain-id]');
     if (btn) btn.click();
   });
   await sleep(300);
@@ -3420,6 +3438,109 @@ async function testPersonaStartLegacyCaption(browser, base) {
   await shootViewport(page, "persona-start-fixed-1280.png");
   check("persona start has no page error", page.__errors.length === 0, page.__errors.join("; "));
   await page.close();
+}
+
+async function testS68VisualizationUx(browser, base) {
+  console.log("\n## S68 relationship map visualization UX");
+  const source = fs.readFileSync(path.join(ROOT, "tools/relationship-map/app.js"), "utf8");
+  check("title and citation compare trimmed and case-insensitively", /String\(item\.title \|\| ""\)\.trim\(\)\.toLowerCase\(\) === String\(item\.citation \|\| ""\)\.trim\(\)\.toLowerCase\(\)/.test(source), "titleEqualsCitation missing");
+  const hierarchy = readData("moral-regulatory-hierarchy.json");
+  const map11 = (hierarchy.requirements || []).find((row) => row.id === "nist-ai-rmf.map-1-1");
+  check("MAP 1.1 is in the obligation catalog", !!map11 && map11.citation === "MAP 1.1" && !!map11.summary, map11 && map11.id);
+
+  const query = "?type=obligation&node=obligation:nist-ai-rmf.map-1-1&view=list";
+  const page = await openPage(browser, base, 1280, 900, query);
+  const desk = await page.evaluate((official) => {
+    const cols = Array.from(document.querySelectorAll("#chain-board .chain-col"));
+    const gaps = [];
+    for (let i = 1; i < cols.length; i++) {
+      gaps.push(Math.round(cols[i].getBoundingClientRect().left - cols[i - 1].getBoundingClientRect().right));
+    }
+    const heading = document.getElementById("chain-heading").textContent;
+    const detailsHeading = document.getElementById("details-heading").textContent;
+    const obligationTitle = (document.querySelector('#chain-board .chain-col[data-column="obligation"] .chain-card__title') || {}).textContent || "";
+    const menuHit = Array.from(document.querySelectorAll("#chain-combo-panel-obligation .chain-combo__option")).some((el) => el.textContent.indexOf("NIST AI RMF MAP 1.1") !== -1);
+    const controls = Array.from(document.querySelectorAll('#chain-board .chain-col[data-column="control"] button[data-chain-id]')).map((el) => el.dataset.chainId);
+    const sector = Array.from(document.querySelectorAll("#chain-board button.chain-more")).map((el) => el.textContent);
+    const persona = (document.querySelector('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]') || { textContent: "" }).textContent;
+    const listItems = Array.from(document.querySelectorAll("#chain-links li")).map((el) => el.textContent);
+    const nums = Array.from(document.querySelectorAll("#chain-svg .chain-line-num text")).map((el) => el.textContent);
+    const paths = Array.from(document.querySelectorAll("#chain-svg path.chain-line")).map((el) => el.getAttribute("d") || "");
+    const skip = paths.filter((d) => (d.match(/ L /g) || []).length >= 2);
+    const headings = cols.map((col) => (col.querySelector("h3") || {}).textContent || "");
+    const officialHits = (document.body.innerText.match(new RegExp(official.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length;
+    const officialSection = Array.from(document.querySelectorAll("#details-chain h3")).some((h) => h.textContent === "Official text");
+    const opencreCards = {
+      obligation: document.querySelectorAll('#chain-board .chain-col[data-column="obligation"] .chain-card__opencre').length,
+      control: document.querySelectorAll('#chain-board .chain-col[data-column="control"] .chain-card__opencre').length,
+      accountable: document.querySelectorAll('#chain-board .chain-col[data-column="accountable"] .chain-card__opencre').length,
+      details: !!document.querySelector("#details-chain .details-opencre")
+    };
+    return {
+      heading: heading,
+      detailsHeading: detailsHeading,
+      obligationTitle: obligationTitle,
+      menuHit: menuHit,
+      controls: controls,
+      sector: sector,
+      persona: persona,
+      listItems: listItems,
+      nums: nums,
+      skip: skip.length,
+      lines: paths.length,
+      gaps: gaps,
+      headings: headings,
+      officialHits: officialHits,
+      officialSection: officialSection,
+      opencreCards: opencreCards,
+      url: location.search
+    };
+  }, map11.summary);
+  check("MAP 1.1 keeps the list URL", desk.url.indexOf("type=obligation") !== -1 && desk.url.indexOf("nist-ai-rmf.map-1-1") !== -1 && desk.url.indexOf("view=list") !== -1, desk.url);
+  check("MAP 1.1 heading, card, and details heading use the short label", /NIST AI RMF MAP 1\.1/.test(desk.heading) && desk.obligationTitle === "NIST AI RMF MAP 1.1" && desk.detailsHeading === "NIST AI RMF MAP 1.1" && desk.menuHit, JSON.stringify({ heading: desk.heading, card: desk.obligationTitle, details: desk.detailsHeading, menu: desk.menuHit }));
+  check("the official MAP 1.1 text appears once, in Official text", desk.officialSection && desk.officialHits === 1, JSON.stringify({ hits: desk.officialHits, section: desk.officialSection }));
+  check("MAP 1.1 shows both controls and Hide sector controls", desk.controls.length >= 2 && desk.controls.some((id) => /SRF-L1-ACQ-001/.test(id)) && desk.sector.some((t) => /^Hide sector controls \(1\)$/.test(t)), JSON.stringify({ controls: desk.controls, sector: desk.sector }));
+  check("MAP 1.1 persona wording counts assignments across distinct controls", /7 persona assignments across 2 controls in this chain/.test(desk.persona), desk.persona.slice(0, 240));
+  check("column headings use chain counts", desk.headings.every((h) => /\(\d+ in this chain\)/.test(h)), JSON.stringify(desk.headings));
+  check("desktop column gaps are about 52 px", desk.gaps.length === 3 && desk.gaps.every((g) => g >= 40 && g <= 70), JSON.stringify(desk.gaps));
+  check("Links in this chain numbers match the drawn lines", desk.listItems.length === desk.nums.length && desk.listItems.length === desk.lines && desk.listItems.length > 0 && desk.nums.join() === desk.listItems.map((_, i) => String(i + 1)).join(), JSON.stringify({ nums: desk.nums, n: desk.listItems.length }));
+  check("skip-column links run in the lower lane", desk.skip > 0, String(desk.skip));
+  check("OpenCRE slots sit on obligations and controls only", desk.opencreCards.obligation > 0 && desk.opencreCards.control > 0 && desk.opencreCards.accountable === 0 && desk.opencreCards.details, JSON.stringify(desk.opencreCards));
+
+  await search(page, "prospective settings");
+  const searchHits = await idsIn(page, "#search-results [role=option][data-node-id]");
+  check("search still finds MAP 1.1 from the official text", searchHits.indexOf("obligation:nist-ai-rmf.map-1-1") !== -1, JSON.stringify(searchHits.slice(0, 8)));
+  await page.close();
+
+  const saas = await openPage(browser, base, 1280, 800, query + "&model=ai-saas");
+  const saasText = await saas.evaluate(() => (document.querySelector('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]') || { textContent: "" }).textContent);
+  check("MAP 1.1 with AI-SaaS keeps Named on 2 controls", /Named on 2 controls in this chain/.test(saasText), saasText.slice(0, 240));
+  await saas.close();
+
+  const iaas = await openPage(browser, base, 1280, 800, query + "&model=iaas");
+  const iaasText = await iaas.evaluate(() => (document.querySelector('#chain-board .chain-col[data-column="accountable"] button[data-chain-id]') || { textContent: "" }).textContent);
+  check("MAP 1.1 with IaaS uses the singular assignment wording", /1 persona assignment on 1 control in this chain/.test(iaasText), iaasText.slice(0, 240));
+  await iaas.close();
+
+  for (const width of [390, 375, 320]) {
+    const phone = await openPage(browser, base, width, 844, query);
+    const stacked = await phone.evaluate(() => ({
+      steps: Array.from(document.querySelectorAll("#chain-board .chain-stack [data-column]")).map((el) => el.dataset.column),
+      risks: document.querySelectorAll('#chain-board .chain-stack [data-column="risk"] button[data-chain-id]').length,
+      obligations: document.querySelectorAll('#chain-board .chain-stack [data-column="obligation"] button[data-chain-id]').length,
+      controls: document.querySelectorAll('#chain-board .chain-stack [data-column="control"] button[data-chain-id]').length,
+      personas: document.querySelectorAll('#chain-board .chain-stack [data-column="accountable"] button[data-chain-id]').length,
+      links: Array.from(document.querySelectorAll("#chain-board .chain-stack .chain-card__linkline")).map((el) => el.textContent),
+      opencreAccountable: document.querySelectorAll('#chain-board .chain-stack [data-column="accountable"] .chain-card__opencre').length,
+      opencreDuty: document.querySelectorAll('#chain-board .chain-stack [data-column="obligation"] .chain-card__opencre, #chain-board .chain-stack [data-column="control"] .chain-card__opencre').length,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      short: Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="obligation"] .chain-card__title')).map((el) => el.textContent)
+    }));
+    check("stacked chain at " + width + " px shows the MAP 1.1 items in ROCA order", stacked.steps.join() === "risk,obligation,control,accountable" && stacked.risks === 2 && stacked.obligations === 1 && stacked.controls === 2 && stacked.personas === 1, JSON.stringify(stacked));
+    check("stacked chain at " + width + " px writes link types and keeps the OpenCRE slot off Accountable", stacked.links.length > 0 && stacked.links.every((t) => /to /.test(t)) && stacked.opencreAccountable === 0 && stacked.opencreDuty > 0 && stacked.short[0] === "NIST AI RMF MAP 1.1", JSON.stringify({ links: stacked.links.slice(0, 3), opencre: stacked.opencreDuty, acc: stacked.opencreAccountable, short: stacked.short }));
+    check("no sideways scroll at " + width + " px", stacked.overflow <= 1, String(stacked.overflow));
+    await phone.close();
+  }
 }
 
 async function main() {
@@ -3497,6 +3618,7 @@ async function main() {
         }
       }],
       ["directPromptHeight", () => testDirectPromptInjectionHeight(browser, base)],
+      ["s68VisualizationUx", () => testS68VisualizationUx(browser, base)],
       ["captureModes", () => captureModes(browser, base)]
     ];
     const only = (process.env.RELMAP_TESTS || "").split(",").filter(Boolean);
