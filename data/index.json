@@ -2,6 +2,15 @@
  "description": "Machine-readable data index for aisharedresponsibility.com. All files are static JSON served from /data/. Framework concepts (layers, personas, operating models) are defined in the CoSAI AI Shared Responsibility Framework v1.0.",
  "framework_reference": "https://aisharedresponsibility.com/framework/",
  "updated": "2026-12-26",
+ "transfer_schemas": [
+  {
+   "schema_url": "https://aisharedresponsibility.com/schemas/deployment-context.schema.json",
+   "title": "Deployment context file (version 1.1)",
+   "schema_version": "1.1",
+   "description": "JSON Schema Draft 2020-12 for the Shared Responsibility Framework (SRF) deployment context transfer envelope version 1.1. This is not a hosted dataset under /data/ and is not a downloadable user record. Tools that preview a context file run additional checks beyond this schema.",
+   "related_page": "https://aisharedresponsibility.com/developers/"
+  }
+ ],
  "files": [
   {
    "file": "layers.json",
