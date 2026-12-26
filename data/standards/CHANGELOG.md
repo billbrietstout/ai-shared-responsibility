@@ -23,6 +23,10 @@ and publish dataset version 1.0.0.
   proxy disable, hermetic address-policy tests, per-source link errors,
   exact 12 manufacturing notes, threshold and mappings object-type check
   first, and structural freshness workflow lint
+- Healthcare SRF-L1-DEV-004 and SRF-L2-DEV-001 cite the HIPAA Privacy Rule
+  register entry with no registry_entry_mismatch gap
+- Public-sector COSIS pending mappings record the December 11, 2026 NISTIR
+  8605 and 8605A initial public drafts; comments close February 12, 2027
 
 Checklist exception `t1301s4458` applies: proceed without review and
 verification dates and with unverified citations across Waves A, B, and C.

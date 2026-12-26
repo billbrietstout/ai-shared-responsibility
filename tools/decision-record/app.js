@@ -114,6 +114,7 @@
     if (!fromReset) skipPreserveAdr = false;
     var guard = ensureAdrGuard();
     if (guard) guard.capture(loadAdrStore(), openAdrRaw());
+    syncAdrExportFacts();
   }
 
   /* The framework default for a layer under the selected operating model. */
@@ -1803,18 +1804,59 @@
     return ["org", "vendor", "decision", "approver", "date", "review", "layers", "gaps", "modelOwnership"];
   }
 
+  var adrExportFacts = {
+    system: "",
+    model: "",
+    vertical: "",
+    autonomy: "",
+    override: ""
+  };
+
+  function syncAdrExportFacts() {
+    adrExportFacts.system = state.system;
+    adrExportFacts.model = state.model;
+    adrExportFacts.vertical = state.vertical;
+    adrExportFacts.autonomy = state.autonomy;
+    adrExportFacts.override = state.override;
+    var panel = $("#context-export-panel");
+    if (!panel || panel.hidden || !panel.querySelector(".dc-facts")) return;
+    ["system", "model", "vertical", "autonomy", "override"].forEach(function (key) {
+      var cb = panel.querySelector("#dc-fact-" + key);
+      if (!cb) return;
+      var val = adrExportFacts[key];
+      var empty = val == null || String(val).trim() === "";
+      var unconfirmed = key === "model" && state.model === "AI-SaaS" && !modelConfirmedThisSession;
+      if (!unconfirmed) {
+        cb.disabled = empty;
+        if (empty) cb.checked = false;
+      }
+      var span = cb.parentNode.querySelector("span");
+      if (!span) return;
+      if (key === "model" && unconfirmed) {
+        span.textContent = "model (" + String(val) + ")";
+        return;
+      }
+      span.textContent = key + (val ? " (" + String(val) + ")" : "");
+    });
+    var download = panel.querySelector("#dc-export-download");
+    var bound = panel.querySelector("#dc-export-boundary");
+    var asOf = panel.querySelector("#dc-export-asof");
+    if (download && bound && asOf) {
+      var any = false;
+      ["system", "model", "vertical", "autonomy", "override"].forEach(function (key) {
+        var box = panel.querySelector("#dc-fact-" + key);
+        if (box && box.checked && !box.disabled) any = true;
+      });
+      download.disabled = !any || !bound.value.trim() || !asOf.value;
+    }
+  }
+
   function openAdrExport() {
     var DC = dc();
     var store = loadAdrStore();
-    var facts = {
-      system: state.system,
-      model: state.model,
-      vertical: state.vertical,
-      autonomy: state.autonomy,
-      override: state.override
-    };
+    syncAdrExportFacts();
     DC.renderExportPanel($("#context-export-panel"), {
-      facts: facts,
+      facts: adrExportFacts,
       defaultModelUnconfirmed: state.model === "AI-SaaS" && !modelConfirmedThisSession,
       autonomyConflict: false,
       omittedFields: adrOmitted(),

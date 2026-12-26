@@ -710,7 +710,7 @@ def resolve_accountable(ctrl, domain, personas_by_id):
     return role, alias, abm, "source_field"
 
 
-def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map, personas_by_id, tapestry_docs):
+def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map, personas_by_id, tapestry_docs, id_to_reg):
     cid = ctrl["id"]
     unmapped = rules.unmapped_source_fields(ctrl, domain)
     if unmapped:
@@ -789,7 +789,7 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map, p
         if kind_ph == "empty":
             continue
         if kind_ph in ("tbd_prefix", "unmatched"):
-            reg = mk_to_reg.get(mk)
+            reg = rules.register_for_mapping(domain, cid, mk, mk_to_reg, id_to_reg)
             reg_id = reg["id"] if reg else None
             if kind_ph == "unmatched":
                 state_fields = {
@@ -822,8 +822,6 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map, p
         extra_locator = []
         if rules.locator_has_internal_tbd(val):
             extra_locator.append("locator_unverified")
-        if (domain, cid) in rules.HIPAA_PRIVACY_ON_SECURITY_RULE and mk == "hipaa":
-            extra_locator.append("registry_entry_mismatch")
         if mk in rules.GOVERNANCE_KEYS:
             parent_drivers.extend(
                 build_governance_drivers(
@@ -831,7 +829,7 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map, p
                 )
             )
             continue
-        reg = mk_to_reg.get(mk)
+        reg = rules.register_for_mapping(domain, cid, mk, mk_to_reg, id_to_reg)
         if reg:
             sk = reg["source_kind"]
             kind = "regulation" if sk == "binding" else "framework"
@@ -969,6 +967,7 @@ def build_standards(domains=None, phase=1):
     blobs = {f: git_blob_sha(f) for f in source_files}
     regs_data = read_json("data/regulations.json")
     mk_to_reg = {r["mapping_key"]: r for r in regs_data["items"] if r.get("mapping_key")}
+    id_to_reg = {r["id"]: r for r in regs_data["items"]}
     state_doc, _by_id = rules.load_source_states(root=ROOT)
     state_as_of = state_doc["state_as_of"]
     map_doc = read_json("data/sector-model-map.json")
@@ -995,6 +994,7 @@ def build_standards(domains=None, phase=1):
                     sector_map,
                     personas_by_id,
                     tapestry_docs,
+                    id_to_reg,
                 )
             )
 
@@ -1450,6 +1450,10 @@ and publish dataset version 1.0.0.
   proxy disable, hermetic address-policy tests, per-source link errors,
   exact 12 manufacturing notes, threshold and mappings object-type check
   first, and structural freshness workflow lint
+- Healthcare SRF-L1-DEV-004 and SRF-L2-DEV-001 cite the HIPAA Privacy Rule
+  register entry with no registry_entry_mismatch gap
+- Public-sector COSIS pending mappings record the December 11, 2026 NISTIR
+  8605 and 8605A initial public drafts; comments close February 12, 2027
 
 Checklist exception `t1301s4458` applies: proceed without review and
 verification dates and with unverified citations across Waves A, B, and C.
