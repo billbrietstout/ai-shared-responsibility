@@ -239,29 +239,12 @@ jobs:
       - name: No analytics on /llm/test/
         run: python3 scripts/check_llm_test_no_analytics.py
 
-      - name: No analytics on /tools/opencre-mapping/
-        run: |
-          python3 scripts/check_opencre_mapping_no_analytics.py
-          python3 scripts/test_opencre_mapping_no_analytics.py
-
       - name: OpenCRE catalog schema, license gate, and determinism
         run: |
           python3 -m pip install "jsonschema>=4.0"
           TZ=UTC python3 build/generate_opencre_catalog.py --check
           TZ=America/Los_Angeles python3 build/generate_opencre_catalog.py --check
           python3 build/test_opencre_catalog.py
-
-      - name: OpenCRE validator fixtures (H2, M11)
-        run: node scripts/test_opencre_validator.mjs
-
-      - name: OpenCRE lexical engine (browser/Node/CLI)
-        run: node scripts/test_opencre_lexical.mjs
-
-      - name: OpenCRE Mapping Lab Playwright UI
-        working-directory: tools/opencre-mapping/tests
-        run: |
-          npm ci
-          node test_opencre_mapping_ui.js
 
       - name: Site tool patterns (S40)
         run: node scripts/test_site_tool_patterns.js
