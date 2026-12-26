@@ -1,7 +1,7 @@
 {
  "description": "Machine-readable data index for aisharedresponsibility.com. All files are static JSON served from /data/. Framework concepts (layers, personas, operating models) are defined in the CoSAI AI Shared Responsibility Framework v1.0.",
  "framework_reference": "https://aisharedresponsibility.com/framework/",
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "files": [
   {
    "file": "layers.json",
@@ -987,6 +987,38 @@
    "description": "OSCAL 1.2.2 profile for the manufacturing vertical: imports the SRF vertical controls catalog, selects the 45 manufacturing controls, and binds every threshold parameter value. Proposed extension; not part of the official CoSAI release.",
    "record_count": 45,
    "related_page": "https://aisharedresponsibility.com/manufacturing/controls/"
+  },
+  {
+   "file": "export/opencre-enriched.json",
+   "url": "https://aisharedresponsibility.com/export/opencre-enriched.json",
+   "schema_url": "https://aisharedresponsibility.com/schemas/opencre-enriched.schema.json",
+   "format": "json",
+   "description": "Dated Open Common Requirement Enumeration (OpenCRE) catalog with published CRE identifiers, official names, hierarchy paths, tags, and standard pointers. Creative Commons Zero (CC0) 1.0 field allowlist: no third-party section text. Mapping only; no accountability.",
+   "record_count": 522,
+   "related_page": "https://aisharedresponsibility.com/tools/opencre-mapping/"
+  },
+  {
+   "file": "export/opencre-compact.json",
+   "url": "https://aisharedresponsibility.com/export/opencre-compact.json",
+   "schema_url": "https://aisharedresponsibility.com/schemas/opencre-compact.schema.json",
+   "format": "json",
+   "description": "Compact OpenCRE catalog for Mode B attachment: CRE identifier, official name, and published hierarchy path.",
+   "record_count": 522,
+   "related_page": "https://aisharedresponsibility.com/tools/opencre-mapping/"
+  },
+  {
+   "file": "export/opencre-srf.json",
+   "url": "https://aisharedresponsibility.com/export/opencre-srf.json",
+   "format": "json",
+   "description": "Separate OpenCRE accountability binding: Shared Responsibility Framework (SRF) canonical IDs as OpenCRE Standard documents, with three proposed CRE anchors. Not the mapping catalog.",
+   "related_page": "https://aisharedresponsibility.com/framework/security-lifecycle/"
+  },
+  {
+   "file": "export/opencre-srf.csv",
+   "url": "https://aisharedresponsibility.com/export/opencre-srf.csv",
+   "format": "csv",
+   "description": "Separate OpenCRE accountability binding in the MyOpenCRE import format. Not the mapping catalog.",
+   "related_page": "https://aisharedresponsibility.com/framework/security-lifecycle/"
   }
  ]
 }

@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/opencre-mapping-result.schema.json",
+  "title": "OpenCRE mapping result",
+  "description": "JSON answer contract for the Open Common Requirement Enumeration (OpenCRE) Mapping Lab paste-back validator. Evidence items are a quote string, a quote object, or a pointer object. Free-text fields obligation_text, rationale, and evidence quotes or pointers are never scanned for E_ACCOUNTABILITY_FIELD.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "result_schema_version",
+    "catalog_version",
+    "decision",
+    "obligations"
+  ],
+  "properties": {
+    "result_schema_version": { "type": "string", "minLength": 1 },
+    "catalog_version": { "type": "string", "minLength": 1 },
+    "snapshot_sha256": { "type": "string" },
+    "input_ref": { "type": "string" },
+    "decision": {
+      "enum": ["mapped", "no_match", "insufficient_evidence"]
+    },
+    "obligations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/obligation" }
+    }
+  },
+  "$defs": {
+    "evidenceItem": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 500 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["quote"],
+          "properties": {
+            "quote": { "type": "string", "minLength": 1, "maxLength": 500 }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["pointer"],
+          "properties": {
+            "pointer": { "type": "string", "minLength": 1, "maxLength": 500 }
+          }
+        }
+      ]
+    },
+    "mapping": {
+      "type": "object",
+      "required": ["cre_id", "relationship", "rationale", "evidence"],
+      "properties": {
+        "cre_id": { "type": "string", "pattern": "^[0-9]{3}-[0-9]{3}$" },
+        "relationship": {
+          "enum": [
+            "equivalent",
+            "source_narrower",
+            "source_broader",
+            "partial_overlap",
+            "related",
+            "contradictory",
+            "no_match",
+            "insufficient_evidence",
+            "nearest_available"
+          ]
+        },
+        "rationale": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidenceItem" }
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "obligation": {
+      "type": "object",
+      "required": ["obligation_id", "obligation_text", "mappings"],
+      "properties": {
+        "obligation_id": { "type": "string", "minLength": 1 },
+        "obligation_text": { "type": "string", "minLength": 1 },
+        "mappings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mapping" }
+        }
+      }
+    }
+  }
+}
