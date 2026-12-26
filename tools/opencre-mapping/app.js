@@ -23,6 +23,12 @@ const state = {
   lastPrompt: "",
   checked: null,
   previousChecked: null,
+  previousPaste: null,
+  previousLoadedFile: "",
+  pendingPaste: null,
+  pendingAction: null,
+  pendingFileName: null,
+  loadedFileName: "",
   fileBytes: 0
 };
 
@@ -57,6 +63,221 @@ function requirementText() {
 
 function catalogRecord(creId) {
   return (state.catalog.records || []).find((row) => row.cre_id === creId) || null;
+}
+
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text != null) node.textContent = text;
+  return node;
+}
+
+function resetPending() {
+  state.pendingPaste = null;
+  state.pendingAction = null;
+  state.pendingFileName = null;
+}
+
+function setDownloadEnabled(on) {
+  const btn = $("om-download-checked");
+  if (btn) btn.disabled = !on;
+  const help = $("om-download-help");
+  if (help) help.hidden = !!on;
+}
+
+function setLoadedFileLabel(name) {
+  state.loadedFileName = name || "";
+  const label = $("om-loaded-file");
+  if (!label) return;
+  if (state.loadedFileName) {
+    label.hidden = false;
+    label.textContent = state.loadedFileName;
+  } else {
+    label.hidden = true;
+    label.textContent = "";
+  }
+}
+
+function mappingBasePath(oIndex, mIndex) {
+  return "obligations[" + oIndex + "].mappings[" + mIndex + "]";
+}
+
+function pathBelongsTo(itemPath, basePath) {
+  if (!itemPath || !basePath) return false;
+  return itemPath === basePath || itemPath.indexOf(basePath + ".") === 0;
+}
+
+function isPlainMapping(value) {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function isDocumentLevelIssue(item, cards) {
+  if (!item) return true;
+  if (item.code === "E_ACCOUNTABILITY_FIELD" || item.code === "E_DECISION_CONFLICT" || item.code === "E_JSON_PARSE") {
+    return true;
+  }
+  if ((cards || []).some((card) => issueBelongsToMapping(item, card.path))) return false;
+  return true;
+}
+
+function issueBelongsToMapping(item, basePath) {
+  if (!item || item.code === "E_ACCOUNTABILITY_FIELD" || item.code === "E_DECISION_CONFLICT") return false;
+  if (pathBelongsTo(item.path, basePath)) return true;
+  if (Array.isArray(item.fields) && item.fields.some((field) => pathBelongsTo(field, basePath))) return true;
+  return false;
+}
+
+function quoteTag(item) {
+  if (!item) return "";
+  if (item.kind === "pointer") return "Pointer, not a quote (not checked)";
+  if (item.match === "missing") return "Not found in your requirement or the CRE name or path";
+  if (item.match === "normalized") return "Found after ignoring spacing and letter case";
+  if (item.match === "exact") {
+    if (item.label === "Quote found in the CRE name or hierarchy path") {
+      return "Found in official CRE name or path";
+    }
+    return "Found in your requirement";
+  }
+  return item.label || "";
+}
+
+function cardStatusFor(basePath, errors, warnings) {
+  if ((errors || []).some((item) => issueBelongsToMapping(item, basePath))) return "Failed";
+  const hasQuoteWarn = (warnings || []).some((item) => item.code === "W_QUOTE_NOT_FOUND" && pathBelongsTo(item.path, basePath));
+  if (hasQuoteWarn) return "Warning";
+  return "Passed";
+}
+
+function statusBadgeText(status) {
+  if (status === "Failed") return "x Failed";
+  if (status === "Warning") return "! Warning";
+  return "OK Passed";
+}
+
+function appendBadge(parent, status) {
+  const kind = String(status || "Passed").toLowerCase();
+  parent.appendChild(el("span", "om-status-badge om-status-badge--" + kind, statusBadgeText(status)));
+}
+
+function mappingHeaderText(passed, failed, total, quoteMissing) {
+  let text = passed + " of " + total + " mappings passed.";
+  if (failed) {
+    text += " " + failed + " mapping" + (failed === 1 ? "" : "s") + " failed.";
+  }
+  if (quoteMissing) {
+    text += " " + quoteMissing + " quote" + (quoteMissing === 1 ? "" : "s") + " not found.";
+  }
+  return text;
+}
+
+function documentIssueText(item) {
+  let text = item.message || "";
+  if (item.field) text += " Field: " + item.field;
+  if (item.code) text += " (" + item.code + ")";
+  return text;
+}
+
+function detailIssueText(item) {
+  return item.code + ": " + item.message + (item.cre_id ? " (" + item.cre_id + ")" : "") + (item.field ? " Field: " + item.field : "");
+}
+
+function collectResultCards(parsed, errors, warnings) {
+  const cards = [];
+  if (!parsed || !Array.isArray(parsed.obligations)) return cards;
+  parsed.obligations.forEach((obligation, oIndex) => {
+    if (!obligation || typeof obligation !== "object" || Array.isArray(obligation)) return;
+    if (!Array.isArray(obligation.mappings)) return;
+    obligation.mappings.forEach((mapping, mIndex) => {
+      const basePath = mappingBasePath(oIndex, mIndex);
+      const valid = isPlainMapping(mapping);
+      cards.push({
+        obligation: obligation,
+        mapping: valid ? mapping : null,
+        oIndex: oIndex,
+        number: cards.length + 1,
+        path: basePath,
+        status: valid ? cardStatusFor(basePath, errors, warnings) : "Failed"
+      });
+    });
+  });
+  return cards;
+}
+
+function renderMappingCard(card, errors, warnings, quotes) {
+  const mapping = card.mapping;
+  const article = el("article", "om-result-card");
+  const head = el("h4", "om-result-card__head");
+  appendBadge(head, card.status);
+  head.appendChild(el("span", "om-result-card__title-text", "Mapping " + card.number + ", " + card.status));
+  article.appendChild(head);
+
+  if (!isPlainMapping(mapping)) {
+    const mappingErrors = (errors || []).filter((item) => issueBelongsToMapping(item, card.path));
+    const list = el("ul", "om-problem-list");
+    if (mappingErrors.length) {
+      mappingErrors.forEach((item) => {
+        list.appendChild(el("li", "om-problem", "Problem: " + (item.message || "") + " (" + item.code + ")"));
+      });
+    } else {
+      list.appendChild(el("li", "om-problem", "Problem: This JSON does not follow the expected answer format. The fields named below are missing or have the wrong type. (E_SCHEMA)"));
+    }
+    article.appendChild(list);
+    return article;
+  }
+
+  const creId = mapping.cre_id == null ? "" : String(mapping.cre_id);
+  const rec = creId && state.catalog ? catalogRecord(creId) : null;
+  const creRow = el("div", "om-result-card__cre");
+  creRow.appendChild(el("span", "om-result-card__id", creId));
+  if (rec) {
+    creRow.appendChild(el("span", "om-result-card__name", rec.title || ""));
+    creRow.appendChild(el("span", "om-tag", "From OpenCRE"));
+  } else {
+    creRow.appendChild(el("span", "om-result-card__name", "Unknown CRE ID: not in this catalog"));
+  }
+  article.appendChild(creRow);
+
+  if (rec && rec.scope) {
+    article.appendChild(el("p", "om-result-card__path", "Hierarchy path: " + rec.scope));
+  }
+
+  const rel = mapping.relationship;
+  const relKnown = !!(rel && RELATIONSHIP_LABELS[rel]);
+  const relText = relKnown
+    ? "Relationship: " + RELATIONSHIP_LABELS[rel] + " (" + rel + ")"
+    : "Relationship: " + String(rel == null ? "" : rel) + "  [not an allowed label]";
+  article.appendChild(el("p", "om-result-card__rel", relText));
+
+  const rationale = typeof mapping.rationale === "string" && mapping.rationale.trim()
+    ? mapping.rationale
+    : "(missing)";
+  article.appendChild(el("p", "om-result-card__rationale", "Model's rationale: " + rationale));
+
+  const mappingQuotes = (quotes || []).filter((item) => pathBelongsTo(item.path, card.path));
+  if (mappingQuotes.length) {
+    article.appendChild(el("p", "om-label", "Evidence quotes:"));
+    const list = el("ul", "om-quote-list");
+    mappingQuotes.forEach((item) => {
+      const tag = quoteTag(item);
+      const text = item.text ? '"' + item.text + '"' : "";
+      list.appendChild(el("li", "om-quote", text + (tag ? "  [" + tag + "]" : "")));
+    });
+    article.appendChild(list);
+  }
+
+  const mappingErrors = (errors || []).filter((item) => issueBelongsToMapping(item, card.path));
+  const mappingWarnings = (warnings || []).filter((item) => {
+    if (item.code === "W_CATALOG_MISMATCH") return false;
+    return issueBelongsToMapping(item, card.path) || pathBelongsTo(item.path, card.path);
+  });
+  if (mappingErrors.length || mappingWarnings.length) {
+    const list = el("ul", "om-problem-list");
+    mappingErrors.concat(mappingWarnings).forEach((item) => {
+      list.appendChild(el("li", "om-problem", "Problem: " + (item.message || "") + " (" + item.code + ")"));
+    });
+    article.appendChild(list);
+  }
+  return article;
 }
 
 function snapshotMeta() {
@@ -307,13 +528,36 @@ function clearCheckedResult() {
   };
 }
 
-function runValidator(raw, replace) {
+function applyClear() {
+  if (state.checked) {
+    state.previousChecked = state.checked;
+    state.previousPaste = $("om-paste").value;
+    state.previousLoadedFile = state.loadedFileName;
+  }
+  $("om-paste").value = "";
+  setLoadedFileLabel("");
+  state.checked = null;
+  const box = $("om-validate-out");
+  if (box) box.textContent = "";
+  setDownloadEnabled(false);
+  $("om-undo-replace").hidden = !state.previousChecked;
+}
+
+function runValidator(raw, replace, nextFileName) {
   if (state.checked && !replace) {
-    openReplaceDialog();
+    if (!state.pendingAction) state.pendingAction = "check";
     state.pendingPaste = raw;
+    openReplaceDialog();
     return;
   }
-  if (state.checked) state.previousChecked = state.checked;
+  if (state.checked) {
+    state.previousChecked = state.checked;
+    state.previousPaste = state.checked.raw;
+    state.previousLoadedFile = state.loadedFileName;
+  }
+  if (nextFileName !== undefined) {
+    setLoadedFileLabel(nextFileName || "");
+  }
   clearCheckedResult();
   try {
     const result = validateMappingResult(raw, {
@@ -333,54 +577,87 @@ function runValidator(raw, replace) {
 function renderValidation(result) {
   const box = $("om-validate-out");
   box.textContent = "";
-  const top = document.createElement("p");
-  top.className = "om-help";
-  top.textContent = "This check looks at structure, CRE IDs and quotes only. A person must still judge whether the mapping is right. Mapping does not decide accountability.";
-  box.appendChild(top);
-  const summary = document.createElement("p");
-  summary.className = result.ok ? "om-status" : "om-alert";
-  summary.setAttribute("role", result.ok ? "status" : "alert");
-  summary.textContent = result.summary;
-  box.appendChild(summary);
-  const quoteNote = document.createElement("p");
-  quoteNote.className = "om-help";
-  quoteNote.textContent = "Quote checks compare the model's quotes with your requirement text and with the official CRE name and hierarchy path. OpenCRE does not publish CRE descriptions, so no quote is checked against one.";
-  box.appendChild(quoteNote);
-  if (result.errors.length) {
-    const heading = document.createElement("p");
-    heading.className = "om-label";
-    heading.textContent = result.errors[0].code === "E_UNKNOWN_CRE_ID" ? "Unknown CRE ID: not in this catalog" : "Errors";
-    box.appendChild(heading);
-    const list = document.createElement("ul");
-    list.className = "om-result-list";
-    result.errors.forEach((item, index) => {
-      const li = document.createElement("li");
-      if (index === 0) li.setAttribute("role", "alert");
-      li.textContent = item.code + ": " + item.message + (item.cre_id ? " (" + item.cre_id + ")" : "") + (item.field ? " Field: " + item.field : "");
-      list.appendChild(li);
-    });
-    box.appendChild(list);
+  setDownloadEnabled(true);
+  const errors = result.errors || [];
+  const warnings = result.warnings || [];
+  const quotes = result.quotes || [];
+  const quoteMissing = warnings.filter((item) => item.code === "W_QUOTE_NOT_FOUND").length;
+  const catalogMismatch = warnings.find((item) => item.code === "W_CATALOG_MISMATCH");
+  const cards = collectResultCards(result.parsed, errors, warnings);
+  const documentErrors = errors.filter((item) => isDocumentLevelIssue(item, cards));
+  const passedCount = cards.filter((card) => card.status === "Passed").length;
+  const failedCount = cards.filter((card) => card.status === "Failed").length;
+  const headerFailed = !result.ok || failedCount > 0 || documentErrors.length > 0;
+  const headerWarn = !headerFailed && (cards.some((card) => card.status === "Warning") || quoteMissing > 0 || !!catalogMismatch);
+  const headerStatus = headerFailed ? "Failed" : (headerWarn ? "Warning" : "Passed");
+
+  const header = el("div", "om-result-header");
+  appendBadge(header, headerStatus);
+  const summary = el("p", "om-result-summary");
+  summary.setAttribute("role", headerFailed ? "alert" : "status");
+  if (cards.length) {
+    summary.textContent = mappingHeaderText(passedCount, failedCount, cards.length, quoteMissing);
+  } else {
+    summary.textContent = result.summary || "This JSON could not be checked.";
   }
-  if (result.warnings.length) {
-    const list = document.createElement("ul");
-    list.className = "om-result-list";
-    result.warnings.forEach((item) => {
-      const li = document.createElement("li");
-      li.textContent = item.code + ": " + item.message;
-      list.appendChild(li);
-    });
-    box.appendChild(list);
+  header.appendChild(summary);
+  box.appendChild(header);
+
+  documentErrors.forEach((item) => {
+    box.appendChild(el("p", "om-result-doc-error", documentIssueText(item)));
+  });
+  if (catalogMismatch) {
+    box.appendChild(el("p", "om-result-catalog-warn", catalogMismatch.message));
   }
-  if (result.quotes.length) {
-    const list = document.createElement("ul");
-    list.className = "om-result-list";
-    result.quotes.forEach((item) => {
-      const li = document.createElement("li");
-      li.textContent = item.label + (item.text ? ": " + item.text : "");
-      list.appendChild(li);
-    });
-    box.appendChild(list);
+  if (state.loadedFileName) {
+    box.appendChild(el("p", "om-help", "Checked file: " + state.loadedFileName));
   }
+  box.appendChild(el(
+    "p",
+    "om-help",
+    "This check looks at structure, CRE IDs and quotes only. A person must still judge whether the mapping is right. Mapping does not decide accountability."
+  ));
+  box.appendChild(el(
+    "p",
+    "om-help",
+    "Quote checks compare the model's quotes with your requirement text and with the official CRE name and hierarchy path. OpenCRE does not publish CRE descriptions, so no quote is checked against one."
+  ));
+
+  if (cards.length) {
+    let lastGroup = null;
+    cards.forEach((card) => {
+      const groupKey = String(card.oIndex);
+      if (groupKey !== lastGroup) {
+        lastGroup = groupKey;
+        const group = el("div", "om-obligation");
+        const ob = card.obligation;
+        const idText = ob.obligation_id ? ob.obligation_id : "obligation";
+        const obText = ob.obligation_text ? ob.obligation_text : "";
+        group.appendChild(el("h3", "om-obligation__title", "Obligation " + idText + (obText ? ": " + obText : "")));
+        box.appendChild(group);
+      }
+      box.appendChild(renderMappingCard(card, errors, warnings, quotes));
+    });
+  }
+
+  const details = el("details", "om-check-details");
+  details.appendChild(el("summary", "", "Check details (validator summary and codes)"));
+  details.appendChild(el("p", "om-help", result.summary || ""));
+  if (errors.length) {
+    const list = el("ul", "om-result-list");
+    errors.forEach((item) => {
+      list.appendChild(el("li", "", detailIssueText(item)));
+    });
+    details.appendChild(list);
+  }
+  if (warnings.length) {
+    const list = el("ul", "om-result-list");
+    warnings.forEach((item) => {
+      list.appendChild(el("li", "", item.code + ": " + item.message));
+    });
+    details.appendChild(list);
+  }
+  box.appendChild(details);
   $("om-undo-replace").hidden = !state.previousChecked;
 }
 
@@ -461,38 +738,89 @@ function bind() {
     }
     copyText(modeBStep2(), $("om-b2-status"));
   });
-  $("om-validate").addEventListener("click", () => runValidator($("om-paste").value, false));
+  $("om-validate").addEventListener("click", () => {
+    state.pendingAction = "check";
+    runValidator($("om-paste").value, false);
+  });
+  $("om-load-json-btn").addEventListener("click", () => $("om-load-json").click());
   $("om-load-json").addEventListener("change", (event) => {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
+    const name = file.name || "";
     const reader = new FileReader();
-    reader.onload = () => runValidator(String(reader.result || ""), false);
+    reader.onload = () => {
+      const raw = String(reader.result || "");
+      if (state.checked) {
+        state.pendingAction = "load";
+        state.pendingPaste = raw;
+        state.pendingFileName = name;
+        openReplaceDialog();
+        return;
+      }
+      $("om-paste").value = raw;
+      runValidator(raw, true, name);
+    };
     reader.readAsText(file);
     event.target.value = "";
+  });
+  $("om-clear").addEventListener("click", () => {
+    if (state.checked) {
+      state.pendingAction = "clear";
+      openReplaceDialog();
+      return;
+    }
+    $("om-paste").value = "";
+    setLoadedFileLabel("");
   });
   $("om-download-checked").addEventListener("click", downloadChecked);
   $("om-replace-cancel").addEventListener("click", () => {
     closeReplaceDialog();
-    state.pendingPaste = null;
+    resetPending();
   });
   $("om-replace-now").addEventListener("click", () => {
     closeReplaceDialog();
+    const action = state.pendingAction || "check";
     const raw = state.pendingPaste;
-    state.pendingPaste = null;
-    if (raw != null) runValidator(raw, true);
+    const fileName = state.pendingFileName;
+    resetPending();
+    if (action === "clear") {
+      applyClear();
+      return;
+    }
+    if (action === "load") {
+      $("om-paste").value = raw;
+      runValidator(raw, true, fileName);
+      return;
+    }
+    if (raw != null) {
+      runValidator(raw, true, "");
+    }
   });
   $("om-replace-download").addEventListener("click", downloadChecked);
   $("om-undo-replace").addEventListener("click", () => {
-    if (!state.previousChecked) return;
+    if (!state.previousChecked && state.previousPaste == null) return;
     const prev = state.previousChecked;
+    const prevPaste = state.previousPaste;
+    const prevFile = state.previousLoadedFile;
     state.previousChecked = state.checked;
+    state.previousPaste = $("om-paste").value;
+    state.previousLoadedFile = state.loadedFileName;
     state.checked = prev;
-    renderValidation(prev.result);
+    if (prevPaste != null) $("om-paste").value = prevPaste;
+    setLoadedFileLabel(prevFile || "");
+    if (prev && prev.result) {
+      renderValidation(prev.result);
+    } else {
+      const box = $("om-validate-out");
+      if (box) box.textContent = "";
+      setDownloadEnabled(false);
+      $("om-undo-replace").hidden = !state.previousChecked;
+    }
   });
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && $("om-replace-back").classList.contains("is-open")) {
       closeReplaceDialog();
-      state.pendingPaste = null;
+      resetPending();
     }
   });
 }
@@ -500,6 +828,7 @@ function bind() {
 async function boot() {
   bind();
   refreshModePanels();
+  setDownloadEnabled(false);
   try {
     const [catalogRes, personasRes] = await Promise.all([
       fetch("/export/opencre-compact.json", { cache: "no-store" }),

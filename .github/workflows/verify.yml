@@ -220,6 +220,14 @@ jobs:
       - name: S27 PR 2 transfer destinations and stale-tab guards
         run: node scripts/test_s27_pr2.js
 
+      - name: S61 Step 1 tools grouping and context handoff
+        run: node scripts/test_s61_step1.js
+
+      - name: S63 trunk-first entry orientation
+        run: |
+          npm install --prefix /tmp/pw-s63 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s63/node_modules/playwright-core node scripts/test_s63_trunk_first.js
+
       - name: Lifecycle Prompt Builder routing copy matches finding routing
         run: node scripts/check_lifecycle_routing_drift.js
 
