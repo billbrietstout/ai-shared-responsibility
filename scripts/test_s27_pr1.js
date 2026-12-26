@@ -312,7 +312,7 @@ function unitTests() {
   snapModel.system.overlays_enabled = ["banking"];
   const snapMeta = TM.snapshotFromModel(snapModel);
   check("TM-EXP-01 snapshot id", snapMeta.snapshotId === "snap.dec01");
-  check("TM-EXP-01 snapshot time", snapMeta.snapshotTime === "2026-12-01T00:00:00Z");
+  check("TM-EXP-01 snapshot time not invented", snapMeta.snapshotTime == null);
   check("TM-EXP-01 overlay id", snapMeta.overlays.indexOf("banking") !== -1);
   const snapBuilt = buildFromFacts(TM.factsFromModel(snapModel).facts, {
     sourceArtifactType: "srf-threat-model",
@@ -324,11 +324,12 @@ function unitTests() {
     oversightVersion: null
   });
   check("TM-EXP-01 envelope ok", snapBuilt.ok, snapBuilt.error);
-  check("TM-EXP-01 envelope snapshot fields",
-    snapBuilt.ok &&
-    snapBuilt.envelope.identity.snapshot_id === "snap.dec01" &&
-    snapBuilt.envelope.identity.snapshot_time === "2026-12-01T00:00:00Z" &&
-    snapBuilt.envelope.identity.active_overlays.indexOf("banking") !== -1);
+  check("TM-EXP-01 envelope snapshot id",
+    snapBuilt.ok && snapBuilt.envelope.identity.snapshot_id === "snap.dec01");
+  check("TM-EXP-01 envelope snapshot time not invented",
+    snapBuilt.ok && snapBuilt.envelope.identity.snapshot_time == null);
+  check("TM-EXP-01 envelope overlay",
+    snapBuilt.ok && snapBuilt.envelope.identity.active_overlays.indexOf("banking") !== -1);
   check("TM-EXP-01 schema 1.1", snapBuilt.ok && snapBuilt.envelope.schema_version === "1.1");
 
   const adrExport = buildFromFacts({ system: "Fictional ADR", model: "AI-SaaS" }, {

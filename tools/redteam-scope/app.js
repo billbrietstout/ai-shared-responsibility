@@ -157,9 +157,11 @@
     return copy;
   }
 
-  function save() {
+  var skipPreserveRt = false;
+  function save(fromReset) {
     if (rtRecordsMoved()) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(persistableState())); } catch (e) { /* ignore */ }
+    if (!fromReset) skipPreserveRt = false;
     var guard = ensureRtGuard();
     if (guard) guard.capture(loadRtStore(), openRtRaw());
   }
@@ -4613,6 +4615,21 @@
     node.textContent = dc().STALE_TAB_MESSAGE;
   }
 
+  function showRtStoreMessage(text) {
+    var node = $("#dc-tab-status");
+    if (!node) return;
+    node.hidden = false;
+    node.textContent = text || "";
+  }
+
+  function rtStoreWritable(store) {
+    if (store && store.corrupt) {
+      showRtStoreMessage(dc().STORE_DAMAGED_MESSAGE);
+      return false;
+    }
+    return true;
+  }
+
   function showSavedRecordStale() {
     var node = $("#dc-tab-status");
     if (!node) return;
@@ -4643,6 +4660,10 @@
     var DC = dc();
     if (!DC) return;
     var store = loadRtStore();
+    if (store.corrupt) {
+      showRtStoreMessage(DC.STORE_DAMAGED_MESSAGE);
+      return;
+    }
     var guard = ensureRtGuard();
     if (guard && guard.moved(store, openRtRaw())) showRtStale();
     DC.setWorkingBanner($("#working-record-banner"), !!store.workingFromTransfer);
@@ -4674,6 +4695,11 @@
 
   function preserveActiveInto(store) {
     var DC = dc();
+    if (store && store.corrupt) return "";
+    if (skipPreserveRt) {
+      skipPreserveRt = false;
+      return store.activeId || "(none)";
+    }
     var guard = ensureRtGuard();
     var ids = Object.keys(store.items);
     var targetId = guard && guard.loadedActiveId();
@@ -4746,6 +4772,10 @@
   function commitRtTransfer(selected, envelope, live, extra) {
     var DC = dc();
     var store = loadRtStore();
+    if (!rtStoreWritable(store)) {
+      live.textContent = DC.STORE_DAMAGED_MESSAGE;
+      return;
+    }
     var guard = ensureRtGuard();
     if (guard && guard.moved(store, openRtRaw())) {
       live.textContent = DC.STALE_TAB_MESSAGE;
@@ -4882,6 +4912,7 @@
   function switchRtRecord(nextId) {
     var DC = dc();
     var store = loadRtStore();
+    if (!rtStoreWritable(store)) return;
     var guard = ensureRtGuard();
     if (guard && guard.moved(store, openRtRaw())) {
       showRtStale();
@@ -4911,6 +4942,7 @@
     var sel = $("#local-record-select");
     var id = sel && sel.value;
     var store = loadRtStore();
+    if (!rtStoreWritable(store)) return;
     var guard = ensureRtGuard();
     if (guard && guard.moved(store, openRtRaw())) {
       showRtStale();
@@ -5057,7 +5089,19 @@
           state = defaultState();
           ui.revealed = false;
           ui.touched = {};
-          save();
+          skipPreserveRt = true;
+          save(true);
+          var store = loadRtStore();
+          if (rtStoreWritable(store)) {
+            store.activeId = "";
+            store.workingFromTransfer = false;
+            dc().atomicTransaction([
+              { key: dc().RT_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: STORE_KEY, value: JSON.stringify(persistableState()) }
+            ]);
+            var guard = ensureRtGuard();
+            if (guard) guard.capture(store, openRtRaw());
+          }
           var details = $("#asset-boundaries");
           if (details) delete details.dataset.assetInit;
           try { sessionStorage.removeItem(SAMPLE_STORE_KEY); } catch (e) { /* ignore */ }
