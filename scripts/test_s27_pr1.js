@@ -665,7 +665,10 @@ async function browserTests(tmpDir, browser, base) {
   check("TM-EXP-01 preview shows snapshot id", snapText.indexOf("snap.dec01") !== -1);
   check("TM-EXP-01 preview shows snapshot time", snapText.indexOf("2026-12-01T00:00:00Z") !== -1);
   check("TM-EXP-01 preview shows overlay", snapText.indexOf("banking") !== -1);
-  check("TM-EXP-01 not checked for currency", snapText.indexOf("not checked for currency") !== -1);
+  check("TM-EXP-01 snapshot not checked for currency",
+    /Snapshot: snap\.dec01 at 2026-12-01T00:00:00Z \(not checked for currency\)/.test(snapText), snapText.slice(0, 400));
+  check("TM-EXP-01 overlay not checked for currency",
+    /Overlay names: banking \(not checked for currency\)/.test(snapText), snapText.slice(0, 400));
   await shot(snapPage, "s27-pr1-adr-snapshot-preview-1280.png");
   await snapPage.close();
 

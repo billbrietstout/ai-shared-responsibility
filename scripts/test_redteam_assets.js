@@ -4,6 +4,7 @@
 const crypto = require("crypto");
 const fs = require("fs");
 const http = require("http");
+const os = require("os");
 const path = require("path");
 const { execFileSync, execSync } = require("child_process");
 
@@ -13,6 +14,24 @@ const Assets = require(path.join(ROOT, "tools/redteam-scope/assets.js"));
 const Links = require(path.join(ROOT, "tools/redteam-scope/pdf-threat-links.js"));
 const fflate = require(path.join(ROOT, "tools/redteam-scope/vendor/fflate-0.8.4.umd.js"));
 const PUPPETEER = path.join(ROOT, "tools/relationship-map/tests/node_modules/puppeteer-core");
+const ARTIFACT_DIR = process.env.REDTEAM_ASSETS_SCREENSHOT_DIR
+  ? path.resolve(process.env.REDTEAM_ASSETS_SCREENSHOT_DIR)
+  : fs.mkdtempSync(path.join(os.tmpdir(), "redteam-assets-"));
+if (!process.env.REDTEAM_ASSETS_SCREENSHOT_DIR) {
+  if (ARTIFACT_DIR.indexOf(os.tmpdir()) !== 0) {
+    console.log("FAIL C3-RT-01 artifact dir is not under the temporary folder");
+    process.exit(1);
+  }
+}
+fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
+function assertArtifactPath(file) {
+  const resolved = path.resolve(String(file));
+  if (resolved.indexOf(path.resolve(ARTIFACT_DIR)) !== 0) {
+    record("C3-RT-01", "FAIL", resolved);
+    throw new Error("write outside the artifact folder");
+  }
+  return resolved;
+}
 
 const results = [];
 function record(id, status, evidence) {
@@ -23,6 +42,11 @@ function record(id, status, evidence) {
 function sha256(buf) {
   return crypto.createHash("sha256").update(buf).digest("hex");
 }
+record(
+  "C3-RT-01",
+  process.env.REDTEAM_ASSETS_SCREENSHOT_DIR || ARTIFACT_DIR.indexOf(os.tmpdir()) === 0 ? "PASS" : "FAIL",
+  ARTIFACT_DIR
+);
 
 const layers = JSON.parse(fs.readFileSync(path.join(ROOT, "data/layers.json"), "utf8")).layers;
 const models = JSON.parse(fs.readFileSync(path.join(ROOT, "data/matrix.json"), "utf8")).models;
@@ -429,7 +453,7 @@ function extractDevelopFile(dir, rel, required) {
 }
 
 function loadDevelopExport() {
-  const dir = fs.mkdtempSync(path.join("/tmp", "rt-develop-"));
+  const dir = fs.mkdtempSync(path.join(ARTIFACT_DIR, "rt-develop-"));
   extractDevelopFile(dir, "tools/redteam-scope/export-record.js", true);
   extractDevelopFile(dir, "tools/redteam-scope/pdf-threat-links.js", true);
   extractDevelopFile(dir, "tools/redteam-scope/vendor/fflate-0.8.4.umd.js", true);
@@ -1756,8 +1780,12 @@ async function browserSuite() {
     args: ["--no-sandbox", "--disable-setuid-sandbox"]
   });
   const base = "http://127.0.0.1:" + server.address().port;
-  const screenshotDir = "/opt/cursor/artifacts";
+  const screenshotDir = ARTIFACT_DIR;
   try { fs.mkdirSync(screenshotDir, { recursive: true }); } catch (e) { /* ignore */ }
+  record("C3-RT-01 artifact dir under tmp unless set",
+    process.env.REDTEAM_ASSETS_SCREENSHOT_DIR || screenshotDir.indexOf(os.tmpdir()) === 0
+      ? "PASS" : "FAIL",
+    screenshotDir);
 
   async function loadState(page, saved) {
     await page.evaluateOnNewDocument(function (payload) {
@@ -1845,7 +1873,7 @@ async function browserSuite() {
     await page.click("#btn-pdf");
     await page.waitForFunction(function () { return window.__downloads["application/pdf"]; }, { timeout: 60000 });
     const pdfB64 = await page.evaluate(function () { return window.__downloads["application/pdf"]; });
-    const pdfPath = "/tmp/redteam-assets-t2.pdf";
+    const pdfPath = assertArtifactPath(path.join(ARTIFACT_DIR, "redteam-assets-t2.pdf"));
     fs.writeFileSync(pdfPath, Buffer.from(pdfB64, "base64"));
     const pdfText = execFileSync("python3", ["-c",
       "from pypdf import PdfReader\n" +
@@ -1875,7 +1903,7 @@ async function browserSuite() {
       const key = Object.keys(window.__downloads).filter(function (k) { return k.indexOf("wordprocessingml") !== -1; })[0];
       return window.__downloads[key];
     });
-    const docxPath = "/tmp/redteam-assets-t28.docx";
+    const docxPath = assertArtifactPath(path.join(ARTIFACT_DIR, "redteam-assets-t28.docx"));
     fs.writeFileSync(docxPath, Buffer.from(docxB64, "base64"));
     const liveWordBytes = Buffer.from(docxB64, "base64");
     const pdfBody = (function () {
@@ -1912,8 +1940,8 @@ async function browserSuite() {
     if (!soffice) {
       record("T28", "FAIL", "Named layout " + layout + ". Reason: LibreOffice Writer is not installed, so the first printed Word page could not be checked. A missing first-page warning on the named Word layout must fail this test.");
     } else {
-      execFileSync(soffice, ["--headless", "--convert-to", "pdf", "--outdir", "/tmp", docxPath], { timeout: 120000 });
-      const wordPdf = "/tmp/redteam-assets-t28.pdf";
+      execFileSync(soffice, ["--headless", "--convert-to", "pdf", "--outdir", ARTIFACT_DIR, docxPath], { timeout: 120000 });
+      const wordPdf = assertArtifactPath(path.join(ARTIFACT_DIR, "redteam-assets-t28.pdf"));
       const wordText = execFileSync("python3", ["-c",
         "from pypdf import PdfReader\n" +
         "r=PdfReader(" + JSON.stringify(wordPdf) + ")\n" +
@@ -1929,9 +1957,10 @@ async function browserSuite() {
         (onFirst ? "" : " Reason: callout heading or the Safety-critical banner text was not found on the first printed page."));
     }
 
-    const axePath = "/tmp/axe-core/node_modules/axe-core/axe.min.js";
+    const axeRoot = path.join(ARTIFACT_DIR, "axe-core");
+    const axePath = path.join(axeRoot, "node_modules", "axe-core", "axe.min.js");
     if (!fs.existsSync(axePath)) {
-      execSync("npm install --prefix /tmp/axe-core --no-save axe-core", { stdio: "pipe" });
+      execSync("npm install --prefix " + JSON.stringify(axeRoot) + " --no-save axe-core", { stdio: "pipe" });
     }
     await page.addScriptTag({ path: axePath });
     const axe0 = await page.evaluate(async function () {
@@ -2011,7 +2040,7 @@ async function browserSuite() {
     await page2.click("#btn-pdf");
     await page2.waitForFunction(function () { return window.__pdf; }, { timeout: 90000 });
     const overB64 = await page2.evaluate(function () { return window.__pdf; });
-    const overPath = "/tmp/redteam-assets-t27.pdf";
+    const overPath = assertArtifactPath(path.join(ARTIFACT_DIR, "redteam-assets-t27.pdf"));
     fs.writeFileSync(overPath, Buffer.from(overB64, "base64"));
     const t27 = execFileSync("python3", ["-c",
       "import fitz\n" +
@@ -2622,7 +2651,7 @@ async function browserSuite() {
       record("R-LAYOUT-" + width, noOverlap && warnWide && hardInside ? "PASS" : "FAIL", JSON.stringify(boxes));
     }
     await layoutPage.setViewport({ width: 1280, height: 900 });
-    await layoutPage.screenshot({ path: "/opt/cursor/artifacts/redteam-asset-boundaries-1280.png", fullPage: true });
+    await layoutPage.screenshot({ path: path.join(screenshotDir, "redteam-asset-boundaries-1280.png"), fullPage: true });
 
     const emptyPage = await browser.newPage();
     await emptyPage.setViewport({ width: 1280, height: 900 });
@@ -2810,7 +2839,7 @@ async function browserSuite() {
       try {
         await s37Page.waitForFunction(function () { return window.__pdf; }, { timeout: 20000 });
         const s37PdfB64 = await s37Page.evaluate(function () { return window.__pdf; });
-        const s37PdfPath = "/tmp/redteam-s37.pdf";
+        const s37PdfPath = assertArtifactPath(path.join(ARTIFACT_DIR, "redteam-s37.pdf"));
         fs.writeFileSync(s37PdfPath, Buffer.from(s37PdfB64, "base64"));
         const pdfText = execFileSync("python3", ["-c",
           "from pypdf import PdfReader\n" +
@@ -2867,7 +2896,7 @@ async function browserSuite() {
           preview.scrollTop = top > 0 ? top : 0;
         }
       });
-      const uxShot = "/cursor/stores/bc-e5457e68-5d13-5ec1-8fb3-a2191416b1b4/artifacts/s37-ux-fix-1280.png";
+      const uxShot = path.join(screenshotDir, "s37-ux-fix-1280.png");
       try {
         fs.mkdirSync(path.dirname(uxShot), { recursive: true });
         await s37Page.screenshot({ path: uxShot, fullPage: false });
@@ -2936,7 +2965,8 @@ browserSuite().then(function () {
   const table = results.map(function (row) {
     return row.id + "\t" + row.status + "\t" + row.evidence;
   }).join("\n");
-  fs.writeFileSync("/tmp/redteam-assets-section7.tsv", table);
+  const tablePath = assertArtifactPath(path.join(ARTIFACT_DIR, "redteam-assets-section7.tsv"));
+  fs.writeFileSync(tablePath, table);
   const failed = results.filter(function (row) { return row.status === "FAIL"; });
   console.log("SUMMARY failed=" + failed.length + " total=" + results.length);
   process.exit(failed.length ? 1 : 0);

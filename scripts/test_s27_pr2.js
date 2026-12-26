@@ -253,6 +253,115 @@ function unitTests() {
   });
   check("TRN-ID-01b writer rejects RTL override in deployment boundary", !builtBad.ok);
 
+  [
+    ["200E", "\u200E"],
+    ["200F", "\u200F"],
+    ["061C", "\u061C"],
+    ["0085", "\u0085"],
+    ["009B", "\u009B"],
+    ["200B", "\u200B"]
+  ].forEach(function (pair) {
+    const hex = pair[0];
+    const ch = pair[1];
+    const envB = validEnvelope();
+    envB.identity.deployment_boundary = "Fictional" + ch + "boundary";
+    check("TRN-ID-01b reader rejects U+" + hex + " in deployment boundary", !parseText(envB).ok);
+    const envN = validEnvelope();
+    envN.confirmed_facts.system = "Name" + ch + "here";
+    check("TRN-ID-01b reader rejects U+" + hex + " in system name", !parseText(envN).ok);
+    const builtB = DC.buildEnvelope({
+      facts: { system: "Ok name", model: "IaaS" },
+      deploymentBoundary: "Bad" + ch + "boundary",
+      asOf: "2026-12-01",
+      sourceArtifactType: "srf-decision-record",
+      sourceLocalRef: "ADR-1"
+    });
+    check("TRN-ID-01b writer rejects U+" + hex + " in deployment boundary", !builtB.ok);
+    const builtN = DC.buildEnvelope({
+      facts: { system: "Name" + ch + "here", model: "IaaS" },
+      deploymentBoundary: "Fictional plant boundary",
+      asOf: "2026-12-01",
+      sourceArtifactType: "srf-decision-record",
+      sourceLocalRef: "ADR-1"
+    });
+    check("TRN-ID-01b writer rejects U+" + hex + " in system name", !builtN.ok);
+  });
+
+  const previewSrc = Function.prototype.toString.call(DC.renderPreviewPanel);
+  const currency = "not checked for currency";
+  const currencyFirst = previewSrc.indexOf(currency);
+  const currencySecond = previewSrc.indexOf(currency, currencyFirst + 1);
+  check("TM-EXP-01 snapshot not checked for currency label",
+    currencyFirst !== -1 && previewSrc.indexOf("Snapshot:") !== -1);
+  check("TM-EXP-01 overlay not checked for currency label",
+    currencySecond !== -1 && previewSrc.indexOf("Overlay names:") !== -1);
+
+  const loadSrc = Function.prototype.toString.call(DC.loadRecordStore);
+  const serSrc = Function.prototype.toString.call(DC.serializeRecordStore);
+  check("STORE-GROWTH-01 serializeRecordStore is exported", typeof DC.serializeRecordStore === "function");
+  check("STORE-GROWTH-01 serialize omits a raw field", serSrc.indexOf("raw") === -1);
+  check("STORE-GROWTH-01 load does not return a raw field", !/raw\s*:/.test(loadSrc));
+
+  const prevStorage = global.localStorage;
+  const mem = {};
+  global.localStorage = {
+    getItem: function (k) { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+    setItem: function (k, v) { mem[k] = String(v); },
+    removeItem: function (k) { delete mem[k]; }
+  };
+  try {
+    const adrKey = DC.ADR_RECORDS_KEY;
+    const rtKey = DC.RT_RECORDS_KEY;
+    [["ADR", adrKey], ["RT", rtKey]].forEach(function (pair) {
+      const label = pair[0];
+      const key = pair[1];
+      mem[key] = DC.serializeRecordStore({ activeId: "", workingFromTransfer: false, items: {} });
+      const sizes = [];
+      let i;
+      for (i = 1; i <= 15; i += 1) {
+        const store = DC.loadRecordStore(key);
+        const id = label + "-" + i;
+        store.items[id] = { id: id, system: "Fictional " + label + " plant " + i, record: { system: "Fictional " + label + " plant " + i } };
+        store.activeId = id;
+        store.workingFromTransfer = true;
+        localStorage.setItem(key, DC.serializeRecordStore(store));
+        sizes.push(localStorage.getItem(key).length);
+      }
+      const parsed = JSON.parse(localStorage.getItem(key));
+      const keys = Object.keys(parsed).sort().join(",");
+      check("STORE-GROWTH-01 " + label + " stored keys", keys === "activeId,items,workingFromTransfer", keys);
+      check("STORE-GROWTH-01 " + label + " size grows linearly",
+        sizes[14] < sizes[0] * 20 && sizes[14] > sizes[0],
+        JSON.stringify({ first: sizes[0], last: sizes[14] }));
+    });
+
+    const delName = "DEL-MARKER-ZX91-UNIT";
+    mem[adrKey] = DC.serializeRecordStore({
+      activeId: "ADR-1",
+      workingFromTransfer: true,
+      items: {
+        "ADR-1": { id: "ADR-1", system: delName, record: { system: delName } },
+        "ADR-2": { id: "ADR-2", system: "Keep", record: { system: "Keep" } }
+      }
+    });
+    const nested = JSON.parse(mem[adrKey]);
+    nested.raw = mem[adrKey];
+    nested.corrupt = false;
+    mem[adrKey] = JSON.stringify(nested);
+    const afterLoad = DC.loadRecordStore(adrKey);
+    const rewritten = localStorage.getItem(adrKey);
+    check("STORE-GROWTH-01 nested list rewritten on load",
+      rewritten.indexOf("\"raw\"") === -1 && afterLoad.items["ADR-1"] && afterLoad.items["ADR-1"].system === delName,
+      rewritten.slice(0, 200));
+    delete afterLoad.items["ADR-1"];
+    localStorage.setItem(adrKey, DC.serializeRecordStore(afterLoad));
+    const afterDel = localStorage.getItem(adrKey);
+    check("STORE-DELETE-01 unit deleted name is gone", afterDel.indexOf(delName) === -1, afterDel.slice(0, 300));
+  } finally {
+    if (prevStorage === undefined) delete global.localStorage;
+    else global.localStorage = prevStorage;
+  }
+
   const snapBad = validEnvelope();
   snapBad.identity.snapshot_id = "not-a-snap";
   check("W3 TRN-ID-01 reader rejects free-text snapshot", !parseText(snapBad).ok);
@@ -304,6 +413,17 @@ function unitTests() {
       text.indexOf("/" + "opt/") === -1 && text.indexOf("/" + "cursor/") === -1 && text.indexOf("/" + "workspace/") === -1);
     check("XSS-01 " + rel + " has no inner HTML writes", text.indexOf("inner" + "HTML") === -1);
   });
+  [
+    "tools/decision-record/app.js",
+    "tools/redteam-scope/app.js",
+    "scripts/test_redteam_assets.js",
+    "scripts/test_s27_pr1.js"
+  ].forEach(function (rel) {
+    const text = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    check(rel + " has no em dash or en dash", text.indexOf(em) === -1 && text.indexOf(en) === -1);
+    check(rel + " has no restricted path strings",
+      text.indexOf("/" + "opt/") === -1 && text.indexOf("/" + "cursor/") === -1 && text.indexOf("/" + "workspace/") === -1);
+  });
 
   [
     "tools/threat-model/index.html",
@@ -311,6 +431,18 @@ function unitTests() {
     "tools/decision-record/index.html",
     "tools/redteam-scope/index.html"
   ].forEach(checkVersionedAssetLinks);
+
+  [
+    "tools/decision-record/changelog/index.html",
+    "tools/redteam-scope/changelog/index.html",
+    "tools/threat-model/changelog/index.html",
+    "changelog/index.html"
+  ].forEach(function (rel) {
+    const text = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    check(rel + " has no em dash or en dash", text.indexOf(em) === -1 && text.indexOf(en) === -1);
+    check(rel + " has no restricted path strings",
+      text.indexOf("/" + "opt/") === -1 && text.indexOf("/" + "cursor/") === -1 && text.indexOf("/" + "workspace/") === -1);
+  });
 
   check("TM import helper loaded", !!(TM_IN && TM_IN.destCaps));
   check("RD import helper loaded", !!(RD_IN && RD_IN.destCaps));
@@ -339,6 +471,38 @@ async function previewFile(page, file) {
   await chooser.accept([file]);
 }
 
+async function createFromContextFile(page, file, opts) {
+  opts = opts || {};
+  await previewFile(page, file);
+  await page.waitForSelector("#dc-preview-create", { timeout: 20000 });
+  if (await page.$("#dc-preview-fact-system")) await page.click("#dc-preview-fact-system");
+  if (await page.$("#dc-preview-fact-model")) await page.click("#dc-preview-fact-model");
+  await page.waitForFunction(function () {
+    const b = document.getElementById("dc-preview-create");
+    return b && !b.disabled;
+  }, { timeout: 15000 });
+  await page.click("#dc-preview-create");
+  if (opts.replace) {
+    await page.waitForSelector("#dc-confirm-ok", { timeout: 10000 }).catch(function () {});
+    if (await page.$("#dc-confirm-ok")) {
+      await new Promise(function (r) { setTimeout(r, 500); });
+      await page.click("#dc-confirm-ok");
+    }
+  }
+}
+
+async function waitMs(ms) {
+  await new Promise(function (r) { setTimeout(r, ms); });
+}
+
+function wantProbe(tag) {
+  const raw = process.env.S27_PROBE || "";
+  if (!raw) return true;
+  return raw.split(",").some(function (part) {
+    return tag.indexOf(part.trim()) !== -1;
+  });
+}
+
 async function interceptJsonDownloads(page) {
   await page.evaluate(function () {
     window.__json = "";
@@ -361,7 +525,336 @@ async function shot(page, name) {
   console.log("SHOT " + file);
 }
 
+async function inspectStore(page, key) {
+  return page.evaluate(function (storeKey) {
+    const raw = localStorage.getItem(storeKey);
+    let parsed = null;
+    try { parsed = raw ? JSON.parse(raw) : null; } catch (e) { parsed = null; }
+    return {
+      raw: raw,
+      length: raw ? raw.length : 0,
+      keys: parsed ? Object.keys(parsed).sort() : [],
+      itemCount: parsed && parsed.items ? Object.keys(parsed.items).length : 0,
+      allText: Object.keys(localStorage).map(function (k) {
+        return String(localStorage.getItem(k) || "");
+      }).join("\n")
+    };
+  }, key);
+}
+
+async function transferNamedRecord(page, tmpDir, toolPath, prefix, index) {
+  const name = "Fictional " + prefix + " plant " + index;
+  const file = writeJson(tmpDir, prefix.toLowerCase() + "-xfer-" + index + ".json", buildFromFacts({
+    system: name,
+    model: "IaaS"
+  }, {
+    sourceArtifactType: "srf-decision-record",
+    oversightVersion: "1.1",
+    sourceLocalRef: prefix + "-src-" + index
+  }).envelope);
+  await createFromContextFile(page, file, {});
+  const openKey = toolPath.indexOf("redteam") !== -1 ? "srf-redteam-scope-v1" : "srf-decision-record-v1";
+  await page.waitForFunction(function (key, expected) {
+    try {
+      const rec = JSON.parse(localStorage.getItem(key) || "{}");
+      return rec.system === expected;
+    } catch (e) {
+      return false;
+    }
+  }, { timeout: 15000 }, openKey, name);
+  return name;
+}
+
 async function browserTests(tmpDir, browser, base) {
+  if (wantProbe("STORE-GROWTH-01") || wantProbe("STORE-DELETE-01") || wantProbe("B1")) {
+    const adrStoreKey = "srf-decision-record-records-v1";
+    const rtStoreKey = "srf-redteam-scope-records-v1";
+    const adrPage = await openTool(browser, base, "/tools/decision-record/", []);
+    await adrPage.waitForSelector("#btn-preview-context", { timeout: 30000 });
+    const adrSizes = [];
+    let adrI;
+    for (adrI = 1; adrI <= 15; adrI += 1) {
+      await transferNamedRecord(adrPage, tmpDir, "/tools/decision-record/", "ADR", adrI);
+      const snap = await inspectStore(adrPage, adrStoreKey);
+      adrSizes.push(snap.length);
+      check("STORE-GROWTH-01 ADR keys after transfer " + adrI,
+        snap.keys.join(",") === "activeId,items,workingFromTransfer",
+        JSON.stringify(snap.keys));
+    }
+    check("STORE-GROWTH-01 ADR size grows linearly",
+      adrSizes[14] < adrSizes[0] * 20 && adrSizes[14] > adrSizes[0],
+      JSON.stringify({ first: adrSizes[0], last: adrSizes[14], all: adrSizes }));
+    await adrPage.close();
+
+    const rtPage = await openTool(browser, base, "/tools/redteam-scope/", []);
+    await rtPage.waitForSelector("#btn-preview-context", { timeout: 30000 });
+    const rtSizes = [];
+    let rtI;
+    for (rtI = 1; rtI <= 15; rtI += 1) {
+      await transferNamedRecord(rtPage, tmpDir, "/tools/redteam-scope/", "RT", rtI);
+      const snap = await inspectStore(rtPage, rtStoreKey);
+      rtSizes.push(snap.length);
+      check("STORE-GROWTH-01 RT keys after transfer " + rtI,
+        snap.keys.join(",") === "activeId,items,workingFromTransfer",
+        JSON.stringify(snap.keys));
+    }
+    check("STORE-GROWTH-01 RT size grows linearly",
+      rtSizes[14] < rtSizes[0] * 20 && rtSizes[14] > rtSizes[0],
+      JSON.stringify({ first: rtSizes[0], last: rtSizes[14], all: rtSizes }));
+    await rtPage.close();
+
+    const delAdr = await openTool(browser, base, "/tools/decision-record/", []);
+    await delAdr.waitForSelector("#btn-preview-context", { timeout: 30000 });
+    const delAdrName = "DEL-MARKER-ZX91-ADR";
+    const keepAdrName = "KEEP-MARKER-ZX91-ADR";
+    await createFromContextFile(delAdr, writeJson(tmpDir, "del-adr.json", buildFromFacts({
+      system: delAdrName, model: "IaaS"
+    }, { sourceArtifactType: "srf-decision-record", oversightVersion: "1.1", sourceLocalRef: "ADR-del" }).envelope), {});
+    await delAdr.waitForFunction(function (name) {
+      try { return JSON.parse(localStorage.getItem("srf-decision-record-v1") || "{}").system === name; } catch (e) { return false; }
+    }, { timeout: 15000 }, delAdrName);
+    await createFromContextFile(delAdr, writeJson(tmpDir, "keep-adr.json", buildFromFacts({
+      system: keepAdrName, model: "AI-PaaS"
+    }, { sourceArtifactType: "srf-decision-record", oversightVersion: "1.1", sourceLocalRef: "ADR-keep" }).envelope), {});
+    await delAdr.waitForFunction(function (name) {
+      try { return JSON.parse(localStorage.getItem("srf-decision-record-v1") || "{}").system === name; } catch (e) { return false; }
+    }, { timeout: 15000 }, keepAdrName);
+    await delAdr.waitForFunction(function () {
+      const sel = document.getElementById("local-record-select");
+      return sel && Array.prototype.some.call(sel.options, function (o) {
+        return (o.textContent || "").indexOf("DEL-MARKER-ZX91-ADR") !== -1;
+      });
+    }, { timeout: 10000 });
+    await delAdr.evaluate(function () {
+      const sel = document.getElementById("local-record-select");
+      const opt = Array.prototype.find.call(sel.options, function (o) {
+        return (o.textContent || "").indexOf("DEL-MARKER-ZX91-ADR") !== -1;
+      });
+      if (opt) sel.value = opt.value;
+    });
+    await delAdr.click("#btn-delete-local-record");
+    await delAdr.waitForSelector("#dc-confirm-ok", { timeout: 10000 });
+    await waitMs(500);
+    await delAdr.click("#dc-confirm-ok");
+    await waitMs(500);
+    const adrAfterDel = await inspectStore(delAdr, adrStoreKey);
+    check("STORE-DELETE-01 ADR deleted name is gone",
+      adrAfterDel.allText.indexOf(delAdrName) === -1,
+      adrAfterDel.allText.slice(0, 400));
+    await delAdr.close();
+
+    const delRt = await openTool(browser, base, "/tools/redteam-scope/", []);
+    await delRt.waitForSelector("#btn-preview-context", { timeout: 30000 });
+    const delRtName = "DEL-MARKER-ZX91-RT";
+    const keepRtName = "KEEP-MARKER-ZX91-RT";
+    await createFromContextFile(delRt, writeJson(tmpDir, "del-rt.json", buildFromFacts({
+      system: delRtName, model: "IaaS"
+    }, { sourceArtifactType: "srf-decision-record", oversightVersion: "1.1", sourceLocalRef: "RT-del" }).envelope), {});
+    await delRt.waitForFunction(function (name) {
+      try { return JSON.parse(localStorage.getItem("srf-redteam-scope-v1") || "{}").system === name; } catch (e) { return false; }
+    }, { timeout: 15000 }, delRtName);
+    await createFromContextFile(delRt, writeJson(tmpDir, "keep-rt.json", buildFromFacts({
+      system: keepRtName, model: "AI-PaaS"
+    }, { sourceArtifactType: "srf-decision-record", oversightVersion: "1.1", sourceLocalRef: "RT-keep" }).envelope), {});
+    await delRt.waitForFunction(function (name) {
+      try { return JSON.parse(localStorage.getItem("srf-redteam-scope-v1") || "{}").system === name; } catch (e) { return false; }
+    }, { timeout: 15000 }, keepRtName);
+    await delRt.waitForFunction(function () {
+      const sel = document.getElementById("local-record-select");
+      return sel && Array.prototype.some.call(sel.options, function (o) {
+        return (o.textContent || "").indexOf("DEL-MARKER-ZX91-RT") !== -1;
+      });
+    }, { timeout: 10000 });
+    await delRt.evaluate(function () {
+      const sel = document.getElementById("local-record-select");
+      const opt = Array.prototype.find.call(sel.options, function (o) {
+        return (o.textContent || "").indexOf("DEL-MARKER-ZX91-RT") !== -1;
+      });
+      if (opt) sel.value = opt.value;
+    });
+    await delRt.click("#btn-delete-local-record");
+    await delRt.waitForSelector("#dc-confirm-ok", { timeout: 10000 });
+    await waitMs(500);
+    await delRt.click("#dc-confirm-ok");
+    await waitMs(500);
+    const rtAfterDel = await inspectStore(delRt, rtStoreKey);
+    check("STORE-DELETE-01 RT deleted name is gone",
+      rtAfterDel.allText.indexOf(delRtName) === -1,
+      rtAfterDel.allText.slice(0, 400));
+    await delRt.close();
+  }
+
+  if (wantProbe("TM-UNDO-01") || wantProbe("TM-UNDO-02") || wantProbe("TM-PRES-UNDO-01") || wantProbe("B2") || wantProbe("B3")) {
+    const tmXfer = writeJson(tmpDir, "tm-undo-xfer.json", buildFromFacts({
+      system: "Fictional transferred plant",
+      model: "IaaS"
+    }, { sourceArtifactType: "srf-decision-record", oversightVersion: "1.1" }).envelope);
+    const exampleJson = fs.readFileSync(path.join(ROOT, "tools/threat-model/example-o2c.json"), "utf8");
+
+    if (wantProbe("TM-UNDO-01") || wantProbe("B2")) {
+      const undoPage = await openTool(browser, base, "/tools/threat-model/", []);
+      const undoErrors = [];
+      undoPage.on("pageerror", function (err) {
+        undoErrors.push(String(err && err.message ? err.message : err));
+      });
+      await undoPage.waitForSelector("#btn-preview-context", { timeout: 90000 });
+      const beforeUndo = await undoPage.evaluate(function () {
+        return {
+          name: window.TM_STATE.model.system.name,
+          source: (document.getElementById("model-source") || {}).textContent || "",
+          example: (document.getElementById("example-pick") || {}).value || ""
+        };
+      });
+      await createFromContextFile(undoPage, tmXfer, {});
+      await undoPage.waitForFunction(function () {
+        return window.TM_STATE && window.TM_STATE.model && window.TM_STATE.model.system &&
+          window.TM_STATE.model.system.name === "Fictional transferred plant";
+      }, { timeout: 15000 });
+      await undoPage.waitForFunction(function () {
+        const b = document.getElementById("btn-undo-transfer");
+        return b && !b.hidden;
+      }, { timeout: 5000 });
+      await undoPage.click("#btn-undo-transfer");
+      await undoPage.waitForFunction(function (expected) {
+        return window.TM_STATE && window.TM_STATE.model.system.name === expected;
+      }, { timeout: 15000 }, beforeUndo.name);
+      const afterUndo = await undoPage.evaluate(function () {
+        const b = document.getElementById("btn-undo-transfer");
+        return {
+          name: window.TM_STATE.model.system.name,
+          source: (document.getElementById("model-source") || {}).textContent || "",
+          example: (document.getElementById("example-pick") || {}).value || "",
+          live: (document.getElementById("dc-tm-live") || {}).textContent || "",
+          undoHidden: !b || b.hidden
+        };
+      });
+      check("TM-UNDO-01 restores model name", afterUndo.name === beforeUndo.name, afterUndo.name);
+      check("TM-UNDO-01 restores view source", afterUndo.source === beforeUndo.source, afterUndo.source);
+      check("TM-UNDO-01 restores example picker", afterUndo.example === beforeUndo.example, afterUndo.example);
+      check("TM-UNDO-01 announces restore", afterUndo.live.indexOf("previous model was restored") !== -1, afterUndo.live);
+      check("TM-UNDO-01 no page errors", undoErrors.length === 0, undoErrors.join(" | "));
+      check("TM-UNDO-01 hides Undo", afterUndo.undoHidden);
+      await undoPage.close();
+    }
+
+    if (wantProbe("TM-UNDO-02") || wantProbe("B2")) {
+      const editPage = await openTool(browser, base, "/tools/threat-model/", []);
+      await editPage.waitForSelector("#btn-preview-context", { timeout: 90000 });
+      await createFromContextFile(editPage, tmXfer, {});
+      await editPage.waitForFunction(function () {
+        return window.TM_STATE && window.TM_STATE.model.system.name === "Fictional transferred plant";
+      }, { timeout: 15000 });
+      await editPage.waitForFunction(function () {
+        const b = document.getElementById("btn-undo-transfer");
+        return b && !b.hidden;
+      }, { timeout: 5000 });
+      await editPage.select("#om", "AI-PaaS");
+      await waitMs(200);
+      const afterEdit = await editPage.evaluate(function () {
+        const b = document.getElementById("btn-undo-transfer");
+        return {
+          model: window.TM_STATE.model.system.operating_model,
+          undoHidden: !b || b.hidden,
+          name: window.TM_STATE.model.system.name
+        };
+      });
+      check("TM-UNDO-02 hides Undo after edit", afterEdit.undoHidden);
+      check("TM-UNDO-02 keeps the edit", afterEdit.model === "AI-PaaS" && afterEdit.name === "Fictional transferred plant",
+        JSON.stringify(afterEdit));
+      await editPage.evaluate(function () {
+        const b = document.getElementById("btn-undo-transfer");
+        if (b && !b.hidden) b.click();
+      });
+      await waitMs(300);
+      const stillEdited = await editPage.evaluate(function () {
+        const b = document.getElementById("btn-undo-transfer");
+        return {
+          model: window.TM_STATE.model.system.operating_model,
+          undoHidden: !b || b.hidden
+        };
+      });
+      check("TM-UNDO-02 cannot discard the edit",
+        stillEdited.model === "AI-PaaS" && stillEdited.undoHidden,
+        JSON.stringify(stillEdited));
+      await editPage.close();
+    }
+
+    if (wantProbe("TM-PRES-UNDO-01") || wantProbe("B3")) {
+      const presPage = await openTool(browser, base, "/tools/threat-model/", []);
+      await presPage.waitForSelector("#sys-name", { timeout: 90000 });
+      await presPage.evaluate(function () {
+        window.TM_STATE.model.system.name = "Edited unsaved model";
+        document.getElementById("sys-name").textContent = "Edited unsaved model";
+      });
+      await createFromContextFile(presPage, tmXfer, { replace: true });
+      await presPage.waitForFunction(function () {
+        return window.TM_STATE && window.TM_STATE.model.system.name === "Fictional transferred plant";
+      }, { timeout: 15000 });
+      await presPage.waitForFunction(function () {
+        const b = document.getElementById("btn-undo-transfer");
+        return b && !b.hidden;
+      }, { timeout: 5000 });
+      await presPage.click("#btn-undo-transfer");
+      await presPage.waitForFunction(function () {
+        return window.TM_STATE && window.TM_STATE.model.system.name === "Edited unsaved model";
+      }, { timeout: 15000 });
+      const dirty = await presPage.evaluate(function () {
+        return window.SrfThreatModelPreserve && window.SrfThreatModelPreserve.isDirty();
+      });
+      check("TM-PRES-UNDO-01 restored model is unsaved", dirty === true);
+
+      await presPage.evaluate(function () {
+        const tabs = document.querySelectorAll(".tab");
+        tabs.forEach(function (t) { if (t.getAttribute("data-tab") === "edit") t.click(); });
+      });
+      await presPage.waitForSelector("#reset", { timeout: 10000 });
+      await presPage.evaluate(function () { document.getElementById("reset").click(); });
+      await presPage.waitForSelector("#dc-confirm-dialog", { timeout: 10000 });
+      check("TM-PRES-UNDO-01 Reset opens the dialog", true);
+      await waitMs(500);
+      await presPage.click("#dc-confirm-cancel");
+      await presPage.waitForFunction(function () { return !document.getElementById("dc-confirm-dialog"); }, { timeout: 5000 });
+
+      await presPage.evaluate(function (text) {
+        document.getElementById("import-text").value = text;
+        document.getElementById("do-import").click();
+      }, exampleJson);
+      await presPage.waitForSelector("#dc-confirm-dialog", { timeout: 10000 });
+      check("TM-PRES-UNDO-01 import opens the dialog", true);
+      await waitMs(500);
+      await presPage.click("#dc-confirm-cancel");
+      await presPage.waitForFunction(function () { return !document.getElementById("dc-confirm-dialog"); }, { timeout: 5000 });
+
+      await presPage.select("#example-pick", "p2p");
+      await presPage.waitForSelector("#dc-confirm-dialog", { timeout: 10000 });
+      check("TM-PRES-UNDO-01 example pick opens the dialog", true);
+      await waitMs(500);
+      await presPage.click("#dc-confirm-cancel");
+      await presPage.waitForFunction(function () { return !document.getElementById("dc-confirm-dialog"); }, { timeout: 5000 });
+
+      await previewFile(presPage, tmXfer);
+      await presPage.waitForSelector("#dc-preview-create", { timeout: 20000 });
+      if (await presPage.$("#dc-preview-fact-system")) await presPage.click("#dc-preview-fact-system");
+      if (await presPage.$("#dc-preview-fact-model")) await presPage.click("#dc-preview-fact-model");
+      await presPage.waitForFunction(function () {
+        const b = document.getElementById("dc-preview-create");
+        return b && !b.disabled;
+      }, { timeout: 15000 });
+      await presPage.click("#dc-preview-create");
+      await presPage.waitForSelector("#dc-confirm-dialog", { timeout: 10000 });
+      check("TM-PRES-UNDO-01 transfer create opens the dialog", true);
+      await waitMs(500);
+      await presPage.click("#dc-confirm-cancel");
+      const stillUnsaved = await presPage.evaluate(function () {
+        return window.TM_STATE.model.system.name;
+      });
+      check("TM-PRES-UNDO-01 Cancel leaves restored work", stillUnsaved === "Edited unsaved model", stillUnsaved);
+      await presPage.close();
+    }
+  }
+
+  if (process.env.S27_PROBE) return;
+
   const adrFile = writeJson(tmpDir, "adr-into-tm.json", buildFromFacts({
     system: "Fictional transferred plant",
     model: "IaaS"

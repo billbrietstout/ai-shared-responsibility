@@ -16,7 +16,7 @@
   var OVERSIGHT_VERSION = "1.1";
   var SNAP_ID_RE = /^snap\.[a-z0-9-]+$/;
   var OVERLAY_ID_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
-  var UNSAFE_NAME_RE = /[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/;
+  var UNSAFE_NAME_RE = /[\u0000-\u001F\u007F-\u009F\u061C\u200B\u200E\u200F\u202A-\u202E\u2066-\u2069]/;
 
   var TOOL_NAMES = {
     "srf-decision-record": true,
@@ -1644,32 +1644,55 @@
     }
   }
 
+  function serializeRecordStore(store) {
+    var items = {};
+    if (store && isPlainObject(store.items)) items = store.items;
+    return JSON.stringify({
+      activeId: store && typeof store.activeId === "string" ? store.activeId : "",
+      workingFromTransfer: !!(store && store.workingFromTransfer),
+      items: items
+    });
+  }
+
   function loadRecordStore(key) {
     var raw = null;
     try {
       raw = localStorage.getItem(key);
     } catch (e) {
-      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true, raw: null };
+      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true };
     }
     if (raw == null || raw === "") {
-      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: false, raw: raw };
+      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: false };
     }
     var data;
     try {
       data = JSON.parse(raw);
     } catch (e) {
-      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true, raw: raw };
+      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true };
     }
     if (!isPlainObject(data) || (data.items != null && !isPlainObject(data.items))) {
-      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true, raw: raw };
+      return { activeId: "", workingFromTransfer: false, items: {}, corrupt: true };
     }
     var items = isPlainObject(data.items) ? data.items : {};
-    return {
+    var cleaned = {
       activeId: typeof data.activeId === "string" ? data.activeId : "",
       workingFromTransfer: !!data.workingFromTransfer,
-      items: items,
-      corrupt: false,
-      raw: raw
+      items: items
+    };
+    var extra = false;
+    ownNames(data).forEach(function (name) {
+      if (name !== "activeId" && name !== "workingFromTransfer" && name !== "items") extra = true;
+    });
+    if (extra) {
+      try {
+        localStorage.setItem(key, serializeRecordStore(cleaned));
+      } catch (e) { /* leave the stored list unchanged if rewrite cannot save */ }
+    }
+    return {
+      activeId: cleaned.activeId,
+      workingFromTransfer: cleaned.workingFromTransfer,
+      items: cleaned.items,
+      corrupt: false
     };
   }
 
@@ -1989,6 +2012,7 @@
     setWorkingBanner: setWorkingBanner,
     loadReports: loadReports,
     loadRecordStore: loadRecordStore,
+    serializeRecordStore: serializeRecordStore,
     createTabGuard: createTabGuard,
     attachStorageGuard: attachStorageGuard,
     confirmAction: confirmAction,

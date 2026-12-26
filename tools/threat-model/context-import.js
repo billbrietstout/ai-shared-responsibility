@@ -22,6 +22,7 @@
   };
 
   var forceLoad = false;
+  var skipBaselineCapture = false;
   var baselineJson = null;
   var undoPack = null;
   var pendingProceed = null;
@@ -188,13 +189,22 @@
     showUndo(false);
   }
 
-  function applyModel(model, viewReset) {
+  function hideUndoIfDirty() {
+    if (forceLoad || skipBaselineCapture) return;
+    if (!undoPack) return;
+    if (isDirty()) hideUndo();
+  }
+
+  function applyModel(model, viewReset, restoreBaseline) {
     var api = ui();
     forceLoad = true;
+    skipBaselineCapture = restoreBaseline !== undefined;
     if (api && typeof api.load === "function") api.load(model);
     else if (root.TM_STATE) root.TM_STATE.model = clone(model);
     forceLoad = false;
-    captureBaseline(model);
+    skipBaselineCapture = false;
+    if (restoreBaseline !== undefined) baselineJson = restoreBaseline;
+    else captureBaseline(model);
     if (viewReset) resetViewForTransfer();
     if (api && typeof api.render === "function") api.render();
   }
@@ -202,8 +212,10 @@
   function requestLoad(current, next, proceed) {
     if (forceLoad || baselineJson == null || !isDirty(current)) {
       proceed();
-      captureBaseline(next);
-      hideUndo();
+      if (!skipBaselineCapture) {
+        captureBaseline(next);
+        hideUndo();
+      }
       return;
     }
     if (pendingProceed) return;
@@ -277,8 +289,9 @@
       }
       var prevModel = currentModel() ? clone(currentModel()) : null;
       var prevView = captureView();
+      var prevBaseline = baselineJson;
       applyModel(next, true);
-      undoPack = { model: prevModel, view: prevView };
+      undoPack = { model: prevModel, view: prevView, baselineJson: prevBaseline };
       showUndo(true);
       var panel = document.getElementById("context-preview-panel");
       if (panel) {
@@ -302,16 +315,38 @@
     writeNew();
   }
 
-  function undoTransfer() {
+  function performUndo() {
     if (!undoPack || !undoPack.model) return;
-    applyModel(undoPack.model, false);
-    restoreView(undoPack.view);
+    var pack = {
+      model: undoPack.model,
+      view: undoPack.view,
+      baselineJson: undoPack.baselineJson
+    };
     hideUndo();
+    applyModel(pack.model, false, pack.baselineJson);
+    restoreView(pack.view);
     setLive("The previous model was restored.");
     var h = document.querySelector("h1") || document.getElementById("btn-preview-context");
     if (h && typeof h.focus === "function") {
       try { h.focus(); } catch (e) { /* ignore */ }
     }
+  }
+
+  function undoTransfer() {
+    if (!undoPack || !undoPack.model) return;
+    if (isDirty()) {
+      var DC = dc();
+      if (DC && typeof DC.confirmAction === "function") {
+        DC.confirmAction({
+          title: "Undo transfer",
+          message: "Undo transfer and restore the previous model? Changes made after the transfer will be discarded.",
+          confirmLabel: "Undo transfer",
+          onConfirm: function () { performUndo(); }
+        });
+        return;
+      }
+    }
+    performUndo();
   }
 
   function openTmPreview(file) {
@@ -384,6 +419,11 @@
       undo.setAttribute("data-dc-wired", "1");
       undo.addEventListener("click", undoTransfer);
     }
+    if (document.documentElement.getAttribute("data-dc-tm-undo-edit") !== "1") {
+      document.documentElement.setAttribute("data-dc-tm-undo-edit", "1");
+      document.addEventListener("input", hideUndoIfDirty, false);
+      document.addEventListener("change", hideUndoIfDirty, false);
+    }
     if (baselineJson == null && currentModel()) captureBaseline(currentModel());
   }
 
@@ -399,6 +439,7 @@
     requestLoad: requestLoad,
     captureBaseline: captureBaseline,
     isDirty: isDirty,
+    noteEdit: hideUndoIfDirty,
     downloadOpenModel: downloadOpenModel,
     nativeImportRejectsContext: nativeImportRejectsContext,
     hashKeysOnlyView: hashKeysOnlyView
