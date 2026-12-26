@@ -93,6 +93,22 @@ async function measureButtonState(page, selector, state) {
   return computedButtonColors(page, selector);
 }
 
+async function assertContrastSample(page, scheme, width, sample, state) {
+  const colors = state ? await measureButtonState(page, sample.selector, state) : await computedButtonColors(page, sample.selector);
+  const fg = parseCssColor(colors.color);
+  const bg = parseCssColor(colors.backgroundColor);
+  const ratio = fg && bg ? contrastRatio(fg, bg) : 0;
+  const label = scheme + " " + width + "px " + sample.kind + " " + sample.selector + (state ? " " + state : "") +
+    " contrast " + formatRatio(ratio) + ":1";
+  check(label + " >= 4.5", ratio >= 4.5, JSON.stringify(colors));
+  if (scheme === "dark" && sample.kind === "primary" && state) {
+    const white = fg && fg[0] === 255 && fg[1] === 255 && fg[2] === 255;
+    check(scheme + " " + width + "px " + sample.kind + " " + sample.selector + " " + state + " uses white label",
+      white, colors.color);
+  }
+  return ratio;
+}
+
 async function assertButtonContrast(page, scheme, width) {
   await page.setViewportSize({ width, height: 1400 });
   await page.emulateMedia({ colorScheme: scheme });
@@ -106,19 +122,55 @@ async function assertButtonContrast(page, scheme, width) {
   const states = ["default", "hover", "focus"];
   for (const sample of samples) {
     for (const state of states) {
-      const colors = await measureButtonState(page, sample.selector, state);
-      const fg = parseCssColor(colors.color);
-      const bg = parseCssColor(colors.backgroundColor);
-      const ratio = fg && bg ? contrastRatio(fg, bg) : 0;
-      const label = scheme + " " + width + "px " + sample.kind + " " + sample.selector + " " + state +
-        " contrast " + formatRatio(ratio) + ":1";
-      check(label + " >= 4.5", ratio >= 4.5, JSON.stringify(colors));
-      if (scheme === "dark" && sample.kind === "primary") {
-        const white = fg && fg[0] === 255 && fg[1] === 255 && fg[2] === 255;
-        check(scheme + " " + width + "px " + sample.kind + " " + sample.selector + " " + state + " uses white label",
-          white, colors.color);
-      }
+      await assertContrastSample(page, scheme, width, sample, state);
     }
+  }
+  await resetPointerAndFocus(page);
+}
+
+async function openStep4(page) {
+  await page.locator("#om-step4").evaluate((el) => { el.open = true; });
+}
+
+async function assertNoHorizontalOverflow(page, width, label) {
+  await page.setViewportSize({ width, height: 900 });
+  const metrics = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth
+  }));
+  check(label + " " + width + "px no horizontal overflow",
+    metrics.scroll <= metrics.client + 1,
+    JSON.stringify(metrics));
+}
+
+async function assertStep4ControlContrast(page, scheme, width) {
+  await page.setViewportSize({ width, height: 1400 });
+  await page.emulateMedia({ colorScheme: scheme });
+  await openStep4(page);
+  const samples = [
+    { kind: "primary", selector: "#om-validate" },
+    { kind: "secondary", selector: "#om-load-json-btn" },
+    { kind: "secondary", selector: "#om-clear" },
+    { kind: "secondary", selector: "#om-download-checked" }
+  ];
+  for (const sample of samples) {
+    await assertContrastSample(page, scheme, width, sample, "default");
+  }
+  const undoVisible = await page.locator("#om-undo-replace").isVisible();
+  if (undoVisible) {
+    await assertContrastSample(page, scheme, width, { kind: "secondary", selector: "#om-undo-replace" }, "default");
+  }
+  const detailsCount = await page.locator(".om-check-details summary").count();
+  if (detailsCount) {
+    await assertContrastSample(page, scheme, width, { kind: "summary", selector: ".om-check-details summary" }, null);
+  }
+  const badgeCount = await page.locator(".om-status-badge").count();
+  if (badgeCount) {
+    await assertContrastSample(page, scheme, width, { kind: "badge", selector: ".om-status-badge" }, null);
+  }
+  const cardCount = await page.locator(".om-result-card").count();
+  if (cardCount) {
+    await assertContrastSample(page, scheme, width, { kind: "card", selector: ".om-result-card" }, null);
   }
   await resetPointerAndFocus(page);
 }
@@ -175,6 +227,70 @@ const crashFixture = JSON.stringify({
   decision: "mapped",
   obligations: [null]
 });
+const mixedFixture = JSON.stringify({
+  result_schema_version: "0.1.0",
+  catalog_version: "0.1.0",
+  decision: "mapped",
+  obligations: [{
+    obligation_id: "o1",
+    obligation_text: "Keep audit records of privileged actions so they can be reviewed.",
+    mappings: [
+      {
+        cre_id: "217-168",
+        relationship: "related",
+        rationale: "Audit records are the topic of this CRE.",
+        evidence: ["Keep audit records"]
+      },
+      {
+        cre_id: "999-999",
+        relationship: "related",
+        rationale: "Invented identifier.",
+        evidence: ["privileged actions"]
+      },
+      {
+        cre_id: "443-447",
+        relationship: "partial_overlap",
+        rationale: "",
+        evidence: ["so they can be reviewed"]
+      }
+    ]
+  }]
+});
+const threeFailFixture = JSON.stringify({
+  result_schema_version: "0.1.0",
+  catalog_version: "0.1.0",
+  decision: "mapped",
+  obligations: [
+    {
+      obligation_id: "o1",
+      obligation_text: "Keep audit records of privileged actions so they can be reviewed.",
+      mappings: [
+        {
+          cre_id: "443-447",
+          relationship: "partial_overlap",
+          rationale: "",
+          evidence: ["audit records of privileged actions"]
+        },
+        {
+          cre_id: "999-999",
+          relationship: "related",
+          rationale: "Not in this catalog.",
+          evidence: ["Keep audit records"]
+        }
+      ]
+    },
+    {
+      obligation_id: "o2",
+      obligation_text: "so they can be reviewed",
+      mappings: [{
+        cre_id: "217-168",
+        relationship: "overlaps",
+        rationale: "Accountability.",
+        evidence: ["totally different words"]
+      }]
+    }
+  ]
+});
 
 async function submitPaste(page, jsonText) {
   await page.fill("#om-paste", jsonText);
@@ -209,13 +325,33 @@ async function main() {
   const pageErrors = [];
   page.on("request", (req) => requests.push(req.url()));
   page.on("pageerror", (err) => pageErrors.push(String(err && err.message ? err.message : err)));
+  const mappingSources = [
+    path.join(ROOT, "tools/opencre-mapping/index.html"),
+    path.join(ROOT, "tools/opencre-mapping/app.js"),
+    path.join(ROOT, "tools/opencre-mapping/styles.css"),
+    path.join(ROOT, "tools/opencre-mapping/changelog/index.html"),
+    path.join(ROOT, "tools/opencre-mapping/tests/test_opencre_mapping_ui.js")
+  ];
+  mappingSources.forEach((file) => {
+    const text = fs.readFileSync(file, "utf8");
+    const rel = path.relative(ROOT, file).split(path.sep).join("/");
+    check(rel + " has no em dash or en dash", text.indexOf("\u2014") === -1 && text.indexOf("\u2013") === -1);
+    check(rel + " has no innerHTML writes", !/\.innerHTML\s*=/.test(text));
+    ["/" + "workspace/", "/" + "opt/", "/" + "cursor/"].forEach((needle) => {
+      check(rel + " has no forbidden path string " + needle.slice(1, -1), text.indexOf(needle) === -1);
+    });
+  });
+
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(base + "/tools/opencre-mapping/", { waitUntil: "networkidle" });
   await page.waitForSelector("#om-rank");
-  await assertButtonContrast(page, "dark", 1280);
-  await assertButtonContrast(page, "dark", 390);
-  await assertButtonContrast(page, "light", 1280);
-  await assertButtonContrast(page, "light", 390);
+  const contrastWidths = [1280, 390, 375, 320];
+  for (const width of contrastWidths) {
+    await assertButtonContrast(page, "dark", width);
+    await assertButtonContrast(page, "light", width);
+    await assertStep4ControlContrast(page, "dark", width);
+    await assertStep4ControlContrast(page, "light", width);
+  }
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.emulateMedia({ colorScheme: "light" });
   await resetPointerAndFocus(page);
@@ -245,12 +381,26 @@ async function main() {
     await page.screenshot({ path: path.join(ARTIFACTS, "opencre-mapping-mode-b-1280.png"), fullPage: true });
   }
 
-  await page.locator("details.om-details").evaluate((el) => { el.open = true; });
+  await openStep4(page);
+  check("S4-2 download is disabled before a check", await page.locator("#om-download-checked").isDisabled());
+  check("S4-2 download help is visible before a check", await page.locator("#om-download-help").isVisible());
+  const step4Help = await page.locator("#om-step4-help").innerText();
+  check("S4-2 does not expand JSON in Step 4", step4Help.indexOf("JavaScript Object Notation") === -1, step4Help);
+  check("S4-2 Load JSON file control is present", await page.locator("#om-load-json-btn").isVisible());
+  check("S4-2 native file strip is not full width", await page.locator("#om-load-json").evaluate((el) => el.classList.contains("om-file-input")));
   await page.fill("#om-paste", passFixture);
   await page.click("#om-validate");
   await page.waitForFunction(() => document.querySelector("#om-validate-out").textContent.includes("Checked"));
   const passText = await page.locator("#om-validate-out").innerText();
+  const passFull = await page.locator("#om-validate-out").evaluate((el) => el.textContent || "");
   check("H2 AF-PASS-1 passes in the browser", /passed/i.test(passText) && !passText.includes("E_ACCOUNTABILITY_FIELD"), passText.slice(0, 300));
+  check("S4-1 all-pass visible header", /1 of 1 mappings passed/.test(passText), passText.slice(0, 300));
+  check("S4-1 all-pass shows one result card", await page.locator(".om-result-card").count() === 1);
+  check("S4-1 all-pass card names Audit & accountability", passText.includes("217-168") && passText.includes("Audit & accountability"), passText.slice(0, 400));
+  check("S4-1 all-pass card is Passed", passText.includes("OK Passed") && passText.includes("Mapping 1, Passed"), passText.slice(0, 400));
+  check("S4-3 Check details is closed by default", await page.locator(".om-check-details").evaluate((el) => !el.open));
+  check("S4-3 Check details keeps validator summary in textContent", /Checked 1 mapping: 1 passed/.test(passFull), passFull.slice(0, 300));
+  check("S4-2 download is enabled after a check", await page.locator("#om-download-checked").isDisabled() === false);
   await page.fill("#om-paste", failFixture);
   await page.click("#om-validate");
   await page.waitForSelector("#om-replace-back.is-open");
@@ -259,6 +409,12 @@ async function main() {
   await page.waitForFunction(() => document.querySelector("#om-validate-out").textContent.includes("E_ACCOUNTABILITY_FIELD"));
   const failText = await page.locator("#om-validate-out").innerText();
   check("H2 AF-FAIL-1 fails in the browser", failText.includes("E_ACCOUNTABILITY_FIELD"), failText.slice(0, 300));
+  check(
+    "S4-1 document-level E_ACCOUNTABILITY_FIELD renders err.field",
+    failText.includes("Field: obligations[0].accountable_party") && failText.includes("E_ACCOUNTABILITY_FIELD"),
+    failText.slice(0, 500)
+  );
+  check("S4-1 accountability fixture header is failed", failText.includes("x Failed"), failText.slice(0, 300));
 
   await submitPaste(page, keyOnlyFixture);
   await page.waitForFunction(() => {
@@ -267,11 +423,24 @@ async function main() {
   });
   const keyOnlyText = await page.locator("#om-validate-out").innerText();
   check("H2 rejects key-only accountable_party", keyOnlyText.includes("E_ACCOUNTABILITY_FIELD"), keyOnlyText.slice(0, 300));
+  check(
+    "S4-1 key-only accountable_party renders field accountable_party",
+    keyOnlyText.includes("Field: accountable_party"),
+    keyOnlyText.slice(0, 500)
+  );
 
   await submitPaste(page, passFixture);
-  await page.waitForFunction(() => /Checked 1 mapping: 1 passed/.test(document.querySelector("#om-validate-out").textContent));
-  const passAgain = await page.locator("#om-validate-out").innerText();
-  check("passing result can be restored before a crash paste", /1 passed/.test(passAgain), passAgain.slice(0, 300));
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    return el && (el.textContent || "").indexOf("Checked 1 mapping: 1 passed") !== -1;
+  });
+  const passAgainFull = await page.locator("#om-validate-out").evaluate((el) => el.textContent || "");
+  const passAgainVisible = await page.locator("#om-validate-out").innerText();
+  check(
+    "passing result can be restored before a crash paste",
+    /Checked 1 mapping: 1 passed/.test(passAgainFull) && /1 of 1 mappings passed/.test(passAgainVisible),
+    JSON.stringify({ visible: passAgainVisible.slice(0, 240), full: passAgainFull.slice(0, 240) })
+  );
   await submitPaste(page, crashFixture);
   await page.waitForFunction(() => {
     const text = document.querySelector("#om-validate-out").textContent || "";
@@ -297,6 +466,128 @@ async function main() {
   if (ARTIFACTS) {
     await page.screenshot({ path: path.join(ARTIFACTS, "opencre-mapping-validator-1280.png"), fullPage: true });
   }
+
+  await page.fill("#om-requirement", "Keep audit records of privileged actions so they can be reviewed.");
+  await submitPaste(page, mixedFixture);
+  await page.waitForFunction(() => document.querySelectorAll("#om-validate-out .om-result-card").length === 3);
+  const mixedVisible = await page.locator("#om-validate-out").innerText();
+  const mixedCards = page.locator(".om-result-card");
+  check("S4-1 mixed fixture renders three cards", await mixedCards.count() === 3);
+  check("S4-1 mixed header counts 1 passed and 2 failed", /1 of 3 mappings passed/.test(mixedVisible) && /2 mappings failed/.test(mixedVisible), mixedVisible.slice(0, 400));
+  check("S4-1 mixed has no flat quote list", mixedVisible.indexOf("Quote found in your requirement text:") === -1, mixedVisible.slice(0, 400));
+  const mixedCardTexts = [];
+  for (let i = 0; i < 3; i += 1) mixedCardTexts.push(await mixedCards.nth(i).innerText());
+  check("S4-1 mixed card 1 passed with official name", mixedCardTexts[0].includes("OK Passed") && mixedCardTexts[0].includes("217-168") && mixedCardTexts[0].includes("Audit & accountability"), mixedCardTexts[0].slice(0, 400));
+  check("S4-1 mixed card 1 quote stays on card 1", mixedCardTexts[0].includes("Keep audit records") && !mixedCardTexts[0].includes("privileged actions") && !mixedCardTexts[0].includes("so they can be reviewed"));
+  check("S4-1 mixed card 2 failed unknown CRE", mixedCardTexts[1].includes("x Failed") && mixedCardTexts[1].includes("999-999") && mixedCardTexts[1].includes("Unknown CRE ID: not in this catalog"), mixedCardTexts[1].slice(0, 400));
+  check("S4-1 mixed card 2 quote stays on card 2", mixedCardTexts[1].includes("privileged actions") && !mixedCardTexts[1].includes("Keep audit records") && !mixedCardTexts[1].includes("so they can be reviewed"));
+  check("S4-1 mixed card 3 failed missing rationale", mixedCardTexts[2].includes("x Failed") && mixedCardTexts[2].includes("443-447") && mixedCardTexts[2].includes("Log access control decisions") && mixedCardTexts[2].includes("E_MISSING_RATIONALE"), mixedCardTexts[2].slice(0, 400));
+  check("S4-1 mixed card 3 quote stays on card 3", mixedCardTexts[2].includes("so they can be reviewed") && !mixedCardTexts[2].includes("Keep audit records") && !mixedCardTexts[2].includes("privileged actions"));
+  check("S4-1 mixed quotes use path grouping tags", mixedCardTexts[0].includes("Found in your requirement") && mixedCardTexts[2].includes("Found in your requirement"));
+  check("S4-3 mixed Check details stays closed", await page.locator(".om-check-details").evaluate((el) => !el.open));
+  check("S4-3 mixed details still contain E_ codes", /E_UNKNOWN_CRE_ID/.test(await page.locator("#om-validate-out").evaluate((el) => el.textContent || "")));
+
+  await submitPaste(page, threeFailFixture);
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    return el && (el.textContent || "").indexOf("0 of 3 mappings passed") !== -1;
+  });
+  const threeVisible = await page.locator("#om-validate-out").innerText();
+  check("S4-1 three-fail header follows R1/R2 counts", /0 of 3 mappings passed/.test(threeVisible) && /3 mappings failed/.test(threeVisible), threeVisible.slice(0, 400));
+  check("S4-1 three-fail shows 3 cards", await page.locator(".om-result-card").count() === 3);
+  check("S4-1 three-fail quote not found tag", threeVisible.includes("Not found in your requirement or the CRE name or path"), threeVisible.slice(0, 500));
+  check("S4-1 three-fail relationship rejected", threeVisible.includes("[not an allowed label]") && threeVisible.includes("E_RELATIONSHIP_ENUM"), threeVisible.slice(0, 500));
+  check("S4-1 three-fail missing rationale", threeVisible.includes("E_MISSING_RATIONALE"));
+  check("S4-1 three-fail unknown CRE", threeVisible.includes("E_UNKNOWN_CRE_ID"));
+  check("S4-1 three-fail groups two obligations", threeVisible.includes("Obligation o1:") && threeVisible.includes("Obligation o2:"));
+
+  fs.mkdirSync(ARTIFACTS || path.join(os.tmpdir(), "opencre-s65"), { recursive: true });
+  const shotDir = ARTIFACTS || path.join(os.tmpdir(), "opencre-s65");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.locator("#om-validate-out").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(shotDir, "s65-step4-dark-1280.png"), fullPage: true });
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.screenshot({ path: path.join(shotDir, "s65-step4-light-1280.png"), fullPage: true });
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.screenshot({ path: path.join(shotDir, "s65-step4-dark-390.png"), fullPage: true });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+
+  for (const scheme of ["dark", "light"]) {
+    for (const width of [1280, 390, 375, 320]) {
+      await assertStep4ControlContrast(page, scheme, width);
+      await assertNoHorizontalOverflow(page, width, "Step 4 " + scheme + " with cards");
+    }
+  }
+
+  const tmpJson = path.join(os.tmpdir(), "opencre-answer-" + Date.now() + ".json");
+  fs.writeFileSync(tmpJson, passFixture);
+  await submitPaste(page, mixedFixture);
+  await page.waitForFunction(() => document.querySelectorAll("#om-validate-out .om-result-card").length === 3);
+  const pasteBeforeLoad = await page.locator("#om-paste").inputValue();
+  await page.setInputFiles("#om-load-json", tmpJson);
+  await page.waitForSelector("#om-replace-back.is-open");
+  check("S4-2 load with existing result opens confirm", true);
+  check("S4-2 load confirm focuses Cancel", await page.evaluate(() => document.activeElement && document.activeElement.id === "om-replace-cancel"));
+  await page.click("#om-replace-cancel");
+  check("S4-2 Cancel leaves paste unchanged", await page.locator("#om-paste").inputValue() === pasteBeforeLoad);
+  check("S4-2 Cancel leaves mixed cards", await page.locator(".om-result-card").count() === 3);
+  await page.setInputFiles("#om-load-json", tmpJson);
+  await page.waitForSelector("#om-replace-back.is-open");
+  await page.click("#om-replace-now");
+  await page.waitForFunction(() => {
+    const el = document.querySelector("#om-validate-out");
+    return el && (el.textContent || "").indexOf("1 of 1 mappings passed") !== -1;
+  });
+  check("S4-2 load copies file text into the paste box", (await page.locator("#om-paste").inputValue()).indexOf("217-168") !== -1);
+  check("S4-2 load shows the file name", /Checked file:/.test(await page.locator("#om-validate-out").innerText()));
+  fs.unlinkSync(tmpJson);
+
+  const pasteBeforeClear = await page.locator("#om-paste").inputValue();
+  await page.click("#om-clear");
+  await page.waitForSelector("#om-replace-back.is-open");
+  check("S4-2 Clear confirm focuses Cancel", await page.evaluate(() => document.activeElement && document.activeElement.id === "om-replace-cancel"));
+  await page.click("#om-replace-cancel");
+  check("S4-2 Clear Cancel leaves paste", await page.locator("#om-paste").inputValue() === pasteBeforeClear);
+  check("S4-2 Clear Cancel leaves result", await page.locator(".om-result-card").count() === 1);
+  await page.click("#om-clear");
+  await page.waitForSelector("#om-replace-back.is-open");
+  await page.click("#om-replace-now");
+  check("S4-2 Clear empties paste", await page.locator("#om-paste").inputValue() === "");
+  check("S4-2 Clear empties result", (await page.locator("#om-validate-out").innerText()).trim() === "");
+  check("S4-2 Download disabled after Clear", await page.locator("#om-download-checked").isDisabled());
+  check("S4-2 Undo is available after Clear", await page.locator("#om-undo-replace").isVisible());
+  await page.click("#om-undo-replace");
+  await page.waitForFunction(() => document.querySelectorAll("#om-validate-out .om-result-card").length === 1);
+  check("S4-2 Undo restores the checked result", await page.locator(".om-result-card").count() === 1);
+  check("S4-2 Undo restores paste", (await page.locator("#om-paste").inputValue()).indexOf("217-168") !== -1);
+  check("S4-2 Download enabled after Undo", await page.locator("#om-download-checked").isDisabled() === false);
+
+  await page.keyboard.press("Escape");
+  await page.locator("#om-step4 > summary").focus();
+  const tabIds = [];
+  for (let i = 0; i < 10; i += 1) {
+    await page.keyboard.press("Tab");
+    tabIds.push(await page.evaluate(() => document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : ""));
+  }
+  check("S4 keyboard reaches paste", tabIds.indexOf("om-paste") !== -1, JSON.stringify(tabIds));
+  check("S4 keyboard reaches Load JSON file", tabIds.indexOf("om-load-json-btn") !== -1, JSON.stringify(tabIds));
+  check("S4 keyboard reaches Check JSON", tabIds.indexOf("om-validate") !== -1, JSON.stringify(tabIds));
+  check("S4 keyboard reaches Clear", tabIds.indexOf("om-clear") !== -1, JSON.stringify(tabIds));
+  check("S4 keyboard does not stop on result cards", tabIds.every((id) => id.indexOf("om-result-card") === -1), JSON.stringify(tabIds));
+  const trap = await page.evaluate(() => {
+    const first = document.activeElement;
+    document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    return document.activeElement === first && first && first.id === "om-paste";
+  });
+  check("S4 keyboard has no new focus trap", !trap);
+
+  await submitPaste(page, "{not-json");
+  await page.waitForFunction(() => (document.querySelector("#om-validate-out").innerText || "").length > 0);
+  check("S4-1 parse failure shows no cards", await page.locator(".om-result-card").count() === 0);
+  check("S4-1 parse failure keeps E_JSON_PARSE", (await page.locator("#om-validate-out").evaluate((el) => el.textContent || "")).includes("E_JSON_PARSE"));
 
   const analyticsHits = requests.filter((url) => url.includes("analytics.js") || url.includes("gc.zgo.at") || url.includes("goatcounter"));
   check("zero analytics requests", analyticsHits.length === 0, analyticsHits.join(" | "));
