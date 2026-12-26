@@ -101,7 +101,6 @@ function chromePath() {
 function loadPlaywright() {
   const candidates = [
     process.env.PLAYWRIGHT_CORE_PATH,
-    path.join(ROOT, "tools/opencre-mapping/tests/node_modules/playwright-core"),
     path.join(ROOT, "node_modules/playwright-core")
   ].filter(Boolean);
   let lastErr = null;
