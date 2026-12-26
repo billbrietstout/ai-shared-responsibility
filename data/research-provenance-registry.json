@@ -50,7 +50,7 @@
         {
           "path": "data/sources.json",
           "role": "catalog",
-          "sha256": "32415f9b3c8c4d63cae0318e410e3fe2dc318cf0562aa685e835f408bc13dd9a"
+          "sha256": "a8927c1761b7420b48d52f7c22534b0aef565ea189a10551d981b11c850cff89"
         },
         {
           "path": "data/threats.json",
@@ -110,14 +110,14 @@
       }
     ],
     "counts": {
-      "crosswalk_identities": 659,
-      "public_registry_records": 656,
+      "crosswalk_identities": 660,
+      "public_registry_records": 657,
       "d7_dropped": [
         "src-2",
         "src-3",
         "src-4"
       ],
-      "catalog_entries_read": 178,
+      "catalog_entries_read": 179,
       "papers_read": 553
     },
     "corpus_dates": {
@@ -18900,6 +18900,35 @@
       "watchlist": false
     },
     {
+      "canonical_source_id": "src-reg-hipaa-privacy-rule",
+      "aliases": [
+        "src-reg-hipaa-privacy-rule"
+      ],
+      "title": "HIPAA Privacy Rule",
+      "publisher": "US Department of Health and Human Services",
+      "org": "US Department of Health and Human Services",
+      "publication_date": "2000",
+      "date_precision": "year",
+      "source_version": "",
+      "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/",
+      "provenance_class": "external-source",
+      "sdp_provenance": "published_source",
+      "source_kind": "law-regulation",
+      "access_depth": "inventory-only",
+      "reviewed_on": "",
+      "verified_on": null,
+      "boundary_class": "public-open",
+      "lifecycle_state": "active",
+      "link_status": "unchecked",
+      "link_checked_on": "",
+      "catalog_origin": "regulations",
+      "in_public_registry": true,
+      "registry_exclusion_reason": "",
+      "tier": null,
+      "tier_status": null,
+      "watchlist": false
+    },
+    {
       "canonical_source_id": "src-reg-hipaa-security-rule",
       "aliases": [
         "src-reg-hipaa-security-rule"
@@ -19459,13 +19488,13 @@
       "aliases": [
         "src-reg-nistir-8605a"
       ],
-      "title": "NISTIR 8605A - Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
+      "title": "NISTIR 8605A Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
       "publisher": "NIST",
       "org": "NIST",
       "publication_date": "2026",
       "date_precision": "year",
       "source_version": "",
-      "url": "https://csrc.nist.gov/projects/cosis",
+      "url": "https://csrc.nist.gov/pubs/ir/8605/a/ipd",
       "provenance_class": "external-source",
       "sdp_provenance": "published_source",
       "source_kind": "framework-guidance",
@@ -34980,6 +35009,28 @@
       "aliases_note": "Aliases of one work count as one source."
     },
     {
+      "canonical_source_id": "src-reg-hipaa-privacy-rule",
+      "aliases": [
+        "src-reg-hipaa-privacy-rule"
+      ],
+      "title": "HIPAA Privacy Rule",
+      "publisher": "US Department of Health and Human Services",
+      "publication_date": "2000",
+      "date_precision": "year",
+      "source_version": "",
+      "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/",
+      "provenance_class": "external-source",
+      "sdp_provenance": "published_source",
+      "source_kind": "law-regulation",
+      "access_depth": "inventory-only",
+      "reviewed_on": "",
+      "verified_on": null,
+      "boundary_class": "public-open",
+      "lifecycle_state": "active",
+      "link_status": "unchecked",
+      "aliases_note": "Aliases of one work count as one source."
+    },
+    {
       "canonical_source_id": "src-reg-hipaa-security-rule",
       "aliases": [
         "src-reg-hipaa-security-rule"
@@ -35404,12 +35455,12 @@
       "aliases": [
         "src-reg-nistir-8605a"
       ],
-      "title": "NISTIR 8605A - Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
+      "title": "NISTIR 8605A Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
       "publisher": "NIST",
       "publication_date": "2026",
       "date_precision": "year",
       "source_version": "",
-      "url": "https://csrc.nist.gov/projects/cosis",
+      "url": "https://csrc.nist.gov/pubs/ir/8605/a/ipd",
       "provenance_class": "external-source",
       "sdp_provenance": "published_source",
       "source_kind": "framework-guidance",
@@ -35731,7 +35782,7 @@
     }
   ],
   "public_counts": {
-    "public_source_records": 656,
+    "public_source_records": 657,
     "assessment_pending": 1,
     "published_open": 4,
     "published_partially_addressed": 0,

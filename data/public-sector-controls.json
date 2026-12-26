@@ -2,10 +2,10 @@
   "schema_version": "0.1",
   "srf_version": "1.0",
   "industry": "public-sector",
-  "description": "Public-sector control schema for the CoSAI AI Shared Responsibility Framework. Scoped to U.S. federal civilian agencies (FCEB). Maps SRF layers and accountable personas to OMB M-25-21 minimum practices, OMB M-25-22 acquisition requirements, FedRAMP 20x Key Security Indicators, NIST AI RMF 1.0, NIST AI 600-1 (Generative AI Profile), NIST COSAiS overlays (draft), and OWASP LLM Top 10. Each control carries a responsibility_split value aligned to FedRAMP Customer Responsibility Matrix categories.",
-  "regulatory_context": "OMB M-25-21 (April 3, 2025) requires federal civilian agencies to apply seven minimum risk management practices to every high-impact AI use case and report compliance to OMB by September 22, 2026. Use cases that cannot meet the minimum practices must be discontinued. FedRAMP 20x is moving AI services into agencies through machine-readable Key Security Indicators rather than point-in-time documents; the first AI 20x Low authorizations landed January 2026, OpenAI holds 20x Moderate, and IBM authorized 11 AI products including watsonx in April 2026. FedRAMP authorizes the CSP side only; this schema fills the agency side of the shared responsibility split for AI-specific obligations. OMB M-25-22 (April 2025) governs AI acquisition, data rights, vendor lock-in avoidance, and transparency requirements. NIST COSAiS overlays are still in draft; mappings to those overlays are marked TBD pending final publication.",
+  "description": "Public-sector control schema for the CoSAI AI Shared Responsibility Framework. Scoped to U.S. federal civilian agencies (FCEB). Maps SRF layers and accountable personas to OMB M-25-21 minimum practices, OMB M-25-22 acquisition requirements, FedRAMP 20x Key Security Indicators, NIST AI RMF 1.0, NIST AI 600-1 (Generative AI Profile), NIST COSIS overlays (NISTIR 8605 and 8605A initial public drafts dated December 11, 2026), and OWASP LLM Top 10. Each control records the FedRAMP Customer Responsibility Matrix category.",
+  "regulatory_context": "OMB M-25-21 (April 3, 2025) requires federal civilian agencies to apply seven minimum risk management practices to every high-impact AI use case and report compliance to OMB by September 22, 2026. Use cases that cannot meet the minimum practices must be discontinued. FedRAMP 20x is moving AI services into agencies through machine-readable Key Security Indicators rather than point-in-time documents; the first AI 20x Low authorizations landed January 2026, OpenAI holds 20x Moderate, and IBM authorized 11 AI products including watsonx in April 2026. FedRAMP authorizes the CSP side only; this schema fills the agency side of shared responsibility for AI-specific obligations. OMB M-25-22 (April 2025) governs AI acquisition, data rights, vendor lock-in avoidance, and transparency requirements. NIST COSIS NISTIR 8605 and 8605A initial public drafts were published December 11, 2026, with comments due February 12, 2027; mappings to those overlays stay TBD until overlay IDs are bound.",
   "id_convention": "SRF-{layer}-{stage: ACQ|VAL|MON|OVR}-{seq}",
-  "mapping_status_note": "M-25-21, M-25-22, and FedRAMP 20x KSI mappings verified against primary sources 2026-07-05 (memo texts and the machine-readable Consolidated Rules for 2026). COSAiS mappings remain TBD pending initial public drafts of the NISTIR 8605 overlays. Do not substitute invented IDs. CIS Controls v8.1 mappings added 2026-07-12 as part of the AI security lifecycle plan, verified against the official CIS Controls v8 list (18 controls, 153 safeguards; cisecurity.org) and the CIS Controls v8.1 AI and Large Language Models Companion Guide (published April 20, 2026). Mapped at the control level, not the individual safeguard level, since the Companion Guide interprets safeguards through an AI-aware lens rather than reassigning safeguard numbers. Applied only where a defensible correspondence exists; most controls in this schema have no CIS nexus and carry no cis key. OWASP LLM Top 10 citations normalized 2026-07-28 to the 2025 list that regulations.json pins; 2023 item numbers and retired item names were remapped. CSA AI Controls Matrix v1.0.3 mappings added 2026-07-28. Applied only where a control objective genuinely corresponds; controls with no AICM nexus carry no aicm key. Objective IDs and titles are reused from the set already verified in the finance schema so no ID is invented.",
+  "mapping_status_note": "M-25-21, M-25-22, and FedRAMP 20x KSI mappings verified against primary sources 2026-07-05 (memo texts and the machine-readable Consolidated Rules for 2026). COSIS mappings remain TBD: NISTIR 8605 and 8605A initial public drafts dated December 11, 2026, comments due February 12, 2027. Overlay IDs stay unbound. Do not substitute invented IDs. CIS Controls v8.1 mappings added 2026-07-12 as part of the AI security lifecycle plan, verified against the official CIS Controls v8 list (18 controls, 153 safeguards; cisecurity.org) and the CIS Controls v8.1 AI and Large Language Models Companion Guide (published April 20, 2026). Mapped at the control level, not the individual safeguard level, since the Companion Guide interprets safeguards through an AI-aware lens rather than reassigning safeguard numbers. Applied only where a defensible correspondence exists; most controls in this schema have no CIS nexus and carry no cis key. OWASP LLM Top 10 citations normalized 2026-07-28 to the 2025 list that regulations.json pins; 2023 item numbers and retired item names were remapped. CSA AI Controls Matrix v1.0.3 mappings added 2026-07-28. Applied only where a control objective genuinely corresponds; controls with no AICM nexus carry no aicm key. Objective IDs and titles are reused from the set already verified in the finance schema so no ID is invented.",
   "generated": "2026-06-12",
   "lifecycle_stages": [
     "acquisition-integration",
@@ -51,7 +51,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 1.1 (policies, processes, procedures, and practices across the organization); MAP 1.1 (context is established for the AI risk assessment)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A"
       },
       "threshold": {
@@ -94,7 +94,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 1.2 (organizational teams document AI risk and benefit); MAP 2.1 (scientific findings, known and foreseeable impacts are characterized)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "GRC-10 (AI Impact Assessment); GRC-06 (Governance Responsibility Model)"
       },
@@ -138,7 +138,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 1.1 (policies, processes, procedures documented and in effect); GOVERN 2.1 (roles and responsibilities for AI risk management are designated)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "GRC-06 (Governance Responsibility Model)"
       },
@@ -182,7 +182,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 1.1; GOVERN 4.1 (AI risk management is integrated into broader enterprise risk management)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "GRC-01 (Governance Program Policy and Procedures)"
       },
@@ -226,7 +226,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 1.4 (AI risk management frameworks are established for decommissioning); MANAGE 4.1 (post-deployment AI risks are monitored and tracked)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A"
       },
       "threshold": {
@@ -269,7 +269,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MANAGE 4.2 (mechanisms are in place to collect and analyze feedback); GOVERN 6.1 (policies for engaging AI actors across life cycle)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A"
       },
       "threshold": {
@@ -310,7 +310,7 @@
         "m_25_22": "Section 4(d)(iii) (Contract Terms); Section 4(c)(ii) (Protections Against Vendor Lock-In)",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 5.1 (organizational risk policies include supply chain risk); GOVERN 5.2 (risk management frameworks include third-party AI providers)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "STA-11 (Supply Chain Agreement Review)"
       },
@@ -352,7 +352,7 @@
         "m_25_22": "Section 4(d)(ii) (Opportunity and Risk Re-Evaluation)",
         "fedramp_20x_ksi": "KSI-SCR-MIT (persistent supply chain risk identification and mitigation); KSI-SCR-MON (automated monitoring of third-party software for upstream vulnerabilities)",
         "nist_ai_rmf": "GOVERN 5.1 (supply chain risk management); MAP 4.1 (risks from third-party AI enumerated)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "cis": "CIS Control 15: Service Provider Management",
         "aicm": "STA-14 (Supply Chain Governance Review); STA-11 (Supply Chain Agreement Review)"
@@ -397,7 +397,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 3.1 (AI risk and benefit management is reflected in workforce and capacity planning); GOVERN 3.2 (AI risk awareness training is provided)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A"
       },
       "threshold": {
@@ -440,7 +440,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 2.2 (AI risk management accountability is maintained); MANAGE 4.1 (post-deployment AI risks are monitored)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "GRC-01 (Governance Program Policy and Procedures)"
       },
@@ -484,7 +484,7 @@
         "m_25_22": "Section 3(d) (Protect IP Rights and Use of Government Data)",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MAP 2.2 (scientific rigor and data quality are characterized for intended context); MAP 3.5 (organizational risk tolerances are considered)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM04: Data and Model Poisoning",
         "aicm": "DSP-20 (Data Provenance and Transparency)"
       },
@@ -525,7 +525,7 @@
         "m_25_22": "Section 3(d)(iv) (Use of Government Data: contracts permanently prohibit training publicly or commercially available AI on nonpublic agency data absent consent)",
         "fedramp_20x_ksi": "KSI-CNA-ULN (logical networking enforces traffic flow controls)",
         "nist_ai_rmf": "GOVERN 5.2 (risk management includes third-party AI providers and data practices); MAP 5.1 (likelihood of impacts on individuals is assessed)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM10: Unbounded Consumption"
       },
       "threshold": {
@@ -568,7 +568,7 @@
         "m_25_22": "Section 3(c) (Protect Privacy)",
         "fedramp_20x_ksi": "KSI-PIY-GIV (automated real-time inventories of information resources)",
         "nist_ai_rmf": "MAP 2.2 (data quality and sensitivity characterized); MAP 5.1 (impacts on individuals assessed)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM02: Sensitive Information Disclosure",
         "aicm": "DSP-04 (Data Classification); DSP-03 (Data Inventory)"
       },
@@ -611,7 +611,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MANAGE 2.4 (AI risk treatments are tracked); MEASURE 2.5 (ongoing monitoring tracks fairness and performance)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM09: Misinformation",
         "aicm": "MDS-10 (Model Continuous Monitoring)"
       },
@@ -655,7 +655,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-MLA-LET (maintained list of logged event types); KSI-MLA-RVL (logs persistently reviewed and audited)",
         "nist_ai_rmf": "GOVERN 1.3 (organizational policies include recordkeeping); MANAGE 4.1 (monitoring includes log completeness)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A"
       },
       "threshold": {
@@ -697,7 +697,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MEASURE 2.5 (ongoing monitoring tracks performance); MANAGE 2.4 (risk treatments tracked)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM09: Misinformation",
         "aicm": "LOG-15 (Output Monitoring); MDS-10 (Model Continuous Monitoring)"
       },
@@ -740,7 +740,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MEASURE 2.2 (AI system trustworthiness characteristics are evaluated for relevant population groups); MEASURE 2.5 (ongoing monitoring tracks fairness)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "GRC-10 (AI Impact Assessment)"
       },
@@ -782,7 +782,7 @@
         "m_25_22": "Section 4(e)(i) (Authorization To Operate Compliance)",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 5.1 (supply chain risk management); MAP 1.5 (organizational risk tolerances for AI supply chain are established)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "A&A-02 (Independent Assessments); STA-14 (Supply Chain Governance Review)"
       },
@@ -825,7 +825,7 @@
         "m_25_22": "Section 4(d)(i) (Testing and Evaluation)",
         "fedramp_20x_ksi": "KSI-CMT-VTD (automated testing and validation of changes)",
         "nist_ai_rmf": "MEASURE 2.1 (approaches for evaluating AI system trustworthiness are established); MEASURE 2.6 (evaluations are completed and results documented)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM09: Misinformation; LLM05: Improper Output Handling",
         "aicm": "AIS-05 (Application Security Testing)"
       },
@@ -869,7 +869,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MAP 5.1 (likelihood of impacts on individuals is assessed); MAP 5.2 (practices for risk assessment are in use); MEASURE 2.6 (evaluations are completed and results documented)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "GRC-10 (AI Impact Assessment)"
       },
@@ -912,7 +912,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MEASURE 2.1 (trustworthiness evaluation includes security); MEASURE 2.6",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM01: Prompt Injection",
         "aicm": "AIS-08 (Input Validation); AIS-15 (Prompt Differentiation)"
       },
@@ -955,7 +955,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MANAGE 3.2 (AI risks are tracked and overseen by designated individuals); GOVERN 6.2 (policies for human oversight are established)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "GRC-15 (Human supervision)"
       },
@@ -999,7 +999,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MANAGE 3.2; GOVERN 6.2 (policies for human oversight and remedy)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A"
       },
       "threshold": {
@@ -1037,7 +1037,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-CNA-DFP (strictly defined functionality and privileges)",
         "nist_ai_rmf": "MANAGE 3.2; MEASURE 2.7 (AI system trustworthiness is evaluated for agentic contexts)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM02: Sensitive Information Disclosure; LLM06: Excessive Agency",
         "aicm": "AIS-11 (Agents Security Boundaries); IAM-19 (Agent Access Restriction)"
       },
@@ -1076,7 +1076,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-SCR-MIT (persistent supply chain risk identification and mitigation)",
         "nist_ai_rmf": "GOVERN 5.1 (supply chain risk includes shared-service providers); GOVERN 5.2",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "STA-14 (Supply Chain Governance Review)"
       },
@@ -1119,7 +1119,7 @@
         "m_25_22": "Section 3(d)(v) (Documentation, Transparency, and Accessibility)",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MANAGE 3.2; GOVERN 6.2",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A"
       },
       "threshold": {
@@ -1160,7 +1160,7 @@
         "m_25_22": "Section 4(e)(i) (Authorization To Operate Compliance)",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 5.1 (supply chain risk management); MAP 1.5",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "A&A-02 (Independent Assessments)"
       },
@@ -1203,7 +1203,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-SVC-ACM (automated configuration management); KSI-CMT-RMV (version-controlled change deployment)",
         "nist_ai_rmf": "MANAGE 1.3 (responses to AI risks are selected); MEASURE 2.6",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM07: System Prompt Leakage; LLM06: Excessive Agency",
         "aicm": "TVM-11 (Guardrails)"
       },
@@ -1246,7 +1246,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-IAM-JIT (least-privileged, role- and attribute-based, just-in-time authorization); KSI-IAM-SNU (secure authentication for non-user accounts)",
         "nist_ai_rmf": "GOVERN 5.1 (supply chain access controls); MAP 1.5",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM04: Data and Model Poisoning; LLM02: Sensitive Information Disclosure",
         "cis": "CIS Control 6: Access Control Management",
         "aicm": "IAM-14 (Strong Authentication); IAM-16 (Authorization Mechanisms)"
@@ -1291,7 +1291,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-SVC-SIN (information encrypted or otherwise secured); KSI-MLA-RVL (logs persistently reviewed and audited)",
         "nist_ai_rmf": "MEASURE 2.5 (ongoing monitoring tracks security controls); MAP 1.5",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM02: Sensitive Information Disclosure",
         "cis": "CIS Control 3: Data Protection",
         "aicm": "CEK-03 (Data Encryption, including in-use); LOG-10 (Encryption Monitoring and Reporting)"
@@ -1336,7 +1336,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-MLA-LET (maintained list of logged event types); KSI-MLA-OSM (SIEM or similar persistently reviewed)",
         "nist_ai_rmf": "MEASURE 2.5 (ongoing monitoring includes audit capabilities); MANAGE 4.1",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "cis": "CIS Control 8: Audit Log Management",
         "aicm": "LOG-03 (Security Monitoring and Alerting)"
@@ -1378,7 +1378,7 @@
         "m_25_22": "Section 4(d)(iii)(F) (Vendor Performance Requirements)",
         "fedramp_20x_ksi": "KSI-CNA-RVP (denial of service protection persistently reviewed)",
         "nist_ai_rmf": "MANAGE 2.4 (risk treatments are tracked); MEASURE 2.5",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM10: Unbounded Consumption"
       },
       "threshold": {
@@ -1419,7 +1419,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-SCR-MIT (persistent supply chain risk identification and mitigation)",
         "nist_ai_rmf": "GOVERN 5.1 (supply chain risk); GOVERN 5.2",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "A&A-02 (Independent Assessments)"
       },
@@ -1462,7 +1462,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-SCR-MON (automated monitoring of third-party software for upstream vulnerabilities); KSI-CNA-MAT (minimal attack surface persistently reviewed)",
         "nist_ai_rmf": "MANAGE 2.4 (risk treatments tracked); MEASURE 2.5",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM09: Misinformation; LLM04: Data and Model Poisoning",
         "cis": "CIS Control 7: Continuous Vulnerability Management",
         "aicm": "TVM-07 (Vulnerability Remediation Schedule); TVM-09 (Vulnerability Management Reporting)"
@@ -1504,7 +1504,7 @@
         "m_25_22": "Section 3(d)(v) (Documentation, Transparency, and Accessibility); Section 4(c)(i) (AI Use Transparency Requirements)",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 5.2 (third-party AI provider transparency); MAP 4.1 (risks of receiving AI from third parties are enumerated)",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "MDS-03 (Model Documentation); MDS-04 (Model Documentation Requirements)"
       },
@@ -1545,7 +1545,7 @@
         "m_25_22": "Section 4(d)(iii)(E) (Ongoing Testing and Monitoring); Section 4(d)(iii)(F) (Vendor Performance Requirements)",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "MANAGE 2.4 (risk treatments tracked); MAP 4.1",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "MDS-10 (Model Continuous Monitoring); STA-11 (Supply Chain Agreement Review)"
       },
@@ -1586,7 +1586,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-SVC-VRI (cryptographic validation of resource integrity)",
         "nist_ai_rmf": "GOVERN 5.1 (supply chain risk management includes artifact integrity); MAP 4.1",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM04: Data and Model Poisoning",
         "aicm": "MDS-09 (Model Signing/Ownership Verification); MDS-08 (Model Integrity Checks)"
       },
@@ -1627,7 +1627,7 @@
         "m_25_22": "N/A",
         "fedramp_20x_ksi": "KSI-PIY-RVD (vulnerability disclosure program effectiveness persistently reviewed)",
         "nist_ai_rmf": "MANAGE 2.4 (risk treatments tracked); GOVERN 5.2",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "LLM04: Data and Model Poisoning",
         "aicm": "TVM-07 (Vulnerability Remediation Schedule); TVM-09 (Vulnerability Management Reporting)"
       },
@@ -1668,7 +1668,7 @@
         "m_25_22": "Section 4(c)(ii) (Protections Against Vendor Lock-In); Section 4(d)(iii)(C) (Vendor Lock-In Protections)",
         "fedramp_20x_ksi": "N/A",
         "nist_ai_rmf": "GOVERN 5.1 (supply chain risk includes lock-in); MAP 4.1",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A"
       },
       "threshold": {
@@ -1708,7 +1708,7 @@
         "m_25_22": "Section 4(d)(iii)(G) (New Feature Notification)",
         "fedramp_20x_ksi": "KSI-CMT-LMC (modifications logged and monitored)",
         "nist_ai_rmf": "MANAGE 2.4 (post-deployment risk tracking); MEASURE 2.6",
-        "cosais": "TBD: COSAiS overlays are pre-draft as of January 2026 (annotated outline of the Predictive AI overlay only; csrc.nist.gov/projects/cosais). Bind on initial public drafts. Do not substitute invented IDs.",
+        "cosais": "TBD: COSIS NISTIR 8605 and 8605A initial public drafts dated December 11, 2026 (csrc.nist.gov/pubs/ir/8605/ipd and csrc.nist.gov/pubs/ir/8605/a/ipd). Public comments close February 12, 2027. Overlay control IDs stay unbound until comment resolution. Do not substitute invented IDs.",
         "owasp_llm": "N/A",
         "aicm": "MDS-10 (Model Continuous Monitoring)"
       },

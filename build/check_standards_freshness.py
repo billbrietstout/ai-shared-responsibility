@@ -53,6 +53,7 @@ METADATA_HOSTS = frozenset({
 METADATA_IPS = {
     ipaddress.ip_address("169.254.169.254"),
     ipaddress.ip_address("100.100.100.200"),
+    ipaddress.ip_address("168.63.129.16"),
 }
 # Carrier-grade NAT, deprecated site-local, and 6to4 anycast. Some of these
 # still report is_global True on current Python, so they are named explicitly.
@@ -62,6 +63,14 @@ EXTRA_BLOCKED_IPS = {
     ipaddress.ip_address("fec0::1"),
     ipaddress.ip_address("192.88.99.1"),
 }
+# Networks evaluated after IPv4-mapped and translation-prefix unwrap.
+EXTRA_BLOCKED_NETWORKS = (
+    ipaddress.ip_network("192.88.99.0/24"),
+    ipaddress.ip_network("64:ff9b::/96"),
+    ipaddress.ip_network("::/96"),
+)
+NAT64_PREFIX = ipaddress.ip_network("64:ff9b::/96")
+IPV4_COMPAT_PREFIX = ipaddress.ip_network("::/96")
 _RESOLVE_CACHE = ContextVar("standards_freshness_resolve_cache", default=None)
 
 
@@ -226,18 +235,42 @@ def normalize_url_key(url):
     return f"{(parsed.scheme or '').lower()}://{host}{path}{query}"
 
 
+def unwrap_embedded_ipv4(ip_obj):
+    """Return the IPv4 hidden in IPv4-mapped, NAT64, or IPv4-compatible form."""
+    if ip_obj.version != 6:
+        return None
+    mapped = getattr(ip_obj, "ipv4_mapped", None)
+    if mapped is not None:
+        return mapped
+    if ip_obj.is_loopback or ip_obj.is_unspecified:
+        return None
+    if ip_obj in NAT64_PREFIX or ip_obj in IPV4_COMPAT_PREFIX:
+        return ipaddress.ip_address(ip_obj.packed[-4:])
+    return None
+
+
 def ip_is_blocked(ip_obj, allow_loopback=False):
-    if ip_obj.version == 6 and getattr(ip_obj, "ipv4_mapped", None):
-        ip_obj = ip_obj.ipv4_mapped
-    if ip_obj in METADATA_IPS or ip_obj in EXTRA_BLOCKED_IPS:
-        return True
-    if getattr(ip_obj, "is_site_local", False):
-        return True
-    if allow_loopback and ip_obj.is_loopback:
-        return False
-    if ip_obj.is_multicast:
-        return True
-    return not ip_obj.is_global
+    candidates = [ip_obj]
+    embedded = unwrap_embedded_ipv4(ip_obj)
+    if embedded is not None:
+        candidates.append(embedded)
+    for cand in candidates:
+        if cand in METADATA_IPS or cand in EXTRA_BLOCKED_IPS:
+            return True
+        for net in EXTRA_BLOCKED_NETWORKS:
+            if cand.version == net.version and cand in net:
+                if allow_loopback and cand.is_loopback:
+                    continue
+                return True
+        if getattr(cand, "is_site_local", False):
+            return True
+        if allow_loopback and cand.is_loopback:
+            continue
+        if cand.is_multicast:
+            return True
+        if not cand.is_global:
+            return True
+    return False
 
 
 def resolve_and_authorize(url, allow_loopback=False):

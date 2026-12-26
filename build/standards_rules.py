@@ -293,10 +293,23 @@ MANUFACTURING_NOTE_IDS = [
     "SRF-L5-VAL-006",
 ]
 
+HIPAA_PRIVACY_REGISTER_ID = "hipaa-privacy-rule"
 HIPAA_PRIVACY_ON_SECURITY_RULE = {
     ("healthcare", "SRF-L1-DEV-004"),
     ("healthcare", "SRF-L2-DEV-001"),
 }
+
+
+def register_for_mapping(domain, cid, mapping_key, mk_to_reg, id_to_reg):
+    """Resolve a control mapping key to a regulations.json item.
+
+    Healthcare SRF-L1-DEV-004 and SRF-L2-DEV-001 keep the hipaa mapping key
+    on the source record and cite the HIPAA Privacy Rule register entry.
+    """
+    if (domain, cid) in HIPAA_PRIVACY_ON_SECURITY_RULE and mapping_key == "hipaa":
+        return id_to_reg.get(HIPAA_PRIVACY_REGISTER_ID)
+    return mk_to_reg.get(mapping_key)
+
 
 GOVERNANCE_ENTRY_IDS = {
     "anti_capture_principle": "anti-capture-principle",
