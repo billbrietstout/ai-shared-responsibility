@@ -526,6 +526,82 @@
     return n + " " + (n === 1 ? one : many);
   }
 
+  var SECTOR_AUTO_SHOW_LIMIT = 3;
+  var COLUMN_INDEX = { risk: 0, obligation: 1, control: 2, accountable: 3 };
+  var COLUMN_KIND_WORD = { risk: "risk", obligation: "obligation", control: "control", accountable: "accountable persona" };
+  var OPENCRE_SLOT_TEXT = "not reviewed yet.";
+
+  function titleEqualsCitation(item) {
+    if (!item) return false;
+    return String(item.title || "").trim().toLowerCase() === String(item.citation || "").trim().toLowerCase();
+  }
+
+  function obligationShortLabel(item) {
+    if (!item) return "";
+    var short = instrumentShortName(item.instrumentId);
+    var citation = item.citation || "";
+    if (item.instrumentLevel) {
+      return short || citation || item.title || "";
+    }
+    if (titleEqualsCitation(item)) {
+      return [short, citation].filter(Boolean).join(" ");
+    }
+    var head = [short, citation].filter(Boolean).join(" ");
+    var title = item.title || "";
+    if (!head) return title;
+    if (!title) return head;
+    return head + ": " + title;
+  }
+
+  function distinctControlCount(item) {
+    if (!item) return 0;
+    if (item.controlIds && item.controlIds.length) return item.controlIds.length;
+    return item.controlCount || 0;
+  }
+
+  function personaChainCountPhrase(assignments, distinctControls) {
+    var a = assignments || 0;
+    var d = distinctControls || 0;
+    if (!d) d = a;
+    if (a === 1 && d <= 1) return "1 persona assignment on 1 control in this chain";
+    if (a > d && d > 0) {
+      return unit(a, "persona assignment", "persona assignments") +
+        " across " + unit(d, "control", "controls") + " in this chain";
+    }
+    return "Named on " + unit(d || a, "control", "controls") + " in this chain";
+  }
+
+  function personaNamedOnSentence(name, assignments, distinctControls, suffix) {
+    var phrase = personaChainCountPhrase(assignments, distinctControls);
+    var tail = suffix || "";
+    if (/^Named on /.test(phrase)) {
+      return name + " is named on " + phrase.slice("Named on ".length) + tail;
+    }
+    return name + " has " + phrase + tail;
+  }
+
+  function appendOpenCreSlot(parent, kind, asCard) {
+    if (kind !== "obligation" && kind !== "control") return;
+    var slot = makeEl(asCard ? "span" : "p", asCard ? "chain-card__opencre" : "details-opencre");
+    slot.appendChild(makeEl("strong", "", "OpenCRE crosswalk:"));
+    slot.appendChild(document.createTextNode(" " + OPENCRE_SLOT_TEXT));
+    parent.appendChild(slot);
+  }
+
+  function fillObligationIdentity(card, req, instrumentLevel, reg) {
+    if (!card) return card;
+    if (instrumentLevel) {
+      card.instrumentId = (reg && reg.id) || card.instrumentId || "";
+      card.layers = [];
+      card.layer = "";
+    } else if (req) {
+      card.instrumentId = req.instrument || card.instrumentId || "";
+      card.layers = req.srf_layers ? req.srf_layers.slice() : [];
+      card.layer = card.layers[0] || "";
+    }
+    return card;
+  }
+
   function outsideFilter(attrs) {
     return !!(attrs && attrs.kind === "control" && !attrs.tapestry && !(attrs.coreModels && attrs.coreModels.length));
   }
@@ -1113,7 +1189,7 @@
 
   function layerForCard(item, column) {
     if (column === "risk" || column === "control") return item.layer || "";
-    if (column === "obligation") return "";
+    if (column === "obligation") return item.layer || (item.layers && item.layers[0]) || "";
     if (column === "accountable") {
       var controlId = item.controlId;
       if (controlId && graph && graph.hasNode(controlId)) {
@@ -1529,7 +1605,7 @@
       var cardId = "obligation:" + req.id;
       var style = basisIsDashed(link.basis) ? "dashed" : "solid";
       var sources = sourceRows(link);
-      chain.obligations.push({
+      chain.obligations.push(fillObligationIdentity({
         id: cardId,
         citation: req.citation,
         title: req.title,
@@ -1541,7 +1617,7 @@
         style: style,
         instrumentLevel: false,
         sources: sources
-      });
+      }, req, false, null));
       addEdge(chain, { from: nodeId, to: cardId, style: style });
       sources.forEach(function (source) {
         if (source.inChain && seen[source.nodeId]) addEdge(chain, { from: cardId, to: source.nodeId, style: "solid" });
@@ -1590,7 +1666,7 @@
       var cardId = "obligation:" + item.req.id;
       obligationIds[item.req.id] = cardId;
       var key = item.instrument.mapping_key || "";
-      chain.obligations.push({
+      chain.obligations.push(fillObligationIdentity({
         id: cardId,
         citation: item.req.citation,
         title: item.req.title,
@@ -1603,13 +1679,13 @@
         instrumentLevel: false,
         citationText: item.citation,
         sources: []
-      });
+      }, item.req, false, null));
       addEdge(chain, { from: cardId, to: nodeId, style: "solid" });
     });
     cited.fallbacks.forEach(function (item) {
       var cardId = "instrument:" + item.reg.id;
       var key = item.reg.mapping_key || "";
-      chain.obligations.push({
+      chain.obligations.push(fillObligationIdentity({
         id: cardId,
         citation: item.reg.short || item.reg.name,
         title: item.reg.name,
@@ -1622,7 +1698,7 @@
         instrumentLevel: true,
         citationText: item.citation,
         sources: []
-      });
+      }, null, true, item.reg));
       addEdge(chain, { from: cardId, to: nodeId, style: "dotted" });
     });
     threats.forEach(function (threat) {
@@ -1721,7 +1797,7 @@
       cited.articles.forEach(function (item) {
         var cardId = "obligation:" + item.req.id;
         if (!obligationCards[cardId]) {
-          obligationCards[cardId] = {
+          obligationCards[cardId] = fillObligationIdentity({
             id: cardId,
             citation: item.req.citation,
             title: item.req.title,
@@ -1735,7 +1811,7 @@
             citationText: item.citation,
             sources: [],
             controlCount: 0
-          };
+          }, item.req, false, null);
           chain.obligations.push(obligationCards[cardId]);
         }
         obligationCards[cardId].controlCount += 1;
@@ -1744,7 +1820,7 @@
       cited.fallbacks.forEach(function (item) {
         var cardId = "instrument:" + item.reg.id;
         if (!obligationCards[cardId]) {
-          obligationCards[cardId] = {
+          obligationCards[cardId] = fillObligationIdentity({
             id: cardId,
             citation: item.reg.short || item.reg.name,
             title: item.reg.name,
@@ -1758,7 +1834,7 @@
             citationText: item.citation,
             sources: [],
             controlCount: 0
-          };
+          }, null, true, item.reg);
           chain.obligations.push(obligationCards[cardId]);
         }
         obligationCards[cardId].controlCount += 1;
@@ -1804,7 +1880,7 @@
     if (!instrumentId && source && source.id && String(source.id).indexOf(".") !== -1) {
       instrumentId = String(source.id).split(".")[0];
     }
-    return {
+    var card = {
       id: cardId,
       instrumentId: instrumentId || "",
       citation: instrumentLevel ? (source.short || source.name) : source.citation,
@@ -1818,8 +1894,11 @@
       instrumentLevel: instrumentLevel,
       citationText: item.citation,
       sources: [],
-      controlCount: 0
+      controlCount: 0,
+      layers: [],
+      layer: ""
     };
+    return fillObligationIdentity(card, instrumentLevel ? null : source, instrumentLevel, instrumentLevel ? source : null);
   }
 
   /* Every obligation that a control allowed by the current filters cites. */
@@ -2098,20 +2177,17 @@
   }
 
   function obligationRecordLabel(card) {
-    if (!card) return "";
-    var duty = boxTitle("obligation", card);
-    var short = instrumentShortName(card.instrumentId);
-    return short ? short + " \u00b7 " + duty : duty;
+    return obligationShortLabel(card);
   }
 
   function obligationContextLine(card) {
-    var short = instrumentShortName(card.instrumentId);
-    return [short, card.citation].filter(Boolean).join(" \u00b7 ");
+    var layer = card.layer || (card.layers && card.layers[0]) || "";
+    return layer ? "Obligation, " + layer : "Obligation";
   }
 
   function boxTitle(key, item) {
     if (key === "risk" || key === "control") return item.name;
-    if (key === "obligation") return item.title && item.title !== item.citation ? item.title : (item.summary || item.title || item.citation);
+    if (key === "obligation") return obligationShortLabel(item);
     var one = item.lines.length === 1 ? item.lines[0] : null;
     return one && !one.missing ? one.name : item.controlName;
   }
@@ -2124,8 +2200,7 @@
 
   function optionText(key, item) {
     if (key === "obligation") {
-      var duty = boxTitle(key, item);
-      return item.citation && item.citation !== duty ? item.citation + ". " + duty : duty;
+      return obligationShortLabel(item);
     }
     if (key === "control") return item.name;
     if (key === "accountable" && item.lines.length > 1) return item.controlName + " (one persona per model)";
@@ -2746,6 +2821,233 @@
     return text;
   }
 
+  function chainCountHeading(name, count) {
+    return name + " (" + count + " in this chain)";
+  }
+
+  function itemKindOfId(id) {
+    if (!id) return "";
+    if (id.indexOf("risk:") === 0) return "risk";
+    if (id.indexOf("obligation:") === 0 || id.indexOf("instrument:") === 0) return "obligation";
+    if (id.indexOf("accountable") === 0) return "accountable";
+    return "control";
+  }
+
+  function chainItemById(chain, id) {
+    if (!chain || !id) return null;
+    var pools = [chain.risks, chain.obligations, chain.controls, chain.personaCards];
+    var p;
+    var i;
+    for (p = 0; p < pools.length; p++) {
+      for (i = 0; i < pools[p].length; i++) {
+        if (pools[p][i].id === id) return pools[p][i];
+      }
+    }
+    return null;
+  }
+
+  function chainItemLabel(chain, id) {
+    var item = chainItemById(chain, id);
+    var kind = itemKindOfId(id);
+    if (kind === "obligation") return obligationShortLabel(item);
+    if (!item) return id;
+    return item.name || item.title || item.controlName || id;
+  }
+
+  function linkTypeWords(style) {
+    return LINK_TYPE_BADGE[style] || style;
+  }
+
+  function itemLinkLines(item, chain) {
+    var lines = [];
+    (chain.edges || []).forEach(function (edge) {
+      var other = "";
+      if (edge.from === item.id) other = edge.to;
+      else if (edge.to === item.id) other = edge.from;
+      else return;
+      var toward = COLUMN_KIND_WORD[itemKindOfId(other)] || itemKindOfId(other);
+      lines.push({
+        style: edge.style,
+        text: linkTypeWords(edge.style) + " to " + toward + ": " + chainItemLabel(chain, other) + "."
+      });
+    });
+    return lines;
+  }
+
+  function namedForModels(controlId) {
+    if (!controlId || !graph.hasNode(controlId)) return "";
+    var models = modelsFor(graph.getNodeAttributes(controlId));
+    if (!models.length) return "";
+    var names = models.map(modelName);
+    if (names.length === 1) return " Named for " + names[0] + ".";
+    return " Named for " + names.slice(0, -1).join(", ") + ", and " + names[names.length - 1] + ".";
+  }
+
+  function describeChainLink(edge, chain) {
+    var fromName = chainItemLabel(chain, edge.from);
+    var toName = chainItemLabel(chain, edge.to);
+    var type = linkTypeWords(edge.style);
+    var extra = "";
+    var fromKind = itemKindOfId(edge.from);
+    var toKind = itemKindOfId(edge.to);
+    if (edge.style === "solid" && fromKind === "risk" && toKind === "control") {
+      extra = " The risk record lists this control.";
+    } else if (edge.style === "dashed") {
+      extra = " The legal text does not name the risk.";
+    } else if (edge.style === "solid" && fromKind === "obligation" && toKind === "control") {
+      extra = " Citation on the control.";
+    } else if (edge.style === "solid" && toKind === "accountable") {
+      extra = namedForModels(edge.from);
+    }
+    return fromName + " to " + toName + ": " + type + "." + extra;
+  }
+
+  function appendLinkSample(parent, style) {
+    var swatch = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    swatch.setAttribute("class", "legend-swatch chain-link-sample");
+    swatch.setAttribute("viewBox", "0 0 48 8");
+    swatch.setAttribute("aria-hidden", "true");
+    swatch.setAttribute("focusable", "false");
+    var line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    line.setAttribute("class", "chain-line chain-line--" + (style || "solid"));
+    line.setAttribute("x1", "0");
+    line.setAttribute("y1", "4");
+    line.setAttribute("x2", "48");
+    line.setAttribute("y2", "4");
+    swatch.appendChild(line);
+    parent.appendChild(swatch);
+  }
+
+  function fillChainCard(button, item, column, chain, opts) {
+    var writeLinks = !!(opts && opts.writeLinks);
+    var pressed = chainFocus === item.id;
+    if (column === "risk") {
+      var riskKicker = item.layer ? "Risk record, " + item.layer : "Risk record";
+      if (writeLinks && pressed) riskKicker += ". Selected";
+      button.appendChild(makeEl("span", "chain-card__kicker", riskKicker));
+      button.appendChild(makeEl("span", "chain-card__title", item.name));
+      if (item.attackSurface) button.appendChild(makeEl("span", "chain-card__meta", "Attack surface: " + item.attackSurface));
+    } else if (column === "obligation") {
+      var duty = boxTitle("obligation", item);
+      var context = obligationContextLine(item);
+      if (writeLinks && pressed) context += ". Selected";
+      if (context) button.appendChild(makeEl("span", "chain-card__kicker chain-card__instrument", context));
+      button.appendChild(makeEl("span", "chain-card__title", duty));
+      button.appendChild(makeEl("span", "chain-card__tag", item.instrumentLevel ? "Instrument-level" : "Implements this obligation"));
+      (item.basisChips || []).forEach(function (text) {
+        button.appendChild(makeEl("span", "chain-card__meta", text));
+      });
+    } else if (column === "control") {
+      var controlKicker = [item.layer ? "Operates at " + item.layer : "", item.meta, item.ref].filter(Boolean).join(" · ");
+      if (writeLinks && pressed) controlKicker = (controlKicker ? controlKicker + ". " : "") + "Selected";
+      button.appendChild(makeEl("span", "chain-card__kicker", controlKicker));
+      button.appendChild(makeEl("span", "chain-card__title", item.name));
+      if (graph.hasNode(item.id) && outsideCurrentFilter(graph.getNodeAttributes(item.id))) {
+        button.appendChild(makeEl("span", "chain-card__meta chain-card__outside", "Outside current filter"));
+      }
+      if (item.evidenceText) button.appendChild(makeEl("span", "chain-card__meta", item.evidenceText));
+      if (item.sectorModels.length) {
+        button.appendChild(makeEl("span", "chain-card__meta", "Sector: " + item.sectorModels.map(function (row) {
+          return row.name;
+        }).join(", ")));
+      }
+    } else if (item.grouped) {
+      var accKicker = "Accountable persona";
+      if (writeLinks && pressed) accKicker += ". Selected";
+      button.appendChild(makeEl("span", "chain-card__kicker", accKicker));
+      button.appendChild(makeEl("span", "chain-card__title", item.name));
+      button.appendChild(makeEl("span", "chain-card__meta", personaChainCountPhrase(item.controlCount, distinctControlCount(item)) + "."));
+    } else {
+      var one = item.lines.length === 1 ? item.lines[0] : null;
+      button.appendChild(makeEl("span", "chain-card__kicker", one ? one.label : item.controlName));
+      button.appendChild(makeEl("span", "chain-card__title", one ? (one.missing ? "No persona recorded" : one.name) : "One persona per model"));
+      if (one && !one.missing && one.personaId && graph.hasNode("persona:" + one.personaId)) {
+        var personaLayers = graph.getNodeAttribute("persona:" + one.personaId, "srfLayers") || [];
+        if (personaLayers.length) button.appendChild(makeEl("span", "chain-card__meta", "Layers recorded: " + personaLayers.join(", ")));
+      }
+      if (!one) {
+        item.lines.forEach(function (line) {
+          button.appendChild(makeEl("span", "chain-owner", line.label + ": " + (line.missing ? "No persona recorded" : line.name)));
+        });
+      }
+      if (item.linkBasis) {
+        button.appendChild(makeEl("span", "chain-card__meta", "Control to persona. No source citation recorded yet. The control's source record names this persona."));
+      }
+    }
+    if (column === "accountable") {
+      var mappingCaption = makeEl("span", "chain-card__meta chain-caption chain-caption--mapping", SITE_MAPPING_CAPTION);
+      mappingCaption.setAttribute("data-caption", "site-mapping");
+      button.appendChild(mappingCaption);
+    }
+    appendCardBadges(button, item, column, chain);
+    if (writeLinks) {
+      itemLinkLines(item, chain).forEach(function (rowData) {
+        var row = makeEl("span", "chain-card__linkline");
+        appendLinkSample(row, rowData.style);
+        row.appendChild(document.createTextNode(rowData.text));
+        button.appendChild(row);
+      });
+    }
+    appendOpenCreSlot(button, column, true);
+    if (chain.startKind === "persona" && column === "accountable" && item.id === "accountable:persona:" + personaPick) {
+      var roleLine = personaModelRoles(personaPick, chain);
+      if (roleLine) button.appendChild(makeEl("span", "chain-card__meta chain-card__accountability", roleLine));
+    }
+    if ((column === "control" || column === "accountable") && item.tapestry) {
+      button.appendChild(makeEl("span", "chain-card__tag chain-card__badge", EXTENSION_BADGE));
+      button.dataset.extension = "1";
+    }
+  }
+
+  function appendSectorToggle(parent, controlPack) {
+    if (!controlPack || !controlPack.sectorCount) return;
+    var shown = !!controlPack.sectorShown;
+    var sectorMore = makeEl("button", "chain-more", shown
+      ? "Hide sector controls (" + controlPack.sectorCount + ")"
+      : "Show sector controls (" + controlPack.sectorCount + ")");
+    sectorMore.type = "button";
+    sectorMore.dataset.moreColumn = "sector-controls";
+    sectorMore.setAttribute("aria-expanded", shown ? "true" : "false");
+    parent.appendChild(sectorMore);
+  }
+
+  function appendColumnExtras(parent, column, items, shownItems, controlPack, chain) {
+    var collapsible = shownItems && items && items.length > COLUMN_LIMIT;
+    if (collapsible) {
+      var more = makeEl("button", "chain-more", expandedColumns[column]
+        ? "Show fewer"
+        : (column === "accountable" ? "Show all " + items.length : "Show " + (items.length - COLUMN_LIMIT) + " more"));
+      more.type = "button";
+      more.dataset.moreColumn = column;
+      more.setAttribute("aria-expanded", expandedColumns[column] ? "true" : "false");
+      parent.appendChild(more);
+    }
+    appendSectorToggle(parent, controlPack);
+    if (!items.length && chain.columnNotes && chain.columnNotes[column]) {
+      var columnNote = makeEl("p", "chain-card__meta chain-caption");
+      columnNote.textContent = chain.columnNotes[column];
+      if (chain.columnNotes[column] === "no control mapped yet") {
+        columnNote.setAttribute("data-caption", "no-control-mapped");
+      }
+      parent.appendChild(columnNote);
+    }
+    chain.gaps.forEach(function (gap) {
+      if (gap.column !== column) return;
+      var note = makeEl("p", "chain-gap");
+      note.appendChild(makeEl("span", "chain-gap__label", "Gap"));
+      note.appendChild(document.createTextNode(" " + gap.text));
+      parent.appendChild(note);
+    });
+  }
+
+  function shownBoxesForColumn(column, items) {
+    var controlPack = column === "control" ? controlColumnBoxes(items) : null;
+    var boxes = controlPack ? controlPack.boxes : items;
+    var collapsible = boxes.length > COLUMN_LIMIT;
+    var shownItems = collapsible && !expandedColumns[column] ? boxes.slice(0, COLUMN_LIMIT) : boxes;
+    return { controlPack: controlPack, boxes: boxes, shownItems: shownItems };
+  }
+
   function renderChain(chain) {
     closeAllCombos();
     chainBoard.textContent = "";
@@ -2765,8 +3067,6 @@
       chainBoard.appendChild(empty);
     }
     chainBoard.classList.toggle("chain-board--empty", noControls);
-    var columnsWrap = makeEl("div", "chain-columns");
-    chainBoard.appendChild(columnsWrap);
     var notes = [];
     if (chain.note) {
       notes.push(chain.note);
@@ -2785,10 +3085,63 @@
       ["Control", chain.controls, "control"],
       ["Accountable", chain.personaCards, "accountable"]
     ];
+    var narrowChain = narrowQuery.matches;
+    var packed = {};
+    columns.forEach(function (column) {
+      packed[column[2]] = shownBoxesForColumn(column[2], column[1]);
+    });
+    if (narrowChain) {
+      var stack = makeEl("div", "chain-stack");
+      stack.setAttribute("role", "list");
+      stack.setAttribute("aria-label", "Chain summary");
+      columns.forEach(function (column) {
+        var key = column[2];
+        var pack = packed[key];
+        var step = makeEl("section", "chain-stack__step");
+        step.setAttribute("role", "listitem");
+        step.dataset.column = key;
+        var stepHead = makeEl("h3", "chain-stack__heading");
+        stepHead.appendChild(columnTitle(key, chainCountHeading(column[0], column[1].length)));
+        step.appendChild(stepHead);
+        if (key === "accountable" && chain.startKind === "risk") {
+          var legacyBits = [];
+          (chain.risks || []).forEach(function (risk) {
+            (risk.owners || []).forEach(function (owner) {
+              if (!owner.legacy || !owner.name) return;
+              legacyBits.push(owner.label + ": " + owner.name);
+            });
+          });
+          if (legacyBits.length) {
+            var legacyNote = makeEl("p", "chain-card__meta chain-caption chain-caption--legacy");
+            legacyNote.setAttribute("data-caption", "legacy-summary");
+            legacyNote.textContent = legacyBits.join("; ") + ". " + LEGACY_SUMMARY_CAPTION;
+            step.appendChild(legacyNote);
+          }
+        }
+        pack.shownItems.forEach(function (item) {
+          var button = cardButton(item.id, chainFocus === item.id);
+          fillChainCard(button, item, key, chain, { writeLinks: true });
+          step.appendChild(button);
+        });
+        appendColumnExtras(step, key, pack.boxes, pack.shownItems, pack.controlPack, chain);
+        stack.appendChild(step);
+      });
+      chainBoard.appendChild(stack);
+    }
+    var columnsWrap = makeEl("div", "chain-columns");
+    if (narrowChain) {
+      var change = makeEl("div", "chain-change");
+      change.appendChild(makeEl("h3", "chain-change__heading", "Change the selected item"));
+      columnsWrap.classList.add("chain-columns--menus");
+      change.appendChild(columnsWrap);
+      chainBoard.appendChild(change);
+    } else {
+      chainBoard.appendChild(columnsWrap);
+    }
     columns.forEach(function (column) {
       var wrap = makeEl("div", "chain-col");
       var combo = choiceCombobox(column[2], "chain-col-" + column[2]);
-      var headingName = column[0] + " (" + combo.count + ")";
+      var headingName = chainCountHeading(column[0], column[1].length);
       var accessibleName = COLUMN_WORD[column[2]] + ": " + headingName;
       var heading = makeEl("h3");
       heading.appendChild(columnTitle(column[2], headingName));
@@ -2796,142 +3149,49 @@
       heading.id = "chain-col-" + column[2];
       heading.setAttribute("tabindex", "-1");
       wrap.dataset.column = column[2];
-      var narrowChain = narrowQuery.matches;
-      var colOpen = !narrowChain || openColumn === column[2];
       var colBody = makeEl("div", "chain-col__body");
       colBody.id = "chain-col-body-" + column[2];
-      if (narrowChain) {
-        var toggle = makeEl("button", "chain-col__toggle");
-        toggle.appendChild(columnTitle(column[2], headingName));
-        toggle.type = "button";
-        toggle.dataset.column = column[2];
-        toggle.setAttribute("aria-label", COLUMN_WORD[column[2]].toLowerCase() + " " + headingName);
-        toggle.setAttribute("aria-expanded", colOpen ? "true" : "false");
-        toggle.setAttribute("aria-controls", colBody.id);
-        heading.textContent = "";
-        heading.appendChild(toggle);
-        colBody.hidden = !colOpen;
-      }
       wrap.appendChild(heading);
       wrap.appendChild(combo.el);
       wrap.appendChild(colBody);
-      var controlPack = column[2] === "control" ? controlColumnBoxes(column[1]) : null;
-      var boxes = controlPack ? controlPack.boxes : column[1];
-      var collapsible = boxes.length > COLUMN_LIMIT;
-      var shownItems = collapsible && !expandedColumns[column[2]] ? boxes.slice(0, COLUMN_LIMIT) : boxes;
-      if (column[2] === "accountable" && chain.startKind === "risk") {
-        var legacyBits = [];
-        (chain.risks || []).forEach(function (risk) {
-          (risk.owners || []).forEach(function (owner) {
-            if (!owner.legacy || !owner.name) return;
-            legacyBits.push(owner.label + ": " + owner.name);
-          });
-        });
-        if (legacyBits.length) {
-          var legacyNote = makeEl("p", "chain-card__meta chain-caption chain-caption--legacy");
-          legacyNote.setAttribute("data-caption", "legacy-summary");
-          legacyNote.textContent = legacyBits.join("; ") + ". " + LEGACY_SUMMARY_CAPTION;
-          colBody.appendChild(legacyNote);
-        }
-      }
-      shownItems.forEach(function (item) {
-        var pressed = chainFocus === item.id;
-        var button = cardButton(item.id, pressed);
-        if (column[2] === "risk") {
-          button.appendChild(makeEl("span", "chain-card__kicker", item.layer ? "Risk record · " + item.layer : "Risk record"));
-          button.appendChild(makeEl("span", "chain-card__title", item.name));
-          if (item.attackSurface) button.appendChild(makeEl("span", "chain-card__meta", "Attack surface: " + item.attackSurface));
-        } else if (column[2] === "obligation") {
-          var duty = boxTitle("obligation", item);
-          var context = obligationContextLine(item);
-          if (context) button.appendChild(makeEl("span", "chain-card__kicker chain-card__instrument", context));
-          button.appendChild(makeEl("span", "chain-card__title", duty));
-          button.appendChild(makeEl("span", "chain-card__tag", item.instrumentLevel ? "Instrument-level" : "Implements this obligation"));
-          (item.basisChips || []).forEach(function (text) {
-            button.appendChild(makeEl("span", "chain-card__meta", text));
-          });
-        } else if (column[2] === "control") {
-          button.appendChild(makeEl("span", "chain-card__kicker", [item.layer ? "Operates at " + item.layer : "", item.meta, item.ref].filter(Boolean).join(" · ")));
-          button.appendChild(makeEl("span", "chain-card__title", item.name));
-          if (graph.hasNode(item.id) && outsideCurrentFilter(graph.getNodeAttributes(item.id))) {
-            button.appendChild(makeEl("span", "chain-card__meta chain-card__outside", "Outside current filter"));
-          }
-          if (item.evidenceText) button.appendChild(makeEl("span", "chain-card__meta", item.evidenceText));
-          if (item.sectorModels.length) {
-            button.appendChild(makeEl("span", "chain-card__meta", "Sector: " + item.sectorModels.map(function (row) {
-              return row.name;
-            }).join(", ")));
-          }
-        } else if (item.grouped) {
-          button.appendChild(makeEl("span", "chain-card__kicker", "Accountable persona"));
-          button.appendChild(makeEl("span", "chain-card__title", item.name));
-          button.appendChild(makeEl("span", "chain-card__meta", "Named on " + unit(item.controlCount, "control", "controls") + " in this chain."));
-        } else {
-          var one = item.lines.length === 1 ? item.lines[0] : null;
-          button.appendChild(makeEl("span", "chain-card__kicker", one ? one.label : item.controlName));
-          button.appendChild(makeEl("span", "chain-card__title", one ? (one.missing ? "No persona recorded" : one.name) : "One persona per model"));
-          if (one && !one.missing && one.personaId && graph.hasNode("persona:" + one.personaId)) {
-            var personaLayers = graph.getNodeAttribute("persona:" + one.personaId, "srfLayers") || [];
-            if (personaLayers.length) button.appendChild(makeEl("span", "chain-card__meta", "Layers recorded: " + personaLayers.join(", ")));
-          }
-          if (!one) {
-            item.lines.forEach(function (line) {
-              button.appendChild(makeEl("span", "chain-owner", line.label + ": " + (line.missing ? "No persona recorded" : line.name)));
+      if (!narrowChain) {
+        var pack = packed[column[2]];
+        if (column[2] === "accountable" && chain.startKind === "risk") {
+          var desktopLegacy = [];
+          (chain.risks || []).forEach(function (risk) {
+            (risk.owners || []).forEach(function (owner) {
+              if (!owner.legacy || !owner.name) return;
+              desktopLegacy.push(owner.label + ": " + owner.name);
             });
+          });
+          if (desktopLegacy.length) {
+            var desktopLegacyNote = makeEl("p", "chain-card__meta chain-caption chain-caption--legacy");
+            desktopLegacyNote.setAttribute("data-caption", "legacy-summary");
+            desktopLegacyNote.textContent = desktopLegacy.join("; ") + ". " + LEGACY_SUMMARY_CAPTION;
+            colBody.appendChild(desktopLegacyNote);
           }
-          if (item.linkBasis) {
-            button.appendChild(makeEl("span", "chain-card__meta", "Control to persona. No source citation recorded yet. The control's source record names this persona."));
-          }
         }
-        if (column[2] === "accountable") {
-          var mappingCaption = makeEl("span", "chain-card__meta chain-caption chain-caption--mapping", SITE_MAPPING_CAPTION);
-          mappingCaption.setAttribute("data-caption", "site-mapping");
-          button.appendChild(mappingCaption);
-        }
-        appendCardBadges(button, item, column[2], chain);
-        if (chain.startKind === "persona" && column[2] === "accountable" && item.id === "accountable:persona:" + personaPick) {
-          var roleLine = personaModelRoles(personaPick, chain);
-          if (roleLine) button.appendChild(makeEl("span", "chain-card__meta chain-card__accountability", roleLine));
-        }
-        if ((column[2] === "control" || column[2] === "accountable") && item.tapestry) {
-          button.appendChild(makeEl("span", "chain-card__tag chain-card__badge", EXTENSION_BADGE));
-          button.dataset.extension = "1";
-        }
-        colBody.appendChild(button);
-      });
-      if (collapsible) {
-        var more = makeEl("button", "chain-more", expandedColumns[column[2]]
-          ? "Show fewer"
-          : (column[2] === "accountable" ? "Show all " + column[1].length : "Show " + (column[1].length - COLUMN_LIMIT) + " more"));
-        more.type = "button";
-        more.dataset.moreColumn = column[2];
-        more.setAttribute("aria-expanded", expandedColumns[column[2]] ? "true" : "false");
-        colBody.appendChild(more);
+        pack.shownItems.forEach(function (item) {
+          var button = cardButton(item.id, chainFocus === item.id);
+          fillChainCard(button, item, column[2], chain, { writeLinks: false });
+          colBody.appendChild(button);
+        });
+        appendColumnExtras(colBody, column[2], pack.boxes, pack.shownItems, pack.controlPack, chain);
       }
-      if (controlPack && controlPack.sectorCount && !expandedColumns["sector-controls"]) {
-        var sectorMore = makeEl("button", "chain-more", "Show sector controls (" + controlPack.sectorCount + ")");
-        sectorMore.type = "button";
-        sectorMore.dataset.moreColumn = "sector-controls";
-        sectorMore.setAttribute("aria-expanded", "false");
-        colBody.appendChild(sectorMore);
-      }
-      if (!column[1].length && chain.columnNotes && chain.columnNotes[column[2]]) {
-        var columnNote = makeEl("p", "chain-card__meta chain-caption");
-        columnNote.textContent = chain.columnNotes[column[2]];
-        if (chain.columnNotes[column[2]] === "no control mapped yet") {
-          columnNote.setAttribute("data-caption", "no-control-mapped");
-        }
-        colBody.appendChild(columnNote);
-      }
-      chain.gaps.forEach(function (gap) {
-        if (gap.column !== column[2]) return;
-        var note = makeEl("p", "chain-gap");
-        note.appendChild(makeEl("span", "chain-gap__label", "Gap"));
-        note.appendChild(document.createTextNode(" " + gap.text));
-        colBody.appendChild(note);
-      });
       columnsWrap.appendChild(wrap);
     });
+    if (!narrowChain) {
+      var links = makeEl("section", "chain-links");
+      links.id = "chain-links";
+      var linksHead = makeEl("h3", "chain-links__heading", "Links in this chain");
+      linksHead.id = "chain-links-heading";
+      links.appendChild(linksHead);
+      var list = makeEl("ol", "chain-links__list");
+      list.setAttribute("aria-labelledby", "chain-links-heading");
+      chainBoard.appendChild(links);
+      chain._linkList = list;
+      chain._linkSection = links;
+    }
     drawChainLines();
     requestAnimationFrame(function () {
       drawChainLines();
@@ -2941,21 +3201,93 @@
 
   function setOpenColumn(key) {
     openColumn = key;
-    Array.prototype.forEach.call(chainBoard.querySelectorAll(".chain-col"), function (col) {
-      var open = col.dataset.column === key;
-      var body = col.querySelector(".chain-col__body");
-      var toggle = col.querySelector(".chain-col__toggle");
-      if (body) body.hidden = !open;
-      if (toggle) toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
   }
 
   function chainCard(id) {
     var cards = chainBoard.querySelectorAll("button[data-chain-id]");
     for (var i = 0; i < cards.length; i++) {
-      if (cards[i].dataset.chainId === id) return cards[i];
+      if (cards[i].dataset.chainId === id && cards[i].offsetParent !== null) return cards[i];
+    }
+    for (var j = 0; j < cards.length; j++) {
+      if (cards[j].dataset.chainId === id) return cards[j];
     }
     return null;
+  }
+
+  function numberedVisibleEdges(chain) {
+    var rows = [];
+    (chain.edges || []).forEach(function (edge) {
+      if (!chainCard(edge.from) || !chainCard(edge.to)) return;
+      rows.push(edge);
+    });
+    function itemOrder(id, kind) {
+      var list = kind === "risk" ? chain.risks : kind === "obligation" ? chain.obligations : kind === "control" ? chain.controls : chain.personaCards;
+      var i;
+      for (i = 0; i < list.length; i++) if (list[i].id === id) return i;
+      return 99;
+    }
+    rows.sort(function (x, y) {
+      var fx = COLUMN_INDEX[itemKindOfId(x.from)] || 0;
+      var fy = COLUMN_INDEX[itemKindOfId(y.from)] || 0;
+      if (fx !== fy) return fx - fy;
+      var ox = itemOrder(x.from, itemKindOfId(x.from));
+      var oy = itemOrder(y.from, itemKindOfId(y.from));
+      if (ox !== oy) return ox - oy;
+      var tx = COLUMN_INDEX[itemKindOfId(x.to)] || 0;
+      var ty = COLUMN_INDEX[itemKindOfId(y.to)] || 0;
+      if (tx !== ty) return tx - ty;
+      return itemOrder(x.to, itemKindOfId(x.to)) - itemOrder(y.to, itemKindOfId(y.to));
+    });
+    return rows;
+  }
+
+  function edgeSkipsColumn(edge) {
+    var a = COLUMN_INDEX[itemKindOfId(edge.from)];
+    var b = COLUMN_INDEX[itemKindOfId(edge.to)];
+    return Math.abs((a || 0) - (b || 0)) > 1;
+  }
+
+  function appendLinkNumber(svg, n, cx, cy) {
+    var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    g.setAttribute("class", "chain-line-num");
+    var circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    circle.setAttribute("cx", String(cx));
+    circle.setAttribute("cy", String(cy));
+    circle.setAttribute("r", "8");
+    var text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    text.setAttribute("x", String(cx));
+    text.setAttribute("y", String(cy));
+    text.setAttribute("text-anchor", "middle");
+    text.setAttribute("dominant-baseline", "central");
+    text.textContent = String(n);
+    g.appendChild(circle);
+    g.appendChild(text);
+    svg.appendChild(g);
+  }
+
+  function fillLinksList(chain, edges) {
+    var list = chain._linkList;
+    var section = chain._linkSection;
+    if (!list || !section) return;
+    list.textContent = "";
+    edges.forEach(function (edge, index) {
+      var li = makeEl("li", "chain-links__item");
+      li.appendChild(makeEl("span", "chain-links__n", String(index + 1) + "."));
+      appendLinkSample(li, edge.style);
+      li.appendChild(document.createTextNode(" " + describeChainLink(edge, chain)));
+      list.appendChild(li);
+    });
+    if (!list.childNodes.length) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    if (!list.parentNode) section.appendChild(list);
+    var note = section.querySelector(".chain-links__note");
+    if (!note) {
+      note = makeEl("p", "chain-links__note", "Lines that skip a column, such as a risk to a control, run in the lane below the columns so no line passes behind a card. Each line carries a number that matches this list.");
+      section.appendChild(note);
+    }
   }
 
   function drawChainLines() {
@@ -2963,15 +3295,35 @@
     var svg = document.getElementById("chain-svg");
     if (!svg) return;
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    if (window.matchMedia("(max-width: 800px)").matches) return;
+    if (window.matchMedia("(max-width: 800px)").matches) {
+      if (currentChain._linkSection) currentChain._linkSection.hidden = true;
+      return;
+    }
     var origin = chainBoard.getBoundingClientRect();
+    var columnsEl = chainBoard.querySelector(".chain-columns");
     var width = chainBoard.clientWidth;
+    var colRect = columnsEl ? columnsEl.getBoundingClientRect() : origin;
+    var skipCount = 0;
+    var visible = numberedVisibleEdges(currentChain);
+    visible.forEach(function (edge) {
+      if (edgeSkipsColumn(edge)) skipCount += 1;
+    });
+    var spacer = chainBoard.querySelector(".chain-skip-spacer");
+    if (!spacer) {
+      spacer = makeEl("div", "chain-skip-spacer");
+      spacer.setAttribute("aria-hidden", "true");
+      if (columnsEl && columnsEl.nextSibling) chainBoard.insertBefore(spacer, columnsEl.nextSibling);
+      else chainBoard.appendChild(spacer);
+    }
+    spacer.style.height = skipCount ? (36 + skipCount * 18) + "px" : "0px";
     var height = chainBoard.scrollHeight;
     if (!width || !height) return;
     svg.setAttribute("viewBox", "0 0 " + width + " " + height);
     svg.setAttribute("width", String(width));
     svg.setAttribute("height", String(height));
-    currentChain.edges.forEach(function (edge) {
+    var laneBase = colRect.bottom - origin.top + 22;
+    var skipIndex = 0;
+    visible.forEach(function (edge, index) {
       var from = chainCard(edge.from);
       var to = chainCard(edge.to);
       if (!from || !to) return;
@@ -2981,14 +3333,29 @@
       var y1 = ar.top + ar.height / 2 - origin.top;
       var x2 = br.left - origin.left;
       var y2 = br.top + br.height / 2 - origin.top;
-      var mid = (x1 + x2) / 2;
       var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", "M " + x1 + " " + y1 + " C " + mid + " " + y1 + ", " + mid + " " + y2 + ", " + x2 + " " + y2);
+      var nx;
+      var ny;
+      if (edgeSkipsColumn(edge)) {
+        var yLane = laneBase + skipIndex * 18;
+        skipIndex += 1;
+        path.setAttribute("d", "M " + x1 + " " + y1 + " L " + x1 + " " + yLane + " L " + x2 + " " + yLane + " L " + x2 + " " + y2);
+        nx = (x1 + x2) / 2;
+        ny = yLane;
+      } else {
+        var mid = (x1 + x2) / 2;
+        path.setAttribute("d", "M " + x1 + " " + y1 + " C " + mid + " " + y1 + ", " + mid + " " + y2 + ", " + x2 + " " + y2);
+        nx = mid;
+        ny = (y1 + y2) / 2;
+      }
       path.setAttribute("class", "chain-line chain-line--" + edge.style);
       path.setAttribute("data-from", edge.from);
       path.setAttribute("data-to", edge.to);
+      path.setAttribute("data-link-n", String(index + 1));
       svg.appendChild(path);
+      appendLinkNumber(svg, index + 1, nx, ny);
     });
+    fillLinksList(currentChain, visible);
   }
 
   function appendSentence(parent, text) {
@@ -3066,11 +3433,15 @@
       detailsChain.appendChild(glanceBlock);
     }
 
-    var about = sectionBlock("Description and objective", "details-about");
+    var about = sectionBlock(focus && focus.kind === "obligation" ? "Official text" : "Description and objective", "details-about");
     if (focus && focus.kind === "obligation") {
-      var dutyLine = boxTitle("obligation", focus.item);
-      appendSentence(about, obligationRecordLabel(focus.item) || focus.item.citation || "Obligation record.");
-      if (focus.item.summary && focus.item.summary !== dutyLine) appendSentence(about, focus.item.summary);
+      if (focus.item.summary) appendSentence(about, focus.item.summary);
+      else appendSentence(about, "No official text is stored on this obligation record.");
+      if (focus.item.url) {
+        var officialLink = makeEl("p", "");
+        officialLink.appendChild(makeLink(focus.item.url, focus.item.instrumentLevel ? "Instrument text" : "Obligation text"));
+        about.appendChild(officialLink);
+      }
     } else if (focus && focus.kind === "risk") {
       if (focus.item.attackSurface) appendSentence(about, "Attack surface: " + focus.item.attackSurface + ".");
       if (focus.item.mappings && focus.item.mappings.length) {
@@ -3086,7 +3457,7 @@
         appendSentence(about, controlAttrs.description);
       }
     } else if (focus && focus.kind === "accountable" && focus.item.grouped) {
-      appendSentence(about, focus.item.name + " is named on " + unit(focus.item.controlCount, "control", "controls") + " in this chain for the operating model you chose.");
+      appendSentence(about, personaNamedOnSentence(focus.item.name, focus.item.controlCount, distinctControlCount(focus.item), " for the operating model you chose."));
     } else {
       appendSentence(about, "Choose a card or a menu entry in the chain to see its record.");
     }
@@ -3153,7 +3524,7 @@
         } else {
           row.appendChild(document.createTextNode(line.label + ": "));
           row.appendChild(makeLink("/personas/#" + line.personaId, line.name));
-          row.appendChild(document.createTextNode(". Named on " + unit(count, "control", "controls") + " in this chain. " + SITE_MAPPING_CAPTION + "."));
+          row.appendChild(document.createTextNode(". " + personaChainCountPhrase(count, count) + ". " + SITE_MAPPING_CAPTION + "."));
         }
         account.appendChild(row);
         if (!line.missing && line.personaId && !layersShown[line.personaId] && graph.hasNode("persona:" + line.personaId)) {
@@ -3213,7 +3584,7 @@
     } else if (focus.kind === "accountable") {
       var accountableName = focus.item.name || focus.item.controlName;
       if (accountableName && focus.item.controlCount != null) {
-        appendSentence(related, accountableName + " is named on " + unit(focus.item.controlCount, "control", "controls") + " in this chain.");
+        appendSentence(related, personaNamedOnSentence(accountableName, focus.item.controlCount, distinctControlCount(focus.item), "."));
       }
     }
     if (!relatedList.childNodes.length) {
@@ -3333,7 +3704,15 @@
       appendSentence(sources, "Persona record: /personas/#" + focus.item.personaId);
     }
     appendSentence(sources, chainSentence(chain));
-    [related, account, about, meta, duties, sources].forEach(function (section) { detailsChain.appendChild(section); });
+    var opencre = null;
+    if (focus && (focus.kind === "obligation" || focus.kind === "control")) {
+      opencre = sectionBlock("OpenCRE crosswalk", "details-opencre");
+      appendOpenCreSlot(opencre, focus.kind, false);
+      appendSentence(opencre, "This record is waiting for review. No OpenCRE link is shown.");
+    }
+    [related, account, about, meta, duties, sources, opencre].forEach(function (section) {
+      if (section) detailsChain.appendChild(section);
+    });
   }
 
   function chainSentence(chain) {
@@ -3792,6 +4171,14 @@
     compactChainPersonas(chain);
   }
 
+  function sectorControlsWanted(sectorCount) {
+    if (controlSetView !== "both") return true;
+    if (Object.prototype.hasOwnProperty.call(expandedColumns, "sector-controls")) {
+      return !!expandedColumns["sector-controls"];
+    }
+    return sectorCount > 0 && sectorCount <= SECTOR_AUTO_SHOW_LIMIT;
+  }
+
   function controlColumnBoxes(controls) {
     var scoped = controls;
     if (controlSetView === "common") {
@@ -3806,22 +4193,24 @@
     var common = [];
     var sector = [];
     if (controlSetView !== "both") {
-      return { boxes: scoped, sectorCount: 0 };
+      return { boxes: scoped, sectorCount: 0, sectorShown: true };
     }
     scoped.forEach(function (item) {
       if (item.vertical === "common" || (showTapestry && item.vertical === "tapestry")) common.push(item);
       else sector.push(item);
     });
     if (!sector.length) {
-      return { boxes: scoped, sectorCount: 0 };
+      return { boxes: scoped, sectorCount: 0, sectorShown: true };
     }
     if (!isAllLayers()) {
-      return { boxes: common.concat(sector), sectorCount: 0 };
+      return { boxes: common.concat(sector), sectorCount: sector.length, sectorShown: true };
     }
-    if (expandedColumns["sector-controls"]) {
-      return { boxes: common.concat(sector), sectorCount: sector.length };
-    }
-    return { boxes: common, sectorCount: sector.length };
+    var shown = sectorControlsWanted(sector.length);
+    return {
+      boxes: shown ? common.concat(sector) : common,
+      sectorCount: sector.length,
+      sectorShown: shown
+    };
   }
 
   function narrowChainToControlScope(chain) {
@@ -3861,10 +4250,7 @@
   var SEARCH_KINDS = [["risk", "Risks"], ["obligation", "Obligations"], ["control", "Controls"], ["persona", "Accountable personas"]];
 
   function obligationName(card) {
-    var duty = boxTitle("obligation", card);
-    var short = instrumentShortName(card.instrumentId);
-    var name = card.citation && card.citation !== duty ? card.citation + ": " + duty : duty;
-    return short ? short + " \u00b7 " + name : name;
+    return obligationShortLabel(card);
   }
 
   /* Search results can be graph records or obligation cards, which are not graph nodes. */
@@ -5510,15 +5896,15 @@
     var more = event.target.closest("button.chain-more");
     if (more) {
       var key = more.dataset.moreColumn;
-      expandedColumns[key] = !expandedColumns[key];
+      if (key === "sector-controls" && currentChain) {
+        var pack = controlColumnBoxes(currentChain.controls);
+        expandedColumns[key] = !pack.sectorShown;
+      } else {
+        expandedColumns[key] = !expandedColumns[key];
+      }
       renderChain(currentChain);
       var again = chainBoard.querySelector('button.chain-more[data-more-column="' + key + '"]');
       if (again) again.focus({ preventScroll: true });
-      return;
-    }
-    var toggle = event.target.closest("button.chain-col__toggle");
-    if (toggle) {
-      setOpenColumn(openColumn === toggle.dataset.column ? "" : toggle.dataset.column);
       return;
     }
     var button = event.target.closest("button[data-chain-id]");
@@ -5590,8 +5976,6 @@
   }
   var requirementButton = document.getElementById("entry-requirement");
   if (requirementButton) requirementButton.addEventListener("click", function () {
-    var toggle = document.querySelector('.chain-col__toggle[data-column="obligation"]');
-    if (toggle && toggle.getAttribute("aria-expanded") !== "true") toggle.click();
     var select = document.getElementById("chain-select-obligation");
     if (!select) return;
     select.scrollIntoView({ block: "center", behavior: "auto" });
@@ -5625,7 +6009,8 @@
       return item.name + (item.layer ? " (" + item.layer + ")" : "");
     }), "None recorded.");
     section("Obligations", chain.obligations.map(function (item) {
-      return item.citation && item.citation !== item.title ? item.citation + ": " + item.title : item.title;
+      var label = obligationShortLabel(item) || obligationExportName(item);
+      return item.summary ? label + ". " + item.summary : label;
     }), "None recorded.");
     section("Controls", chain.controls.map(function (item) {
       var suffix = item.vertical + ":" + item.ref + (item.layer ? ", " + item.layer : "");
@@ -5634,19 +6019,27 @@
     }), "None recorded.");
     var personas = [];
     var counts = {};
+    var controlSets = {};
     personaCardsForExport(chain).forEach(function (card) {
       card.lines.forEach(function (line) {
         if (line.missing) return;
         var key = line.name + " (" + line.label + ")";
         if (!counts[key]) {
           counts[key] = 0;
+          controlSets[key] = {};
           personas.push(key);
         }
         counts[key] += 1;
+        if (card.controlId) controlSets[key][card.controlId] = true;
       });
     });
     section("Accountable persona", chain.startKind === "persona" ? [name] : personas.map(function (key) {
-      return key + ", named on " + unit(counts[key], "control", "controls");
+      var distinct = Object.keys(controlSets[key] || {}).length;
+      var phrase = personaChainCountPhrase(counts[key], distinct);
+      if (/^Named on /.test(phrase)) {
+        return key + ", named on " + phrase.slice("Named on ".length).replace(/ in this chain$/, "");
+      }
+      return key + ", " + phrase.replace(/ in this chain$/, "");
     }), "None recorded for this operating model.");
     if (chain.gaps.length) {
       section("Gaps", chain.gaps.map(function (gap) { return gap.text; }), "");
@@ -5691,7 +6084,9 @@
 
   function obligationExportName(item) {
     if (!item) return "";
-    return item.citation && item.citation !== item.title ? item.citation + ": " + item.title : (item.title || item.citation || "");
+    var label = obligationShortLabel(item);
+    if (item.summary) return label ? label + ". " + item.summary : item.summary;
+    return label || item.title || item.citation || "";
   }
 
   function chainCsvRows() {
@@ -5855,7 +6250,6 @@
       return;
     }
     if (id.indexOf("chain-col-") === 0) {
-      if (narrowQuery.matches) setOpenColumn(id.slice("chain-col-".length));
       scrollPanelTo(document.getElementById(id));
       return;
     }
