@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/roca-opencre-mappings.schema.json",
+  "title": "ROCA to OpenCRE reviewed mapping decisions",
+  "description": "Canonical reviewed decisions that map Risk, Obligation, Control, Accountable (ROCA) obligations and controls to Open Common Requirement Enumeration (OpenCRE) Common Requirement Enumeration (CRE) identifiers. Mapping only; no accountability. cre_name is derived at build time and is not stored here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset",
+    "dataset_version",
+    "schema_version",
+    "decisions",
+    "changelog"
+  ],
+  "properties": {
+    "dataset": { "const": "roca-opencre-mappings" },
+    "dataset_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "schema_version": { "const": "1.0.0" },
+    "decisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/decision" }
+    },
+    "changelog": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/change" }
+    }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "version", "change_type", "summary"],
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "version": { "type": "string", "minLength": 1 },
+        "change_type": { "enum": ["major", "minor", "patch"] },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_type", "source_id", "decision", "provenance"],
+      "properties": {
+        "source_type": { "enum": ["obligation", "control"] },
+        "source_id": { "type": "string", "minLength": 1 },
+        "decision": { "enum": ["mapped", "unmapped_no_cre_fit", "unmapped_pending_review"] },
+        "mappings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mapping" }
+        },
+        "decision_note": { "type": "string", "minLength": 1 },
+        "provenance": { "const": "site_synthesized" },
+        "retired_mappings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/retired_mapping" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "decision": { "const": "mapped" } },
+            "required": ["decision"]
+          },
+          "then": {
+            "required": ["mappings"],
+            "properties": { "mappings": { "minItems": 1 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "decision": { "enum": ["unmapped_no_cre_fit", "unmapped_pending_review"] } },
+            "required": ["decision"]
+          },
+          "then": {
+            "properties": { "mappings": { "maxItems": 0 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "decision": { "const": "unmapped_no_cre_fit" } },
+            "required": ["decision"]
+          },
+          "then": {
+            "required": ["decision_note"],
+            "properties": { "decision_note": { "type": "string", "minLength": 1 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "source_type": { "const": "obligation" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "properties": {
+              "mappings": {
+                "items": {
+                  "properties": {
+                    "shared_standards": {
+                      "items": { "required": ["via_control"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "source_type": { "const": "control" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "properties": {
+              "mappings": {
+                "items": {
+                  "properties": {
+                    "shared_standards": {
+                      "items": { "not": { "required": ["via_control"] } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cre_id",
+        "relation_type",
+        "match_method",
+        "shared_standards",
+        "rationale",
+        "review_status",
+        "verified_by",
+        "verified_on"
+      ],
+      "properties": {
+        "cre_id": { "type": "string", "pattern": "^[0-9]{3}-[0-9]{3}$" },
+        "relation_type": { "enum": ["exact", "broader", "narrower", "related"] },
+        "match_method": { "enum": ["shared_standard_citation", "curated_semantic", "hybrid"] },
+        "shared_standards": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/shared_standard" }
+        },
+        "rationale": { "type": "string", "minLength": 1 },
+        "review_status": { "enum": ["proposed", "verified"] },
+        "verified_by": { "type": ["string", "null"], "minLength": 1 },
+        "verified_on": {
+          "oneOf": [
+            { "$ref": "#/$defs/date" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "review_status": { "const": "proposed" } },
+            "required": ["review_status"]
+          },
+          "then": {
+            "properties": {
+              "verified_by": { "type": "null" },
+              "verified_on": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "review_status": { "const": "verified" } },
+            "required": ["review_status"]
+          },
+          "then": {
+            "properties": {
+              "verified_by": { "type": "string", "minLength": 1 },
+              "verified_on": { "$ref": "#/$defs/date" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "match_method": { "enum": ["shared_standard_citation", "hybrid"] } },
+            "required": ["match_method"]
+          },
+          "then": {
+            "properties": { "shared_standards": { "minItems": 1 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "match_method": { "const": "curated_semantic" } },
+            "required": ["match_method"]
+          },
+          "then": {
+            "properties": { "shared_standards": { "maxItems": 0 } }
+          }
+        }
+      ]
+    },
+    "shared_standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["standard_name", "standard_section_id", "site_mapping_key", "site_citation"],
+      "properties": {
+        "standard_name": { "type": "string", "minLength": 1 },
+        "standard_section_id": { "type": "string", "minLength": 1 },
+        "site_mapping_key": { "type": "string", "minLength": 1 },
+        "site_citation": { "type": "string", "minLength": 1 },
+        "via_control": { "type": "string", "pattern": "^srf\\.control\\.[a-z-]+\\.[A-Z0-9-]+$" }
+      }
+    },
+    "retired_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cre_id",
+        "cre_name",
+        "retired_snapshot_id",
+        "retired_snapshot_sha256",
+        "retirement_reason",
+        "retired_on"
+      ],
+      "properties": {
+        "cre_id": { "type": "string", "pattern": "^[0-9]{3}-[0-9]{3}$" },
+        "cre_name": { "type": "string", "minLength": 1 },
+        "relation_type": { "enum": ["exact", "broader", "narrower", "related"] },
+        "match_method": { "enum": ["shared_standard_citation", "curated_semantic", "hybrid"] },
+        "shared_standards": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/shared_standard" }
+        },
+        "rationale": { "type": "string" },
+        "review_status": { "enum": ["proposed", "verified"] },
+        "retired_snapshot_id": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "retired_snapshot_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "retirement_reason": { "enum": ["cre_removed", "standard_pointer_removed"] },
+        "retired_on": { "$ref": "#/$defs/date" }
+      }
+    }
+  }
+}
