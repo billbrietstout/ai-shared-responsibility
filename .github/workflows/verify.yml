@@ -220,6 +220,9 @@ jobs:
       - name: S27 PR 2 transfer destinations and stale-tab guards
         run: node scripts/test_s27_pr2.js
 
+      - name: S61 Step 1 tools grouping and context handoff
+        run: node scripts/test_s61_step1.js
+
       - name: Lifecycle Prompt Builder routing copy matches finding routing
         run: node scripts/check_lifecycle_routing_drift.js
 
