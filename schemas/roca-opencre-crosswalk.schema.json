@@ -1,0 +1,367 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/roca-opencre-crosswalk.schema.json",
+  "title": "ROCA to OpenCRE crosswalk (obligations and controls)",
+  "description": "Generated Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk. Maps obligations and controls only. Proposed links are unverified. Mapping only; no accountability.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "dataset",
+    "dataset_version",
+    "schema_version",
+    "opencre_snapshot_id",
+    "opencre_snapshot_tag",
+    "opencre_snapshot_commit",
+    "opencre_snapshot_retrieved_on",
+    "opencre_canonical_sha256",
+    "opencre_license",
+    "site_data_hashes",
+    "scope_note",
+    "coverage_summary",
+    "records"
+  ],
+  "properties": {
+    "dataset": { "const": "roca-opencre-crosswalk" },
+    "dataset_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "schema_version": { "const": "1.0.0" },
+    "generated_from": { "type": "string", "minLength": 1 },
+    "opencre_snapshot_id": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "opencre_snapshot_tag": { "type": "string" },
+    "opencre_snapshot_commit": { "type": "string", "pattern": "^[a-f0-9]{40}$" },
+    "opencre_snapshot_retrieved_on": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "opencre_canonical_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "opencre_license": { "const": "CC0-1.0" },
+    "site_data_hashes": {
+      "type": "object",
+      "additionalProperties": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+      "required": [
+        "data/moral-regulatory-hierarchy.json",
+        "data/regulations.json",
+        "data/common-controls.json",
+        "data/finance-controls.json",
+        "data/healthcare-controls.json",
+        "data/insurance-controls.json",
+        "data/public-sector-controls.json",
+        "data/defense-controls.json",
+        "data/manufacturing-controls.json",
+        "data/tapestry-controls.json",
+        "data/threats.json",
+        "data/personas.json",
+        "data/roca-opencre-mappings.json",
+        "export/opencre-compact.json",
+        "export/opencre-enriched.json"
+      ]
+    },
+    "scope_note": { "type": "string", "minLength": 1 },
+    "coverage_summary": { "$ref": "#/$defs/coverage" },
+    "records": {
+      "type": "array",
+      "minItems": 513,
+      "maxItems": 513,
+      "items": { "$ref": "#/$defs/record" }
+    },
+    "changelog": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/change" }
+    }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "change": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "version", "change_type", "summary"],
+      "properties": {
+        "date": { "$ref": "#/$defs/date" },
+        "version": { "type": "string" },
+        "change_type": { "enum": ["major", "minor", "patch"] },
+        "summary": { "type": "string", "minLength": 1 }
+      }
+    },
+    "status_counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["verified", "proposed", "unmapped_no_cre_fit", "unmapped_pending_review"],
+      "properties": {
+        "verified": { "type": "integer", "minimum": 0 },
+        "proposed": { "type": "integer", "minimum": 0 },
+        "unmapped_no_cre_fit": { "type": "integer", "minimum": 0 },
+        "unmapped_pending_review": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_records",
+        "obligations",
+        "controls",
+        "by_status",
+        "by_source_type",
+        "standard_bridges"
+      ],
+      "properties": {
+        "source_records": { "const": 513 },
+        "obligations": { "const": 186 },
+        "controls": { "const": 327 },
+        "by_status": { "$ref": "#/$defs/status_counts" },
+        "by_source_type": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["obligation", "control"],
+          "properties": {
+            "obligation": { "$ref": "#/$defs/status_counts" },
+            "control": { "$ref": "#/$defs/status_counts" }
+          }
+        },
+        "standard_bridges": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "lifecycle_basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lifecycle", "tags", "current_obligation_override"],
+      "properties": {
+        "lifecycle": { "type": ["string", "null"] },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "current_obligation_override": { "type": ["boolean", "null"] }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_type",
+        "source_id",
+        "source_file",
+        "source_title",
+        "lifecycle_state",
+        "mapping_status",
+        "provenance",
+        "mappings",
+        "standard_bridges"
+      ],
+      "properties": {
+        "source_type": { "enum": ["obligation", "control"] },
+        "source_id": { "type": "string", "minLength": 1 },
+        "source_file": { "type": "string", "pattern": "^data/[a-z0-9-]+\\.json$" },
+        "source_title": { "type": "string", "minLength": 1 },
+        "instrument_id": { "type": "string", "minLength": 1 },
+        "lifecycle_state": { "enum": ["active", "pending_effective_date", "superseded", "deprecated"] },
+        "lifecycle_basis": { "$ref": "#/$defs/lifecycle_basis" },
+        "current_obligation": { "type": "boolean" },
+        "mapping_status": { "enum": ["verified", "proposed", "unmapped_no_cre_fit", "unmapped_pending_review"] },
+        "decision_note": { "type": "string" },
+        "provenance": { "const": "site_synthesized" },
+        "mappings": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mapping" }
+        },
+        "standard_bridges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/bridge_out" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "source_type": { "const": "obligation" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "required": ["instrument_id", "lifecycle_basis", "current_obligation"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "source_type": { "const": "control" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                { "required": ["instrument_id"] },
+                { "required": ["lifecycle_basis"] },
+                { "required": ["current_obligation"] }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "mapping_status": { "enum": ["verified", "proposed"] } },
+            "required": ["mapping_status"]
+          },
+          "then": {
+            "properties": { "mappings": { "minItems": 1 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "mapping_status": { "enum": ["unmapped_no_cre_fit", "unmapped_pending_review"] } },
+            "required": ["mapping_status"]
+          },
+          "then": {
+            "properties": { "mappings": { "maxItems": 0 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "source_type": { "const": "obligation" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "properties": {
+              "mappings": {
+                "items": {
+                  "properties": {
+                    "shared_standards": {
+                      "items": { "required": ["via_control"] }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "source_type": { "const": "control" } },
+            "required": ["source_type"]
+          },
+          "then": {
+            "properties": {
+              "mappings": {
+                "items": {
+                  "properties": {
+                    "shared_standards": {
+                      "items": { "not": { "required": ["via_control"] } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "mapping_status": { "enum": ["proposed", "unmapped_no_cre_fit", "unmapped_pending_review"] } },
+            "required": ["mapping_status"]
+          },
+          "then": {
+            "properties": { "standard_bridges": { "maxItems": 0 } }
+          }
+        }
+      ]
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cre_id",
+        "cre_name",
+        "cre_provenance",
+        "relation_type",
+        "match_method",
+        "shared_standards",
+        "rationale",
+        "review_status",
+        "verified_by",
+        "verified_on"
+      ],
+      "properties": {
+        "cre_id": { "type": "string", "pattern": "^[0-9]{3}-[0-9]{3}$" },
+        "cre_name": { "type": "string", "minLength": 1 },
+        "cre_provenance": { "const": "published_source" },
+        "relation_type": { "enum": ["exact", "broader", "narrower", "related"] },
+        "match_method": { "enum": ["shared_standard_citation", "curated_semantic", "hybrid"] },
+        "shared_standards": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/shared_standard" }
+        },
+        "rationale": { "type": "string", "minLength": 1 },
+        "review_status": { "enum": ["proposed", "verified"] },
+        "verified_by": { "type": ["string", "null"], "minLength": 1 },
+        "verified_on": {
+          "oneOf": [
+            { "$ref": "#/$defs/date" },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "review_status": { "const": "proposed" } },
+            "required": ["review_status"]
+          },
+          "then": {
+            "properties": {
+              "verified_by": { "type": "null" },
+              "verified_on": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "review_status": { "const": "verified" } },
+            "required": ["review_status"]
+          },
+          "then": {
+            "properties": {
+              "verified_by": { "type": "string", "minLength": 1 },
+              "verified_on": { "$ref": "#/$defs/date" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "match_method": { "enum": ["shared_standard_citation", "hybrid"] } },
+            "required": ["match_method"]
+          },
+          "then": {
+            "properties": { "shared_standards": { "minItems": 1 } }
+          }
+        },
+        {
+          "if": {
+            "properties": { "match_method": { "const": "curated_semantic" } },
+            "required": ["match_method"]
+          },
+          "then": {
+            "properties": { "shared_standards": { "maxItems": 0 } }
+          }
+        }
+      ]
+    },
+    "shared_standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["standard_name", "standard_section_id", "site_mapping_key", "site_citation"],
+      "properties": {
+        "standard_name": { "type": "string", "minLength": 1 },
+        "standard_section_id": { "type": "string", "minLength": 1 },
+        "site_mapping_key": { "type": "string", "minLength": 1 },
+        "site_citation": { "type": "string", "minLength": 1 },
+        "via_control": { "type": "string", "pattern": "^srf\\.control\\.[a-z-]+\\.[A-Z0-9-]+$" }
+      }
+    },
+    "bridge_out": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cre_id", "standard_name", "standard_section_id", "pointer_provenance"],
+      "properties": {
+        "cre_id": { "type": "string", "pattern": "^[0-9]{3}-[0-9]{3}$" },
+        "standard_name": { "type": "string", "minLength": 1 },
+        "standard_section_id": { "type": "string", "minLength": 1 },
+        "pointer_provenance": { "const": "published_source" }
+      }
+    }
+  }
+}
