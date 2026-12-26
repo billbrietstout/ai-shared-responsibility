@@ -1,5 +1,5 @@
 /**
- * AISharedResponsibility.com — shared web components
+ * AISharedResponsibility.com - shared web components
  * <site-nav current="framework"> and <site-footer>
  *
  * No shadow DOM. All styles live in shared/styles.css.
@@ -189,6 +189,7 @@ customElements.define("site-footer", SiteFooter);
 /* --------------------------------------------------------------------------
    Analytics (GoatCounter) - pages without this file load analytics.js directly
    /llm/test/ must not load analytics.
+   /tools/opencre-mapping/ and /tools/opencre-mapping/index.html must not load analytics.
    -------------------------------------------------------------------------- */
 
 (function loadAnalytics() {
@@ -199,7 +200,11 @@ customElements.define("site-footer", SiteFooter);
   var isLlmTest = trimmed === "/llm/test" ||
     path === "/llm/test/index.html" ||
     trimmed.slice(-"/llm/test/index.html".length) === "/llm/test/index.html";
-  if (isLlmTest) return;
+  var isOpencreMapping = trimmed === "/tools/opencre-mapping" ||
+    trimmed.indexOf("/tools/opencre-mapping/") === 0 ||
+    path === "/tools/opencre-mapping/index.html" ||
+    path.indexOf("/tools/opencre-mapping/") !== -1;
+  if (isLlmTest || isOpencreMapping) return;
   if (document.querySelector('script[data-srf-analytics]')) return;
   const s = document.createElement("script");
   s.src = "/shared/analytics.js";
