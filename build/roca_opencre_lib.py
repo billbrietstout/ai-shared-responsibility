@@ -18,7 +18,7 @@ from obligation_kind import citation_pattern, current_obligation as instrument_c
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-DATASET_VERSION = "1.0.0"
+DATASET_VERSION = "1.1.0"
 SCHEMA_VERSION = "1.0.0"
 OPENCRE_SNAPSHOT_ID = "2026-12-26"
 OPENCRE_SNAPSHOT_TAG = "v3.0.4"
@@ -144,16 +144,16 @@ SCOPE_NOTE = (
     "obligations and controls to Open Common Requirement Enumeration (OpenCRE) "
     "Common Requirement Enumeration (CRE) identifiers. Mapping only; no "
     "accountability. Risks stay indirect through linked controls and obligations. "
-    "Proposed links are unverified. Derived standard bridges use verified mappings "
-    "only. Correspondence claims are site-synthesized and are not Coalition for "
-    "Secure AI (CoSAI) or OpenCRE statements. Linked standard section text is not "
-    "republished."
+    "Wave 1 links are verified. Proposed links are unverified. Derived standard "
+    "bridges use verified mappings only. Correspondence claims are site-synthesized "
+    "and are not Coalition for Secure AI (CoSAI) or OpenCRE statements. Linked "
+    "standard section text is not republished."
 )
 
 CHANGELOG = [
     {
         "date": "2026-12-26",
-        "version": DATASET_VERSION,
+        "version": "1.0.0",
         "change_type": "major",
         "summary": (
             "Initial ROCA to OpenCRE crosswalk covering 513 obligation and control "
@@ -161,7 +161,19 @@ CHANGELOG = [
             "unmapped_pending_review. Proposed links, when present, are unverified. "
             "Mapping only; no accountability."
         ),
-    }
+    },
+    {
+        "date": "2026-12-26",
+        "version": "1.1.0",
+        "change_type": "minor",
+        "summary": (
+            "Wave 1 promotion: 252 verified CRE links across 147 records "
+            "(0 exact, 2 broader, 15 narrower, 235 related; 61 hybrid, "
+            "191 curated_semantic; 98 shared-standard anchors). "
+            "27 records remain unmapped_no_cre_fit. 339 Wave 2 records "
+            "stay unmapped_pending_review. Mapping only; no accountability."
+        ),
+    },
 ]
 
 
