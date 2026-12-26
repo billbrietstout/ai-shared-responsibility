@@ -4837,7 +4837,7 @@
       remaining_actions: ["Name finding owners per layer", "Set engagement window and testers"]
     });
     var wrote = DC.atomicTransaction([
-      { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+      { key: DC.RT_RECORDS_KEY, value: dc().serializeRecordStore(store) },
       { key: STORE_KEY, value: JSON.stringify(next) },
       { key: DC.REPORTS_KEY, value: DC.reportsPayload(reports) }
     ]);
@@ -4928,7 +4928,7 @@
     store.workingFromTransfer = !!incoming.workingFromTransfer;
     var rec = incoming.record || incoming;
     var wrote = DC.atomicTransaction([
-      { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+      { key: DC.RT_RECORDS_KEY, value: dc().serializeRecordStore(store) },
       { key: STORE_KEY, value: JSON.stringify(rec) }
     ]);
     if (!wrote.ok) return;
@@ -4968,7 +4968,7 @@
             var rec = store.items[remain[0]].record;
             store.workingFromTransfer = !!store.items[remain[0]].workingFromTransfer;
             DC.atomicTransaction([
-              { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: DC.RT_RECORDS_KEY, value: dc().serializeRecordStore(store) },
               { key: STORE_KEY, value: JSON.stringify(rec) }
             ]);
             if (guard) guard.capture(store, openRtRaw());
@@ -4979,7 +4979,7 @@
             store.workingFromTransfer = false;
             var fresh = defaultState();
             DC.atomicTransaction([
-              { key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: DC.RT_RECORDS_KEY, value: dc().serializeRecordStore(store) },
               { key: STORE_KEY, value: JSON.stringify(fresh) }
             ]);
             if (guard) guard.capture(store, openRtRaw());
@@ -4989,7 +4989,7 @@
           return;
         }
         delete store.items[id];
-        DC.atomicTransaction([{ key: DC.RT_RECORDS_KEY, value: JSON.stringify(store) }]);
+        DC.atomicTransaction([{ key: DC.RT_RECORDS_KEY, value: dc().serializeRecordStore(store) }]);
         if (guard) guard.capture(store, openRtRaw());
         hideRtStale();
         refreshDeploymentUi();
@@ -5096,7 +5096,7 @@
             store.activeId = "";
             store.workingFromTransfer = false;
             dc().atomicTransaction([
-              { key: dc().RT_RECORDS_KEY, value: JSON.stringify(store) },
+              { key: dc().RT_RECORDS_KEY, value: dc().serializeRecordStore(store) },
               { key: STORE_KEY, value: JSON.stringify(persistableState()) }
             ]);
             var guard = ensureRtGuard();
