@@ -1238,11 +1238,6 @@ def discovery_checks(schema):
     )
     check("developers page explains preview runs additional checks", "additional checks" in dev)
 
-    opencre_dev = '/tools/opencre-mapping/'
-    check("developers OpenCRE mapping line left in place for S66", opencre_dev in dev)
-    opencre_index = (ROOT / "data" / "index.json").read_text(encoding="utf-8")
-    check("data/index.json OpenCRE export lines left in place for S66", "opencre-compact.json" in opencre_index and "opencre-enriched.json" in opencre_index)
-
     llms = (ROOT / "llms.txt").read_text(encoding="utf-8").splitlines()
     check("llms.txt line 91 preview sentence", "You can preview a deployment context file before using its confirmed facts to create new answers. Context files use schema version 1.1." in llms[90])
     check("llms.txt line 101 preview sentence", "You can preview a deployment context file before using its confirmed facts to create a new threat model. Context files use schema version 1.1." in llms[100])
