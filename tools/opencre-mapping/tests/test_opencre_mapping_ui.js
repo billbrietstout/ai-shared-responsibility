@@ -22,6 +22,107 @@ function check(name, cond, detail) {
   }
 }
 
+function srgbChannel(value) {
+  const channel = Number(value) / 255;
+  return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
+}
+
+function relativeLuminance(rgb) {
+  return 0.2126 * srgbChannel(rgb[0]) + 0.7152 * srgbChannel(rgb[1]) + 0.0722 * srgbChannel(rgb[2]);
+}
+
+function parseCssColor(str) {
+  const match = String(str).match(/[\d.]+/g);
+  if (!match || match.length < 3) return null;
+  return [Number(match[0]), Number(match[1]), Number(match[2])];
+}
+
+function contrastRatio(foreground, background) {
+  const lighter = Math.max(relativeLuminance(foreground), relativeLuminance(background));
+  const darker = Math.min(relativeLuminance(foreground), relativeLuminance(background));
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function formatRatio(ratio) {
+  return (Math.round(ratio * 100) / 100).toFixed(2);
+}
+
+async function computedButtonColors(page, selector) {
+  return page.$eval(selector, (el) => {
+    function parse(str) {
+      const match = String(str).match(/[\d.]+/g);
+      if (!match || match.length < 3) return null;
+      return {
+        r: Number(match[0]),
+        g: Number(match[1]),
+        b: Number(match[2]),
+        a: match.length > 3 ? Number(match[3]) : 1
+      };
+    }
+    const style = getComputedStyle(el);
+    let bg = parse(style.backgroundColor);
+    let node = el.parentElement;
+    while (bg && bg.a === 0 && node) {
+      bg = parse(getComputedStyle(node).backgroundColor);
+      node = node.parentElement;
+    }
+    return {
+      color: style.color,
+      backgroundColor: bg ? "rgb(" + bg.r + ", " + bg.g + ", " + bg.b + ")" : style.backgroundColor
+    };
+  });
+}
+
+async function resetPointerAndFocus(page) {
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => {
+    const active = document.activeElement;
+    if (active && typeof active.blur === "function") active.blur();
+  });
+}
+
+async function measureButtonState(page, selector, state) {
+  const loc = page.locator(selector);
+  await loc.scrollIntoViewIfNeeded();
+  await resetPointerAndFocus(page);
+  if (state === "hover") {
+    await loc.hover();
+  } else if (state === "focus") {
+    await loc.focus();
+  }
+  return computedButtonColors(page, selector);
+}
+
+async function assertButtonContrast(page, scheme, width) {
+  await page.setViewportSize({ width, height: 1400 });
+  await page.emulateMedia({ colorScheme: scheme });
+  await page.waitForSelector("#om-rank");
+  const samples = [
+    { kind: "primary", selector: "#om-rank" },
+    { kind: "primary", selector: "#om-build-a" },
+    { kind: "secondary", selector: "#om-add-cre" },
+    { kind: "secondary", selector: "#om-copy-a" }
+  ];
+  const states = ["default", "hover", "focus"];
+  for (const sample of samples) {
+    for (const state of states) {
+      const colors = await measureButtonState(page, sample.selector, state);
+      const fg = parseCssColor(colors.color);
+      const bg = parseCssColor(colors.backgroundColor);
+      const ratio = fg && bg ? contrastRatio(fg, bg) : 0;
+      const label = scheme + " " + width + "px " + sample.kind + " " + sample.selector + " " + state +
+        " contrast " + formatRatio(ratio) + ":1";
+      check(label + " >= 4.5", ratio >= 4.5, JSON.stringify(colors));
+      if (scheme === "dark" && sample.kind === "primary") {
+        const white = fg && fg[0] === 255 && fg[1] === 255 && fg[2] === 255;
+        check(scheme + " " + width + "px " + sample.kind + " " + sample.selector + " " + state + " uses white label",
+          white, colors.color);
+      }
+    }
+  }
+  await resetPointerAndFocus(page);
+}
+
 function chromePath() {
   return [
     process.env.CHROME_PATH,
@@ -111,6 +212,13 @@ async function main() {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(base + "/tools/opencre-mapping/", { waitUntil: "networkidle" });
   await page.waitForSelector("#om-rank");
+  await assertButtonContrast(page, "dark", 1280);
+  await assertButtonContrast(page, "dark", 390);
+  await assertButtonContrast(page, "light", 1280);
+  await assertButtonContrast(page, "light", 390);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.emulateMedia({ colorScheme: "light" });
+  await resetPointerAndFocus(page);
   check("Mode A is the default", await page.locator("input[name='om-mode'][value='A']").isChecked());
   check("candidate default is 15", await page.locator("#om-count").inputValue() === "15");
   await page.fill("#om-requirement", "Generate a new session token after authentication.");

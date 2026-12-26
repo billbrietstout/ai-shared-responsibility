@@ -335,8 +335,17 @@
 }
 
 @media screen and (prefers-color-scheme: dark) {
-  .om-btn {
-    color: #10141b;
+  .om-btn,
+  .om-btn:hover,
+  .om-btn:focus,
+  .om-btn:focus-visible {
+    color: #ffffff;
+  }
+  .om-btn.om-btn--secondary,
+  .om-btn.om-btn--secondary:hover,
+  .om-btn.om-btn--secondary:focus,
+  .om-btn.om-btn--secondary:focus-visible {
+    color: var(--ink);
   }
   .om-notice,
   .om-privacy {
