@@ -282,20 +282,52 @@ function closeReplaceDialog() {
   $("om-replace-back").classList.remove("is-open");
 }
 
+function failedValidation(message) {
+  return {
+    ok: false,
+    parsed: null,
+    errors: [{
+      level: "error",
+      code: "E_SCHEMA",
+      message: message
+    }],
+    warnings: [],
+    quotes: [],
+    summary: message
+  };
+}
+
+function clearCheckedResult() {
+  const box = $("om-validate-out");
+  if (box) box.textContent = "";
+  state.checked = {
+    raw: "",
+    result: failedValidation("This JSON could not be checked."),
+    at: new Date().toISOString()
+  };
+}
+
 function runValidator(raw, replace) {
   if (state.checked && !replace) {
     openReplaceDialog();
     state.pendingPaste = raw;
     return;
   }
-  const result = validateMappingResult(raw, {
-    catalog: state.catalog,
-    assignmentValues: state.assignmentValues,
-    requirementText: requirementText()
-  });
   if (state.checked) state.previousChecked = state.checked;
-  state.checked = { raw, result, at: new Date().toISOString() };
-  renderValidation(result);
+  clearCheckedResult();
+  try {
+    const result = validateMappingResult(raw, {
+      catalog: state.catalog,
+      assignmentValues: state.assignmentValues,
+      requirementText: requirementText()
+    });
+    state.checked = { raw: raw, result: result, at: new Date().toISOString() };
+    renderValidation(result);
+  } catch (err) {
+    const result = failedValidation("This JSON could not be checked. The answer is not a valid mapping result.");
+    state.checked = { raw: raw, result: result, at: new Date().toISOString() };
+    renderValidation(result);
+  }
 }
 
 function renderValidation(result) {

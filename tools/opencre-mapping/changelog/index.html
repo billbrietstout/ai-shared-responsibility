@@ -75,10 +75,20 @@
     <main id="main" class="page-body" data-llm="opencre-mapping-changelog">
       <div class="rel">
         <div class="rel__meta">
-          <div class="rel__date">December 26, 2026</div>
+          <div class="rel__date">December 25, 2026</div>
           <span class="rel__tag">Update</span>
         </div>
         <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Paste-back validator security fix</h2>
+            <p class="rel__desc">
+              The client-side checker now walks every object key and every non-exempt text value,
+              including list items and nested objects under rationale, obligation text, and evidence.
+              Malformed answers return a schema error instead of leaving an earlier pass on screen.
+              Required obligation fields are enforced. The analytics CI check executes the live guard
+              and scans Mapping Lab page files for visitor-analytics tags.
+            </p>
+          </div>
           <div class="rel__entry">
             <h2 class="rel__title">Phase 1 Mapping Lab</h2>
             <p class="rel__desc">

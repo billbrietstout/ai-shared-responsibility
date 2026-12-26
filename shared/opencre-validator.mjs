@@ -4,6 +4,7 @@
 export const RESULT_SCHEMA_VERSION = "0.1.0";
 export const REQUIREMENT_CHAR_LIMIT = 8000;
 export const PASTE_BYTE_LIMIT = 256 * 1024;
+export const MAX_NESTING_DEPTH = 32;
 export const W_QUOTE_NOT_FOUND = "W_QUOTE_NOT_FOUND";
 export const W_CATALOG_MISMATCH = "W_CATALOG_MISMATCH";
 
@@ -111,11 +112,19 @@ function stripFences(text) {
   return match ? match[1] : trimmed;
 }
 
+function isPlainObject(value) {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
 function parseJsonWithLocation(text) {
   try {
     return { value: JSON.parse(text) };
   } catch (err) {
     const message = String(err && err.message ? err.message : err);
+    const isOverflow = (err && err.name === "RangeError") || /Maximum call stack/i.test(message);
+    if (isOverflow) {
+      return { error: err, schema: true, message };
+    }
     const loc = message.match(/position\s+(\d+)/i);
     let line = null;
     let column = null;
@@ -177,45 +186,109 @@ export function matchQuote(quote, haystacks) {
   return "missing";
 }
 
-function findAccountability(node, assignmentSet, path, hits) {
-  if (Array.isArray(node)) {
-    node.forEach((item, index) => findAccountability(item, assignmentSet, path + "[" + index + "]", hits));
+function scanStringValue(value, assignmentSet, path, key, hits) {
+  if (typeof value !== "string") return;
+  const trimmed = value.trim();
+  if (trimmed && assignmentSet.has(trimmed)) {
+    hits.push({ path: path, key: key, value: trimmed, reason: "value" });
+  }
+}
+
+function findAccountability(node, assignmentSet, path, acc, depth) {
+  if (acc.tooDeep) return;
+  if (depth > MAX_NESTING_DEPTH) {
+    acc.tooDeep = true;
     return;
   }
-  if (!node || typeof node !== "object") {
+  if (Array.isArray(node)) {
+    node.forEach((item, index) => {
+      const here = path + "[" + index + "]";
+      if (typeof item === "string") {
+        scanStringValue(item, assignmentSet, here, "", acc.hits);
+        return;
+      }
+      findAccountability(item, assignmentSet, here, acc, depth + 1);
+    });
+    return;
+  }
+  if (!isPlainObject(node)) {
     return;
   }
   Object.keys(node).forEach((key) => {
+    if (acc.tooDeep) return;
     const normalized = normalizeKey(key);
     const here = path ? path + "." + key : key;
     if (CLOSED_KEY_SET.has(normalized)) {
-      hits.push({ path: here, key, reason: "key" });
+      acc.hits.push({ path: here, key, reason: "key" });
     }
     const value = node[key];
-    if (FREE_TEXT_KEYS.has(key)) return;
+    if (FREE_TEXT_KEYS.has(key) && typeof value === "string") {
+      return;
+    }
     if (key === "evidence") {
-      if (Array.isArray(value)) {
-        value.forEach((item, index) => {
-          if (item && typeof item === "object" && !Array.isArray(item)) {
-            Object.keys(item).forEach((nestedKey) => {
-              const nestedNorm = normalizeKey(nestedKey);
-              if (CLOSED_KEY_SET.has(nestedNorm)) {
-                hits.push({ path: here + "[" + index + "]." + nestedKey, key: nestedKey, reason: "key" });
-              }
-            });
-          }
-        });
-      }
+      scanEvidenceValue(value, assignmentSet, here, acc, depth + 1);
       return;
     }
     if (typeof value === "string") {
-      const trimmed = value.trim();
-      if (assignmentSet.has(trimmed)) {
-        hits.push({ path: here, key, value: trimmed, reason: "value" });
-      }
+      scanStringValue(value, assignmentSet, here, key, acc.hits);
       return;
     }
-    findAccountability(value, assignmentSet, here, hits);
+    findAccountability(value, assignmentSet, here, acc, depth + 1);
+  });
+}
+
+function scanEvidenceValue(value, assignmentSet, here, acc, depth) {
+  if (acc.tooDeep) return;
+  if (depth > MAX_NESTING_DEPTH) {
+    acc.tooDeep = true;
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => {
+      const itemPath = here + "[" + index + "]";
+      if (typeof item === "string") {
+        return;
+      }
+      if (isPlainObject(item)) {
+        scanEvidenceItem(item, assignmentSet, itemPath, acc, depth + 1);
+        return;
+      }
+      findAccountability(item, assignmentSet, itemPath, acc, depth + 1);
+    });
+    return;
+  }
+  if (isPlainObject(value)) {
+    scanEvidenceItem(value, assignmentSet, here, acc, depth);
+    return;
+  }
+  if (typeof value === "string") {
+    return;
+  }
+  findAccountability(value, assignmentSet, here, acc, depth);
+}
+
+function scanEvidenceItem(item, assignmentSet, itemPath, acc, depth) {
+  if (acc.tooDeep) return;
+  if (depth > MAX_NESTING_DEPTH) {
+    acc.tooDeep = true;
+    return;
+  }
+  Object.keys(item).forEach((nestedKey) => {
+    if (acc.tooDeep) return;
+    const nestedNorm = normalizeKey(nestedKey);
+    const nestedPath = itemPath + "." + nestedKey;
+    if (CLOSED_KEY_SET.has(nestedNorm)) {
+      acc.hits.push({ path: nestedPath, key: nestedKey, reason: "key" });
+    }
+    const nestedVal = item[nestedKey];
+    if ((nestedKey === "quote" || nestedKey === "pointer") && typeof nestedVal === "string") {
+      return;
+    }
+    if (typeof nestedVal === "string") {
+      scanStringValue(nestedVal, assignmentSet, nestedPath, nestedKey, acc.hits);
+      return;
+    }
+    findAccountability(nestedVal, assignmentSet, nestedPath, acc, depth + 1);
   });
 }
 
@@ -223,17 +296,76 @@ function isAcceptedRelationship(rel) {
   return rel !== "no_match" && rel !== "insufficient_evidence";
 }
 
-function collectMappings(result) {
+function schemaError(fields) {
+  return error(
+    "E_SCHEMA",
+    "This JSON does not follow the expected answer format. The fields named below are missing or have the wrong type.",
+    { fields: fields }
+  );
+}
+
+function collectMappings(result, errors) {
   const mappings = [];
-  (result.obligations || []).forEach((obligation, oIndex) => {
-    (obligation.mappings || []).forEach((mapping, mIndex) => {
-      mappings.push({ mapping, obligation, path: "obligations[" + oIndex + "].mappings[" + mIndex + "]" });
+  if (!isPlainObject(result) || !Array.isArray(result.obligations)) {
+    return mappings;
+  }
+  result.obligations.forEach((obligation, oIndex) => {
+    const oPath = "obligations[" + oIndex + "]";
+    if (!isPlainObject(obligation)) {
+      errors.push(schemaError([oPath]));
+      return;
+    }
+    const missing = [];
+    if (typeof obligation.obligation_id !== "string" || !obligation.obligation_id.trim()) {
+      missing.push(oPath + ".obligation_id");
+    }
+    if (typeof obligation.obligation_text !== "string" || !obligation.obligation_text.trim()) {
+      missing.push(oPath + ".obligation_text");
+    }
+    if (!Array.isArray(obligation.mappings)) {
+      missing.push(oPath + ".mappings");
+    } else if (result.decision === "mapped" && obligation.mappings.length === 0) {
+      missing.push(oPath + ".mappings");
+    }
+    if (missing.length) {
+      errors.push(schemaError(missing));
+    }
+    if (!Array.isArray(obligation.mappings)) {
+      return;
+    }
+    obligation.mappings.forEach((mapping, mIndex) => {
+      const mPath = oPath + ".mappings[" + mIndex + "]";
+      if (!isPlainObject(mapping)) {
+        errors.push(schemaError([mPath]));
+        return;
+      }
+      mappings.push({ mapping: mapping, obligation: obligation, path: mPath });
     });
   });
   return mappings;
 }
 
+function failedSchemaResult(warnings, quotes, bytes) {
+  return {
+    ok: false,
+    parsed: null,
+    errors: [schemaError(["nested structure"])],
+    warnings: warnings || [],
+    quotes: quotes || [],
+    summary: "This JSON could not be checked.",
+    bytes: bytes
+  };
+}
+
 export function validateMappingResult(rawText, options) {
+  try {
+    return validateMappingResultInner(rawText, options);
+  } catch (err) {
+    return failedSchemaResult([], [], new TextEncoder().encode(String(rawText || "")).length);
+  }
+}
+
+function validateMappingResultInner(rawText, options) {
   const opts = options || {};
   const catalog = opts.catalog;
   const assignmentValues = opts.assignmentValues || [];
@@ -254,6 +386,9 @@ export function validateMappingResult(rawText, options) {
   }
   const parsedAttempt = parseJsonWithLocation(stripFences(rawText));
   if (parsedAttempt.error) {
+    if (parsedAttempt.schema) {
+      return failedSchemaResult(warnings, quotes, bytes);
+    }
     let message = "This is not valid JSON. If the model added code fences or notes, remove them and try again.";
     if (parsedAttempt.line) {
       message = "This is not valid JSON. Check line " + parsedAttempt.line + ", column " + parsedAttempt.column + ". If the model added code fences or notes, remove them and try again.";
@@ -268,8 +403,8 @@ export function validateMappingResult(rawText, options) {
     };
   }
   const result = parsedAttempt.value;
-  if (!result || typeof result !== "object" || Array.isArray(result)) {
-    errors.push(error("E_SCHEMA", "This JSON does not follow the expected answer format. The fields named below are missing or have the wrong type.", { fields: ["object root"] }));
+  if (!isPlainObject(result)) {
+    errors.push(schemaError(["object root"]));
   } else {
     const missing = [];
     if (typeof result.result_schema_version !== "string" || !result.result_schema_version) missing.push("result_schema_version");
@@ -277,23 +412,26 @@ export function validateMappingResult(rawText, options) {
     if (!["mapped", "no_match", "insufficient_evidence"].includes(result.decision)) missing.push("decision");
     if (!Array.isArray(result.obligations)) missing.push("obligations");
     if (missing.length) {
-      errors.push(error("E_SCHEMA", "This JSON does not follow the expected answer format. The fields named below are missing or have the wrong type.", { fields: missing }));
+      errors.push(schemaError(missing));
     }
   }
   const assignmentSet = new Set(assignmentValues);
-  const hits = [];
-  if (result && typeof result === "object") {
-    findAccountability(result, assignmentSet, "", hits);
+  const acc = { hits: [], tooDeep: false };
+  if (isPlainObject(result) || Array.isArray(result)) {
+    findAccountability(result, assignmentSet, "", acc, 0);
   }
-  if (hits.length) {
+  if (acc.tooDeep) {
+    errors.push(schemaError(["nested structure"]));
+  }
+  if (acc.hits.length) {
     errors.push(error(
       "E_ACCOUNTABILITY_FIELD",
       "This answer includes an accountability assignment in the field named below, such as a persona, an accountable party or a ROCA role. A CRE mapping says what applies. It does not say who is accountable. Remove that field and check again.",
-      { field: hits[0].path, hits }
+      { field: acc.hits[0].path, hits: acc.hits }
     ));
   }
   const meta = catalog ? catalogMeta(catalog) : {};
-  if (result && typeof result === "object" && catalog) {
+  if (isPlainObject(result) && catalog) {
     const namedHash = result.snapshot_sha256;
     const versionMismatch = result.catalog_version && result.catalog_version !== meta.catalog_version;
     const hashMismatch = namedHash && namedHash !== meta.snapshot_sha256 && namedHash !== meta.canonical_sha256;
@@ -306,15 +444,15 @@ export function validateMappingResult(rawText, options) {
   }
   const ids = catalog ? catalogIds(catalog) : new Set();
   const byId = catalog ? compactById(catalog) : {};
-  const mappings = result && typeof result === "object" ? collectMappings(result) : [];
-  if (result && result.decision === "mapped" && mappings.length === 0) {
+  const mappings = isPlainObject(result) ? collectMappings(result, errors) : [];
+  if (isPlainObject(result) && result.decision === "mapped" && mappings.length === 0) {
     errors.push(error("E_DECISION_CONFLICT", "This answer says mapped, but it lists no CRE mappings. Ask the model to correct it."));
   }
-  if (result && result.decision === "mapped" && mappings.length && mappings.every((row) => !isAcceptedRelationship(row.mapping.relationship))) {
+  if (isPlainObject(result) && result.decision === "mapped" && mappings.length && mappings.every((row) => row.mapping && !isAcceptedRelationship(row.mapping.relationship))) {
     errors.push(error("E_DECISION_CONFLICT", "This answer says mapped, but every relationship is no match or not enough evidence. Ask the model to correct it."));
   }
-  if (result && (result.decision === "no_match" || result.decision === "insufficient_evidence")) {
-    const accepted = mappings.filter((row) => isAcceptedRelationship(row.mapping.relationship));
+  if (isPlainObject(result) && (result.decision === "no_match" || result.decision === "insufficient_evidence")) {
+    const accepted = mappings.filter((row) => row.mapping && isAcceptedRelationship(row.mapping.relationship));
     if (accepted.length) {
       errors.push(error("E_DECISION_CONFLICT", "This answer says no match or not enough evidence, but it also lists a CRE as mapped. Ask the model to correct it."));
     }
