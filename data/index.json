@@ -219,6 +219,27 @@
    "related_page": "https://aisharedresponsibility.com/developers/schema/"
   },
   {
+   "file": "roca-opencre-mappings.json",
+   "url": "https://aisharedresponsibility.com/data/roca-opencre-mappings.json",
+   "schema_url": "https://aisharedresponsibility.com/schemas/roca-opencre-mappings.schema.json",
+   "description": "Canonical reviewed decisions mapping Risk, Obligation, Control, Accountable (ROCA) obligations and controls to Open Common Requirement Enumeration (OpenCRE) Common Requirement Enumeration (CRE) identifiers. Mapping only; no accountability. Proposed links are unverified. Version 1.0.0 has no reviewed decisions; unreviewed records appear in the generated crosswalk as unmapped_pending_review.",
+   "schema_keys": [
+    "dataset",
+    "dataset_version",
+    "schema_version",
+    "decisions",
+    "source_type",
+    "source_id",
+    "decision",
+    "mappings",
+    "review_status",
+    "provenance"
+   ],
+   "record_count": 0,
+   "hand_maintained": true,
+   "related_page": "https://aisharedresponsibility.com/framework/security-lifecycle/"
+  },
+  {
    "file": "finance-controls.json",
    "url": "https://aisharedresponsibility.com/data/finance-controls.json",
    "description": "41 controls for financial services AI deployments. Each control maps to an SRF layer (L1-L5), accountable persona, applicable operating models, and evidence thresholds. Regulatory context: SR 26-2, FINOS AIGF, OWASP LLM Top 10, EU AI Act. Four MRM stages: development, validation, deployment, monitoring.",
@@ -1013,6 +1034,15 @@
    "format": "json",
    "description": "Compact OpenCRE catalog: CRE identifier, official name, and published hierarchy path.",
    "record_count": 522,
+   "related_page": "https://aisharedresponsibility.com/framework/security-lifecycle/"
+  },
+  {
+   "file": "export/roca-opencre-crosswalk.json",
+   "url": "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.json",
+   "schema_url": "https://aisharedresponsibility.com/schemas/roca-opencre-crosswalk.schema.json",
+   "format": "json",
+   "description": "Generated Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk. Maps obligations and controls only (513 records). Proposed links are unverified. Derived standard bridges use verified mappings only. Mapping only; no accountability.",
+   "record_count": 513,
    "related_page": "https://aisharedresponsibility.com/framework/security-lifecycle/"
   },
   {
