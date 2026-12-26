@@ -223,6 +223,11 @@ jobs:
       - name: S61 Step 1 tools grouping and context handoff
         run: node scripts/test_s61_step1.js
 
+      - name: S61 Step 2 deployment context schema and parser parity
+        run: |
+          python3 -m pip install "jsonschema>=4.0"
+          python3 scripts/test_deployment_context_schema.py
+
       - name: S63 trunk-first entry orientation
         run: |
           npm install --prefix /tmp/pw-s63 --no-save playwright-core@1.49.1
