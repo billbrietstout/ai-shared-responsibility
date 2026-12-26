@@ -227,7 +227,9 @@ jobs:
         run: python3 scripts/check_llm_test_no_analytics.py
 
       - name: No analytics on /tools/opencre-mapping/
-        run: python3 scripts/check_opencre_mapping_no_analytics.py
+        run: |
+          python3 scripts/check_opencre_mapping_no_analytics.py
+          python3 scripts/test_opencre_mapping_no_analytics.py
 
       - name: OpenCRE catalog schema, license gate, and determinism
         run: |

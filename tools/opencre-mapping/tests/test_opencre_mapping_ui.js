@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -65,6 +66,31 @@ function serve() {
 
 const passFixture = fs.readFileSync(path.join(ROOT, "build/fixtures/opencre/af-pass-1.json"), "utf8");
 const failFixture = fs.readFileSync(path.join(ROOT, "build/fixtures/opencre/af-fail-1.json"), "utf8");
+const keyOnlyFixture = JSON.stringify(Object.assign(JSON.parse(passFixture), { accountable_party: "Acme Corp" }));
+const crashFixture = JSON.stringify({
+  result_schema_version: "0.1.0",
+  catalog_version: "0.1.0",
+  accountable_party: "Acme Corp",
+  decision: "mapped",
+  obligations: [null]
+});
+
+async function submitPaste(page, jsonText) {
+  await page.fill("#om-paste", jsonText);
+  await page.click("#om-validate");
+  const opened = await page.waitForSelector("#om-replace-back.is-open", { timeout: 4000 }).catch(() => null);
+  if (opened) await page.click("#om-replace-now");
+}
+
+async function downloadCheckedText(page) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download", { timeout: 8000 }),
+    page.click("#om-download-checked")
+  ]);
+  const dest = path.join(os.tmpdir(), "opencre-checked-" + Date.now() + "-" + Math.random().toString(16).slice(2) + ".json");
+  await download.saveAs(dest);
+  return fs.readFileSync(dest, "utf8");
+}
 
 async function main() {
   const chrome = chromePath();
@@ -79,7 +105,9 @@ async function main() {
   const base = "http://127.0.0.1:" + server.address().port;
   const page = await browser.newPage();
   const requests = [];
+  const pageErrors = [];
   page.on("request", (req) => requests.push(req.url()));
+  page.on("pageerror", (err) => pageErrors.push(String(err && err.message ? err.message : err)));
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(base + "/tools/opencre-mapping/", { waitUntil: "networkidle" });
   await page.waitForSelector("#om-rank");
@@ -123,6 +151,41 @@ async function main() {
   await page.waitForFunction(() => document.querySelector("#om-validate-out").textContent.includes("E_ACCOUNTABILITY_FIELD"));
   const failText = await page.locator("#om-validate-out").innerText();
   check("H2 AF-FAIL-1 fails in the browser", failText.includes("E_ACCOUNTABILITY_FIELD"), failText.slice(0, 300));
+
+  await submitPaste(page, keyOnlyFixture);
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#om-validate-out").textContent || "";
+    return text.includes("E_ACCOUNTABILITY_FIELD") || /Checked \d+ mapping/.test(text) || text.includes("E_SCHEMA");
+  });
+  const keyOnlyText = await page.locator("#om-validate-out").innerText();
+  check("H2 rejects key-only accountable_party", keyOnlyText.includes("E_ACCOUNTABILITY_FIELD"), keyOnlyText.slice(0, 300));
+
+  await submitPaste(page, passFixture);
+  await page.waitForFunction(() => /Checked 1 mapping: 1 passed/.test(document.querySelector("#om-validate-out").textContent));
+  const passAgain = await page.locator("#om-validate-out").innerText();
+  check("passing result can be restored before a crash paste", /1 passed/.test(passAgain), passAgain.slice(0, 300));
+  await submitPaste(page, crashFixture);
+  await page.waitForFunction(() => {
+    const text = document.querySelector("#om-validate-out").textContent || "";
+    return text.length > 0 && !/Checked 1 mapping: 1 passed/.test(text);
+  });
+  const crashText = await page.locator("#om-validate-out").innerText();
+  const crashDownload = await downloadCheckedText(page);
+  let crashOkTrue = /check\.ok\s*=\s*true/.test(crashDownload);
+  try {
+    const parsed = JSON.parse(crashDownload);
+    crashOkTrue = crashOkTrue || !!(parsed && parsed.check && parsed.check.ok === true);
+  } catch (err) {
+    crashOkTrue = true;
+  }
+  check(
+    "a crashing paste replaces the earlier pass with a failure",
+    !/1 passed/.test(crashText) &&
+      !crashText.includes("Checked 1 mapping: 1 passed.") &&
+      !crashOkTrue &&
+      pageErrors.length === 0,
+    JSON.stringify({ crashText: crashText.slice(0, 240), crashOkTrue, pageErrors })
+  );
   if (ARTIFACTS) {
     await page.screenshot({ path: path.join(ARTIFACTS, "opencre-mapping-validator-1280.png"), fullPage: true });
   }

@@ -115,5 +115,111 @@ check("catalog mismatch is W_CATALOG_MISMATCH", mismatch.warnings.some((w) => w.
 check("assignment values include Application Developer", assignmentValues.includes("Application Developer"));
 check("assignment values include clinical-ai-governance", assignmentValues.includes("clinical-ai-governance"));
 
+const passObj = JSON.parse(loadFixture("af-pass-1.json"));
+
+function clonePass() {
+  return JSON.parse(JSON.stringify(passObj));
+}
+
+function validateObj(obj) {
+  return validateMappingResult(JSON.stringify(obj), { catalog, assignmentValues });
+}
+
+function hasAccountability(result) {
+  return !!(result && result.errors && result.errors.some((e) => e.code === "E_ACCOUNTABILITY_FIELD"));
+}
+
+function hasSchema(result) {
+  return !!(result && result.errors && result.errors.some((e) => e.code === "E_SCHEMA"));
+}
+
+const listTags = clonePass();
+listTags.tags = ["model-provider"];
+const listAssigned = clonePass();
+listAssigned.obligations[0].mappings[0].assigned = ["AI Model Provider"];
+check(
+  "H2 rejects persona ID in a list",
+  hasAccountability(validateObj(listTags)) && hasAccountability(validateObj(listAssigned))
+);
+
+const ownerRationale = clonePass();
+ownerRationale.obligations[0].mappings[0].rationale = { owner: "model-provider", accountable_party: "x" };
+const obligationList = clonePass();
+obligationList.obligations[0].obligation_text = [{ persona: "model-provider" }];
+check(
+  "H2 rejects owner key under object rationale",
+  hasAccountability(validateObj(ownerRationale)) && hasAccountability(validateObj(obligationList))
+);
+
+const nestedEvidence = clonePass();
+nestedEvidence.obligations[0].mappings[0].evidence = [{ quote: "Audit", meta: { accountable_party: "model-provider" } }];
+const nonListEvidence = clonePass();
+nonListEvidence.evidence = { accountable_party: "model-provider" };
+check(
+  "H2 rejects key nested in an evidence item",
+  hasAccountability(validateObj(nestedEvidence)) && hasAccountability(validateObj(nonListEvidence))
+);
+
+const extraEvidence = clonePass();
+extraEvidence.obligations[0].mappings[0].evidence = [{ quote: "Audit", input_ref: "model-provider" }];
+check("H2 rejects extra evidence field value", hasAccountability(validateObj(extraEvidence)));
+
+const keyOnly = clonePass();
+keyOnly.accountable_party = "Acme Corp";
+check("H2 rejects key-only accountable_party", hasAccountability(validateObj(keyOnly)));
+
+const evidenceClosedKey = clonePass();
+evidenceClosedKey.obligations[0].mappings[0].evidence = [{ quote: "Audit", accountable_party: "Acme Corp" }];
+check("H2 rejects a closed key inside an evidence item", hasAccountability(validateObj(evidenceClosedKey)));
+
+const noMatchMapped = clonePass();
+noMatchMapped.decision = "no_match";
+check(
+  "M11 no_match with a mapped CRE is E_DECISION_CONFLICT",
+  validateObj(noMatchMapped).errors.some((e) => e.code === "E_DECISION_CONFLICT")
+);
+
+function runSafe(text) {
+  try {
+    return { threw: false, result: validateMappingResult(text, { catalog, assignmentValues }) };
+  } catch (err) {
+    return { threw: true, result: null };
+  }
+}
+
+const nullObligation = clonePass();
+nullObligation.obligations = [null];
+const mappingsObject = clonePass();
+mappingsObject.obligations[0].mappings = {};
+const mappingsNullItem = clonePass();
+mappingsNullItem.obligations[0].mappings = [null];
+const deepLists = "[".repeat(70000) + "]".repeat(70000);
+const malformed = [
+  runSafe(JSON.stringify(nullObligation)),
+  runSafe(JSON.stringify(mappingsObject)),
+  runSafe(JSON.stringify(mappingsNullItem)),
+  runSafe(deepLists)
+];
+check(
+  "malformed shapes return E_SCHEMA and never throw",
+  malformed.every((row) => !row.threw && hasSchema(row.result))
+);
+
+const missingId = clonePass();
+delete missingId.obligations[0].obligation_id;
+const missingText = clonePass();
+delete missingText.obligations[0].obligation_text;
+const stringObligation = clonePass();
+stringObligation.obligations = ["Keep session tokens."];
+const noMappings = clonePass();
+delete noMappings.obligations[0].mappings;
+check(
+  "incomplete obligation returns E_SCHEMA",
+  hasSchema(validateObj(missingId)) &&
+    hasSchema(validateObj(missingText)) &&
+    hasSchema(validateObj(stringObligation)) &&
+    hasSchema(validateObj(noMappings))
+);
+
 console.log(`\n${failed ? "FAILED" : "PASSED"}: ${passed} passed, ${failed} failed.`);
 process.exit(failed ? 1 : 0);
