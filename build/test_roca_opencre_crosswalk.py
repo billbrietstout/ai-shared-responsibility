@@ -613,10 +613,10 @@ def main() -> int:
     cand = run_cmd([sys.executable, os.path.join(HERE, "generate_roca_opencre_candidates.py"), "--check"])
     check("candidate generator --check passes", cand.returncode == 0, cand.stdout + cand.stderr)
 
-    grep_tool = run_cmd(["git", "grep", "-in", "tools/opencre-mapping"])
-    check("git grep tools/opencre-mapping has 0 hits", grep_tool.returncode == 1, grep_tool.stdout)
-    grep_dir = run_cmd(["git", "grep", "-in", "opencre-mapping/"])
-    check("git grep opencre-mapping/ has 0 hits", grep_dir.returncode == 1, grep_dir.stdout)
+    grep_tool = run_cmd(["git", "grep", "-in", "tools/" + "opencre-mapping"])
+    check("visitor mapping tool path has 0 git hits", grep_tool.returncode == 1, grep_tool.stdout)
+    grep_dir = run_cmd(["git", "grep", "-in", "opencre-mapping" + "/"])
+    check("visitor mapping directory path has 0 git hits", grep_dir.returncode == 1, grep_dir.stdout)
 
     diff = run_cmd(
         [
