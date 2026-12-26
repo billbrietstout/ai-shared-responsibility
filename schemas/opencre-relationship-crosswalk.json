@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/opencre-relationship-crosswalk.json",
+  "title": "OpenCRE mapping relationship crosswalk",
+  "description": "Option B dedicated Open Common Requirement Enumeration (OpenCRE) mapping vocabulary, including nearest_available as the optional ninth value (owner Decision 5). Mapped onto the five relationship values in schemas/threats.schema.json. schemas/threats.schema.json is unchanged. The reverse direction (five values to nine) is not defined.",
+  "catalog_version": "0.1.0",
+  "opencre_enum": [
+    "equivalent",
+    "source_narrower",
+    "source_broader",
+    "partial_overlap",
+    "related",
+    "contradictory",
+    "no_match",
+    "insufficient_evidence",
+    "nearest_available"
+  ],
+  "visitor_labels": {
+    "equivalent": "Same obligation",
+    "source_narrower": "Your requirement is narrower than this CRE",
+    "source_broader": "Your requirement is broader than this CRE",
+    "partial_overlap": "Partly overlaps",
+    "related": "Related topic, not the same obligation",
+    "contradictory": "Conflicts with this CRE",
+    "no_match": "No suitable CRE found",
+    "insufficient_evidence": "Not enough evidence to decide",
+    "nearest_available": "Closest CRE, not equivalent"
+  },
+  "threats_enum": [
+    "exact_definition",
+    "related",
+    "partial_overlap",
+    "nearest_available",
+    "no_suitable_match"
+  ],
+  "map_to_threats": {
+    "equivalent": {
+      "threats_value": "exact_definition",
+      "lossless": true
+    },
+    "source_narrower": {
+      "threats_value": "partial_overlap",
+      "lossless": false,
+      "loss": "direction lost"
+    },
+    "source_broader": {
+      "threats_value": "partial_overlap",
+      "lossless": false,
+      "loss": "direction lost"
+    },
+    "partial_overlap": {
+      "threats_value": "partial_overlap",
+      "lossless": true
+    },
+    "related": {
+      "threats_value": "related",
+      "lossless": true
+    },
+    "contradictory": {
+      "threats_value": "no_suitable_match",
+      "lossless": false,
+      "loss": "conflict kept in the OpenCRE value"
+    },
+    "no_match": {
+      "threats_value": "no_suitable_match",
+      "lossless": true
+    },
+    "insufficient_evidence": {
+      "threats_value": null,
+      "lossless": false,
+      "loss": "no threats value; result withheld as undecided"
+    },
+    "nearest_available": {
+      "threats_value": "nearest_available",
+      "lossless": true
+    }
+  }
+}

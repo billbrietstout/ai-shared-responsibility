@@ -1,0 +1,345 @@
+/* OpenCRE Mapping Lab page styles. Uses shared palette tokens. Does not redefine them. */
+
+.om-wrap {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.om-badge,
+.om-tag,
+.om-status,
+.om-note,
+.om-label,
+.om-btn,
+.om-summary {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.om-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.om-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 999px;
+  color: var(--status-warn);
+  background: var(--status-warn-bg);
+  border: 1px solid var(--status-warn-br);
+}
+
+.om-badge--info {
+  color: var(--cosai-blue);
+  background: var(--cosai-blue-light);
+  border-color: var(--cosai-blue-soft);
+}
+
+.om-badge--quiet {
+  color: var(--ink-muted);
+  background: var(--slate-50);
+  border-color: var(--slate-200);
+}
+
+.om-notice,
+.om-privacy {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink-muted);
+  background: var(--slate-50);
+}
+
+.om-step {
+  margin: 0 0 28px;
+}
+
+.om-step h2 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.om-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.om-help {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.om-textarea,
+.om-input,
+.om-select {
+  width: 100%;
+  font: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+  border: 1px solid var(--slate-300);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.om-textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.om-textarea:focus-visible,
+.om-input:focus-visible,
+.om-select:focus-visible,
+.om-btn:focus-visible,
+.om-check:focus-visible,
+.om-radio:focus-visible,
+.om-example:focus-visible {
+  outline: 3px solid var(--cosai-blue);
+  outline-offset: 2px;
+}
+
+.om-charcount {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+
+.om-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+}
+
+.om-example,
+.om-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.om-example {
+  border: 1px solid var(--slate-300);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.om-btn {
+  border: none;
+  background: var(--fill-blue);
+  color: #fff;
+}
+
+.om-btn--secondary {
+  background: var(--surface);
+  color: var(--cosai-blue);
+  border: 1px solid var(--cosai-blue-soft);
+}
+
+.om-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.om-fieldset {
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 0 0 12px;
+}
+
+.om-fieldset legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+.om-radio-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+}
+
+.om-radio,
+.om-check {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.om-candidate {
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background: var(--surface);
+}
+
+.om-candidate__head {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.om-candidate__id {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--cosai-blue);
+}
+
+.om-candidate__name {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.om-candidate__path {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+.om-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--ink-muted);
+  background: var(--slate-100);
+  border: 1px solid var(--slate-200);
+}
+
+.om-warn {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--status-warn);
+}
+
+.om-prompt {
+  width: 100%;
+  min-height: 180px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.om-status[role="status"],
+.om-alert {
+  margin-top: 8px;
+  font-size: 14px;
+}
+
+.om-alert {
+  color: var(--status-bad);
+}
+
+.om-details {
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius);
+  padding: 8px 14px 14px;
+  margin: 0 0 24px;
+}
+
+.om-details summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.om-result-list {
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+
+.om-dialog-back {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 20, 27, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+}
+
+.om-dialog-back.is-open {
+  display: flex;
+}
+
+.om-dialog {
+  background: var(--surface);
+  color: var(--ink);
+  max-width: 28rem;
+  width: calc(100% - 32px);
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--slate-300);
+}
+
+.om-held {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-top: 24px;
+}
+
+.om-links a {
+  color: var(--cosai-blue);
+}
+
+@media (max-width: 400px) {
+  .om-btn-row,
+  .om-examples {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .om-btn,
+  .om-example {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 375px) {
+  .om-candidate__head {
+    grid-template-columns: 44px 1fr;
+  }
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .om-btn {
+    color: #10141b;
+  }
+  .om-notice,
+  .om-privacy {
+    background: var(--slate-50);
+  }
+}
