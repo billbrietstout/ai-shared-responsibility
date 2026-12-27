@@ -16,6 +16,7 @@ import json
 import os
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -1661,11 +1662,21 @@ def _workflow_triggers(data):
     return triggers or {}
 
 
-def check_n5_freshness_workflow():
-    """N5/M6: parse the workflow YAML and assert exact triggers, permissions, and step keys."""
+N5_ALLOWED_USES = [
+    "actions/checkout@v7",
+    "actions/setup-python@v7",
+]
+N5_ALLOWED_RUNS = [
+    "python3 build/check_standards_freshness.py",
+]
+
+
+def check_n5_freshness_workflow(text=None):
+    """N5/M6: parse the workflow YAML and assert exact triggers, permissions, jobs, and steps."""
     errors = []
     path = os.path.join(val.ROOT, ".github", "workflows", "standards-freshness.yml")
-    text = open(path, encoding="utf-8").read()
+    if text is None:
+        text = open(path, encoding="utf-8").read()
     data = yaml.safe_load(text)
     if not isinstance(data, dict):
         return {"passed": False, "errors": ["N5_YAML_NOT_OBJECT"]}
@@ -1680,11 +1691,14 @@ def check_n5_freshness_workflow():
     perms = data.get("permissions")
     if perms != {"contents": "read"}:
         errors.append(f"N5_PERMISSIONS:{perms}")
-    job = (data.get("jobs") or {}).get("freshness") or {}
+    jobs = data.get("jobs") or {}
+    if set(jobs.keys()) != {"freshness"}:
+        errors.append(f"N5_JOBS:{sorted(jobs.keys())}")
+    job = jobs.get("freshness") or {}
     if job.get("timeout-minutes") != 15:
         errors.append("N5_MISSING_TIMEOUT")
-    if job.get("permissions") == "write-all":
-        errors.append("N5_JOB_WRITE_ALL")
+    if "permissions" in job:
+        errors.append(f"N5_JOB_PERMISSIONS:{job.get('permissions')}")
     conc = data.get("concurrency") or {}
     if conc.get("group") != "standards-freshness":
         errors.append("N5_MISSING_CONCURRENCY_GROUP")
@@ -1692,10 +1706,23 @@ def check_n5_freshness_workflow():
         errors.append("N5_MISSING_CANCEL_IN_PROGRESS")
     steps = job.get("steps") or []
     allowed_step_keys = {"uses", "name", "with", "run"}
+    uses = []
+    runs = []
     for i, step in enumerate(steps):
         extra = set(step.keys()) - allowed_step_keys
         if extra:
             errors.append(f"N5_STEP_KEYS_{i}:{sorted(extra)}")
+        if "uses" in step:
+            uses.append(str(step.get("uses") or ""))
+        if "run" in step:
+            run_val = str(step.get("run") or "")
+            runs.append(run_val)
+            if "${{" in run_val:
+                errors.append(f"N5_RUN_EXPRESSION_{i}")
+    if uses != N5_ALLOWED_USES:
+        errors.append(f"N5_USES:{uses}")
+    if runs != N5_ALLOWED_RUNS:
+        errors.append(f"N5_RUNS:{runs}")
     checkout = next((s for s in steps if str(s.get("uses") or "").startswith("actions/checkout@")), None)
     if checkout is None:
         errors.append("N5_CHECKOUT")
@@ -1709,49 +1736,74 @@ def check_n5_freshness_workflow():
 
 
 def check_m6_workflow_mutations():
-    """M6: commented timeout, commented persist-credentials, job write-all, and pull_request_target fail."""
+    """M6/W1: mutated workflow YAML must fail the real N5 checker."""
     errors = []
     path = os.path.join(val.ROOT, ".github", "workflows", "standards-freshness.yml")
     original = open(path, encoding="utf-8").read()
 
-    def parse_and_check(text):
-        data = yaml.safe_load(text)
-        triggers = _workflow_triggers(data)
-        job = (data.get("jobs") or {}).get("freshness") or {}
-        steps = job.get("steps") or []
-        checkout = next((s for s in steps if str(s.get("uses") or "").startswith("actions/checkout@")), {})
-        persist = (checkout.get("with") or {}).get("persist-credentials")
-        problems = []
-        if job.get("timeout-minutes") != 15:
-            problems.append("timeout")
-        if persist is not False:
-            problems.append("persist")
-        if job.get("permissions") == "write-all":
-            problems.append("write-all")
-        if "pull_request_target" in (triggers or {}):
-            problems.append("pull_request_target")
-        if set((triggers or {}).keys()) != {"schedule", "workflow_dispatch"}:
-            problems.append("triggers")
-        return problems
+    def must_fail(text, label):
+        result = check_n5_freshness_workflow(text)
+        if result["passed"]:
+            errors.append(f"M6_{label}_NOT_CAUGHT")
 
-    commented_timeout = original.replace("timeout-minutes: 15", "# timeout-minutes: 15")
-    if "timeout" not in parse_and_check(commented_timeout):
-        errors.append("M6_COMMENTED_TIMEOUT_NOT_CAUGHT")
-    commented_persist = original.replace("persist-credentials: false", "# persist-credentials: false")
-    if "persist" not in parse_and_check(commented_persist):
-        errors.append("M6_COMMENTED_PERSIST_NOT_CAUGHT")
-    with_write_all = original.replace(
-        "    timeout-minutes: 15\n",
-        "    permissions: write-all\n    timeout-minutes: 15\n",
+    must_fail(
+        original.replace("timeout-minutes: 15", "# timeout-minutes: 15"),
+        "COMMENTED_TIMEOUT",
     )
-    if "write-all" not in parse_and_check(with_write_all):
-        errors.append("M6_JOB_WRITE_ALL_NOT_CAUGHT")
-    with_prt = original.replace(
-        "  workflow_dispatch:\n",
-        "  workflow_dispatch:\n  pull_request_target:\n",
+    must_fail(
+        original.replace("persist-credentials: false", "# persist-credentials: false"),
+        "COMMENTED_PERSIST",
     )
-    if "pull_request_target" not in parse_and_check(with_prt) and "triggers" not in parse_and_check(with_prt):
-        errors.append("M6_PULL_REQUEST_TARGET_NOT_CAUGHT")
+    must_fail(
+        original.replace(
+            "    timeout-minutes: 15\n",
+            "    permissions: write-all\n    timeout-minutes: 15\n",
+        ),
+        "JOB_WRITE_ALL",
+    )
+    must_fail(
+        original.replace(
+            "  workflow_dispatch:\n",
+            "  workflow_dispatch:\n  pull_request_target:\n",
+        ),
+        "PULL_REQUEST_TARGET",
+    )
+    must_fail(
+        original.replace(
+            "    timeout-minutes: 15\n",
+            "    permissions:\n      contents: write\n    timeout-minutes: 15\n",
+        ),
+        "JOB_CONTENTS_WRITE",
+    )
+    must_fail(
+        original.replace(
+            "    timeout-minutes: 15\n",
+            "    permissions:\n      id-token: write\n    timeout-minutes: 15\n",
+        ),
+        "JOB_ID_TOKEN_WRITE",
+    )
+    must_fail(
+        original + "\n  extra:\n    permissions: write-all\n    runs-on: ubuntu-latest\n    steps:\n      - run: true\n",
+        "SECOND_JOB_WRITE_ALL",
+    )
+    must_fail(
+        original.replace(
+            "      - uses: actions/setup-python@v7\n",
+            "      - uses: actions/setup-python@v7\n      - uses: evil/setup@main\n",
+        ),
+        "THIRD_PARTY_MAIN",
+    )
+    must_fail(
+        original.replace(
+            "run: python3 build/check_standards_freshness.py",
+            "run: python3 build/check_standards_freshness.py ${{ github.token }}",
+        ),
+        "RUN_EXPRESSION",
+    )
+    must_fail(
+        original + "\n  extra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: true\n",
+        "EXTRA_JOB",
+    )
     return {"passed": not errors, "errors": errors}
 
 
@@ -1850,10 +1902,198 @@ def check_m2_hermetic_address_policy():
         errors.append("M2_METADATA_AWS_MISSING")
     if ipaddress.ip_address("100.100.100.200") not in fresh.METADATA_IPS:
         errors.append("M2_METADATA_ALIYUN_MISSING")
+    if ipaddress.ip_address("168.63.129.16") not in fresh.METADATA_IPS:
+        errors.append("M2_METADATA_AZURE_MISSING")
     with mock.patch("socket.getaddrinfo", return_value=_fake_addrinfo("8.8.8.8", 443)):
         err_meta_host = fresh.allow_production_url("https://metadata.google.internal/")
     if err_meta_host is None:
         errors.append("M2_METADATA_HOST_ALLOWED")
+    return {"passed": not errors, "errors": errors}
+
+
+def _openssl(*args):
+    subprocess.check_call(
+        ["openssl", *args],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+
+def test_tls_hostname_mismatch_fails():
+    """Wrong TLS hostname fails verification; SNI carries the request hostname."""
+    errors = []
+    tmp = tempfile.mkdtemp(prefix="s62-tls-")
+    try:
+        ca_key = os.path.join(tmp, "ca.key")
+        ca_crt = os.path.join(tmp, "ca.crt")
+        srv_key = os.path.join(tmp, "srv.key")
+        srv_csr = os.path.join(tmp, "srv.csr")
+        srv_crt = os.path.join(tmp, "srv.crt")
+        ext = os.path.join(tmp, "san.cnf")
+        with open(ext, "w", encoding="utf-8") as handle:
+            handle.write("subjectAltName=DNS:pin.example\n")
+        _openssl(
+            "req", "-x509", "-newkey", "rsa:2048", "-keyout", ca_key, "-out", ca_crt,
+            "-days", "1", "-nodes", "-subj", "/CN=Test CA",
+        )
+        _openssl(
+            "req", "-newkey", "rsa:2048", "-keyout", srv_key, "-out", srv_csr,
+            "-nodes", "-subj", "/CN=pin.example",
+        )
+        _openssl(
+            "x509", "-req", "-in", srv_csr, "-CA", ca_crt, "-CAkey", ca_key,
+            "-CAcreateserial", "-out", srv_crt, "-days", "1", "-extfile", ext,
+        )
+        seen_sni = []
+
+        class _TLSHandler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, format, *args):
+                return
+
+            def do_HEAD(self):
+                self.send_response(200)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+
+            do_GET = do_HEAD
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _TLSHandler)
+        server_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        server_ctx.load_cert_chain(srv_crt, srv_key)
+
+        def on_sni(sock, server_name, initial_ctx):
+            seen_sni.append(server_name)
+            return None
+
+        server_ctx.sni_callback = on_sni
+        server.socket = server_ctx.wrap_socket(server.socket, server_side=True)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        port = server.server_address[1]
+        client_ctx = ssl.create_default_context()
+        client_ctx.load_verify_locations(ca_crt)
+        conn = fresh.PinnedHTTPSConnection(
+            "wrong.example", ["127.0.0.1"], port=port, context=client_ctx, timeout=3
+        )
+        try:
+            conn.request("HEAD", "/")
+            errors.append("TLS_WRONG_HOST_ACCEPTED")
+            conn.close()
+        except ssl.SSLCertVerificationError:
+            pass
+        except (ssl.SSLError, OSError) as exc:
+            if "CERTIFICATE_VERIFY_FAILED" not in str(exc) and "certificate verify failed" not in str(exc).lower():
+                errors.append(f"TLS_UNEXPECTED_ERROR:{exc}")
+        if seen_sni and seen_sni[0] != "wrong.example":
+            errors.append(f"TLS_SNI:{seen_sni}")
+        if not seen_sni:
+            errors.append("TLS_SNI_MISSING")
+        server.shutdown()
+        server.server_close()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return {"passed": not errors, "errors": errors}
+
+
+def test_proxy_env_connects_only_to_pinned_443():
+    """https_proxy must not divert the TCP target from the pinned address on 443."""
+    errors = []
+    recorded = []
+    pinned = "93.184.216.34"
+
+    def rec_connect(self, address):
+        recorded.append(address)
+        raise OSError("refused")
+
+    env = os.environ.copy()
+    env["https_proxy"] = "http://10.255.255.1:8080"
+    env["HTTPS_PROXY"] = "http://10.255.255.1:8080"
+    env["http_proxy"] = "http://10.255.255.1:8080"
+    env["HTTP_PROXY"] = "http://10.255.255.1:8080"
+    env["all_proxy"] = "http://10.255.255.1:8080"
+    env["ALL_PROXY"] = "http://10.255.255.1:8080"
+    with mock.patch.dict(os.environ, env, clear=False), mock.patch(
+        "socket.getaddrinfo", return_value=_fake_addrinfo(pinned, 443)
+    ), mock.patch.object(socket.socket, "connect", rec_connect):
+        fresh.fetch_url_status("https://example.com/", timeout=1)
+    if not recorded:
+        errors.append("PROXY_NO_CONNECT")
+    for addr in recorded:
+        host = addr[0] if isinstance(addr, tuple) else addr
+        port = addr[1] if isinstance(addr, tuple) and len(addr) > 1 else None
+        if str(host) != pinned or port != 443:
+            errors.append(f"PROXY_NOT_PINNED_443:{addr}")
+    return {"passed": not errors, "errors": errors}
+
+
+def test_non_global_address_blocked():
+    """100.100.1.1 and 198.18.0.1 must fail production authorization."""
+    errors = []
+    for ip in ("100.100.1.1", "198.18.0.1"):
+        with mock.patch("socket.getaddrinfo", return_value=_fake_addrinfo(ip, 443)):
+            err = fresh.allow_production_url(f"https://nonglobal.example/")
+        if err is None:
+            errors.append(f"NON_GLOBAL_ALLOWED:{ip}")
+        if not fresh.ip_is_blocked(ipaddress.ip_address(ip)):
+            errors.append(f"NON_GLOBAL_NOT_BLOCKED:{ip}")
+    return {"passed": not errors, "errors": errors}
+
+
+def test_special_ranges_blocked():
+    """Azure IMDS, 6to4 anycast, NAT64, and IPv4-compatible forms stay blocked."""
+    errors = []
+    cases = (
+        "168.63.129.16",
+        "::ffff:168.63.129.16",
+        "192.88.99.2",
+        "64:ff9b::7f00:1",
+        "64:ff9b::a9fe:a9fe",
+        "::127.0.0.1",
+    )
+    for ip in cases:
+        with mock.patch("socket.getaddrinfo", return_value=_fake_addrinfo(ip, 443)):
+            err = fresh.allow_production_url("https://special.example/")
+        if err is None:
+            errors.append(f"SPECIAL_RANGE_ALLOWED:{ip}")
+    return {"passed": not errors, "errors": errors}
+
+
+def check_w4_hipaa_privacy_citations():
+    """SRF-L1-DEV-004 and SRF-L2-DEV-001 cite the Privacy Rule with no mismatch gap."""
+    errors = []
+    regs = json.load(open(os.path.join(val.ROOT, "data", "regulations.json"), encoding="utf-8"))
+    privacy = next((item for item in regs["items"] if item.get("id") == "hipaa-privacy-rule"), None)
+    if privacy is None:
+        errors.append("PRIVACY_RULE_MISSING")
+        return {"passed": False, "errors": errors}
+    if privacy.get("mapping_key") != "hipaa_privacy":
+        errors.append(f"PRIVACY_MAPPING_KEY:{privacy.get('mapping_key')}")
+    keys = [item.get("mapping_key") for item in regs["items"] if item.get("mapping_key")]
+    if len(keys) != len(set(keys)):
+        errors.append("MAPPING_KEY_NOT_UNIQUE")
+    catalog = json.load(
+        open(os.path.join(val.ROOT, "data", "standards", "standards.healthcare.generated.json"), encoding="utf-8")
+    )
+    by_id = {
+        rec["control_id"]: rec
+        for rec in catalog["canonical"]["section_3"]["requirements"]
+    }
+    for cid in ("SRF-L1-DEV-004", "SRF-L2-DEV-001"):
+        rec = by_id.get(cid)
+        if rec is None:
+            errors.append(f"CONTROL_MISSING:{cid}")
+            continue
+        drivers = rec.get("parent_driver") or []
+        privacy_drivers = [d for d in drivers if d.get("id") == "hipaa-privacy-rule"]
+        if not privacy_drivers:
+            errors.append(f"PRIVACY_CITE_MISSING:{cid}")
+        if any(d.get("id") == "hipaa-security-rule" for d in drivers if "164.502" in str(d.get("citation") or "") or "164.514" in str(d.get("citation") or "")):
+            errors.append(f"SECURITY_RULE_STILL_CITED:{cid}")
+        for d in privacy_drivers:
+            if "registry_entry_mismatch" in (d.get("gaps") or []):
+                errors.append(f"DRIVER_MISMATCH_GAP:{cid}")
+        if "registry_entry_mismatch" in (rec.get("gaps") or []):
+            errors.append(f"REQ_MISMATCH_GAP:{cid}")
     return {"passed": not errors, "errors": errors}
 
 
@@ -2193,6 +2433,11 @@ def main(argv=None):
     n3_g10 = check_n3_validator_g10_and_schema()
     m1_pin = check_m1_outbound_pinning()
     m2_addr = check_m2_hermetic_address_policy()
+    tls_host = test_tls_hostname_mismatch_fails()
+    proxy_pin = test_proxy_env_connects_only_to_pinned_443()
+    nonglobal = test_non_global_address_blocked()
+    special_ranges = test_special_ranges_blocked()
+    w4_hipaa = check_w4_hipaa_privacy_citations()
     m3_malformed = check_m3_malformed_replies()
     m4_notes = check_m4_manufacturing_notes_exact()
     m5_cli = check_m5_validator_cli_shape()
@@ -2262,6 +2507,11 @@ def main(argv=None):
         "n3_validator_g10_and_schema": n3_g10,
         "m1_outbound_pinning": m1_pin,
         "m2_hermetic_address_policy": m2_addr,
+        "tls_hostname_mismatch": tls_host,
+        "proxy_pinned_443": proxy_pin,
+        "non_global_address_blocked": nonglobal,
+        "special_ranges_blocked": special_ranges,
+        "w4_hipaa_privacy_citations": w4_hipaa,
         "m3_malformed_replies": m3_malformed,
         "m4_manufacturing_notes_exact": m4_notes,
         "m5_validator_cli_shape": m5_cli,
@@ -2296,6 +2546,11 @@ def main(argv=None):
             and n3_g10["passed"]
             and m1_pin["passed"]
             and m2_addr["passed"]
+            and tls_host["passed"]
+            and proxy_pin["passed"]
+            and nonglobal["passed"]
+            and special_ranges["passed"]
+            and w4_hipaa["passed"]
             and m3_malformed["passed"]
             and m4_notes["passed"]
             and m5_cli["passed"]
@@ -2334,6 +2589,11 @@ def main(argv=None):
         "n3_g05_g09_g10_s01": n3_g10["passed"],
         "m1_outbound_pinning": m1_pin["passed"],
         "m2_hermetic_address_policy": m2_addr["passed"],
+        "tls_hostname_mismatch": tls_host["passed"],
+        "proxy_pinned_443": proxy_pin["passed"],
+        "non_global_address_blocked": nonglobal["passed"],
+        "special_ranges_blocked": special_ranges["passed"],
+        "w4_hipaa_privacy_citations": w4_hipaa["passed"],
         "m3_malformed_replies": m3_malformed["passed"],
         "m4_manufacturing_notes_exact": m4_notes["passed"],
         "m5_validator_cli_shape": m5_cli["passed"],
@@ -2384,6 +2644,16 @@ def main(argv=None):
             print("FAILED m1 outbound pinning:", m1_pin)
         if not m2_addr["passed"]:
             print("FAILED m2 hermetic address policy:", m2_addr)
+        if not tls_host["passed"]:
+            print("FAILED tls hostname mismatch:", tls_host)
+        if not proxy_pin["passed"]:
+            print("FAILED proxy pinned 443:", proxy_pin)
+        if not nonglobal["passed"]:
+            print("FAILED non-global address blocked:", nonglobal)
+        if not special_ranges["passed"]:
+            print("FAILED special ranges blocked:", special_ranges)
+        if not w4_hipaa["passed"]:
+            print("FAILED w4 hipaa privacy citations:", w4_hipaa)
         if not m3_malformed["passed"]:
             print("FAILED m3 malformed replies:", m3_malformed)
         if not m4_notes["passed"]:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate export/roca-opencre-crosswalk.json from reviewed decisions.
+"""Generate export/roca-opencre-crosswalk.json and .csv from reviewed decisions.
 
 Same inputs give byte-identical output. Dates come from the pinned snapshot
 and reviewed decision records, never from the local clock.
@@ -20,7 +20,8 @@ if HERE not in sys.path:
 
 import roca_opencre_lib as lib  # noqa: E402
 
-OUT_REL = "export/roca-opencre-crosswalk.json"
+OUT_JSON_REL = "export/roca-opencre-crosswalk.json"
+OUT_CSV_REL = "export/roca-opencre-crosswalk.csv"
 
 
 def compare_or_write(rel: str, text: str, check: bool) -> bool:
@@ -54,18 +55,25 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="compare generated output with the committed file")
     args = parser.parse_args()
     doc = build()
-    text = lib.dump_pretty(doc)
-    drifted = compare_or_write(OUT_REL, text, args.check)
+    json_text = lib.dump_pretty(doc)
+    csv_text = lib.build_crosswalk_csv(doc)
+    drifted = []
+    if compare_or_write(OUT_JSON_REL, json_text, args.check):
+        drifted.append(OUT_JSON_REL)
+    if compare_or_write(OUT_CSV_REL, csv_text, args.check):
+        drifted.append(OUT_CSV_REL)
+    csv_rows = csv_text.count("\n") - 1
     if args.check and drifted:
-        print("FAIL: generated ROCA to OpenCRE crosswalk drifted: " + OUT_REL)
+        print("FAIL: generated ROCA to OpenCRE crosswalk drifted: " + ", ".join(drifted))
         return 1
     if args.check:
         print(
             f"OK: ROCA to OpenCRE crosswalk {len(doc['records'])} records, "
-            f"dataset_version={doc['dataset_version']}"
+            f"dataset_version={doc['dataset_version']}, csv_rows={csv_rows}"
         )
         return 0
-    print(f"Wrote {OUT_REL} ({len(doc['records'])} records).")
+    print(f"Wrote {OUT_JSON_REL} ({len(doc['records'])} records).")
+    print(f"Wrote {OUT_CSV_REL} ({csv_rows} data rows).")
     return 0
 
 

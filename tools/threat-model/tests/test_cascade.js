@@ -1206,7 +1206,9 @@ test("UI: cascade state does not sit on the owner line", () => {
 
 test("a placeholder owner is not shown or exported as verified", () => {
   assert.strictEqual(TM.statusWord({ record_status: "placeholder", placeholder: true }), "Placeholder");
+  assert.strictEqual(TM.nodeStatusWord({ record_status: "placeholder", placeholder: true }), "Example owner");
   assert.strictEqual(TM.statusWord({ record_status: "verified", placeholder: true, approved_by: "Bill Stout", approved_on: "2026-11-18" }), "Placeholder");
+  assert.strictEqual(TM.nodeStatusWord({ record_status: "verified", placeholder: true, approved_by: "Bill Stout", approved_on: "2026-11-18" }), "Example owner");
   assert.notStrictEqual(TM.statusWord({ record_status: "verified", placeholder: true, approved_by: "Bill Stout", approved_on: "2026-11-18" }), "Verified");
   const m = clone(example);
   const owner = m.components.filter((c) => c.owner && c.owner.placeholder)[0];
@@ -1215,7 +1217,7 @@ test("a placeholder owner is not shown or exported as verified", () => {
   owner.owner.approved_on = "2026-11-18";
   w.TM_UI.load(m);
   const node = w.document.querySelector('#graph .node[data-id="' + owner.id + '"]');
-  assert.ok(node.textContent.indexOf("Placeholder") >= 0, node.textContent);
+  assert.ok(node.textContent.indexOf("Example owner") >= 0, node.textContent);
   assert.ok(node.textContent.indexOf("Verified") < 0, node.textContent);
   w.document.querySelector('.tab[data-tab="export"]').click();
   const exported = JSON.parse(w.TM_EXPORT("json"));
@@ -1232,9 +1234,30 @@ test("a placeholder owner is not shown or exported as verified", () => {
     assert.notStrictEqual(TM.statusWord(c.owner), "Verified", c.id);
   });
   Array.prototype.forEach.call(w.document.querySelectorAll("#graph .node"), (g) => {
-    assert.ok(g.textContent.indexOf("Placeholder") >= 0, g.getAttribute("data-id"));
+    assert.ok(g.textContent.indexOf("Example owner") >= 0, g.getAttribute("data-id"));
     assert.ok(g.textContent.indexOf("Verified") < 0, g.getAttribute("data-id") + " " + g.textContent);
   });
+});
+
+test("graph boxes drop the duplicate placeholder suffix and label the owner as an example", () => {
+  w.TM_UI.load(example);
+  const banner = w.document.querySelector("header.page-hero .draft").textContent;
+  assert.ok(/Every owner is an example/.test(banner), banner);
+  assert.ok(banner.indexOf("\u2014") < 0 && banner.indexOf("\u2013") < 0, banner);
+  Array.prototype.forEach.call(w.document.querySelectorAll("#graph .node"), (g) => {
+    const owner = g.querySelector("text.nowner");
+    const status = g.querySelector("text.nstatus");
+    assert.ok(owner && status, g.getAttribute("data-id"));
+    assert.ok(!/\(placeholder/i.test(owner.textContent), g.getAttribute("data-id") + " " + owner.textContent);
+    assert.strictEqual(status.textContent, "Example owner", g.getAttribute("data-id"));
+  });
+  $("view-toggle").click();
+  Array.prototype.forEach.call(w.document.querySelectorAll("#list-view [data-lv-row]"), (row) => {
+    const cells = row.querySelectorAll("td");
+    assert.ok(!/\(placeholder/i.test(cells[2].textContent), row.getAttribute("data-lv-row") + " " + cells[2].textContent);
+    assert.ok(cells[3].textContent.indexOf("Placeholder") >= 0, row.getAttribute("data-lv-row") + " " + cells[3].textContent);
+  });
+  $("view-toggle").click();
 });
 
 test("a control-ownership gap stays visible on the canvas, in the drawer, and in the list", () => {

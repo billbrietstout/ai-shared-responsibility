@@ -252,6 +252,7 @@ jobs:
           python3 build/build_roca_opencre_crosswalk.py --check
           python3 build/validate_roca_opencre_crosswalk.py
           python3 build/test_roca_opencre_crosswalk.py
+          python3 build/test_s70_opencre_research_page.py
 
       - name: Site tool patterns (S40)
         run: node scripts/test_site_tool_patterns.js

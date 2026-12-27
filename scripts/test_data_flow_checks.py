@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import html
 import importlib.util
+import io
 import json
 import os
 import re
@@ -18,8 +19,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import urllib.error
 from datetime import date
 from pathlib import Path
+from unittest import mock
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -647,6 +650,97 @@ class FixtureCheckTest(unittest.TestCase):
             url="http://example.test/whitepapers.json",
         )
         self.assertTrue(any("could not fetch" in msg for msg in errors))
+
+    def _http_error(self, code, reason="Error"):
+        return urllib.error.HTTPError(
+            "https://raw.githubusercontent.com/example/repo/master/data/whitepapers.json",
+            code,
+            reason,
+            hdrs=None,
+            fp=io.BytesIO(b""),
+        )
+
+    def _ok_response(self, body=b'{"papers":[]}'):
+        resp = mock.MagicMock()
+        resp.status = 200
+        resp.read.return_value = body
+        resp.__enter__.return_value = resp
+        resp.__exit__.return_value = False
+        return resp
+
+    def test_fetch_export_retries_then_succeeds_on_502(self):
+        sleeps = []
+        side = [self._http_error(502, "Bad Gateway"), self._ok_response()]
+        with mock.patch("urllib.request.urlopen", side_effect=side) as opener:
+            result = fixture.fetch_export(
+                "https://raw.githubusercontent.com/example/repo/master/data/whitepapers.json",
+                timeout=5,
+                sleep=sleeps.append,
+            )
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(result.body, b'{"papers":[]}')
+        self.assertEqual(opener.call_count, 2)
+        self.assertEqual(sleeps, [fixture.RETRY_BACKOFF_SECONDS[0]])
+
+    def test_fetch_export_retries_then_succeeds_on_503(self):
+        sleeps = []
+        side = [self._http_error(503, "Service Unavailable"), self._ok_response()]
+        with mock.patch("urllib.request.urlopen", side_effect=side) as opener:
+            result = fixture.fetch_export(
+                "https://raw.githubusercontent.com/example/repo/master/data/whitepapers.json",
+                timeout=5,
+                sleep=sleeps.append,
+            )
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(opener.call_count, 2)
+        self.assertEqual(sleeps, [fixture.RETRY_BACKOFF_SECONDS[0]])
+
+    def test_fetch_export_retries_then_succeeds_on_504(self):
+        sleeps = []
+        side = [self._http_error(504, "Gateway Timeout"), self._ok_response()]
+        with mock.patch("urllib.request.urlopen", side_effect=side) as opener:
+            result = fixture.fetch_export(
+                "https://raw.githubusercontent.com/example/repo/master/data/whitepapers.json",
+                timeout=5,
+                sleep=sleeps.append,
+            )
+        self.assertEqual(result.status, "ok")
+        self.assertEqual(opener.call_count, 2)
+        self.assertEqual(sleeps, [fixture.RETRY_BACKOFF_SECONDS[0]])
+
+    def test_fetch_export_fails_after_max_retries(self):
+        sleeps = []
+        side = [
+            self._http_error(502, "Bad Gateway"),
+            self._http_error(503, "Service Unavailable"),
+            self._http_error(504, "Gateway Timeout"),
+        ]
+        with mock.patch("urllib.request.urlopen", side_effect=side) as opener:
+            result = fixture.fetch_export(
+                "https://raw.githubusercontent.com/example/repo/master/data/whitepapers.json",
+                timeout=5,
+                sleep=sleeps.append,
+            )
+        self.assertEqual(result.status, "error")
+        self.assertIn("HTTP 504", result.detail)
+        self.assertEqual(opener.call_count, fixture.MAX_EXPORT_ATTEMPTS)
+        self.assertEqual(len(sleeps), fixture.MAX_EXPORT_ATTEMPTS - 1)
+
+    def test_fetch_export_does_not_retry_404(self):
+        sleeps = []
+        with mock.patch(
+            "urllib.request.urlopen",
+            side_effect=self._http_error(404, "Not Found"),
+        ) as opener:
+            result = fixture.fetch_export(
+                "https://raw.githubusercontent.com/example/repo/master/data/whitepapers.json",
+                timeout=5,
+                sleep=sleeps.append,
+            )
+        self.assertEqual(result.status, "missing")
+        self.assertEqual(result.detail, "HTTP 404")
+        self.assertEqual(opener.call_count, 1)
+        self.assertEqual(sleeps, [])
 
 
 class SchemaAndCatalogTest(unittest.TestCase):

@@ -43,6 +43,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import date, datetime
@@ -57,6 +58,10 @@ _REPO_RE = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 _BRANCH_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 # Weekly monitor pass, plus a second week before CI fails.
 MAX_FIXTURE_AGE_DAYS = 14
+# raw.githubusercontent.com occasionally returns these for a live file.
+RETRYABLE_HTTP = frozenset({502, 503, 504})
+MAX_EXPORT_ATTEMPTS = 3
+RETRY_BACKOFF_SECONDS = (0.05, 0.15)
 
 
 class FetchResult:
@@ -362,18 +367,43 @@ def resolve_default_branch(repo: str, timeout: int) -> tuple[str | None, str]:
     return branch, ""
 
 
-def fetch_export(url: str, timeout: int) -> FetchResult:
-    req = urllib.request.Request(url, headers=_request_headers(url))
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return FetchResult("ok", resp.read(), f"HTTP {resp.status}")
-    except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return FetchResult("missing", None, f"HTTP {exc.code}")
-        return FetchResult("error", None, f"HTTP {exc.code} {exc.reason}")
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        reason = getattr(exc, "reason", exc)
-        return FetchResult("error", None, str(reason))
+def fetch_export(
+    url: str,
+    timeout: int,
+    *,
+    sleep=None,
+    attempts: int | None = None,
+) -> FetchResult:
+    """Fetch the monitor export. Retry short-lived 502/503/504 replies.
+
+    Non-retryable HTTP errors such as 404 fail on the first response.
+    `sleep` is injected by tests; production uses time.sleep.
+    """
+    sleeper = time.sleep if sleep is None else sleep
+    max_attempts = MAX_EXPORT_ATTEMPTS if attempts is None else attempts
+    if max_attempts < 1:
+        max_attempts = 1
+    last_error: FetchResult | None = None
+    for index in range(max_attempts):
+        req = urllib.request.Request(url, headers=_request_headers(url))
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return FetchResult("ok", resp.read(), f"HTTP {resp.status}")
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                return FetchResult("missing", None, f"HTTP {exc.code}")
+            last_error = FetchResult(
+                "error", None, f"HTTP {exc.code} {exc.reason}"
+            )
+            if exc.code in RETRYABLE_HTTP and index < max_attempts - 1:
+                delay_index = min(index, len(RETRY_BACKOFF_SECONDS) - 1)
+                sleeper(RETRY_BACKOFF_SECONDS[delay_index])
+                continue
+            return last_error
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            reason = getattr(exc, "reason", exc)
+            return FetchResult("error", None, str(reason))
+    return last_error or FetchResult("error", None, "retry exhausted")
 
 
 def load_fixture(path: Path) -> tuple[object | None, str | None]:

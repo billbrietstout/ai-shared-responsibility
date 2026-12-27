@@ -6,7 +6,9 @@ Open Common Requirement Enumeration (OpenCRE) Common Requirement Enumeration
 """
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import os
 import re
@@ -18,7 +20,7 @@ from obligation_kind import citation_pattern, current_obligation as instrument_c
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-DATASET_VERSION = "1.0.0"
+DATASET_VERSION = "1.1.0"
 SCHEMA_VERSION = "1.0.0"
 OPENCRE_SNAPSHOT_ID = "2026-12-26"
 OPENCRE_SNAPSHOT_TAG = "v3.0.4"
@@ -144,16 +146,16 @@ SCOPE_NOTE = (
     "obligations and controls to Open Common Requirement Enumeration (OpenCRE) "
     "Common Requirement Enumeration (CRE) identifiers. Mapping only; no "
     "accountability. Risks stay indirect through linked controls and obligations. "
-    "Proposed links are unverified. Derived standard bridges use verified mappings "
-    "only. Correspondence claims are site-synthesized and are not Coalition for "
-    "Secure AI (CoSAI) or OpenCRE statements. Linked standard section text is not "
-    "republished."
+    "Wave 1 links are verified. Proposed links are unverified. Derived standard "
+    "bridges use verified mappings only. Correspondence claims are site-synthesized "
+    "and are not Coalition for Secure AI (CoSAI) or OpenCRE statements. Linked "
+    "standard section text is not republished."
 )
 
 CHANGELOG = [
     {
         "date": "2026-12-26",
-        "version": DATASET_VERSION,
+        "version": "1.0.0",
         "change_type": "major",
         "summary": (
             "Initial ROCA to OpenCRE crosswalk covering 513 obligation and control "
@@ -161,7 +163,19 @@ CHANGELOG = [
             "unmapped_pending_review. Proposed links, when present, are unverified. "
             "Mapping only; no accountability."
         ),
-    }
+    },
+    {
+        "date": "2026-12-26",
+        "version": "1.1.0",
+        "change_type": "minor",
+        "summary": (
+            "Wave 1 promotion: 252 verified CRE links across 147 records "
+            "(0 exact, 2 broader, 15 narrower, 235 related; 61 hybrid, "
+            "191 curated_semantic; 98 shared-standard anchors). "
+            "27 records remain unmapped_no_cre_fit. 339 Wave 2 records "
+            "stay unmapped_pending_review. Mapping only; no accountability."
+        ),
+    },
 ]
 
 
@@ -1103,3 +1117,99 @@ def retired_live_errors(decision, sources) -> list[dict]:
             errors.append(error("E_RETIRED_LINK_LIVE", "live mapping names a CRE absent from the pinned snapshot"))
             errors.append(error("E_CRE_ID_UNKNOWN", "live mapping cre_id is not in the pinned compact catalog"))
     return errors
+
+
+CSV_COLUMNS = (
+    "source_type",
+    "source_id",
+    "source_title",
+    "instrument_id",
+    "lifecycle_state",
+    "current_obligation",
+    "mapping_status",
+    "cre_id",
+    "cre_name",
+    "relation_type",
+    "match_method",
+    "review_status",
+    "verified_by",
+    "verified_on",
+    "anchor_standard_names",
+    "anchor_section_ids",
+    "via_controls",
+    "decision_note",
+)
+CSV_LIST_SEP = "|"
+
+
+def csv_cell(value) -> str:
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    return str(value)
+
+
+def aligned_anchor_fields(mapping: dict | None) -> tuple[str, str, str]:
+    """Join shared-standard anchors in stored order, keeping empty positions aligned."""
+    if not mapping:
+        return "", "", ""
+    standards = mapping.get("shared_standards") or []
+    if not standards:
+        return "", "", ""
+    names = []
+    sections = []
+    vias = []
+    for item in standards:
+        names.append(csv_cell(item.get("standard_name")))
+        sections.append(csv_cell(item.get("standard_section_id")))
+        vias.append(csv_cell(item.get("via_control")))
+    return (
+        CSV_LIST_SEP.join(names),
+        CSV_LIST_SEP.join(sections),
+        CSV_LIST_SEP.join(vias),
+    )
+
+
+def csv_row_from_record(record: dict, mapping: dict | None) -> list[str]:
+    names, sections, vias = aligned_anchor_fields(mapping)
+    current = record.get("current_obligation")
+    current_cell = csv_cell(current) if "current_obligation" in record else ""
+    return [
+        csv_cell(record.get("source_type")),
+        csv_cell(record.get("source_id")),
+        csv_cell(record.get("source_title")),
+        csv_cell(record.get("instrument_id")),
+        csv_cell(record.get("lifecycle_state")),
+        current_cell,
+        csv_cell(record.get("mapping_status")),
+        csv_cell((mapping or {}).get("cre_id")),
+        csv_cell((mapping or {}).get("cre_name")),
+        csv_cell((mapping or {}).get("relation_type")),
+        csv_cell((mapping or {}).get("match_method")),
+        csv_cell((mapping or {}).get("review_status")),
+        csv_cell((mapping or {}).get("verified_by")),
+        csv_cell((mapping or {}).get("verified_on")),
+        names,
+        sections,
+        vias,
+        csv_cell(record.get("decision_note")),
+    ]
+
+
+def build_crosswalk_csv(doc: dict) -> str:
+    """Flat analyst CSV: one row per CRE link, one row for each unmapped record."""
+    rows = []
+    for record in doc.get("records") or []:
+        mappings = record.get("mappings") or []
+        if mappings:
+            for mapping in mappings:
+                rows.append(csv_row_from_record(record, mapping))
+        else:
+            rows.append(csv_row_from_record(record, None))
+    rows.sort(key=lambda row: (row[0], row[1], row[7]))
+    buf = io.StringIO()
+    writer = csv.writer(buf, lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
+    writer.writerow(CSV_COLUMNS)
+    writer.writerows(rows)
+    return buf.getvalue()

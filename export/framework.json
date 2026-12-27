@@ -5,8 +5,8 @@
   "srf_version": "1.0",
   "updated": "2026-09-02",
   "counts": {
-    "concepts": 755,
-    "relationships": 7771,
+    "concepts": 756,
+    "relationships": 7778,
     "definitions": 36
   },
   "concepts": [
@@ -547,10 +547,10 @@
     },
     {
       "id": "ext.framework.nistir-8605a",
-      "label": "NISTIR 8605A — Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
+      "label": "NISTIR 8605A Control Overlays for Securing AI Systems: Using and Fine-Tuning Predictive AI",
       "type": "framework",
       "subtype": null,
-      "url": "https://csrc.nist.gov/projects/cosis",
+      "url": "https://csrc.nist.gov/pubs/ir/8605/a/ipd",
       "source_kind": "catalog",
       "current_obligation": false
     },
@@ -668,6 +668,15 @@
       "type": "framework",
       "subtype": null,
       "url": "https://www.hhs.gov/hipaa/for-professionals/security/",
+      "source_kind": "binding",
+      "current_obligation": true
+    },
+    {
+      "id": "ext.framework.hipaa-privacy-rule",
+      "label": "HIPAA Privacy Rule",
+      "type": "framework",
+      "subtype": null,
+      "url": "https://www.hhs.gov/hipaa/for-professionals/privacy/",
       "source_kind": "binding",
       "current_obligation": true
     },
@@ -7025,6 +7034,42 @@
     },
     {
       "source": "ext.framework.hipaa-security-rule",
+      "rel": "applies_to_vertical",
+      "target": "srf.vertical.healthcare",
+      "source_of_truth": "derived+declared"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L1"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L2"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L3"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L4"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "maps_to_layer",
+      "target": "srf.layer.L5"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
+      "rel": "issued_in_jurisdiction",
+      "target": "srf.jurisdiction.us-federal"
+    },
+    {
+      "source": "ext.framework.hipaa-privacy-rule",
       "rel": "applies_to_vertical",
       "target": "srf.vertical.healthcare",
       "source_of_truth": "derived+declared"
