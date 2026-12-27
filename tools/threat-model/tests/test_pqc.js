@@ -407,8 +407,8 @@ test("worksheet lists every touchpoint for a 14-row example", async () => {
     assert.ok(heads.indexOf(label) >= 0, label);
   });
   assert.strictEqual(sheet.querySelectorAll(".pqc-blank").length, 14 * 5);
-  assert.ok(sheet.textContent.indexOf("Prototype. Every owner is a placeholder.") >= 0);
-  assert.ok(sheet.textContent.indexOf("Every owner is a placeholder.") >= 0);
+  assert.ok(sheet.textContent.indexOf("Prototype. Every owner is an example.") >= 0);
+  assert.ok(sheet.textContent.indexOf("Every owner is an example.") >= 0);
   const css = w.document.querySelector("style").textContent;
   assert.ok(css.indexOf("#pqc-sheet tr { break-inside: avoid; }") >= 0);
   assert.ok(css.indexOf("#pqc-sheet thead { display: table-header-group; }") >= 0);

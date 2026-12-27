@@ -100,7 +100,7 @@ if os.path.exists(ej) and os.path.exists(ey):
     xj = json.load(open(ej)); xy = yaml.safe_load(open(ey))
     check("prototype YAML export parses and equals its JSON export", xj == xy)
     check("prototype export equals the example", xj == j)
-    check("prototype export starts with the disclaimer", list(xj["system"].keys())[0] == "disclaimer" and open(ey).read().startswith("# Prototype. Every owner is a placeholder."))
+    check("prototype export starts with the disclaimer", list(xj["system"].keys())[0] == "disclaimer" and open(ey).read().startswith("# Prototype. Every owner is an example."))
     e = errors(xy); check("prototype export validates against the schema", not e, "; ".join(e[:5]))
 else:
     check("export files exist (run test_cascade.js first)", False, "missing out-export.*")
