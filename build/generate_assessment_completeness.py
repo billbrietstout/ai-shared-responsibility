@@ -52,8 +52,34 @@ ASSESSMENT_REQUIRED_FIELDS = (
     "record_type",
     "wp_id",
     "assessment_mode",
+    "assessment_basis",
+    "read_surface",
     "ev_basis",
+    "source_kind",
+    "origin_id",
+    "derived_from",
+    "ev",
+    "srf_layers",
+    "gap_areas",
+    "gap_index_addressed",
+    "gap_screen",
+    "recorded_by",
+    "assessor",
+    "validator",
+    "recorded_on",
+    "assessed_on",
+    "prompt_version",
+    "source_url",
+    "source_http_status",
+    "fetch_outcome",
+    "source_digest",
+    "digest_kind",
+    "source_version",
+    "extraction_digest",
     "validation_status",
+    "last_validated_at",
+    "revalidation_required",
+    "trigger_reason",
 )
 ASSESSMENT_MODES = frozenset(
     {
@@ -64,6 +90,18 @@ ASSESSMENT_MODES = frozenset(
         "triggered_revalidation",
     }
 )
+ASSESSMENT_BASIS_VALUES = frozenset({"extracted", "metadata"})
+READ_SURFACE_VALUES = frozenset(
+    {
+        "full_document",
+        "source_passages",
+        "existing_extraction",
+        "abstract_page",
+        "landing_page",
+        "inventory_row",
+        "none",
+    }
+)
 EV_BASIS_VALUES = frozenset(
     {
         "full-text-reviewed",
@@ -71,7 +109,79 @@ EV_BASIS_VALUES = frozenset(
         "abstract-only",
         "inventory-only",
         "not-opened",
-        None,
+    }
+)
+SOURCE_KIND_VALUES = frozenset(
+    {
+        "law-regulation",
+        "standard",
+        "framework-guidance",
+        "paper",
+        "talk",
+        "secondary-web-summary",
+    }
+)
+EV_VALUES = frozenset(
+    {"theoretical", "tested", "possibly_deployed", "deployed"}
+)
+SRF_LAYER_VALUES = frozenset({"L1", "L2", "L3", "L4", "L5"})
+GAP_INDEX_KEYS = (
+    "adversarial-ml",
+    "agent-identity",
+    "architectural-risk",
+    "data-security",
+    "decommissioning-availability",
+    "delegation-chains",
+    "emerging-risk-models",
+    "enterprise-readiness",
+    "ephemeral-execution",
+    "human-factors",
+    "human-oversight",
+    "incident-response",
+    "llm-appsec",
+    "mcp-security",
+    "observability",
+    "post-quantum-cryptography",
+    "red-teaming",
+    "risk-governance",
+    "shared-responsibility",
+    "supply-chain",
+    "supply-chain-provenance",
+    "untrusted-input",
+    "zero-standing-privilege",
+)
+GAP_INDEX_KEY_VALUES = frozenset(GAP_INDEX_KEYS)
+FETCH_OUTCOME_VALUES = frozenset(
+    {
+        "unchanged",
+        "content_changed",
+        "new_arxiv_version",
+        "permanent_redirect",
+        "temporary_redirect",
+        "bot_blocked_403",
+        "rate_limited_429",
+        "challenge_page",
+        "dynamic_html_noise",
+        "network_timeout_transient",
+        "server_error_transient",
+        "gone_unconfirmed",
+        "confirmed_gone_404_410",
+        "no_baseline",
+        "unsafe_url_refused",
+    }
+)
+DIGEST_KIND_VALUES = frozenset({"raw_bytes", "canonical_text"})
+TRIGGER_REASON_VALUES = frozenset(
+    {
+        "source_unreachable",
+        "redirect_to_different_document",
+        "content_changed",
+        "new_version",
+        "newly_cited",
+        "gap_promotion_check",
+        "batch_error",
+        "prompt_major_change",
+        "scheduled_sample",
     }
 )
 VALIDATION_STATUSES = frozenset(
@@ -82,6 +192,45 @@ VALIDATION_STATUSES = frozenset(
         "superseded",
         "unverifiable",
     }
+)
+VALIDATED_STATUSES = frozenset(
+    {"pass", "needs_update", "superseded", "unverifiable"}
+)
+ACTOR_TYPE_VALUES = frozenset({"human", "model"})
+GAP_SCREEN_OUTCOME_VALUES = frozenset(
+    {"covers", "partially_covers", "no_coverage", "inconclusive"}
+)
+GAP_SCREEN_METHOD_VALUES = frozenset(
+    {"full_read", "extraction_only", "abstract_only", "landing_page_only"}
+)
+ACTOR_REQUIRED_FIELDS = ("type", "name", "version")
+PROMPT_VERSION_REQUIRED_FIELDS = ("semver", "sha256")
+GAP_SCREEN_ENTRY_REQUIRED_FIELDS = (
+    "gap_index_key",
+    "outcome",
+    "method",
+    "locator",
+)
+DENOMINATOR_REQUIRED_FIELDS = (
+    "total_included",
+    "screened_full_read",
+    "screened_extraction_only",
+    "screened_abstract_or_landing_only",
+    "not_screened",
+    "unverifiable",
+    "secondary_summary",
+    "metadata_only_unassessed",
+    "excluded_not_included",
+)
+SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+SOURCE_URL_RE = re.compile(r"^https://\S+$")
+TIMESTAMP_RE = re.compile(
+    r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+)
+NON_WS_RE = re.compile(r"\S")
+ACTOR_NAME_RE = re.compile(
+    r"^(?!.*(?<![A-Za-z])(?:[Aa][Uu][Tt][Oo]|[Ss][Yy][Ss][Tt][Ee][Mm])"
+    r"(?![A-Za-z]))(?=.*\S).+$"
 )
 HELD_FIELD_NAME = "working_" + "internal_gap_status"
 
@@ -112,7 +261,7 @@ OUTPUT_FIELD_ORDER = (
 )
 
 
-class CompletenessError(Exception):
+class CompletenessError(ValueError):
     """Fail-closed generator error."""
 
 
@@ -244,6 +393,33 @@ def is_extracted(paper: dict) -> bool:
     return False
 
 
+def json_type_name(value: object) -> str:
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, int):
+        return "integer"
+    if isinstance(value, float):
+        return "number"
+    if isinstance(value, str):
+        return "string"
+    if isinstance(value, list):
+        return "list"
+    if isinstance(value, dict):
+        return "object"
+    return type(value).__name__
+
+
+def is_json_int(value: object) -> bool:
+    """True for JSON integers. Python bool is a subclass of int and must not pass."""
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def canonical_item(value: object) -> str:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+
+
 def require_assessment_field(record: dict, key: str, rel: str):
     """Required fields must be present. Missing keys must not fall back."""
     if key not in record:
@@ -251,38 +427,923 @@ def require_assessment_field(record: dict, key: str, rel: str):
     return record[key]
 
 
-def validate_assessment_record(record: object, wp_id: str, rel: str) -> dict:
-    """Require an S59 paper_assessment object with allowed enum values."""
+def require_exact_keys(
+    obj: dict, rel: str, required: tuple[str, ...], *, where: str | None = None
+) -> None:
+    allowed = frozenset(required)
+    prefix = f"{rel} {where}" if where else rel
+    for key in required:
+        if key not in obj:
+            raise CompletenessError(f"{prefix} is missing required field {key}")
+    extra = [key for key in obj if key not in allowed]
+    if extra:
+        raise CompletenessError(f"{prefix} has unknown field {extra[0]}")
+
+
+def require_string(
+    value: object,
+    field: str,
+    rel: str,
+    *,
+    allow_null: bool = False,
+    pattern: re.Pattern[str] | None = None,
+    min_length: int | None = None,
+    max_length: int | None = None,
+    require_non_ws: bool = False,
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be a string, not null")
+    if not isinstance(value, str):
+        raise CompletenessError(
+            f"{rel} {field} must be a string, not {json_type_name(value)}"
+        )
+    if min_length is not None and len(value) < min_length:
+        raise CompletenessError(
+            f"{rel} {field} is shorter than {min_length} characters"
+        )
+    if max_length is not None and len(value) > max_length:
+        raise CompletenessError(
+            f"{rel} {field} is longer than {max_length} characters"
+        )
+    if require_non_ws and NON_WS_RE.search(value) is None:
+        raise CompletenessError(
+            f"{rel} {field} must contain a non-space character"
+        )
+    if pattern is not None and pattern.fullmatch(value) is None:
+        raise CompletenessError(
+            f"{rel} {field} {value!r} does not match the required pattern"
+        )
+
+
+def require_enum(
+    value: object,
+    field: str,
+    rel: str,
+    allowed: frozenset,
+    *,
+    allow_null: bool = False,
+) -> None:
+    """Check type before membership so a list or dict raises CompletenessError, not TypeError."""
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} {value!r} is not allowed")
+    if not isinstance(value, str):
+        raise CompletenessError(
+            f"{rel} {field} must be a string, not {json_type_name(value)}"
+        )
+    if value not in allowed:
+        raise CompletenessError(f"{rel} {field} {value!r} is not allowed")
+
+
+def require_bool(value: object, field: str, rel: str) -> None:
+    if not isinstance(value, bool):
+        raise CompletenessError(
+            f"{rel} {field} must be a boolean, not {json_type_name(value)}"
+        )
+
+
+def require_int(
+    value: object,
+    field: str,
+    rel: str,
+    *,
+    allow_null: bool = False,
+    minimum: int | None = None,
+    maximum: int | None = None,
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be an integer, not null")
+    if not is_json_int(value):
+        raise CompletenessError(
+            f"{rel} {field} must be an integer, not {json_type_name(value)}"
+        )
+    if minimum is not None and value < minimum:
+        raise CompletenessError(f"{rel} {field} {value} is below {minimum}")
+    if maximum is not None and value > maximum:
+        raise CompletenessError(f"{rel} {field} {value} is above {maximum}")
+
+
+def require_array(
+    value: object,
+    field: str,
+    rel: str,
+    *,
+    allow_null: bool = False,
+    min_items: int | None = None,
+    max_items: int | None = None,
+    unique: bool = False,
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be an array, not null")
+    if not isinstance(value, list):
+        raise CompletenessError(
+            f"{rel} {field} must be an array, not {json_type_name(value)}"
+        )
+    if min_items is not None and len(value) < min_items:
+        raise CompletenessError(
+            f"{rel} {field} has fewer than {min_items} items"
+        )
+    if max_items is not None and len(value) > max_items:
+        raise CompletenessError(
+            f"{rel} {field} has more than {max_items} items"
+        )
+    if unique:
+        encoded = [canonical_item(item) for item in value]
+        if len(encoded) != len(set(encoded)):
+            raise CompletenessError(f"{rel} {field} has duplicate items")
+
+
+def require_object(
+    value: object, field: str, rel: str, *, allow_null: bool = False
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be an object, not null")
+    if not isinstance(value, dict):
+        raise CompletenessError(
+            f"{rel} {field} must be an object, not {json_type_name(value)}"
+        )
+
+
+def require_null(value: object, field: str, rel: str) -> None:
+    if value is not None:
+        raise CompletenessError(f"{rel} {field} must be null")
+
+
+def require_not_null(value: object, field: str, rel: str) -> None:
+    if value is None:
+        raise CompletenessError(f"{rel} {field} must not be null")
+
+
+def require_date(
+    value: object,
+    field: str,
+    rel: str,
+    *,
+    allow_null: bool = False,
+    calendar: bool = False,
+) -> None:
+    require_string(value, field, rel, allow_null=allow_null, pattern=DATE_RE)
+    if value is None:
+        return
+    if calendar:
+        try:
+            datetime.strptime(value, "%Y-%m-%d")
+        except ValueError as exc:
+            raise CompletenessError(
+                f"{rel} {field} {value!r} is not a real calendar date"
+            ) from exc
+
+
+def require_timestamp(
+    value: object, field: str, rel: str, *, allow_null: bool = False
+) -> None:
+    require_string(
+        value, field, rel, allow_null=allow_null, pattern=TIMESTAMP_RE
+    )
+    if value is None:
+        return
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError as exc:
+        raise CompletenessError(
+            f"{rel} {field} {value!r} is not a real timestamp"
+        ) from exc
+
+
+def require_sha256(
+    value: object, field: str, rel: str, *, allow_null: bool = False
+) -> None:
+    require_string(
+        value, field, rel, allow_null=allow_null, pattern=SHA256_RE
+    )
+
+
+def validate_actor(
+    value: object, field: str, rel: str, *, allow_null: bool = False
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be an object, not null")
+    require_object(value, field, rel)
+    require_exact_keys(value, rel, ACTOR_REQUIRED_FIELDS, where=field)
+    require_enum(value["type"], f"{field}.type", rel, ACTOR_TYPE_VALUES)
+    require_string(
+        value["name"],
+        f"{field}.name",
+        rel,
+        pattern=ACTOR_NAME_RE,
+        max_length=120,
+    )
+    version = value["version"]
+    if version is None:
+        if value["type"] == "model":
+            raise CompletenessError(
+                f"{rel} {field}.version must be a string for a model actor"
+            )
+        return
+    require_string(version, f"{field}.version", rel, max_length=80)
+    if value["type"] == "model" and NON_WS_RE.search(version) is None:
+        raise CompletenessError(
+            f"{rel} {field}.version must contain a non-space character "
+            "for a model actor"
+        )
+
+
+def validate_prompt_version(
+    value: object, field: str, rel: str, *, allow_null: bool = False
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be an object, not null")
+    require_object(value, field, rel)
+    require_exact_keys(value, rel, PROMPT_VERSION_REQUIRED_FIELDS, where=field)
+    require_string(value["semver"], f"{field}.semver", rel, pattern=SEMVER_RE)
+    require_sha256(value["sha256"], f"{field}.sha256", rel)
+
+
+def validate_gap_screen_entry(entry: object, field: str, rel: str) -> None:
+    if not isinstance(entry, dict):
+        raise CompletenessError(
+            f"{rel} {field} must be an object, not {json_type_name(entry)}"
+        )
+    require_exact_keys(entry, rel, GAP_SCREEN_ENTRY_REQUIRED_FIELDS, where=field)
+    require_enum(
+        entry["gap_index_key"],
+        f"{field}.gap_index_key",
+        rel,
+        GAP_INDEX_KEY_VALUES,
+    )
+    require_enum(
+        entry["outcome"], f"{field}.outcome", rel, GAP_SCREEN_OUTCOME_VALUES
+    )
+    require_enum(
+        entry["method"], f"{field}.method", rel, GAP_SCREEN_METHOD_VALUES
+    )
+    locator = entry["locator"]
+    if locator is None:
+        pass
+    elif not isinstance(locator, str):
+        raise CompletenessError(
+            f"{rel} {field}.locator must be a string, not {json_type_name(locator)}"
+        )
+    elif len(locator) > 300:
+        raise CompletenessError(
+            f"{rel} {field}.locator is longer than 300 characters"
+        )
+    outcome = entry["outcome"]
+    method = entry["method"]
+    if outcome in {"covers", "partially_covers"} and method == "full_read":
+        if (
+            not isinstance(locator, str)
+            or len(locator) < 1
+            or NON_WS_RE.search(locator) is None
+        ):
+            raise CompletenessError(
+                f"{rel} {field}.locator is required when outcome is "
+                f"{outcome} and method is full_read"
+            )
+
+
+def validate_gap_screen(
+    value: object,
+    field: str,
+    rel: str,
+    *,
+    allow_null: bool = False,
+    min_items: int | None = None,
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be an array, not null")
+    require_array(
+        value,
+        field,
+        rel,
+        min_items=min_items,
+        max_items=23,
+        unique=True,
+    )
+    keys: list[str] = []
+    for index, entry in enumerate(value):
+        validate_gap_screen_entry(entry, f"{field}[{index}]", rel)
+        keys.append(entry["gap_index_key"])
+    if len(keys) != len(set(keys)):
+        raise CompletenessError(f"{rel} {field} repeats a gap_index_key")
+    if min_items == 23 or len(value) == 23:
+        if set(keys) != GAP_INDEX_KEY_VALUES:
+            raise CompletenessError(
+                f"{rel} {field} must include each of the 23 gap index keys "
+                "exactly once"
+            )
+
+
+def validate_enum_array(
+    value: object,
+    field: str,
+    rel: str,
+    allowed: frozenset,
+    *,
+    allow_null: bool = False,
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be an array, not null")
+    require_array(value, field, rel, unique=True)
+    for index, item in enumerate(value):
+        require_enum(item, f"{field}[{index}]", rel, allowed)
+
+
+def validate_derived_from(
+    value: object, field: str, rel: str, *, allow_null: bool = False
+) -> None:
+    if value is None:
+        if allow_null:
+            return
+        raise CompletenessError(f"{rel} {field} must be an array, not null")
+    require_array(value, field, rel, min_items=1, unique=True)
+    for index, item in enumerate(value):
+        require_string(
+            item,
+            f"{field}[{index}]",
+            rel,
+            min_length=1,
+            require_non_ws=True,
+        )
+
+
+def validate_denominators(value: object, field: str, rel: str) -> None:
+    """Nested denominators object used by public gap_coverage records."""
+    require_object(value, field, rel)
+    require_exact_keys(value, rel, DENOMINATOR_REQUIRED_FIELDS, where=field)
+    for key in DENOMINATOR_REQUIRED_FIELDS:
+        require_int(value[key], f"{field}.{key}", rel, minimum=0)
+
+
+def validate_gap_coverage_record(record: object, rel: str) -> dict:
+    """Reject an invalid nested gap_coverage object (public coverage record)."""
     if not isinstance(record, dict):
         raise CompletenessError(f"{rel} is not a JSON object")
-    schema_version = require_assessment_field(record, "schema_version", rel)
+    coverage_required = (
+        "schema_version",
+        "record_type",
+        "claim_id",
+        "claim_version",
+        "claim_sha256",
+        "gap_index_key",
+        "statement_scope",
+        "predicate_version",
+        "input_manifest_sha256",
+        "inventory_identity_digest",
+        "coverage_state",
+        "completeness_state",
+        "denominators",
+        "unresolved_candidates",
+        "talks_screened",
+        "outside_searches",
+        "false_negative_mandatory_subjects",
+        "false_negative_mandatory_passed",
+        "false_negative_distinct_papers",
+        "failed_gates",
+        "owner_approval_ref",
+        "corpus_cutoff",
+        "computed_on",
+        "valid_through",
+        "display_status",
+        "public_wording",
+    )
+    require_exact_keys(record, rel, coverage_required)
+    require_string(
+        record["schema_version"], "schema_version", rel, pattern=None
+    )
+    if record["schema_version"] != SCHEMA_VERSION:
+        raise CompletenessError(
+            f"{rel} schema_version {record['schema_version']!r} is not "
+            f"{SCHEMA_VERSION}"
+        )
+    require_enum(
+        record["record_type"],
+        "record_type",
+        rel,
+        frozenset({"gap_coverage"}),
+    )
+    require_string(
+        record["claim_id"],
+        "claim_id",
+        rel,
+        pattern=re.compile(r"^GC-[a-z0-9-]+-[0-9]{3}$"),
+    )
+    require_int(record["claim_version"], "claim_version", rel, minimum=1)
+    require_sha256(record["claim_sha256"], "claim_sha256", rel)
+    require_enum(
+        record["gap_index_key"], "gap_index_key", rel, GAP_INDEX_KEY_VALUES
+    )
+    require_enum(
+        record["statement_scope"],
+        "statement_scope",
+        rel,
+        frozenset({"monitored_corpus_and_logged_searches"}),
+    )
+    require_enum(
+        record["predicate_version"],
+        "predicate_version",
+        rel,
+        frozenset({"s59-promotion/1.1.0"}),
+    )
+    require_sha256(
+        record["input_manifest_sha256"],
+        "input_manifest_sha256",
+        rel,
+        allow_null=True,
+    )
+    require_sha256(
+        record["inventory_identity_digest"], "inventory_identity_digest", rel
+    )
+    require_enum(
+        record["coverage_state"],
+        "coverage_state",
+        rel,
+        frozenset(
+            {
+                "unassessed_partial_corpus",
+                "no_coverage_found_in_assessed_corpus",
+                "coverage_found_in_assessed_corpus",
+                "verified_gap",
+            }
+        ),
+    )
+    require_enum(
+        record["completeness_state"],
+        "completeness_state",
+        rel,
+        frozenset({"not_started", "partial", "complete"}),
+    )
+    validate_denominators(record["denominators"], "denominators", rel)
+    require_int(
+        record["unresolved_candidates"], "unresolved_candidates", rel, minimum=0
+    )
+    require_int(
+        record["talks_screened"],
+        "talks_screened",
+        rel,
+        minimum=0,
+        maximum=14,
+    )
+    for key in (
+        "outside_searches",
+        "false_negative_mandatory_subjects",
+        "false_negative_mandatory_passed",
+        "false_negative_distinct_papers",
+    ):
+        require_int(record[key], key, rel, minimum=0)
+    require_array(record["failed_gates"], "failed_gates", rel, unique=True)
+    for index, item in enumerate(record["failed_gates"]):
+        require_string(
+            item,
+            f"failed_gates[{index}]",
+            rel,
+            min_length=1,
+            require_non_ws=True,
+        )
+    require_string(
+        record["owner_approval_ref"],
+        "owner_approval_ref",
+        rel,
+        allow_null=True,
+        min_length=1,
+        require_non_ws=True,
+    )
+    require_date(record["corpus_cutoff"], "corpus_cutoff", rel, calendar=True)
+    require_date(record["computed_on"], "computed_on", rel, calendar=True)
+    require_date(
+        record["valid_through"],
+        "valid_through",
+        rel,
+        allow_null=True,
+        calendar=True,
+    )
+    require_enum(
+        record["display_status"],
+        "display_status",
+        rel,
+        frozenset({"current", "stale", "superseded", "withdrawn"}),
+        allow_null=True,
+    )
+    require_string(
+        record["public_wording"],
+        "public_wording",
+        rel,
+        min_length=1,
+        require_non_ws=True,
+    )
+    if record["coverage_state"] == "verified_gap":
+        if record["completeness_state"] != "complete":
+            raise CompletenessError(
+                f"{rel} completeness_state must be complete for verified_gap"
+            )
+        if record["unresolved_candidates"] != 0:
+            raise CompletenessError(
+                f"{rel} unresolved_candidates must be 0 for verified_gap"
+            )
+        if record["talks_screened"] != 14:
+            raise CompletenessError(
+                f"{rel} talks_screened must be 14 for verified_gap"
+            )
+        if record["outside_searches"] < 1:
+            raise CompletenessError(
+                f"{rel} outside_searches must be at least 1 for verified_gap"
+            )
+        if record["false_negative_distinct_papers"] < 10:
+            raise CompletenessError(
+                f"{rel} false_negative_distinct_papers must be at least 10 "
+                "for verified_gap"
+            )
+        if record["failed_gates"]:
+            raise CompletenessError(
+                f"{rel} failed_gates must be empty for verified_gap"
+            )
+        require_sha256(
+            record["input_manifest_sha256"], "input_manifest_sha256", rel
+        )
+        require_string(
+            record["owner_approval_ref"],
+            "owner_approval_ref",
+            rel,
+            min_length=1,
+            require_non_ws=True,
+        )
+        require_date(
+            record["valid_through"], "valid_through", rel, calendar=True
+        )
+        require_enum(
+            record["display_status"],
+            "display_status",
+            rel,
+            frozenset({"current", "stale", "superseded", "withdrawn"}),
+        )
+        dens = record["denominators"]
+        for key in (
+            "not_screened",
+            "unverifiable",
+            "screened_extraction_only",
+            "screened_abstract_or_landing_only",
+            "metadata_only_unassessed",
+        ):
+            if dens[key] != 0:
+                raise CompletenessError(
+                    f"{rel} denominators.{key} must be 0 for verified_gap"
+                )
+    if record["coverage_state"] == "no_coverage_found_in_assessed_corpus":
+        if record["unresolved_candidates"] != 0:
+            raise CompletenessError(
+                f"{rel} unresolved_candidates must be 0 when no coverage "
+                "was found"
+            )
+        require_sha256(
+            record["input_manifest_sha256"], "input_manifest_sha256", rel
+        )
+    if record["completeness_state"] == "complete":
+        dens = record["denominators"]
+        if dens["not_screened"] != 0 or dens["unverifiable"] != 0:
+            raise CompletenessError(
+                f"{rel} denominators.not_screened and unverifiable must be 0 "
+                "when completeness_state is complete"
+            )
+    return record
+
+
+def same_actor(left: dict, right: dict) -> bool:
+    return (
+        left["type"] == right["type"]
+        and left["name"] == right["name"]
+        and left["version"] == right["version"]
+    )
+
+
+def check_paper_assessment_conditionals(record: dict, rel: str) -> None:
+    mode = record["assessment_mode"]
+    if mode == "metadata_only_pending":
+        for field in (
+            "assessor",
+            "validator",
+            "assessed_on",
+            "prompt_version",
+            "gap_areas",
+            "gap_index_addressed",
+            "gap_screen",
+            "srf_layers",
+            "ev_basis",
+            "last_validated_at",
+        ):
+            require_null(record[field], field, rel)
+        if record["validation_status"] != "not_validated":
+            raise CompletenessError(
+                f"{rel} validation_status must be not_validated for "
+                "metadata_only_pending"
+            )
+        if record["assessment_basis"] != "metadata":
+            raise CompletenessError(
+                f"{rel} assessment_basis must be metadata for "
+                "metadata_only_pending"
+            )
+    elif mode == "backfill_from_extraction":
+        for field in (
+            "assessor",
+            "prompt_version",
+            "assessed_on",
+            "gap_screen",
+        ):
+            require_null(record[field], field, rel)
+        if record["assessment_basis"] != "extracted":
+            raise CompletenessError(
+                f"{rel} assessment_basis must be extracted for "
+                "backfill_from_extraction"
+            )
+        if record["read_surface"] != "existing_extraction":
+            raise CompletenessError(
+                f"{rel} read_surface must be existing_extraction for "
+                "backfill_from_extraction"
+            )
+        if record["ev_basis"] not in {None, "passage-reviewed"}:
+            raise CompletenessError(
+                f"{rel} ev_basis must be passage-reviewed or null for "
+                "backfill_from_extraction"
+            )
+        require_not_null(record["extraction_digest"], "extraction_digest", rel)
+        require_sha256(record["extraction_digest"], "extraction_digest", rel)
+    elif mode == "full_fresh_read":
+        for field in (
+            "assessor",
+            "assessed_on",
+            "prompt_version",
+            "gap_areas",
+            "gap_index_addressed",
+            "srf_layers",
+            "source_digest",
+            "digest_kind",
+            "source_kind",
+        ):
+            require_not_null(record[field], field, rel)
+        if record["ev_basis"] != "full-text-reviewed":
+            raise CompletenessError(
+                f"{rel} ev_basis must be full-text-reviewed for full_fresh_read"
+            )
+        if record["read_surface"] != "full_document":
+            raise CompletenessError(
+                f"{rel} read_surface must be full_document for full_fresh_read"
+            )
+        validate_gap_screen(
+            record["gap_screen"], "gap_screen", rel, min_items=23
+        )
+    elif mode == "limited_read":
+        for field in (
+            "assessor",
+            "assessed_on",
+            "prompt_version",
+            "gap_screen",
+        ):
+            require_not_null(record[field], field, rel)
+        if record["ev_basis"] not in {
+            "passage-reviewed",
+            "abstract-only",
+            "inventory-only",
+            "not-opened",
+        }:
+            raise CompletenessError(
+                f"{rel} ev_basis {record['ev_basis']!r} is not allowed for "
+                "limited_read"
+            )
+    elif mode == "triggered_revalidation":
+        for field in (
+            "assessor",
+            "assessed_on",
+            "prompt_version",
+            "trigger_reason",
+            "ev_basis",
+        ):
+            require_not_null(record[field], field, rel)
+
+    if record["ev_basis"] != "full-text-reviewed":
+        gap_screen = record["gap_screen"]
+        if gap_screen is not None:
+            for index, entry in enumerate(gap_screen):
+                if entry["method"] == "full_read":
+                    raise CompletenessError(
+                        f"{rel} gap_screen[{index}].method full_read is only "
+                        "allowed when ev_basis is full-text-reviewed"
+                    )
+
+    if record["source_kind"] == "secondary-web-summary":
+        require_string(
+            record["origin_id"],
+            "origin_id",
+            rel,
+            min_length=1,
+            require_non_ws=True,
+        )
+        validate_derived_from(record["derived_from"], "derived_from", rel)
+
+    status = record["validation_status"]
+    if status == "not_validated":
+        require_null(record["validator"], "validator", rel)
+        require_null(record["last_validated_at"], "last_validated_at", rel)
+    elif status in VALIDATED_STATUSES:
+        require_not_null(record["validator"], "validator", rel)
+        require_not_null(record["last_validated_at"], "last_validated_at", rel)
+
+    assessor = record["assessor"]
+    validator = record["validator"]
+    if (
+        isinstance(assessor, dict)
+        and isinstance(validator, dict)
+        and same_actor(assessor, validator)
+    ):
+        raise CompletenessError(
+            f"{rel} validator must be a different party from assessor"
+        )
+
+
+def validate_assessment_record(record: object, wp_id: str, rel: str) -> dict:
+    """Require a full S59 paper_assessment object (all 32 canonical fields)."""
+    if not isinstance(record, dict):
+        raise CompletenessError(f"{rel} is not a JSON object")
+    require_exact_keys(record, rel, ASSESSMENT_REQUIRED_FIELDS)
+
+    schema_version = record["schema_version"]
+    if not isinstance(schema_version, str):
+        raise CompletenessError(
+            f"{rel} schema_version must be a string, not "
+            f"{json_type_name(schema_version)}"
+        )
     if schema_version != SCHEMA_VERSION:
         raise CompletenessError(
             f"{rel} schema_version {schema_version!r} is not {SCHEMA_VERSION}"
         )
-    record_type = require_assessment_field(record, "record_type", rel)
+    record_type = record["record_type"]
+    if not isinstance(record_type, str):
+        raise CompletenessError(
+            f"{rel} record_type must be a string, not "
+            f"{json_type_name(record_type)}"
+        )
     if record_type != PAPER_RECORD_TYPE:
         raise CompletenessError(
             f"{rel} record_type {record_type!r} is not {PAPER_RECORD_TYPE}"
         )
-    record_id = require_assessment_field(record, "wp_id", rel)
+    record_id = record["wp_id"]
+    require_string(record_id, "wp_id", rel, pattern=WP_ID_RE)
     if record_id != wp_id:
         raise CompletenessError(
             f"{rel} wp_id {record_id!r} does not match file name {wp_id}"
         )
-    mode = require_assessment_field(record, "assessment_mode", rel)
-    if mode not in ASSESSMENT_MODES:
-        raise CompletenessError(f"{rel} assessment_mode {mode!r} is not allowed")
-    ev_basis = require_assessment_field(record, "ev_basis", rel)
-    if ev_basis not in EV_BASIS_VALUES:
-        raise CompletenessError(f"{rel} ev_basis {ev_basis!r} is not allowed")
-    status = require_assessment_field(record, "validation_status", rel)
-    if status not in VALIDATION_STATUSES:
-        raise CompletenessError(
-            f"{rel} validation_status {status!r} is not allowed"
-        )
-    for key in ASSESSMENT_REQUIRED_FIELDS:
-        require_assessment_field(record, key, rel)
+
+    require_enum(
+        record["assessment_mode"], "assessment_mode", rel, ASSESSMENT_MODES
+    )
+    require_enum(
+        record["assessment_basis"],
+        "assessment_basis",
+        rel,
+        ASSESSMENT_BASIS_VALUES,
+    )
+    require_enum(
+        record["read_surface"], "read_surface", rel, READ_SURFACE_VALUES
+    )
+    require_enum(
+        record["ev_basis"], "ev_basis", rel, EV_BASIS_VALUES, allow_null=True
+    )
+    require_enum(
+        record["source_kind"],
+        "source_kind",
+        rel,
+        SOURCE_KIND_VALUES,
+        allow_null=True,
+    )
+    require_string(
+        record["origin_id"],
+        "origin_id",
+        rel,
+        allow_null=True,
+        min_length=1,
+        require_non_ws=True,
+    )
+    validate_derived_from(
+        record["derived_from"], "derived_from", rel, allow_null=True
+    )
+    require_enum(record["ev"], "ev", rel, EV_VALUES, allow_null=True)
+    validate_enum_array(
+        record["srf_layers"],
+        "srf_layers",
+        rel,
+        SRF_LAYER_VALUES,
+        allow_null=True,
+    )
+    validate_enum_array(
+        record["gap_areas"],
+        "gap_areas",
+        rel,
+        GAP_INDEX_KEY_VALUES,
+        allow_null=True,
+    )
+    validate_enum_array(
+        record["gap_index_addressed"],
+        "gap_index_addressed",
+        rel,
+        GAP_INDEX_KEY_VALUES,
+        allow_null=True,
+    )
+    validate_gap_screen(
+        record["gap_screen"], "gap_screen", rel, allow_null=True
+    )
+    validate_actor(record["recorded_by"], "recorded_by", rel)
+    validate_actor(record["assessor"], "assessor", rel, allow_null=True)
+    validate_actor(record["validator"], "validator", rel, allow_null=True)
+    require_date(record["recorded_on"], "recorded_on", rel, calendar=True)
+    require_date(
+        record["assessed_on"],
+        "assessed_on",
+        rel,
+        allow_null=True,
+        calendar=True,
+    )
+    validate_prompt_version(
+        record["prompt_version"], "prompt_version", rel, allow_null=True
+    )
+    require_string(
+        record["source_url"],
+        "source_url",
+        rel,
+        pattern=SOURCE_URL_RE,
+        max_length=2048,
+    )
+    require_int(
+        record["source_http_status"],
+        "source_http_status",
+        rel,
+        allow_null=True,
+        minimum=100,
+        maximum=599,
+    )
+    require_enum(
+        record["fetch_outcome"],
+        "fetch_outcome",
+        rel,
+        FETCH_OUTCOME_VALUES,
+        allow_null=True,
+    )
+    require_sha256(
+        record["source_digest"], "source_digest", rel, allow_null=True
+    )
+    require_enum(
+        record["digest_kind"],
+        "digest_kind",
+        rel,
+        DIGEST_KIND_VALUES,
+        allow_null=True,
+    )
+    require_string(
+        record["source_version"],
+        "source_version",
+        rel,
+        allow_null=True,
+        max_length=200,
+    )
+    require_sha256(
+        record["extraction_digest"], "extraction_digest", rel, allow_null=True
+    )
+    require_enum(
+        record["validation_status"],
+        "validation_status",
+        rel,
+        VALIDATION_STATUSES,
+    )
+    require_timestamp(
+        record["last_validated_at"],
+        "last_validated_at",
+        rel,
+        allow_null=True,
+    )
+    require_bool(record["revalidation_required"], "revalidation_required", rel)
+    require_enum(
+        record["trigger_reason"],
+        "trigger_reason",
+        rel,
+        TRIGGER_REASON_VALUES,
+        allow_null=True,
+    )
+
+    check_paper_assessment_conditionals(record, rel)
     return record
 
 
