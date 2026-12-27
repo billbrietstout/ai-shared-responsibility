@@ -1,7 +1,7 @@
 {
  "description": "Machine-readable data index for aisharedresponsibility.com. All files are static JSON served from /data/. Framework concepts (layers, personas, operating models) are defined in the CoSAI AI Shared Responsibility Framework v1.0.",
  "framework_reference": "https://aisharedresponsibility.com/framework/",
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "transfer_schemas": [
   {
    "schema_url": "https://aisharedresponsibility.com/schemas/deployment-context.schema.json",
@@ -237,7 +237,7 @@
    ],
    "record_count": 174,
    "hand_maintained": true,
-   "related_page": "https://aisharedresponsibility.com/framework/security-lifecycle/"
+   "related_page": "https://aisharedresponsibility.com/eval/opencre-crosswalk/"
   },
   {
    "file": "finance-controls.json",
@@ -1041,9 +1041,24 @@
    "url": "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.json",
    "schema_url": "https://aisharedresponsibility.com/schemas/roca-opencre-crosswalk.schema.json",
    "format": "json",
-   "description": "Generated Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk. Maps obligations and controls only (513 records). Wave 1 links are verified. Proposed links are unverified. Derived standard bridges use verified mappings only. Mapping only; no accountability.",
+   "description": "Generated Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk. Maps obligations and controls only (513 records). Wave 1 links are verified. Proposed links are unverified. Derived standard bridges use verified mappings only. Mapping only; no accountability. Live dataset version 1.1.0: 147 verified records with 252 verified links, 0 proposed, 27 unmapped_no_cre_fit, 339 unmapped_pending_review.",
    "record_count": 513,
-   "related_page": "https://aisharedresponsibility.com/framework/security-lifecycle/"
+   "related_page": "https://aisharedresponsibility.com/eval/opencre-crosswalk/"
+  },
+  {
+   "file": "export/roca-opencre-crosswalk.csv",
+   "url": "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.csv",
+   "format": "csv",
+   "description": "Flat analyst table of the live Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk, dataset version 1.1.0. One row per record and CRE link. Unmapped records have one row with empty link columns. Mapping only; no accountability.",
+   "record_count": 618,
+   "related_page": "https://aisharedresponsibility.com/eval/opencre-crosswalk/"
+  },
+  {
+   "file": "export/roca-opencre-retrieval-experiment.json",
+   "url": "https://aisharedresponsibility.com/export/roca-opencre-retrieval-experiment.json",
+   "format": "json",
+   "description": "Aggregate measurements from the historical offline ROCA to OpenCRE retrieval experiment of December 26, 2026. Status words describe the Wave 1 Rev 2A baseline before S69, not the live dataset version 1.1.0. Mapping only; no accountability.",
+   "related_page": "https://aisharedresponsibility.com/eval/opencre-crosswalk/"
   },
   {
    "file": "export/opencre-srf.json",
