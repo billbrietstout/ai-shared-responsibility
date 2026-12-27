@@ -112,13 +112,46 @@
         width: 100%;
         min-width: 0;
         margin-bottom: var(--sp-8);
+        -webkit-overflow-scrolling: touch;
       }
       .s70-scroll:focus-visible { box-shadow: var(--focus-ring); }
       .s70-table code {
         overflow-wrap: anywhere;
         word-break: break-all;
       }
-      .s70-table th, .s70-table td { overflow-wrap: anywhere; }
+      .s70-table th,
+      .s70-table td {
+        overflow-wrap: normal;
+        word-break: normal;
+      }
+      .s70-table th[scope="col"],
+      .s70-table .num,
+      .s70-table .s70-nowrap {
+        white-space: nowrap;
+      }
+      #inventory-table td:last-child,
+      #results-all-wave1 td,
+      #results-common-controls td,
+      #results-priority-obligations td,
+      #review-added td {
+        white-space: nowrap;
+      }
+      #inventory-table,
+      #snapshot-facts,
+      #instrument-counts,
+      #review-audit,
+      #bridge-summary,
+      #bridge-by-standard {
+        min-width: 28rem;
+      }
+      #review-added {
+        min-width: 52rem;
+      }
+      #results-all-wave1,
+      #results-common-controls,
+      #results-priority-obligations {
+        min-width: 90rem;
+      }
       .s70-scroll-hint {
         display: none;
         font-size: var(--text-xs);
@@ -818,7 +851,7 @@
             <p class="s70-file"><code>/export/roca-opencre-crosswalk.json</code></p>
             <p class="s70-file-meta">996637 bytes. SHA-256 <code class="s70-hash">a45c5a3a8f61ee8093ea39ce4afc29a1a786ee5a2a0fc358e4b8dbbde830ef8f</code></p>
             <p class="card__foot">
-              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.json" download="roca-opencre-crosswalk.json" aria-label="Download full crosswalk JSON, live dataset 1.1.0, roca-opencre-crosswalk.json">Download JSON</a>
+              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.json" download="roca-opencre-crosswalk.json" aria-label="Download JSON, full crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.json">Download JSON</a>
               <a href="/schemas/roca-opencre-crosswalk.schema.json">Schema</a>
             </p>
           </li>
@@ -829,7 +862,7 @@
             <p class="s70-file"><code>/export/roca-opencre-crosswalk.csv</code></p>
             <p class="s70-file-meta">106263 bytes. SHA-256 <code class="s70-hash">3924f011cbd791bc5a357fd7287627f5b08759ca7d770e43c784e31c1fb5eecd</code></p>
             <p class="card__foot">
-              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download flat crosswalk CSV, live dataset 1.1.0, roca-opencre-crosswalk.csv">Download CSV</a>
+              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.csv">Download CSV</a>
             </p>
           </li>
           <li class="card s70-download" data-artifact="experiment-json" data-status-scope="historical">
