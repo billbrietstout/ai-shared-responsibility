@@ -113,18 +113,68 @@ def main() -> int:
     check("coverage source_records is 513", doc["coverage_summary"]["source_records"] == 513)
     check("coverage obligations is 186", doc["coverage_summary"]["obligations"] == 186)
     check("coverage controls is 327", doc["coverage_summary"]["controls"] == 327)
+    by_status = doc["coverage_summary"]["by_status"]
     check(
-        "baseline status is unmapped_pending_review",
-        doc["coverage_summary"]["by_status"]["unmapped_pending_review"] == 513,
-        str(doc["coverage_summary"]["by_status"]),
+        "Wave 1 verified record count is 147",
+        by_status["verified"] == 147,
+        str(by_status),
+    )
+    check("Wave 1 proposed record count is 0", by_status["proposed"] == 0, str(by_status))
+    check(
+        "Wave 1 unmapped_no_cre_fit record count is 27",
+        by_status["unmapped_no_cre_fit"] == 27,
+        str(by_status),
     )
     check(
-        "by_source_type obligation pending is 186",
-        doc["coverage_summary"]["by_source_type"]["obligation"]["unmapped_pending_review"] == 186,
+        "Wave 2 unmapped_pending_review record count is 339",
+        by_status["unmapped_pending_review"] == 339,
+        str(by_status),
     )
     check(
-        "by_source_type control pending is 327",
-        doc["coverage_summary"]["by_source_type"]["control"]["unmapped_pending_review"] == 327,
+        "by_source_type obligation verified is 107",
+        doc["coverage_summary"]["by_source_type"]["obligation"]["verified"] == 107,
+    )
+    check(
+        "by_source_type obligation unmapped_no_cre_fit is 26",
+        doc["coverage_summary"]["by_source_type"]["obligation"]["unmapped_no_cre_fit"] == 26,
+    )
+    check(
+        "by_source_type obligation pending is 53",
+        doc["coverage_summary"]["by_source_type"]["obligation"]["unmapped_pending_review"] == 53,
+    )
+    check(
+        "by_source_type control verified is 40",
+        doc["coverage_summary"]["by_source_type"]["control"]["verified"] == 40,
+    )
+    check(
+        "by_source_type control unmapped_no_cre_fit is 1",
+        doc["coverage_summary"]["by_source_type"]["control"]["unmapped_no_cre_fit"] == 1,
+    )
+    check(
+        "by_source_type control pending is 286",
+        doc["coverage_summary"]["by_source_type"]["control"]["unmapped_pending_review"] == 286,
+    )
+    live_links = [
+        mapping
+        for rec in doc["records"]
+        for mapping in rec.get("mappings") or []
+    ]
+    check("Wave 1 verified link count is 252", len(live_links) == 252)
+    check("every live link is verified", all(m.get("review_status") == "verified" for m in live_links))
+    relation_counts = {}
+    method_counts = {}
+    for mapping in live_links:
+        relation_counts[mapping["relation_type"]] = relation_counts.get(mapping["relation_type"], 0) + 1
+        method_counts[mapping["match_method"]] = method_counts.get(mapping["match_method"], 0) + 1
+    check("relation_type exact is 0", relation_counts.get("exact", 0) == 0, str(relation_counts))
+    check("relation_type broader is 2", relation_counts.get("broader", 0) == 2, str(relation_counts))
+    check("relation_type narrower is 15", relation_counts.get("narrower", 0) == 15, str(relation_counts))
+    check("relation_type related is 235", relation_counts.get("related", 0) == 235, str(relation_counts))
+    check("match_method hybrid is 61", method_counts.get("hybrid", 0) == 61, str(method_counts))
+    check("match_method curated_semantic is 191", method_counts.get("curated_semantic", 0) == 191, str(method_counts))
+    check(
+        "shared-standard anchor object count is 98",
+        sum(len(m.get("shared_standards") or []) for m in live_links) == 98,
     )
     check("controls sort before obligations", doc["records"][0]["source_type"] == "control")
     check("last record is an obligation", doc["records"][-1]["source_type"] == "obligation")
@@ -369,7 +419,10 @@ def main() -> int:
     assert_code("E_DUPLICATE_CRE_LINK twice", e_dup_cre, "E_DUPLICATE_CRE_LINK")
 
     empty_mapped = copy.deepcopy(doc)
-    find_record(empty_mapped, "srf.control.common.SRF-COM-L1-001")["mapping_status"] = "proposed"
+    t = find_record(empty_mapped, "srf.control.common.SRF-COM-L1-001")
+    t["mapping_status"] = "proposed"
+    t["mappings"] = []
+    t["standard_bridges"] = []
     e_empty = lib.validate_crosswalk(empty_mapped, sources, pointer_index, crosswalk_validator)
     assert_code("E_EMPTY_MAPPINGS_WHEN_MAPPED proposed with []", e_empty, "E_EMPTY_MAPPINGS_WHEN_MAPPED")
 
@@ -601,7 +654,7 @@ def main() -> int:
     # Committed file checks
     committed = lib.load_json("export/roca-opencre-crosswalk.json")
     check("committed crosswalk has 513 records", len(committed["records"]) == 513)
-    check("committed dataset_version is 1.0.0", committed["dataset_version"] == "1.0.0")
+    check("committed dataset_version is 1.1.0", committed["dataset_version"] == "1.1.0")
     chk = run_cmd([sys.executable, os.path.join(HERE, "build_roca_opencre_crosswalk.py"), "--check"])
     check("builder --check passes", chk.returncode == 0, chk.stdout + chk.stderr)
     chk2 = run_cmd([sys.executable, os.path.join(HERE, "build_roca_opencre_crosswalk.py"), "--check"])
