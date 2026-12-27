@@ -16,6 +16,11 @@ import re
 import subprocess
 import sys
 
+if __package__:
+    from . import g10_formats
+else:
+    import g10_formats
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_REPO = os.path.dirname(HERE)
 
@@ -32,7 +37,7 @@ HELD_BASENAMES = (
 )
 HELD_DIR_PREFIX = ".github/research-index/"
 
-JSON_EXT = {".json", ".jsonl"}
+JSON_EXT = g10_formats.JSON_EXT | g10_formats.LINES_EXT
 HTML_JS_EXT = {".html", ".htm", ".js", ".mjs", ".cjs"}
 PYTHON_EXT = {".py"}
 PDF_EXT = {".pdf"}
@@ -54,7 +59,6 @@ TEXT_EXT = {
     ".ini",
     ".cfg",
     ".rst",
-    ".map",
     ".gitignore",
     ".gitattributes",
     ".editorconfig",
@@ -165,7 +169,7 @@ def strict_json_loads(text):
 def scan_json(rel, data):
     text = decode_utf8(rel, data)
     hits = []
-    if rel.lower().endswith(".jsonl"):
+    if ext_of(rel) in g10_formats.LINES_EXT:
         if not text.strip():
             return
         for i, line in enumerate(text.splitlines()):
@@ -434,6 +438,13 @@ def scan_file(repo, rel):
     if ext in JSON_EXT:
         scan_json(rel, data)
         return
+    # Add decoded inspection without skipping existing language/binary checks.
+    if looks_text(data):
+        try:
+            for document in g10_formats.extra_documents(ext, data.decode("utf-8")):
+                scan_json(rel, document.encode("utf-8"))
+        except (ValueError, RecursionError) as exc:
+            fail("G10_READ", f"JSON inspection failed for {rel}: {exc}")
     if ext in HTML_JS_EXT:
         scan_html_js(rel, data)
         return
