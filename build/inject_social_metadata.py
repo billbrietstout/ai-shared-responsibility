@@ -127,6 +127,8 @@ def extract_first_intro(src: str) -> str:
 
 
 def og_description(rel_path: str, src: str) -> str:
+    # Copy the page <meta name="description"> so regenerating social tags
+    # keeps copy such as the Threat Model "Every owner is an example." line.
     desc = extract_meta_description(src)
     if desc:
         return desc

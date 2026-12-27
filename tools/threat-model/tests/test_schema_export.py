@@ -318,5 +318,26 @@ for name in ("out-scoped-l2.json", "out-scoped-l5.json", "out-scoped-l5-saas.jso
         retire = [r for r in doc["layer_results"] if r["lifecycle_stage"] == "retire"][0]
         check("L5 retire row is Placeholder", retire.get("status") == "placeholder" and not retire.get("catalog_threat_id"))
 
+tm_html = open(os.path.join(D, "index.html"), encoding="utf-8").read()
+
+def meta_contents(html, attr, name):
+    found = []
+    for m in re.finditer(r"<meta\b[^>]*>", html, re.I):
+        tag = m.group(0)
+        if re.search(r'\b' + attr + r'=["\']' + re.escape(name) + r'["\']', tag, re.I):
+            cm = re.search(r'\bcontent=["\']([^"\']*)["\']', tag, re.I)
+            if cm:
+                found.append(cm.group(1))
+    return found
+
+for attr, name in (("name", "description"), ("property", "og:description"), ("name", "twitter:description")):
+    values = meta_contents(tm_html, attr, name)
+    if name == "twitter:description" and not values:
+        continue
+    check("page %s is present" % name, bool(values), name)
+    for value in values:
+        check(name + " says every owner is an example", "Every owner is an example." in value, value)
+        check(name + " does not say placeholder", "Every owner is a placeholder" not in value, value)
+
 print("\n%d failed" % fails)
 sys.exit(1 if fails else 0)
