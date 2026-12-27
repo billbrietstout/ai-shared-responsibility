@@ -288,17 +288,27 @@ def dumps(payload: dict) -> str:
 
 def contains_held_name(data: bytes) -> bool:
     needle = HELD_FIELD_NAME.encode("utf-8")
-    if needle in data:
+    if needle.lower() in data.lower():
         return True
     try:
-        text = data.decode("utf-8")
-    except UnicodeDecodeError:
-        return needle.lower() in data.lower()
-    return HELD_FIELD_NAME.casefold() in text.casefold()
+        from check_g10_served import strict_json_loads, walk_json
+    except ModuleNotFoundError:
+        from build.check_g10_served import strict_json_loads, walk_json
+    text = data.decode("utf-8")
+    if HELD_FIELD_NAME.casefold() in text.casefold():
+        return True
+    value = strict_json_loads(text)
+    hits = []
+    walk_json(value, hits)
+    return bool(hits)
 
 
 def reject_held(data: bytes, where: str) -> None:
-    if contains_held_name(data):
+    try:
+        held = contains_held_name(data)
+    except ValueError as exc:
+        raise CompletenessError(f"{where} is not unambiguous public JSON: {exc}") from exc
+    if held:
         raise CompletenessError(
             f"held working internal gap status name in {where}"
         )

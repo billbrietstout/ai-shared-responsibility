@@ -20,6 +20,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import generate_assessment_completeness as gen  # noqa: E402
+import s59_regression_fixtures as shared
 
 HELD = "working_" + "internal_gap_status"
 EMPTY_MANIFEST_SHA256 = (
@@ -646,6 +647,27 @@ class TestFailures(unittest.TestCase):
             ]
         )
         self.assertEqual(code, 1)
+
+    def test_shared_raw_and_semantic_cases(self):
+        for name, raw in shared.raw_cases().items():
+            with self.subTest(raw=name), tempfile.TemporaryDirectory() as tmp:
+                papers = [paper_row("WP-0616")]
+                monitor, sha = make_monitor(Path(tmp), papers, extra_files={
+                    "data/assessments/WP-0616.json": raw
+                })
+                if name == "clean":
+                    records, _ = gen.load_assessments(monitor, sha)
+                    self.assertIn("WP-0616", records)
+                else:
+                    with self.assertRaises(gen.CompletenessError):
+                        gen.load_assessments(monitor, sha)
+        for name, record in shared.semantic_cases().items():
+            with self.subTest(record=name):
+                if name == "clean":
+                    gen.validate_assessment_record(record, "WP-0616", ASSESS_REL)
+                else:
+                    with self.assertRaises(gen.CompletenessError):
+                        gen.validate_assessment_record(record, "WP-0616", ASSESS_REL)
 
     def test_held_name_in_assessment_file_rejected(self):
         tmp = Path(tempfile.mkdtemp(prefix="s59-g10-rec-"))
