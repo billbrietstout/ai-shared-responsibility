@@ -244,6 +244,8 @@ def classify(rel):
             return "tool", ["srf.concept.control"] + LAYERS
         if top == "controls" and len(seg) == 1: return "controls-reference", ["srf.concept.control"] + LAYERS
         return "tool", ["srf.framework.cosai-srf"] + LAYERS
+    if rel == "eval/opencre-crosswalk":
+        return "page", ["srf.framework.cosai-srf"]
     return "page", ["srf.framework.cosai-srf"]
 
 def canonical_id(rel):

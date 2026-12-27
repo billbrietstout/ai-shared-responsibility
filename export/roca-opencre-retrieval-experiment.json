@@ -1,0 +1,1098 @@
+{
+  "experiment": "S70 offline retrieval experiment: automated candidate retrieval versus reviewed Wave 1 Rev 2A ground truth",
+  "baseline": "develop@faf8aa27 read-only snapshot; OpenCRE v3.0.4 snapshot 2026-12-26",
+  "ground_truth_note": "Wave 1 Rev 2A links are reviewed proposals (review_status proposed). They are the best reviewed reference set available, pending Bill Stout sign-off.",
+  "metric_definitions": {
+    "unit": "Distinct (source_id, cre_id) pair.",
+    "micro_precision": "True positive pairs divided by all retrieved pairs.",
+    "micro_recall": "True positive pairs divided by all reviewed links.",
+    "micro_f1": "Harmonic mean of micro precision and micro recall.",
+    "record_hit_any_rate": "Mapped records with at least one retrieved CRE that is a reviewed link, divided by mapped records.",
+    "complete_recall_rate": "Mapped records for which every reviewed link was retrieved, divided by mapped records.",
+    "no_fit_false_positive_rate": "unmapped_no_cre_fit records with at least one retrieved candidate, divided by unmapped_no_cre_fit records. Lexical systems always return candidates, so this rate is expected to be high for them."
+  },
+  "inputs": {
+    "wave1/WAVE1-CANDIDATE-PROPOSALS-REV2A.json": {
+      "sha256": "ad19c1c61a14005d6f871ae31ee97bc8977150a7a4c2bdb39b9680846d94e7a9",
+      "bytes": 198723
+    },
+    "wave1/WAVE1-CANDIDATE-PROPOSALS.json": {
+      "sha256": "b0e1c0b6ed2315191c4a6695a6da0502d93496013cf25ee822841b2065a8d4d7",
+      "bytes": 155253
+    },
+    "wave1/WAVE1-CANDIDATE-PROPOSALS-REV2.json": {
+      "sha256": "d8fd487b54a5a1396904c44c2ea15fff9dd0426bef66d5bb32b097560adc5593",
+      "bytes": 199410
+    },
+    "wave1/src-develop/.github/opencre-crosswalk/candidates.json": {
+      "sha256": "58f00c0219a72545951a6c6ade87c1946fd96a82e33275213ab485bfab481d60",
+      "bytes": 1357302
+    },
+    "wave1/src-develop/export/opencre-compact.json": {
+      "sha256": "7aac916ffd3694850ccfac2bf00a406650069b0a02ee2d17cb50194467c43c35",
+      "bytes": 110847
+    },
+    "wave1/src-develop/export/opencre-enriched.json": {
+      "sha256": "2da617d0a306c131631696797e518fcf94bdada3c9eb4d145368d967d148eb2c",
+      "bytes": 2653042
+    },
+    "wave1/src-develop/export/roca-opencre-crosswalk.json": {
+      "sha256": "bd2276246825f7b2b5105f764fc086c7fe5a5f6684c7042c2a37b3af4d2971db",
+      "bytes": 254723
+    },
+    "wave1/src-develop/build/generate_roca_opencre_candidates.py": {
+      "sha256": "1f50b2f0f34f1c6feae6723c890dee85613cb31684ea73770b79978efdd7e8be",
+      "bytes": 8753
+    },
+    "wave1/src-develop/build/roca_opencre_lexical.mjs": {
+      "sha256": "31aa0331a76f8e840b2eda4ade3d23a90e6caf8428df551928c062631d01f47c",
+      "bytes": 4926
+    },
+    "wave1/src-develop/build/build_roca_opencre_crosswalk.py": {
+      "sha256": "b21494e7205fda92b431a77918580b8c95f73c9543509851505d025e00466fee",
+      "bytes": 2343
+    },
+    "wave1/src-develop/build/validate_roca_opencre_crosswalk.py": {
+      "sha256": "22a31d1c2bdec59e385d40585fa689532131f87e4c7d3c98163c69c8c13b9c3d",
+      "bytes": 2035
+    },
+    "wave1/src-develop/build/roca_opencre_lib.py": {
+      "sha256": "0a36c53692c1eeb01b13a1febc5224a29c9a890f253913d697d9639bcdefc671",
+      "bytes": 47109
+    }
+  },
+  "candidate_queue_structure": {
+    "candidate_rows_total": 3376,
+    "candidate_rows_by_method": {
+      "aicm_ccm_candidate": 7,
+      "lexical": 1690,
+      "obligation_via_control": 1271,
+      "shared_standard_citation": 408
+    },
+    "source_records_in_queue": 513,
+    "wave1_records_with_stored_lexical_rows": 68,
+    "wave1_records_with_anchor_rows": 106,
+    "wave1_records_with_both_lexical_and_anchor_rows": 0,
+    "wave1_aicm_rows": 1,
+    "lexical_stored_only_for_unanchored_records": true,
+    "lexical_rerun_reproduction_checked_records": 68,
+    "lexical_rerun_reproduction_mismatches": []
+  },
+  "dataset_inventory": {
+    "wave1_records": 174,
+    "wave1_controls": 41,
+    "wave1_obligations": 133,
+    "wave1_obligation_instruments": {
+      "australia-ai-ethics-principles": 2,
+      "canada-directive-adm": 2,
+      "china-genai-interim-measures": 2,
+      "cmmc-2-0": 22,
+      "eu-ai-act": 29,
+      "gdpr": 3,
+      "hipaa-security-rule": 5,
+      "korea-ai-basic-act": 2,
+      "nist-ai-rmf": 54,
+      "oecd-ai-principles": 4,
+      "sec-pda-conflicts": 1,
+      "sr-26-2": 5,
+      "uk-ai-regulation-white-paper": 2
+    },
+    "mapped_records": 147,
+    "mapped_controls": 40,
+    "mapped_obligations": 107,
+    "no_fit_records": 27,
+    "no_fit_controls": 1,
+    "no_fit_obligations": 26,
+    "reviewed_links": 252,
+    "reviewed_links_controls": 86,
+    "reviewed_links_obligations": 166,
+    "relation_type": {
+      "broader": 2,
+      "narrower": 15,
+      "related": 235
+    },
+    "match_method": {
+      "curated_semantic": 191,
+      "hybrid": 61
+    },
+    "h1_anchors": 98,
+    "h1_anchors_via_control": 38,
+    "review_status": {
+      "proposed": 252
+    },
+    "links_with_null_verified_fields": 252,
+    "distinct_cres_linked": 84,
+    "total_crosswalk_records": 513,
+    "wave2_pending_records": 339,
+    "wave2_pending_controls": 286,
+    "wave2_pending_obligations": 53,
+    "wave2_pending_obligation_instruments": {
+      "nist-sp-800-171": 15,
+      "omb-m-25-21": 15,
+      "omb-m-25-22": 14,
+      "onc-hti-1": 9
+    },
+    "live_develop_coverage_summary": {
+      "source_records": 513,
+      "obligations": 186,
+      "controls": 327,
+      "by_status": {
+        "verified": 0,
+        "proposed": 0,
+        "unmapped_no_cre_fit": 0,
+        "unmapped_pending_review": 513
+      },
+      "by_source_type": {
+        "obligation": {
+          "verified": 0,
+          "proposed": 0,
+          "unmapped_no_cre_fit": 0,
+          "unmapped_pending_review": 186
+        },
+        "control": {
+          "verified": 0,
+          "proposed": 0,
+          "unmapped_no_cre_fit": 0,
+          "unmapped_pending_review": 327
+        }
+      },
+      "standard_bridges": {}
+    },
+    "live_develop_dataset_version": "1.0.0",
+    "deprecated_non_current_obligations": [
+      "sec-pda-conflicts.investor-interest"
+    ],
+    "opencre_compact_records": 522,
+    "wave1_share_percent": 33.92,
+    "wave2_share_percent": 66.08
+  },
+  "review_audit": {
+    "gpt003_records_changed_rev1_to_rev2": 77,
+    "gpt003_records_unchanged": 97,
+    "gpt003_exception_rate": 0.442529,
+    "gpt003_exception_percent": 44.25,
+    "gpt003_links_added": 76,
+    "gpt003_links_removed": 17,
+    "gpt003_relation_type_changes": 24,
+    "gpt003_mapped_to_no_fit": 2,
+    "gpt003_no_fit_overturned_to_mapped": 6,
+    "rev1_exact_links": 12,
+    "rev1_exact_links_downgraded": 12,
+    "rev2_h1_anchors": 101,
+    "research_lead_records_changed_rev2_to_rev2a": [
+      "eu-ai-act.art-26",
+      "nist-ai-rmf.govern-1-5",
+      "nist-ai-rmf.map-1-1"
+    ],
+    "research_lead_h1_anchors_dropped": 3,
+    "research_lead_anchor_drop_rate_of_rev2_anchors": 0.029703,
+    "rev2_and_rev2a_links_identical": true
+  },
+  "systems": {
+    "A_exact_shared_standard_anchors": {
+      "definition": "Distinct (source_id, cre_id) pairs with candidate_method shared_standard_citation (controls) or obligation_via_control (obligations) in candidates.json.",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 777,
+          "true_positive_pairs": 63,
+          "false_positive_pairs": 714,
+          "false_negative_pairs": 189,
+          "micro_precision": 0.081081,
+          "micro_recall": 0.25,
+          "micro_f1": 0.122449,
+          "record_hit_any": 47,
+          "record_hit_any_rate": 0.319728,
+          "complete_recall_records": 17,
+          "complete_recall_rate": 0.115646,
+          "no_fit_records_with_candidate": 9,
+          "no_fit_false_positive_rate": 0.333333,
+          "no_fit_candidate_pairs": 43
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 182,
+          "true_positive_pairs": 40,
+          "false_positive_pairs": 142,
+          "false_negative_pairs": 46,
+          "micro_precision": 0.21978,
+          "micro_recall": 0.465116,
+          "micro_f1": 0.298507,
+          "record_hit_any": 26,
+          "record_hit_any_rate": 0.65,
+          "complete_recall_records": 9,
+          "complete_recall_rate": 0.225,
+          "no_fit_records_with_candidate": 1,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 1
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 595,
+          "true_positive_pairs": 23,
+          "false_positive_pairs": 572,
+          "false_negative_pairs": 143,
+          "micro_precision": 0.038655,
+          "micro_recall": 0.138554,
+          "micro_f1": 0.060446,
+          "record_hit_any": 21,
+          "record_hit_any_rate": 0.196262,
+          "complete_recall_records": 8,
+          "complete_recall_rate": 0.074766,
+          "no_fit_records_with_candidate": 8,
+          "no_fit_false_positive_rate": 0.307692,
+          "no_fit_candidate_pairs": 42
+        }
+      }
+    },
+    "A2_anchors_plus_aicm_ccm_candidates": {
+      "definition": "System A plus candidate_method aicm_ccm_candidate rows (AI Controls Matrix to Cloud Controls Matrix hits, held as candidates until reviewed equivalence).",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 778,
+          "true_positive_pairs": 63,
+          "false_positive_pairs": 715,
+          "false_negative_pairs": 189,
+          "micro_precision": 0.080977,
+          "micro_recall": 0.25,
+          "micro_f1": 0.12233,
+          "record_hit_any": 47,
+          "record_hit_any_rate": 0.319728,
+          "complete_recall_records": 17,
+          "complete_recall_rate": 0.115646,
+          "no_fit_records_with_candidate": 9,
+          "no_fit_false_positive_rate": 0.333333,
+          "no_fit_candidate_pairs": 43
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 183,
+          "true_positive_pairs": 40,
+          "false_positive_pairs": 143,
+          "false_negative_pairs": 46,
+          "micro_precision": 0.218579,
+          "micro_recall": 0.465116,
+          "micro_f1": 0.297397,
+          "record_hit_any": 26,
+          "record_hit_any_rate": 0.65,
+          "complete_recall_records": 9,
+          "complete_recall_rate": 0.225,
+          "no_fit_records_with_candidate": 1,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 1
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 595,
+          "true_positive_pairs": 23,
+          "false_positive_pairs": 572,
+          "false_negative_pairs": 143,
+          "micro_precision": 0.038655,
+          "micro_recall": 0.138554,
+          "micro_f1": 0.060446,
+          "record_hit_any": 21,
+          "record_hit_any_rate": 0.196262,
+          "complete_recall_records": 8,
+          "complete_recall_rate": 0.074766,
+          "no_fit_records_with_candidate": 8,
+          "no_fit_false_positive_rate": 0.307692,
+          "no_fit_candidate_pairs": 42
+        }
+      }
+    },
+    "B_stored_lexical_top1": {
+      "definition": "Lexical BM25 rows stored in candidates.json with rank <= 1. candidates.json stores lexical rows only for records without anchor candidates, so anchored Wave 1 records contribute no lexical candidates here.",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 68,
+          "true_positive_pairs": 13,
+          "false_positive_pairs": 55,
+          "false_negative_pairs": 239,
+          "micro_precision": 0.191176,
+          "micro_recall": 0.051587,
+          "micro_f1": 0.08125,
+          "record_hit_any": 13,
+          "record_hit_any_rate": 0.088435,
+          "complete_recall_records": 9,
+          "complete_recall_rate": 0.061224,
+          "no_fit_records_with_candidate": 18,
+          "no_fit_false_positive_rate": 0.666667,
+          "no_fit_candidate_pairs": 18
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 8,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 7,
+          "false_negative_pairs": 85,
+          "micro_precision": 0.125,
+          "micro_recall": 0.011628,
+          "micro_f1": 0.021277,
+          "record_hit_any": 1,
+          "record_hit_any_rate": 0.025,
+          "complete_recall_records": 0,
+          "complete_recall_rate": 0.0,
+          "no_fit_records_with_candidate": 0,
+          "no_fit_false_positive_rate": 0.0,
+          "no_fit_candidate_pairs": 0
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 60,
+          "true_positive_pairs": 12,
+          "false_positive_pairs": 48,
+          "false_negative_pairs": 154,
+          "micro_precision": 0.2,
+          "micro_recall": 0.072289,
+          "micro_f1": 0.106195,
+          "record_hit_any": 12,
+          "record_hit_any_rate": 0.11215,
+          "complete_recall_records": 9,
+          "complete_recall_rate": 0.084112,
+          "no_fit_records_with_candidate": 18,
+          "no_fit_false_positive_rate": 0.692308,
+          "no_fit_candidate_pairs": 18
+        }
+      }
+    },
+    "B_stored_lexical_top3": {
+      "definition": "Lexical BM25 rows stored in candidates.json with rank <= 3. candidates.json stores lexical rows only for records without anchor candidates, so anchored Wave 1 records contribute no lexical candidates here.",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 203,
+          "true_positive_pairs": 18,
+          "false_positive_pairs": 185,
+          "false_negative_pairs": 234,
+          "micro_precision": 0.08867,
+          "micro_recall": 0.071429,
+          "micro_f1": 0.079121,
+          "record_hit_any": 16,
+          "record_hit_any_rate": 0.108844,
+          "complete_recall_records": 14,
+          "complete_recall_rate": 0.095238,
+          "no_fit_records_with_candidate": 18,
+          "no_fit_false_positive_rate": 0.666667,
+          "no_fit_candidate_pairs": 54
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 24,
+          "true_positive_pairs": 1,
+          "false_positive_pairs": 23,
+          "false_negative_pairs": 85,
+          "micro_precision": 0.041667,
+          "micro_recall": 0.011628,
+          "micro_f1": 0.018182,
+          "record_hit_any": 1,
+          "record_hit_any_rate": 0.025,
+          "complete_recall_records": 0,
+          "complete_recall_rate": 0.0,
+          "no_fit_records_with_candidate": 0,
+          "no_fit_false_positive_rate": 0.0,
+          "no_fit_candidate_pairs": 0
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 179,
+          "true_positive_pairs": 17,
+          "false_positive_pairs": 162,
+          "false_negative_pairs": 149,
+          "micro_precision": 0.094972,
+          "micro_recall": 0.10241,
+          "micro_f1": 0.098551,
+          "record_hit_any": 15,
+          "record_hit_any_rate": 0.140187,
+          "complete_recall_records": 14,
+          "complete_recall_rate": 0.130841,
+          "no_fit_records_with_candidate": 18,
+          "no_fit_false_positive_rate": 0.692308,
+          "no_fit_candidate_pairs": 54
+        }
+      }
+    },
+    "B_stored_lexical_top5": {
+      "definition": "Lexical BM25 rows stored in candidates.json with rank <= 5. candidates.json stores lexical rows only for records without anchor candidates, so anchored Wave 1 records contribute no lexical candidates here.",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 337,
+          "true_positive_pairs": 20,
+          "false_positive_pairs": 317,
+          "false_negative_pairs": 232,
+          "micro_precision": 0.059347,
+          "micro_recall": 0.079365,
+          "micro_f1": 0.067912,
+          "record_hit_any": 18,
+          "record_hit_any_rate": 0.122449,
+          "complete_recall_records": 16,
+          "complete_recall_rate": 0.108844,
+          "no_fit_records_with_candidate": 18,
+          "no_fit_false_positive_rate": 0.666667,
+          "no_fit_candidate_pairs": 90
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 40,
+          "true_positive_pairs": 2,
+          "false_positive_pairs": 38,
+          "false_negative_pairs": 84,
+          "micro_precision": 0.05,
+          "micro_recall": 0.023256,
+          "micro_f1": 0.031746,
+          "record_hit_any": 2,
+          "record_hit_any_rate": 0.05,
+          "complete_recall_records": 1,
+          "complete_recall_rate": 0.025,
+          "no_fit_records_with_candidate": 0,
+          "no_fit_false_positive_rate": 0.0,
+          "no_fit_candidate_pairs": 0
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 297,
+          "true_positive_pairs": 18,
+          "false_positive_pairs": 279,
+          "false_negative_pairs": 148,
+          "micro_precision": 0.060606,
+          "micro_recall": 0.108434,
+          "micro_f1": 0.077754,
+          "record_hit_any": 16,
+          "record_hit_any_rate": 0.149533,
+          "complete_recall_records": 15,
+          "complete_recall_rate": 0.140187,
+          "no_fit_records_with_candidate": 18,
+          "no_fit_false_positive_rate": 0.692308,
+          "no_fit_candidate_pairs": 90
+        }
+      }
+    },
+    "B2_full_lexical_top1": {
+      "definition": "Apples-to-apples lexical BM25 top-1 computed for every Wave 1 record with the repository ranker build/roca_opencre_lexical.mjs and the same query text rule as build/generate_roca_opencre_candidates.py (control title + description; obligation title + summary).",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 174,
+          "true_positive_pairs": 38,
+          "false_positive_pairs": 136,
+          "false_negative_pairs": 214,
+          "micro_precision": 0.218391,
+          "micro_recall": 0.150794,
+          "micro_f1": 0.178404,
+          "record_hit_any": 38,
+          "record_hit_any_rate": 0.258503,
+          "complete_recall_records": 23,
+          "complete_recall_rate": 0.156463,
+          "no_fit_records_with_candidate": 27,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 27
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 41,
+          "true_positive_pairs": 6,
+          "false_positive_pairs": 35,
+          "false_negative_pairs": 80,
+          "micro_precision": 0.146341,
+          "micro_recall": 0.069767,
+          "micro_f1": 0.094488,
+          "record_hit_any": 6,
+          "record_hit_any_rate": 0.15,
+          "complete_recall_records": 3,
+          "complete_recall_rate": 0.075,
+          "no_fit_records_with_candidate": 1,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 1
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 133,
+          "true_positive_pairs": 32,
+          "false_positive_pairs": 101,
+          "false_negative_pairs": 134,
+          "micro_precision": 0.240602,
+          "micro_recall": 0.192771,
+          "micro_f1": 0.214047,
+          "record_hit_any": 32,
+          "record_hit_any_rate": 0.299065,
+          "complete_recall_records": 20,
+          "complete_recall_rate": 0.186916,
+          "no_fit_records_with_candidate": 26,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 26
+        }
+      }
+    },
+    "B2_full_lexical_top3": {
+      "definition": "Apples-to-apples lexical BM25 top-3 computed for every Wave 1 record with the repository ranker build/roca_opencre_lexical.mjs and the same query text rule as build/generate_roca_opencre_candidates.py (control title + description; obligation title + summary).",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 520,
+          "true_positive_pairs": 57,
+          "false_positive_pairs": 463,
+          "false_negative_pairs": 195,
+          "micro_precision": 0.109615,
+          "micro_recall": 0.22619,
+          "micro_f1": 0.147668,
+          "record_hit_any": 52,
+          "record_hit_any_rate": 0.353741,
+          "complete_recall_records": 32,
+          "complete_recall_rate": 0.217687,
+          "no_fit_records_with_candidate": 27,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 81
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 123,
+          "true_positive_pairs": 10,
+          "false_positive_pairs": 113,
+          "false_negative_pairs": 76,
+          "micro_precision": 0.081301,
+          "micro_recall": 0.116279,
+          "micro_f1": 0.095694,
+          "record_hit_any": 10,
+          "record_hit_any_rate": 0.25,
+          "complete_recall_records": 3,
+          "complete_recall_rate": 0.075,
+          "no_fit_records_with_candidate": 1,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 3
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 397,
+          "true_positive_pairs": 47,
+          "false_positive_pairs": 350,
+          "false_negative_pairs": 119,
+          "micro_precision": 0.118388,
+          "micro_recall": 0.283133,
+          "micro_f1": 0.166963,
+          "record_hit_any": 42,
+          "record_hit_any_rate": 0.392523,
+          "complete_recall_records": 29,
+          "complete_recall_rate": 0.271028,
+          "no_fit_records_with_candidate": 26,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 78
+        }
+      }
+    },
+    "B2_full_lexical_top5": {
+      "definition": "Apples-to-apples lexical BM25 top-5 computed for every Wave 1 record with the repository ranker build/roca_opencre_lexical.mjs and the same query text rule as build/generate_roca_opencre_candidates.py (control title + description; obligation title + summary).",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 863,
+          "true_positive_pairs": 69,
+          "false_positive_pairs": 794,
+          "false_negative_pairs": 183,
+          "micro_precision": 0.079954,
+          "micro_recall": 0.27381,
+          "micro_f1": 0.123767,
+          "record_hit_any": 59,
+          "record_hit_any_rate": 0.401361,
+          "complete_recall_records": 38,
+          "complete_recall_rate": 0.258503,
+          "no_fit_records_with_candidate": 27,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 135
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 205,
+          "true_positive_pairs": 14,
+          "false_positive_pairs": 191,
+          "false_negative_pairs": 72,
+          "micro_precision": 0.068293,
+          "micro_recall": 0.162791,
+          "micro_f1": 0.09622,
+          "record_hit_any": 13,
+          "record_hit_any_rate": 0.325,
+          "complete_recall_records": 4,
+          "complete_recall_rate": 0.1,
+          "no_fit_records_with_candidate": 1,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 5
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 658,
+          "true_positive_pairs": 55,
+          "false_positive_pairs": 603,
+          "false_negative_pairs": 111,
+          "micro_precision": 0.083587,
+          "micro_recall": 0.331325,
+          "micro_f1": 0.133496,
+          "record_hit_any": 46,
+          "record_hit_any_rate": 0.429907,
+          "complete_recall_records": 34,
+          "complete_recall_rate": 0.317757,
+          "no_fit_records_with_candidate": 26,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 130
+        }
+      }
+    },
+    "C_stored_candidate_queue_union": {
+      "definition": "All distinct (source_id, cre_id) pairs in candidates.json for the record, any candidate_method (anchors, obligation_via_control, aicm_ccm_candidate, lexical).",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 1115,
+          "true_positive_pairs": 83,
+          "false_positive_pairs": 1032,
+          "false_negative_pairs": 169,
+          "micro_precision": 0.074439,
+          "micro_recall": 0.329365,
+          "micro_f1": 0.121433,
+          "record_hit_any": 65,
+          "record_hit_any_rate": 0.442177,
+          "complete_recall_records": 33,
+          "complete_recall_rate": 0.22449,
+          "no_fit_records_with_candidate": 27,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 133
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 223,
+          "true_positive_pairs": 42,
+          "false_positive_pairs": 181,
+          "false_negative_pairs": 44,
+          "micro_precision": 0.188341,
+          "micro_recall": 0.488372,
+          "micro_f1": 0.271845,
+          "record_hit_any": 28,
+          "record_hit_any_rate": 0.7,
+          "complete_recall_records": 10,
+          "complete_recall_rate": 0.25,
+          "no_fit_records_with_candidate": 1,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 1
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 892,
+          "true_positive_pairs": 41,
+          "false_positive_pairs": 851,
+          "false_negative_pairs": 125,
+          "micro_precision": 0.045964,
+          "micro_recall": 0.246988,
+          "micro_f1": 0.077505,
+          "record_hit_any": 37,
+          "record_hit_any_rate": 0.345794,
+          "complete_recall_records": 23,
+          "complete_recall_rate": 0.214953,
+          "no_fit_records_with_candidate": 26,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 132
+        }
+      }
+    },
+    "C2_anchors_plus_aicm_plus_full_lexical_top5": {
+      "definition": "Union of System A2 anchor candidates and the full lexical BM25 top-5 for every Wave 1 record.",
+      "results": {
+        "all_wave1": {
+          "records": 174,
+          "mapped_records": 147,
+          "no_fit_records": 27,
+          "gold_links": 252,
+          "retrieved_pairs": 1606,
+          "true_positive_pairs": 121,
+          "false_positive_pairs": 1485,
+          "false_negative_pairs": 131,
+          "micro_precision": 0.075342,
+          "micro_recall": 0.480159,
+          "micro_f1": 0.130247,
+          "record_hit_any": 90,
+          "record_hit_any_rate": 0.612245,
+          "complete_recall_records": 54,
+          "complete_recall_rate": 0.367347,
+          "no_fit_records_with_candidate": 27,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 178
+        },
+        "common_controls": {
+          "records": 41,
+          "mapped_records": 40,
+          "no_fit_records": 1,
+          "gold_links": 86,
+          "retrieved_pairs": 368,
+          "true_positive_pairs": 48,
+          "false_positive_pairs": 320,
+          "false_negative_pairs": 38,
+          "micro_precision": 0.130435,
+          "micro_recall": 0.55814,
+          "micro_f1": 0.211454,
+          "record_hit_any": 32,
+          "record_hit_any_rate": 0.8,
+          "complete_recall_records": 13,
+          "complete_recall_rate": 0.325,
+          "no_fit_records_with_candidate": 1,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 6
+        },
+        "priority_obligations": {
+          "records": 133,
+          "mapped_records": 107,
+          "no_fit_records": 26,
+          "gold_links": 166,
+          "retrieved_pairs": 1238,
+          "true_positive_pairs": 73,
+          "false_positive_pairs": 1165,
+          "false_negative_pairs": 93,
+          "micro_precision": 0.058966,
+          "micro_recall": 0.439759,
+          "micro_f1": 0.103988,
+          "record_hit_any": 58,
+          "record_hit_any_rate": 0.542056,
+          "complete_recall_records": 41,
+          "complete_recall_rate": 0.383178,
+          "no_fit_records_with_candidate": 26,
+          "no_fit_false_positive_rate": 1.0,
+          "no_fit_candidate_pairs": 172
+        }
+      }
+    }
+  },
+  "curated_semantic_value_add": {
+    "C_stored_candidate_queue_union": {
+      "all_wave1": {
+        "reviewed_links": 252,
+        "links_not_in_queue": 169,
+        "share_not_in_queue": 0.670635,
+        "percent_not_in_queue": 67.06,
+        "missing_by_match_method": {
+          "curated_semantic": 169
+        },
+        "missing_by_relation_type": {
+          "broader": 1,
+          "narrower": 7,
+          "related": 161
+        }
+      },
+      "common_controls": {
+        "reviewed_links": 86,
+        "links_not_in_queue": 44,
+        "share_not_in_queue": 0.511628,
+        "percent_not_in_queue": 51.16,
+        "missing_by_match_method": {
+          "curated_semantic": 44
+        },
+        "missing_by_relation_type": {
+          "broader": 1,
+          "narrower": 2,
+          "related": 41
+        }
+      },
+      "priority_obligations": {
+        "reviewed_links": 166,
+        "links_not_in_queue": 125,
+        "share_not_in_queue": 0.753012,
+        "percent_not_in_queue": 75.3,
+        "missing_by_match_method": {
+          "curated_semantic": 125
+        },
+        "missing_by_relation_type": {
+          "narrower": 5,
+          "related": 120
+        }
+      }
+    },
+    "C2_anchors_plus_aicm_plus_full_lexical_top5": {
+      "all_wave1": {
+        "reviewed_links": 252,
+        "links_not_in_queue": 131,
+        "share_not_in_queue": 0.519841,
+        "percent_not_in_queue": 51.98,
+        "missing_by_match_method": {
+          "curated_semantic": 131
+        },
+        "missing_by_relation_type": {
+          "narrower": 5,
+          "related": 126
+        }
+      },
+      "common_controls": {
+        "reviewed_links": 86,
+        "links_not_in_queue": 38,
+        "share_not_in_queue": 0.44186,
+        "percent_not_in_queue": 44.19,
+        "missing_by_match_method": {
+          "curated_semantic": 38
+        },
+        "missing_by_relation_type": {
+          "narrower": 2,
+          "related": 36
+        }
+      },
+      "priority_obligations": {
+        "reviewed_links": 166,
+        "links_not_in_queue": 93,
+        "share_not_in_queue": 0.560241,
+        "percent_not_in_queue": 56.02,
+        "missing_by_match_method": {
+          "curated_semantic": 93
+        },
+        "missing_by_relation_type": {
+          "narrower": 3,
+          "related": 90
+        }
+      }
+    },
+    "A_exact_shared_standard_anchors": {
+      "all_wave1": {
+        "reviewed_links": 252,
+        "links_not_in_queue": 189,
+        "share_not_in_queue": 0.75,
+        "percent_not_in_queue": 75.0,
+        "missing_by_match_method": {
+          "curated_semantic": 189
+        },
+        "missing_by_relation_type": {
+          "broader": 2,
+          "narrower": 12,
+          "related": 175
+        }
+      },
+      "common_controls": {
+        "reviewed_links": 86,
+        "links_not_in_queue": 46,
+        "share_not_in_queue": 0.534884,
+        "percent_not_in_queue": 53.49,
+        "missing_by_match_method": {
+          "curated_semantic": 46
+        },
+        "missing_by_relation_type": {
+          "broader": 1,
+          "narrower": 4,
+          "related": 41
+        }
+      },
+      "priority_obligations": {
+        "reviewed_links": 166,
+        "links_not_in_queue": 143,
+        "share_not_in_queue": 0.861446,
+        "percent_not_in_queue": 86.14,
+        "missing_by_match_method": {
+          "curated_semantic": 143
+        },
+        "missing_by_relation_type": {
+          "broader": 1,
+          "narrower": 8,
+          "related": 134
+        }
+      }
+    },
+    "B2_full_lexical_top5": {
+      "all_wave1": {
+        "reviewed_links": 252,
+        "links_not_in_queue": 183,
+        "share_not_in_queue": 0.72619,
+        "percent_not_in_queue": 72.62,
+        "missing_by_match_method": {
+          "curated_semantic": 133,
+          "hybrid": 50
+        },
+        "missing_by_relation_type": {
+          "narrower": 7,
+          "related": 176
+        }
+      },
+      "common_controls": {
+        "reviewed_links": 86,
+        "links_not_in_queue": 72,
+        "share_not_in_queue": 0.837209,
+        "percent_not_in_queue": 83.72,
+        "missing_by_match_method": {
+          "curated_semantic": 38,
+          "hybrid": 34
+        },
+        "missing_by_relation_type": {
+          "narrower": 3,
+          "related": 69
+        }
+      },
+      "priority_obligations": {
+        "reviewed_links": 166,
+        "links_not_in_queue": 111,
+        "share_not_in_queue": 0.668675,
+        "percent_not_in_queue": 66.87,
+        "missing_by_match_method": {
+          "curated_semantic": 95,
+          "hybrid": 16
+        },
+        "missing_by_relation_type": {
+          "narrower": 4,
+          "related": 107
+        }
+      }
+    }
+  },
+  "hybrid_links": {
+    "hybrid_links": 61,
+    "hybrid_links_present_in_anchor_candidates": 61
+  },
+  "derived_standard_bridges_scratch_promotion": {
+    "distinct_bridge_tuples_cre_standard_section": 785,
+    "sum_of_per_record_bridge_rows": 2786,
+    "records_with_bridges": 146,
+    "distinct_cres_with_bridges": 81,
+    "wave1_links_whose_cre_has_upstream_pointers": 249,
+    "by_standard_distinct_tuples": {
+      "NIST 800-53 v5": 206,
+      "PCI DSS": 168,
+      "DevSecOps Maturity Model (DSOMM)": 122,
+      "ISO 27001": 66,
+      "CAPEC": 43,
+      "MITRE ATLAS": 26,
+      "OWASP AI Exchange": 25,
+      "NIST SSDF": 19,
+      "CWE": 18,
+      "Cloud Controls Matrix": 18,
+      "ENISA": 18,
+      "SAMM": 16,
+      "NIST AI 100-2": 14,
+      "ASVS": 7,
+      "ETSI": 6,
+      "OWASP Top 10 2021": 6,
+      "BIML": 3,
+      "OWASP Top10 for LLM": 3,
+      "OWASP Top10 for ML": 1
+    },
+    "coverage_summary_standard_bridges": {
+      "ASVS": 7,
+      "BIML": 3,
+      "CAPEC": 43,
+      "CWE": 18,
+      "Cloud Controls Matrix": 18,
+      "DevSecOps Maturity Model (DSOMM)": 122,
+      "ENISA": 18,
+      "ETSI": 6,
+      "ISO 27001": 66,
+      "MITRE ATLAS": 26,
+      "NIST 800-53 v5": 206,
+      "NIST AI 100-2": 14,
+      "NIST SSDF": 19,
+      "OWASP AI Exchange": 25,
+      "OWASP Top 10 2021": 6,
+      "OWASP Top10 for LLM": 3,
+      "OWASP Top10 for ML": 1,
+      "PCI DSS": 168,
+      "SAMM": 16
+    },
+    "promoted_links": 252,
+    "scratch_output_dataset_version": "1.0.0",
+    "scratch_output_coverage_by_status": {
+      "verified": 147,
+      "proposed": 0,
+      "unmapped_no_cre_fit": 27,
+      "unmapped_pending_review": 339
+    },
+    "scratch_output_sha256": "cc953d6140577b35f699747712d8eefbdc66825b1519adfd6bbfa236327df831",
+    "scratch_output_bytes": 995448,
+    "builder_and_validator": {
+      "build_exit": 0,
+      "build_stdout": "Wrote export/roca-opencre-crosswalk.json (513 records).",
+      "build_stderr": "",
+      "build_check_exit": 0,
+      "build_check_stdout": "OK: ROCA to OpenCRE crosswalk 513 records, dataset_version=1.0.0",
+      "validate_exit": 0,
+      "validate_stdout": "OK: decisions and crosswalk valid, 513 records, coverage={'verified': 147, 'proposed': 0, 'unmapped_no_cre_fit': 27, 'unmapped_pending_review': 339}",
+      "validate_stderr": ""
+    },
+    "pointer_provenance": {
+      "published_source": 2786
+    },
+    "note": "Scratch-only simulation. Promotion values are placeholders for measurement; no link is verified until Bill Stout signs off. The develop@faf8aa27 builder stamps dataset_version from its DATASET_VERSION constant.",
+    "records_with_bridges_control": 40,
+    "sum_of_per_record_bridge_rows_control": 797,
+    "records_with_bridges_obligation": 106,
+    "sum_of_per_record_bridge_rows_obligation": 1989
+  }
+}
