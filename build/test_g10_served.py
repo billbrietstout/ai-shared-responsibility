@@ -21,6 +21,7 @@ if HERE not in sys.path:
 
 import check_g10_served as g10  # noqa: E402
 import pra_test_fixtures as fx  # noqa: E402
+import s59_regression_fixtures as shared
 
 NEEDLE = fx.NEEDLE
 
@@ -37,6 +38,26 @@ def plant_and_scan(rel, data: bytes):
 
 class TestT23Plants(unittest.TestCase):
     """[T-23] Restricted name planted in many encodings and locations."""
+
+    def test_shared_g10_formats(self):
+        for rel, raw, reject in shared.format_cases():
+            with self.subTest(path=rel, payload=raw):
+                code, out = plant_and_scan(rel, raw.encode())
+                self.assertEqual(code, int(reject), out)
+                if reject:
+                    self.assertIn(rel, out)
+                    self.assertRegex(out, "G10_(HIT|READ)")
+
+    def test_shared_json_member_and_escape_cases(self):
+        for name, raw in shared.raw_cases().items():
+            for rel, payload in (
+                ("data/fixture.json", raw),
+                ("data/fixture.jsonl", raw),
+                ("page.html", '<script type="application/json">' + raw + '</script>'),
+            ):
+                with self.subTest(case=name, path=rel):
+                    code, out = plant_and_scan(rel, payload.encode())
+                    self.assertEqual(code, 0 if name == "clean" else 1, out)
 
     def test_T23_plain(self):
         code, out = plant_and_scan("note.md", f"see {NEEDLE}\n".encode())

@@ -16,6 +16,11 @@ import re
 import subprocess
 import sys
 
+if __package__:
+    from . import g10_formats
+else:
+    import g10_formats
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_REPO = os.path.dirname(HERE)
 
@@ -32,7 +37,7 @@ HELD_BASENAMES = (
 )
 HELD_DIR_PREFIX = ".github/research-index/"
 
-JSON_EXT = {".json", ".jsonl"}
+JSON_EXT = g10_formats.JSON_EXT | g10_formats.LINES_EXT
 HTML_JS_EXT = {".html", ".htm", ".js", ".mjs", ".cjs"}
 PYTHON_EXT = {".py"}
 PDF_EXT = {".pdf"}
@@ -54,7 +59,6 @@ TEXT_EXT = {
     ".ini",
     ".cfg",
     ".rst",
-    ".map",
     ".gitignore",
     ".gitattributes",
     ".editorconfig",
@@ -145,24 +149,41 @@ def walk_json(value, hits):
         hits.append(value)
 
 
+class DuplicateJSONMember(ValueError):
+    pass
+
+
+def unique_json_members(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise DuplicateJSONMember("duplicate JSON member")
+        result[key] = value
+    return result
+
+
+def strict_json_loads(text):
+    return json.loads(text, object_pairs_hook=unique_json_members)
+
+
 def scan_json(rel, data):
     text = decode_utf8(rel, data)
     hits = []
-    if rel.lower().endswith(".jsonl"):
+    if ext_of(rel) in g10_formats.LINES_EXT:
         if not text.strip():
             return
         for i, line in enumerate(text.splitlines()):
             if not line.strip():
                 continue
             try:
-                obj = json.loads(line)
-            except json.JSONDecodeError as exc:
+                obj = strict_json_loads(line)
+            except (json.JSONDecodeError, DuplicateJSONMember) as exc:
                 fail("G10_READ", f"JSONL parse failed for {rel} line {i + 1}: {exc}")
             walk_json(obj, hits)
     else:
         try:
-            obj = json.loads(text)
-        except json.JSONDecodeError as exc:
+            obj = strict_json_loads(text)
+        except (json.JSONDecodeError, DuplicateJSONMember) as exc:
             fail("G10_READ", f"JSON parse failed for {rel}: {exc}")
         walk_json(obj, hits)
     if hits:
@@ -238,7 +259,12 @@ def _scan_js_text(rel, js_text, where):
         stripped = decoded.strip()
         if stripped.startswith("{") or stripped.startswith("["):
             try:
-                obj = json.loads(stripped)
+                # A JS string is not a JSON document (it may be a negative
+                # parser-test fixture). Preserve every member when inspecting
+                # its possible JSON content; never collapse duplicate values.
+                obj = json.loads(stripped, object_pairs_hook=lambda pairs: [
+                    [key, value] for key, value in pairs
+                ])
             except json.JSONDecodeError:
                 continue
             hits = []
@@ -264,8 +290,8 @@ def scan_html_js(rel, data):
         inner_stripped = inner.strip()
         if re.search(r'type\s*=\s*["\']application/json["\']', attrs or "", flags=re.I):
             try:
-                obj = json.loads(inner_stripped)
-            except json.JSONDecodeError as exc:
+                obj = strict_json_loads(inner_stripped)
+            except (json.JSONDecodeError, DuplicateJSONMember) as exc:
                 fail("G10_READ", f"inline JSON parse failed for {rel}: {exc}")
             hits = []
             walk_json(obj, hits)
@@ -274,7 +300,9 @@ def scan_html_js(rel, data):
             continue
         if inner_stripped.startswith("{") or inner_stripped.startswith("["):
             try:
-                obj = json.loads(inner_stripped)
+                obj = strict_json_loads(inner_stripped)
+            except DuplicateJSONMember as exc:
+                fail("G10_READ", f"inline JSON parse failed for {rel}: {exc}")
             except json.JSONDecodeError:
                 _scan_js_text(rel, inner, "script")
                 continue
@@ -410,6 +438,13 @@ def scan_file(repo, rel):
     if ext in JSON_EXT:
         scan_json(rel, data)
         return
+    # Add decoded inspection without skipping existing language/binary checks.
+    if looks_text(data):
+        try:
+            for document in g10_formats.extra_documents(ext, data.decode("utf-8")):
+                scan_json(rel, document.encode("utf-8"))
+        except (ValueError, RecursionError) as exc:
+            fail("G10_READ", f"JSON inspection failed for {rel}: {exc}")
     if ext in HTML_JS_EXT:
         scan_html_js(rel, data)
         return

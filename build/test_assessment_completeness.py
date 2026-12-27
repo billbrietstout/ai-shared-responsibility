@@ -2,6 +2,8 @@
 """Unit tests for S59 Phase 1 corpus completeness (Section 3.6)."""
 from __future__ import annotations
 
+import copy
+import inspect
 import json
 import os
 import shutil
@@ -18,6 +20,7 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 
 import generate_assessment_completeness as gen  # noqa: E402
+import s59_regression_fixtures as shared
 
 HELD = "working_" + "internal_gap_status"
 EMPTY_MANIFEST_SHA256 = (
@@ -84,12 +87,29 @@ def paper_row(
     return row
 
 
-def assessment_record(
+_UNSET = object()
+HEX64 = "ab" * 32
+ASSESS_REL = "data/assessments/WP-0001.json"
+
+
+def full_gap_screen(*, method: str = "full_read") -> list[dict]:
+    return [
+        {
+            "gap_index_key": key,
+            "outcome": "no_coverage",
+            "method": method,
+            "locator": None,
+        }
+        for key in gen.GAP_INDEX_KEYS
+    ]
+
+
+def thin_assessment_record(
     wp_id: str,
     *,
-    mode: str = "metadata_only_pending",
-    validation_status: str = "not_validated",
-    ev_basis=None,
+    mode: str = "full_fresh_read",
+    validation_status: str = "pass",
+    ev_basis="full-text-reviewed",
 ) -> dict:
     return {
         "schema_version": "s59-assessment/2.0.0",
@@ -99,6 +119,138 @@ def assessment_record(
         "validation_status": validation_status,
         "ev_basis": ev_basis,
     }
+
+
+def assessment_record(
+    wp_id: str,
+    *,
+    mode: str = "metadata_only_pending",
+    validation_status: str = "not_validated",
+    ev_basis=_UNSET,
+    **overrides,
+) -> dict:
+    assessor = {
+        "type": "model",
+        "name": "EXAMPLE-ASSESSOR",
+        "version": "1.0.0",
+    }
+    validator = {
+        "type": "human",
+        "name": "EXAMPLE-VALIDATOR",
+        "version": None,
+    }
+    record = {
+        "schema_version": "s59-assessment/2.0.0",
+        "record_type": "paper_assessment",
+        "wp_id": wp_id,
+        "assessment_mode": mode,
+        "assessment_basis": "metadata",
+        "read_surface": "inventory_row",
+        "ev_basis": None,
+        "source_kind": "paper",
+        "origin_id": None,
+        "derived_from": None,
+        "ev": None,
+        "srf_layers": None,
+        "gap_areas": None,
+        "gap_index_addressed": None,
+        "gap_screen": None,
+        "recorded_by": {
+            "type": "model",
+            "name": "EXAMPLE-RECORDER",
+            "version": "illustrative-1",
+        },
+        "assessor": None,
+        "validator": None,
+        "recorded_on": "2026-12-24",
+        "assessed_on": None,
+        "prompt_version": None,
+        "source_url": f"https://example.invalid/{wp_id}",
+        "source_http_status": None,
+        "fetch_outcome": None,
+        "source_digest": None,
+        "digest_kind": None,
+        "source_version": None,
+        "extraction_digest": None,
+        "validation_status": validation_status,
+        "last_validated_at": None,
+        "revalidation_required": False,
+        "trigger_reason": None,
+    }
+    if mode == "backfill_from_extraction":
+        record.update(
+            assessment_basis="extracted",
+            read_surface="existing_extraction",
+            ev_basis="passage-reviewed",
+            extraction_digest=HEX64,
+        )
+    elif mode == "full_fresh_read":
+        record.update(
+            assessment_basis="extracted",
+            read_surface="full_document",
+            ev_basis="full-text-reviewed",
+            assessor=assessor,
+            assessed_on="2026-12-24",
+            prompt_version={"semver": "2.3.0", "sha256": HEX64},
+            gap_areas=[],
+            gap_index_addressed=[],
+            srf_layers=[],
+            source_digest=HEX64,
+            digest_kind="raw_bytes",
+            gap_screen=full_gap_screen(method="full_read"),
+        )
+    elif mode == "limited_read":
+        record.update(
+            assessor=assessor,
+            assessed_on="2026-12-24",
+            prompt_version={"semver": "2.3.0", "sha256": HEX64},
+            ev_basis="abstract-only",
+            gap_screen=[
+                {
+                    "gap_index_key": "adversarial-ml",
+                    "outcome": "inconclusive",
+                    "method": "abstract_only",
+                    "locator": None,
+                }
+            ],
+        )
+    elif mode == "triggered_revalidation":
+        record.update(
+            assessor=assessor,
+            assessed_on="2026-12-24",
+            prompt_version={"semver": "2.3.0", "sha256": HEX64},
+            trigger_reason="scheduled_sample",
+            ev_basis="passage-reviewed",
+            gap_screen=[
+                {
+                    "gap_index_key": "adversarial-ml",
+                    "outcome": "inconclusive",
+                    "method": "extraction_only",
+                    "locator": None,
+                }
+            ],
+        )
+    if ev_basis is not _UNSET:
+        record["ev_basis"] = ev_basis
+    if validation_status in gen.VALIDATED_STATUSES:
+        record["validator"] = validator
+        record["last_validated_at"] = "2026-12-24T12:00:00Z"
+    record.update(overrides)
+    return record
+
+
+def expect_rejected(test: unittest.TestCase, record: dict, wp_id: str = "WP-0001"):
+    try:
+        gen.validate_assessment_record(record, wp_id, ASSESS_REL)
+    except TypeError:
+        test.fail(
+            "non-string enum value raised TypeError instead of CompletenessError"
+        )
+    except gen.CompletenessError as exc:
+        test.assertIsInstance(exc, ValueError)
+        return exc
+    test.fail("expected CompletenessError")
+    return None
 
 
 def write_json(path: Path, obj: object) -> None:
@@ -372,7 +524,7 @@ class TestReadAndExtractionPartitions(unittest.TestCase):
             ),
             "WP-0004": assessment_record(
                 "WP-0004",
-                mode="full_fresh_read",
+                mode="limited_read",
                 validation_status="unverifiable",
                 ev_basis="not-opened",
             ),
@@ -495,6 +647,27 @@ class TestFailures(unittest.TestCase):
             ]
         )
         self.assertEqual(code, 1)
+
+    def test_shared_raw_and_semantic_cases(self):
+        for name, raw in shared.raw_cases().items():
+            with self.subTest(raw=name), tempfile.TemporaryDirectory() as tmp:
+                papers = [paper_row("WP-0616")]
+                monitor, sha = make_monitor(Path(tmp), papers, extra_files={
+                    "data/assessments/WP-0616.json": raw
+                })
+                if name == "clean":
+                    records, _ = gen.load_assessments(monitor, sha)
+                    self.assertIn("WP-0616", records)
+                else:
+                    with self.assertRaises(gen.CompletenessError):
+                        gen.load_assessments(monitor, sha)
+        for name, record in shared.semantic_cases().items():
+            with self.subTest(record=name):
+                if name == "clean":
+                    gen.validate_assessment_record(record, "WP-0616", ASSESS_REL)
+                else:
+                    with self.assertRaises(gen.CompletenessError):
+                        gen.validate_assessment_record(record, "WP-0616", ASSESS_REL)
 
     def test_held_name_in_assessment_file_rejected(self):
         tmp = Path(tempfile.mkdtemp(prefix="s59-g10-rec-"))
@@ -800,6 +973,313 @@ class TestHygiene(unittest.TestCase):
         )
         self.assertNotIn("GITHUB_TOKEN", step)
         self.assertNotIn("github.token", step)
+
+
+class TestCanonicalAssessmentValidation(unittest.TestCase):
+    def test_required_field_set_is_exactly_32(self):
+        expected = (
+            "schema_version",
+            "record_type",
+            "wp_id",
+            "assessment_mode",
+            "assessment_basis",
+            "read_surface",
+            "ev_basis",
+            "source_kind",
+            "origin_id",
+            "derived_from",
+            "ev",
+            "srf_layers",
+            "gap_areas",
+            "gap_index_addressed",
+            "gap_screen",
+            "recorded_by",
+            "assessor",
+            "validator",
+            "recorded_on",
+            "assessed_on",
+            "prompt_version",
+            "source_url",
+            "source_http_status",
+            "fetch_outcome",
+            "source_digest",
+            "digest_kind",
+            "source_version",
+            "extraction_digest",
+            "validation_status",
+            "last_validated_at",
+            "revalidation_required",
+            "trigger_reason",
+        )
+        self.assertEqual(len(expected), 32)
+        self.assertEqual(gen.ASSESSMENT_REQUIRED_FIELDS, expected)
+        self.assertEqual(len(gen.GAP_INDEX_KEYS), 23)
+
+    def test_assessment_mode_allow_list(self):
+        self.assertEqual(
+            gen.ASSESSMENT_MODES,
+            frozenset(
+                {
+                    "metadata_only_pending",
+                    "backfill_from_extraction",
+                    "full_fresh_read",
+                    "limited_read",
+                    "triggered_revalidation",
+                }
+            ),
+        )
+        source = inspect.getsource(gen.validate_assessment_record)
+        self.assertIn("ASSESSMENT_MODES", source)
+        self.assertIn("require_enum", source)
+        record = assessment_record("WP-0001")
+        record["assessment_mode"] = "not_an_allowed_mode"
+        expect_rejected(self, record)
+        valid = assessment_record("WP-0001")
+        gen.validate_assessment_record(valid, "WP-0001", ASSESS_REL)
+
+    def test_bad_and_nonstring_enum_values_rejected(self):
+        self.assertTrue(issubclass(gen.CompletenessError, ValueError))
+        self.assertTrue(isinstance(True, int))
+        nonstrings = (
+            ["full_fresh_read"],
+            {"mode": "full_fresh_read"},
+            1,
+            True,
+            False,
+            None,
+        )
+        enum_fields = (
+            ("assessment_mode", False),
+            ("ev_basis", True),
+            ("validation_status", False),
+            ("assessment_basis", False),
+            ("read_surface", False),
+            ("source_kind", True),
+            ("ev", True),
+            ("fetch_outcome", True),
+            ("digest_kind", True),
+            ("trigger_reason", True),
+        )
+        for field, allow_null in enum_fields:
+            for bad in nonstrings:
+                if allow_null and bad is None:
+                    continue
+                record = assessment_record("WP-0001")
+                record[field] = bad
+                with self.subTest(field=field, bad=bad):
+                    expect_rejected(self, record)
+            record = assessment_record("WP-0001")
+            record[field] = "not_an_allowed_enum_value"
+            with self.subTest(field=field, bad="invalid-string"):
+                expect_rejected(self, record)
+
+        nested_cases = (
+            ("recorded_by", "type"),
+            ("gap_screen_outcome", None),
+            ("gap_screen_method", None),
+        )
+        for label, _unused in nested_cases:
+            limited = assessment_record("WP-0001", mode="limited_read")
+            for bad in (["covers"], {"k": 1}, 1, True, False, None):
+                record = copy.deepcopy(limited)
+                if label == "recorded_by":
+                    record["recorded_by"]["type"] = bad
+                elif label == "gap_screen_outcome":
+                    record["gap_screen"][0]["outcome"] = bad
+                else:
+                    record["gap_screen"][0]["method"] = bad
+                with self.subTest(nested=label, bad=bad):
+                    expect_rejected(self, record)
+
+    def test_boolean_is_not_accepted_as_integer(self):
+        record = assessment_record("WP-0001")
+        record["source_http_status"] = True
+        expect_rejected(self, record)
+        record = assessment_record("WP-0001")
+        record["source_http_status"] = False
+        expect_rejected(self, record)
+        record = assessment_record("WP-0001")
+        record["revalidation_required"] = 1
+        expect_rejected(self, record)
+        record = assessment_record("WP-0001")
+        record["revalidation_required"] = 0
+        expect_rejected(self, record)
+        record = assessment_record("WP-0001")
+        record["source_http_status"] = 200
+        gen.validate_assessment_record(record, "WP-0001", ASSESS_REL)
+
+    def test_thin_six_field_record_rejected(self):
+        thin = thin_assessment_record("WP-0001")
+        self.assertEqual(len(thin), 6)
+        expect_rejected(self, thin)
+
+    def test_thin_six_field_full_text_records_cannot_be_complete(self):
+        tmp = Path(tempfile.mkdtemp(prefix="s59-thin6-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        papers = [
+            paper_row("WP-0001", extracted=True),
+            paper_row("WP-0002", extracted=True),
+        ]
+        assessments = {
+            "WP-0001": thin_assessment_record("WP-0001"),
+            "WP-0002": thin_assessment_record("WP-0002"),
+        }
+        monitor, sha = make_monitor(tmp, papers, assessments)
+        site = make_site(tmp, papers)
+        code = gen.main(
+            [
+                "--root",
+                str(site),
+                "--monitor-checkout",
+                str(monitor),
+                "--monitor-commit",
+                sha,
+            ]
+        )
+        self.assertEqual(code, 1)
+        out = site / gen.OUTPUT_REL
+        self.assertFalse(out.is_file())
+
+    def test_extra_unknown_field_rejected(self):
+        record = assessment_record("WP-0001")
+        record["unexpected_field"] = "extra"
+        expect_rejected(self, record)
+        record = assessment_record("WP-0001")
+        record["gap_coverage"] = {"claim_id": "GC-agent-identity-001"}
+        expect_rejected(self, record)
+
+    def test_missing_any_of_32_required_fields_rejected(self):
+        self.assertEqual(len(gen.ASSESSMENT_REQUIRED_FIELDS), 32)
+        for key in gen.ASSESSMENT_REQUIRED_FIELDS:
+            record = assessment_record("WP-0001")
+            del record[key]
+            with self.subTest(missing=key):
+                expect_rejected(self, record)
+
+    def test_invalid_nested_gap_coverage_or_conditionals_rejected(self):
+        limited = assessment_record("WP-0001", mode="limited_read")
+        bad_screen = copy.deepcopy(limited)
+        bad_screen["gap_screen"][0]["outcome"] = "not_an_outcome"
+        expect_rejected(self, bad_screen)
+
+        missing_locator = assessment_record("WP-0001", mode="full_fresh_read")
+        missing_locator["gap_screen"][0]["outcome"] = "covers"
+        missing_locator["gap_screen"][0]["method"] = "full_read"
+        missing_locator["gap_screen"][0]["locator"] = None
+        expect_rejected(self, missing_locator)
+
+        pending_with_assessor = assessment_record("WP-0001")
+        pending_with_assessor["assessor"] = {
+            "type": "human",
+            "name": "EXAMPLE-HUMAN",
+            "version": None,
+        }
+        expect_rejected(self, pending_with_assessor)
+
+        full_without_screens = assessment_record(
+            "WP-0001", mode="full_fresh_read", gap_screen=[]
+        )
+        expect_rejected(self, full_without_screens)
+
+        limited_full_read = assessment_record("WP-0001", mode="limited_read")
+        limited_full_read["gap_screen"][0]["method"] = "full_read"
+        expect_rejected(self, limited_full_read)
+
+        dens = {
+            "total_included": 1,
+            "screened_full_read": 0,
+            "screened_extraction_only": 0,
+            "screened_abstract_or_landing_only": 0,
+            "not_screened": 1,
+            "unverifiable": 0,
+            "secondary_summary": 0,
+            "metadata_only_unassessed": 1,
+            "excluded_not_included": 0,
+        }
+        with self.assertRaises(gen.CompletenessError):
+            gen.validate_denominators(
+                {**dens, "not_screened": True}, "denominators", ASSESS_REL
+            )
+        with self.assertRaises(gen.CompletenessError):
+            gen.validate_denominators(
+                {**dens, "extra": 1}, "denominators", ASSESS_REL
+            )
+        coverage = {
+            "schema_version": "s59-assessment/2.0.0",
+            "record_type": "gap_coverage",
+            "claim_id": "GC-agent-identity-001",
+            "claim_version": 1,
+            "claim_sha256": HEX64,
+            "gap_index_key": "agent-identity",
+            "statement_scope": "monitored_corpus_and_logged_searches",
+            "predicate_version": "s59-promotion/1.1.0",
+            "input_manifest_sha256": None,
+            "inventory_identity_digest": HEX64,
+            "coverage_state": "unassessed_partial_corpus",
+            "completeness_state": "not_started",
+            "denominators": dens,
+            "unresolved_candidates": 0,
+            "talks_screened": 0,
+            "outside_searches": 0,
+            "false_negative_mandatory_subjects": 0,
+            "false_negative_mandatory_passed": 0,
+            "false_negative_distinct_papers": 0,
+            "failed_gates": ["completeness"],
+            "owner_approval_ref": None,
+            "corpus_cutoff": "2026-12-23",
+            "computed_on": "2026-12-24",
+            "valid_through": None,
+            "display_status": None,
+            "public_wording": "Not yet fully assessed.",
+        }
+        gen.validate_gap_coverage_record(coverage, "gap_coverage")
+        bad_coverage = copy.deepcopy(coverage)
+        bad_coverage["denominators"]["total_included"] = True
+        with self.assertRaises(gen.CompletenessError):
+            gen.validate_gap_coverage_record(bad_coverage, "gap_coverage")
+        verified = copy.deepcopy(coverage)
+        verified["coverage_state"] = "verified_gap"
+        verified["completeness_state"] = "complete"
+        with self.assertRaises(gen.CompletenessError):
+            gen.validate_gap_coverage_record(verified, "gap_coverage")
+
+    def test_valid_full_32_field_record_passes(self):
+        for mode in (
+            "metadata_only_pending",
+            "backfill_from_extraction",
+            "full_fresh_read",
+            "limited_read",
+            "triggered_revalidation",
+        ):
+            status = (
+                "pass"
+                if mode in {"full_fresh_read", "limited_read"}
+                else "not_validated"
+            )
+            record = assessment_record(
+                "WP-0001", mode=mode, validation_status=status
+            )
+            self.assertEqual(len(record), 32)
+            with self.subTest(mode=mode):
+                gen.validate_assessment_record(record, "WP-0001", ASSESS_REL)
+
+        tmp = Path(tempfile.mkdtemp(prefix="s59-full32-"))
+        self.addCleanup(shutil.rmtree, tmp, True)
+        papers = [paper_row("WP-0001", extracted=True)]
+        assessments = {
+            "WP-0001": assessment_record(
+                "WP-0001",
+                mode="full_fresh_read",
+                validation_status="pass",
+                ev_basis="full-text-reviewed",
+            )
+        }
+        monitor, sha = make_monitor(tmp, papers, assessments)
+        site = make_site(tmp, papers)
+        row = generate(site, monitor, sha)
+        self.assertEqual(row["completeness_state"], "complete")
+        self.assertEqual(row["full_read"], 1)
+        self.assertEqual(row["assessment_record_count"], 1)
 
 
 if __name__ == "__main__":
