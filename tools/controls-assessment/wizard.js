@@ -1062,7 +1062,7 @@
         </button>
 
         <div class="disclaimer">
-          <strong>Privacy notice:</strong> This assessment runs entirely in your browser. No data is transmitted to any server. Results exist only in this session or in your browser's localStorage: use Export JSON to retain a copy.
+          <strong>Privacy notice:</strong> This assessment processes your answers in your browser. Results exist only in this session or in your browser's localStorage: use Export JSON to retain a copy.
           <br /><br />
           <strong>About this tool:</strong> Controls derived from ${DATA.meta.sources.join(', ')}. This is a self-assessment tool: findings should be validated with qualified security professionals.
         </div>

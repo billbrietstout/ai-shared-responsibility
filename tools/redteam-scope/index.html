@@ -2,7 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>AI Red Team Scoping Tool: CoSAI SRF</title>
@@ -65,7 +66,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <script type="module" src="/shared/components.js?v=d0608b0a5b47"></script>
+    <script type="module" src="/shared/components.js?v=efd335c6d37f"></script>
     <site-nav current="tools"></site-nav>
 
     <div id="boot-error" class="boot-error" role="alert" hidden>
@@ -79,6 +80,7 @@
 
       <section class="intro-block" aria-labelledby="intro-heading" data-llm="redteam-scoping-tool">
         <h1 id="intro-heading" class="page-hero__title">AI Red Team Scoping Tool</h1>
+        <p class="analytics-disclosure">This page uses GoatCounter, an analytics service that does not use cookies, to count page views. GoatCounter receives the page path, the website that referred you, and browser information. The hosting provider receives the standard request for the page. This page does not send your answers or choices to GoatCounter. <a href="/about/#analytics" style="min-height:44px;display:inline-flex;align-items:center;">Read more about analytics</a>.</p>
         <p class="intro-block__lede">
           Use this tool to plan an AI red team test. You choose how your AI system is run.
           The tool then shows which layers you can test, which need written permission, and
@@ -95,9 +97,8 @@
           <circle cx="10" cy="13" r="1.1" fill="currentColor" stroke="none" />
         </svg>
         <p class="privacy-strip__text">
-          <strong>Runs in your browser. No data leaves your device.</strong>
-          Engagement details, authorization references, and scope notes stay
-          local and are never sent anywhere.
+          <strong>This tool runs in your browser.</strong>
+          This page does not send your engagement details, authorization references, or scope notes anywhere.
         </p>
       </div>
 

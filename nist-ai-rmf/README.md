@@ -50,7 +50,7 @@ Does not demonstrate official NIST packaging, production retrieval for every que
 3. **AI RMF arbitrary queries:** fetch `data/chunks.json` (+ optional `bm25.json` / `embeddings.json`) and rank locally.
 4. **SP 800-53 (opt-in):** fetch `sp800-53/sources/` or `sp800-53/data/chunks.json`; do not blend into AI RMF results unless requested.
 
-`?format=json` is browser-JS debug only. A plain HTTP GET of `/?q=...&format=json` returns HTML.
+`#state=format=json` is browser-JS debug only. A plain HTTP GET of a query string returns HTML.
 
 ## Rebuild indexes
 

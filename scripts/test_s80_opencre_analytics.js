@@ -125,7 +125,7 @@ function classify(url) {
   }
   const analyticsJs = parsed.pathname === "/shared/analytics.js";
   const host = parsed.hostname;
-  const goat = host === "gc.zgo.at" || host === "goatcounter.com" || host.endsWith(".goatcounter.com") || host.endsWith(".zgo.at");
+  const goat = host === "gc.zgo.at" || host === "goatcounter.com" || host.endsWith(".goatcounter.com") || host.endsWith(".zgo.at") || parsed.pathname === "/shared/vendor/goatcounter-count.js";
   const otherRemote = !isLocalHost(host) && !url.startsWith("data:") && !url.startsWith("blob:");
   return { analyticsJs: analyticsJs, goat: goat, otherRemote: otherRemote && !goat };
 }

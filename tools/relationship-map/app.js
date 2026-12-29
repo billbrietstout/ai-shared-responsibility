@@ -240,7 +240,26 @@
   var chainWorkspace = document.getElementById("chain-workspace");
   var mapPanel = document.querySelector(".map-panel");
   var summaryEl = document.getElementById("filter-summary");
-  var coverageMode = new URLSearchParams(location.search).get("page") === "coverage";
+  function stateParams() {
+    if (window.SrfUrlState && typeof window.SrfUrlState.params === "function") {
+      return window.SrfUrlState.params();
+    }
+    return new URLSearchParams(location.search);
+  }
+
+  function paramsToValues(params) {
+    var values = {};
+    params.forEach(function (value, key) {
+      values[key] = value;
+    });
+    return values;
+  }
+
+  var coverageMode = stateParams().get("page") === "coverage";
+  window.addEventListener("srfurlstate", function () {
+    var next = stateParams().get("page") === "coverage";
+    if (next !== coverageMode) location.reload();
+  });
   var restoringHistory = false;
   var openColumn = "risk";
   var expandedColumns = {};
@@ -5412,14 +5431,24 @@
   function writeUrl() {
     if (coverageMode) return;
     var query = currentQuery();
-    var next = location.pathname + (query ? "?" + query : "") + location.hash;
+    var params = new URLSearchParams(query);
+    var values = paramsToValues(params);
+    var api = window.SrfUrlState;
+    if (api) {
+      var current = {};
+      api.read().forEach(function (v, k) { current[k] = v; });
+      if (current.section) values.section = current.section;
+    }
+    var nextHash = api ? api.buildHash(values) : (query ? "?" + query : "");
+    var next = location.pathname + nextHash;
     var current = location.pathname + location.search + location.hash;
     if (next === current) return;
-    var before = historyKey(new URLSearchParams(location.search));
-    var after = historyKey(new URLSearchParams(query));
+    var before = historyKey(stateParams());
+    var after = historyKey(params);
     var opening = after !== "|" && after !== before && !restoringHistory;
     var state = { view: view, root: root, selected: selected };
-    if (opening) history.pushState(state, "", next);
+    if (api) api.write(values, { history: opening ? "push" : "replace", state: state });
+    else if (opening) history.pushState(state, "", next);
     else history.replaceState(state, "", next);
   }
 
@@ -5436,7 +5465,11 @@
 
   function deepLink() {
     var query = currentQuery();
-    return location.origin + location.pathname + (query ? "?" + query : "");
+    var params = new URLSearchParams(query);
+    var values = paramsToValues(params);
+    var api = window.SrfUrlState;
+    var suffix = api ? api.buildHash(values) : (query ? "?" + query : "");
+    return location.origin + location.pathname + suffix;
   }
 
   function blockedNote(id) {
@@ -5608,7 +5641,7 @@
 
   function applyFromLocation() {
     if (!graph) return;
-    var params = new URLSearchParams(location.search);
+    var params = stateParams();
     var rawModels = String(params.get("model") || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
     selectedModels = [];
     rawModels.forEach(function (tok) {

@@ -370,7 +370,7 @@ def control_href(control_id):
         fail(f"control id {control_id} is not srf.control.<vertical>.<id>")
     vertical, short = parts[2], parts[3]
     if vertical == "common":
-        return f"/tools/relationship-map/?control={short}"
+        return f"/tools/relationship-map/#state=control={short}"
     return f"/{vertical}/controls/#{short}"
 
 

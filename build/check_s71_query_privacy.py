@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 """Fail if served HTML or JS writes visitor-typed text into the URL.
 
-S71: typed search must stay in the page. Query-string logging of visitor
-input is not allowed. Non-typed list filters such as ?scope=all may remain.
-
-Each exception is named here with a reason. Do not add a path unless the
-page is forbidden from loading analytics or the write is not visitor input.
+S71 and S84: typed search must stay in the page. Query-string logging of
+visitor input is not allowed. Tool state uses #state= fragments. There are
+no query-string exceptions.
 """
 from __future__ import annotations
 
@@ -21,13 +19,8 @@ DEFAULT_REPO = os.path.dirname(HERE)
 HTML_JS_EXT = {".html", ".htm", ".js", ".mjs", ".cjs"}
 
 # relpath -> reason. Keep this list short.
-EXCEPTIONS = {
-    "llm/test/index.html": (
-        "This page puts typed queries in ?q= by design and must never load "
-        "GoatCounter, because the page-count script sends location.search "
-        "(Bill Stout, December 22, 2026)."
-    ),
-}
+EXCEPTIONS = {}
+
 
 SKIP_PREFIXES = (
     "node_modules/",

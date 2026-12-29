@@ -180,9 +180,8 @@ See `oscal-vertical-mapping-plan.md` at the project root for the design.
 
 `/llm/test/` is a static, client-side RAG simulation. It loads
 `/export/framework.json`, runs BM25 over the chunks, and returns matched chunks,
-concept hits, and a confidence score. `?q=QUERY` runs a query from the URL;
-`?q=QUERY&format=json` returns the JSON response only. Useful for spotting
-chunking gaps and missing semantic links.
+concept hits, and a confidence score. Typed searches stay in memory only.
+Useful for spotting chunking gaps and missing semantic links.
 
 ## Internal linking resolver (run manually, review the diff)
 
