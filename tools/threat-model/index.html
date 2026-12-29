@@ -104,6 +104,22 @@
     main.drawer-open #graph-wrap > #results-wrap { margin-right:min(var(--drawer-w), 90%); }
     main.drawer-open #graph-wrap > #pqc-wrap { margin-right:min(var(--drawer-w), 90%); }
   }
+  @media (min-width: 761px) {
+    .page-hero { padding-inline: 0; }
+    .page-hero__inner {
+      max-width: 1600px;
+      padding-inline: clamp(16px, 2vw, 32px);
+    }
+    .tool-chrome,
+    main#main {
+      width: 100%;
+      max-width: 1600px;
+      margin-inline: auto;
+      box-sizing: border-box;
+    }
+    .tool-chrome { padding-inline: clamp(16px, 2vw, 32px); }
+    main#main { padding-inline: clamp(16px, 2vw, 32px); }
+  }
   .drawer-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; border-bottom:1px solid var(--line); }
   #drawer-title { font-size:14px; }
   .sheet-grip { display:none; }

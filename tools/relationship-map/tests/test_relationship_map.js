@@ -4456,6 +4456,525 @@ async function testS81OpenCre(browser, base) {
   const fullHits = jsonHits.filter((u) => u === "/export/roca-opencre-crosswalk.json" || u === "/export/opencre-compact.json");
   check("map load requests the map-only file and does not request the full export or catalog", mapHits.length === 1 && fullHits.length === 0, JSON.stringify({ jsonHits: jsonHits, mapHits: mapHits, fullHits: fullHits }));
   await reqPage.close();
+
+  const offScreenPage = await openPage(browser, base, 1280, 800, "");
+  await offScreenPage.click("#opencre-verified-filter");
+  await sleep(400);
+  const offSetup = await offScreenPage.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const pad = document.createElement("div");
+    pad.id = "s82-scroll-pad";
+    pad.style.height = "2500px";
+    const host = document.querySelector(".map-page") || document.body;
+    host.appendChild(pad);
+    const el = document.getElementById("opencre-verified-filter");
+    const pill = document.querySelector("button.filter-pill[data-pill-kind='opencre']");
+    const start = el.getBoundingClientRect();
+    const se = document.scrollingElement || document.documentElement;
+    se.scrollTop = se.scrollTop + start.bottom + 8;
+    const after = el.getBoundingClientRect();
+    const pr = pill ? pill.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0, bottom: 0 };
+    return {
+      boxOff: after.bottom <= 0 || after.top >= window.innerHeight,
+      pillOn: pr.height > 0 && pr.top >= 0 && pr.bottom <= window.innerHeight,
+      x: pr.left + pr.width / 2,
+      y: pr.top + pr.height / 2,
+      afterTop: after.top,
+      afterBottom: after.bottom,
+      pillTop: pr.top,
+      pillBottom: pr.bottom,
+      scrollY: window.scrollY,
+      doc: se.scrollHeight,
+      vh: window.innerHeight
+    };
+  });
+  check("A07 scroll setup puts the checkbox off screen and keeps the pill on screen", offSetup.boxOff && offSetup.pillOn, JSON.stringify(offSetup));
+  await offScreenPage.mouse.click(offSetup.x, offSetup.y);
+  await sleep(400);
+  const offAfter = await offScreenPage.evaluate(() => {
+    const el = document.getElementById("opencre-verified-filter");
+    const r = el.getBoundingClientRect();
+    return {
+      focus: document.activeElement ? document.activeElement.id : "",
+      top: r.top,
+      bottom: r.bottom,
+      vh: window.innerHeight
+    };
+  });
+  check("A07 removing the off-screen OpenCRE pill focuses the checkbox inside the viewport", offAfter.focus === "opencre-verified-filter" && offAfter.top >= 0 && offAfter.bottom <= offAfter.vh, JSON.stringify(offAfter));
+  await offScreenPage.close();
+
+  const visiblePage = await openPage(browser, base, 1280, 800, "");
+  await visiblePage.click("#opencre-verified-filter");
+  await sleep(400);
+  const visSetup = await visiblePage.evaluate(() => {
+    const el = document.getElementById("opencre-verified-filter");
+    const r = el.getBoundingClientRect();
+    const pill = document.querySelector("button.filter-pill[data-pill-kind='opencre']");
+    const pr = pill.getBoundingClientRect();
+    return {
+      y: window.scrollY,
+      visible: r.top >= 0 && r.bottom <= window.innerHeight,
+      x: pr.left + pr.width / 2,
+      py: pr.top + pr.height / 2
+    };
+  });
+  check("A07 visible-checkbox setup leaves the OpenCRE checkbox on screen", visSetup.visible, JSON.stringify(visSetup));
+  await visiblePage.mouse.click(visSetup.x, visSetup.py);
+  await sleep(400);
+  const visAfter = await visiblePage.evaluate(() => ({
+    y: window.scrollY,
+    focus: document.activeElement ? document.activeElement.id : ""
+  }));
+  check("A07 removing the OpenCRE pill does not scroll when the checkbox is already visible", visAfter.focus === "opencre-verified-filter" && visAfter.y === visSetup.y, JSON.stringify({ visSetup: visSetup, visAfter: visAfter }));
+  await visiblePage.close();
+}
+
+async function connectorCardFit(page) {
+  return page.evaluate(() => {
+    function cmds(d) {
+      const out = [];
+      const re = /([MLCQ])([^MLCQ]*)/gi;
+      let m;
+      while ((m = re.exec(d || ""))) {
+        const nums = m[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        out.push({ cmd: m[1].toUpperCase(), nums: nums });
+      }
+      return out;
+    }
+    function startEnd(d) {
+      const c = cmds(d);
+      if (!c.length) return null;
+      const last = c[c.length - 1];
+      const end = last.cmd === "C" ? { x: last.nums[4], y: last.nums[5] } : last.cmd === "Q" ? { x: last.nums[2], y: last.nums[3] } : { x: last.nums[0], y: last.nums[1] };
+      return { x1: c[0].nums[0], y1: c[0].nums[1], x2: end.x, y2: end.y };
+    }
+    const origin = document.getElementById("chain-board").getBoundingClientRect();
+    const card = (id) => {
+      const el = document.querySelector('#chain-board button[data-chain-id="' + id + '"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left - origin.left, right: r.right - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top };
+    };
+    const misses = [];
+    Array.from(document.querySelectorAll("#chain-svg path.chain-line")).forEach((el) => {
+      const from = el.getAttribute("data-from");
+      const to = el.getAttribute("data-to");
+      const a = card(from);
+      const b = card(to);
+      const p = startEnd(el.getAttribute("d") || "");
+      if (!a || !b || !p) {
+        misses.push({ from: from, to: to, reason: "missing" });
+        return;
+      }
+      const left = a.right <= b.left ? a : b;
+      const right = a.right <= b.left ? b : a;
+      const startOk = Math.abs(p.x1 - left.right) <= 1 && p.y1 >= left.top - 1 && p.y1 <= left.bottom + 1;
+      const endOk = Math.abs(p.x2 - right.left) <= 1 && p.y2 >= right.top - 1 && p.y2 <= right.bottom + 1;
+      if (!startOk || !endOk) misses.push({ from: from, to: to, p: p, startOk: startOk, endOk: endOk });
+    });
+    const cols = Array.from(document.querySelectorAll("#chain-board .chain-col"));
+    const gaps = [];
+    for (let i = 1; i < cols.length; i++) {
+      gaps.push(Math.round(cols[i].getBoundingClientRect().left - cols[i - 1].getBoundingClientRect().right));
+    }
+    return {
+      misses: misses,
+      lines: document.querySelectorAll("#chain-svg path.chain-line").length,
+      slots: Array.from(document.querySelectorAll("#chain-board .chain-card__opencre")).map((el) => el.textContent.trim()),
+      gaps: gaps,
+      opencre: document.getElementById("map-status").dataset.opencre,
+      nested: document.querySelectorAll("#chain-board button[data-chain-id] a, #chain-board button[data-chain-id] button").length
+    };
+  });
+}
+
+async function measureChainRouting(page) {
+  return page.evaluate(() => {
+    function svgPathCommands(d) {
+      const cmds = [];
+      const re = /([MLCQ])([^MLCQ]*)/gi;
+      let m;
+      while ((m = re.exec(d || ""))) {
+        const nums = m[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        cmds.push({ cmd: m[1].toUpperCase(), nums: nums });
+      }
+      return cmds;
+    }
+    function skipTrunkXs(d) {
+      const xs = [];
+      let cx = 0;
+      let cy = 0;
+      svgPathCommands(d).forEach((c) => {
+        if (c.cmd === "M") {
+          cx = c.nums[0];
+          cy = c.nums[1];
+        } else if (c.cmd === "L") {
+          const nx = c.nums[0];
+          const ny = c.nums[1];
+          if (Math.abs(nx - cx) < 0.51 && Math.abs(ny - cy) > 2) xs.push(nx);
+          cx = nx;
+          cy = ny;
+        } else if (c.cmd === "Q") {
+          cx = c.nums[2];
+          cy = c.nums[3];
+        } else if (c.cmd === "C") {
+          cx = c.nums[4];
+          cy = c.nums[5];
+        }
+      });
+      return xs;
+    }
+    function pathEndPoint(d) {
+      const cmds = svgPathCommands(d);
+      const last = cmds[cmds.length - 1];
+      if (!last) return null;
+      if (last.cmd === "L" || last.cmd === "M") return { x: last.nums[0], y: last.nums[1] };
+      if (last.cmd === "C") return { x: last.nums[4], y: last.nums[5] };
+      if (last.cmd === "Q") return { x: last.nums[2], y: last.nums[3] };
+      return null;
+    }
+    const origin = document.getElementById("chain-board").getBoundingClientRect();
+    const cardRect = (id) => {
+      const el = document.querySelector('#chain-board button[data-chain-id="' + id + '"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left - origin.left, right: r.right - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top, height: r.height };
+    };
+    const paths = Array.from(document.querySelectorAll("#chain-svg path.chain-line")).map((el) => {
+      const d = el.getAttribute("d") || "";
+      return {
+        d: d,
+        from: el.getAttribute("data-from"),
+        to: el.getAttribute("data-to"),
+        n: el.getAttribute("data-link-n"),
+        skip: (d.match(/ L /g) || []).length >= 2,
+        trunks: skipTrunkXs(d),
+        end: pathEndPoint(d)
+      };
+    });
+    const control = document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+    const cr = control ? control.getBoundingClientRect() : null;
+    const controlBox = cr ? { left: cr.left - origin.left, top: cr.top - origin.top, bottom: cr.bottom - origin.top, height: cr.height } : null;
+    const pills = Array.from(document.querySelectorAll(".chain-meta-toggles summary")).map((el) => {
+      const r = el.getBoundingClientRect();
+      const chain = document.getElementById("chain").getBoundingClientRect();
+      return { text: el.textContent.trim(), inChain: r.left >= chain.left - 1 && r.right <= chain.right + 1 && r.top >= chain.top - 1 && r.bottom <= chain.bottom + 1 };
+    });
+    const pageBox = document.querySelector(".map-page").getBoundingClientRect();
+    const title = document.querySelector(".page-hero__title").getBoundingClientRect();
+    const first = document.querySelector(".map-page").firstElementChild.getBoundingClientRect();
+    return {
+      paths: paths,
+      skip: paths.filter((p) => p.skip),
+      controlBox: controlBox,
+      cards: paths.reduce((acc, p) => {
+        acc[p.from] = acc[p.from] || cardRect(p.from);
+        acc[p.to] = acc[p.to] || cardRect(p.to);
+        return acc;
+      }, {}),
+      pills: pills,
+      page: { left: pageBox.left, right: pageBox.right, width: pageBox.width, vw: window.innerWidth },
+      titleLeft: title.left,
+      firstLeft: first.left,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      lineCount: paths.length
+    };
+  });
+}
+
+async function testS82WideLayoutAndRouting(browser, base) {
+  console.log("\n## S82 wide container and skip-column routing");
+  const friaQuery = "?type=control&node=manufacturing:SRF-L1-DES-008&view=list";
+  const mapQuery = "?type=obligation&node=obligation:nist-ai-rmf.map-1-1&view=list";
+
+  const fria = await openPage(browser, base, 1280, 900, friaQuery);
+  const friaDesk = await measureChainRouting(fria);
+  check("FRIA at 1280 draws five skip-column paths", friaDesk.skip.length === 5, JSON.stringify({ skip: friaDesk.skip.length, lines: friaDesk.lineCount }));
+  const friaClear = friaDesk.skip.map((p) => {
+    const a = friaDesk.cards[p.from];
+    const b = friaDesk.cards[p.to];
+    const src = a && b && a.right <= b.left ? a : b;
+    const dst = a && b && a.right <= b.left ? b : a;
+    const left = Math.min.apply(null, p.trunks);
+    const right = Math.max.apply(null, p.trunks);
+    return {
+      n: p.n,
+      trunks: p.trunks,
+      leftClear: src ? left - src.right : null,
+      rightClear: dst ? dst.left - right : null
+    };
+  });
+  check("FRIA skip trunks stay at least 8 px off the card edges", friaClear.length === 5 && friaClear.every((row) => row.trunks.length >= 2 && row.leftClear >= 8 && row.rightClear >= 8), JSON.stringify(friaClear));
+  const xDrop = friaClear.map((row) => Math.min.apply(null, row.trunks));
+  const xRise = friaClear.map((row) => Math.max.apply(null, row.trunks));
+  check("FRIA skip paths use five different xDrop values and five different xRise values", new Set(xDrop.map((n) => n.toFixed(2))).size === 5 && new Set(xRise.map((n) => n.toFixed(2))).size === 5, JSON.stringify({ xDrop: xDrop, xRise: xRise }));
+  const controlHits = friaDesk.paths.filter((p) => p.end && friaDesk.controlBox && Math.abs(p.end.x - friaDesk.controlBox.left) < 1.5);
+  const midTop = friaDesk.controlBox.top + 0.2 * friaDesk.controlBox.height;
+  const midBot = friaDesk.controlBox.top + 0.8 * friaDesk.controlBox.height;
+  const endYs = controlHits.map((p) => p.end.y);
+  check("FRIA control card has eight distinct incoming ports in the middle 60 percent", controlHits.length === 8 && new Set(endYs.map((n) => n.toFixed(2))).size === 8 && endYs.every((y) => y >= midTop - 0.5 && y <= midBot + 0.5), JSON.stringify({ n: controlHits.length, ys: endYs, midTop: midTop, midBot: midBot }));
+  await fria.close();
+
+  const map11 = await openPage(browser, base, 1280, 900, mapQuery);
+  const mapDesk = await measureChainRouting(map11);
+  const mapClear = mapDesk.skip.map((p) => {
+    const a = mapDesk.cards[p.from];
+    const b = mapDesk.cards[p.to];
+    const src = a && b && a.right <= b.left ? a : b;
+    const dst = a && b && a.right <= b.left ? b : a;
+    const left = Math.min.apply(null, p.trunks);
+    const right = Math.max.apply(null, p.trunks);
+    return { n: p.n, trunks: p.trunks, leftClear: src ? left - src.right : null, rightClear: dst ? dst.left - right : null };
+  });
+  check("MAP 1.1 skip trunks stay at least 8 px off the card edges", mapClear.length > 0 && mapClear.every((row) => row.trunks.length >= 2 && row.leftClear >= 8 && row.rightClear >= 8), JSON.stringify(mapClear));
+  await map11.close();
+
+  for (const width of [1280, 1600, 1920]) {
+    const page = await openPage(browser, base, width, 900, friaQuery);
+    const layout = await measureChainRouting(page);
+    const leftGap = layout.page.left;
+    const rightGap = layout.page.vw - layout.page.right;
+    check(".map-page is centered at " + width + " px", Math.abs(leftGap - rightGap) <= 1, JSON.stringify({ leftGap: leftGap, rightGap: rightGap, width: layout.page.width }));
+    check("hero title aligns with the map workspace at " + width + " px", Math.abs(layout.titleLeft - layout.firstLeft) <= 1, JSON.stringify({ title: layout.titleLeft, first: layout.firstLeft }));
+    if (width >= 1600) {
+      check(".map-page is wider than 1200 px at " + width + " px", layout.page.width > 1200, String(layout.page.width));
+    }
+    check("Line types and Notes & help stay inside the chain at " + width + " px", layout.pills.length >= 2 && layout.pills.every((p) => p.inChain), JSON.stringify(layout.pills));
+    check("no sideways scroll at " + width + " px", layout.overflow <= 1, String(layout.overflow));
+    await page.close();
+  }
+
+  const phone = await openPage(browser, base, 375, 844, friaQuery);
+  const phoneState = await phone.evaluate(() => ({
+    lines: document.querySelectorAll("#chain-svg path.chain-line").length,
+    stacked: document.querySelectorAll("#chain-board .chain-stack [data-column]").length,
+    overflow: document.documentElement.scrollWidth - window.innerWidth
+  }));
+  check("at 375 px skip-column SVG paths are gone and the stacked chain still renders", phoneState.lines === 0 && phoneState.stacked >= 4, JSON.stringify(phoneState));
+  check("no sideways scroll at 375 px on the FRIA chain", phoneState.overflow <= 1, String(phoneState.overflow));
+  await phone.close();
+
+  for (const width of [800, 390, 375, 320]) {
+    const page = await openPage(browser, base, width, 844, friaQuery);
+    const mobile = await page.evaluate(() => {
+      const box = document.querySelector(".map-page").getBoundingClientRect();
+      return {
+        left: box.left,
+        right: box.right,
+        vw: window.innerWidth,
+        overflow: document.documentElement.scrollWidth - window.innerWidth
+      };
+    });
+    check("mobile map workspace stays centered at " + width + " px", Math.abs(mobile.left - (mobile.vw - mobile.right)) <= 1, JSON.stringify(mobile));
+    check("zero horizontal overflow at " + width + " px", mobile.overflow <= 1, String(mobile.overflow));
+    if (width <= 800) {
+      check("no connector lines at " + width + " px against the S81 phone baseline", mobile.overflow <= 1 && (await page.evaluate(() => document.querySelectorAll("#chain-svg path.chain-line").length)) === 0, String(width));
+    }
+    await page.close();
+  }
+
+  for (const width of [1280, 1600, 1920]) {
+    const page = await openPage(browser, base, width, 900, friaQuery);
+    const ready = await page.evaluate(() => ({
+      opencre: document.getElementById("map-status").dataset.opencre,
+      text: document.getElementById("map-status").textContent
+    }));
+    const fit = await connectorCardFit(page);
+    check("FRIA at " + width + " px waits for OpenCRE ready before routing checks", ready.opencre === "ready", JSON.stringify(ready));
+    check("FRIA status line still counts the chain with S82 routing at " + width + " px", /^Showing \d+ risks?, \d+ obligations?, and \d+ controls?\./.test(ready.text) && /The SRF names 8 accountable personas\./.test(ready.text) && ready.opencre === "ready", ready.text);
+    check("FRIA at " + width + " px connectors meet card edges after OpenCRE status", fit.misses.length === 0 && fit.lines > 0 && fit.gaps.length === 3 && fit.gaps.every((g) => g >= 40 && g <= 70), JSON.stringify({ misses: fit.misses.slice(0, 2), lines: fit.lines, gaps: fit.gaps, slots: fit.slots.slice(0, 3) }));
+    await page.close();
+  }
+
+  const mapReady = await openPage(browser, base, 1280, 900, mapQuery);
+  const mapFit = await connectorCardFit(mapReady);
+  check("MAP 1.1 connectors meet card edges after OpenCRE status", mapFit.misses.length === 0 && mapFit.lines > 0 && mapFit.opencre === "ready", JSON.stringify({ misses: mapFit.misses.slice(0, 2), lines: mapFit.lines, slots: mapFit.slots.slice(0, 3) }));
+  await mapReady.close();
+
+  const mapJson = fs.readFileSync(path.join(ROOT, "data/roca-opencre-map.json"), "utf8");
+  const held = [];
+  const delayPage = await browser.newPage();
+  await delayPage.setViewport({ width: 1280, height: 900 });
+  await delayPage.setRequestInterception(true);
+  delayPage.on("request", (req) => {
+    const url = req.url().split("?")[0];
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      held.push(req);
+      return;
+    }
+    req.continue();
+  });
+  await delayPage.goto(base + "/tools/relationship-map/index.html" + friaQuery, { waitUntil: "load" });
+  await delayPage.waitForSelector('#map-status[data-ready="true"]', { timeout: 60000 });
+  await delayPage.waitForFunction(() => document.getElementById("map-status").dataset.opencre === "loading", { timeout: 15000 });
+  check("delayed OpenCRE catalog holds the crosswalk until released", held.length >= 1, String(held.length));
+  held.forEach((req) => req.respond({ status: 200, contentType: "application/json", body: mapJson }));
+  await waitOpenCre(delayPage, "ready");
+  await sleep(300);
+  const delayedFit = await connectorCardFit(delayPage);
+  check("after delayed OpenCRE status, connectors attach to current card edges", delayedFit.misses.length === 0 && delayedFit.lines > 0 && delayedFit.slots.some((t) => /verified link/.test(t)), JSON.stringify({ misses: delayedFit.misses.slice(0, 2), lines: delayedFit.lines, slots: delayedFit.slots.slice(0, 4) }));
+  await delayPage.close();
+
+  const failPage = await openCrosswalkPage(browser, base, 1280, 900, friaQuery, interceptMap(null, 503));
+  const failUi = await openCreUnavailableUi(failPage);
+  check("OpenCRE load failure stays fail-closed with Retry", failUi.opencre === "unavailable" && failUi.retry === true && failUi.filterDisabled === true, JSON.stringify(failUi));
+  failPage.removeAllListeners("request");
+  failPage.on("request", (req) => {
+    const url = req.url().split("?")[0];
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      req.respond({ status: 200, contentType: "application/json", body: mapJson });
+      return;
+    }
+    req.continue();
+  });
+  await failPage.click("#opencre-retry");
+  await waitOpenCre(failPage, "ready");
+  await sleep(300);
+  const retryFit = await connectorCardFit(failPage);
+  check("Retry after OpenCRE failure redraws connectors to current card edges", retryFit.misses.length === 0 && retryFit.lines > 0 && retryFit.opencre === "ready", JSON.stringify({ misses: retryFit.misses.slice(0, 2), lines: retryFit.lines, slots: retryFit.slots.slice(0, 3) }));
+  await failPage.close();
+
+  const filterPage = await openPage(browser, base, 1280, 900, friaQuery);
+  const offFit = await connectorCardFit(filterPage);
+  const offSnap = await chainExportSnapshot(filterPage);
+  await filterPage.click("#opencre-verified-filter");
+  await sleep(400);
+  const onFit = await connectorCardFit(filterPage);
+  const onSnap = await chainExportSnapshot(filterPage);
+  check("verified-link filter keeps the same FRIA chain cards and edges", JSON.stringify(offSnap.cards) === JSON.stringify(onSnap.cards) && offSnap.cards.length === onSnap.cards.length && offFit.lines === onFit.lines, JSON.stringify({ off: offSnap.cards.length, on: onSnap.cards.length, offLines: offFit.lines, onLines: onFit.lines }));
+  check("verified-link filter keeps connector endpoints on the same cards", offFit.misses.length === 0 && onFit.misses.length === 0 && offFit.lines === onFit.lines, JSON.stringify({ offMiss: offFit.misses.length, onMiss: onFit.misses.length, offLines: offFit.lines, onLines: onFit.lines }));
+  check("verified-link filter is not written into the address", !/opencre=/i.test(onSnap.url), onSnap.url);
+  await filterPage.close();
+
+  const heldFilter = await openPage(browser, base, 1280, 800, "?type=control&node=defense:SRF-L1-ACQ-001&view=list");
+  await heldFilter.$eval("#opencre-verified-filter", (el) => el.click());
+  await sleep(400);
+  const outside = await heldFilter.evaluate(() => ({
+    root: !!document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]'),
+    note: (document.querySelector("#details-chain .opencre-outside-note") || {}).textContent || ""
+  }));
+  check("selected item outside the verified-link filter keeps its Details note", outside.root && /outside the verified-link filter/.test(outside.note), JSON.stringify(outside));
+  await heldFilter.close();
+
+  for (const width of [1600, 1920]) {
+    const page = await openPage(browser, base, width, 900, mapQuery);
+    const wrap = await page.evaluate(() => {
+      const details = document.querySelector("#details-chain .details-opencre");
+      const item = details ? details.querySelector(".details-opencre__item") : null;
+      const panel = document.querySelector("#chain-details-slot .details") || document.querySelector("#details-chain");
+      const box = details ? details.getBoundingClientRect() : null;
+      const panelBox = panel ? panel.getBoundingClientRect() : null;
+      return {
+        text: details ? details.innerText : "",
+        wrap: details ? getComputedStyle(details).overflowWrap : "",
+        itemWrap: item ? getComputedStyle(item).overflowWrap : "",
+        inside: !!(box && panelBox && box.left >= panelBox.left - 1 && box.right <= panelBox.right + 1),
+        overflow: details && panel ? details.scrollWidth <= panel.clientWidth + 1 : false
+      };
+    });
+    check("OpenCRE Details wrap inside the panel at " + width + " px", /307-242/.test(wrap.text) && /correspondence only/.test(wrap.text) && wrap.inside && (wrap.wrap === "anywhere" || wrap.itemWrap === "anywhere" || wrap.overflow), JSON.stringify(wrap));
+    await page.close();
+  }
+
+  const desk801 = await openPage(browser, base, 801, 900, friaQuery);
+  const at801 = await desk801.evaluate(() => document.querySelectorAll("#chain-svg path.chain-line").length);
+  check("desktop routing resumes at 801 px", at801 > 0, String(at801));
+  await desk801.close();
+
+  const keys = await openPage(browser, base, 1280, 900, mapQuery);
+  await keys.focus("body");
+  let reached = false;
+  for (let i = 0; i < 40 && !reached; i++) {
+    await keys.keyboard.press("Tab");
+    reached = (await keys.evaluate(() => document.activeElement && document.activeElement.id)) === "opencre-verified-filter";
+  }
+  check("Tab reaches the OpenCRE filter", reached, "did not reach opencre-verified-filter");
+  await keys.keyboard.press("Space");
+  await sleep(300);
+  const toggled = await keys.evaluate(() => document.getElementById("opencre-verified-filter").checked);
+  check("Space toggles the OpenCRE filter", toggled === true, String(toggled));
+  const tabOrder = await keys.evaluate(() => {
+    const svgFocus = document.querySelectorAll("#chain-svg path.chain-line[tabindex], #chain-svg a").length;
+    const nested = document.querySelectorAll("#chain-board button[data-chain-id] a, #chain-board button[data-chain-id] button").length;
+    const cards = document.querySelectorAll("#chain-board button[data-chain-id]").length;
+    const detailsLinks = document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length;
+    return { svgFocus: svgFocus, nested: nested, cards: cards, detailsLinks: detailsLinks };
+  });
+  check("cards stay one button each and connector lines stay out of Tab order", tabOrder.svgFocus === 0 && tabOrder.nested === 0 && tabOrder.cards > 0 && tabOrder.detailsLinks > 0, JSON.stringify(tabOrder));
+  await keys.close();
+
+  const contrastPage = await openPage(browser, base, 1280, 900, mapQuery);
+  const contrast = await contrastPage.evaluate(() => {
+    function lum(c) {
+      const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return 0;
+      const n = [m[1], m[2], m[3]].map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2];
+    }
+    function ratio(a, b) {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      const hi = Math.max(l1, l2);
+      const lo = Math.min(l1, l2);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+    function paintedBg(el) {
+      let n = el;
+      while (n && n !== document.documentElement) {
+        const bg = getComputedStyle(n).backgroundColor;
+        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") return bg;
+        n = n.parentElement;
+      }
+      return getComputedStyle(document.body).backgroundColor;
+    }
+    const slot = document.querySelector(".chain-card__opencre");
+    const card = slot ? slot.closest("button") : null;
+    const filter = document.querySelector(".opencre-filter__label");
+    const line = document.querySelector("#chain-svg path.chain-line");
+    const focusEl = document.getElementById("opencre-verified-filter");
+    if (focusEl) focusEl.focus();
+    const slotCs = slot ? getComputedStyle(slot) : null;
+    const cardCs = card ? getComputedStyle(card) : null;
+    const filterCs = filter ? getComputedStyle(filter) : null;
+    const lineCs = line ? getComputedStyle(line) : null;
+    const focusCs = focusEl ? getComputedStyle(focusEl) : null;
+    return {
+      slot: slotCs && cardCs ? ratio(slotCs.color, cardCs.backgroundColor) : 0,
+      filter: filterCs ? ratio(filterCs.color, paintedBg(filter)) : 0,
+      line: lineCs ? lineCs.stroke : "",
+      focus: focusCs ? focusCs.outlineColor || focusCs.boxShadow : ""
+    };
+  });
+  check("OpenCRE card and filter text meet 4.5:1 contrast", contrast.slot >= 4.5 && contrast.filter >= 4.5, JSON.stringify(contrast));
+  await contrastPage.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
+  await sleep(200);
+  const dark = await contrastPage.evaluate(() => {
+    function lum(c) {
+      const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return 0;
+      const n = [m[1], m[2], m[3]].map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2];
+    }
+    function ratio(a, b) {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      const hi = Math.max(l1, l2);
+      const lo = Math.min(l1, l2);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+    const slot = document.querySelector(".chain-card__opencre");
+    const card = slot ? slot.closest("button") : null;
+    return slot && card ? ratio(getComputedStyle(slot).color, getComputedStyle(card).backgroundColor) : 0;
+  });
+  check("OpenCRE card text meets 4.5:1 contrast in dark theme", dark >= 4.5, String(dark));
+  await contrastPage.close();
 }
 
 async function main() {
@@ -4535,6 +5054,7 @@ async function main() {
       ["directPromptHeight", () => testDirectPromptInjectionHeight(browser, base)],
       ["s68VisualizationUx", () => testS68VisualizationUx(browser, base)],
       ["s81OpenCre", () => testS81OpenCre(browser, base)],
+      ["s82WideLayout", () => testS82WideLayoutAndRouting(browser, base)],
       ["captureModes", () => captureModes(browser, base)]
     ];
     const only = (process.env.RELMAP_TESTS || "").split(",").filter(Boolean);

@@ -15,19 +15,18 @@
 }
 
 .map-hero__inner {
-  max-width: var(--max-w);
+  max-width: 1600px;
+  width: 100%;
   margin-inline: auto;
-  padding-inline: var(--page-pad);
+  padding-inline: clamp(24px, 3vw, 48px);
+  box-sizing: border-box;
 }
 
-/* Wide map stage, but the same left inset as site-nav / page-hero (max-w column). */
 .map-page {
-  --map-inset: max(var(--page-pad), calc((100vw - var(--max-w)) / 2));
-  width: min(var(--max-w-wide), calc(100vw - var(--map-inset)));
-  max-width: var(--max-w-wide);
-  margin-inline-start: var(--map-inset);
-  margin-inline-end: auto;
-  padding-inline: var(--page-pad);
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: clamp(24px, 3vw, 48px);
   box-sizing: border-box;
 }
 
@@ -36,10 +35,15 @@
 }
 
 @media (max-width: 800px) {
+  .map-hero__inner {
+    max-width: var(--max-w);
+    padding-inline: var(--page-pad);
+  }
   .map-page {
     width: auto;
     max-width: var(--max-w);
     margin-inline: auto;
+    padding-inline: var(--page-pad);
   }
 }
 
@@ -1251,6 +1255,12 @@ p.chain-help {
   overflow-wrap: anywhere;
 }
 
+@media (min-width: 801px) {
+  .chain-col h3 {
+    min-height: 6em;
+  }
+}
+
 .chain-card {
   display: block;
   width: 100%;
@@ -2259,6 +2269,12 @@ body.coverage-mode .page-hero__lede {
     grid-row: 1;
     margin-top: 0;
     min-width: 0;
+  }
+}
+
+@media (min-width: 1400px) {
+  .chain-wrap--chain {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
   }
 }
 
