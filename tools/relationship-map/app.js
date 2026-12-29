@@ -965,6 +965,12 @@
       renderDetails();
     }
     renderSummary();
+    if (currentChain) {
+      requestAnimationFrame(function () {
+        drawChainLines();
+        requestAnimationFrame(drawChainLines);
+      });
+    }
     publish();
   }
 
@@ -1030,9 +1036,20 @@
     beginCrosswalkLoad();
   }
 
+  function openCreFilterCheckboxOffScreen() {
+    if (!opencreFilterInput) return true;
+    var box = opencreFilterInput.getBoundingClientRect();
+    var viewH = window.innerHeight || document.documentElement.clientHeight;
+    var viewW = window.innerWidth || document.documentElement.clientWidth;
+    return box.bottom <= 0 || box.top >= viewH || box.right <= 0 || box.left >= viewW;
+  }
+
   function focusOpenCreFilterCheckbox() {
     if (opencreFilterInput && !opencreFilterInput.disabled) {
       opencreFilterInput.focus({ preventScroll: true });
+      if (openCreFilterCheckboxOffScreen()) {
+        opencreFilterInput.scrollIntoView({ block: "nearest" });
+      }
     }
   }
 
@@ -3777,6 +3794,23 @@
     }
   }
 
+  function columnGutterAfter(colEl) {
+    var next = colEl && colEl.nextElementSibling;
+    if (!colEl || !next || !next.classList.contains("chain-col")) return 52;
+    return next.getBoundingClientRect().left - colEl.getBoundingClientRect().right;
+  }
+
+  function columnGutterBefore(colEl) {
+    var prev = colEl && colEl.previousElementSibling;
+    if (!colEl || !prev || !prev.classList.contains("chain-col")) return 52;
+    return colEl.getBoundingClientRect().left - prev.getBoundingClientRect().right;
+  }
+
+  function chainPortY(cardTop, cardHeight, index, count, originTop) {
+    if (count <= 1) return cardTop + cardHeight / 2 - originTop;
+    return cardTop + 0.2 * cardHeight + index * (0.6 * cardHeight) / (count - 1) - originTop;
+  }
+
   function drawChainLines() {
     if (!currentChain || !chainBoard) return;
     var svg = document.getElementById("chain-svg");
@@ -3803,6 +3837,12 @@
       else chainBoard.appendChild(spacer);
     }
     spacer.style.height = skipCount ? (36 + skipCount * 18) + "px" : "0px";
+    Array.prototype.forEach.call(chainBoard.querySelectorAll(".chain-card__opencre"), function (slot) {
+      slot.getBoundingClientRect();
+    });
+    origin = chainBoard.getBoundingClientRect();
+    colRect = columnsEl ? columnsEl.getBoundingClientRect() : origin;
+    width = chainBoard.clientWidth;
     var height = chainBoard.scrollHeight;
     if (!width || !height) return;
     svg.setAttribute("viewBox", "0 0 " + width + " " + height);
@@ -3810,37 +3850,112 @@
     svg.setAttribute("height", String(height));
     var laneBase = colRect.bottom - origin.top + 22;
     var skipIndex = 0;
+    var ports = [];
     visible.forEach(function (edge, index) {
       var from = chainCard(edge.from);
       var to = chainCard(edge.to);
       if (!from || !to) return;
-      var ar = from.getBoundingClientRect();
-      var br = to.getBoundingClientRect();
-      var x1 = ar.right - origin.left;
-      var y1 = ar.top + ar.height / 2 - origin.top;
-      var x2 = br.left - origin.left;
-      var y2 = br.top + br.height / 2 - origin.top;
+      var fromKind = itemKindOfId(edge.from);
+      var toKind = itemKindOfId(edge.to);
+      var fromIdx = COLUMN_INDEX[fromKind] || 0;
+      var toIdx = COLUMN_INDEX[toKind] || 0;
+      var leftEl = fromIdx <= toIdx ? from : to;
+      var rightEl = fromIdx <= toIdx ? to : from;
+      var leftId = fromIdx <= toIdx ? edge.from : edge.to;
+      var rightId = fromIdx <= toIdx ? edge.to : edge.from;
+      var leftRect = leftEl.getBoundingClientRect();
+      var rightRect = rightEl.getBoundingClientRect();
+      ports.push({
+        edge: edge,
+        index: index,
+        leftEl: leftEl,
+        rightEl: rightEl,
+        leftId: leftId,
+        rightId: rightId,
+        leftRect: leftRect,
+        rightRect: rightRect,
+        leftMid: leftRect.top + leftRect.height / 2,
+        rightMid: rightRect.top + rightRect.height / 2
+      });
+    });
+    var rightGroups = {};
+    var leftGroups = {};
+    ports.forEach(function (port) {
+      if (!rightGroups[port.leftId]) rightGroups[port.leftId] = [];
+      rightGroups[port.leftId].push(port);
+      if (!leftGroups[port.rightId]) leftGroups[port.rightId] = [];
+      leftGroups[port.rightId].push(port);
+    });
+    function sortPorts(group, oppositeKey) {
+      group.sort(function (a, b) {
+        if (a[oppositeKey] !== b[oppositeKey]) return a[oppositeKey] - b[oppositeKey];
+        return a.index - b.index;
+      });
+    }
+    Object.keys(rightGroups).forEach(function (id) {
+      var group = rightGroups[id];
+      sortPorts(group, "rightMid");
+      group.forEach(function (port, i) {
+        port.yL = chainPortY(port.leftRect.top, port.leftRect.height, i, group.length, origin.top);
+      });
+    });
+    Object.keys(leftGroups).forEach(function (id) {
+      var group = leftGroups[id];
+      sortPorts(group, "leftMid");
+      group.forEach(function (port, i) {
+        port.yR = chainPortY(port.rightRect.top, port.rightRect.height, i, group.length, origin.top);
+      });
+    });
+    ports.forEach(function (port) {
+      var xL = port.leftRect.right - origin.left;
+      var xR = port.rightRect.left - origin.left;
+      var yL = port.yL;
+      var yR = port.yR;
       var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       var nx;
       var ny;
-      if (edgeSkipsColumn(edge)) {
+      if (edgeSkipsColumn(port.edge)) {
         var yLane = laneBase + skipIndex * 18;
+        var n = skipCount;
+        var s = skipIndex;
         skipIndex += 1;
-        path.setAttribute("d", "M " + x1 + " " + y1 + " L " + x1 + " " + yLane + " L " + x2 + " " + yLane + " L " + x2 + " " + y2);
-        nx = (x1 + x2) / 2;
+        var leftCol = port.leftEl.closest(".chain-col");
+        var rightCol = port.rightEl.closest(".chain-col");
+        var gutterL = columnGutterAfter(leftCol);
+        var gutterR = columnGutterBefore(rightCol);
+        var bL = Math.min(24, gutterL * 0.45) - 8;
+        var bR = Math.min(24, gutterR * 0.45) - 8;
+        var xDrop = xL + 8 + (n > 1 ? s * bL / (n - 1) : bL / 2);
+        var xRise = xR - 8 - (n > 1 ? s * bR / (n - 1) : bR / 2);
+        var r = Math.min(4, (xDrop - xL) / 2, (xR - xRise) / 2, Math.abs(yLane - yL) / 2, Math.abs(yLane - yR) / 2);
+        var syL = yLane > yL ? 1 : -1;
+        var syR = yLane > yR ? 1 : -1;
+        path.setAttribute("d",
+          "M " + xL + " " + yL +
+          " L " + (xDrop - r) + " " + yL +
+          " Q " + xDrop + " " + yL + " " + xDrop + " " + (yL + syL * r) +
+          " L " + xDrop + " " + (yLane - syL * r) +
+          " Q " + xDrop + " " + yLane + " " + (xDrop + r) + " " + yLane +
+          " L " + (xRise - r) + " " + yLane +
+          " Q " + xRise + " " + yLane + " " + xRise + " " + (yLane - syR * r) +
+          " L " + xRise + " " + (yR + syR * r) +
+          " Q " + xRise + " " + yR + " " + (xRise + r) + " " + yR +
+          " L " + xR + " " + yR
+        );
+        nx = (xDrop + xRise) / 2;
         ny = yLane;
       } else {
-        var mid = (x1 + x2) / 2;
-        path.setAttribute("d", "M " + x1 + " " + y1 + " C " + mid + " " + y1 + ", " + mid + " " + y2 + ", " + x2 + " " + y2);
+        var mid = (xL + xR) / 2;
+        path.setAttribute("d", "M " + xL + " " + yL + " C " + mid + " " + yL + ", " + mid + " " + yR + ", " + xR + " " + yR);
         nx = mid;
-        ny = (y1 + y2) / 2;
+        ny = (yL + yR) / 2;
       }
-      path.setAttribute("class", "chain-line chain-line--" + edge.style);
-      path.setAttribute("data-from", edge.from);
-      path.setAttribute("data-to", edge.to);
-      path.setAttribute("data-link-n", String(index + 1));
+      path.setAttribute("class", "chain-line chain-line--" + port.edge.style);
+      path.setAttribute("data-from", port.edge.from);
+      path.setAttribute("data-to", port.edge.to);
+      path.setAttribute("data-link-n", String(port.index + 1));
       svg.appendChild(path);
-      appendLinkNumber(svg, index + 1, nx, ny);
+      appendLinkNumber(svg, port.index + 1, nx, ny);
     });
     fillLinksList(currentChain, visible);
   }

@@ -183,6 +183,43 @@ async function phone(browser, mode) {
   await page.close();
 }
 
+async function wideContainer(browser) {
+  for (const width of [1280, 1600, 1920]) {
+    const page = await open(browser, width, 800, "holistic");
+    const m = await page.evaluate(() => {
+      const sc = document.getElementById("graph-scroll").getBoundingClientRect();
+      const title = document.querySelector(".page-hero__title").getBoundingClientRect();
+      const example = document.getElementById("example-wrap").getBoundingClientRect();
+      return {
+        left: sc.left,
+        right: sc.right,
+        vw: window.innerWidth,
+        titleLeft: title.left,
+        exampleLeft: example.left,
+        overflow: document.documentElement.scrollWidth - window.innerWidth
+      };
+    });
+    check("at " + width + ": graph-scroll has at least 16px side inset", m.left >= 16 && m.right <= m.vw - 16, JSON.stringify(m));
+    check("at " + width + ": graph-scroll insets are equal", Math.abs(m.left - (m.vw - m.right)) <= 1, JSON.stringify(m));
+    check("at " + width + ": hero title aligns with the example picker", Math.abs(m.titleLeft - m.exampleLeft) <= 1, JSON.stringify(m));
+    check("at " + width + ": no sideways scroll", m.overflow <= 0, String(m.overflow));
+    await page.click("#expand-graph");
+    await sleep(300);
+    const exp = await page.evaluate(() => {
+      const wrap = document.getElementById("graph-wrap").getBoundingClientRect();
+      return { left: wrap.left, right: wrap.right, top: wrap.top, bottom: wrap.bottom, vw: window.innerWidth, vh: window.innerHeight };
+    });
+    check("at " + width + ": Expand graph spans the viewport", exp.left <= 0 && exp.top <= 0 && exp.right >= exp.vw - 1 && exp.bottom >= exp.vh - 1, JSON.stringify(exp));
+    await page.close();
+  }
+  for (const width of [760, 375]) {
+    const page = await open(browser, width, 800, "holistic");
+    const left = await page.evaluate(() => document.getElementById("graph-scroll").getBoundingClientRect().left);
+    check("at " + width + ": graph-scroll left is 0", Math.abs(left) < 1, String(left));
+    await page.close();
+  }
+}
+
 async function launchBrowser() {
   const args = ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"];
   let lastErr;
@@ -203,6 +240,7 @@ async function launchBrowser() {
   try {
     await pageScrolls(browser);
     await filterTip(browser);
+    await wideContainer(browser);
     for (const mode of ["holistic", "L2", "L5"]) {
       await desktop(browser, mode, false);
       await desktop(browser, mode, true);
