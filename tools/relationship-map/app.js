@@ -930,8 +930,7 @@
       });
       section.appendChild(list);
       appendSentence(section, "A Common Requirement Enumeration (CRE) is a requirement or topic in OpenCRE; each has a CRE identifier (for example, 428-544). CRE titles are published by OpenCRE. Relation labels are the site's reviewed interpretation.");
-      appendSentence(section, "Site-reviewed correspondence, not evidence of compliance, certification, control effectiveness or accountability.");
-      appendSentence(section, "These links do not establish compliance, certification, control effectiveness or accountability.");
+      appendSentence(section, "These site-reviewed links show correspondence only and do not establish compliance, certification, control effectiveness, or accountability.");
     }
     appendOpenCreResearchLink(section);
   }
@@ -1007,20 +1006,30 @@
     openCre.fetchCount += 1;
     refreshOpenCreSurfaces();
     var catalogTitlesP = fetch(OPENCRE_CATALOG_URL).then(function (res) {
-      if (!res.ok) throw new Error("catalog-http");
+      if (!res.ok) return { ok: false, error: "catalog-http" };
       return res.json().then(function (catalog) {
         var titles = catalogTitleIndex(catalog);
-        if (!titles) throw new Error("catalog-malformed");
-        return titles;
+        if (!titles) return { ok: false, error: "catalog-malformed" };
+        return { ok: true, titles: titles };
+      }, function () {
+        return { ok: false, error: "catalog-malformed" };
       });
+    }, function () {
+      return { ok: false, error: "catalog-http" };
+    }).catch(function () {
+      return { ok: false, error: "catalog-http" };
     });
     fetch(OPENCRE_EXPORT_URL).then(function (res) {
       if (!res.ok) throw new Error("crosswalk-http");
       return res.json();
     }).then(function (doc) {
-      return catalogTitlesP.then(function (titles) {
+      return catalogTitlesP.then(function (catalogResult) {
         if (gen !== openCre.generation) return;
-        var result = validateOpenCreExport(doc, titles);
+        if (!catalogResult || !catalogResult.ok) {
+          failOpenCreClosed();
+          return;
+        }
+        var result = validateOpenCreExport(doc, catalogResult.titles);
         if (!result.ok) {
           failOpenCreClosed();
           return;
@@ -1037,6 +1046,12 @@
     openCreFocusCheckboxOnReady = !!(opencreRetryBtn && document.activeElement === opencreRetryBtn);
     verifiedOpenCreFilter = false;
     beginCrosswalkLoad();
+  }
+
+  function focusOpenCreFilterCheckbox() {
+    if (opencreFilterInput && !opencreFilterInput.disabled) {
+      opencreFilterInput.focus({ preventScroll: true });
+    }
   }
 
   function setVerifiedOpenCreFilter(on, push) {
@@ -6367,6 +6382,7 @@
   if (opencreClearFilterBtn) {
     opencreClearFilterBtn.addEventListener("click", function () {
       setVerifiedOpenCreFilter(false, true);
+      focusOpenCreFilterCheckbox();
     });
   }
   document.addEventListener("change", function (event) {
@@ -6399,7 +6415,10 @@
       else if (kind === "controlset") setControlSetView("both", true);
       else if (kind === "component") toggleComponent(val, false, true);
       else if (kind === "stage") toggleStage(val, false, true);
-      else if (kind === "opencre") setVerifiedOpenCreFilter(false, true);
+      else if (kind === "opencre") {
+        setVerifiedOpenCreFilter(false, true);
+        focusOpenCreFilterCheckbox();
+      }
       else if (kind === "query") {
         searchInput.value = "";
         linkHits = null;

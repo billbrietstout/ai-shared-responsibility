@@ -3708,6 +3708,13 @@ async function openCrosswalkPage(browser, base, width, height, query, onRequest)
   await page.setViewport({ width: width, height: height });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.evaluateOnNewDocument(() => {
+    window.__unhandledRejections = [];
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason;
+      window.__unhandledRejections.push(reason && reason.message ? reason.message : String(reason));
+    });
+  });
   await page.setRequestInterception(true);
   page.on("request", (req) => {
     const url = req.url().split("?")[0];
@@ -3825,7 +3832,8 @@ async function testS81OpenCre(browser, base) {
   check("A02 MAP 1.1 card is one button with a noninteractive OpenCRE summary", mapUi.nested === 0 && /OpenCRE:/.test(mapUi.slot) && /1 verified link/.test(mapUi.slot) && mapUi.title === "NIST AI RMF MAP 1.1", JSON.stringify({ nested: mapUi.nested, slot: mapUi.slot, title: mapUi.title }));
   check("A03 MAP 1.1 details expose 307-242 as related with a constructed href", mapUi.links.length === 1 && mapUi.links[0].href === "https://www.opencre.org/cre/307-242" && /307-242 Security risk assessment/.test(mapUi.links[0].text) && mapUi.links[0].target === "_blank" && /Related/.test(mapUi.detailsText) && map11Link && map11Link.relation_type === "related", JSON.stringify(mapUi.links));
   check("M2 OpenCRE CRE hrefs require noopener and noreferrer as separate rel tokens", mapUi.links.length === 1 && mapUi.links[0].relTokens.indexOf("noopener") !== -1 && mapUi.links[0].relTokens.indexOf("noreferrer") !== -1 && mapUi.links[0].hasNoopener === true && mapUi.links[0].hasNoreferrer === true, JSON.stringify(mapUi.links));
-  check("A04 MAP 1.1 details keep site-reviewed correspondence and no proposal leak", /Site-reviewed correspondence/.test(mapUi.detailsText) && /do not establish compliance/.test(mapUi.detailsText) && !mapUi.hasProposed && mapUi.detailsHeading === "OpenCRE crosswalk", mapUi.detailsText.slice(0, 400));
+  const disclaimer = "These site-reviewed links show correspondence only and do not establish compliance, certification, control effectiveness, or accountability.";
+  check("A04 MAP 1.1 details keep site-reviewed correspondence and no proposal leak", mapUi.detailsText.indexOf(disclaimer) !== -1 && mapUi.detailsText.indexOf("Site-reviewed correspondence, not evidence of compliance") === -1 && mapUi.detailsText.indexOf("These links do not establish compliance") === -1 && !mapUi.hasProposed && mapUi.detailsHeading === "OpenCRE crosswalk", mapUi.detailsText.slice(0, 400));
   check("A08 MAP 1.1 details wrap and omit bridges, rationale, and reviewer", (mapUi.overflowWrap === "anywhere" || mapUi.itemWrap === "anywhere") && mapUi.relationSeparate && /Related/.test(mapUi.relationText) && /307-242/.test(mapUi.links[0].text) && /Security risk assessment/.test(mapUi.links[0].text) && map11Rationales.every((t) => mapUi.detailsText.indexOf(t) === -1) && map11Reviewers.every((t) => mapUi.detailsText.indexOf(t) === -1) && !/standard_bridges/.test(mapUi.detailsText), JSON.stringify({ wrap: mapUi.overflowWrap, itemWrap: mapUi.itemWrap, relation: mapUi.relationText, details: mapUi.detailsText.slice(0, 300) }));
   check("A07 filter is off by default, labeled, and has help", mapUi.filterChecked === false && mapUi.filterDisabled === false && /Only controls and obligations with verified OpenCRE links/.test(mapUi.filterLabel) && /Applies to choices and search, not the relationship chain/.test(mapUi.help), JSON.stringify({ checked: mapUi.filterChecked, label: mapUi.filterLabel, help: mapUi.help }));
   check("A09 metadata and visible intro agree", /View site-reviewed OpenCRE links for eligible controls and obligations/.test(mapUi.meta) && mapUi.meta === mapUi.og && mapUi.meta === mapUi.ld && mapUi.research.indexOf("About the OpenCRE crosswalk") !== -1 && mapUi.research.length >= 1, JSON.stringify({ meta: mapUi.meta, research: mapUi.research }));
@@ -3871,9 +3879,21 @@ async function testS81OpenCre(browser, base) {
   const cleared = await page.evaluate(() => ({
     checked: document.getElementById("opencre-verified-filter").checked,
     pills: Array.from(document.querySelectorAll("button.filter-pill")).some((el) => el.dataset.pillKind === "opencre"),
-    node: location.search
+    node: location.search,
+    focus: document.activeElement ? document.activeElement.id : ""
   }));
   check("A07 removing the pill clears only the verified-link filter and keeps the root", cleared.checked === false && cleared.pills === false && /nist-ai-rmf.map-1-1/.test(cleared.node), JSON.stringify(cleared));
+  check("A07 removing the pill moves keyboard focus to the OpenCRE checkbox", cleared.focus === "opencre-verified-filter", JSON.stringify(cleared));
+  await page.click("#opencre-verified-filter");
+  await sleep(300);
+  await page.click("#opencre-clear-filter");
+  await sleep(300);
+  const clearBtn = await page.evaluate(() => ({
+    checked: document.getElementById("opencre-verified-filter").checked,
+    hidden: document.getElementById("opencre-clear-filter").hidden,
+    focus: document.activeElement ? document.activeElement.id : ""
+  }));
+  check("A07 Clear verified-link filter moves keyboard focus to the OpenCRE checkbox", clearBtn.checked === false && clearBtn.hidden === true && clearBtn.focus === "opencre-verified-filter", JSON.stringify(clearBtn));
   await page.close();
 
   const controlPage = await openPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L1-001&view=list");
@@ -4283,22 +4303,48 @@ async function testS81OpenCre(browser, base) {
   await reusedPublicPage.close();
 
   const parserPage = await openPage(browser, base, 1280, 800, "");
-  const poisonValues = ["toString", "constructor", "__proto__", ["verified"]];
+  const recordEnumValid = {
+    source_type: "obligation",
+    lifecycle_state: "active",
+    mapping_status: "verified"
+  };
+  const mappingEnumValid = {
+    review_status: "verified",
+    relation_type: "related",
+    cre_id: "307-242"
+  };
+  const namedPoisons = ["toString", "constructor", "__proto__"];
+  const extraPoisons = [
+    { label: "number", value: 0 },
+    { label: "object", value: {} },
+    { label: "null", value: null }
+  ];
   const enumCases = [];
-  poisonValues.forEach((value) => {
-    const label = Array.isArray(value) ? "array" : value;
-    ["source_type", "lifecycle_state", "mapping_status"].forEach((field) => {
-      const rec = map11Obligation();
-      rec[field] = value;
-      enumCases.push({ name: field + "=" + label, doc: envelopeFromRecords([rec]), titles: MAP11_TITLES });
+  function pushRecordEnumCase(field, label, value) {
+    const rec = map11Obligation();
+    rec[field] = value;
+    enumCases.push({ name: field + "=" + label, doc: envelopeFromRecords([rec]), titles: MAP11_TITLES });
+  }
+  function pushMappingEnumCase(field, label, value) {
+    enumCases.push({
+      name: field + "=" + label,
+      doc: envelopeFromRecords([map11Obligation(null, [patchVerified({ [field]: value })])]),
+      titles: MAP11_TITLES
     });
-    ["review_status", "relation_type", "cre_id"].forEach((field) => {
-      enumCases.push({
-        name: field + "=" + label,
-        doc: envelopeFromRecords([map11Obligation(null, [patchVerified({ [field]: value })])]),
-        titles: MAP11_TITLES
-      });
-    });
+  }
+  namedPoisons.forEach((value) => {
+    Object.keys(recordEnumValid).forEach((field) => pushRecordEnumCase(field, value, value));
+    Object.keys(mappingEnumValid).forEach((field) => pushMappingEnumCase(field, value, value));
+  });
+  Object.keys(recordEnumValid).forEach((field) => {
+    pushRecordEnumCase(field, "array", [recordEnumValid[field]]);
+  });
+  Object.keys(mappingEnumValid).forEach((field) => {
+    pushMappingEnumCase(field, "array", [mappingEnumValid[field]]);
+  });
+  extraPoisons.forEach((row) => {
+    Object.keys(recordEnumValid).forEach((field) => pushRecordEnumCase(field, row.label, row.value));
+    Object.keys(mappingEnumValid).forEach((field) => pushMappingEnumCase(field, row.label, row.value));
   });
   const parser = await parserPage.evaluate((payloads) => {
     const v = window.__relationshipMap.validateOpenCreExport;
@@ -4340,7 +4386,7 @@ async function testS81OpenCre(browser, base) {
   check("M9 parser rejects unknown review_status held", parser.heldReview === false, String(parser.heldReview));
   check("M11 parser rejects duplicate CRE ids in one record", parser.dupCre === false && parser.dupMixed === false, JSON.stringify({ dupCre: parser.dupCre, dupMixed: parser.dupMixed }));
   check("M14 parser rejects catalog title mismatch", parser.titleMismatch === false, String(parser.titleMismatch));
-  check("parser rejects toString, constructor, __proto__, and array values in each enum field and cre_id", enumAccepted.length === 0, JSON.stringify(enumAccepted));
+  check("parser rejects toString, constructor, __proto__, per-field arrays, numbers, objects, and null in each enum field and cre_id", enumAccepted.length === 0, JSON.stringify(enumAccepted));
   const fetches = await parserPage.evaluate(() => window.__relationshipMap.openCreFetchCount());
   check("A12 no extra fetch after a ready page", fetches === 1, String(fetches));
   await parserPage.close();
@@ -4362,6 +4408,16 @@ async function testS81OpenCre(browser, base) {
   const arrayCreUi = await openCreUnavailableUi(arrayCrePage);
   check("array cre_id fails closed with no CRE href", arrayCreUi.opencre === "unavailable" && arrayCreUi.hrefs === 0, JSON.stringify(arrayCreUi));
   await arrayCrePage.close();
+
+  const arraySourcePage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation({ source_type: ["obligation"] })]), map11Catalog));
+  const arraySourceUi = await openCreUnavailableUi(arraySourcePage);
+  check("N2 array source_type fails closed with no CRE href", arraySourceUi.opencre === "unavailable" && arraySourceUi.hrefs === 0 && /Unavailable/.test(arraySourceUi.slot), JSON.stringify(arraySourceUi));
+  await arraySourcePage.close();
+
+  const arrayRelationPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [patchVerified({ relation_type: ["related"] })])]), map11Catalog));
+  const arrayRelationUi = await openCreUnavailableUi(arrayRelationPage);
+  check("N2 array relation_type fails closed with no CRE href", arrayRelationUi.opencre === "unavailable" && arrayRelationUi.hrefs === 0 && /Unavailable/.test(arrayRelationUi.slot), JSON.stringify(arrayRelationUi));
+  await arrayRelationPage.close();
 
   const dupLinkPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [
     verifiedMapping("307-242", "Security risk assessment", "related"),
@@ -4397,7 +4453,9 @@ async function testS81OpenCre(browser, base) {
 
   const catalog404Page = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(map11Export, null, 404));
   const catalog404Ui = await openCreUnavailableUi(catalog404Page);
+  const catalog404Rejections = await catalog404Page.evaluate(() => window.__unhandledRejections || []);
   check("catalog 404 fails closed, disables the filter, and shows Retry", catalog404Ui.opencre === "unavailable" && catalog404Ui.filterDisabled === true && catalog404Ui.retry === true && catalog404Ui.hrefs === 0 && /Unavailable/.test(catalog404Ui.slot), JSON.stringify(catalog404Ui));
+  check("catalog 404 produces no unhandled rejection or uncaught page error", catalog404Rejections.length === 0 && catalog404Page.__errors.length === 0, JSON.stringify({ rejections: catalog404Rejections, errors: catalog404Page.__errors }));
 
   await catalog404Page.setRequestInterception(true);
   catalog404Page.removeAllListeners("request");
@@ -4426,7 +4484,9 @@ async function testS81OpenCre(browser, base) {
 
   const malformedCatalogPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(map11Export, { records: "not-an-array" }));
   const malformedCatalogUi = await openCreUnavailableUi(malformedCatalogPage);
+  const malformedCatalogRejections = await malformedCatalogPage.evaluate(() => window.__unhandledRejections || []);
   check("malformed catalog fails closed with no CRE href", malformedCatalogUi.opencre === "unavailable" && malformedCatalogUi.hrefs === 0, JSON.stringify(malformedCatalogUi));
+  check("malformed catalog produces no unhandled rejection or uncaught page error", malformedCatalogRejections.length === 0 && malformedCatalogPage.__errors.length === 0, JSON.stringify({ rejections: malformedCatalogRejections, errors: malformedCatalogPage.__errors }));
   await malformedCatalogPage.close();
 
   const dupCatalogPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(map11Export, compactCatalog([
