@@ -453,14 +453,22 @@
     return text;
   }
 
-  function writeUrl(scope, evidence, query) {
+  function incomingFindQuery() {
+    if (typeof window.__srfIncomingQ === "string") return window.__srfIncomingQ;
+    try {
+      return new URLSearchParams(window.location.search).get("q") || "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function writeUrl(scope, evidence) {
     var params = new URLSearchParams(window.location.search);
     if (scope && scope !== "cited") params.set("scope", scope);
     else params.delete("scope");
     if (evidence && evidence !== "all") params.set("evidence", evidence);
     else params.delete("evidence");
-    if (query) params.set("q", query);
-    else params.delete("q");
+    params.delete("q");
     var qs = params.toString();
     var next =
       window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
@@ -499,14 +507,14 @@
         describe(scope, group.length, filtered.length, evidenceOn, evidence)
       );
     }
-    if (ready) writeUrl(scope, evidenceOn ? evidence : "all", query);
+    if (ready) writeUrl(scope, evidenceOn ? evidence : "all");
   }
 
   function applyUrl() {
     var params = new URLSearchParams(window.location.search);
     var scope = params.get("scope");
     var evidence = params.get("evidence");
-    var query = params.get("q");
+    var query = incomingFindQuery();
     unknownEvidence = false;
     if (scope) {
       var scopeInput = root.querySelector(

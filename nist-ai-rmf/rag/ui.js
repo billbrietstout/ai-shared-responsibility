@@ -33,9 +33,11 @@ function highlight(text, qTokens) {
 
 function writePureJson(obj) {
   const text = JSON.stringify(obj, null, 2);
-  document.open();
-  document.write(text);
-  document.close();
+  const pre = document.createElement("pre");
+  pre.id = "rag-json-text";
+  pre.style.cssText = "white-space:pre-wrap;font:13px/1.5 monospace;padding:16px;";
+  pre.textContent = text;
+  document.documentElement.replaceChildren(pre);
 }
 
 function controlChip(c) {
@@ -132,12 +134,42 @@ function syncFilterChrome() {
     const list = is53 ? EXAMPLES_80053 : EXAMPLES_AI_RMF;
     ex.innerHTML = list
       .map((q) => {
-        const params = new URLSearchParams({ q });
-        if (doc) params.set("doc", doc);
-        return `<a href="?${params.toString()}">${q}</a>`;
+        const label = String(q)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/"/g, "&quot;");
+        const data = String(q).replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+        return `<button type="button" class="rag-example" data-rag-q="${data}">${label}</button>`;
       })
       .join(" ");
   }
+}
+
+function incomingQuery() {
+  if (typeof window.__srfIncomingQ === "string") return window.__srfIncomingQ;
+  try {
+    return new URLSearchParams(location.search).get("q") || "";
+  } catch (err) {
+    return "";
+  }
+}
+
+function writeFilterUrl() {
+  const next = new URLSearchParams();
+  const doc = document.getElementById("f-doc")?.value || "";
+  if (doc) next.set("doc", doc);
+  if (doc === SP80053_DOC) {
+    const fam = document.getElementById("f-fam")?.value || "";
+    if (fam) next.set("fam", fam);
+  } else {
+    const fn = document.getElementById("f-fn")?.value || "";
+    if (fn) next.set("fn", fn);
+    if (document.getElementById("f-genai")?.checked) next.set("genai", "1");
+  }
+  const format = new URLSearchParams(location.search).get("format");
+  if (format) next.set("format", format);
+  const qs = next.toString();
+  history.replaceState(null, "", qs ? "?" + qs : location.pathname + location.hash);
 }
 
 async function run(query, jsonOnly) {
@@ -191,7 +223,7 @@ export function boot() {
   const input = document.getElementById("rag-q");
   const params = new URLSearchParams(location.search);
   const jsonOnly = params.get("format") === "json";
-  const q0 = (params.get("q") || "").trim();
+  const q0 = (incomingQuery() || "").trim();
 
   if (jsonOnly) {
     if (!q0) {
@@ -220,17 +252,17 @@ export function boot() {
     e.preventDefault();
     const v = input.value.trim();
     if (!v) return;
-    const next = new URLSearchParams({ q: v });
-    const doc = document.getElementById("f-doc").value;
-    if (doc) next.set("doc", doc);
-    if (doc === SP80053_DOC) {
-      const fam = document.getElementById("f-fam").value;
-      if (fam) next.set("fam", fam);
-    } else {
-      if (document.getElementById("f-fn").value) next.set("fn", document.getElementById("f-fn").value);
-      if (document.getElementById("f-genai").checked) next.set("genai", "1");
-    }
-    history.replaceState(null, "", "?" + next.toString());
+    writeFilterUrl();
+    run(v, false);
+  });
+
+  document.getElementById("rag-examples")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-rag-q]");
+    if (!btn) return;
+    const v = (btn.getAttribute("data-rag-q") || "").trim();
+    if (!v) return;
+    input.value = v;
+    writeFilterUrl();
     run(v, false);
   });
 
