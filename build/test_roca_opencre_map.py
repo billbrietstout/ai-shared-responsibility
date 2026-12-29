@@ -114,7 +114,6 @@ def main() -> int:
 
     used = set()
     verified_count = 0
-    proposed_in_links = 0
     notes = 0
     for rec in live["records"]:
         if "decision_note" in rec or "rationale" in rec or "mappings" in rec:
@@ -122,19 +121,13 @@ def main() -> int:
         for link in rec.get("verified") or []:
             verified_count += 1
             used.add(link["cre_id"])
-            if "review_status" in link or "rationale" in link or "cre_name" in link:
-                proposed_in_links += 1
     export_verified = 0
-    export_proposed = 0
     for rec in export_doc["records"]:
         for mapping in rec.get("mappings") or []:
             if mapping.get("review_status") == "verified":
                 export_verified += 1
-            elif mapping.get("review_status") == "proposed":
-                export_proposed += 1
     check("map keeps one row per export record", len(live["records"]) == len(export_doc["records"]))
     check("verified link count matches the export", verified_count == export_verified, str(verified_count))
-    check("proposed export links are omitted from the map", export_proposed >= 0 and proposed_in_links == 0)
     check("notes, rationales, and full mappings are omitted", notes == 0)
 
     title_ids = [row["cre_id"] for row in live["titles"]]
@@ -170,6 +163,16 @@ def main() -> int:
     check("G10 assertion catches a research-index path", "held research-index path" in held_errors, str(held_errors))
 
     projected = lib.build_relationship_map(sample_export(), sample_catalog())
+    projected_ids = [
+        link["cre_id"]
+        for rec in projected["records"]
+        for link in rec.get("verified") or []
+    ]
+    check(
+        "proposed export links are omitted from the map",
+        "999-001" not in projected_ids and "428-544" in projected_ids,
+        str(projected_ids),
+    )
     check("sample omits the proposed CRE from verified links", projected["records"][0]["verified"] == [
         {"cre_id": "428-544", "relation_type": "related"}
     ])
