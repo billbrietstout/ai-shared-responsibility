@@ -69,7 +69,8 @@ class TestS71Guard(unittest.TestCase):
 
     def test_four_pages_strip_q_before_analytics(self):
         for rel in PAGES:
-            html = open(os.path.join(REPO, rel), encoding="utf-8").read()
+            with open(os.path.join(REPO, rel), encoding="utf-8") as fh:
+                html = fh.read()
             self.assertIn(STRIP, html, rel)
             strip_at = html.find(STRIP)
             analytics_js = html.find("analytics.js")
@@ -81,21 +82,24 @@ class TestS71Guard(unittest.TestCase):
                 self.assertLess(strip_at, components_js, rel)
 
     def test_inventory_scope_does_not_write_q(self):
-        text = open(os.path.join(REPO, "shared/inventory-scope.js"), encoding="utf-8").read()
+        with open(os.path.join(REPO, "shared/inventory-scope.js"), encoding="utf-8") as fh:
+            text = fh.read()
         self.assertNotIn('params.set("q"', text)
         self.assertIn('params.delete("q")', text)
         self.assertIn("incomingFindQuery", text)
 
     def test_attack_inventory_does_not_write_q(self):
-        text = open(
+        with open(
             os.path.join(REPO, "framework/attack-inventory/index.html"),
             encoding="utf-8",
-        ).read()
+        ) as fh:
+            text = fh.read()
         self.assertNotIn('searchParams.set("q"', text)
         self.assertNotIn("syncQuery", text)
 
     def test_nist_ui_does_not_write_q(self):
-        text = open(os.path.join(REPO, "nist-ai-rmf/rag/ui.js"), encoding="utf-8").read()
+        with open(os.path.join(REPO, "nist-ai-rmf/rag/ui.js"), encoding="utf-8") as fh:
+            text = fh.read()
         self.assertNotIn("URLSearchParams({ q", text)
         self.assertNotIn('next.set("q"', text)
         self.assertIn("writeFilterUrl", text)
@@ -114,11 +118,40 @@ class TestS71Guard(unittest.TestCase):
             path = os.path.join(REPO, rel)
             if not os.path.exists(path):
                 continue
-            blob = open(path, encoding="utf-8").read()
+            with open(path, encoding="utf-8") as fh:
+                blob = fh.read()
             self.assertNotIn("\u2014", blob, rel)
             self.assertNotIn("\u2013", blob, rel)
             for needle in PRIVATE_PATHS:
                 self.assertNotIn(needle, blob, rel)
+
+    def test_skip_paths_are_exact(self):
+        self.assertEqual(
+            set(s71.SKIP_PATHS),
+            {
+                "scripts/test_s71_query_privacy.js",
+                "build/test_s71_query_privacy.py",
+                "build/check_s71_query_privacy.py",
+            },
+        )
+
+    def test_concat_q_in_site_js_still_fails(self):
+        td = tempfile.mkdtemp(prefix="s71-site-")
+        try:
+            shared = os.path.join(td, "shared")
+            os.makedirs(shared)
+            with open(os.path.join(shared, "demo.js"), "w", encoding="utf-8") as fh:
+                fh.write(
+                    "history.replaceState(null, '', '?q=' + encodeURIComponent(v));\n"
+                )
+            init_repo(td)
+            code, out = run_checker(td)
+            self.assertEqual(code, 1, out)
+            self.assertIn("CONCAT_Q", out)
+            self.assertIn("shared/demo.js", out)
+            self.assertIn("S71_FAIL", out)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
 
     def test_planted_violation_fails(self):
         td = tempfile.mkdtemp(prefix="s71-plant-")

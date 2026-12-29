@@ -34,6 +34,13 @@ SKIP_PREFIXES = (
     "shared/vendor/",
 )
 
+# Exact paths only. These files mention "?q=" + in tests or pattern strings.
+SKIP_PATHS = (
+    "scripts/test_s71_query_privacy.js",
+    "build/test_s71_query_privacy.py",
+    "build/check_s71_query_privacy.py",
+)
+
 WRITE_PATTERNS = (
     (
         "URLSEARCHPARAMS_SET_Q",
@@ -105,6 +112,8 @@ def ext_of(rel):
 
 def should_scan(rel):
     if rel in EXCEPTIONS:
+        return False
+    if rel in SKIP_PATHS:
         return False
     for prefix in SKIP_PREFIXES:
         if rel == prefix.rstrip("/") or rel.startswith(prefix):
