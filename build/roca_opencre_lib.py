@@ -179,6 +179,20 @@ CHANGELOG = [
 ]
 
 
+
+HTI5_REMOVED_MARKER = "Removed effective December 28, 2026 (HTI-5, 91 FR 67916)"
+HTI5_REMOVED_OBLIGATIONS = (
+    "onc-hti-1.b11-iv",
+    "onc-hti-1.b11-v",
+    "onc-hti-1.b11-vi",
+)
+
+
+def hti5_removed_obligation(source_id):
+    return source_id in HTI5_REMOVED_OBLIGATIONS
+
+
+
 def repo_path(*parts: str) -> str:
     return os.path.join(ROOT, *parts)
 
@@ -932,13 +946,21 @@ def _validate_record(rec, path, sources, pointer_index, compact_by_id, by_cre) -
         else:
             if source_file != "data/moral-regulatory-hierarchy.json":
                 errors.append(error("E_SOURCE_ID_MISSING", "obligation source_file is wrong", path))
-            if rec.get("source_title") != req["title"]:
+            expected_title = req["title"]
+            if hti5_removed_obligation(source_id):
+                expected_title = f"{req['title']} [{HTI5_REMOVED_MARKER}]"
+            if rec.get("source_title") != expected_title:
                 errors.append(error("E_SOURCE_ID_MISSING", "source_title does not match the obligation title", path))
             instrument = sources["instruments"].get(req["instrument"])
             facts = lifecycle_facts(instrument or {})
             if rec.get("instrument_id") != req["instrument"]:
                 errors.append(error("E_SOURCE_ID_MISSING", "instrument_id does not match the obligation instrument", path))
-            if rec.get("lifecycle_state") != facts["lifecycle_state"] or rec.get("current_obligation") != facts["current_obligation"]:
+            expected_state = facts["lifecycle_state"]
+            expected_current = facts["current_obligation"]
+            if hti5_removed_obligation(source_id):
+                expected_state = "superseded"
+                expected_current = False
+            if rec.get("lifecycle_state") != expected_state or rec.get("current_obligation") != expected_current:
                 errors.append(error("E_LIFECYCLE_STATE_MISMATCH", "lifecycle_state or current_obligation differs from regulations.json", path))
             if rec.get("lifecycle_basis") != facts["lifecycle_basis"]:
                 errors.append(error("E_LIFECYCLE_STATE_MISMATCH", "lifecycle_basis does not copy the regulations.json facts", path))
@@ -1062,6 +1084,10 @@ def build_record(source_type, source_id, source_file, source_title, sources, poi
         record["lifecycle_state"] = facts["lifecycle_state"]
         record["lifecycle_basis"] = facts["lifecycle_basis"]
         record["current_obligation"] = facts["current_obligation"]
+        if hti5_removed_obligation(source_id):
+            record["source_title"] = f"{source_title} [{HTI5_REMOVED_MARKER}]"
+            record["lifecycle_state"] = "superseded"
+            record["current_obligation"] = False
     else:
         record["lifecycle_state"] = "active"
     record["mapping_status"] = mapping_status
@@ -1142,12 +1168,26 @@ CSV_COLUMNS = (
 CSV_LIST_SEP = "|"
 
 
+_FORMULA_START = frozenset("=+-@")
+
+
+def csv_cell_needs_formula_guard(text: str) -> bool:
+    """True when a spreadsheet would treat the cell as a formula."""
+    if text.startswith("\t") or text.startswith("\r"):
+        return True
+    stripped = text.lstrip(" \t\r\n")
+    return bool(stripped) and stripped[0] in _FORMULA_START
+
+
 def csv_cell(value) -> str:
     if value is None:
         return ""
     if isinstance(value, bool):
         return "true" if value else "false"
-    return str(value)
+    text = str(value)
+    if csv_cell_needs_formula_guard(text):
+        return "'" + text
+    return text
 
 
 def aligned_anchor_fields(mapping: dict | None) -> tuple[str, str, str]:
@@ -1213,3 +1253,80 @@ def build_crosswalk_csv(doc: dict) -> str:
     writer.writerow(CSV_COLUMNS)
     writer.writerows(rows)
     return buf.getvalue()
+
+
+MAP_DATASET = "roca-opencre-map"
+MAP_OUT_REL = "data/roca-opencre-map.json"
+RESEARCH_INDEX_PREFIX = ".github/" + "research-index/"
+
+
+def dump_compact(obj) -> str:
+    """Minified JSON with sorted keys and a trailing newline."""
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+
+
+def build_relationship_map(export_doc, compact_doc) -> dict:
+    """Project the public crosswalk into the Relationship Map payload.
+
+    Each export record keeps its typed source id, mapping status, and
+    lifecycle state. Verified links keep CRE id and relation type only.
+    Titles list only catalog names used by those verified links.
+    """
+    compact_titles = {}
+    for row in compact_doc.get("records") or []:
+        cre_id = row.get("cre_id")
+        title = row.get("title")
+        if isinstance(cre_id, str) and isinstance(title, str):
+            compact_titles[cre_id] = title
+    used = {}
+    records = []
+    for rec in export_doc.get("records") or []:
+        verified = []
+        seen = set()
+        for mapping in rec.get("mappings") or []:
+            if mapping.get("review_status") != "verified":
+                continue
+            cre_id = mapping.get("cre_id")
+            relation = mapping.get("relation_type")
+            if cre_id in seen:
+                continue
+            seen.add(cre_id)
+            verified.append({"cre_id": cre_id, "relation_type": relation})
+            title = compact_titles.get(cre_id)
+            if not isinstance(title, str) or not title.strip():
+                raise SystemExit("verified CRE " + str(cre_id) + " is missing from the compact catalog")
+            used[cre_id] = title
+        verified.sort(key=lambda row: row["cre_id"])
+        row = {
+            "source_id": rec["source_id"],
+            "source_type": rec["source_type"],
+            "mapping_status": rec["mapping_status"],
+            "lifecycle_state": rec["lifecycle_state"],
+            "verified": verified,
+        }
+        if rec.get("source_type") == "obligation":
+            row["current_obligation"] = rec["current_obligation"]
+        records.append(row)
+    titles = [{"cre_id": cre_id, "title": used[cre_id]} for cre_id in sorted(used)]
+    return {
+        "dataset": MAP_DATASET,
+        "schema_version": SCHEMA_VERSION,
+        "records": records,
+        "titles": titles,
+    }
+
+
+def map_hold_errors(doc, text: str) -> list[str]:
+    """Hard Gate G10: the map file must omit the held field and research-index paths."""
+    errors = []
+    if _contains_g10(doc) or G10_FIELD in text:
+        errors.append("held G10 field")
+    if RESEARCH_INDEX_PREFIX in text:
+        errors.append("held research-index path")
+    return errors
+
+
+def assert_map_public(doc, text: str) -> None:
+    errors = map_hold_errors(doc, text)
+    if errors:
+        raise SystemExit("map file contains " + ", ".join(errors))

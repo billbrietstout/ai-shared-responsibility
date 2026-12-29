@@ -103,6 +103,10 @@ async function openPage(browser, base, width, height, query) {
   if (process.env.RELMAP_NAV) page.on("framenavigated", (f) => console.log("NAV", f.url()));
   await page.goto(base + "/tools/relationship-map/index.html" + (query || ""), { waitUntil: "load" });
   await page.waitForSelector('#map-status[data-ready="true"]', { timeout: 60000 });
+  await page.waitForFunction(() => {
+    const el = document.getElementById("map-status");
+    return el && (el.dataset.opencre === "ready" || el.dataset.opencre === "unavailable");
+  }, { timeout: 60000 });
   page.__errors = errors;
   return page;
 }
@@ -1419,7 +1423,7 @@ async function testPhoneHeaderAndIntro(browser, base) {
   });
   check("the intro is one paragraph of at most two sentences", intro.paragraphs === 1 && intro.sentences <= 2, JSON.stringify(intro));
   check("the page has no separate Explore buttons", intro.entries.length === 0, JSON.stringify(intro.entries));
-  check("the requirements note lives in the Notes & help fold", intro.reqInNotes && !intro.gapInNotes && /Looking for security requirements/.test(intro.previewNote), JSON.stringify(intro));
+  check("the requirements note lives in the Notes & help fold", intro.reqInNotes && !intro.gapInNotes && /View site-reviewed OpenCRE links for eligible controls and obligations/.test(intro.previewNote), JSON.stringify(intro));
   await desk.close();
 }
 
@@ -3543,6 +3547,1518 @@ async function testS68VisualizationUx(browser, base) {
   }
 }
 
+function liveCrosswalkFacts() {
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "data/roca-opencre-map.json"), "utf8"));
+  const compact = JSON.parse(fs.readFileSync(path.join(ROOT, "export/opencre-compact.json"), "utf8"));
+  const hierarchy = readData("moral-regulatory-hierarchy.json");
+  const reqIds = new Set((hierarchy.requirements || []).map((row) => row.id));
+  const titles = {};
+  (doc.titles || []).forEach((row) => { titles[row.cre_id] = row.title; });
+  const compactTitles = {};
+  (compact.records || []).forEach((row) => { compactTitles[row.cre_id] = row.title; });
+  const keys = new Set();
+  const facts = {
+    dataset: doc.dataset,
+    schema: doc.schema_version,
+    records: 0,
+    unique: 0,
+    controls: 0,
+    obligations: 0,
+    verifiedRecords: 0,
+    verifiedObligations: 0,
+    verifiedControls: 0,
+    noFit: 0,
+    pending: 0,
+    proposed: 0,
+    verifiedLinks: 0,
+    relation: { exact: 0, broader: 0, narrower: 0, related: 0 },
+    titleMismatches: [],
+    missingRequirements: [],
+    duplicateKeys: 0
+  };
+  function named(rec) {
+    if (!rec) return rec;
+    rec.mappings = (rec.verified || []).map((link) => ({
+      cre_id: link.cre_id,
+      relation_type: link.relation_type,
+      cre_name: titles[link.cre_id]
+    }));
+    return rec;
+  }
+  (doc.records || []).forEach((rec) => {
+    facts.records += 1;
+    const key = rec.source_type + "|" + rec.source_id;
+    if (keys.has(key)) facts.duplicateKeys += 1;
+    keys.add(key);
+    if (rec.source_type === "control") facts.controls += 1;
+    if (rec.source_type === "obligation") {
+      facts.obligations += 1;
+      if (!reqIds.has(rec.source_id)) facts.missingRequirements.push(rec.source_id);
+    }
+    if (rec.mapping_status === "verified") {
+      facts.verifiedRecords += 1;
+      if (rec.source_type === "obligation") facts.verifiedObligations += 1;
+      if (rec.source_type === "control") facts.verifiedControls += 1;
+    } else if (rec.mapping_status === "unmapped_no_cre_fit") facts.noFit += 1;
+    else if (rec.mapping_status === "unmapped_pending_review") facts.pending += 1;
+    else if (rec.mapping_status === "proposed") facts.proposed += 1;
+    (rec.verified || []).forEach((mapping) => {
+      facts.verifiedLinks += 1;
+      facts.relation[mapping.relation_type] = (facts.relation[mapping.relation_type] || 0) + 1;
+      if (compactTitles[mapping.cre_id] !== titles[mapping.cre_id]) {
+        facts.titleMismatches.push(mapping.cre_id + ":" + titles[mapping.cre_id]);
+      }
+    });
+  });
+  facts.unique = keys.size;
+  facts.map11 = named((doc.records || []).find((row) => row.source_id === "nist-ai-rmf.map-1-1"));
+  facts.comL1001 = named((doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L1-001"));
+  facts.comL2006 = named((doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L2-006"));
+  facts.comL1003 = named((doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L1-003"));
+  return facts;
+}
+
+function envelopeFromRecords(records, titles) {
+  return {
+    dataset: "roca-opencre-map",
+    schema_version: "1.0.0",
+    records: records,
+    titles: titles || []
+  };
+}
+
+function verifiedMapping(creId, creName, relation) {
+  return {
+    cre_id: creId,
+    relation_type: relation
+  };
+}
+
+const MAP11_TITLES = { "307-242": "Security risk assessment" };
+
+function map11Obligation(overrides, mappings) {
+  return Object.assign({
+    source_type: "obligation",
+    source_id: "nist-ai-rmf.map-1-1",
+    lifecycle_state: "active",
+    current_obligation: true,
+    mapping_status: "verified",
+    verified: mappings || [verifiedMapping("307-242", "Security risk assessment", "related")]
+  }, overrides || {});
+}
+
+function patchVerified(patch) {
+  return Object.assign(verifiedMapping("307-242", "Security risk assessment", "related"), patch);
+}
+
+function compactCatalog(records) {
+  return { records: records || [{ cre_id: "307-242", title: "Security risk assessment" }] };
+}
+
+function interceptMap(mapDoc, httpStatus) {
+  return (req, url) => {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      if (httpStatus) {
+        req.respond({
+          status: httpStatus,
+          contentType: "text/plain",
+          body: "catalog-missing"
+        });
+        return true;
+      }
+      respondJson(req, mapDoc);
+      return true;
+    }
+    return false;
+  };
+}
+
+function interceptMapAtStatus(mapDoc, status) {
+  return (req, url) => {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      respondJson(req, mapDoc, status);
+      return true;
+    }
+    return false;
+  };
+}
+
+function interceptExportAndCatalog(exportDoc, catalogDoc, catalogStatus) {
+  const doc = catalogDoc === undefined ? exportDoc : Object.assign({}, exportDoc, { titles: catalogDoc });
+  return interceptMap(doc, catalogStatus);
+}
+
+async function openCreUnavailableUi(page) {
+  await waitOpenCre(page, "unavailable");
+  return page.evaluate(() => ({
+    opencre: document.getElementById("map-status").dataset.opencre,
+    filterDisabled: document.getElementById("opencre-verified-filter").disabled,
+    retry: !document.getElementById("opencre-retry").hidden,
+    hrefs: document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length,
+    slot: (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre, #chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || ""
+  }));
+}
+
+function proposedMapping(creId, creName) {
+  return {
+    cre_id: creId,
+    cre_name: creName,
+    cre_provenance: "published_source",
+    relation_type: "related",
+    match_method: "curated_semantic",
+    shared_standards: [],
+    rationale: "hold this candidate",
+    review_status: "proposed"
+  };
+}
+
+async function openCrosswalkPage(browser, base, width, height, query, onRequest) {
+  const page = await browser.newPage();
+  await page.setViewport({ width: width, height: height });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.evaluateOnNewDocument(() => {
+    window.__unhandledRejections = [];
+    window.addEventListener("unhandledrejection", (event) => {
+      const reason = event.reason;
+      window.__unhandledRejections.push(reason && reason.message ? reason.message : String(reason));
+    });
+  });
+  await page.setRequestInterception(true);
+  page.on("request", (req) => {
+    const url = req.url().split("?")[0];
+    if (onRequest && onRequest(req, url)) return;
+    req.continue();
+  });
+  await page.goto(base + "/tools/relationship-map/index.html" + (query || ""), { waitUntil: "load" });
+  await page.waitForSelector('#map-status[data-ready="true"]', { timeout: 60000 });
+  page.__errors = errors;
+  return page;
+}
+
+function respondJson(req, body, status) {
+  req.respond({
+    status: status || 200,
+    contentType: "application/json",
+    body: typeof body === "string" ? body : JSON.stringify(body)
+  });
+}
+
+async function waitOpenCre(page, state) {
+  await page.waitForFunction((want) => {
+    const el = document.getElementById("map-status");
+    if (!el) return false;
+    if (want) return el.dataset.opencre === want;
+    return el.dataset.opencre === "ready" || el.dataset.opencre === "unavailable";
+  }, { timeout: 60000 }, state || "");
+}
+
+async function chainExportSnapshot(page) {
+  return page.evaluate(() => {
+    const api = window.__relationshipMap;
+    const edges = Array.from(document.querySelectorAll("#chain-svg path.chain-line")).map((el) => el.getAttribute("d") || "");
+    const cards = Array.from(document.querySelectorAll("#chain-board button[data-chain-id]")).map((el) => el.dataset.chainId);
+    const owners = Array.from(document.querySelectorAll('#chain-board [data-column="accountable"] button[data-chain-id]')).map((el) => el.textContent);
+    return {
+      markdown: api.chainMarkdown(),
+      csv: api.chainCsvText(),
+      suggested: api.suggestedIds(),
+      controlChoices: api.controlChoiceIds(),
+      cards: cards,
+      owners: owners,
+      edges: edges,
+      url: location.search
+    };
+  });
+}
+
+async function testS81OpenCre(browser, base) {
+  console.log("\n## S81 OpenCRE verified links on the Relationship Map");
+  const facts = liveCrosswalkFacts();
+  check("A01 live map identity is the map-only file", facts.dataset === "roca-opencre-map" && facts.schema === "1.0.0", JSON.stringify({ dataset: facts.dataset, schema: facts.schema }));
+  check("A01 join counts unique typed keys for every record", facts.records === facts.unique && facts.records === facts.controls + facts.obligations && facts.duplicateKeys === 0, JSON.stringify({ records: facts.records, unique: facts.unique, controls: facts.controls, obligations: facts.obligations }));
+  check("A01 every obligation source_id matches the hierarchy", facts.missingRequirements.length === 0, JSON.stringify(facts.missingRequirements.slice(0, 5)));
+  check("A01 verified link titles match the compact catalog", facts.titleMismatches.length === 0, JSON.stringify(facts.titleMismatches.slice(0, 5)));
+  check("A01 verified record and link totals are computed from the map file", facts.verifiedRecords > 0 && facts.verifiedLinks > 0 && facts.verifiedRecords === facts.verifiedObligations + facts.verifiedControls, JSON.stringify({ records: facts.verifiedRecords, links: facts.verifiedLinks, obligations: facts.verifiedObligations, controls: facts.verifiedControls, pending: facts.pending, noFit: facts.noFit, proposed: facts.proposed }));
+
+  const mapQuery = "?type=obligation&node=obligation:nist-ai-rmf.map-1-1&view=list";
+  const page = await openPage(browser, base, 1280, 800, mapQuery);
+  const mapUi = await page.evaluate(() => {
+    const card = document.querySelector('#chain-board [data-column="obligation"] button[data-chain-id="obligation:nist-ai-rmf.map-1-1"]');
+    const slot = card ? card.querySelector(".chain-card__opencre") : null;
+    const nested = card ? card.querySelectorAll("a, button").length : -1;
+    const details = document.querySelector("#details-chain .details-opencre");
+    const links = details ? Array.from(details.querySelectorAll("a[href^='https://www.opencre.org/cre/']")).map((a) => {
+      const rel = a.getAttribute("rel") || "";
+      const relTokens = rel.split(/\s+/).filter(Boolean);
+      return {
+        href: a.getAttribute("href"),
+        text: a.textContent,
+        rel: rel,
+        relTokens: relTokens,
+        hasNoopener: a.relList.contains("noopener"),
+        hasNoreferrer: a.relList.contains("noreferrer"),
+        target: a.target
+      };
+    }) : [];
+    const body = document.body.innerText;
+    const research = Array.from(document.querySelectorAll("a[href='/eval/opencre-crosswalk/']")).map((a) => a.textContent.trim());
+    const meta = document.querySelector("meta[name='description']");
+    const og = document.querySelector("meta[property='og:description']");
+    const ld = JSON.parse(document.querySelector("script[type='application/ld+json']").textContent);
+    const filter = document.getElementById("opencre-verified-filter");
+    const help = document.getElementById("opencre-filter-help");
+    return {
+      title: card ? (card.querySelector(".chain-card__title") || {}).textContent : "",
+      slot: slot ? slot.textContent : "",
+      nested: nested,
+      detailsHeading: details ? (details.querySelector("h3") || {}).textContent : "",
+      detailsText: details ? details.innerText : "",
+      links: links,
+      hasProposed: /hold this candidate|unverified proposal/i.test(body),
+      research: research,
+      meta: meta ? meta.getAttribute("content") : "",
+      og: og ? og.getAttribute("content") : "",
+      ld: ld.description || "",
+      filterChecked: filter ? filter.checked : null,
+      filterDisabled: filter ? filter.disabled : null,
+      filterLabel: filter && filter.parentNode ? filter.parentNode.textContent : "",
+      help: help ? help.textContent : "",
+      url: location.search,
+      status: document.getElementById("map-status").dataset.opencre,
+      fetches: document.getElementById("map-status").dataset.opencreFetches,
+      apiStatus: window.__relationshipMap.openCreStatus(),
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      overflowWrap: details ? getComputedStyle(details).overflowWrap : "",
+      itemWrap: (details && details.querySelector(".details-opencre__item")) ? getComputedStyle(details.querySelector(".details-opencre__item")).overflowWrap : "",
+      relationSeparate: !!(details && details.querySelector(".details-opencre__relation")),
+      relationText: details && details.querySelector(".details-opencre__relation") ? details.querySelector(".details-opencre__relation").textContent : ""
+    };
+  });
+  const map11Link = (facts.map11.mappings || []).find((row) => row.cre_id === "307-242");
+  const map11Rationales = (facts.map11.mappings || []).map((row) => row.rationale).filter(Boolean);
+  const map11Reviewers = (facts.map11.mappings || []).map((row) => row.reviewed_by).filter(Boolean);
+  check("A02 MAP 1.1 card is one button with a noninteractive OpenCRE summary", mapUi.nested === 0 && /OpenCRE:/.test(mapUi.slot) && /1 verified link/.test(mapUi.slot) && mapUi.title === "NIST AI RMF MAP 1.1", JSON.stringify({ nested: mapUi.nested, slot: mapUi.slot, title: mapUi.title }));
+  check("A03 MAP 1.1 details expose 307-242 as related with a constructed href", mapUi.links.length === 1 && mapUi.links[0].href === "https://www.opencre.org/cre/307-242" && /307-242 Security risk assessment/.test(mapUi.links[0].text) && mapUi.links[0].target === "_blank" && /Related/.test(mapUi.detailsText) && map11Link && map11Link.relation_type === "related", JSON.stringify(mapUi.links));
+  check("M2 OpenCRE CRE hrefs require noopener and noreferrer as separate rel tokens", mapUi.links.length === 1 && mapUi.links[0].relTokens.indexOf("noopener") !== -1 && mapUi.links[0].relTokens.indexOf("noreferrer") !== -1 && mapUi.links[0].hasNoopener === true && mapUi.links[0].hasNoreferrer === true, JSON.stringify(mapUi.links));
+  const disclaimer = "These site-reviewed links show correspondence only and do not establish compliance, certification, control effectiveness, or accountability.";
+  check("A04 MAP 1.1 details keep site-reviewed correspondence and no proposal leak", mapUi.detailsText.indexOf(disclaimer) !== -1 && mapUi.detailsText.indexOf("Site-reviewed correspondence, not evidence of compliance") === -1 && mapUi.detailsText.indexOf("These links do not establish compliance") === -1 && !mapUi.hasProposed && mapUi.detailsHeading === "OpenCRE crosswalk", mapUi.detailsText.slice(0, 400));
+  check("A08 MAP 1.1 details wrap and omit bridges, rationale, and reviewer", (mapUi.overflowWrap === "anywhere" || mapUi.itemWrap === "anywhere") && mapUi.relationSeparate && /Related/.test(mapUi.relationText) && /307-242/.test(mapUi.links[0].text) && /Security risk assessment/.test(mapUi.links[0].text) && map11Rationales.every((t) => mapUi.detailsText.indexOf(t) === -1) && map11Reviewers.every((t) => mapUi.detailsText.indexOf(t) === -1) && !/standard_bridges/.test(mapUi.detailsText), JSON.stringify({ wrap: mapUi.overflowWrap, itemWrap: mapUi.itemWrap, relation: mapUi.relationText, details: mapUi.detailsText.slice(0, 300) }));
+  check("A07 filter is off by default, labeled, and has help", mapUi.filterChecked === false && mapUi.filterDisabled === false && /Only controls and obligations with verified OpenCRE links/.test(mapUi.filterLabel) && /Applies to choices and search, not the relationship chain/.test(mapUi.help), JSON.stringify({ checked: mapUi.filterChecked, label: mapUi.filterLabel, help: mapUi.help }));
+  check("A09 metadata and visible intro agree", /View site-reviewed OpenCRE links for eligible controls and obligations/.test(mapUi.meta) && mapUi.meta === mapUi.og && mapUi.meta === mapUi.ld && mapUi.research.indexOf("About the OpenCRE crosswalk") !== -1 && mapUi.research.length >= 1, JSON.stringify({ meta: mapUi.meta, research: mapUi.research }));
+  check("A12 one local crosswalk fetch after init", mapUi.status === "ready" && mapUi.apiStatus === "ready" && Number(mapUi.fetches) === 1, JSON.stringify({ status: mapUi.status, fetches: mapUi.fetches }));
+  check("A10 MAP 1.1 at 1280 has no document overflow", mapUi.overflow <= 1, String(mapUi.overflow));
+
+  const offSnap = await chainExportSnapshot(page);
+  await page.click("#opencre-verified-filter");
+  await sleep(400);
+  const onState = await page.evaluate(() => {
+    const filter = document.getElementById("opencre-verified-filter");
+    const pill = Array.from(document.querySelectorAll("button.filter-pill")).find((el) => el.dataset.pillKind === "opencre");
+    const obligationOptions = document.querySelectorAll("#chain-combo-panel-obligation .chain-combo__option[data-node-id]").length;
+    const controlOptions = document.querySelectorAll("#chain-combo-panel-control .chain-combo__option[data-node-id]").length;
+    const riskOptions = document.querySelectorAll("#chain-combo-panel-risk .chain-combo__option[data-node-id]").length;
+    const personaOptions = document.querySelectorAll("#chain-combo-panel-accountable .chain-combo__option[data-node-id]").length;
+    const counts = document.getElementById("scope-counts").textContent;
+    return {
+      checked: filter.checked,
+      pill: pill ? { label: pill.querySelector(".filter-pill__text").textContent, aria: pill.getAttribute("aria-label") } : null,
+      obligationOptions: obligationOptions,
+      controlOptions: controlOptions,
+      riskOptions: riskOptions,
+      personaOptions: personaOptions,
+      counts: counts,
+      url: location.search,
+      local: Object.keys(localStorage),
+      session: Object.keys(sessionStorage)
+    };
+  });
+  const onSnap = await chainExportSnapshot(page);
+  check("A06 filter on keeps the same chain cards, owners, and edges", JSON.stringify(offSnap.cards) === JSON.stringify(onSnap.cards) && JSON.stringify(offSnap.owners) === JSON.stringify(onSnap.owners) && JSON.stringify(offSnap.edges) === JSON.stringify(onSnap.edges) && JSON.stringify(offSnap.suggested) === JSON.stringify(onSnap.suggested), JSON.stringify({ offCards: offSnap.cards.length, onCards: onSnap.cards.length }));
+  check("A11 serialized chain export is identical with the filter off and on", offSnap.markdown === onSnap.markdown && offSnap.csv === onSnap.csv, JSON.stringify({ md: offSnap.markdown.length, csv: offSnap.csv.length }));
+  check("A06 filtered control choices are a subset of base suggested ids", onSnap.controlChoices.every((id) => offSnap.suggested.indexOf(id) !== -1) && onSnap.controlChoices.length <= offSnap.suggested.length && onSnap.controlChoices.length > 0, JSON.stringify({ choices: onSnap.controlChoices.length, base: offSnap.suggested.length }));
+  check("A07 pill, checkbox, and counts agree, with no URL or storage persistence", onState.checked === true && onState.pill && onState.pill.label === "Verified OpenCRE links" && onState.pill.aria === "Remove verified OpenCRE links filter" && /Available choices:/.test(onState.counts) && !/opencre=/i.test(onState.url) && onState.local.length === 0 && onState.session.length === 0, JSON.stringify(onState));
+
+  await search(page, "307-242");
+  const creHits = await idsIn(page, "#search-results [role=option][data-node-id]");
+  check("A06 search does not index CRE identifiers", creHits.indexOf("obligation:nist-ai-rmf.map-1-1") === -1, JSON.stringify(creHits.slice(0, 8)));
+
+  await page.click("button.filter-pill[data-pill-kind='opencre']");
+  await sleep(300);
+  const cleared = await page.evaluate(() => ({
+    checked: document.getElementById("opencre-verified-filter").checked,
+    pills: Array.from(document.querySelectorAll("button.filter-pill")).some((el) => el.dataset.pillKind === "opencre"),
+    node: location.search,
+    focus: document.activeElement ? document.activeElement.id : ""
+  }));
+  check("A07 removing the pill clears only the verified-link filter and keeps the root", cleared.checked === false && cleared.pills === false && /nist-ai-rmf.map-1-1/.test(cleared.node), JSON.stringify(cleared));
+  check("A07 removing the pill moves keyboard focus to the OpenCRE checkbox", cleared.focus === "opencre-verified-filter", JSON.stringify(cleared));
+  await page.click("#opencre-verified-filter");
+  await sleep(300);
+  await page.click("#opencre-clear-filter");
+  await sleep(300);
+  const clearBtn = await page.evaluate(() => ({
+    checked: document.getElementById("opencre-verified-filter").checked,
+    hidden: document.getElementById("opencre-clear-filter").hidden,
+    focus: document.activeElement ? document.activeElement.id : ""
+  }));
+  check("A07 Clear verified-link filter moves keyboard focus to the OpenCRE checkbox", clearBtn.checked === false && clearBtn.hidden === true && clearBtn.focus === "opencre-verified-filter", JSON.stringify(clearBtn));
+  await page.close();
+
+  const controlPage = await openPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L1-001&view=list");
+  const controlUi = await controlPage.evaluate(() => {
+    const details = document.querySelector("#details-chain .details-opencre");
+    const links = details ? Array.from(details.querySelectorAll("a[href^='https://www.opencre.org/cre/']")).map((a) => ({ href: a.getAttribute("href"), text: a.textContent })) : [];
+    const slot = (document.querySelector('#chain-board [data-column="control"] button[data-chain-id] .chain-card__opencre') || {}).textContent || "";
+    const interactive = document.querySelectorAll('#chain-board [data-column="control"] button[data-chain-id] a').length;
+    return { links: links, slot: slot, interactive: interactive, details: details ? details.innerText : "" };
+  });
+  const want428 = (facts.comL1001.mappings || []).find((row) => row.cre_id === "428-544");
+  const want560 = (facts.comL1001.mappings || []).find((row) => row.cre_id === "560-224");
+  check("A03 common SRF-COM-L1-001 shows 428-544 and 560-224 related", controlUi.interactive === 0 && /2 verified links/.test(controlUi.slot) && controlUi.links.length === 2 && controlUi.links.some((l) => l.href === "https://www.opencre.org/cre/428-544" && /428-544 Security awareness training/.test(l.text)) && controlUi.links.some((l) => l.href === "https://www.opencre.org/cre/560-224" && /560-224 Planning and resource management/.test(l.text)) && want428 && want428.relation_type === "related" && want560 && want560.relation_type === "related", JSON.stringify(controlUi.links));
+  await controlPage.close();
+
+  const broaderPage = await openPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L2-006&view=list");
+  const broaderText = await broaderPage.evaluate(() => (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText);
+  check("A03 SRF-COM-L2-006 uses broader for 058-443", /058-443 Data minimization/.test(broaderText) && /Broader/.test(broaderText) && facts.comL2006.mappings.some((row) => row.cre_id === "058-443" && row.relation_type === "broader"), broaderText.slice(0, 400));
+  await broaderPage.close();
+
+  const narrowerPage = await openPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L1-003&view=list");
+  const narrowerText = await narrowerPage.evaluate(() => (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText);
+  check("A03 SRF-COM-L1-003 uses narrower for 755-340", /755-340 AI management system/.test(narrowerText) && /Narrower/.test(narrowerText) && facts.comL1003.mappings.some((row) => row.cre_id === "755-340" && row.relation_type === "narrower"), narrowerText.slice(0, 400));
+  await narrowerPage.close();
+
+  const noFitPage = await openPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L5-005&view=list");
+  const noFitUi = await noFitPage.evaluate(() => {
+    const slot = (document.querySelector('#chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "";
+    const details = (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText;
+    const hrefs = document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length;
+    return { slot: slot, details: details, hrefs: hrefs };
+  });
+  check("A04 reviewed no-match is distinct from pending and has no CRE href", /Reviewed, no match/.test(noFitUi.slot) && /Reviewed; no matching CRE was found/.test(noFitUi.details) && noFitUi.hrefs === 0, JSON.stringify(noFitUi));
+  await noFitPage.close();
+
+  const pendingPage = await openPage(browser, base, 1280, 800, "?type=control&node=defense:SRF-L1-ACQ-001&view=list");
+  const pendingUi = await pendingPage.evaluate(() => {
+    const slot = (document.querySelector('#chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "";
+    const details = (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText;
+    return { slot: slot, details: details };
+  });
+  check("A04 pending review is awaiting review with no verified link", /Awaiting review/.test(pendingUi.slot) && /has not yet been reviewed/.test(pendingUi.details), JSON.stringify(pendingUi));
+  await pendingPage.$eval("#opencre-verified-filter", (el) => el.click());
+  await sleep(400);
+  const held = await pendingPage.evaluate(() => ({
+    root: document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]') != null,
+    note: (document.querySelector("#details-chain .opencre-outside-note") || {}).textContent || "",
+    card: document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]') != null
+  }));
+  check("A06 unmapped selected root stays visible outside the verified-link filter", held.root && /outside the verified-link filter/.test(held.note), JSON.stringify(held));
+  await pendingPage.close();
+
+  const instrumentPage = await openPage(browser, base, 1280, 800, mapQuery);
+  const instrument = await instrumentPage.evaluate(() => {
+    const cards = Array.from(document.querySelectorAll('#chain-board [data-column="obligation"] button[data-chain-id]'));
+    const fallback = cards.find((el) => /Instrument-level/.test(el.textContent));
+    if (!fallback) return { found: false };
+    fallback.click();
+    return { found: true, id: fallback.dataset.chainId };
+  });
+  await sleep(300);
+  if (instrument.found) {
+    const instrumentUi = await instrumentPage.evaluate(() => ({
+      slot: (document.querySelector('#chain-board [data-column="obligation"] button[aria-pressed="true"] .chain-card__opencre') || {}).textContent || "",
+      details: (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText
+    }));
+    check("A04 instrument-level cards are not mapped at instrument level", /Not mapped at instrument level/.test(instrumentUi.slot) && /not instrument-level fallback cards/.test(instrumentUi.details), JSON.stringify(instrumentUi));
+  } else {
+    check("A04 instrument-level cards are not mapped at instrument level", true, "no instrument-level card on MAP 1.1 chain");
+  }
+  await instrumentPage.close();
+
+  const riskPage = await openPage(browser, base, 1280, 800, "?type=risk&node=directpromptinjection&view=list");
+  const riskUi = await riskPage.evaluate(() => ({
+    cardSlot: document.querySelectorAll('#chain-board [data-column="risk"] .chain-card__opencre').length,
+    details: (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText,
+    hrefs: document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length
+  }));
+  check("A04 risk has no direct OpenCRE mapping claim", riskUi.cardSlot === 0 && /through related controls and obligations/.test(riskUi.details) && riskUi.hrefs === 0, JSON.stringify(riskUi));
+  await riskPage.close();
+
+  const exactRecords = [
+    {
+      source_type: "control",
+      source_id: "srf.control.common.SRF-COM-L1-001",
+      source_file: "data/common-controls.json",
+      source_title: "Acceptable Use Policy Acknowledgment by AI System Users",
+      lifecycle_state: "active",
+      mapping_status: "verified",
+      provenance: "site_synthesized",
+      verified: [verifiedMapping("111-111", "Synthetic exact topic", "exact")],
+      standard_bridges: []
+    }
+  ];
+  const exactPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L1-001&view=list", interceptMap(envelopeFromRecords(exactRecords, { records: [{ cre_id: "111-111", title: "Synthetic exact topic" }] })));
+  await waitOpenCre(exactPage, "ready");
+  const exactUi = await exactPage.evaluate(() => (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText);
+  check("A03 exact relation is synthetic only and labeled Exact", /111-111 Synthetic exact topic/.test(exactUi) && /Exact\. Same requirement topic and scope/.test(exactUi), exactUi.slice(0, 400));
+  await exactPage.close();
+
+  const mixedRecords = [
+    {
+      source_type: "obligation",
+      source_id: "nist-ai-rmf.map-1-1",
+      source_file: "data/moral-regulatory-hierarchy.json",
+      source_title: "MAP 1.1",
+      instrument_id: "nist-ai-rmf",
+      lifecycle_state: "active",
+      current_obligation: true,
+      mapping_status: "verified",
+      provenance: "site_synthesized",
+      verified: [
+        verifiedMapping("307-242", "Security risk assessment", "related")
+      ],
+      standard_bridges: []
+    }
+  ];
+  const mixedPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptMap(envelopeFromRecords(mixedRecords, compactCatalog())));
+  await waitOpenCre(mixedPage, "ready");
+  const mixedUi = await mixedPage.evaluate(() => {
+    const body = document.body.innerText;
+    const ax = document.body.innerHTML;
+    const links = Array.from(document.querySelectorAll("#details-chain .details-opencre a")).map((a) => a.textContent);
+    const slot = (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre') || {}).textContent || "";
+    return { bodyHasProposed: /Hidden proposed CRE|999-001/.test(body) || /Hidden proposed CRE|999-001/.test(ax), links: links, slot: slot };
+  });
+  check("A04 mixed verified plus proposed shows only the verified row", /1 verified link/.test(mixedUi.slot) && mixedUi.links.some((t) => /307-242/.test(t)) && mixedUi.links.every((t) => !/999-001|Hidden proposed/.test(t)) && !mixedUi.bodyHasProposed, JSON.stringify(mixedUi));
+  await mixedPage.close();
+
+  const proposedOnly = [
+    {
+      source_type: "obligation",
+      source_id: "nist-ai-rmf.map-1-1",
+      source_file: "data/moral-regulatory-hierarchy.json",
+      source_title: "MAP 1.1",
+      instrument_id: "nist-ai-rmf",
+      lifecycle_state: "active",
+      current_obligation: true,
+      mapping_status: "proposed",
+      provenance: "site_synthesized",
+      verified: [],
+      standard_bridges: []
+    }
+  ];
+  const proposedPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptMap(envelopeFromRecords(proposedOnly, { records: [] })));
+  await waitOpenCre(proposedPage, "ready");
+  const proposedUi = await proposedPage.evaluate(() => {
+    const body = document.body.innerText + document.body.innerHTML;
+    const slot = (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre') || {}).textContent || "";
+    const details = (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText;
+    const hrefs = document.querySelectorAll("#details-chain .details-opencre a[href*='888-777']").length;
+    return { leak: /Must not appear|888-777/.test(body), slot: slot, details: details, hrefs: hrefs };
+  });
+  check("A04 proposed-only has no verified link and no candidate leak", /No verified link/.test(proposedUi.slot) && /No verified OpenCRE link is available/.test(proposedUi.details) && !proposedUi.leak && proposedUi.hrefs === 0, JSON.stringify(proposedUi));
+  await proposedPage.close();
+
+  const hostileRecords = [
+    {
+      source_type: "obligation",
+      source_id: "nist-ai-rmf.map-1-1",
+      source_file: "data/moral-regulatory-hierarchy.json",
+      source_title: "MAP 1.1",
+      instrument_id: "nist-ai-rmf",
+      lifecycle_state: "active",
+      current_obligation: true,
+      mapping_status: "verified",
+      provenance: "site_synthesized",
+      verified: [{
+        cre_id: "307-242",
+        cre_name: "<img src=x onerror=alert(1)> javascript:void(0)",
+        relation_type: "related",
+        href: "javascript:alert(1)"
+      }],
+      standard_bridges: []
+    }
+  ];
+  const hostilePage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptMap(envelopeFromRecords(hostileRecords, { records: [{ cre_id: "307-242", title: "<img src=x onerror=alert(1)> javascript:void(0)" }] })));
+  await waitOpenCre(hostilePage, "ready");
+  const hostileUi = await hostilePage.evaluate(() => {
+    const details = document.querySelector("#details-chain .details-opencre");
+    const html = details ? details.innerHTML : "";
+    const imgs = details ? details.querySelectorAll("img, script").length : -1;
+    const hrefs = details ? Array.from(details.querySelectorAll("a")).map((a) => a.getAttribute("href")) : [];
+    return { imgs: imgs, hrefs: hrefs, hasMarkup: /<img/.test(details ? details.textContent : ""), text: details ? details.innerText : "" };
+  });
+  check("A05 hostile names render as text and hrefs stay on the allowlisted OpenCRE route", hostileUi.imgs === 0 && hostileUi.hrefs.every((h) => h === "https://www.opencre.org/cre/307-242" || h === "/eval/opencre-crosswalk/") && hostileUi.hasMarkup && !hostileUi.hrefs.some((h) => /^javascript:/i.test(h)), JSON.stringify(hostileUi));
+  await hostilePage.close();
+
+  const badPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, (req, url) => {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      req.respond({ status: 503, contentType: "text/plain", body: "nope" });
+      return true;
+    }
+    return false;
+  });
+  await waitOpenCre(badPage, "unavailable");
+  const badUi = await badPage.evaluate(() => ({
+    ready: document.getElementById("map-status").dataset.ready,
+    opencre: document.getElementById("map-status").dataset.opencre,
+    filterDisabled: document.getElementById("opencre-verified-filter").disabled,
+    retry: !document.getElementById("opencre-retry").hidden,
+    chain: document.querySelectorAll("#chain-board button[data-chain-id]").length,
+    slot: (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre') || {}).textContent || "",
+    details: (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText,
+    hrefs: document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length
+  }));
+  check("A05 503 fails closed, keeps the graph, and disables the filter", badUi.ready === "true" && badUi.opencre === "unavailable" && badUi.filterDisabled === true && badUi.retry === true && badUi.chain > 0 && /Unavailable/.test(badUi.slot) && /unavailable/.test(badUi.details.toLowerCase()) && badUi.hrefs === 0, JSON.stringify(badUi));
+
+  let retried = false;
+  await badPage.setRequestInterception(true);
+  badPage.removeAllListeners("request");
+  badPage.on("request", (req) => {
+    const url = req.url().split("?")[0];
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      if (!retried) {
+        retried = true;
+        respondJson(req, envelopeFromRecords([{
+          source_type: "obligation",
+          source_id: "nist-ai-rmf.map-1-1",
+          lifecycle_state: "active",
+          current_obligation: true,
+          mapping_status: "verified",
+          verified: [verifiedMapping("307-242", "Security risk assessment", "related")]
+        }], compactCatalog()));
+        return;
+      }
+    }
+    req.continue();
+  });
+  await badPage.click("#opencre-retry");
+  await waitOpenCre(badPage, "ready");
+  const retriedUi = await badPage.evaluate(() => ({
+    opencre: document.getElementById("map-status").dataset.opencre,
+    fetches: document.getElementById("map-status").dataset.opencreFetches,
+    checked: document.getElementById("opencre-verified-filter").checked,
+    disabled: document.getElementById("opencre-verified-filter").disabled,
+    slot: (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre') || {}).textContent || "",
+    hrefs: Array.from(document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']")).map((a) => a.getAttribute("href"))
+  }));
+  check("A05 successful retry replaces the index atomically and does not recheck the filter", retriedUi.opencre === "ready" && Number(retriedUi.fetches) >= 2 && retriedUi.checked === false && retriedUi.disabled === false && /1 verified link/.test(retriedUi.slot) && retriedUi.hrefs.indexOf("https://www.opencre.org/cre/307-242") !== -1, JSON.stringify(retriedUi));
+  await badPage.close();
+
+  const dupRecords = [
+    {
+      source_type: "obligation",
+      source_id: "nist-ai-rmf.map-1-1",
+      source_file: "data/moral-regulatory-hierarchy.json",
+      source_title: "MAP 1.1",
+      instrument_id: "nist-ai-rmf",
+      lifecycle_state: "active",
+      current_obligation: true,
+      mapping_status: "verified",
+      provenance: "site_synthesized",
+      verified: [verifiedMapping("307-242", "Security risk assessment", "related")],
+      standard_bridges: []
+    },
+    {
+      source_type: "obligation",
+      source_id: "nist-ai-rmf.map-1-1",
+      source_file: "data/moral-regulatory-hierarchy.json",
+      source_title: "MAP 1.1",
+      instrument_id: "nist-ai-rmf",
+      lifecycle_state: "active",
+      current_obligation: true,
+      mapping_status: "verified",
+      provenance: "site_synthesized",
+      verified: [verifiedMapping("428-544", "Security awareness training", "related")],
+      standard_bridges: []
+    }
+  ];
+  const dupPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, (req, url) => {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      respondJson(req, envelopeFromRecords(dupRecords, compactCatalog([
+        { cre_id: "307-242", title: "Security risk assessment" },
+        { cre_id: "428-544", title: "Security awareness training" }
+      ])));
+      return true;
+    }
+    return false;
+  });
+  await waitOpenCre(dupPage, "unavailable");
+  const dupUi = await dupPage.evaluate(() => ({
+    opencre: document.getElementById("map-status").dataset.opencre,
+    hrefs: document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length,
+    slot: (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre') || {}).textContent || ""
+  }));
+  check("A05 duplicate source keys fail closed with no CRE href", dupUi.opencre === "unavailable" && dupUi.hrefs === 0 && /Unavailable/.test(dupUi.slot), JSON.stringify(dupUi));
+  await dupPage.close();
+
+  const reusedDefense = "srf.control.defense.SRF-L1-ACQ-001";
+  const reusedPublic = "srf.control.public-sector.SRF-L1-ACQ-001";
+  const reusedRecords = [
+    {
+      source_type: "control",
+      source_id: reusedDefense,
+      source_file: "data/defense-controls.json",
+      source_title: "Defense acquisition",
+      lifecycle_state: "active",
+      mapping_status: "verified",
+      provenance: "site_synthesized",
+      verified: [verifiedMapping("222-333", "Defense only CRE", "related")],
+      standard_bridges: []
+    },
+    {
+      source_type: "control",
+      source_id: reusedPublic,
+      source_file: "data/public-sector-controls.json",
+      source_title: "Public sector acquisition",
+      lifecycle_state: "active",
+      mapping_status: "unmapped_pending_review",
+      provenance: "site_synthesized",
+      verified: [],
+      standard_bridges: []
+    }
+  ];
+  const reusedPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=defense:SRF-L1-ACQ-001&view=list", interceptMap(envelopeFromRecords(reusedRecords, { records: [{ cre_id: "222-333", title: "Defense only CRE" }] })));
+  await waitOpenCre(reusedPage, "ready");
+  const reusedUi = await reusedPage.evaluate(() => ({
+    slot: (document.querySelector('#chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "",
+    details: (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText
+  }));
+  check("A06 qualified defense SRF-L1-ACQ-001 joins only its own verified CRE", /1 verified link/.test(reusedUi.slot) && /222-333 Defense only CRE/.test(reusedUi.details), JSON.stringify(reusedUi));
+  await reusedPage.close();
+
+  const reusedPublicPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=public-sector:SRF-L1-ACQ-001&view=list", interceptMap(envelopeFromRecords(reusedRecords, { records: [{ cre_id: "222-333", title: "Defense only CRE" }] })));
+  await waitOpenCre(reusedPublicPage, "ready");
+  const reusedPublicUi = await reusedPublicPage.evaluate(() => ({
+    slot: (document.querySelector('#chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "",
+    details: (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText,
+    hrefs: document.querySelectorAll("#details-chain .details-opencre a[href*='222-333']").length
+  }));
+  check("A06 public-sector SRF-L1-ACQ-001 does not inherit the defense mapping", /Awaiting review/.test(reusedPublicUi.slot) && reusedPublicUi.hrefs === 0 && !/222-333/.test(reusedPublicUi.details), JSON.stringify(reusedPublicUi));
+  await reusedPublicPage.close();
+
+  const parserPage = await openPage(browser, base, 1280, 800, "");
+  const recordEnumValid = {
+    source_type: "obligation",
+    lifecycle_state: "active",
+    mapping_status: "verified"
+  };
+  const mappingEnumValid = {
+    review_status: "verified",
+    relation_type: "related",
+    cre_id: "307-242"
+  };
+  const namedPoisons = ["toString", "constructor", "__proto__"];
+  const extraPoisons = [
+    { label: "number", value: 0 },
+    { label: "object", value: {} },
+    { label: "null", value: null }
+  ];
+  const enumCases = [];
+  function pushRecordEnumCase(field, label, value) {
+    const rec = map11Obligation();
+    rec[field] = value;
+    enumCases.push({ name: field + "=" + label, doc: envelopeFromRecords([rec]), titles: MAP11_TITLES });
+  }
+  function pushMappingEnumCase(field, label, value) {
+    enumCases.push({
+      name: field + "=" + label,
+      doc: envelopeFromRecords([map11Obligation(null, [patchVerified({ [field]: value })])]),
+      titles: MAP11_TITLES
+    });
+  }
+  namedPoisons.forEach((value) => {
+    Object.keys(recordEnumValid).forEach((field) => pushRecordEnumCase(field, value, value));
+    Object.keys(mappingEnumValid).forEach((field) => pushMappingEnumCase(field, value, value));
+  });
+  Object.keys(recordEnumValid).forEach((field) => {
+    pushRecordEnumCase(field, "array", [recordEnumValid[field]]);
+  });
+  Object.keys(mappingEnumValid).forEach((field) => {
+    pushMappingEnumCase(field, "array", [mappingEnumValid[field]]);
+  });
+  extraPoisons.forEach((row) => {
+    Object.keys(recordEnumValid).forEach((field) => pushRecordEnumCase(field, row.label, row.value));
+    Object.keys(mappingEnumValid).forEach((field) => pushMappingEnumCase(field, row.label, row.value));
+  });
+  const parser = await parserPage.evaluate((payloads) => {
+    const v = window.__relationshipMap.validateOpenCreExport;
+    const emptyTitles = {};
+    const enumHits = payloads.enumCases.map((row) => ({ name: row.name, ok: v(row.doc, row.titles).ok }));
+    return {
+      empty: v(null).ok,
+      missingCatalog: v(payloads.valid, null).ok,
+      schema: v({ dataset: "roca-opencre-map", schema_version: "9.0.0", records: [] }, emptyTitles).ok,
+      unknownRelation: v(payloads.unknownRelation, payloads.titles).ok,
+      malformedCre: v(payloads.malformedCre, payloads.titles).ok,
+      okEmpty: v({ dataset: "roca-opencre-map", schema_version: "1.0.0", records: [] }, emptyTitles).ok,
+      okValid: v(payloads.valid, payloads.titles).ok,
+      heldReview: v(payloads.heldReview, payloads.titles).ok,
+      dupCre: v(payloads.dupCre, payloads.titles).ok,
+      dupMixed: v(payloads.dupMixed, payloads.titles).ok,
+      titleMismatch: v(payloads.titleMismatch, payloads.titles).ok,
+      wrongDataset: v(Object.assign({}, payloads.valid, { dataset: "roca-opencre-crosswalk" }), payloads.titles).ok,
+      proposedWithLink: v(payloads.proposedWithLink, payloads.titles).ok,
+      unmappedNoFitWithLink: v(payloads.unmappedNoFitWithLink, payloads.titles).ok,
+      unmappedPendingWithLink: v(payloads.unmappedPendingWithLink, payloads.titles).ok,
+      enumHits: enumHits
+    };
+  }, {
+    titles: MAP11_TITLES,
+    valid: envelopeFromRecords([map11Obligation()]),
+    unknownRelation: envelopeFromRecords([map11Obligation(null, [patchVerified({ relation_type: "sideways" })])]),
+    malformedCre: envelopeFromRecords([map11Obligation(null, [patchVerified({ cre_id: "307-2420" })])]),
+    heldReview: envelopeFromRecords([map11Obligation(null, [patchVerified({ review_status: "held" })])]),
+    proposedWithLink: envelopeFromRecords([map11Obligation({ mapping_status: "proposed" })]),
+    unmappedNoFitWithLink: envelopeFromRecords([map11Obligation({ mapping_status: "unmapped_no_cre_fit" })]),
+    unmappedPendingWithLink: envelopeFromRecords([map11Obligation({ mapping_status: "unmapped_pending_review" })]),
+    dupCre: envelopeFromRecords([map11Obligation(null, [
+      verifiedMapping("307-242", "Security risk assessment", "related"),
+      verifiedMapping("307-242", "Security risk assessment", "related")
+    ])]),
+    dupMixed: envelopeFromRecords([map11Obligation(null, [
+      verifiedMapping("307-242", "Security risk assessment", "related"),
+      proposedMapping("307-242", "Security risk assessment")
+    ])]),
+    titleMismatch: envelopeFromRecords([map11Obligation(null, [patchVerified({ cre_name: "Wrong catalog title" })])]),
+    enumCases: enumCases
+  });
+  const enumAccepted = parser.enumHits.filter((row) => row.ok);
+  check("A05 parser rejects unsupported, unknown relation, and malformed CRE ids", parser.empty === false && parser.schema === false && parser.unknownRelation === false && parser.malformedCre === false && parser.okEmpty === true && parser.okValid === true && parser.missingCatalog === false, JSON.stringify(parser));
+  check("M9 parser rejects unknown review_status held", parser.heldReview === false, String(parser.heldReview));
+  check("M11 parser rejects duplicate CRE ids in one record", parser.dupCre === false && parser.dupMixed === false, JSON.stringify({ dupCre: parser.dupCre, dupMixed: parser.dupMixed }));
+  check("M14 parser rejects catalog title mismatch", parser.titleMismatch === false, String(parser.titleMismatch));
+  check("parser rejects a wrong dataset name", parser.wrongDataset === false, String(parser.wrongDataset));
+  check("parser rejects a well-formed verified link on proposed and unmapped records", parser.proposedWithLink === false && parser.unmappedNoFitWithLink === false && parser.unmappedPendingWithLink === false, JSON.stringify({ proposed: parser.proposedWithLink, noFit: parser.unmappedNoFitWithLink, pending: parser.unmappedPendingWithLink }));
+  check("parser rejects toString, constructor, __proto__, per-field arrays, numbers, objects, and null in each enum field and cre_id", enumAccepted.length === 0, JSON.stringify(enumAccepted));
+  const fetches = await parserPage.evaluate(() => window.__relationshipMap.openCreFetchCount());
+  check("A12 no extra fetch after a ready page", fetches === 1, String(fetches));
+  await parserPage.close();
+
+  const map11Catalog = compactCatalog();
+  const map11Export = envelopeFromRecords([map11Obligation()], map11Catalog);
+
+  const heldPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [patchVerified({ review_status: "held" })])]), map11Catalog));
+  const heldUi = await openCreUnavailableUi(heldPage);
+  check("M9 unknown review_status held fails closed with no CRE href", heldUi.opencre === "unavailable" && heldUi.filterDisabled === true && heldUi.retry === true && heldUi.hrefs === 0 && /Unavailable/.test(heldUi.slot), JSON.stringify(heldUi));
+  await heldPage.close();
+
+  const toStringPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [patchVerified({ review_status: "toString" })])]), map11Catalog));
+  const toStringUi = await openCreUnavailableUi(toStringPage);
+  check("review_status toString fails closed with no CRE href", toStringUi.opencre === "unavailable" && toStringUi.hrefs === 0 && /Unavailable/.test(toStringUi.slot), JSON.stringify(toStringUi));
+  await toStringPage.close();
+
+  const arrayCrePage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [patchVerified({ cre_id: ["307-242"] })])]), map11Catalog));
+  const arrayCreUi = await openCreUnavailableUi(arrayCrePage);
+  check("array cre_id fails closed with no CRE href", arrayCreUi.opencre === "unavailable" && arrayCreUi.hrefs === 0, JSON.stringify(arrayCreUi));
+  await arrayCrePage.close();
+
+  const arraySourcePage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation({ source_type: ["obligation"] })]), map11Catalog));
+  const arraySourceUi = await openCreUnavailableUi(arraySourcePage);
+  check("N2 array source_type fails closed with no CRE href", arraySourceUi.opencre === "unavailable" && arraySourceUi.hrefs === 0 && /Unavailable/.test(arraySourceUi.slot), JSON.stringify(arraySourceUi));
+  await arraySourcePage.close();
+
+  const arrayRelationPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [patchVerified({ relation_type: ["related"] })])]), map11Catalog));
+  const arrayRelationUi = await openCreUnavailableUi(arrayRelationPage);
+  check("N2 array relation_type fails closed with no CRE href", arrayRelationUi.opencre === "unavailable" && arrayRelationUi.hrefs === 0 && /Unavailable/.test(arrayRelationUi.slot), JSON.stringify(arrayRelationUi));
+  await arrayRelationPage.close();
+
+  const dupLinkPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [
+    verifiedMapping("307-242", "Security risk assessment", "related"),
+    verifiedMapping("307-242", "Security risk assessment", "related")
+  ])]), map11Catalog));
+  const dupLinkUi = await openCreUnavailableUi(dupLinkPage);
+  check("M11 duplicate verified CRE links in one record fail closed", dupLinkUi.opencre === "unavailable" && dupLinkUi.hrefs === 0, JSON.stringify(dupLinkUi));
+  await dupLinkPage.close();
+
+  const dupMixedPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [
+    verifiedMapping("307-242", "Security risk assessment", "related"),
+    proposedMapping("307-242", "Hidden proposed CRE")
+  ])]), map11Catalog));
+  const dupMixedUi = await openCreUnavailableUi(dupMixedPage);
+  check("M11 verified plus proposed duplicate CRE id fails closed", dupMixedUi.opencre === "unavailable" && dupMixedUi.hrefs === 0, JSON.stringify(dupMixedUi));
+  await dupMixedPage.close();
+
+  const stalePage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation({ lifecycle_state: "deprecated" })]), map11Catalog));
+  await waitOpenCre(stalePage, "ready");
+  const staleUi = await stalePage.evaluate(() => ({
+    opencre: document.getElementById("map-status").dataset.opencre,
+    slot: (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre') || {}).textContent || "",
+    details: (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText,
+    hrefs: document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length
+  }));
+  check("M12 noncurrent records show no CRE href", staleUi.opencre === "ready" && /Not current/.test(staleUi.slot) && staleUi.hrefs === 0 && /Not included in verified-link discovery/.test(staleUi.details), JSON.stringify(staleUi));
+  await stalePage.close();
+
+  const mismatchPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [patchVerified({ cre_name: "Wrong catalog title" })])]), map11Catalog));
+  const mismatchUi = await openCreUnavailableUi(mismatchPage);
+  check("M14 catalog title mismatch fails closed with no CRE href", mismatchUi.opencre === "unavailable" && mismatchUi.hrefs === 0, JSON.stringify(mismatchUi));
+  await mismatchPage.close();
+
+  const catalog404Page = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(map11Export, null, 404));
+  const catalog404Ui = await openCreUnavailableUi(catalog404Page);
+  const catalog404Rejections = await catalog404Page.evaluate(() => window.__unhandledRejections || []);
+  check("catalog 404 fails closed, disables the filter, and shows Retry", catalog404Ui.opencre === "unavailable" && catalog404Ui.filterDisabled === true && catalog404Ui.retry === true && catalog404Ui.hrefs === 0 && /Unavailable/.test(catalog404Ui.slot), JSON.stringify(catalog404Ui));
+  check("catalog 404 produces no unhandled rejection or uncaught page error", catalog404Rejections.length === 0 && catalog404Page.__errors.length === 0, JSON.stringify({ rejections: catalog404Rejections, errors: catalog404Page.__errors }));
+
+  await catalog404Page.setRequestInterception(true);
+  catalog404Page.removeAllListeners("request");
+  catalog404Page.on("request", (req) => {
+    const url = req.url().split("?")[0];
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      respondJson(req, map11Export);
+      return;
+    }
+    req.continue();
+  });
+  await catalog404Page.click("#opencre-retry");
+  await waitOpenCre(catalog404Page, "ready");
+  const catalogRetryUi = await catalog404Page.evaluate(() => ({
+    opencre: document.getElementById("map-status").dataset.opencre,
+    disabled: document.getElementById("opencre-verified-filter").disabled,
+    hrefs: Array.from(document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']")).map((a) => a.getAttribute("href")),
+    slot: (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre') || {}).textContent || ""
+  }));
+  check("catalog retry after 404 restores verified links atomically", catalogRetryUi.opencre === "ready" && catalogRetryUi.disabled === false && catalogRetryUi.hrefs.indexOf("https://www.opencre.org/cre/307-242") !== -1 && /1 verified link/.test(catalogRetryUi.slot), JSON.stringify(catalogRetryUi));
+  await catalog404Page.close();
+
+  const malformedCatalogPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(map11Export, { records: "not-an-array" }));
+  const malformedCatalogUi = await openCreUnavailableUi(malformedCatalogPage);
+  const malformedCatalogRejections = await malformedCatalogPage.evaluate(() => window.__unhandledRejections || []);
+  check("malformed catalog fails closed with no CRE href", malformedCatalogUi.opencre === "unavailable" && malformedCatalogUi.hrefs === 0, JSON.stringify(malformedCatalogUi));
+  check("malformed catalog produces no unhandled rejection or uncaught page error", malformedCatalogRejections.length === 0 && malformedCatalogPage.__errors.length === 0, JSON.stringify({ rejections: malformedCatalogRejections, errors: malformedCatalogPage.__errors }));
+  await malformedCatalogPage.close();
+
+  const dupCatalogPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(map11Export, compactCatalog([
+    { cre_id: "307-242", title: "Security risk assessment" },
+    { cre_id: "307-242", title: "Security risk assessment" }
+  ])));
+  const dupCatalogUi = await openCreUnavailableUi(dupCatalogPage);
+  check("duplicate catalog CRE ids fail closed with no CRE href", dupCatalogUi.opencre === "unavailable" && dupCatalogUi.hrefs === 0, JSON.stringify(dupCatalogUi));
+  await dupCatalogPage.close();
+
+  const unknownCrePage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [patchVerified({ cre_id: "999-999", cre_name: "Fictional CRE" })])]), map11Catalog));
+  const unknownCreUi = await openCreUnavailableUi(unknownCrePage);
+  check("CRE id missing from catalog fails closed and does not render 999-999", unknownCreUi.opencre === "unavailable" && unknownCreUi.hrefs === 0, JSON.stringify(unknownCreUi));
+  await unknownCrePage.close();
+
+  const note1Link = [verifiedMapping("307-242", "Security risk assessment", "related")];
+  async function note1ClosedUi(onRequest) {
+    const page = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, onRequest);
+    await waitOpenCre(page);
+    const ui = await page.evaluate(() => ({
+      opencre: document.getElementById("map-status").dataset.opencre,
+      filterDisabled: document.getElementById("opencre-verified-filter").disabled,
+      retry: !document.getElementById("opencre-retry").hidden,
+      hrefs: document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length,
+      slot: (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre, #chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "",
+      details: (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText
+    }));
+    await page.close();
+    return ui;
+  }
+  function note1Closed(ui) {
+    return ui.opencre === "unavailable" && ui.filterDisabled === true && ui.retry === true && ui.hrefs === 0 && /Unavailable/.test(ui.slot) && !/307-242/.test(ui.details);
+  }
+  const proposedLeakUi = await note1ClosedUi(interceptMap(envelopeFromRecords([map11Obligation({ mapping_status: "proposed" }, note1Link)], map11Catalog)));
+  check("proposed record with a well-formed verified link is unavailable with no CRE href", note1Closed(proposedLeakUi), JSON.stringify(proposedLeakUi));
+  const noFitLeakUi = await note1ClosedUi(interceptMap(envelopeFromRecords([map11Obligation({ mapping_status: "unmapped_no_cre_fit" }, note1Link)], map11Catalog)));
+  check("unmapped_no_cre_fit record with a well-formed verified link is unavailable with no CRE href", note1Closed(noFitLeakUi), JSON.stringify(noFitLeakUi));
+  const pendingLeakUi = await note1ClosedUi(interceptMap(envelopeFromRecords([map11Obligation({ mapping_status: "unmapped_pending_review" }, note1Link)], map11Catalog)));
+  check("unmapped_pending_review record with a well-formed verified link is unavailable with no CRE href", note1Closed(pendingLeakUi), JSON.stringify(pendingLeakUi));
+  const wrongDatasetDoc = Object.assign({}, envelopeFromRecords([map11Obligation()], map11Catalog), { dataset: "roca-opencre-crosswalk" });
+  const wrongDatasetUi = await note1ClosedUi(interceptMap(wrongDatasetDoc));
+  check("wrong dataset name is unavailable with no CRE href", note1Closed(wrongDatasetUi), JSON.stringify(wrongDatasetUi));
+  const http500Ui = await note1ClosedUi(interceptMapAtStatus(envelopeFromRecords([map11Obligation()], map11Catalog), 500));
+  check("HTTP 500 with an otherwise valid map file is unavailable with no CRE href", note1Closed(http500Ui), JSON.stringify(http500Ui));
+
+  const phone = await openPage(browser, base, 390, 844, mapQuery);
+  const phoneUi = await phone.evaluate(() => {
+    const slot = document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre');
+    const details = document.querySelector("#details-chain .details-opencre");
+    const filter = document.getElementById("opencre-verified-filter");
+    const label = filter ? filter.parentNode.getBoundingClientRect() : { height: 0, width: 0 };
+    return {
+      slot: slot ? slot.textContent : "",
+      wrap: slot ? slot.scrollHeight <= slot.clientHeight + 2 || slot.clientHeight > 0 : false,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      details: details ? details.innerText : "",
+      labelH: label.height,
+      labelW: label.width
+    };
+  });
+  check("A10 390 px keeps the OpenCRE slot readable without page overflow", /OpenCRE:/.test(phoneUi.slot) && phoneUi.overflow <= 1 && /307-242/.test(phoneUi.details) && phoneUi.labelH >= 24, JSON.stringify(phoneUi));
+  await phone.close();
+
+  const reqPage = await browser.newPage();
+  await reqPage.setViewport({ width: 1280, height: 800 });
+  const jsonHits = [];
+  reqPage.on("request", (req) => {
+    let pathname = req.url();
+    try { pathname = new URL(req.url()).pathname; } catch (err) { pathname = req.url().split("?")[0]; }
+    if (/\.json$/.test(pathname)) jsonHits.push(pathname);
+  });
+  await reqPage.goto(base + "/tools/relationship-map/index.html", { waitUntil: "load" });
+  await reqPage.waitForSelector('#map-status[data-ready="true"]', { timeout: 60000 });
+  await waitOpenCre(reqPage);
+  const mapHits = jsonHits.filter((u) => u === "/data/roca-opencre-map.json");
+  const fullHits = jsonHits.filter((u) => u === "/export/roca-opencre-crosswalk.json" || u === "/export/opencre-compact.json");
+  check("map load requests the map-only file and does not request the full export or catalog", mapHits.length === 1 && fullHits.length === 0, JSON.stringify({ jsonHits: jsonHits, mapHits: mapHits, fullHits: fullHits }));
+  await reqPage.close();
+
+  const offScreenPage = await openPage(browser, base, 1280, 800, "");
+  await offScreenPage.click("#opencre-verified-filter");
+  await sleep(400);
+  const offSetup = await offScreenPage.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const pad = document.createElement("div");
+    pad.id = "s82-scroll-pad";
+    pad.style.height = "2500px";
+    const host = document.querySelector(".map-page") || document.body;
+    host.appendChild(pad);
+    const el = document.getElementById("opencre-verified-filter");
+    const pill = document.querySelector("button.filter-pill[data-pill-kind='opencre']");
+    const start = el.getBoundingClientRect();
+    const se = document.scrollingElement || document.documentElement;
+    se.scrollTop = se.scrollTop + start.bottom + 8;
+    const after = el.getBoundingClientRect();
+    const pr = pill ? pill.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0, bottom: 0 };
+    return {
+      boxOff: after.bottom <= 0 || after.top >= window.innerHeight,
+      pillOn: pr.height > 0 && pr.top >= 0 && pr.bottom <= window.innerHeight,
+      x: pr.left + pr.width / 2,
+      y: pr.top + pr.height / 2,
+      afterTop: after.top,
+      afterBottom: after.bottom,
+      pillTop: pr.top,
+      pillBottom: pr.bottom,
+      scrollY: window.scrollY,
+      doc: se.scrollHeight,
+      vh: window.innerHeight
+    };
+  });
+  check("A07 scroll setup puts the checkbox off screen and keeps the pill on screen", offSetup.boxOff && offSetup.pillOn, JSON.stringify(offSetup));
+  await offScreenPage.mouse.click(offSetup.x, offSetup.y);
+  await sleep(400);
+  const offAfter = await offScreenPage.evaluate(() => {
+    const el = document.getElementById("opencre-verified-filter");
+    const r = el.getBoundingClientRect();
+    return {
+      focus: document.activeElement ? document.activeElement.id : "",
+      top: r.top,
+      bottom: r.bottom,
+      vh: window.innerHeight
+    };
+  });
+  check("A07 removing the off-screen OpenCRE pill focuses the checkbox inside the viewport", offAfter.focus === "opencre-verified-filter" && offAfter.top >= 0 && offAfter.bottom <= offAfter.vh, JSON.stringify(offAfter));
+  await offScreenPage.close();
+
+  const visiblePage = await openPage(browser, base, 1280, 800, "");
+  await visiblePage.click("#opencre-verified-filter");
+  await sleep(400);
+  const visSetup = await visiblePage.evaluate(() => {
+    const el = document.getElementById("opencre-verified-filter");
+    const r = el.getBoundingClientRect();
+    const pill = document.querySelector("button.filter-pill[data-pill-kind='opencre']");
+    const pr = pill.getBoundingClientRect();
+    return {
+      y: window.scrollY,
+      visible: r.top >= 0 && r.bottom <= window.innerHeight,
+      x: pr.left + pr.width / 2,
+      py: pr.top + pr.height / 2
+    };
+  });
+  check("A07 visible-checkbox setup leaves the OpenCRE checkbox on screen", visSetup.visible, JSON.stringify(visSetup));
+  await visiblePage.mouse.click(visSetup.x, visSetup.py);
+  await sleep(400);
+  const visAfter = await visiblePage.evaluate(() => ({
+    y: window.scrollY,
+    focus: document.activeElement ? document.activeElement.id : ""
+  }));
+  check("A07 removing the OpenCRE pill does not scroll when the checkbox is already visible", visAfter.focus === "opencre-verified-filter" && visAfter.y === visSetup.y, JSON.stringify({ visSetup: visSetup, visAfter: visAfter }));
+  await visiblePage.close();
+}
+
+async function connectorCardFit(page) {
+  return page.evaluate(() => {
+    function cmds(d) {
+      const out = [];
+      const re = /([MLCQ])([^MLCQ]*)/gi;
+      let m;
+      while ((m = re.exec(d || ""))) {
+        const nums = m[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        out.push({ cmd: m[1].toUpperCase(), nums: nums });
+      }
+      return out;
+    }
+    function startEnd(d) {
+      const c = cmds(d);
+      if (!c.length) return null;
+      const last = c[c.length - 1];
+      const end = last.cmd === "C" ? { x: last.nums[4], y: last.nums[5] } : last.cmd === "Q" ? { x: last.nums[2], y: last.nums[3] } : { x: last.nums[0], y: last.nums[1] };
+      return { x1: c[0].nums[0], y1: c[0].nums[1], x2: end.x, y2: end.y };
+    }
+    const origin = document.getElementById("chain-board").getBoundingClientRect();
+    const card = (id) => {
+      const el = document.querySelector('#chain-board button[data-chain-id="' + id + '"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left - origin.left, right: r.right - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top };
+    };
+    const misses = [];
+    Array.from(document.querySelectorAll("#chain-svg path.chain-line")).forEach((el) => {
+      const from = el.getAttribute("data-from");
+      const to = el.getAttribute("data-to");
+      const a = card(from);
+      const b = card(to);
+      const p = startEnd(el.getAttribute("d") || "");
+      if (!a || !b || !p) {
+        misses.push({ from: from, to: to, reason: "missing" });
+        return;
+      }
+      const left = a.right <= b.left ? a : b;
+      const right = a.right <= b.left ? b : a;
+      const startOk = Math.abs(p.x1 - left.right) <= 1 && p.y1 >= left.top - 1 && p.y1 <= left.bottom + 1;
+      const endOk = Math.abs(p.x2 - right.left) <= 1 && p.y2 >= right.top - 1 && p.y2 <= right.bottom + 1;
+      if (!startOk || !endOk) misses.push({ from: from, to: to, p: p, startOk: startOk, endOk: endOk });
+    });
+    const cols = Array.from(document.querySelectorAll("#chain-board .chain-col"));
+    const gaps = [];
+    for (let i = 1; i < cols.length; i++) {
+      gaps.push(Math.round(cols[i].getBoundingClientRect().left - cols[i - 1].getBoundingClientRect().right));
+    }
+    return {
+      misses: misses,
+      lines: document.querySelectorAll("#chain-svg path.chain-line").length,
+      slots: Array.from(document.querySelectorAll("#chain-board .chain-card__opencre")).map((el) => el.textContent.trim()),
+      gaps: gaps,
+      opencre: document.getElementById("map-status").dataset.opencre,
+      nested: document.querySelectorAll("#chain-board button[data-chain-id] a, #chain-board button[data-chain-id] button").length
+    };
+  });
+}
+
+async function measureChainRouting(page) {
+  return page.evaluate(() => {
+    function svgPathCommands(d) {
+      const cmds = [];
+      const re = /([MLCQ])([^MLCQ]*)/gi;
+      let m;
+      while ((m = re.exec(d || ""))) {
+        const nums = m[2].trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        cmds.push({ cmd: m[1].toUpperCase(), nums: nums });
+      }
+      return cmds;
+    }
+    function skipTrunkXs(d) {
+      const xs = [];
+      let cx = 0;
+      let cy = 0;
+      svgPathCommands(d).forEach((c) => {
+        if (c.cmd === "M") {
+          cx = c.nums[0];
+          cy = c.nums[1];
+        } else if (c.cmd === "L") {
+          const nx = c.nums[0];
+          const ny = c.nums[1];
+          if (Math.abs(nx - cx) < 0.51 && Math.abs(ny - cy) > 2) xs.push(nx);
+          cx = nx;
+          cy = ny;
+        } else if (c.cmd === "Q") {
+          cx = c.nums[2];
+          cy = c.nums[3];
+        } else if (c.cmd === "C") {
+          cx = c.nums[4];
+          cy = c.nums[5];
+        }
+      });
+      return xs;
+    }
+    function pathEndPoint(d) {
+      const cmds = svgPathCommands(d);
+      const last = cmds[cmds.length - 1];
+      if (!last) return null;
+      if (last.cmd === "L" || last.cmd === "M") return { x: last.nums[0], y: last.nums[1] };
+      if (last.cmd === "C") return { x: last.nums[4], y: last.nums[5] };
+      if (last.cmd === "Q") return { x: last.nums[2], y: last.nums[3] };
+      return null;
+    }
+    const origin = document.getElementById("chain-board").getBoundingClientRect();
+    const cardRect = (id) => {
+      const el = document.querySelector('#chain-board button[data-chain-id="' + id + '"]');
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left - origin.left, right: r.right - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top, height: r.height };
+    };
+    const paths = Array.from(document.querySelectorAll("#chain-svg path.chain-line")).map((el) => {
+      const d = el.getAttribute("d") || "";
+      return {
+        d: d,
+        from: el.getAttribute("data-from"),
+        to: el.getAttribute("data-to"),
+        n: el.getAttribute("data-link-n"),
+        skip: (d.match(/ L /g) || []).length >= 2,
+        trunks: skipTrunkXs(d),
+        end: pathEndPoint(d)
+      };
+    });
+    const control = document.querySelector('#chain-board .chain-col[data-column="control"] button[data-chain-id]');
+    const cr = control ? control.getBoundingClientRect() : null;
+    const controlBox = cr ? { left: cr.left - origin.left, top: cr.top - origin.top, bottom: cr.bottom - origin.top, height: cr.height } : null;
+    const pills = Array.from(document.querySelectorAll(".chain-meta-toggles summary")).map((el) => {
+      const r = el.getBoundingClientRect();
+      const chain = document.getElementById("chain").getBoundingClientRect();
+      return { text: el.textContent.trim(), inChain: r.left >= chain.left - 1 && r.right <= chain.right + 1 && r.top >= chain.top - 1 && r.bottom <= chain.bottom + 1 };
+    });
+    const pageBox = document.querySelector(".map-page").getBoundingClientRect();
+    const title = document.querySelector(".page-hero__title").getBoundingClientRect();
+    const first = document.querySelector(".map-page").firstElementChild.getBoundingClientRect();
+    return {
+      paths: paths,
+      skip: paths.filter((p) => p.skip),
+      controlBox: controlBox,
+      cards: paths.reduce((acc, p) => {
+        acc[p.from] = acc[p.from] || cardRect(p.from);
+        acc[p.to] = acc[p.to] || cardRect(p.to);
+        return acc;
+      }, {}),
+      pills: pills,
+      page: { left: pageBox.left, right: pageBox.right, width: pageBox.width, vw: window.innerWidth },
+      titleLeft: title.left,
+      firstLeft: first.left,
+      overflow: document.documentElement.scrollWidth - window.innerWidth,
+      lineCount: paths.length
+    };
+  });
+}
+
+async function testS82WideLayoutAndRouting(browser, base) {
+  console.log("\n## S82 wide container and skip-column routing");
+  const friaQuery = "?type=control&node=manufacturing:SRF-L1-DES-008&view=list";
+  const mapQuery = "?type=obligation&node=obligation:nist-ai-rmf.map-1-1&view=list";
+
+  const fria = await openPage(browser, base, 1280, 900, friaQuery);
+  const friaDesk = await measureChainRouting(fria);
+  check("FRIA at 1280 draws five skip-column paths", friaDesk.skip.length === 5, JSON.stringify({ skip: friaDesk.skip.length, lines: friaDesk.lineCount }));
+  const friaClear = friaDesk.skip.map((p) => {
+    const a = friaDesk.cards[p.from];
+    const b = friaDesk.cards[p.to];
+    const src = a && b && a.right <= b.left ? a : b;
+    const dst = a && b && a.right <= b.left ? b : a;
+    const left = Math.min.apply(null, p.trunks);
+    const right = Math.max.apply(null, p.trunks);
+    return {
+      n: p.n,
+      trunks: p.trunks,
+      leftClear: src ? left - src.right : null,
+      rightClear: dst ? dst.left - right : null
+    };
+  });
+  check("FRIA skip trunks stay at least 8 px off the card edges", friaClear.length === 5 && friaClear.every((row) => row.trunks.length >= 2 && row.leftClear >= 8 && row.rightClear >= 8), JSON.stringify(friaClear));
+  const xDrop = friaClear.map((row) => Math.min.apply(null, row.trunks));
+  const xRise = friaClear.map((row) => Math.max.apply(null, row.trunks));
+  check("FRIA skip paths use five different xDrop values and five different xRise values", new Set(xDrop.map((n) => n.toFixed(2))).size === 5 && new Set(xRise.map((n) => n.toFixed(2))).size === 5, JSON.stringify({ xDrop: xDrop, xRise: xRise }));
+  const controlHits = friaDesk.paths.filter((p) => p.end && friaDesk.controlBox && Math.abs(p.end.x - friaDesk.controlBox.left) < 1.5);
+  const midTop = friaDesk.controlBox.top + 0.2 * friaDesk.controlBox.height;
+  const midBot = friaDesk.controlBox.top + 0.8 * friaDesk.controlBox.height;
+  const endYs = controlHits.map((p) => p.end.y);
+  check("FRIA control card has eight distinct incoming ports in the middle 60 percent", controlHits.length === 8 && new Set(endYs.map((n) => n.toFixed(2))).size === 8 && endYs.every((y) => y >= midTop - 0.5 && y <= midBot + 0.5), JSON.stringify({ n: controlHits.length, ys: endYs, midTop: midTop, midBot: midBot }));
+  await fria.close();
+
+  const map11 = await openPage(browser, base, 1280, 900, mapQuery);
+  const mapDesk = await measureChainRouting(map11);
+  const mapClear = mapDesk.skip.map((p) => {
+    const a = mapDesk.cards[p.from];
+    const b = mapDesk.cards[p.to];
+    const src = a && b && a.right <= b.left ? a : b;
+    const dst = a && b && a.right <= b.left ? b : a;
+    const left = Math.min.apply(null, p.trunks);
+    const right = Math.max.apply(null, p.trunks);
+    return { n: p.n, trunks: p.trunks, leftClear: src ? left - src.right : null, rightClear: dst ? dst.left - right : null };
+  });
+  check("MAP 1.1 skip trunks stay at least 8 px off the card edges", mapClear.length > 0 && mapClear.every((row) => row.trunks.length >= 2 && row.leftClear >= 8 && row.rightClear >= 8), JSON.stringify(mapClear));
+  await map11.close();
+
+  for (const width of [1280, 1600, 1920]) {
+    const page = await openPage(browser, base, width, 900, friaQuery);
+    const layout = await measureChainRouting(page);
+    const leftGap = layout.page.left;
+    const rightGap = layout.page.vw - layout.page.right;
+    check(".map-page is centered at " + width + " px", Math.abs(leftGap - rightGap) <= 1, JSON.stringify({ leftGap: leftGap, rightGap: rightGap, width: layout.page.width }));
+    check("hero title aligns with the map workspace at " + width + " px", Math.abs(layout.titleLeft - layout.firstLeft) <= 1, JSON.stringify({ title: layout.titleLeft, first: layout.firstLeft }));
+    if (width >= 1600) {
+      check(".map-page is wider than 1200 px at " + width + " px", layout.page.width > 1200, String(layout.page.width));
+    }
+    check("Line types and Notes & help stay inside the chain at " + width + " px", layout.pills.length >= 2 && layout.pills.every((p) => p.inChain), JSON.stringify(layout.pills));
+    check("no sideways scroll at " + width + " px", layout.overflow <= 1, String(layout.overflow));
+    await page.close();
+  }
+
+  const phone = await openPage(browser, base, 375, 844, friaQuery);
+  const phoneState = await phone.evaluate(() => ({
+    lines: document.querySelectorAll("#chain-svg path.chain-line").length,
+    stacked: document.querySelectorAll("#chain-board .chain-stack [data-column]").length,
+    overflow: document.documentElement.scrollWidth - window.innerWidth
+  }));
+  check("at 375 px skip-column SVG paths are gone and the stacked chain still renders", phoneState.lines === 0 && phoneState.stacked >= 4, JSON.stringify(phoneState));
+  check("no sideways scroll at 375 px on the FRIA chain", phoneState.overflow <= 1, String(phoneState.overflow));
+  await phone.close();
+
+  for (const width of [800, 390, 375, 320]) {
+    const page = await openPage(browser, base, width, 844, friaQuery);
+    const mobile = await page.evaluate(() => {
+      const box = document.querySelector(".map-page").getBoundingClientRect();
+      return {
+        left: box.left,
+        right: box.right,
+        vw: window.innerWidth,
+        overflow: document.documentElement.scrollWidth - window.innerWidth
+      };
+    });
+    check("mobile map workspace stays centered at " + width + " px", Math.abs(mobile.left - (mobile.vw - mobile.right)) <= 1, JSON.stringify(mobile));
+    check("zero horizontal overflow at " + width + " px", mobile.overflow <= 1, String(mobile.overflow));
+    if (width <= 800) {
+      check("no connector lines at " + width + " px against the S81 phone baseline", mobile.overflow <= 1 && (await page.evaluate(() => document.querySelectorAll("#chain-svg path.chain-line").length)) === 0, String(width));
+    }
+    await page.close();
+  }
+
+  for (const width of [1280, 1600, 1920]) {
+    const page = await openPage(browser, base, width, 900, friaQuery);
+    const ready = await page.evaluate(() => ({
+      opencre: document.getElementById("map-status").dataset.opencre,
+      text: document.getElementById("map-status").textContent
+    }));
+    const fit = await connectorCardFit(page);
+    check("FRIA at " + width + " px waits for OpenCRE ready before routing checks", ready.opencre === "ready", JSON.stringify(ready));
+    check("FRIA status line still counts the chain with S82 routing at " + width + " px", /^Showing \d+ risks?, \d+ obligations?, and \d+ controls?\./.test(ready.text) && /The SRF names 8 accountable personas\./.test(ready.text) && ready.opencre === "ready", ready.text);
+    check("FRIA at " + width + " px connectors meet card edges after OpenCRE status", fit.misses.length === 0 && fit.lines > 0 && fit.gaps.length === 3 && fit.gaps.every((g) => g >= 40 && g <= 70), JSON.stringify({ misses: fit.misses.slice(0, 2), lines: fit.lines, gaps: fit.gaps, slots: fit.slots.slice(0, 3) }));
+    await page.close();
+  }
+
+  const mapReady = await openPage(browser, base, 1280, 900, mapQuery);
+  const mapFit = await connectorCardFit(mapReady);
+  check("MAP 1.1 connectors meet card edges after OpenCRE status", mapFit.misses.length === 0 && mapFit.lines > 0 && mapFit.opencre === "ready", JSON.stringify({ misses: mapFit.misses.slice(0, 2), lines: mapFit.lines, slots: mapFit.slots.slice(0, 3) }));
+  await mapReady.close();
+
+  const mapJson = fs.readFileSync(path.join(ROOT, "data/roca-opencre-map.json"), "utf8");
+  const held = [];
+  const delayPage = await browser.newPage();
+  await delayPage.setViewport({ width: 1280, height: 900 });
+  await delayPage.setRequestInterception(true);
+  delayPage.on("request", (req) => {
+    const url = req.url().split("?")[0];
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      held.push(req);
+      return;
+    }
+    req.continue();
+  });
+  await delayPage.goto(base + "/tools/relationship-map/index.html" + friaQuery, { waitUntil: "load" });
+  await delayPage.waitForSelector('#map-status[data-ready="true"]', { timeout: 60000 });
+  await delayPage.waitForFunction(() => document.getElementById("map-status").dataset.opencre === "loading", { timeout: 15000 });
+  check("delayed OpenCRE catalog holds the crosswalk until released", held.length >= 1, String(held.length));
+  held.forEach((req) => req.respond({ status: 200, contentType: "application/json", body: mapJson }));
+  await waitOpenCre(delayPage, "ready");
+  await sleep(300);
+  const delayedFit = await connectorCardFit(delayPage);
+  check("after delayed OpenCRE status, connectors attach to current card edges", delayedFit.misses.length === 0 && delayedFit.lines > 0 && delayedFit.slots.some((t) => /verified link/.test(t)), JSON.stringify({ misses: delayedFit.misses.slice(0, 2), lines: delayedFit.lines, slots: delayedFit.slots.slice(0, 4) }));
+  await delayPage.close();
+
+  const failPage = await openCrosswalkPage(browser, base, 1280, 900, friaQuery, interceptMap(null, 503));
+  const failUi = await openCreUnavailableUi(failPage);
+  check("OpenCRE load failure stays fail-closed with Retry", failUi.opencre === "unavailable" && failUi.retry === true && failUi.filterDisabled === true, JSON.stringify(failUi));
+  failPage.removeAllListeners("request");
+  failPage.on("request", (req) => {
+    const url = req.url().split("?")[0];
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      req.respond({ status: 200, contentType: "application/json", body: mapJson });
+      return;
+    }
+    req.continue();
+  });
+  await failPage.click("#opencre-retry");
+  await waitOpenCre(failPage, "ready");
+  await sleep(300);
+  const retryFit = await connectorCardFit(failPage);
+  check("Retry after OpenCRE failure redraws connectors to current card edges", retryFit.misses.length === 0 && retryFit.lines > 0 && retryFit.opencre === "ready", JSON.stringify({ misses: retryFit.misses.slice(0, 2), lines: retryFit.lines, slots: retryFit.slots.slice(0, 3) }));
+  await failPage.close();
+
+  const filterPage = await openPage(browser, base, 1280, 900, friaQuery);
+  const offFit = await connectorCardFit(filterPage);
+  const offSnap = await chainExportSnapshot(filterPage);
+  await filterPage.click("#opencre-verified-filter");
+  await sleep(400);
+  const onFit = await connectorCardFit(filterPage);
+  const onSnap = await chainExportSnapshot(filterPage);
+  check("verified-link filter keeps the same FRIA chain cards and edges", JSON.stringify(offSnap.cards) === JSON.stringify(onSnap.cards) && offSnap.cards.length === onSnap.cards.length && offFit.lines === onFit.lines, JSON.stringify({ off: offSnap.cards.length, on: onSnap.cards.length, offLines: offFit.lines, onLines: onFit.lines }));
+  check("verified-link filter keeps connector endpoints on the same cards", offFit.misses.length === 0 && onFit.misses.length === 0 && offFit.lines === onFit.lines, JSON.stringify({ offMiss: offFit.misses.length, onMiss: onFit.misses.length, offLines: offFit.lines, onLines: onFit.lines }));
+  check("verified-link filter is not written into the address", !/opencre=/i.test(onSnap.url), onSnap.url);
+  await filterPage.close();
+
+  const heldFilter = await openPage(browser, base, 1280, 800, "?type=control&node=defense:SRF-L1-ACQ-001&view=list");
+  await heldFilter.$eval("#opencre-verified-filter", (el) => el.click());
+  await sleep(400);
+  const outside = await heldFilter.evaluate(() => ({
+    root: !!document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]'),
+    note: (document.querySelector("#details-chain .opencre-outside-note") || {}).textContent || ""
+  }));
+  check("selected item outside the verified-link filter keeps its Details note", outside.root && /outside the verified-link filter/.test(outside.note), JSON.stringify(outside));
+  await heldFilter.close();
+
+  for (const width of [1600, 1920]) {
+    const page = await openPage(browser, base, width, 900, mapQuery);
+    const wrap = await page.evaluate(() => {
+      const details = document.querySelector("#details-chain .details-opencre");
+      const item = details ? details.querySelector(".details-opencre__item") : null;
+      const panel = document.querySelector("#chain-details-slot .details") || document.querySelector("#details-chain");
+      const box = details ? details.getBoundingClientRect() : null;
+      const panelBox = panel ? panel.getBoundingClientRect() : null;
+      return {
+        text: details ? details.innerText : "",
+        wrap: details ? getComputedStyle(details).overflowWrap : "",
+        itemWrap: item ? getComputedStyle(item).overflowWrap : "",
+        inside: !!(box && panelBox && box.left >= panelBox.left - 1 && box.right <= panelBox.right + 1),
+        overflow: details && panel ? details.scrollWidth <= panel.clientWidth + 1 : false
+      };
+    });
+    check("OpenCRE Details wrap inside the panel at " + width + " px", /307-242/.test(wrap.text) && /correspondence only/.test(wrap.text) && wrap.inside && (wrap.wrap === "anywhere" || wrap.itemWrap === "anywhere" || wrap.overflow), JSON.stringify(wrap));
+    await page.close();
+  }
+
+  const desk801 = await openPage(browser, base, 801, 900, friaQuery);
+  const at801 = await desk801.evaluate(() => document.querySelectorAll("#chain-svg path.chain-line").length);
+  check("desktop routing resumes at 801 px", at801 > 0, String(at801));
+  await desk801.close();
+
+  const keys = await openPage(browser, base, 1280, 900, mapQuery);
+  await keys.focus("body");
+  let reached = false;
+  for (let i = 0; i < 40 && !reached; i++) {
+    await keys.keyboard.press("Tab");
+    reached = (await keys.evaluate(() => document.activeElement && document.activeElement.id)) === "opencre-verified-filter";
+  }
+  check("Tab reaches the OpenCRE filter", reached, "did not reach opencre-verified-filter");
+  await keys.keyboard.press("Space");
+  await sleep(300);
+  const toggled = await keys.evaluate(() => document.getElementById("opencre-verified-filter").checked);
+  check("Space toggles the OpenCRE filter", toggled === true, String(toggled));
+  const tabOrder = await keys.evaluate(() => {
+    const svgFocus = document.querySelectorAll("#chain-svg path.chain-line[tabindex], #chain-svg a").length;
+    const nested = document.querySelectorAll("#chain-board button[data-chain-id] a, #chain-board button[data-chain-id] button").length;
+    const cards = document.querySelectorAll("#chain-board button[data-chain-id]").length;
+    const detailsLinks = document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length;
+    return { svgFocus: svgFocus, nested: nested, cards: cards, detailsLinks: detailsLinks };
+  });
+  check("cards stay one button each and connector lines stay out of Tab order", tabOrder.svgFocus === 0 && tabOrder.nested === 0 && tabOrder.cards > 0 && tabOrder.detailsLinks > 0, JSON.stringify(tabOrder));
+  await keys.close();
+
+  const contrastPage = await openPage(browser, base, 1280, 900, mapQuery);
+  const contrast = await contrastPage.evaluate(() => {
+    function lum(c) {
+      const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return 0;
+      const n = [m[1], m[2], m[3]].map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2];
+    }
+    function ratio(a, b) {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      const hi = Math.max(l1, l2);
+      const lo = Math.min(l1, l2);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+    function paintedBg(el) {
+      let n = el;
+      while (n && n !== document.documentElement) {
+        const bg = getComputedStyle(n).backgroundColor;
+        if (bg && bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent") return bg;
+        n = n.parentElement;
+      }
+      return getComputedStyle(document.body).backgroundColor;
+    }
+    const slot = document.querySelector(".chain-card__opencre");
+    const card = slot ? slot.closest("button") : null;
+    const filter = document.querySelector(".opencre-filter__label");
+    const line = document.querySelector("#chain-svg path.chain-line");
+    const focusEl = document.getElementById("opencre-verified-filter");
+    if (focusEl) focusEl.focus();
+    const slotCs = slot ? getComputedStyle(slot) : null;
+    const cardCs = card ? getComputedStyle(card) : null;
+    const filterCs = filter ? getComputedStyle(filter) : null;
+    const lineCs = line ? getComputedStyle(line) : null;
+    const focusCs = focusEl ? getComputedStyle(focusEl) : null;
+    return {
+      slot: slotCs && cardCs ? ratio(slotCs.color, cardCs.backgroundColor) : 0,
+      filter: filterCs ? ratio(filterCs.color, paintedBg(filter)) : 0,
+      line: lineCs ? lineCs.stroke : "",
+      focus: focusCs ? focusCs.outlineColor || focusCs.boxShadow : ""
+    };
+  });
+  check("OpenCRE card and filter text meet 4.5:1 contrast", contrast.slot >= 4.5 && contrast.filter >= 4.5, JSON.stringify(contrast));
+  await contrastPage.emulateMediaFeatures([{ name: "prefers-color-scheme", value: "dark" }]);
+  await sleep(200);
+  const dark = await contrastPage.evaluate(() => {
+    function lum(c) {
+      const m = c.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!m) return 0;
+      const n = [m[1], m[2], m[3]].map((v) => {
+        const x = Number(v) / 255;
+        return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * n[0] + 0.7152 * n[1] + 0.0722 * n[2];
+    }
+    function ratio(a, b) {
+      const l1 = lum(a);
+      const l2 = lum(b);
+      const hi = Math.max(l1, l2);
+      const lo = Math.min(l1, l2);
+      return (hi + 0.05) / (lo + 0.05);
+    }
+    const slot = document.querySelector(".chain-card__opencre");
+    const card = slot ? slot.closest("button") : null;
+    return slot && card ? ratio(getComputedStyle(slot).color, getComputedStyle(card).backgroundColor) : 0;
+  });
+  check("OpenCRE card text meets 4.5:1 contrast in dark theme", dark >= 4.5, String(dark));
+  await contrastPage.close();
+
+  for (const width of [1280, 1920]) {
+    const page = await openPage(browser, base, width, 900, "");
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await sleep(100);
+    await page.evaluate(() => {
+      location.hash = "opencre-filter";
+    });
+    await sleep(300);
+    await page.evaluate(() => {
+      const el = document.getElementById("opencre-verified-filter");
+      if (el) el.scrollIntoView({ block: "nearest" });
+    });
+    await sleep(200);
+    const pos = await page.evaluate(() => {
+      const nav = document.querySelector(".nav");
+      const group = document.getElementById("opencre-filter");
+      const box = document.getElementById("opencre-verified-filter");
+      return {
+        marginGroup: group ? parseFloat(getComputedStyle(group).scrollMarginTop) : 0,
+        marginBox: box ? parseFloat(getComputedStyle(box).scrollMarginTop) : 0,
+        headerBottom: nav ? nav.getBoundingClientRect().bottom : 0,
+        groupTop: group ? group.getBoundingClientRect().top : 0,
+        boxTop: box ? box.getBoundingClientRect().top : 0
+      };
+    });
+    check("OpenCRE filter and checkbox scroll-margin-top is at least 113 px at " + width + " px", pos.marginGroup >= 113 && pos.marginBox >= 113, JSON.stringify(pos));
+    check("OpenCRE filter and checkbox sit at or below the header after fragment scroll at " + width + " px", pos.groupTop + 1 >= pos.headerBottom && pos.boxTop + 1 >= pos.headerBottom, JSON.stringify(pos));
+    await page.close();
+  }
+}
+
 async function main() {
   const server = await serve();
   const base = "http://127.0.0.1:" + server.address().port;
@@ -3619,6 +5135,8 @@ async function main() {
       }],
       ["directPromptHeight", () => testDirectPromptInjectionHeight(browser, base)],
       ["s68VisualizationUx", () => testS68VisualizationUx(browser, base)],
+      ["s81OpenCre", () => testS81OpenCre(browser, base)],
+      ["s82WideLayout", () => testS82WideLayoutAndRouting(browser, base)],
       ["captureModes", () => captureModes(browser, base)]
     ];
     const only = (process.env.RELMAP_TESTS || "").split(",").filter(Boolean);

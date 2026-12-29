@@ -26,7 +26,7 @@ JSON_REL = "export/roca-opencre-crosswalk.json"
 CSV_REL = "export/roca-opencre-crosswalk.csv"
 EXPERIMENT_REL = "export/roca-opencre-retrieval-experiment.json"
 EXPERIMENT_SHA256 = "4bb5b03483c2fdc18f0884f53ef16e8e31548f06635bd546e839681d159026a2"
-JSON_SHA256 = "a45c5a3a8f61ee8093ea39ce4afc29a1a786ee5a2a0fc358e4b8dbbde830ef8f"
+JSON_SHA256 = "496298a20a7bc40751a8bd35de63b975b9062979f687b5d4a2ca9f61a13f0718"
 HELD_QUEUE_SHA256 = "58f00c0219a72545951a6c6ade87c1946fd96a82e33275213ab485bfab481d60"
 PRIVATE_PATHS = ("/" + "opt/", "/" + "cursor/", "/" + "workspace/")
 HOOKS = (
@@ -208,7 +208,7 @@ def main() -> int:
     check("page experiment hash", exp_hash in page)
 
     by_status = crosswalk["coverage_summary"]["by_status"]
-    check("live counts 513", ">513<" in page[page.find("stat-records"):page.find("stat-verified-records")])
+    check("live counts 513", element_text(page, "stat-records").startswith("513"))
     check("live verified records 147", by_status["verified"] == 147)
     check("page verified records 147", element_text(page, "stat-verified-records").startswith("147"))
     check("page verified links 252", element_text(page, "stat-verified-links").startswith("252"))
@@ -233,6 +233,91 @@ def main() -> int:
     check("main landmark", 'id="main"' in page and 'class="page-body"' in page)
     check("live vs historical badges", 'data-status-scope="live"' in page and 'data-status-scope="historical"' in page)
     check("CSV card aligned-order note", "A missing value leaves an empty position, so the lists stay aligned." in page)
+
+    cell_rule = re.search(
+        r"\.s70-table th\s*,\s*\.s70-table td\s*\{([^}]*)\}",
+        page,
+    )
+    cell_css = cell_rule.group(1) if cell_rule else ""
+    check(
+        "S79: ordinary table cells do not set overflow-wrap anywhere",
+        "overflow-wrap: anywhere" not in cell_css,
+        cell_css.strip(),
+    )
+    check(
+        "S79: hashes wrap inside code",
+        re.search(r"\.s70-table code\s*\{[^}]*overflow-wrap:\s*anywhere", page) is not None,
+    )
+    check(
+        "S79: .s70-scroll sets overflow-x auto",
+        re.search(r"\.s70-scroll\s*\{[^}]*overflow-x:\s*auto", page) is not None,
+    )
+    check(
+        "S79: .s70-scroll sets max-width 100%",
+        re.search(r"\.s70-scroll\s*\{[^}]*max-width:\s*100%", page) is not None,
+    )
+
+    class ControlLabels(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__()
+            self.stack: list[tuple[str, str | None]] = []
+            self.buf: list[str] = []
+            self.current_label: str | None = None
+            self.mismatches: list[str] = []
+
+        def handle_starttag(self, tag, attrs):
+            attrs_d = dict(attrs)
+            if tag in ("a", "button"):
+                self.stack.append((tag, attrs_d.get("aria-label")))
+                if attrs_d.get("aria-label") is not None:
+                    self.current_label = attrs_d["aria-label"]
+                    self.buf = []
+            elif self.current_label is not None:
+                self.stack.append((tag, None))
+
+        def handle_endtag(self, tag):
+            if not self.stack:
+                return
+            open_tag, label = self.stack[-1]
+            if open_tag != tag:
+                return
+            self.stack.pop()
+            if label is None:
+                return
+            visible = re.sub(r"\s+", " ", "".join(self.buf)).strip()
+            if visible and visible.lower() not in label.lower():
+                self.mismatches.append(visible + " vs " + label)
+            self.current_label = None
+            self.buf = []
+
+        def handle_data(self, data):
+            if self.current_label is not None:
+                self.buf.append(data)
+
+    labels = ControlLabels()
+    labels.feed(page)
+    check("S79: every a/button aria-label contains visible text", labels.mismatches == [], str(labels.mismatches))
+
+    threat_html = open(os.path.join(ROOT, "tools", "threat-model", "index.html"), encoding="utf-8").read()
+    threat_meta = []
+    for tag in re.findall(r"<meta\b[^>]*>", threat_html, re.I):
+        if re.search(r'\bname=["\']description["\']', tag, re.I) or re.search(
+            r'\bproperty=["\']og:description["\']', tag, re.I
+        ) or re.search(r'\bname=["\']twitter:description["\']', tag, re.I):
+            content = re.search(r'\bcontent=["\']([^"\']*)["\']', tag, re.I)
+            if content:
+                threat_meta.append(content.group(1))
+    check("S79: Threat Model has page descriptions", bool(threat_meta))
+    check(
+        "S79: Threat Model meta says every owner is an example",
+        all("Every owner is an example." in value for value in threat_meta),
+        str(threat_meta),
+    )
+    check(
+        "S79: Threat Model meta does not say placeholder",
+        all("Every owner is a placeholder" not in value for value in threat_meta),
+        str(threat_meta),
+    )
 
     rows = list(csv.reader(io.StringIO(csv_text)))
     data_rows = rows[1:]

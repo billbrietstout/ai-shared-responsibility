@@ -8,12 +8,12 @@
     <title>AI Security &amp; Accountability Explorer | AI Shared Responsibility</title>
     <meta
       name="description"
-      content="Explore how AI security risks connect to obligations, controls, and one accountable persona. A security-requirement catalog is not in the data yet."
+      content="Explore how AI security risks connect to obligations, controls, and one accountable persona. View site-reviewed OpenCRE links for eligible controls and obligations."
     />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='5' r='2' fill='%23166534'/%3E%3Ccircle cx='11' cy='11' r='2' fill='%231d4ed8'/%3E%3C/svg%3E" />
     <link rel="canonical" href="https://aisharedresponsibility.com/tools/relationship-map/" />
     <link rel="stylesheet" href="/shared/styles.css" />
-    <link rel="stylesheet" href="styles.css?v=s68-rm-ux-2026-12-26" />
+    <link rel="stylesheet" href="styles.css?v=s82-wide-layout-2026-12-28" />
     <style>
       /* cls-reserve: apply before first paint so filter chrome does not push the panel */
       .map-stage { min-height: 32px; }
@@ -27,15 +27,17 @@
       #component-filter-list { min-height: 80px; }
       #stage-filter-list { min-height: 0; }
       .stage-filter { min-height: 72px; }
+      #opencre-filter { min-height: 108px; }
       .map-panel { min-height: 1024px; }
       @media (max-width: 720px) {
         #component-filter-list { min-height: 96px; }
         #stage-filter-list { min-height: 44px; }
         .stage-filter { min-height: 0; }
+        #opencre-filter { min-height: 128px; }
       }
       @media (max-width: 600px) {
         .chain-workspace__head { min-height: 920px; }
-        #map-filters { min-height: 520px; }
+        #map-filters { min-height: 628px; }
         #layer-filter-list { min-height: 108px; }
         .control-group-filters { min-height: 0; }
         #component-filter-list { min-height: 96px; }
@@ -48,7 +50,7 @@
   "@type": "WebApplication",
   "name": "AI Security & Accountability Explorer",
   "url": "https://aisharedresponsibility.com/tools/relationship-map/",
-  "description": "Explore how AI security risks connect to obligations, controls, and one accountable persona. A security-requirement catalog is not in the data yet.",
+  "description": "Explore how AI security risks connect to obligations, controls, and one accountable persona. View site-reviewed OpenCRE links for eligible controls and obligations.",
   "applicationCategory": "BusinessApplication",
   "isAccessibleForFree": true,
   "publisher": {
@@ -63,7 +65,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="AI Security &amp; Accountability Explorer | AI Shared Responsibility" />
-    <meta property="og:description" content="Explore how AI security risks connect to obligations, controls, and one accountable persona. A security-requirement catalog is not in the data yet." />
+    <meta property="og:description" content="Explore how AI security risks connect to obligations, controls, and one accountable persona. View site-reviewed OpenCRE links for eligible controls and obligations." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/relationship-map/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -205,6 +207,22 @@
                     <p id="control-set-note" class="filter-group__note">Common catalog: controls for all sectors. Sector catalogs: finance, healthcare, insurance, public sector, defense and manufacturing.</p>
                   </fieldset>
 
+                  <fieldset class="filter-group opencre-filter" id="opencre-filter">
+                    <legend class="filter-group__legend">OpenCRE</legend>
+                    <label class="opencre-filter__label" for="opencre-verified-filter">
+                      <input id="opencre-verified-filter" type="checkbox" name="opencre-verified" aria-describedby="opencre-filter-help opencre-filter-status" disabled />
+                      <span>Only controls and obligations with verified OpenCRE links</span>
+                    </label>
+                    <p id="opencre-filter-help" class="filter-group__note opencre-filter__note">Applies to choices and search, not the relationship chain. Select a control or obligation to see its OpenCRE links in Details.</p>
+                    <p id="opencre-filter-about" class="filter-group__note opencre-filter__note">
+                      <a href="/eval/opencre-crosswalk/">About the OpenCRE crosswalk</a>
+                    </p>
+                    <p id="opencre-filter-status" class="filter-group__note opencre-filter__note" role="status" aria-live="polite"></p>
+                    <p id="opencre-filter-empty" class="filter-group__note opencre-filter__note" hidden></p>
+                    <button id="opencre-retry" class="opencre-filter__retry" type="button" hidden>Retry OpenCRE crosswalk</button>
+                    <button id="opencre-clear-filter" class="opencre-filter__clear" type="button" hidden>Clear verified-link filter</button>
+                  </fieldset>
+
                   <fieldset class="filter-group stage-filter" id="stage-filter-fieldset">
                     <legend class="filter-group__legend" id="stage-filter-label">Lifecycle stage</legend>
                     <div id="stage-filter-list" class="filter-chip-list filter-chip-list--compact" aria-labelledby="stage-filter-label"></div>
@@ -314,7 +332,7 @@
                             This map is a preview. Risk-to-obligation links are in the data. Each link is indirect: it runs through a control that addresses the risk and cites the obligation. The link does not mean the legal text names the risk.
                           </p>
                           <p class="preview-requirements">
-                            Looking for security requirements? A separate catalog is not in the data yet.
+                            View site-reviewed OpenCRE links for eligible controls and obligations.
                             <button id="entry-requirement" class="link-button" type="button">Jump to obligations menu</button>
                           </p>
                         </div>
@@ -366,6 +384,6 @@
 
     <site-footer></site-footer>
     <script defer src="/shared/vendor/graphology-0.26.0.umd.min.js"></script>
-    <script defer src="app.js?v=s68-rm-ux-2026-12-26"></script>
+    <script defer src="app.js?v=s82-wide-layout-2026-12-28"></script>
   </body>
 </html>

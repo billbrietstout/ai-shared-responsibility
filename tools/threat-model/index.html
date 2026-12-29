@@ -5,7 +5,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="Prototype for one AI system across the five SRF layers. Holistic starts at L1 and shows how a failure spreads. Scoped assesses L2 AI Information or L5 AI Model Provider on its own. Those results feed the holistic view. Separate from the threat model prompt pack. Every owner is a placeholder. Not part of CoSAI SRF v1.0.">
+<meta name="description" content="Prototype for one AI system across the five SRF layers. Holistic starts at L1 and shows how a failure spreads. Scoped assesses L2 AI Information or L5 AI Model Provider on its own. Those results feed the holistic view. Separate from the threat model prompt pack. Every owner is an example. Not part of CoSAI SRF v1.0.">
 <title>SRF layer-by-layer threat model · AI Shared Responsibility</title>
 <link rel="stylesheet" href="/shared/styles.css">
 <style>
@@ -103,6 +103,22 @@
     main.drawer-open #graph-wrap > #graph-scroll,
     main.drawer-open #graph-wrap > #results-wrap { margin-right:min(var(--drawer-w), 90%); }
     main.drawer-open #graph-wrap > #pqc-wrap { margin-right:min(var(--drawer-w), 90%); }
+  }
+  @media (min-width: 761px) {
+    .page-hero { padding-inline: 0; }
+    .page-hero__inner {
+      max-width: 1600px;
+      padding-inline: clamp(16px, 2vw, 32px);
+    }
+    .tool-chrome,
+    main#main {
+      width: 100%;
+      max-width: 1600px;
+      margin-inline: auto;
+      box-sizing: border-box;
+    }
+    .tool-chrome { padding-inline: clamp(16px, 2vw, 32px); }
+    main#main { padding-inline: clamp(16px, 2vw, 32px); }
   }
   .drawer-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 10px; border-bottom:1px solid var(--line); }
   #drawer-title { font-size:14px; }
@@ -440,7 +456,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="SRF layer-by-layer threat model · AI Shared Responsibility" />
-    <meta property="og:description" content="Prototype for one AI system across the five SRF layers. Holistic starts at L1 and shows how a failure spreads. Scoped assesses L2 AI Information or L5 AI Model Provider on its own. Those results feed the holistic view. Separate from the threat model prompt pack. Every owner is a placeholder. Not part of CoSAI SRF v1.0." />
+    <meta property="og:description" content="Prototype for one AI system across the five SRF layers. Holistic starts at L1 and shows how a failure spreads. Scoped assesses L2 AI Information or L5 AI Model Provider on its own. Those results feed the holistic view. Separate from the threat model prompt pack. Every owner is an example. Not part of CoSAI SRF v1.0." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/threat-model/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />

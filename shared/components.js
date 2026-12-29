@@ -155,7 +155,7 @@ class SiteFooter extends HTMLElement {
 
     const links = FOOTER_LINKS.map((link) => {
       const external = link.external
-        ? ' target="_blank" rel="noopener"'
+        ? ' target="_blank" rel="noopener noreferrer"'
         : "";
       return `<a href="${link.href}"${external}>${link.label}</a>`;
     }).join("");
@@ -200,6 +200,12 @@ customElements.define("site-footer", SiteFooter);
     path === "/llm/test/index.html" ||
     trimmed.slice(-"/llm/test/index.html".length) === "/llm/test/index.html";
   if (isLlmTest) return;
+  var crosswalkPaths = [
+    "/eval/opencre-crosswalk/",
+    "/eval/opencre-crosswalk",
+    "/eval/opencre-crosswalk/index.html"
+  ];
+  if (crosswalkPaths.indexOf(path) !== -1) return;
   if (document.querySelector('script[data-srf-analytics]')) return;
   const s = document.createElement("script");
   s.src = "/shared/analytics.js";

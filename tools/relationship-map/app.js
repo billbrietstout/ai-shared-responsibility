@@ -529,7 +529,46 @@
   var SECTOR_AUTO_SHOW_LIMIT = 3;
   var COLUMN_INDEX = { risk: 0, obligation: 1, control: 2, accountable: 3 };
   var COLUMN_KIND_WORD = { risk: "risk", obligation: "obligation", control: "control", accountable: "accountable persona" };
-  var OPENCRE_SLOT_TEXT = "not reviewed yet.";
+  var OPENCRE_MAP_URL = "/data/roca-opencre-map.json";
+  var OPENCRE_DATASET = "roca-opencre-map";
+  var OPENCRE_SCHEMA_VERSION = "1.0.0";
+  var OPENCRE_CRE_ID_RE = /^[0-9]{3}-[0-9]{3}$/;
+  var OPENCRE_SOURCE_TYPES = new Set(["obligation", "control"]);
+  var OPENCRE_MAPPING_STATUSES = new Set([
+    "verified",
+    "proposed",
+    "unmapped_no_cre_fit",
+    "unmapped_pending_review"
+  ]);
+  var OPENCRE_REVIEW_STATUSES = new Set(["verified", "proposed"]);
+  var OPENCRE_RELATIONS = new Set(["exact", "broader", "narrower", "related"]);
+  var OPENCRE_LIFECYCLES = new Set([
+    "active",
+    "pending_effective_date",
+    "superseded",
+    "deprecated"
+  ]);
+  var OPENCRE_RELATION_GLOSS = {
+    exact: "Exact. Same requirement topic and scope.",
+    broader: "Broader. The site record covers more than the CRE; the CRE is one part of it.",
+    narrower: "Narrower. The site record covers less than the CRE; the site record is one part of the CRE.",
+    related: "Related. The topics overlap; neither contains the other, or the scope relationship is not established."
+  };
+  var OPENCRE_RESEARCH_HREF = "/eval/opencre-crosswalk/";
+  var OPENCRE_RESEARCH_LABEL = "About the OpenCRE crosswalk";
+  var openCre = {
+    status: "idle",
+    index: null,
+    fetchCount: 0,
+    generation: 0
+  };
+  var verifiedOpenCreFilter = false;
+  var openCreFocusCheckboxOnReady = false;
+  var opencreFilterInput = document.getElementById("opencre-verified-filter");
+  var opencreFilterStatus = document.getElementById("opencre-filter-status");
+  var opencreFilterEmpty = document.getElementById("opencre-filter-empty");
+  var opencreRetryBtn = document.getElementById("opencre-retry");
+  var opencreClearFilterBtn = document.getElementById("opencre-clear-filter");
 
   function titleEqualsCitation(item) {
     if (!item) return false;
@@ -580,12 +619,473 @@
     return name + " has " + phrase + tail;
   }
 
-  function appendOpenCreSlot(parent, kind, asCard) {
+  function openCrePlain(value) {
+    return value == null ? "" : String(value);
+  }
+
+  function openCreAllowed(allowed, value) {
+    return typeof value === "string" && allowed.has(value);
+  }
+
+  function openCreRecordKey(sourceType, sourceId) {
+    return sourceType + "|" + sourceId;
+  }
+
+  function catalogTitleIndex(catalog) {
+    var records;
+    if (Array.isArray(catalog)) {
+      records = catalog;
+    } else if (catalog && typeof catalog === "object") {
+      records = catalog.records;
+    } else {
+      return null;
+    }
+    if (!Array.isArray(records)) return null;
+    var titles = Object.create(null);
+    var i;
+    for (i = 0; i < records.length; i++) {
+      var row = records[i];
+      if (!row || typeof row !== "object" || Array.isArray(row)) return null;
+      if (typeof row.cre_id !== "string" || typeof row.title !== "string") return null;
+      var creId = row.cre_id;
+      var title = row.title;
+      if (!OPENCRE_CRE_ID_RE.test(creId) || !title.trim()) return null;
+      if (Object.prototype.hasOwnProperty.call(titles, creId)) return null;
+      titles[creId] = title;
+    }
+    return titles;
+  }
+
+  function validateOpenCreExport(doc, catalogTitles) {
+    if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
+      return { ok: false, error: "unsupported" };
+    }
+    if (!catalogTitles || typeof catalogTitles !== "object" || Array.isArray(catalogTitles)) {
+      return { ok: false, error: "unsupported" };
+    }
+    if (typeof doc.dataset !== "string" || doc.dataset !== OPENCRE_DATASET) {
+      return { ok: false, error: "unsupported" };
+    }
+    if (typeof doc.schema_version !== "string" || doc.schema_version !== OPENCRE_SCHEMA_VERSION) {
+      return { ok: false, error: "unsupported" };
+    }
+    if (!Array.isArray(doc.records)) return { ok: false, error: "unsupported" };
+    var index = Object.create(null);
+    var i;
+    for (i = 0; i < doc.records.length; i++) {
+      var rec = doc.records[i];
+      if (!rec || typeof rec !== "object" || Array.isArray(rec)) {
+        return { ok: false, error: "unsupported" };
+      }
+      var sourceType = rec.source_type;
+      var sourceId = rec.source_id;
+      var mappingStatus = rec.mapping_status;
+      var lifecycle = rec.lifecycle_state;
+      if (!openCreAllowed(OPENCRE_SOURCE_TYPES, sourceType) || typeof sourceId !== "string" || !sourceId) {
+        return { ok: false, error: "unsupported" };
+      }
+      if (!openCreAllowed(OPENCRE_MAPPING_STATUSES, mappingStatus) || !openCreAllowed(OPENCRE_LIFECYCLES, lifecycle)) {
+        return { ok: false, error: "unsupported" };
+      }
+      if (sourceType === "obligation" && typeof rec.current_obligation !== "boolean") {
+        return { ok: false, error: "unsupported" };
+      }
+      if (sourceType === "control" && Object.prototype.hasOwnProperty.call(rec, "current_obligation")) {
+        return { ok: false, error: "unsupported" };
+      }
+      var key = openCreRecordKey(sourceType, sourceId);
+      if (Object.prototype.hasOwnProperty.call(index, key)) {
+        return { ok: false, error: "duplicate" };
+      }
+      if (!Array.isArray(rec.verified)) return { ok: false, error: "unsupported" };
+      var verifiedLinks = [];
+      var seenCre = Object.create(null);
+      var m;
+      for (m = 0; m < rec.verified.length; m++) {
+        var mapping = rec.verified[m];
+        if (!mapping || typeof mapping !== "object" || Array.isArray(mapping)) {
+          return { ok: false, error: "unsupported" };
+        }
+        var review = mapping.review_status;
+        var relation = mapping.relation_type;
+        var creId = mapping.cre_id;
+        if (Object.prototype.hasOwnProperty.call(mapping, "review_status")) {
+          if (!openCreAllowed(OPENCRE_REVIEW_STATUSES, review) || review !== "verified") {
+            return { ok: false, error: "unsupported" };
+          }
+        }
+        if (!openCreAllowed(OPENCRE_RELATIONS, relation)) {
+          return { ok: false, error: "unsupported" };
+        }
+        if (typeof creId !== "string" || !creId) return { ok: false, error: "unsupported" };
+        if (Object.prototype.hasOwnProperty.call(seenCre, creId)) {
+          return { ok: false, error: "duplicate" };
+        }
+        seenCre[creId] = true;
+        if (!OPENCRE_CRE_ID_RE.test(creId)) return { ok: false, error: "malformed" };
+        if (!Object.prototype.hasOwnProperty.call(catalogTitles, creId)) {
+          return { ok: false, error: "malformed" };
+        }
+        var creName = catalogTitles[creId];
+        if (typeof creName !== "string" || !creName.trim()) return { ok: false, error: "malformed" };
+        if (Object.prototype.hasOwnProperty.call(mapping, "cre_name")) {
+          if (typeof mapping.cre_name !== "string") return { ok: false, error: "malformed" };
+          if (mapping.cre_name.trim() !== creName) return { ok: false, error: "contradictory" };
+        }
+        verifiedLinks.push({
+          cre_id: creId,
+          cre_name: creName,
+          relation_type: relation
+        });
+      }
+      if (mappingStatus === "verified") {
+        if (!verifiedLinks.length) return { ok: false, error: "contradictory" };
+      } else if (mappingStatus === "proposed") {
+        if (verifiedLinks.length) return { ok: false, error: "contradictory" };
+      } else if (mappingStatus === "unmapped_no_cre_fit" || mappingStatus === "unmapped_pending_review") {
+        if (rec.verified.length) return { ok: false, error: "contradictory" };
+      }
+      index[key] = {
+        source_type: sourceType,
+        source_id: sourceId,
+        mapping_status: mappingStatus,
+        lifecycle_state: lifecycle,
+        current_obligation: sourceType === "obligation" ? !!rec.current_obligation : null,
+        verifiedLinks: verifiedLinks
+      };
+    }
+    return { ok: true, index: index };
+  }
+
+  function openCreHref(creId) {
+    if (!OPENCRE_CRE_ID_RE.test(creId)) return "";
+    return "https://www.opencre.org/cre/" + creId;
+  }
+
+  function openCreReady() {
+    return openCre.status === "ready" && openCre.index;
+  }
+
+  function openCreFilterEnabled() {
+    return openCreReady();
+  }
+
+  function openCreLookupKey(kind, item) {
+    if (!item) return "";
+    if (kind === "control") {
+      if (item.fullId) return openCreRecordKey("control", item.fullId);
+      if (item.id && graph && graph.hasNode(item.id)) {
+        return openCreRecordKey("control", graph.getNodeAttribute(item.id, "fullId") || "");
+      }
+      return "";
+    }
+    if (kind === "obligation") {
+      if (item.instrumentLevel) return "";
+      var raw = openCrePlain(item.id);
+      if (raw.indexOf("obligation:") === 0) return openCreRecordKey("obligation", raw.slice("obligation:".length));
+      if (raw && raw.indexOf("instrument:") !== 0) return openCreRecordKey("obligation", raw);
+    }
+    return "";
+  }
+
+  function openCreRecordCurrent(rec) {
+    if (!rec) return false;
+    if (rec.lifecycle_state !== "active") return false;
+    if (rec.source_type === "obligation" && rec.current_obligation === false) return false;
+    return true;
+  }
+
+  function openCrePresentation(kind, item) {
+    if (kind === "risk" || kind === "accountable") return { state: "indirect" };
+    if (kind === "obligation" && item && item.instrumentLevel) return { state: "instrument" };
+    if (openCre.status === "loading" || openCre.status === "idle") return { state: "loading" };
+    if (openCre.status !== "ready" || !openCre.index) return { state: "unavailable" };
+    var key = openCreLookupKey(kind, item);
+    if (!key) {
+      if (kind === "obligation") return { state: "instrument" };
+      return { state: "absent" };
+    }
+    var rec = openCre.index[key];
+    if (!rec) return { state: "absent" };
+    if (!openCreRecordCurrent(rec)) return { state: "not-current", rec: rec };
+    if (rec.verifiedLinks.length) {
+      return { state: "verified", rec: rec, links: rec.verifiedLinks, count: rec.verifiedLinks.length };
+    }
+    if (rec.mapping_status === "unmapped_pending_review") return { state: "pending", rec: rec };
+    if (rec.mapping_status === "unmapped_no_cre_fit") return { state: "no-fit", rec: rec };
+    return { state: "no-verified", rec: rec };
+  }
+
+  function openCreChoiceEligible(kind, item) {
+    if (!openCreFilterEnabled()) return false;
+    var pres = openCrePresentation(kind, item);
+    return pres.state === "verified" && pres.count > 0;
+  }
+
+  function openCreCardStatus(pres) {
+    if (!pres) return "Unavailable";
+    if (pres.state === "instrument") return "Not mapped at instrument level";
+    if (pres.state === "not-current") return "Not current";
+    if (pres.state === "loading") return "Loading...";
+    if (pres.state === "unavailable") return "Unavailable";
+    if (pres.state === "absent") return "No record available";
+    if (pres.state === "verified") {
+      return pres.count === 1 ? "1 verified link" : pres.count + " verified links";
+    }
+    if (pres.state === "pending") return "Awaiting review";
+    if (pres.state === "no-fit") return "Reviewed, no match";
+    return "No verified link";
+  }
+
+  function openCreLifecycleText(rec) {
+    if (!rec) return "Not current. Not included in verified-link discovery.";
+    var bits = [];
+    if (rec.lifecycle_state === "pending_effective_date") bits.push("Lifecycle: pending effective date.");
+    else if (rec.lifecycle_state === "superseded") bits.push("Lifecycle: superseded.");
+    else if (rec.lifecycle_state === "deprecated") bits.push("Lifecycle: deprecated.");
+    else if (rec.lifecycle_state && rec.lifecycle_state !== "active") {
+      bits.push("Lifecycle: " + rec.lifecycle_state + ".");
+    }
+    if (rec.source_type === "obligation" && rec.current_obligation === false) {
+      bits.push("This obligation is not current.");
+    }
+    bits.push("Not included in verified-link discovery.");
+    return bits.join(" ");
+  }
+
+  function appendOpenCreSlot(parent, kind, item, asCard) {
     if (kind !== "obligation" && kind !== "control") return;
-    var slot = makeEl(asCard ? "span" : "p", asCard ? "chain-card__opencre" : "details-opencre");
-    slot.appendChild(makeEl("strong", "", "OpenCRE crosswalk:"));
-    slot.appendChild(document.createTextNode(" " + OPENCRE_SLOT_TEXT));
+    var slot = makeEl(asCard ? "span" : "p", asCard ? "chain-card__opencre" : "details-opencre__summary");
+    var pres = openCrePresentation(kind, item);
+    slot.setAttribute("data-opencre-state", pres.state);
+    slot.appendChild(makeEl("strong", "", asCard ? "OpenCRE:" : "OpenCRE:"));
+    slot.appendChild(document.createTextNode(" " + openCreCardStatus(pres)));
     parent.appendChild(slot);
+  }
+
+  function appendOpenCreResearchLink(parent) {
+    var row = makeEl("p", "details-opencre__note");
+    row.appendChild(makeLink(OPENCRE_RESEARCH_HREF, OPENCRE_RESEARCH_LABEL));
+    parent.appendChild(row);
+  }
+
+  function fillOpenCreDetails(section, kind, item) {
+    if (!section) return;
+    if (kind === "risk" || kind === "accountable") {
+      appendSentence(section, "OpenCRE links are shown through related controls and obligations.");
+      appendOpenCreResearchLink(section);
+      return;
+    }
+    var pres = openCrePresentation(kind, item);
+    if (verifiedOpenCreFilter && openCreFilterEnabled() && (kind === "obligation" || kind === "control") && pres.state !== "verified") {
+      var outside = makeEl("p", "opencre-outside-note");
+      outside.textContent = "Selected item is outside the verified-link filter.";
+      section.appendChild(outside);
+    }
+    if (pres.state === "instrument") {
+      appendSentence(section, "OpenCRE links are reviewed for individual obligations and controls, not instrument-level fallback cards.");
+    } else if (pres.state === "not-current") {
+      appendSentence(section, openCreLifecycleText(pres.rec));
+    } else if (pres.state === "loading") {
+      appendSentence(section, "Loading OpenCRE crosswalk.");
+    } else if (pres.state === "unavailable") {
+      appendSentence(section, "OpenCRE crosswalk unavailable. The relationship map still works.");
+    } else if (pres.state === "absent") {
+      appendSentence(section, "No crosswalk record is available for this item.");
+    } else if (pres.state === "pending") {
+      appendSentence(section, "This item has not yet been reviewed for an OpenCRE match.");
+    } else if (pres.state === "no-fit") {
+      appendSentence(section, "Reviewed; no matching CRE was found. This is not proof of missing control or risk coverage.");
+    } else if (pres.state === "no-verified") {
+      appendSentence(section, "No verified OpenCRE link is available for this item.");
+    } else if (pres.state === "verified") {
+      appendSentence(section, pres.count === 1 ? "1 verified link" : pres.count + " verified links");
+      appendSentence(section, "OpenCRE links open in a new tab.");
+      var list = makeEl("ul", "details-opencre__list");
+      pres.links.forEach(function (linkRow) {
+        var href = openCreHref(linkRow.cre_id);
+        if (!href) return;
+        var li = makeEl("li", "details-opencre__item");
+        var label = linkRow.cre_id + " " + linkRow.cre_name;
+        var anchor = makeLink(href, label);
+        var hidden = makeEl("span", "visually-hidden", " (opens in a new tab)");
+        anchor.appendChild(hidden);
+        li.appendChild(anchor);
+        var rel = makeEl("span", "details-opencre__relation", OPENCRE_RELATION_GLOSS[linkRow.relation_type] || "");
+        li.appendChild(rel);
+        list.appendChild(li);
+      });
+      section.appendChild(list);
+      appendSentence(section, "A Common Requirement Enumeration (CRE) is a requirement or topic in OpenCRE; each has a CRE identifier (for example, 428-544). CRE titles are published by OpenCRE. Relation labels are the site's reviewed interpretation.");
+      appendSentence(section, "These site-reviewed links show correspondence only and do not establish compliance, certification, control effectiveness, or accountability.");
+    }
+    appendOpenCreResearchLink(section);
+  }
+
+  function syncOpenCreFilterControl() {
+    var enabled = openCreFilterEnabled();
+    var apply = enabled && verifiedOpenCreFilter;
+    if (opencreFilterInput) {
+      opencreFilterInput.disabled = !enabled;
+      opencreFilterInput.checked = apply;
+      if (opencreFilterInput.parentNode && opencreFilterInput.parentNode.classList) {
+        opencreFilterInput.parentNode.classList.toggle("is-checked", apply);
+      }
+    }
+    if (opencreRetryBtn) {
+      var showRetry = openCre.status === "unavailable";
+      opencreRetryBtn.hidden = !showRetry;
+    }
+    if (opencreClearFilterBtn) {
+      opencreClearFilterBtn.hidden = !apply;
+    }
+    if (opencreFilterStatus) {
+      if (openCre.status === "loading" || openCre.status === "idle") {
+        opencreFilterStatus.textContent = "Loading OpenCRE crosswalk.";
+      } else if (openCre.status === "unavailable") {
+        opencreFilterStatus.textContent = "OpenCRE crosswalk unavailable. The relationship map still works.";
+      } else {
+        opencreFilterStatus.textContent = "";
+      }
+    }
+    if (statusEl) {
+      statusEl.dataset.opencre = openCre.status === "ready" ? "ready"
+        : openCre.status === "unavailable" ? "unavailable"
+        : "loading";
+      statusEl.dataset.opencreFilter = apply ? "1" : "0";
+      statusEl.dataset.opencreFetches = String(openCre.fetchCount);
+    }
+  }
+
+  function refreshOpenCreSurfaces() {
+    syncOpenCreFilterControl();
+    if (!graph) return;
+    if (currentChain) {
+      renderChain(currentChain);
+      renderDetails();
+    }
+    renderSummary();
+    if (currentChain) {
+      requestAnimationFrame(function () {
+        drawChainLines();
+        requestAnimationFrame(drawChainLines);
+      });
+    }
+    publish();
+  }
+
+  function applyOpenCreIndex(index) {
+    openCre.status = "ready";
+    openCre.index = index;
+    refreshOpenCreSurfaces();
+    if (openCreFocusCheckboxOnReady && opencreFilterInput && !opencreFilterInput.disabled) {
+      opencreFilterInput.focus({ preventScroll: true });
+    }
+    openCreFocusCheckboxOnReady = false;
+  }
+
+  function failOpenCreClosed() {
+    openCre.status = "unavailable";
+    openCre.index = null;
+    verifiedOpenCreFilter = false;
+    openCreFocusCheckboxOnReady = false;
+    refreshOpenCreSurfaces();
+  }
+
+  function beginCrosswalkLoad() {
+    var gen = ++openCre.generation;
+    openCre.status = "loading";
+    openCre.index = null;
+    openCre.fetchCount += 1;
+    refreshOpenCreSurfaces();
+    fetch(OPENCRE_MAP_URL).then(function (res) {
+      if (!res.ok) throw new Error("catalog-http");
+      return res.json().then(function (doc) {
+        return { ok: true, doc: doc };
+      }, function () {
+        return { ok: false, error: "catalog-malformed" };
+      });
+    }, function () {
+      return { ok: false, error: "catalog-http" };
+    }).then(function (loaded) {
+      if (gen !== openCre.generation) return;
+      if (!loaded || !loaded.ok) {
+        failOpenCreClosed();
+        return;
+      }
+      var titles = catalogTitleIndex(loaded.doc && loaded.doc.titles);
+      if (!titles) {
+        failOpenCreClosed();
+        return;
+      }
+      var result = validateOpenCreExport(loaded.doc, titles);
+      if (!result.ok) {
+        failOpenCreClosed();
+        return;
+      }
+      applyOpenCreIndex(result.index);
+    }).catch(function () {
+      if (gen !== openCre.generation) return;
+      failOpenCreClosed();
+    });
+  }
+
+  function retryOpenCreCrosswalk() {
+    openCreFocusCheckboxOnReady = !!(opencreRetryBtn && document.activeElement === opencreRetryBtn);
+    verifiedOpenCreFilter = false;
+    beginCrosswalkLoad();
+  }
+
+  function openCreFilterCheckboxOffScreen() {
+    if (!opencreFilterInput) return true;
+    var box = opencreFilterInput.getBoundingClientRect();
+    var viewH = window.innerHeight || document.documentElement.clientHeight;
+    var viewW = window.innerWidth || document.documentElement.clientWidth;
+    return box.bottom <= 0 || box.top >= viewH || box.right <= 0 || box.left >= viewW;
+  }
+
+  function focusOpenCreFilterCheckbox() {
+    if (opencreFilterInput && !opencreFilterInput.disabled) {
+      opencreFilterInput.focus({ preventScroll: true });
+      if (openCreFilterCheckboxOffScreen()) {
+        opencreFilterInput.scrollIntoView({ block: "nearest" });
+      }
+    }
+  }
+
+  function setVerifiedOpenCreFilter(on, push) {
+    if (!openCreFilterEnabled()) {
+      syncOpenCreFilterControl();
+      return;
+    }
+    var next = !!on;
+    if (verifiedOpenCreFilter === next) {
+      syncOpenCreFilterControl();
+      return;
+    }
+    verifiedOpenCreFilter = next;
+    commit(!!push);
+  }
+
+  function controlChoiceIds() {
+    var ids = suggestedIds();
+    if (!verifiedOpenCreFilter || !openCreFilterEnabled()) return ids;
+    return ids.filter(function (id) {
+      return openCreChoiceEligible("control", graph.getNodeAttributes(id));
+    });
+  }
+
+  function updateOpenCreEmptyState(obligationCount, controlCount) {
+    if (!opencreFilterEmpty) return;
+    var apply = verifiedOpenCreFilter && openCreFilterEnabled();
+    var noSelection = !hasFocus();
+    if (apply && noSelection && obligationCount === 0 && controlCount === 0) {
+      opencreFilterEmpty.hidden = false;
+      opencreFilterEmpty.textContent = "No controls or obligations with verified OpenCRE links match these filters.";
+    } else {
+      opencreFilterEmpty.hidden = true;
+      opencreFilterEmpty.textContent = "";
+    }
   }
 
   function fillObligationIdentity(card, req, instrumentLevel, reg) {
@@ -1906,28 +2406,32 @@
 
   function obligationChoiceCards() {
     var key = [modelFilterKey(), layerFilterKey(), showTapestry, controlGroupFilterKey()].join("|");
-    if (obligationChoiceCache.key === key) return obligationChoiceCache.cards;
-    var seen = {};
-    var cards = [];
-    suggestedIds().forEach(function (id) {
-      var cited = citationsForControl(graph.getNodeAttributes(id));
-      cited.articles.forEach(function (item) {
-        var cardId = "obligation:" + item.req.id;
-        if (seen[cardId]) return;
-        seen[cardId] = true;
-        cards.push(obligationCardFrom(cardId, item, false));
+    if (obligationChoiceCache.key !== key) {
+      var seen = {};
+      var cards = [];
+      suggestedIds().forEach(function (id) {
+        var cited = citationsForControl(graph.getNodeAttributes(id));
+        cited.articles.forEach(function (item) {
+          var cardId = "obligation:" + item.req.id;
+          if (seen[cardId]) return;
+          seen[cardId] = true;
+          cards.push(obligationCardFrom(cardId, item, false));
+        });
+        cited.fallbacks.forEach(function (item) {
+          var cardId = "instrument:" + item.reg.id;
+          if (seen[cardId]) return;
+          seen[cardId] = true;
+          cards.push(obligationCardFrom(cardId, item, true));
+        });
       });
-      cited.fallbacks.forEach(function (item) {
-        var cardId = "instrument:" + item.reg.id;
-        if (seen[cardId]) return;
-        seen[cardId] = true;
-        cards.push(obligationCardFrom(cardId, item, true));
-      });
+      var byId = {};
+      cards.forEach(function (card) { byId[card.id] = card; });
+      obligationChoiceCache = { key: key, cards: cards, byId: byId };
+    }
+    if (!verifiedOpenCreFilter || !openCreFilterEnabled()) return obligationChoiceCache.cards;
+    return obligationChoiceCache.cards.filter(function (card) {
+      return openCreChoiceEligible("obligation", card);
     });
-    var byId = {};
-    cards.forEach(function (card) { byId[card.id] = card; });
-    obligationChoiceCache = { key: key, cards: cards, byId: byId };
-    return cards;
   }
 
   function chainFromObligation(obligationId) {
@@ -2379,7 +2883,7 @@
       return { groups: groups, count: totalCount, selectedText: selectedText };
     }
 
-    var ids = key === "risk" ? riskChoiceIds() : key === "control" ? suggestedIds() : personaChoiceIds();
+    var ids = key === "risk" ? riskChoiceIds() : key === "control" ? controlChoiceIds() : personaChoiceIds();
     totalCount = ids.length;
     var flat = key === "accountable" && !showTapestry;
     var bySector = key === "control";
@@ -2988,7 +3492,7 @@
         button.appendChild(row);
       });
     }
-    appendOpenCreSlot(button, column, true);
+    appendOpenCreSlot(button, column, item, true);
     if (chain.startKind === "persona" && column === "accountable" && item.id === "accountable:persona:" + personaPick) {
       var roleLine = personaModelRoles(personaPick, chain);
       if (roleLine) button.appendChild(makeEl("span", "chain-card__meta chain-card__accountability", roleLine));
@@ -3290,6 +3794,23 @@
     }
   }
 
+  function columnGutterAfter(colEl) {
+    var next = colEl && colEl.nextElementSibling;
+    if (!colEl || !next || !next.classList.contains("chain-col")) return 52;
+    return next.getBoundingClientRect().left - colEl.getBoundingClientRect().right;
+  }
+
+  function columnGutterBefore(colEl) {
+    var prev = colEl && colEl.previousElementSibling;
+    if (!colEl || !prev || !prev.classList.contains("chain-col")) return 52;
+    return colEl.getBoundingClientRect().left - prev.getBoundingClientRect().right;
+  }
+
+  function chainPortY(cardTop, cardHeight, index, count, originTop) {
+    if (count <= 1) return cardTop + cardHeight / 2 - originTop;
+    return cardTop + 0.2 * cardHeight + index * (0.6 * cardHeight) / (count - 1) - originTop;
+  }
+
   function drawChainLines() {
     if (!currentChain || !chainBoard) return;
     var svg = document.getElementById("chain-svg");
@@ -3316,6 +3837,12 @@
       else chainBoard.appendChild(spacer);
     }
     spacer.style.height = skipCount ? (36 + skipCount * 18) + "px" : "0px";
+    Array.prototype.forEach.call(chainBoard.querySelectorAll(".chain-card__opencre"), function (slot) {
+      slot.getBoundingClientRect();
+    });
+    origin = chainBoard.getBoundingClientRect();
+    colRect = columnsEl ? columnsEl.getBoundingClientRect() : origin;
+    width = chainBoard.clientWidth;
     var height = chainBoard.scrollHeight;
     if (!width || !height) return;
     svg.setAttribute("viewBox", "0 0 " + width + " " + height);
@@ -3323,37 +3850,112 @@
     svg.setAttribute("height", String(height));
     var laneBase = colRect.bottom - origin.top + 22;
     var skipIndex = 0;
+    var ports = [];
     visible.forEach(function (edge, index) {
       var from = chainCard(edge.from);
       var to = chainCard(edge.to);
       if (!from || !to) return;
-      var ar = from.getBoundingClientRect();
-      var br = to.getBoundingClientRect();
-      var x1 = ar.right - origin.left;
-      var y1 = ar.top + ar.height / 2 - origin.top;
-      var x2 = br.left - origin.left;
-      var y2 = br.top + br.height / 2 - origin.top;
+      var fromKind = itemKindOfId(edge.from);
+      var toKind = itemKindOfId(edge.to);
+      var fromIdx = COLUMN_INDEX[fromKind] || 0;
+      var toIdx = COLUMN_INDEX[toKind] || 0;
+      var leftEl = fromIdx <= toIdx ? from : to;
+      var rightEl = fromIdx <= toIdx ? to : from;
+      var leftId = fromIdx <= toIdx ? edge.from : edge.to;
+      var rightId = fromIdx <= toIdx ? edge.to : edge.from;
+      var leftRect = leftEl.getBoundingClientRect();
+      var rightRect = rightEl.getBoundingClientRect();
+      ports.push({
+        edge: edge,
+        index: index,
+        leftEl: leftEl,
+        rightEl: rightEl,
+        leftId: leftId,
+        rightId: rightId,
+        leftRect: leftRect,
+        rightRect: rightRect,
+        leftMid: leftRect.top + leftRect.height / 2,
+        rightMid: rightRect.top + rightRect.height / 2
+      });
+    });
+    var rightGroups = {};
+    var leftGroups = {};
+    ports.forEach(function (port) {
+      if (!rightGroups[port.leftId]) rightGroups[port.leftId] = [];
+      rightGroups[port.leftId].push(port);
+      if (!leftGroups[port.rightId]) leftGroups[port.rightId] = [];
+      leftGroups[port.rightId].push(port);
+    });
+    function sortPorts(group, oppositeKey) {
+      group.sort(function (a, b) {
+        if (a[oppositeKey] !== b[oppositeKey]) return a[oppositeKey] - b[oppositeKey];
+        return a.index - b.index;
+      });
+    }
+    Object.keys(rightGroups).forEach(function (id) {
+      var group = rightGroups[id];
+      sortPorts(group, "rightMid");
+      group.forEach(function (port, i) {
+        port.yL = chainPortY(port.leftRect.top, port.leftRect.height, i, group.length, origin.top);
+      });
+    });
+    Object.keys(leftGroups).forEach(function (id) {
+      var group = leftGroups[id];
+      sortPorts(group, "leftMid");
+      group.forEach(function (port, i) {
+        port.yR = chainPortY(port.rightRect.top, port.rightRect.height, i, group.length, origin.top);
+      });
+    });
+    ports.forEach(function (port) {
+      var xL = port.leftRect.right - origin.left;
+      var xR = port.rightRect.left - origin.left;
+      var yL = port.yL;
+      var yR = port.yR;
       var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
       var nx;
       var ny;
-      if (edgeSkipsColumn(edge)) {
+      if (edgeSkipsColumn(port.edge)) {
         var yLane = laneBase + skipIndex * 18;
+        var n = skipCount;
+        var s = skipIndex;
         skipIndex += 1;
-        path.setAttribute("d", "M " + x1 + " " + y1 + " L " + x1 + " " + yLane + " L " + x2 + " " + yLane + " L " + x2 + " " + y2);
-        nx = (x1 + x2) / 2;
+        var leftCol = port.leftEl.closest(".chain-col");
+        var rightCol = port.rightEl.closest(".chain-col");
+        var gutterL = columnGutterAfter(leftCol);
+        var gutterR = columnGutterBefore(rightCol);
+        var bL = Math.min(24, gutterL * 0.45) - 8;
+        var bR = Math.min(24, gutterR * 0.45) - 8;
+        var xDrop = xL + 8 + (n > 1 ? s * bL / (n - 1) : bL / 2);
+        var xRise = xR - 8 - (n > 1 ? s * bR / (n - 1) : bR / 2);
+        var r = Math.min(4, (xDrop - xL) / 2, (xR - xRise) / 2, Math.abs(yLane - yL) / 2, Math.abs(yLane - yR) / 2);
+        var syL = yLane > yL ? 1 : -1;
+        var syR = yLane > yR ? 1 : -1;
+        path.setAttribute("d",
+          "M " + xL + " " + yL +
+          " L " + (xDrop - r) + " " + yL +
+          " Q " + xDrop + " " + yL + " " + xDrop + " " + (yL + syL * r) +
+          " L " + xDrop + " " + (yLane - syL * r) +
+          " Q " + xDrop + " " + yLane + " " + (xDrop + r) + " " + yLane +
+          " L " + (xRise - r) + " " + yLane +
+          " Q " + xRise + " " + yLane + " " + xRise + " " + (yLane - syR * r) +
+          " L " + xRise + " " + (yR + syR * r) +
+          " Q " + xRise + " " + yR + " " + (xRise + r) + " " + yR +
+          " L " + xR + " " + yR
+        );
+        nx = (xDrop + xRise) / 2;
         ny = yLane;
       } else {
-        var mid = (x1 + x2) / 2;
-        path.setAttribute("d", "M " + x1 + " " + y1 + " C " + mid + " " + y1 + ", " + mid + " " + y2 + ", " + x2 + " " + y2);
+        var mid = (xL + xR) / 2;
+        path.setAttribute("d", "M " + xL + " " + yL + " C " + mid + " " + yL + ", " + mid + " " + yR + ", " + xR + " " + yR);
         nx = mid;
-        ny = (y1 + y2) / 2;
+        ny = (yL + yR) / 2;
       }
-      path.setAttribute("class", "chain-line chain-line--" + edge.style);
-      path.setAttribute("data-from", edge.from);
-      path.setAttribute("data-to", edge.to);
-      path.setAttribute("data-link-n", String(index + 1));
+      path.setAttribute("class", "chain-line chain-line--" + port.edge.style);
+      path.setAttribute("data-from", port.edge.from);
+      path.setAttribute("data-to", port.edge.to);
+      path.setAttribute("data-link-n", String(port.index + 1));
       svg.appendChild(path);
-      appendLinkNumber(svg, index + 1, nx, ny);
+      appendLinkNumber(svg, port.index + 1, nx, ny);
     });
     fillLinksList(currentChain, visible);
   }
@@ -3705,10 +4307,10 @@
     }
     appendSentence(sources, chainSentence(chain));
     var opencre = null;
-    if (focus && (focus.kind === "obligation" || focus.kind === "control")) {
+    if (focus && (focus.kind === "obligation" || focus.kind === "control" || focus.kind === "risk" || focus.kind === "accountable")) {
       opencre = sectionBlock("OpenCRE crosswalk", "details-opencre");
-      appendOpenCreSlot(opencre, focus.kind, false);
-      appendSentence(opencre, "This record is waiting for review. No OpenCRE link is shown.");
+      opencre.classList.add("details-opencre");
+      fillOpenCreDetails(opencre, focus.kind, focus.item);
     }
     [related, account, about, meta, duties, sources, opencre].forEach(function (section) {
       if (section) detailsChain.appendChild(section);
@@ -4389,6 +4991,7 @@
       if (attrs.kind !== "control" && attrs.kind !== "risk") return;
       if (!nodeAllowed(attrs) || !layerAllowed(attrs)) return;
       if (attrs.kind === "control" && !controlGroupAllowed(attrs)) return;
+      if (attrs.kind === "control" && verifiedOpenCreFilter && openCreFilterEnabled() && !openCreChoiceEligible("control", attrs)) return;
       allowed.push(id);
       if (searchHaystackMatches(attrs.search, q)) ids.push(id);
     });
@@ -4532,6 +5135,7 @@
     if (selectedComponents.length) bits.push("Components: " + selectedComponents.map(componentDisplayLabel).join(", "));
     if (selectedStages.length && stageFilterEnabled()) bits.push("Stages: " + selectedStages.join(", "));
     bits.push(showTapestry ? "Tapestry on" : "Tapestry off");
+    if (verifiedOpenCreFilter && openCreFilterEnabled()) bits.push("Verified OpenCRE links");
     return bits.join(" \u00b7 ");
   }
 
@@ -4559,6 +5163,9 @@
     if (showTapestry) {
       pills.push({ kind: "tapestry", value: "1", label: "Tapestry: On" });
     }
+    if (verifiedOpenCreFilter && openCreFilterEnabled()) {
+      pills.push({ kind: "opencre", value: "1", label: "Verified OpenCRE links" });
+    }
     var q = searchInput && searchInput.value ? searchInput.value.trim() : "";
     if (q) {
       pills.push({ kind: "query", value: q, label: "Find: \"" + q + "\"" });
@@ -4568,7 +5175,9 @@
       btn.type = "button";
       btn.dataset.pillKind = pill.kind;
       btn.dataset.pillValue = pill.value;
-      btn.setAttribute("aria-label", "Remove filter " + pill.label);
+      btn.setAttribute("aria-label", pill.kind === "opencre"
+        ? "Remove verified OpenCRE links filter"
+        : "Remove filter " + pill.label);
       btn.appendChild(makeEl("span", "filter-pill__text", pill.label));
       btn.appendChild(makeEl("span", "filter-pill__x", "\u00d7"));
       activePillsEl.appendChild(btn);
@@ -4580,14 +5189,20 @@
     if (!graph) return;
     var riskCount = riskChoiceIds().length;
     var obligationCount = obligationChoiceCards().length;
-    var controlCount = suggestedIds().length;
+    var controlCount = controlChoiceIds().length;
     var personaCount = personaChoiceIds().length;
     if (scopeCountsEl) {
-      scopeCountsEl.textContent = unit(riskCount, "risk", "risks") + " \u00b7 " +
+      var counts = unit(riskCount, "risk", "risks") + " \u00b7 " +
         unit(obligationCount, "obligation", "obligations") + " \u00b7 " +
         unit(controlCount, "control", "controls") + " \u00b7 " +
         unit(personaCount, "persona", "personas");
+      if (verifiedOpenCreFilter && openCreFilterEnabled()) {
+        scopeCountsEl.textContent = "Available choices: " + counts;
+      } else {
+        scopeCountsEl.textContent = counts;
+      }
     }
+    updateOpenCreEmptyState(obligationCount, controlCount);
     if (scopeSummaryEl) scopeSummaryEl.textContent = scopeSummaryLine();
     if (summaryEl) {
       summaryEl.textContent = modelFilterLabel("All operating models") + ", " + layerFilterLabel("all layers") + ": " + unit(controlCount, "control", "controls") + ", " + unit(riskCount, "risk", "risks");
@@ -4598,6 +5213,7 @@
 
   function syncToggles() {
     if (tapestryInput) tapestryInput.checked = showTapestry;
+    syncOpenCreFilterControl();
     document.querySelectorAll('input[name="operating-model"]').forEach(function (input) {
       var checked = input.value === "all" ? isAllModels() : selectedModels.indexOf(input.value) !== -1;
       input.checked = checked;
@@ -5349,7 +5965,8 @@
   }
 
   function clearFilters(push) {
-    var changed = !isAllModels() || !isAllLayers() || hasControlGroupFilter() || showTapestry;
+    var changed = !isAllModels() || !isAllLayers() || hasControlGroupFilter() || showTapestry || verifiedOpenCreFilter;
+    verifiedOpenCreFilter = false;
     selectedModels = [];
     selectedLayers = [];
     controlSetView = "both";
@@ -5741,7 +6358,15 @@
       controlCatalogKind: controlCatalogKind,
       controlGroupAllowed: controlGroupAllowed,
       controlSetView: function () { return controlSetView; },
-      narrowChainToControlScope: narrowChainToControlScope
+      narrowChainToControlScope: narrowChainToControlScope,
+      chainMarkdown: chainMarkdown,
+      validateOpenCreExport: validateOpenCreExport,
+      openCreStatus: function () { return openCre.status; },
+      openCreFetchCount: function () { return openCre.fetchCount; },
+      openCreLookup: openCrePresentation,
+      verifiedOpenCreFilter: function () { return !!(verifiedOpenCreFilter && openCreFilterEnabled()); },
+      controlChoiceIds: controlChoiceIds,
+      suggestedIds: suggestedIds
     };
     requestAnimationFrame(function () {
       requestAnimationFrame(function () {
@@ -5841,6 +6466,22 @@
   tapestryInput.addEventListener("change", function () {
     setTapestry(tapestryInput.checked, true);
   });
+  if (opencreFilterInput) {
+    opencreFilterInput.addEventListener("change", function () {
+      setVerifiedOpenCreFilter(opencreFilterInput.checked, true);
+    });
+  }
+  if (opencreRetryBtn) {
+    opencreRetryBtn.addEventListener("click", function () {
+      retryOpenCreCrosswalk();
+    });
+  }
+  if (opencreClearFilterBtn) {
+    opencreClearFilterBtn.addEventListener("click", function () {
+      setVerifiedOpenCreFilter(false, true);
+      focusOpenCreFilterCheckbox();
+    });
+  }
   document.addEventListener("change", function (event) {
     var input = event.target;
     if (!input || input.name === "control-set") {
@@ -5871,6 +6512,10 @@
       else if (kind === "controlset") setControlSetView("both", true);
       else if (kind === "component") toggleComponent(val, false, true);
       else if (kind === "stage") toggleStage(val, false, true);
+      else if (kind === "opencre") {
+        setVerifiedOpenCreFilter(false, true);
+        focusOpenCreFilterCheckbox();
+      }
       else if (kind === "query") {
         searchInput.value = "";
         linkHits = null;
@@ -6444,6 +7089,7 @@
     if (loadingEl) loadingEl.hidden = false;
     statusEl.textContent = "";
     statusEl.appendChild(makeEl("span", "visually-hidden", userRetry ? "Loading map data again." : "Loading map data."));
+    beginCrosswalkLoad();
     return ensureVendors().then(loadFiles).then(function (files) {
       var data = {
         layers: files[0],

@@ -62,6 +62,11 @@ jobs:
       - name: Page metadata and chunk markers
         run: python3 build/verify_pages.py
 
+      - name: Tool changelog pages (S72)
+        run: |
+          python3 build/check_s72_tool_changelogs.py --repo-root .
+          python3 build/test_s72_tool_changelogs.py
+
       - name: Favicon and Open Graph metadata
         run: python3 scripts/verify_social_metadata.py
 
@@ -239,6 +244,16 @@ jobs:
       - name: No analytics on /llm/test/
         run: python3 scripts/check_llm_test_no_analytics.py
 
+      - name: OpenCRE crosswalk analytics exclusion (S80)
+        run: |
+          npm install --prefix /tmp/pw-s80 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s80_opencre_analytics.js
+
+      - name: Query-string privacy (S71)
+        run: |
+          python3 build/test_s71_query_privacy.py
+          python3 build/check_s71_query_privacy.py --repo-root .
+
       - name: OpenCRE catalog schema, license gate, and determinism
         run: |
           python3 -m pip install "jsonschema>=4.0"
@@ -250,12 +265,19 @@ jobs:
         run: |
           python3 -m pip install "jsonschema>=4.0"
           python3 build/build_roca_opencre_crosswalk.py --check
+          python3 build/build_roca_opencre_map.py --check
           python3 build/validate_roca_opencre_crosswalk.py
           python3 build/test_roca_opencre_crosswalk.py
+          python3 build/test_roca_opencre_map.py
           python3 build/test_s70_opencre_research_page.py
+          python3 build/inject_s80_download_metadata.py --check
+          python3 build/test_s80_opencre_crosswalk_page.py
 
       - name: Site tool patterns (S40)
         run: node scripts/test_site_tool_patterns.js
+
+      - name: Typed search stays off the address bar (S71)
+        run: node scripts/test_s71_query_privacy.js
 
       - name: Stress Test evaluation mode (S43 / CT-06)
         run: node scripts/test_s43_ct06_stress.js
@@ -297,7 +319,9 @@ jobs:
           python3 build/inject_social_metadata.py
           python3 build/generate_pqc_guide.py
           python3 build/build_roca_opencre_crosswalk.py
+          python3 build/build_roca_opencre_map.py
           python3 build/generate_roca_opencre_candidates.py
+          python3 build/inject_s80_download_metadata.py
           if ! git diff --quiet; then
             echo "::error::Generated artifacts or page markers are out of date. Run the build/ scripts locally and commit the result."
             git --no-pager diff --stat

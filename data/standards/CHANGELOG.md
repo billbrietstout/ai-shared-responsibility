@@ -27,6 +27,11 @@ and publish dataset version 1.0.0.
   register entry with no registry_entry_mismatch gap
 - Public-sector COSIS pending mappings record the December 11, 2026 NISTIR
   8605 and 8605A initial public drafts; comments close February 12, 2027
+- December 28, 2026: Recorded the Health Data, Technology, and
+  Interoperability (HTI-5) Instruction 11 effective date. Seven control
+  mappings to removed 45 CFR 170.315(b)(11) paragraphs are superseded. Four
+  mislocated mappings are deprecated with corrected citations. Delayed
+  Instructions 7, 10, and 12 remain scheduled for January 1, 2027.
 
 Checklist exception `t1301s4458` applies: proceed without review and
 verification dates and with unverified citations across Waves A, B, and C.
