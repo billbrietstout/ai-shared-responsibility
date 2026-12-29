@@ -7,7 +7,12 @@ from accountable_models import (
     CONTROL_SOURCES, FORBIDDEN_OWNER_FIELDS, applicable_models, canonical_ids,
     sector_to_srf, specialization_map, to_canonical,
 )
-from obligation_kind import REQUIRED_CATALOGS, SOURCE_KINDS, current_obligation
+from obligation_kind import (
+    REQUIRED_CATALOGS,
+    SOURCE_KINDS,
+    current_obligation,
+    pending_lifecycle_state,
+)
 from risk_obligation_links import derived_control_rows, link_problem
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -432,6 +437,12 @@ for i in regs["items"]:
         bad_node_kind.append(i["id"] + ":source_kind")
     elif node.get("current_obligation") is not current_obligation(i):
         bad_node_kind.append(i["id"] + ":current_obligation")
+    pending = pending_lifecycle_state(i)
+    if pending:
+        if node.get("lifecycle_state") != pending:
+            bad_node_kind.append(i["id"] + ":lifecycle_state")
+    elif node.get("lifecycle_state") == "pending_effective_date":
+        bad_node_kind.append(i["id"] + ":lifecycle_state")
 check(not bad_node_kind,
       f"framework nodes copy source_kind and current_obligation "
       f"(bad: {bad_node_kind[:5]})")

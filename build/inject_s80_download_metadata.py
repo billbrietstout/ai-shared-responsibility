@@ -21,7 +21,7 @@ PAGE_REL = os.path.join("eval", "opencre-crosswalk", "index.html")
 BASELINE = {
     "export/roca-opencre-crosswalk.json": (
         1002718,
-        "2fec2f16239254308f21205832b3f6a1a92f356a5d211b4a7a8fd10936c4bd9e",
+        "746b040e2cfef92bb36c75af1aa3100427986fa75683ba0ea4e42fe6f16b78a7",
     ),
     "export/roca-opencre-crosswalk.csv": (
         114062,

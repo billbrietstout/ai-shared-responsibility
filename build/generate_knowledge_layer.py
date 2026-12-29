@@ -34,6 +34,7 @@ import sys
 from obligation_kind import (
     citation_pattern,
     current_obligation,
+    pending_lifecycle_state,
     requirement_lifecycle_marker,
 )
 
@@ -447,6 +448,9 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
         if item.get("source_kind"):
             nodes[nid]["source_kind"] = item["source_kind"]
             nodes[nid]["current_obligation"] = current_obligation(item)
+            pending = pending_lifecycle_state(item)
+            if pending:
+                nodes[nid]["lifecycle_state"] = pending
         if item.get("mapping_key"):
             key_to_ext[item["mapping_key"]] = nid
         ext_current[nid] = current_obligation(item)
@@ -925,6 +929,8 @@ def build_exports(terms, nodes, edges, layers, personas, matrix):
         if "source_kind" in n:
             row["source_kind"] = n["source_kind"]
             row["current_obligation"] = n["current_obligation"]
+            if n.get("lifecycle_state"):
+                row["lifecycle_state"] = n["lifecycle_state"]
         concepts.append(row)
     relationships = [
         {"source": e["source"], "rel": e["rel"], "target": e["target"],

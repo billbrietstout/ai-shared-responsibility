@@ -76,6 +76,12 @@ jobs:
       - name: ONC HTI-5 live healthcare mapping tests
         run: python3 build/test_hti5_live_healthcare.py
 
+      - name: HTI-5 delayed instruction date gates (S86)
+        run: python3 build/test_hti5_date_gates.py
+
+      - name: Pending effective-date instruments are not current obligations (S86)
+        run: python3 build/test_pending_effective_date_obligation.py
+
       - name: S74 obligation backfill and superseded markers
         run: python3 build/test_s74_obligation_backfill.py
 
@@ -251,6 +257,21 @@ jobs:
         run: |
           npm install --prefix /tmp/pw-s80 --no-save playwright-core@1.49.1
           PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s80_opencre_analytics.js
+
+      - name: HTI-5 delayed instruction page labels (S86)
+        run: |
+          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core node scripts/test_hti5_date_gates.js
+
+      - name: HTI-5 delayed label is text (S86)
+        run: |
+          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core S86_TEST=s86_label_renders_as_text node scripts/test_hti5_date_gates.js
+
+      - name: HTI-5 bad delayed manifest still renders (S86)
+        run: |
+          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core S86_TEST=s86_bad_manifest_still_renders_list node scripts/test_hti5_date_gates.js
 
       - name: Query-string privacy (S71)
         run: |
