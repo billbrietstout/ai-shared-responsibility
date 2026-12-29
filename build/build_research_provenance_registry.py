@@ -22,6 +22,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import inventory_inputs  # noqa: E402
+from obligation_kind import registry_pending_fields  # noqa: E402
 import research_crosswalk as cx  # noqa: E402
 
 REGISTRY_VERSION = "rpr-2026.12.24.1"
@@ -273,6 +274,10 @@ def main(argv=None):
             rec["source_kind_gap_note"] = "Defaulted to paper because no shared kind was recorded."
         rec["verified_on"] = cx.verified_on_value(rec, overlay)
         cx.apply_kind_then_lineage(rec, cid, overlay)
+        pending = registry_pending_fields(cid)
+        if pending:
+            rec["lifecycle_state"] = pending["lifecycle_state"]
+            rec["effective_date"] = pending["effective_date"]
         records.append(rec)
 
     # Site-synthesized gap and area records (not external publications)
@@ -319,28 +324,29 @@ def main(argv=None):
 
     public_payload_records = []
     for r in public_records:
-        public_payload_records.append(
-            {
-                "canonical_source_id": r["canonical_source_id"],
-                "aliases": r["aliases"],
-                "title": r["title"],
-                "publisher": r["publisher"],
-                "publication_date": r["publication_date"],
-                "date_precision": r["date_precision"],
-                "source_version": r["source_version"],
-                "url": r["url"],
-                "provenance_class": r["provenance_class"],
-                "sdp_provenance": r["sdp_provenance"],
-                "source_kind": r["source_kind"],
-                "access_depth": r["access_depth"],
-                "reviewed_on": r["reviewed_on"],
-                "verified_on": r["verified_on"],
-                "boundary_class": r["boundary_class"],
-                "lifecycle_state": r["lifecycle_state"],
-                "link_status": r["link_status"],
-                "aliases_note": "Aliases of one work count as one source.",
-            }
-        )
+        public_row = {
+            "canonical_source_id": r["canonical_source_id"],
+            "aliases": r["aliases"],
+            "title": r["title"],
+            "publisher": r["publisher"],
+            "publication_date": r["publication_date"],
+            "date_precision": r["date_precision"],
+            "source_version": r["source_version"],
+            "url": r["url"],
+            "provenance_class": r["provenance_class"],
+            "sdp_provenance": r["sdp_provenance"],
+            "source_kind": r["source_kind"],
+            "access_depth": r["access_depth"],
+            "reviewed_on": r["reviewed_on"],
+            "verified_on": r["verified_on"],
+            "boundary_class": r["boundary_class"],
+            "lifecycle_state": r["lifecycle_state"],
+            "link_status": r["link_status"],
+            "aliases_note": "Aliases of one work count as one source.",
+        }
+        if r.get("effective_date"):
+            public_row["effective_date"] = r["effective_date"]
+        public_payload_records.append(public_row)
 
     payload = {
         "header": {

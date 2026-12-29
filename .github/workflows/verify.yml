@@ -79,6 +79,9 @@ jobs:
       - name: HTI-5 delayed instruction date gates (S86)
         run: python3 build/test_hti5_date_gates.py
 
+      - name: Pending effective-date instruments are not current obligations (S86)
+        run: python3 build/test_pending_effective_date_obligation.py
+
       - name: S74 obligation backfill and superseded markers
         run: python3 build/test_s74_obligation_backfill.py
 
