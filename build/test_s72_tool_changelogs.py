@@ -130,9 +130,208 @@ class TestS70VerifyJob(unittest.TestCase):
                 fh.write(stripped)
             code, report = s72.check_s70_in_verify_job(s72.read_text(copy_path))
             self.assertEqual(code, 1, report)
-            self.assertIn("FAIL: verify job does not run %s." % s72.S70_TEST_REL, report)
+            self.assertIn(
+                "FAIL: verify job has no step command that runs %s." % s72.S70_CMD,
+                report,
+            )
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _replace_s70_run_line(workflow: str, new_code: str) -> str:
+    lines = []
+    replaced = False
+    for line in workflow.splitlines():
+        code = line.split("#", 1)[0].strip()
+        if not replaced and code == s72.S70_CMD:
+            indent = line[: len(line) - len(line.lstrip())]
+            lines.append(indent + new_code)
+            replaced = True
+        else:
+            lines.append(line)
+    if not replaced:
+        raise AssertionError("S70 command line not found in workflow copy")
+    return "\n".join(lines) + "\n"
+
+
+def _insert_after_s70_step_start(workflow: str, extra_line: str) -> str:
+    lines = workflow.splitlines()
+    s70_i = None
+    for i, line in enumerate(lines):
+        if line.split("#", 1)[0].strip() == s72.S70_CMD:
+            s70_i = i
+            break
+    if s70_i is None:
+        raise AssertionError("S70 command line not found in workflow copy")
+    start = s70_i
+    while start > 0 and not s72.STEP_START_RE.match(lines[start]):
+        start -= 1
+    lines.insert(start + 1, extra_line)
+    return "\n".join(lines) + "\n"
+
+
+class TestMissingToolsDir(unittest.TestCase):
+    def test_fails_when_tools_directory_is_missing(self):
+        tmp = tempfile.mkdtemp(prefix="s72-notools-")
+        try:
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn("FAIL: missing tools/ directory.", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestEmptyChangelog(unittest.TestCase):
+    def _overwrite_and_check(self, contents: str) -> str:
+        tmp = tempfile.mkdtemp(prefix="s72-empty-")
+        try:
+            copy_tool_indexes(tmp)
+            target = os.path.join(
+                tmp, "tools", "decision-record", "changelog", "index.html"
+            )
+            with open(target, "w", encoding="utf-8") as fh:
+                fh.write(contents)
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn(
+                "FAIL: 1 changelog page(s) empty or missing changelog entry content:",
+                report,
+            )
+            self.assertIn("  decision-record", report)
+            return report
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_fails_on_zero_byte_changelog(self):
+        self._overwrite_and_check("")
+
+    def test_fails_on_whitespace_only_changelog(self):
+        self._overwrite_and_check("  \n\t\n  ")
+
+    def test_fails_on_changelog_without_entry_markers(self):
+        self._overwrite_and_check(
+            "<!doctype html><html><body><p>No dated entry.</p></body></html>\n"
+        )
+
+
+class TestSymlinks(unittest.TestCase):
+    def test_fails_on_symlinked_tool_root(self):
+        tmp = tempfile.mkdtemp(prefix="s72-symroot-")
+        try:
+            copy_tool_indexes(tmp)
+            dest = os.path.join(tmp, "tools", "s72-link-root")
+            src = os.path.join(tmp, "tools", "decision-record")
+            os.symlink(src, dest)
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn(
+                "FAIL: symbolic link not allowed for a tool root, landing page, or changelog page:",
+                report,
+            )
+            self.assertIn("  tools/s72-link-root  (tool root)", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_fails_on_symlinked_landing_page(self):
+        tmp = tempfile.mkdtemp(prefix="s72-symland-")
+        try:
+            copy_tool_indexes(tmp)
+            landing = os.path.join(tmp, "tools", "decision-record", "index.html")
+            real = landing + ".real"
+            os.rename(landing, real)
+            os.symlink(real, landing)
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn(
+                "FAIL: symbolic link not allowed for a tool root, landing page, or changelog page:",
+                report,
+            )
+            self.assertIn(
+                "  tools/decision-record/index.html  (landing page)", report
+            )
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_fails_on_symlinked_changelog_page(self):
+        tmp = tempfile.mkdtemp(prefix="s72-symlog-")
+        try:
+            copy_tool_indexes(tmp)
+            page = os.path.join(
+                tmp, "tools", "decision-record", "changelog", "index.html"
+            )
+            real = page + ".real"
+            os.rename(page, real)
+            os.symlink(real, page)
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn(
+                "FAIL: symbolic link not allowed for a tool root, landing page, or changelog page:",
+                report,
+            )
+            self.assertIn(
+                "  tools/decision-record/changelog/index.html  (changelog page)",
+                report,
+            )
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestS70Bypasses(unittest.TestCase):
+    def setUp(self):
+        self.original = s72.read_text(
+            os.path.join(ROOT, s72.VERIFY_WORKFLOW_REL)
+        )
+
+    def _assert_no_command(self, workflow: str) -> str:
+        code, report = s72.check_s70_in_verify_job(workflow)
+        self.assertEqual(code, 1, report)
+        self.assertIn(
+            "FAIL: verify job has no step command that runs %s." % s72.S70_CMD,
+            report,
+        )
+        return report
+
+    def test_echo_of_the_s70_path_fails(self):
+        workflow = _replace_s70_run_line(self.original, "echo " + s72.S70_CMD)
+        self._assert_no_command(workflow)
+
+    def test_or_true_after_the_s70_command_fails(self):
+        workflow = _replace_s70_run_line(self.original, s72.S70_CMD + " || true")
+        self._assert_no_command(workflow)
+
+    def test_commented_s70_command_fails(self):
+        workflow = _replace_s70_run_line(self.original, "# " + s72.S70_CMD)
+        self._assert_no_command(workflow)
+
+    def test_s70_path_only_in_step_name_fails(self):
+        workflow = _replace_s70_run_line(self.original, "python3 -c 'pass'")
+        workflow = workflow.replace(
+            "ROCA to OpenCRE crosswalk schema, validation, and determinism",
+            s72.S70_CMD,
+        )
+        self._assert_no_command(workflow)
+
+    def test_disabled_if_false_step_fails(self):
+        workflow = _insert_after_s70_step_start(self.original, "        if: false")
+        code, report = s72.check_s70_in_verify_job(workflow)
+        self.assertEqual(code, 1, report)
+        self.assertIn(
+            "FAIL: verify job step that runs %s is disabled or ignores failure."
+            % s72.S70_CMD,
+            report,
+        )
+
+    def test_continue_on_error_step_fails(self):
+        workflow = _insert_after_s70_step_start(
+            self.original, "        continue-on-error: true"
+        )
+        code, report = s72.check_s70_in_verify_job(workflow)
+        self.assertEqual(code, 1, report)
+        self.assertIn(
+            "FAIL: verify job step that runs %s is disabled or ignores failure."
+            % s72.S70_CMD,
+            report,
+        )
 
 
 class TestNoreferrer(unittest.TestCase):
