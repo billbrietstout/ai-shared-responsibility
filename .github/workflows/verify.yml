@@ -82,6 +82,11 @@ jobs:
       - name: Pending effective-date instruments are not current obligations (S86)
         run: python3 build/test_pending_effective_date_obligation.py
 
+      - name: HTI-5 removed-obligation hold
+        run: |
+          python3 build/test_s75_hti5_hold.py
+          python3 build/test_s75_hti5_hold.py --mutate
+
       - name: S74 obligation backfill and superseded markers
         run: python3 build/test_s74_obligation_backfill.py
 
@@ -292,6 +297,7 @@ jobs:
           python3 build/build_roca_opencre_map.py --check
           python3 build/validate_roca_opencre_crosswalk.py
           python3 build/test_roca_opencre_crosswalk.py
+          python3 build/test_s75_wave2_approved_package.py
           python3 build/test_roca_opencre_map.py
           python3 build/test_s70_opencre_research_page.py
           python3 build/inject_s80_download_metadata.py --check
