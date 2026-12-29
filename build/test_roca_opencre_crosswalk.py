@@ -709,7 +709,7 @@ def main() -> int:
     check(
         "committed CSV SHA-256 is unchanged",
         hashlib_mod.sha256(committed_csv_bytes).hexdigest()
-        == "dc2abae53d2a77860e432a7d4daf0774221d3009cf7d022f93ac2808a42a1661",
+        == "59675cf4bc580a0ac0cebf7ef3e8e095a392220989f9b0a7d3b0d51f3a4a8158",
     )
 
     hostile_payloads = [

@@ -16,7 +16,12 @@ from collections import defaultdict
 from datetime import date as date_cls
 from urllib.parse import unquote
 
-from obligation_kind import citation_pattern, current_obligation as instrument_current_obligation
+from obligation_kind import (
+    citation_pattern,
+    current_obligation as instrument_current_obligation,
+    SUPERSEDED_MARKER,
+    requirement_superseded,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -190,6 +195,23 @@ HTI5_REMOVED_OBLIGATIONS = (
 
 def hti5_removed_obligation(source_id):
     return source_id in HTI5_REMOVED_OBLIGATIONS
+
+
+def obligation_display_override(req):
+    """Return (title_marker, lifecycle_state, current_obligation) or None.
+
+    HTI-5 removed paragraphs keep their dedicated marker. A requirement with
+    lifecycle_state "superseded" (NIST SP 800-171 Rev 2) is shown as
+    superseded and not current, even when the instrument in
+    data/regulations.json is still treated as a current duty.
+    """
+    if not isinstance(req, dict):
+        return None
+    if hti5_removed_obligation(req.get("id")):
+        return HTI5_REMOVED_MARKER, "superseded", False
+    if requirement_superseded(req):
+        return SUPERSEDED_MARKER, "superseded", False
+    return None
 
 
 
@@ -947,8 +969,9 @@ def _validate_record(rec, path, sources, pointer_index, compact_by_id, by_cre) -
             if source_file != "data/moral-regulatory-hierarchy.json":
                 errors.append(error("E_SOURCE_ID_MISSING", "obligation source_file is wrong", path))
             expected_title = req["title"]
-            if hti5_removed_obligation(source_id):
-                expected_title = f"{req['title']} [{HTI5_REMOVED_MARKER}]"
+            override = obligation_display_override(req)
+            if override:
+                expected_title = f"{req['title']} [{override[0]}]"
             if rec.get("source_title") != expected_title:
                 errors.append(error("E_SOURCE_ID_MISSING", "source_title does not match the obligation title", path))
             instrument = sources["instruments"].get(req["instrument"])
@@ -957,9 +980,9 @@ def _validate_record(rec, path, sources, pointer_index, compact_by_id, by_cre) -
                 errors.append(error("E_SOURCE_ID_MISSING", "instrument_id does not match the obligation instrument", path))
             expected_state = facts["lifecycle_state"]
             expected_current = facts["current_obligation"]
-            if hti5_removed_obligation(source_id):
-                expected_state = "superseded"
-                expected_current = False
+            if override:
+                expected_state = override[1]
+                expected_current = override[2]
             if rec.get("lifecycle_state") != expected_state or rec.get("current_obligation") != expected_current:
                 errors.append(error("E_LIFECYCLE_STATE_MISMATCH", "lifecycle_state or current_obligation differs from regulations.json", path))
             if rec.get("lifecycle_basis") != facts["lifecycle_basis"]:
@@ -1084,10 +1107,11 @@ def build_record(source_type, source_id, source_file, source_title, sources, poi
         record["lifecycle_state"] = facts["lifecycle_state"]
         record["lifecycle_basis"] = facts["lifecycle_basis"]
         record["current_obligation"] = facts["current_obligation"]
-        if hti5_removed_obligation(source_id):
-            record["source_title"] = f"{source_title} [{HTI5_REMOVED_MARKER}]"
-            record["lifecycle_state"] = "superseded"
-            record["current_obligation"] = False
+        override = obligation_display_override(req)
+        if override:
+            record["source_title"] = f"{source_title} [{override[0]}]"
+            record["lifecycle_state"] = override[1]
+            record["current_obligation"] = override[2]
     else:
         record["lifecycle_state"] = "active"
     record["mapping_status"] = mapping_status
