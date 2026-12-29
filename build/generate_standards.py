@@ -1362,6 +1362,10 @@ def sha256_text(text):
 
 
 def render_dataset_readme():
+    delayed = rules.hti5_delayed_record()
+    if not delayed or not delayed.get("static_fallback"):
+        raise ValueError("onc-hti-1 delayed HTI-5 static_fallback is missing")
+    fallback = delayed["static_fallback"]
     return """# Standards dataset (Wave C)
 
 This directory holds the public canonical technical standard catalogs for the
@@ -1383,7 +1387,7 @@ The HTI-5 final rule, 91 FR 67916, is effective December 28, 2026, except
 amendatory instructions 7, 10, and 12, which are effective January 1, 2027.
 The delayed instructions remove 45 CFR 170.207(r) and (s); 170.299(c)(3),
 (c)(4), and (p); and 170.315(a)(12), (c)(4), (e)(3), and (g)(1), (2), (7),
-and (9). Those removals are not effective before January 1, 2027.
+and (9). """ + fallback + """
 The correction at 91 FR 81404 changes neither effective date.
 Source: https://www.federalregister.gov/documents/2026/10/28/2026-21943
 
@@ -1412,7 +1416,7 @@ to `main`.
 
 ## Dataset version
 
-- `dataset_version`: `1.0.0`
+- `dataset_version`: `1.1.0`
 - `schema_version`: `0.5.0`
 - 175 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
   19 insurance, 27 public sector, 53 defense, 31 manufacturing, 0 healthcare,
@@ -1443,6 +1447,16 @@ hold no timestamps or commit hashes, so repeat runs are byte-identical.
 
 def render_dataset_changelog():
     return """# Changelog
+
+## 1.1.0
+
+- December 29, 2026: Recorded date-driven labels for HTI-5 Instructions 7,
+  10, and 12 (`calendar_timezone`, `in_effect_label`, and `static_fallback`).
+  Visitor pages switch from scheduled to removed on January 1, 2027 using
+  the America/Los_Angeles calendar date. Recorded EU Machinery Regulation
+  (EU) 2023/1230 `instrument_last_verified` as 2026-12-29. The January 20,
+  2027 lifecycle switch remains pending. Served manifest fields added in
+  this version.
 
 ## 1.0.0
 
@@ -1527,13 +1541,22 @@ Promotion hold `t1290s4423`: once Wave A lands on `develop`, no promotion from
 """
 
 
-def build_manifest(file_entries, state_as_of, counts):
+def hti5_effective_dates_for_manifest(state_doc=None):
+    if state_doc is None:
+        state_doc, _by_id = rules.load_source_states(root=ROOT)
+    for row in state_doc.get("rows") or []:
+        if row.get("id") == "onc-hti-1":
+            return row.get("hti5_effective_dates")
+    return None
+
+
+def build_manifest(file_entries, state_as_of, counts, hti5_effective_dates=None):
     declared = list(WAVE_C_DOMAINS)
     tbd_by_domain = {d: rules.TBD_EXPECTED_BY_DOMAIN[d] for d in declared}
     pending_by_domain = {d: rules.PENDING_EXPECTED_BY_DOMAIN[d] for d in declared}
     total = sum(counts[d] for d in declared)
     sector = total - counts["common"]
-    return {
+    manifest = {
         "dataset_version": rules.DATASET_VERSION_WAVE_C,
         "schema_version": SCHEMA_VERSION,
         "release_status": rules.RELEASE_STATUS_WAVE_C,
@@ -1566,6 +1589,9 @@ def build_manifest(file_entries, state_as_of, counts):
         },
         "files": file_entries,
     }
+    if hti5_effective_dates is not None:
+        manifest["hti5_effective_dates"] = hti5_effective_dates
+    return manifest
 
 
 def generate_outputs():
@@ -1628,7 +1654,12 @@ def generate_catalog_outputs():
             entry["record_count"] = rec
         file_entries.append(entry)
 
-    manifest = build_manifest(file_entries, docs["all"]["state_as_of"], counts)
+    manifest = build_manifest(
+        file_entries,
+        docs["all"]["state_as_of"],
+        counts,
+        hti5_effective_dates=hti5_effective_dates_for_manifest(),
+    )
     outputs["manifest.json"] = json_text(manifest)
     return outputs
 

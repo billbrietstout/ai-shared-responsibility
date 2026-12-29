@@ -634,6 +634,8 @@ def semantic_standard(doc, src, mode="fixture"):
             doc.get("state_as_of"),
         )
     )
+    delayed_src = rules.hti5_delayed_record(state_doc=src["source_states"][0])
+    errs.extend(rules.hti5_delayed_timezone_errors(delayed_src))
 
     for gf in doc.get("generated_from", []):
         f = gf.get("file")
@@ -1142,6 +1144,12 @@ def validate_published_catalogs(src, std_v, manifest):
         errs.append(f"MANIFEST_DATASET_VERSION: got {manifest.get('dataset_version')}")
     if manifest.get("schema_version") != SCHEMA_VERSION_OUTPUT:
         errs.append(f"MANIFEST_SCHEMA_VERSION: got {manifest.get('schema_version')}")
+    delayed = None
+    for item in manifest.get("hti5_effective_dates") or []:
+        if item.get("instructions") == rules.HTI5_DELAYED_INSTRUCTIONS:
+            delayed = item
+            break
+    errs.extend(rules.hti5_delayed_timezone_errors(delayed))
     counts = (manifest.get("control_counts") or {})
     if counts.get("total") != rules.WAVE_C_TOTAL_CONTROLS or counts.get("sector") != rules.WAVE_C_SECTOR_CONTROLS:
         errs.append(f"MANIFEST_CONTROL_COUNTS: {counts}")

@@ -3941,22 +3941,40 @@ async function testS81OpenCre(browser, base) {
   check("A04 reviewed no-match is distinct from pending and has no CRE href", /Reviewed, no match/.test(noFitUi.slot) && /Reviewed; no matching CRE was found/.test(noFitUi.details) && noFitUi.hrefs === 0, JSON.stringify(noFitUi));
   await noFitPage.close();
 
-  const pendingPage = await openPage(browser, base, 1280, 800, "?type=control&node=defense:SRF-L1-ACQ-001&view=list");
+  const pendingLiveQuery = "?type=control&node=defense:SRF-L1-ACQ-001&view=list";
+  const pendingFixture = [
+    {
+      source_type: "control",
+      source_id: "srf.control.defense.SRF-L1-ACQ-001",
+      source_file: "data/defense-controls.json",
+      source_title: "Defense acquisition",
+      lifecycle_state: "active",
+      mapping_status: "unmapped_pending_review",
+      provenance: "site_synthesized",
+      verified: [],
+      standard_bridges: []
+    }
+  ];
+  const pendingPage = await openCrosswalkPage(browser, base, 1280, 800, pendingLiveQuery, interceptMap(envelopeFromRecords(pendingFixture, { records: [] })));
+  await waitOpenCre(pendingPage, "ready");
   const pendingUi = await pendingPage.evaluate(() => {
     const slot = (document.querySelector('#chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "";
     const details = (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText;
     return { slot: slot, details: details };
   });
   check("A04 pending review is awaiting review with no verified link", /Awaiting review/.test(pendingUi.slot) && /has not yet been reviewed/.test(pendingUi.details), JSON.stringify(pendingUi));
-  await pendingPage.$eval("#opencre-verified-filter", (el) => el.click());
+  await pendingPage.close();
+
+  const heldRootPage = await openPage(browser, base, 1280, 800, pendingLiveQuery);
+  await heldRootPage.$eval("#opencre-verified-filter", (el) => el.click());
   await sleep(400);
-  const held = await pendingPage.evaluate(() => ({
+  const held = await heldRootPage.evaluate(() => ({
     root: document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]') != null,
     note: (document.querySelector("#details-chain .opencre-outside-note") || {}).textContent || "",
     card: document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]') != null
   }));
   check("A06 unmapped selected root stays visible outside the verified-link filter", held.root && /outside the verified-link filter/.test(held.note), JSON.stringify(held));
-  await pendingPage.close();
+  await heldRootPage.close();
 
   const instrumentPage = await openPage(browser, base, 1280, 800, mapQuery);
   const instrument = await instrumentPage.evaluate(() => {

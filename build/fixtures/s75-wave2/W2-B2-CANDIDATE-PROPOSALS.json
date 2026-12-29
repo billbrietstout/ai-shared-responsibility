@@ -1,0 +1,1908 @@
+{
+  "dataset": "roca-opencre-mappings",
+  "dataset_version": "1.1.0",
+  "schema_version": "1.0.0",
+  "decisions": [
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "287-823",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a current registry of AI systems with operating model, impact level, NSS determination, and TEVV status, reported to CDAO. The CRE covers Asset management. Keeping an inventory is the shared activity. The control also requires CDAO reporting and discovery of unregistered systems.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a designated Responsible AI Officer for each component that deploys AI systems. The CRE covers Roles and responsibilities. Naming one AI role is a specific case of assigning roles and responsibilities.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "755-340",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a designated Responsible AI Officer for each component that deploys AI systems. The CRE covers AI management system. The designation is one element of an AI management system.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an AI Governance Board with a charter, quorum, reporting line to CDAO, and recorded review of high-risk use cases. The CRE covers Roles and responsibilities. The charter sets who decides and who reports, which overlaps with defining roles. The board review duty goes beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "755-340",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an AI Governance Board with a charter, quorum, reporting line to CDAO, and recorded review of high-risk use cases. The CRE covers AI management system. A chartered AI board is one element of an AI management system.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a written compliance plan assessing the system against the five DoD Responsible AI principles before deployment. The CRE covers AI compliance management. Both manage compliance for AI. The principles named here include equity and governability duties that reach beyond the security focus of the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires AI-specific acquisition requirements written into solicitations or contracts, including TEVV access, data rights, and incident notification. The CRE covers Supply chain management. Setting requirements on suppliers overlaps with supply chain management. Data rights and test access terms reach beyond it. The pinned CRE carries the NIST 800-53 v5 pointer SA-4.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires AI-specific acquisition requirements written into solicitations or contracts, including TEVV access, data rights, and incident notification. The CRE covers AI supply chain management. The requirements govern AI suppliers, which overlaps with AI supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM03:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain"
+            }
+          ],
+          "rationale": "The control requires a pre-acquisition supply chain risk assessment of training data provenance, model weights, third-party components, and hosting. The CRE names the threat of Supply-chain model poisoning. Assessing model and component provenance addresses it among other supply risks. It is reached through the OWASP Top10 for LLM pointer LLM03:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a pre-acquisition supply chain risk assessment of training data provenance, model weights, third-party components, and hosting. The CRE covers AI supply chain management. Both manage AI supply chain exposure. The control adds export control screening and vendor risk tiering.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a pre-acquisition supply chain risk assessment of training data provenance, model weights, third-party components, and hosting. The CRE covers Supply chain management. The assessment is a supply chain management activity that also carries foreign-origin and export duties. The pinned CRE carries the NIST 800-53 v5 pointer SR-3.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "533-635",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a tracked AI training program for operators and commanders on capabilities, limitations, failure modes, and RAI principles. The CRE covers AI security Education. Both train people on AI. The control centers on operational use and limitations, while the CRE centers on AI security.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "428-544",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a tracked AI training program for operators and commanders on capabilities, limitations, failure modes, and RAI principles. The CRE covers Security awareness training. Tracked recurring training overlaps with security awareness training, but the subject here is AI use and judgment.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-009",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a signed memo deciding whether a system is a National Security System under 44 USC 3552(b)(6). It is a statutory category decision that selects a control baseline, and no CRE in the pinned catalog covers that legal determination.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-OPS-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "463-577",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires AI incident reporting to CDAO within a set window, with a documented and annually tested incident response procedure. The CRE covers Incident response. This is incident response for AI incidents with a named reporting path, a scoped form of the CRE. The pinned CRE carries the NIST 800-53 v5 pointer IR-6.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-OVR-011",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented and rehearsed human oversight escalation chain for AI used in personnel, operational, or lethal force decisions. The CRE covers Human AI oversight. The chain supports human oversight of AI. The control is about who escalates to whom, not the oversight mechanism itself.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented and rehearsed human oversight escalation chain for AI used in personnel, operational, or lethal force decisions. The CRE covers Roles and responsibilities. Naming each link in the chain overlaps with defining roles and responsibilities.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L1-TEVV-010",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "364-516",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an approved TEVV plan with objectives, acceptance criteria, testers, and re-validation triggers before deployment. The CRE covers AI security assurance & validation. Planning TEVV overlaps with AI security assurance and validation. The control is about plan approval and covers more than security.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an approved TEVV plan with objectives, acceptance criteria, testers, and re-validation triggers before deployment. The CRE covers AI model performance validation. Acceptance criteria support AI model performance validation, which the plan schedules but does not itself perform.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-ACQ-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "044-202",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM02:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM02: Sensitive Information Disclosure"
+            }
+          ],
+          "rationale": "The control requires CUI classification and marking of AI inputs and outputs, including checks that outputs do not aggregate CUI into a higher level. The CRE names the threat of Data disclosure in model output. Checking outputs for elevated CUI content addresses one form of it. It is reached through the OWASP Top10 for LLM pointer LLM02:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "074-873",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires CUI classification and marking of AI inputs and outputs, including checks that outputs do not aggregate CUI into a higher level. The CRE covers Data classification and handling. Classifying and marking data is shared. The control applies the federal CUI rules to AI inputs and outputs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-ACQ-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented authority to use each training dataset, including data rights, use limits, export applicability, and personal data presence. The CRE covers Data supply chain management. Tracking where training data comes from and on what terms overlaps with data supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "571-640",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented authority to use each training dataset, including data rights, use limits, export applicability, and personal data presence. The CRE covers Personal data handling management. Recording personal and health data presence overlaps with personal data handling management. Rights and export terms go beyond it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-ACQ-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "273-600",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires contractor AI architectures without persistent access to DoD data planes beyond contract scope, stated in contract and audited. The CRE covers Segregate components of differing trust levels. Keeping contractor infrastructure apart from DoD data planes overlaps with segregating components of differing trust levels.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires contractor AI architectures without persistent access to DoD data planes beyond contract scope, stated in contract and audited. The CRE covers Supply chain management. Contract terms and annual audit of a supplier overlap with supply chain management. The pinned CRE carries the NIST 800-53 v5 pointer SA-9.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-OPS-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "273-600",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires enforced data boundaries between impact levels with tenant isolation and alerts on cross-boundary flows. The CRE covers Segregate components of differing trust levels. Impact level separation is a form of keeping differing trust levels apart. Tenant isolation checks and flow alerts go beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "247-250",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires enforced data boundaries between impact levels with tenant isolation and alerts on cross-boundary flows. The CRE covers Access control processes. Blocking flows between levels is information flow enforcement, which the pinned catalog files under access control processes. The pinned CRE carries the NIST 800-53 v5 pointer AC-4.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-OPS-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "044-202",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM02:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM02: Sensitive Information Disclosure"
+            }
+          ],
+          "rationale": "The control requires egress controls that keep AI outputs containing CUI or classified information inside the authorized environment. The CRE names the threat of Data disclosure in model output. Egress controls on outputs contain that disclosure. It is reached through the OWASP Top10 for LLM pointer LLM02:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "204-272",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires egress controls that keep AI outputs containing CUI or classified information inside the authorized environment. The CRE covers Sensitive AI output handling. Both handle sensitive AI output. The control enforces it at the environment boundary by classification level.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "247-250",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires egress controls that keep AI outputs containing CUI or classified information inside the authorized environment. The CRE covers Access control processes. Egress enforcement by classification is information flow enforcement, filed in the catalog under access control processes. The pinned CRE carries the NIST 800-53 v5 pointer AC-4.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-OPS-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires detection of prompt injection and data poisoning across inference time and the training pipeline, with alerts to security operations. The CRE names the threat of Direct prompt injection, which the control must detect in user inputs. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires detection of prompt injection and data poisoning across inference time and the training pipeline, with alerts to security operations. The CRE names the threat of Indirect prompt injection. The control asks for prompt injection detection without limiting it to direct input. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "615-663",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM04:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires detection of prompt injection and data poisoning across inference time and the training pipeline, with alerts to security operations. The CRE names the threat of Data poisoning of train/finetune/augmentation data, which matches the training pipeline detection duty. It is reached through the OWASP Top10 for LLM pointer LLM04:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "843-475",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires detection of prompt injection and data poisoning across inference time and the training pipeline, with alerts to security operations. The CRE covers Prompt injection I/O handling. Detecting prompt injection overlaps with prompt injection input and output handling. Alert routing goes beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-OPS-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires periodic bias and disparate impact analysis of AI that informs personnel, benefits, or enforcement decisions. The CRE covers AI model performance validation. Disaggregated bias analysis is one kind of model performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-OPS-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "842-876",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires retention of AI decision logs, overrides, and model versions under the applicable NARA records schedules. The CRE covers Logging and error handling. Both concern logging. The control is driven by federal records schedules, which the CRE does not address. The pinned CRE carries the NIST 800-53 v5 pointer AU-11.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "402-706",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires retention of AI decision logs, overrides, and model versions under the applicable NARA records schedules. The CRE covers Log relevant. Recording decisions, overrides, and versions overlaps with logging relevant events.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-OVR-010",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires periodic human review of AI decision logs for anomalies, drift, or bias, at a frequency set by impact level. The CRE covers Human AI oversight. Human review of decision records is a form of oversight, though it happens after the decisions.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "418-853",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires periodic human review of AI decision logs for anomalies, drift, or bias, at a frequency set by impact level. The CRE covers Monitor unusual activities on system. Looking for anomalous patterns overlaps with monitoring unusual activity. Drift and bias review go beyond it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L2-TEVV-009",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "615-663",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM04:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires verification of training and retrieval data for authority to use, CUI marking, and lineage before promotion. The CRE names the threat of Data poisoning of train/finetune/augmentation data. Provenance checks on training and retrieval data help counter it. It is reached through the OWASP Top10 for LLM pointer LLM04:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification of training and retrieval data for authority to use, CUI marking, and lineage before promotion. The CRE covers Data supply chain management. Lineage and source checks overlap with data supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "041-188",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification of training and retrieval data for authority to use, CUI marking, and lineage before promotion. The CRE covers Data quality control. Quality checks on data sources overlap with data quality control. Authority and marking checks go beyond it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "088-316",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification of training and retrieval data for authority to use, CUI marking, and lineage before promotion. The CRE covers Augmentation data integrity controls. The control covers retrieval data, which overlaps with augmentation data integrity controls.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-ACQ-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented inheritance of security controls from shared or interagency services, with residual responsibility. The CRE covers Supply chain management. Recording which provider supplies each inherited control overlaps with supply chain management. The pinned CRE carries the NIST 800-53 v5 pointer SA-9.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented inheritance of security controls from shared or interagency services, with residual responsibility. The CRE covers Roles and responsibilities. Stating residual component responsibility overlaps with defining roles and responsibilities.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-OPS-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "220-442",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented and approved task boundaries for agentic AI, with out-of-boundary actions blocked and logged. The CRE covers Model action privilege minimization. The control limits what actions a model can take and also requires approval and logging, so it covers more than the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-OPS-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control requires application layer detection of prompt injection in user inputs and retrieved documents before they reach the model. The CRE names the threat of Direct prompt injection, which the control detects in user inputs. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control requires application layer detection of prompt injection in user inputs and retrieved documents before they reach the model. The CRE names the threat of Indirect prompt injection, which the control detects in retrieved documents. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "843-475",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires application layer detection of prompt injection in user inputs and retrieved documents before they reach the model. The CRE covers Prompt injection I/O handling. Detection before the model is one part of prompt injection input and output handling. Security operations routing goes beyond it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-OPS-009",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires plain-language explanations of recommendation factors shown to operators. The CRE covers AI user transparency. Explaining outputs supports AI user transparency. The control is specific to per recommendation explanations.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-OVR-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a mandatory human authorization gate before any use-of-force-adjacent AI recommendation is executed. The CRE covers Human AI oversight. An authorization gate for one class of decisions is a specific form of human oversight. The CRE does not express the weapons policy duty.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-OVR-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an immediately accessible operator mechanism to override or disable AI outputs, with override logging. The CRE covers Human AI oversight. Operator override is one mechanism of human oversight.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-OVR-005",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a remedy and appeal path for people affected by adverse administrative decisions informed by AI. It is a due process duty, and no CRE in the pinned catalog covers appeals. Human AI oversight concerns control of model behaviour, not redress for affected individuals.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-TEVV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "364-516",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires execution of the TEVV plan with a signed report of results, failure modes, and disposition before deployment. The CRE covers AI security assurance & validation. TEVV execution includes AI security testing and also functional acceptance and an authorization decision.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires execution of the TEVV plan with a signed report of results, failure modes, and disposition before deployment. The CRE covers AI model performance validation. The report covers performance validation and more, including disposition and signature.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-TEVV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "307-242",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an approved AI impact assessment of context, failure modes, consequences, affected populations, and mitigations. The CRE covers Security risk assessment. Both assess risk before use. The impact assessment reaches mission and population effects beyond security.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-TEVV-010",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control requires red team or adversarial robustness testing of adversarial inputs, prompt injection, and model manipulation before deployment. The CRE names the threat of Direct prompt injection, which the control requires testing against. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control requires red team or adversarial robustness testing of adversarial inputs, prompt injection, and model manipulation before deployment. The CRE names the threat of Indirect prompt injection, which falls within the prompt injection testing the control requires. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "536-158",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires red team or adversarial robustness testing of adversarial inputs, prompt injection, and model manipulation before deployment. The CRE covers Testing against direct prompt injection. Testing against direct prompt injection is shared. The control also covers other adversarial inputs and scales rigor by impact level.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "483-253",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires red team or adversarial robustness testing of adversarial inputs, prompt injection, and model manipulation before deployment. The CRE covers Testing against indirect prompt injection. Testing against indirect prompt injection is within the exercise, which the control does not limit to one injection path.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "011-322",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires red team or adversarial robustness testing of adversarial inputs, prompt injection, and model manipulation before deployment. The CRE covers Testing against evasion. Adversarial input testing overlaps with testing against evasion.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L3-TEVV-011",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a pre-deployment bias and equitable treatment assessment for AI affecting personnel, benefits, or civil liberties. The CRE covers AI model performance validation. Disparate impact testing is one kind of model performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a current DISA Provisional Authorization at the required impact level before a cloud or AI service handles DoD data. The CRE covers Supply chain management. Verifying a provider authorization before use is a supplier check within supply chain management. The pinned CRE carries the NIST 800-53 v5 pointer SA-9.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "233-748",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires DISA STIG baseline configuration of platforms and AI hosting components, with monitoring and tracked findings. The CRE covers Configuration hardening. Applying a STIG baseline is a specific form of configuration hardening.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "124-564",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires DISA STIG baseline configuration of platforms and AI hosting components, with monitoring and tracked findings. The CRE covers Configuration Management. Verifying and tracking baseline compliance overlaps with configuration management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "074-873",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires processing of DoD data only in cloud regions that meet the impact level, verified and monitored. The CRE covers Data classification and handling. Region placement is a handling rule that follows from data classification. The CRE does not state hosting location duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "464-513",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a third-party CMMC Level 2 assessment before a contractor AI platform processes CUI. The CRE covers Assurance processes. A required external certification assessment is one assurance process. The pinned CRE carries the NIST 800-53 v5 pointer CA-2.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "464-513",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a government-led CMMC Level 3 assessment before a contractor platform processes higher-value program data. The CRE covers Assurance processes. A government-led enhanced assessment is one assurance process. The pinned CRE carries the NIST 800-53 v5 pointer CA-2.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-OPS-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "400-007",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires validated or approved cryptography for CUI and classified data at rest and in transit, with key management. The CRE covers Encrypt data at rest. Encrypting data at rest is shared. The control also covers transit, named cryptographic standards, and classified data.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "636-854",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires validated or approved cryptography for CUI and classified data at rest and in transit, with key management. The CRE covers Encrypt all communications. Encrypting communications is shared. The control sets cryptography requirements by impact level.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "742-431",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires validated or approved cryptography for CUI and classified data at rest and in transit, with key management. The CRE covers Use approved cryptographic algorithms. Requiring validated or NSA-approved cryptography overlaps with using approved algorithms.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "287-305",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires validated or approved cryptography for CUI and classified data at rest and in transit, with key management. The CRE covers Document explicit key/secret management. The key management duty overlaps with documented key and secret management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-OPS-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "842-876",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires audit logs covering authentication, API calls, data access, configuration changes, and inference requests, with completeness checks. The CRE covers Logging and error handling. Audit log completeness for listed event types is one part of logging and error handling. The pinned CRE carries the NIST 800-53 v5 pointer AU-12.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "841-710",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires audit logs covering authentication, API calls, data access, configuration changes, and inference requests, with completeness checks. The CRE covers Log authentication decisions without exposing sensitive data. The control logs authentication events and also several other event types.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "015-063",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires audit logs covering authentication, API calls, data access, configuration changes, and inference requests, with completeness checks. The CRE covers Log access to sensitive data. The control logs data access and also several other event types.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-OPS-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "715-644",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires authentication and authorization on all AI platform APIs before inference or data access, with multifactor for privileged calls. The CRE covers Access control to AI inference. The control governs access to inference and also data access, rejection logging, and privileged multifactor use.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "201-246",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires authentication and authorization on all AI platform APIs before inference or data access, with multifactor for privileged calls. The CRE covers Use multifactor authentication on administrative interfaces. Multifactor authentication for privileged API calls overlaps with multifactor on administrative interfaces.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-OPS-009",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires continuous vulnerability scanning of AI hosts and containers with tracked remediation. The CRE covers Vulnerability management. Scanning and remediation tracking for the AI platform is a scoped form of vulnerability management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "007-274",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires continuous vulnerability scanning of AI hosts and containers with tracked remediation. The CRE covers Patching and updating system components. Remediating findings often means patching components, which the control does not limit itself to.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-OPS-010",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "240-464",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an availability SLA, tested failover or degraded mode, and approved recovery time objective for mission-critical AI. The CRE covers Contingency planning. Failover and recovery objectives overlap with contingency planning. The pinned CRE carries the NIST 800-53 v5 pointer CP-2.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "058-083",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an availability SLA, tested failover or degraded mode, and approved recovery time objective for mission-critical AI. The CRE covers Monitoring. Continuous availability monitoring overlaps with monitoring.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-OVR-012",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a tested platform-level emergency stop that halts AI-driven decision outputs within a set response time. The CRE covers Human AI oversight. An operator stop mechanism is one form of human oversight. Response time and annual test duties are specific to this control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L4-TEVV-011",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "464-513",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification of platform configuration against the CC SRG baseline before an authority to operate. The CRE covers Assurance processes. Verification before authorization is an assurance activity. The pinned CRE carries the NIST 800-53 v5 pointer CA-6.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "347-352",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification of platform configuration against the CC SRG baseline before an authority to operate. The CRE covers Set and confirm integrity of security deployment configuration. Confirming the deployed security configuration is shared. The control also covers segmentation and classified network validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "233-748",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification of platform configuration against the CC SRG baseline before an authority to operate. The CRE covers Configuration hardening. STIG compliance within the baseline overlaps with configuration hardening.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a model transparency card with intended use, training data scope, limitations, failure modes, and version. The CRE covers Technical system documentation. A transparency card is technical documentation, limited here to a model and tied to contract award.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a model transparency card with intended use, training data scope, limitations, failure modes, and version. The CRE covers AI supply chain management. Requiring the card from providers overlaps with AI supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM03:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain"
+            }
+          ],
+          "rationale": "The control requires signed model artifacts and a Bill of AI Materials with hashes, data provenance, and dependencies. The CRE names the threat of Supply-chain model poisoning. Signing and a bill of materials help detect tampered or unknown model components. It is reached through the OWASP Top10 for LLM pointer LLM03:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "171-222",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires signed model artifacts and a Bill of AI Materials with hashes, data provenance, and dependencies. The CRE covers Check binary integrity before deployment. Verifying signed artifacts overlaps with checking binary integrity before deployment.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires signed model artifacts and a Bill of AI Materials with hashes, data provenance, and dependencies. The CRE covers AI model supply chain management. Listing and signing models overlaps with AI model supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "863-521",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires signed model artifacts and a Bill of AI Materials with hashes, data provenance, and dependencies. The CRE covers Maintain/manage inventory of third party components. The dependency list in the bill of materials overlaps with keeping an inventory of third party components.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "847-247",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires contract data rights and a verified portability path to an alternative model. The CRE covers Interoperability and portability policy and procedures. Portability is shared. The control applies it to model replacement with data rights and an exercise or plan.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "172-101",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires required clearances for administrative access to IL6 model infrastructure, with quarterly roster review and prompt removal. The CRE covers Personnel security. Clearance verification for one class of privileged personnel is a scoped form of personnel security. The pinned CRE carries the NIST 800-53 v5 pointer PS-3.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM03:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain"
+            }
+          ],
+          "rationale": "The control requires supply chain risk assessment of model and component providers covering origin, ownership, export status, and foreign ties. The CRE names the threat of Supply-chain model poisoning. Assessing who supplies models and weights addresses it among other supply risks. It is reached through the OWASP Top10 for LLM pointer LLM03:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires supply chain risk assessment of model and component providers covering origin, ownership, export status, and foreign ties. The CRE covers AI supply chain management. Both manage AI supply chain exposure. Ownership and export screening go beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires supply chain risk assessment of model and component providers covering origin, ownership, export status, and foreign ties. The CRE covers Supply chain management. Provider assessment is a supply chain management activity. The pinned CRE carries the NIST 800-53 v5 pointer SR-3.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-OPS-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a contractual commitment to disclose model changes, with drift monitoring and re-validation on disclosure. The CRE covers Supply chain management. A contractual supplier disclosure duty overlaps with supply chain management. The pinned CRE carries the NIST 800-53 v5 pointer SA-9.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a contractual commitment to disclose model changes, with drift monitoring and re-validation on disclosure. The CRE covers AI model performance validation. Drift monitoring and re-validation overlap with model performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-OPS-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires contractual vulnerability disclosure timelines and patch cadence, with component application of patches. The CRE covers Vulnerability management. Disclosure and patch timelines are vulnerability management duties placed partly on a supplier.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "007-274",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires contractual vulnerability disclosure timelines and patch cadence, with component application of patches. The CRE covers Patching and updating system components. Applying vendor patches is shared. The control also sets disclosure terms.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires contractual vulnerability disclosure timelines and patch cadence, with component application of patches. The CRE covers Supply chain management. Putting the timelines in contract overlaps with supply chain management. The pinned CRE carries the NIST 800-53 v5 pointer SA-4.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-OPS-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "112-648",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires re-validation proportional to the change whenever the deployed model version changes. The CRE covers Change management. A version change triggering planned review overlaps with change management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires re-validation proportional to the change whenever the deployed model version changes. The CRE covers AI model performance validation. Regression against acceptance criteria overlaps with model performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.defense.SRF-L5-TEVV-009",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented model behavioral baseline before promotion, used to detect drift in later versions. The CRE covers AI model performance validation. Baseline metrics and comparison overlap with model performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented model behavioral baseline before promotion, used to detect drift in later versions. The CRE covers Technical system documentation. Recording limitations and failure modes overlaps with technical system documentation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-1-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "724-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.1.1 requires organizations to limit system access to authorized users, processes acting for them, and devices. The CRE covers Technical application access control. Both limit who and what can reach a system, but the CRE is framed for application level access control while the requirement covers whole system access including devices. Rev. 2 Appendix D lists AC-2 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer AC-2. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.01.01 is Account Management and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "128-128",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.1.1 requires organizations to limit system access to authorized users, processes acting for them, and devices. The CRE covers Strong authorization checking. Checking authorization is how access is limited. The requirement also covers which users, processes, and devices are authorized at all. Rev. 2 Appendix D lists AC-3 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer AC-3. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.01.01 is Account Management and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "247-250",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.1.1 requires organizations to limit system access to authorized users, processes acting for them, and devices. The CRE covers Access control processes. Access control processes support the requirement, which states the access limit itself rather than the process for running it. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.01.01 is Account Management and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-1-3",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "247-250",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.1.3 requires organizations to control the flow of CUI in accordance with approved authorizations. The CRE covers Access control processes. The pinned catalog files information flow enforcement under access control processes. The requirement is about enforcing approved data flows, which the CRE name does not state on its own. Rev. 2 Appendix D lists AC-4 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer AC-4. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.01.03 is Information Flow Enforcement and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-11-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "307-242",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.11.1 requires organizations to periodically assess risk to operations, assets, and individuals from operating systems that process, store, or transmit CUI. The CRE covers Security risk assessment. This is a periodic security risk assessment limited to systems that handle CUI, so it covers less than the general CRE. Rev. 2 Appendix D lists RA-3 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer RA-3. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.11.01 is Risk Assessment and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-11-2",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.11.2 requires organizations to scan for vulnerabilities in systems and applications periodically and when new vulnerabilities are identified. The CRE covers Vulnerability management. Scanning is one activity inside vulnerability management, which also covers triage and treatment. Rev. 2 Appendix D lists RA-5, but the pinned catalog places the RA-5 pointer on Security risk assessment, so that pointer does not support this link. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.11.02 is Vulnerability Monitoring and Scanning and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-12-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "464-513",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.12.1 requires organizations to periodically assess security controls to determine whether they are effective. The CRE covers Assurance processes. Periodic control effectiveness assessment is one assurance process among those the CRE groups. Rev. 2 Appendix D lists CA-2 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer CA-2. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.12.01 is Security Assessment and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-13-8",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "435-702",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.13.8 requires organizations to use cryptography to prevent unauthorized disclosure of CUI in transit unless alternative physical safeguards protect it. The CRE covers Communication encryption. The requirement applies communication encryption to CUI only and allows physical safeguards as an alternative, so it covers less than the CRE. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.13.08 is Transmission and Storage Confidentiality and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "278-646",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.13.8 requires organizations to use cryptography to prevent unauthorized disclosure of CUI in transit unless alternative physical safeguards protect it. The CRE covers Secure communication. Encrypting CUI in transit is one part of secure communication. Rev. 2 Appendix D lists SC-8 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer SC-8. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.13.08 is Transmission and Storage Confidentiality and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-14-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.14.1 requires organizations to identify, report, and correct system flaws in a timely manner. The CRE covers Vulnerability management. Flaw remediation is a core part of vulnerability management but does not cover the whole program. Rev. 2 Appendix D lists SI-2 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer SI-2. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.14.01 is Flaw Remediation and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "007-274",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.14.1 requires organizations to identify, report, and correct system flaws in a timely manner. The CRE covers Patching and updating system components. Correcting flaws includes patching and updating components, and the requirement also covers identifying and reporting flaws. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.14.01 is Flaw Remediation and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-14-2",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "872-574",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.14.2 requires organizations to protect against malicious code at designated locations within systems. The CRE covers Virus/malware protection. This is malware protection applied at designated locations, so it is a scoped form of the CRE. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.14.02 is Malicious Code Protection and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-14-3",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "888-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.14.3 requires organizations to monitor system security alerts and advisories and take action in response. The CRE covers Threat intelligence - stay up to date with new threats and consider them. Both involve staying current on new threats and acting on them. The requirement is about received alerts and advisories, not threat modeling inputs in general. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.14.03 is Security Alerts, Advisories, and Directives and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-2-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "428-544",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.2.1 requires organizations to make managers, administrators, and users aware of security risks and of applicable policies, standards, and procedures. The CRE covers Security awareness training. This is security awareness for the people who use and run CUI systems, a scoped form of the CRE. Rev. 2 Appendix D lists AT-2 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer AT-2. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.02.01 is Literacy Training and Awareness and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-3-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "402-706",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.3.1 requires organizations to create and retain system audit logs and records for monitoring, analysis, investigation, and reporting. The CRE covers Log relevant. Creating useful audit records overlaps with logging relevant events. The requirement also demands retention, which the CRE does not state. Rev. 2 Appendix D lists AU-2 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer AU-2. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.03.01 is Event Logging and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "842-876",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.3.1 requires organizations to create and retain system audit logs and records for monitoring, analysis, investigation, and reporting. The CRE covers Logging and error handling. Audit record creation and retention is one part of logging and error handling. Rev. 2 Appendix D lists AU-12 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer AU-12. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.03.01 is Event Logging and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-4-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "486-813",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.4.1 requires organizations to establish and maintain baseline configurations and inventories of systems across their development life cycles. The CRE covers Configuration. Baseline configurations are a configuration topic. The requirement covers organizational systems and also demands inventories. Rev. 2 Appendix D lists CM-2 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer CM-2. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.04.01 is Baseline Configuration and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "124-564",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.4.1 requires organizations to establish and maintain baseline configurations and inventories of systems across their development life cycles. The CRE covers Configuration Management. The CRE covers Configuration Management, which overlaps the baseline duty. The catalog files it under development processes while the requirement spans operating systems too. Rev. 2 Appendix D lists CM-8 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer CM-8. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.04.01 is Baseline Configuration and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-5-3",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "524-446",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.5.3 requires organizations to use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts. The CRE covers Mandate using multi factor authentication. Both mandate multifactor authentication. The requirement sets account type and access path scope that the CRE does not express. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.05.03 is Multi-Factor Authentication and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "201-246",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.5.3 requires organizations to use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts. The CRE covers Use multifactor authentication on administrative interfaces. The requirement covers administrative access and also network access by non-privileged accounts, which is more than administrative interfaces. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.05.03 is Multi-Factor Authentication and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "633-428",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.5.3 requires organizations to use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts. The CRE covers Authentication. Multifactor authentication for named account types is one part of authentication. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.05.03 is Multi-Factor Authentication and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-6-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "463-577",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.6.1 requires organizations to establish an incident-handling capability covering preparation, detection, analysis, containment, recovery, and user response. The CRE covers Incident response. This is incident response for organizational CUI systems, a scoped form of the CRE. Rev. 2 Appendix D lists IR-4 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer IR-4. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.06.01 is Incident Handling and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "nist-sp-800-171.3-9-1",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "172-101",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "NIST SP 800-171 Rev. 2 3.9.1 requires organizations to screen individuals before authorizing access to systems containing CUI. The CRE covers Personnel security. Pre-access screening is one personnel security measure among those the CRE covers. Rev. 2 Appendix D lists PS-3 for this requirement or its basic requirement group, and the pinned CRE carries the NIST 800-53 v5 pointer PS-3. Numbering is Rev. 2 as cited by the site; the Rev. 3 item at 03.09.01 is Personnel Screening and its text differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "S75 Wave 2 Batch 2 (W2-B2, defense, 68 records) proposed decisions, handoff only and not committed. Every link is proposed with verified_by and verified_on null, pending Research Lead verification and owner sign-off. The 15 NIST SP 800-171 records use Revision 2 numbering as cited by the site, confirmed against NIST.SP.800-171r2.pdf; the regulations.json link points to Revision 3, which uses 03.xx.yy identifiers and revised requirement text."
+    }
+  ]
+}

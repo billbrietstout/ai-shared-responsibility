@@ -19,7 +19,7 @@ The HTI-5 final rule, 91 FR 67916, is effective December 28, 2026, except
 amendatory instructions 7, 10, and 12, which are effective January 1, 2027.
 The delayed instructions remove 45 CFR 170.207(r) and (s); 170.299(c)(3),
 (c)(4), and (p); and 170.315(a)(12), (c)(4), (e)(3), and (g)(1), (2), (7),
-and (9). Those removals are not effective before January 1, 2027.
+and (9). HTI-5 Instructions 7, 10, and 12 are scheduled, effective January 1, 2027.
 The correction at 91 FR 81404 changes neither effective date.
 Source: https://www.federalregister.gov/documents/2026/10/28/2026-21943
 
@@ -48,7 +48,7 @@ to `main`.
 
 ## Dataset version
 
-- `dataset_version`: `1.0.0`
+- `dataset_version`: `1.1.0`
 - `schema_version`: `0.5.0`
 - 175 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
   19 insurance, 27 public sector, 53 defense, 31 manufacturing, 0 healthcare,

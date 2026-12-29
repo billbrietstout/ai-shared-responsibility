@@ -48,8 +48,8 @@ C02B = (
     "where a match has not been established."
 )
 C03 = (
-    "The crosswalk includes 513 records. Of these, 339 are awaiting review "
-    "(66.08%), and 27 were reviewed with no suitable match."
+    "The crosswalk includes 513 records. Of these, 297 have proposed (unverified) "
+    "links, 3 are awaiting review (0.58%), and 66 were reviewed with no suitable match."
 )
 C06_1 = (
     "All 513 records, with their review status and the site file each came from, "
@@ -114,9 +114,9 @@ STAT_LABELS = (
     ("stat-records", "513", "Total obligations and controls"),
     ("stat-verified-records", "147", "Records with verified links"),
     ("stat-verified-links", "252", "Verified CRE links"),
-    ("stat-proposed", "0", "Proposed, unverified"),
-    ("stat-no-fit", "27", "Reviewed, no suitable match"),
-    ("stat-pending", "339", "Awaiting review"),
+    ("stat-proposed", "297", "Proposed, unverified"),
+    ("stat-no-fit", "66", "Reviewed, no suitable match"),
+    ("stat-pending", "3", "Awaiting review"),
 )
 
 
@@ -281,15 +281,15 @@ def assert_copy(root: str) -> None:
     check("A01 no coverage_summary in visible text", "coverage_summary" not in vis)
     check("A01 no mapping_status in visible text", "mapping_status" not in vis)
     check("A01 source_title only as column help", "source_title" in vis)
-    check("A02 C14 in live-status", "339 are awaiting review (66.08%)" in norm(live))
-    check("A02 reviewed counts sentence", "174 of 513 records reviewed (33.92%); 339 of 513 (66.08%) await review." in norm(live))
-    check("A02 C16", "Link status in dataset 1.1.0: 252 verified links; 0 proposed links. Any proposed link is unverified." in norm(live))
-    check("A02 174 equals 147 plus 27", "The 174 reviewed records are the 147 records with verified links plus the 27 records reviewed with no suitable match." in norm(live))
+    check("A02 C14 in live-status", "3 are awaiting review (0.58%)" in norm(live))
+    check("A02 reviewed counts sentence", "510 of 513 records have a mapping decision (99.42%); 3 of 513 (0.58%) await review." in norm(live))
+    check("A02 C16", "Link status in dataset 1.2.0: 252 verified links; 508 proposed links. Any proposed link is unverified. Proposed links are labeled Proposed - unverified." in norm(live))
+    check("A02 174 equals 147 plus 27", "The 174 Wave 1 reviewed records are the 147 records with verified links plus the 27 Wave 1 records reviewed with no suitable match." in page)
     check("A02 C17 verbatim", C17 in re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", live)))
     check("A02 verifier sentence", "Verified by Research Lead on 2026-12-26 (252 of 252 links)." in live)
     check("A02 owner sentence", "Owner approval: Bill Stout; see technical audit trail." in live)
-    check("A02 dataset version sentence", "This section describes dataset version 1.1.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26." in live)
-    check("A02 Proposed - unverified absent from live-status", "Proposed - unverified" not in live)
+    check("A02 dataset version sentence", "This section describes dataset version 1.2.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26." in live)
+    check("A02 Proposed - unverified present in live-status", "Proposed - unverified" in live)
     check("A13 C09 verbatim", C09 in norm(how))
     check("A13 C12 in how-to-read", "cre_name column" in how and "cre_id column" in how)
     check("A13 C19 verbatim", C19 in norm(findings))
@@ -320,7 +320,7 @@ def assert_copy(root: str) -> None:
     check("A03 spreadsheet names source_title", "source_title column" in browse)
     check(
         "A03 helper CSV accessible name",
-        'aria-label="Download CSV, flat crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.csv"' in browse,
+        'aria-label="Download CSV, flat crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.csv"' in browse,
     )
     check("A03 helper CSV has no artifact attribute", "data-artifact" not in browse)
     check("A14 canonical URL", 'rel="canonical" href="https://aisharedresponsibility.com/eval/opencre-crosswalk/"' in page)
@@ -332,8 +332,8 @@ def assert_structure(root: str) -> None:
     col = Collector()
     col.feed(page)
     check("A04 ten tables", col.tables == 10, str(col.tables))
-    check("A04 123 tr", col.tr == 123, str(col.tr))
-    check("A04 519 cells", col.cells == 519, str(col.cells))
+    check("A04 127 tr", col.tr == 127, str(col.tr))
+    check("A04 531 cells", col.cells == 531, str(col.cells))
     check("A04 unique IDs", len(col.ids) == len(set(col.ids)), str([i for i in col.ids if col.ids.count(i) > 1]))
     missing = [i for i in ORIG_IDS if i not in col.ids]
     check("A05 original 44 IDs", missing == [], str(missing))
@@ -382,12 +382,12 @@ def assert_structure(root: str) -> None:
     check("A07 JSON schema visible label", ">JSON schema</a>" in page)
     check(
         "A07 CSV accessible name",
-        'aria-label="Download CSV, flat crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.csv"'
+        'aria-label="Download CSV, flat crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.csv"'
         in element_html(page, "download-cards"),
     )
     check(
         "A07 JSON accessible name",
-        'aria-label="Download JSON, full crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.json"'
+        'aria-label="Download JSON, full crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.json"'
         in element_html(page, "download-cards"),
     )
     check(
