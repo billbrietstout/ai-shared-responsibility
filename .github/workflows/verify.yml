@@ -54,6 +54,11 @@ jobs:
       - name: Knowledge layer integrity
         run: python3 build/verify_knowledge_layer.py
 
+      - name: OpenCRE binding determinism (S73)
+        run: |
+          python3 build/generate_opencre_binding.py
+          git diff --exit-code export/opencre-srf.json export/opencre-srf.csv
+
       - name: Finding routing reference checks
         run: |
           python3 build/verify_finding_routing.py

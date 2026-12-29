@@ -31,7 +31,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
 SITE = "https://aisharedresponsibility.com"
 # Fixed literal for reproducible output; bump when publishing an update.
-UPDATED = "2026-07-12"
+UPDATED = "2026-12-29"
 SRF_VERSION = "1.0"
 
 STANDARD_NAME = "CoSAI AI Shared Responsibility Framework"
@@ -122,10 +122,10 @@ def write_json(relpath, obj):
 def build_documents(layers, matrix, personas):
     docs = []
 
-    def doc(section, section_id, hyperlink, description, tags):
+    def doc(section, section_id, hyperlink, description, tags, name=None):
         docs.append({
             "doctype": "Standard",
-            "name": STANDARD_NAME,
+            "name": name or STANDARD_NAME,
             "section": section,
             "sectionID": section_id,
             "hyperlink": hyperlink,
@@ -163,11 +163,22 @@ def build_documents(layers, matrix, personas):
             ["subtype:operating-model", "source:cosai-srf"])
 
     for p in personas["personas"]:
-        doc(p["name"],
-            f'srf.role.{p["id"]}',
-            f'{SITE}/personas/#{p["id"]}',
-            p["description"],
-            ["subtype:persona", "source:cosai-srf"])
+        if p.get("origin_class") == "site_defined":
+            # OL-6 option B: keep the site extension personas in the binding,
+            # but name and tag them as site extensions. They must never appear
+            # as CoSAI content (Rule H1).
+            doc(p["name"] + " (site extension)",
+                f'srf.role.{p["id"]}',
+                f'{SITE}/personas/#{p["id"]}',
+                p["description"] + " Site-defined extension persona proposed by AISharedResponsibility.com; not part of the official CoSAI SRF release.",
+                ["subtype:persona", "source:site-extension"],
+                name="AISharedResponsibility.com site extensions (not CoSAI SRF)")
+        else:
+            doc(p["name"],
+                f'srf.role.{p["id"]}',
+                f'{SITE}/personas/#{p["id"]}',
+                p["description"],
+                ["subtype:persona", "source:cosai-srf"])
 
     # Accountability matrix relations. sectionID composes existing canonical
     # IDs with the assigns_responsibility relation already used in

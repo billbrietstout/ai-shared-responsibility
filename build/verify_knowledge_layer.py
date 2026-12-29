@@ -125,6 +125,39 @@ check(not bad_spec,
       f"every sector specialization resolves and specializes a canonical "
       f"persona (bad: {bad_spec})")
 
+# 6b1. Origin labeling (S29, Rule H1): origin_class required with the fixed
+# list, consistent with provenance, never published_source on a specialization,
+# and generated registries carry the same value (Section 6.2 rules 1 to 6).
+try:
+    import jsonschema
+    jsonschema.validate(personas, J("schemas/personas.schema.json"))
+    check(True, "data/personas.json validates against schemas/personas.schema.json")
+except ImportError:
+    print("skip  jsonschema not installed; origin enum checked directly below")
+except Exception as exc:
+    check(False, f"data/personas.json validates against schemas/personas.schema.json ({exc})")
+ORIGIN_CLASSES = {"published_source", "site_defined", "site_synthesized"}
+origin_bad = []
+for rec in personas["personas"] + specs:
+    oc = rec.get("origin_class")
+    if oc not in ORIGIN_CLASSES:
+        origin_bad.append(rec["id"])
+    elif rec.get("provenance") == "proposed-extension" and oc == "published_source":
+        origin_bad.append(rec["id"])
+    elif rec.get("provenance") == "cosai-core" and oc != "published_source":
+        origin_bad.append(rec["id"])
+check(not origin_bad,
+      f"origin_class present, allowed, consistent with provenance (bad: {origin_bad[:5]})")
+spec_pub = [x["id"] for x in specs if x.get("origin_class") == "published_source"]
+check(not spec_pub,
+      f"no sector specialization is published_source (bad: {spec_pub[:5]})")
+expected_origin = {r["id"]: r.get("origin_class") for r in personas["personas"] + specs}
+for label, entries in [("ids.json", ids["ids"]), ("export/framework.json", ef["concepts"])]:
+    got = {e["id"][len("srf.role."):]: e.get("origin_class") for e in entries
+           if e["id"].startswith("srf.role.") and e["id"][len("srf.role."):] in expected_origin}
+    drift = [rid for rid, oc in expected_origin.items() if got.get(rid) != oc]
+    check(not drift, f"{label} origin_class matches personas.json (drift: {drift[:5]})")
+
 # 6b2. Competency questions: one accountable persona per control, bound to
 # personas.json (canonical or declared specialization). Fail if a free-text
 # label invents a parallel persona name. Same bind for threats and

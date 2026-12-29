@@ -1531,7 +1531,7 @@
     }
     if (type === "specializes") {
       return fromId === attr.spec
-        ? "Specializes this persona."
+        ? "Specializes this persona. Site-defined healthcare specialization, not a CoSAI SRF persona."
         : "Has this sector specialization.";
     }
     if (type === "model-layer") {
