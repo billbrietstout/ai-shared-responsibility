@@ -149,6 +149,33 @@ FRAMEWORKS_BASE = {
 FRAMEWORKS = dict(FRAMEWORKS_BASE)
 
 
+
+HTI5_REMOVED_MARKER = "Removed effective December 28, 2026 (HTI-5, 91 FR 67916)"
+HTI5_OSCAL_MARKERS = {
+    "SRF-L2-VV-001": HTI5_REMOVED_MARKER,
+    "SRF-L5-VV-001": HTI5_REMOVED_MARKER,
+    "SRF-L2-PMS-001": HTI5_REMOVED_MARKER,
+    "SRF-L3-PMS-001": HTI5_REMOVED_MARKER,
+    "SRF-L5-PMS-001": HTI5_REMOVED_MARKER,
+    "SRF-L1-HOR-002": HTI5_REMOVED_MARKER,
+    "SRF-L3-DEV-002": HTI5_REMOVED_MARKER,
+    "SRF-L2-DEV-001": "Cited paragraph revised effective December 28, 2026 (HTI-5, 91 FR 67916); mislocated control mapping deprecated; the described content was removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11",
+    "SRF-L2-DEV-002": "Cited paragraph revised effective December 28, 2026 (HTI-5, 91 FR 67916); mislocated control mapping deprecated; the described content was removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11",
+    "SRF-L2-VV-002": "Cited paragraph revised effective December 28, 2026 (HTI-5, 91 FR 67916); mislocated control mapping deprecated; the described content was removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11",
+    "SRF-L5-DEV-001": "Cited paragraph (b)(11)(i) unchanged by HTI-5 (91 FR 67916); mislocated control mapping deprecated as of December 28, 2026; the described content was removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11",
+}
+
+
+def hti5_oscal_link_text(vslug, control_id, mapping_key, text):
+    if vslug != "healthcare" or mapping_key != "onc_hti1":
+        return text
+    marker = HTI5_OSCAL_MARKERS.get(control_id)
+    if not marker or marker in text:
+        return text
+    return f"{text} [{marker}]"
+
+
+
 def merge_frameworks_from_regulations(root: pathlib.Path) -> None:
     """Refresh FRAMEWORKS URLs and short titles from data/regulations.json."""
     global FRAMEWORKS
@@ -350,7 +377,7 @@ def convert_control(ctl, vshort, vslug, stage_field, registry):
                     links.append({
                         "href": f"#{rid}",
                         "rel": "reference",
-                        "text": link_text(mkey, cite),
+                        "text": hti5_oscal_link_text(vslug, ctl["id"], mkey, link_text(mkey, cite)),
                     })
         else:
             props.append(prop(f"mapping-{kebab(mkey)}", mval))
@@ -599,11 +626,61 @@ def derive_last_modified(root):
     return f"{max(dates)}T00:00:00+00:00"
 
 
+
+def apply_hti5_markers(root):
+    """Update only the eleven healthcare HTI-1 link texts in the committed catalog.
+
+    A full regeneration rewrites unrelated profile dates, links, and catalog
+    text that are already stale on develop. This mode leaves those bytes alone.
+    """
+    out = root / "export" / CATALOG_FILE
+    catalog = json.loads(out.read_text(encoding="utf-8"))
+    changed = 0
+
+    def walk(node):
+        nonlocal changed
+        if isinstance(node, dict):
+            props = node.get("props")
+            links = node.get("links")
+            if isinstance(props, list) and isinstance(links, list):
+                srf = None
+                vert = None
+                for prop_item in props:
+                    if prop_item.get("name") == "srf-id":
+                        srf = prop_item.get("value")
+                    if prop_item.get("name") == "vertical":
+                        vert = prop_item.get("value")
+                if vert == "healthcare" and srf in HTI5_OSCAL_MARKERS:
+                    for link in links:
+                        text = link.get("text")
+                        if isinstance(text, str) and "170.315(b)(11)" in text:
+                            updated = hti5_oscal_link_text(vert, srf, "onc_hti1", text)
+                            if updated != text:
+                                link["text"] = updated
+                                changed += 1
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value)
+
+    walk(catalog)
+    write_stable(out, catalog)
+    print(f"updated {changed} HTI-5 link texts in {out.relative_to(root)}")
+    return changed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=None,
                     help="repo root (default: parent of this script's dir)")
+    ap.add_argument("--apply-hti5-markers", action="store_true",
+                    help="mark the eleven healthcare HTI-1 links in the committed catalog without a full regeneration")
     args = ap.parse_args()
+    if args.apply_hti5_markers:
+        root = pathlib.Path(args.root) if args.root else             pathlib.Path(__file__).resolve().parent.parent
+        apply_hti5_markers(root)
+        return 0
     root = pathlib.Path(args.root) if args.root else \
         pathlib.Path(__file__).resolve().parent.parent
     merge_frameworks_from_regulations(root)

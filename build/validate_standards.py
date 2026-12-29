@@ -431,6 +431,24 @@ def validate_hti5_states(reqs, state_as_of, run_date=None):
                 continue
             if after and d.get("lifecycle_state") == "active":
                 errs.append(f"HTI5_REMOVED_CONTENT_ACTIVE: {cid}")
+            elif after:
+                expected, _gaps = rules.hti5_state_for(cid, state_as_of)
+                if d.get("lifecycle_state") != expected["lifecycle_state"] or d.get("state_label") != expected["state_label"]:
+                    errs.append(f"HTI5_DISPOSITION_MISMATCH: {cid}")
+                if cid in rules.HTI5_D1 and d.get("citation") != rules.HTI5_D1_CITATIONS[cid]:
+                    errs.append(f"HTI5_DISPOSITION_MISMATCH: {cid}")
+    for r in reqs:
+        cid = r.get("control_id")
+        for d in r.get("parent_driver") or []:
+            if d.get("id") != "onc-hti-1":
+                continue
+            citation = str(d.get("citation") or "")
+            if not any(token in citation for token in rules.HTI5_DELAYED_TOKENS):
+                continue
+            delayed = rules.parse_date(rules.HTI5_DELAYED_DATE)
+            if (as_of and as_of < delayed) or (run and run < delayed):
+                if d.get("lifecycle_state") in ("superseded", "deprecated") or d.get("effective_date") not in (None, rules.HTI5_DELAYED_DATE):
+                    errs.append(f"HTI5_DELAYED_PROVISION_PREMATURE: {cid}")
     return errs
 
 
