@@ -31,7 +31,11 @@ import os
 import re
 import sys
 
-from obligation_kind import citation_pattern, current_obligation
+from obligation_kind import (
+    citation_pattern,
+    current_obligation,
+    requirement_lifecycle_marker,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -523,7 +527,7 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
             rid = requirement_id(req["id"])
             instrument = req["instrument"]
             label = f'{req["citation"]}: {req["title"]}'
-            marker = HTI5_REQUIREMENT_MARKERS.get(req["id"])
+            marker = requirement_lifecycle_marker(req, HTI5_REQUIREMENT_MARKERS)
             if marker:
                 label = f"{label} [{marker}]"
             add_node(rid, label, "concept",
