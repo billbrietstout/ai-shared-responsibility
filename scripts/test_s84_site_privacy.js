@@ -59,7 +59,7 @@ const PAGES = [
   {
     name: "llm-test",
     path: "/llm/test/",
-    query: "?q=" + MARKER,
+    query: `?q=${MARKER}`,
     expectHash: "",
     noAnalytics: true,
     selected: MARKER,
