@@ -264,6 +264,13 @@ function unitTests() {
     changelog.indexOf("Tools grouping and deployment context handoff") !== -1);
   check("verify.yml runs S63 tests",
     verify.indexOf("node scripts/test_s63_trunk_first.js") !== -1);
+  const shardStart = verify.indexOf("\n  verify-browser-b:\n");
+  const shardEnd = verify.indexOf("\n  verify:\n", shardStart);
+  const shard = shardStart !== -1 && shardEnd > shardStart ? verify.slice(shardStart, shardEnd) : "";
+  check("verify-browser-b runs S63 tests",
+    shard.indexOf("node scripts/test_s63_trunk_first.js") !== -1);
+  check("S63 stays in verify-browser-b",
+    shard.indexOf("S63 trunk-first entry orientation") !== -1);
 }
 
 async function shot(page, name, selector) {

@@ -564,6 +564,17 @@ class ForbiddenPathTests(unittest.TestCase):
             self.assertNotIn("\u2014", text, msg=str(path))
             self.assertNotIn("\u2013", text, msg=str(path))
 
+    def test_provenance_checks_run_in_verify_data_shard(self):
+        import check_s72_tool_changelogs as s72  # noqa: E402
+        text = (ROOT / ".github" / "workflows" / "verify.yml").read_text(
+            encoding="utf-8"
+        )
+        data = s72.github_job_bodies(text)["verify-data"]
+        self.assertIn("Research provenance registry (S24 / S44)", data)
+        self.assertIn("python3 build/test_research_provenance.py", data)
+        self.assertIn("python3 build/validate_research_index.py", data)
+        self.assertIn("python3 build/validate_research_provenance.py", data)
+
 
 if __name__ == "__main__":
     unittest.main()

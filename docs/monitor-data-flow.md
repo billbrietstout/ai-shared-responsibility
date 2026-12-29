@@ -123,7 +123,7 @@ Use a ruleset or a classic branch protection rule. The settings that matter:
 - Administrators are not exempt. A bypass role lets that person skip the rule.
 - Force pushes to these two branches stay off.
 
-`validate-principles` and `whitepapers-fixture` come from `.github/workflows/validate-principles.yml`. `verify` comes from `.github/workflows/verify.yml` and checks the knowledge layer and page markers.
+`validate-principles` and `whitepapers-fixture` come from `.github/workflows/validate-principles.yml`. `verify` comes from `.github/workflows/verify.yml`. That workflow runs the knowledge layer and page marker checks in four parallel shards, then a final job named `verify` fails unless every shard succeeded.
 
 GitHub lists a check in the picker only after that check has run on the repository at least once. Run the workflows, then add the three checks.
 
