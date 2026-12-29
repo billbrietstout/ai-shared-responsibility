@@ -23,7 +23,7 @@ PAGES = (
     "nist-ai-rmf/index.html",
 )
 
-STRIP = '<script src="/shared/strip-query-q.js"></script>'
+STRIP = 'src="/shared/url-state.js'
 PRIVATE_PATHS = ("/" + "opt/", "/" + "cursor/", "/" + "workspace/")
 
 
@@ -62,7 +62,7 @@ class TestS71Guard(unittest.TestCase):
         self.assertIn("S71_OK", out)
 
     def test_exceptions_have_reasons(self):
-        self.assertTrue(s71.EXCEPTIONS)
+        self.assertEqual(s71.EXCEPTIONS, {})
         for rel, reason in s71.EXCEPTIONS.items():
             self.assertTrue(reason.strip(), rel)
             self.assertGreater(len(reason.split()), 8, rel)
@@ -85,8 +85,9 @@ class TestS71Guard(unittest.TestCase):
         with open(os.path.join(REPO, "shared/inventory-scope.js"), encoding="utf-8") as fh:
             text = fh.read()
         self.assertNotIn('params.set("q"', text)
-        self.assertIn('params.delete("q")', text)
+        self.assertNotIn('.set("q"', text)
         self.assertIn("incomingFindQuery", text)
+        self.assertIn("SrfUrlState", text)
 
     def test_attack_inventory_does_not_write_q(self):
         with open(
@@ -110,6 +111,7 @@ class TestS71Guard(unittest.TestCase):
     def test_changed_files_have_no_dashes_or_private_paths(self):
         rels = [
             "shared/strip-query-q.js",
+            "shared/url-state.js",
             "shared/inventory-scope.js",
             "nist-ai-rmf/rag/ui.js",
             "build/check_s71_query_privacy.py",

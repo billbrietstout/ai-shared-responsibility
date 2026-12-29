@@ -314,7 +314,7 @@ def main():
             short_id = parts[-1]
             vertical = parts[2] if len(parts) == 4 else ""
             href = (
-                f"/tools/relationship-map/?control={short_id}"
+                f"/tools/relationship-map/#state=control={short_id}"
                 if vertical == "common"
                 else f"/{vertical}/controls/#{short_id}"
             )

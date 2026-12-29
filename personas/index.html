@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Personas | AI Shared Responsibility</title>
     <meta
@@ -379,9 +380,16 @@
         `;
       }
 
+      function stateParams() {
+        if (window.SrfUrlState && typeof window.SrfUrlState.params === "function") {
+          return window.SrfUrlState.params();
+        }
+        return new URLSearchParams();
+      }
+
       async function init() {
         const grid = document.getElementById("persona-grid");
-        const params = new URLSearchParams(location.search);
+        const params = stateParams();
         let activeFilter = params.get("filter") || "all";
 
         // Load data
@@ -412,14 +420,10 @@
             btn.classList.toggle("filter-btn--active", btn.dataset.filter === filter);
             btn.setAttribute("aria-pressed", btn.dataset.filter === filter);
           });
-          // Update URL without reload
-          const url = new URL(location.href);
-          if (filter === "all") {
-            url.searchParams.delete("filter");
-          } else {
-            url.searchParams.set("filter", filter);
+          if (window.SrfUrlState) {
+            if (filter === "all") window.SrfUrlState.write({}, { keepSection: true });
+            else window.SrfUrlState.write({ filter: filter }, { keepSection: true });
           }
-          history.replaceState(null, "", url);
           render(filter);
         }
 

@@ -139,11 +139,15 @@ def main() -> int:
     allowed_scripts = 0
     for tag in scripts:
         lower = tag.lower()
-        if 'type="application/ld+json"' in lower or "src=\"/shared/components.js\"" in tag:
+        if (
+            'type="application/ld+json"' in lower
+            or 'src="/shared/components.js"' in tag
+            or 'src="/shared/url-state.js' in tag
+        ):
             allowed_scripts += 1
         else:
             check("M1: unexpected script", False, tag)
-    check("M1: only JSON-LD and shared components script", allowed_scripts == 2, str(scripts))
+    check("M1: only JSON-LD, url-state, and shared components script", allowed_scripts == 3, str(scripts))
     hrefs = re.findall(r'href="([^"]*)"', page)
     check("M1: no query-string hrefs", all("?" not in href for href in hrefs), str([h for h in hrefs if "?" in h]))
     check("M1: page has no G10 field", G10_NAME not in page)

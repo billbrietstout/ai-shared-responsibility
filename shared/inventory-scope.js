@@ -455,24 +455,36 @@
 
   function incomingFindQuery() {
     if (typeof window.__srfIncomingQ === "string") return window.__srfIncomingQ;
-    try {
-      return new URLSearchParams(window.location.search).get("q") || "";
-    } catch (err) {
-      return "";
+    if (window.SrfUrlState && typeof window.SrfUrlState.incomingQ === "function") {
+      return window.SrfUrlState.incomingQ();
     }
+    return "";
+  }
+
+  function stateParams() {
+    if (window.SrfUrlState && typeof window.SrfUrlState.params === "function") {
+      return window.SrfUrlState.params();
+    }
+    return new URLSearchParams();
   }
 
   function writeUrl(scope, evidence) {
-    var params = new URLSearchParams(window.location.search);
-    if (scope && scope !== "cited") params.set("scope", scope);
-    else params.delete("scope");
-    if (evidence && evidence !== "all") params.set("evidence", evidence);
-    else params.delete("evidence");
-    params.delete("q");
+    var values = {};
+    if (scope && scope !== "cited") values.scope = scope;
+    if (evidence && evidence !== "all") values.evidence = evidence;
+    if (window.SrfUrlState) {
+      window.SrfUrlState.write(values, { keepSection: true });
+      return;
+    }
+    var params = new URLSearchParams();
+    if (values.scope) params.set("scope", values.scope);
+    if (values.evidence) params.set("evidence", values.evidence);
     var qs = params.toString();
-    var next =
-      window.location.pathname + (qs ? "?" + qs : "") + window.location.hash;
-    window.history.replaceState(null, "", next);
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + (qs ? "?" + qs : "")
+    );
   }
 
   function render() {
@@ -511,7 +523,7 @@
   }
 
   function applyUrl() {
-    var params = new URLSearchParams(window.location.search);
+    var params = stateParams();
     var scope = params.get("scope");
     var evidence = params.get("evidence");
     var query = incomingFindQuery();

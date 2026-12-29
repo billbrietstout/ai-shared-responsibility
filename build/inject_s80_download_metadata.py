@@ -73,7 +73,16 @@ def posix(rel: str) -> str:
     return rel.replace(os.sep, "/")
 
 
+def refuse_symlink(path: str, label: str) -> None:
+    if os.path.islink(path):
+        raise SystemExit("FAIL " + label + " is a symbolic link")
+    parent = os.path.dirname(path)
+    if parent and os.path.islink(parent):
+        raise SystemExit("FAIL " + label + " parent is a symbolic link")
+
+
 def compute_file(path: str) -> tuple[int, str]:
+    refuse_symlink(path, path)
     data = open(path, "rb").read()
     return len(data), hashlib.sha256(data).hexdigest()
 
@@ -146,6 +155,7 @@ def main() -> int:
     root = os.path.abspath(args.repo_root)
     computed = compute_all(root)
     page_path = os.path.join(root, PAGE_REL)
+    refuse_symlink(page_path, PAGE_REL)
     if not os.path.isfile(page_path):
         raise SystemExit("FAIL missing " + PAGE_REL)
     original = open(page_path, encoding="utf-8").read()

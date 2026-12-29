@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="Prototype for one AI system across the five SRF layers. Holistic starts at L1 and shows how a failure spreads. Scoped assesses L2 AI Information or L5 AI Model Provider on its own. Those results feed the holistic view. Separate from the threat model prompt pack. Every owner is an example. Not part of CoSAI SRF v1.0.">
 <title>SRF layer-by-layer threat model · AI Shared Responsibility</title>
@@ -25679,7 +25680,7 @@ if (typeof module !== "undefined") module.exports = TM;
     var next = s ? "#" + s : "";
     if (location.hash === next || (!s && (location.hash === "" || location.hash === "#"))) return;
     if (s) history.replaceState(null, "", "#" + s);
-    else history.replaceState(null, "", location.pathname + location.search);
+    else history.replaceState(null, "", location.pathname);
   }
   function ensurePqc() {
     if (pqcCache) return Promise.resolve(pqcCache);

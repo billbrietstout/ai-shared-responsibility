@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NIST AI RMF Static RAG Demo</title>
     <meta
@@ -125,8 +126,7 @@
          llm:meta markers and llm:concepts so inject_page_metadata.py leaves this
          standalone NIST corpus alone (same contract as /nist/ TACIP). -->
     <meta name="llm:type" content="tool" />
-    <script src="/shared/strip-query-q.js"></script>
-    <script src="/shared/analytics.js"></script>
+<script src="/shared/analytics.js"></script>
     <script type="module" src="/shared/components.js"></script>
   </head>
   <body>
@@ -392,7 +392,7 @@
             <li>GET <a href="llms.txt">llms.txt</a>.</li>
             <li>For a known demo scenario, GET the matching <a href="retrieve/index.json">retrieve/*.json</a> file.</li>
             <li>For a new question, GET <a href="data/chunks.json">data/chunks.json</a>, rank or filter locally, then open the cited <code>source_md#anchor</code>.</li>
-            <li>Do not rely on <code>?q=...&amp;format=json</code>: a plain fetch returns HTML until browser JS runs.</li>
+            <li>Do not rely on a query string for JSON: a plain fetch returns HTML until browser JS runs.</li>
           </ol>
 
           <h2 id="example-prompts">Example prompts</h2>

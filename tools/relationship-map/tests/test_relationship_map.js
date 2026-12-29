@@ -252,7 +252,7 @@ async function testLayerFilter(browser, base) {
   check("layer names come from data/layers.json (L5 is AI Model Provider)", l5.indexOf("L5 AI Model Provider") !== -1 && l5.indexOf("L1 AI Business & Usage") !== -1, JSON.stringify(l5));
 
   await pickLayer(page, "L3");
-  check("choosing L3 puts layer=L3 in the URL", /[?&]layer=L3/.test(page.url()), page.url());
+  check("choosing L3 puts layer=L3 in the URL", /[?&]layer=L3/.test(page.url().replace("#state=", "?")), page.url());
   await openEntry(page, "control");
   const expectedL3 = inChainCore.filter((c) => c.layer === "L3").map((c) => c.nodeId);
   const shownL3 = await menuIds(page, "control");
@@ -276,7 +276,7 @@ async function testLayerFilter(browser, base) {
   const nRisksL3 = threats.filter((t) => t.srf_layer === "L3").length;
   check("the summary names both filters and both counts", paasSummary === "AI-PaaS, L3: " + expectedPaaS.length + " controls, " + nRisksL3 + " risks", paasSummary);
   check("the scope line names both filters and Tapestry", paasScope === "AI-PaaS \u00b7 L3 \u00b7 Tapestry off", paasScope);
-  check("both filters are in the URL", /[?&]model=ai-paas/.test(page.url()) && /[?&]layer=L3/.test(page.url()), page.url());
+  check("both filters are in the URL", /[?&]model=ai-paas/.test(page.url().replace("#state=", "?")) && /[?&]layer=L3/.test(page.url().replace("#state=", "?")), page.url());
   await page.close();
 
   const deep = await openPage(browser, base, 1280, 900, "?layer=L5&model=IaaS");
@@ -1090,7 +1090,7 @@ async function testUrlState(browser, base) {
     root: document.getElementById("map-status").dataset.root,
     workspaceHidden: document.getElementById("chain-workspace").hidden,
     emptyShown: !document.getElementById("details-empty").hidden,
-    search: location.search
+    search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search)
   }));
   check("a bare load selects nothing, shows the chain, and leaves the URL clean", !first.selected && !first.root && !first.workspaceHidden && first.emptyShown && first.search === "", JSON.stringify(first));
 
@@ -1104,15 +1104,17 @@ async function testUrlState(browser, base) {
   await openEntry(bare, "threat");
   await chooseMenu(bare, "risk", "risk:directpromptinjection");
   await sleep(500);
-  const afterSelect = await bare.evaluate(() => ({ search: location.search, length: history.length }));
+  const afterSelect = await bare.evaluate(() => ({ search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search), length: history.length }));
   const params = new URLSearchParams(afterSelect.search);
   check("selecting a risk writes type, node, model slug, and list view", params.get("type") === "risk" && params.get("node") === "directpromptinjection" && params.get("model") === "ai-paas" && params.get("view") === "list" && !/graph/.test(afterSelect.search), afterSelect.search);
   check("opening a trace adds exactly one history entry; model and entry changes add none", afterSelect.length === before + 1, before + " -> " + afterSelect.length);
 
   const sharedUrl = bare.url();
   await bare.close();
-
-  const restored = await openPage(browser, base, 1280, 900, sharedUrl.slice(sharedUrl.indexOf("?")));
+  const stateAt = sharedUrl.indexOf("#state=");
+  const queryAt = sharedUrl.indexOf("?");
+  const restoredSuffix = stateAt !== -1 ? sharedUrl.slice(stateAt) : (queryAt !== -1 ? sharedUrl.slice(queryAt) : "");
+  const restored = await openPage(browser, base, 1280, 900, restoredSuffix);
   const back = await restored.evaluate(() => ({
     selected: document.getElementById("map-status").dataset.selected,
     model: document.querySelector('input[name="operating-model"]:checked').value,
@@ -1127,14 +1129,14 @@ async function testUrlState(browser, base) {
     selected: document.getElementById("map-status").dataset.selected,
     model: document.querySelector('input[name="operating-model"]:checked').value,
     workspaceShown: !document.getElementById("chain-workspace").hidden,
-    search: location.search
+    search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search)
   }));
   check("a control link restores a control and opens its chain", control.selected === "control:finance:SRF-L3-DEV-001" && control.model === "IaaS" && control.workspaceShown, JSON.stringify(control));
   check("colons in the node id stay readable in the URL", /node=finance:SRF-L3-DEV-001/.test(control.search), control.search);
   await listLoad.close();
 
   const persona = await openPage(browser, base, 1280, 900, "?type=persona&node=application-developer");
-  const personaState = await persona.evaluate(() => ({ heading: document.getElementById("details-heading").textContent, search: location.search, copyShown: !document.getElementById("copy-chain").hidden }));
+  const personaState = await persona.evaluate(() => ({ heading: document.getElementById("details-heading").textContent, search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search), copyShown: !document.getElementById("copy-chain").hidden }));
   check("a persona link opens that persona and rewrites its own URL", personaState.heading === "Application Developer" && /type=persona&node=application-developer/.test(personaState.search) && personaState.copyShown, JSON.stringify(personaState));
   await persona.close();
 
@@ -1145,7 +1147,7 @@ async function testUrlState(browser, base) {
     await page.close();
   }
   const legacy = await openPage(browser, base, 1280, 900, "?model=AI-PaaS&risk=directpromptinjection&graph=1");
-  const legacyState = await legacy.evaluate(() => ({ model: document.querySelector('input[name="operating-model"]:checked').value, root: document.getElementById("map-status").dataset.root, search: location.search }));
+  const legacyState = await legacy.evaluate(() => ({ model: document.querySelector('input[name="operating-model"]:checked').value, root: document.getElementById("map-status").dataset.root, search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search) }));
   check("older risk=, model=, and graph=1 links still load and are rewritten without the graph parameter", legacyState.model === "AI-PaaS" && legacyState.root === "risk:directpromptinjection" && /model=ai-paas/.test(legacyState.search) && /type=risk/.test(legacyState.search) && !/graph/.test(legacyState.search), JSON.stringify(legacyState));
   await legacy.close();
 
@@ -1327,7 +1329,7 @@ async function testRootSelects(browser, base) {
   await page.focus("#chain-select-risk");
   await chooseMenu(page, "risk", "risk:directpromptinjection");
   await sleep(200);
-  const after = await page.evaluate(() => ({ url: location.search, title: document.getElementById("details-heading").textContent }));
+  const after = await page.evaluate(() => ({ url: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search), title: document.getElementById("details-heading").textContent }));
   check("choosing a risk in the drop-down opens its chain and updates the URL", /node=directpromptinjection/.test(after.url) && /type=risk/.test(after.url) && after.title === "Direct prompt injection", JSON.stringify(after));
   await page.close();
 }
@@ -1363,25 +1365,25 @@ async function testBackButton(browser, base) {
   const start = await page.evaluate(() => history.length);
   await chooseMenu(page, "risk", "risk:directpromptinjection");
   await sleep(300);
-  const opened = await page.evaluate(() => ({ len: history.length, search: location.search, root: document.getElementById("map-status").dataset.root }));
+  const opened = await page.evaluate(() => ({ len: history.length, search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search), root: document.getElementById("map-status").dataset.root }));
   check("opening a trace adds one history entry", opened.len === start + 1 && /node=directpromptinjection/.test(opened.search), JSON.stringify(opened));
   await pickModel(page, "IaaS");
   await sleep(300);
-  const afterFilter = await page.evaluate(() => ({ len: history.length, search: location.search }));
+  const afterFilter = await page.evaluate(() => ({ len: history.length, search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search) }));
   check("a model change replaces the entry instead of adding one", afterFilter.len === start + 1 && /model=/.test(afterFilter.search), JSON.stringify(afterFilter));
   await page.goBack();
   await sleep(400);
-  const back = await page.evaluate(() => ({ search: location.search, root: document.getElementById("map-status").dataset.root, onPage: location.pathname.indexOf("relationship-map") !== -1 }));
+  const back = await page.evaluate(() => ({ search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search), root: document.getElementById("map-status").dataset.root, onPage: location.pathname.indexOf("relationship-map") !== -1 }));
   check("Back closes the trace and stays in the tool", back.onPage && !/node=/.test(back.search) && !back.root, JSON.stringify(back));
   await page.goForward();
   await sleep(400);
-  const fwd = await page.evaluate(() => ({ search: location.search, active: document.activeElement.id, root: document.getElementById("map-status").dataset.root }));
+  const fwd = await page.evaluate(() => ({ search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search), active: document.activeElement.id, root: document.getElementById("map-status").dataset.root }));
   check("Forward reopens the trace and focuses the chain heading", /node=directpromptinjection/.test(fwd.search) && fwd.root && fwd.active === "chain-heading", JSON.stringify(fwd));
   check("the URL never names a graph view after history moves", !/graph/.test(fwd.search));
   await page.close();
 
   const deep = await openPage(browser, base, 1280, 900, "?risk=directpromptinjection");
-  const deepState = await deep.evaluate(() => ({ len: history.length, search: location.search }));
+  const deepState = await deep.evaluate(() => ({ len: history.length, search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search) }));
   const plain = await openPage(browser, base, 1280, 900, "");
   const plainLen = await plain.evaluate(() => history.length);
   await plain.close();
@@ -1482,7 +1484,7 @@ async function testLoadResilience(browser, base) {
     headings: Array.from(document.querySelectorAll("#coverage-body h3")).length,
     layoutHidden: getComputedStyle(document.querySelector(".map-layout")).display === "none",
     back: document.querySelector(".coverage-back a").getAttribute("href"),
-    url: location.search
+    url: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search)
   }));
   check("the coverage page shows the coverage lists, hides the explorer, and links back", cov.title === "Data coverage" && cov.headings >= 5 && cov.layoutHidden && cov.back === "./" && cov.url === "?page=coverage", JSON.stringify(cov));
   await covSlow.close();
@@ -1493,7 +1495,7 @@ async function testLoadResilience(browser, base) {
     href: document.querySelector(".coverage-link a").getAttribute("href"),
     jump: !!document.querySelector('.map-jump a[href="#coverage-heading"]')
   }));
-  check("the explorer page no longer shows coverage, only a link to it", link.sectionHidden && link.href === "?page=coverage" && !link.jump, JSON.stringify(link));
+  check("the explorer page no longer shows coverage, only a link to it", link.sectionHidden && link.href === "#state=page=coverage" && !link.jump, JSON.stringify(link));
   await normal.close();
 
   let failures = 2;
@@ -2969,7 +2971,7 @@ async function testLegacyModeLinks(browser, base) {
   const blankState = await blank.evaluate(() => ({
     hidden: document.getElementById("chain-workspace").hidden,
     values: Array.from(document.querySelectorAll("#chain-board button.chain-combo__trigger")).map((s) => (s.dataset.value || "")).join(","),
-    search: location.search,
+    search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search),
     explore: document.querySelectorAll(".entry-points, #entry-threat, #entry-obligation, #entry-control, #entry-account").length
   }));
   check("?mode=risk opens the chain with every menu on All and drops mode from the URL", !blankState.hidden && blankState.values === ",,," && blankState.search === "" && blankState.explore === 0, JSON.stringify(blankState));
@@ -2995,7 +2997,7 @@ async function testLegacyModeLinks(browser, base) {
       return {
         hidden: document.getElementById("chain").hidden,
         value: select ? (select.dataset.value || "") : "",
-        search: location.search,
+        search: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search),
         settings: document.getElementById("show-tapestry").checkVisibility() && document.getElementById("model-filter-list").checkVisibility()
       };
     }, key);
@@ -3497,7 +3499,7 @@ async function testS68VisualizationUx(browser, base) {
       officialHits: officialHits,
       officialSection: officialSection,
       opencreCards: opencreCards,
-      url: location.search
+      url: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search)
     };
   }, map11.summary);
   check("MAP 1.1 keeps the list URL", desk.url.indexOf("type=obligation") !== -1 && desk.url.indexOf("nist-ai-rmf.map-1-1") !== -1 && desk.url.indexOf("view=list") !== -1, desk.url);
@@ -3767,7 +3769,7 @@ async function chainExportSnapshot(page) {
       cards: cards,
       owners: owners,
       edges: edges,
-      url: location.search
+      url: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search)
     };
   });
 }
@@ -3824,7 +3826,7 @@ async function testS81OpenCre(browser, base) {
       filterDisabled: filter ? filter.disabled : null,
       filterLabel: filter && filter.parentNode ? filter.parentNode.textContent : "",
       help: help ? help.textContent : "",
-      url: location.search,
+      url: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search),
       status: document.getElementById("map-status").dataset.opencre,
       fetches: document.getElementById("map-status").dataset.opencreFetches,
       apiStatus: window.__relationshipMap.openCreStatus(),
@@ -3868,7 +3870,7 @@ async function testS81OpenCre(browser, base) {
       riskOptions: riskOptions,
       personaOptions: personaOptions,
       counts: counts,
-      url: location.search,
+      url: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search),
       local: Object.keys(localStorage),
       session: Object.keys(sessionStorage)
     };
@@ -3888,7 +3890,7 @@ async function testS81OpenCre(browser, base) {
   const cleared = await page.evaluate(() => ({
     checked: document.getElementById("opencre-verified-filter").checked,
     pills: Array.from(document.querySelectorAll("button.filter-pill")).some((el) => el.dataset.pillKind === "opencre"),
-    node: location.search,
+    node: (location.hash.indexOf("#state=")===0?("?"+location.hash.slice(7)):location.search),
     focus: document.activeElement ? document.activeElement.id : ""
   }));
   check("A07 removing the pill clears only the verified-link filter and keeps the root", cleared.checked === false && cleared.pills === false && /nist-ai-rmf.map-1-1/.test(cleared.node), JSON.stringify(cleared));

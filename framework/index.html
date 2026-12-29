@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>The Framework | AI Shared Responsibility</title>
     <meta
@@ -894,7 +895,8 @@
       let personasLoaded = false;
       let opModelsLoaded  = false;
 
-      function activateTab(tab) {
+      function activateTab(tab, opts) {
+        const requested = tab;
         if (!TABS.includes(tab)) tab = "layers";
         TABS.forEach(id => {
           panels[id].classList.toggle("fw-panel--active", id === tab);
@@ -903,16 +905,33 @@
         });
         if (tab === "personas"         && !personasLoaded)  { loadPersonas();   personasLoaded  = true; }
         if (tab === "operating-models" && !opModelsLoaded)  { loadOpModels();   opModelsLoaded  = true; }
-        history.replaceState(null, "", `#${tab}`);
+        if (opts && opts.skipUrl) return;
+        if (window.SrfUrlState && window.SrfUrlState.isStateHash(location.hash)) {
+          const values = {};
+          window.SrfUrlState.read().forEach((v, k) => { values[k] = v; });
+          if (TABS.includes(requested)) values.section = requested;
+          window.SrfUrlState.write(values);
+        } else if (TABS.includes(requested) || requested === "layers") {
+          history.replaceState(null, "", `#${tab}`);
+        }
       }
 
       document.querySelectorAll(".fw-tab").forEach(btn => {
         btn.addEventListener("click", () => activateTab(btn.dataset.tab));
       });
 
-      // Hash routing on load
-      const initial = location.hash.replace("#", "") || "layers";
-      activateTab(initial);
+      // Hash routing on load. State section wins over a plain tab fragment.
+      const stateSection = window.SrfUrlState && window.SrfUrlState.params
+        ? (window.SrfUrlState.params().get("section") || "")
+        : "";
+      const hashTab = location.hash.replace("#", "");
+      let initial = "layers";
+      if (TABS.includes(stateSection)) initial = stateSection;
+      else if (TABS.includes(hashTab)) initial = hashTab;
+      activateTab(initial, { skipUrl: true });
+      if (stateSection === "operating-models" || initial === "operating-models") {
+        if (!opModelsLoaded) { loadOpModels(); opModelsLoaded = true; }
+      }
 
       /* ── Personas ────────────────────────────────────────────────── */
       const LAYER_COLORS   = { L1:"l1", L2:"l2", L3:"l3", L4:"l4", L5:"l5" };
@@ -1020,7 +1039,9 @@
           return;
         }
 
-        const params = new URLSearchParams(location.search);
+        const params = window.SrfUrlState && window.SrfUrlState.params
+          ? window.SrfUrlState.params()
+          : new URLSearchParams();
         let active = params.get("model") || data.models[0].id;
         if (!data.models.find(m => m.id === active)) active = data.models[0].id;
 
@@ -1076,7 +1097,17 @@
           `;
 
           root.querySelectorAll(".model-tab").forEach(btn => {
-            btn.addEventListener("click", () => { active = btn.dataset.model; render(); });
+            btn.addEventListener("click", () => {
+              active = btn.dataset.model;
+              if (window.SrfUrlState) {
+                const values = {};
+                window.SrfUrlState.read().forEach((v, k) => { values[k] = v; });
+                values.model = active;
+                values.section = "operating-models";
+                window.SrfUrlState.write(values);
+              }
+              render();
+            });
           });
         }
 

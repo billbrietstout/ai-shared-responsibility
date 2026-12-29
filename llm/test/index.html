@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Retrieval Validation | AI Shared Responsibility</title>
     <meta
@@ -80,7 +81,7 @@
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
-    <!-- Privacy rule (Bill Stout, December 22, 2026): this page puts the typed query in ?q=. Analytics must never be added to this page, because the page-count script sends location.search. -->
+    <!-- Privacy rule (Bill Stout, December 28, 2026): typed searches stay in memory only. Analytics must never be added to this page. -->
     <script type="module" src="/shared/components.js"></script>
     <site-nav current="developers"></site-nav>
 
@@ -105,11 +106,11 @@
         </form>
         <p class="lt-examples">
           Try:
-          <a href="?q=accountability">accountability</a>
-          <a href="?q=who+owns+guardrails">who owns guardrails</a>
-          <a href="?q=autonomy+level+human+override">autonomy level</a>
-          <a href="?q=evidence+threshold+OCSF">evidence threshold</a>
-          <a href="?q=AI-SaaS+responsibility">AI-SaaS responsibility</a>
+          <a href="#" data-lt-q="accountability">accountability</a>
+          <a href="#" data-lt-q="who owns guardrails">who owns guardrails</a>
+          <a href="#" data-lt-q="autonomy level human override">autonomy level</a>
+          <a href="#" data-lt-q="evidence threshold OCSF">evidence threshold</a>
+          <a href="#" data-lt-q="AI-SaaS responsibility">AI-SaaS responsibility</a>
         </p>
 
         <div id="lt-out" aria-live="polite"></div>
@@ -262,17 +263,34 @@
         render(result);
       }
 
-      const params = new URLSearchParams(location.search);
-      const q0 = params.get("q");
+      const params = window.SrfUrlState && window.SrfUrlState.params
+        ? window.SrfUrlState.params()
+        : new URLSearchParams();
+      const q0 = (typeof window.__srfIncomingQ === "string" ? window.__srfIncomingQ : "") || "";
       const jsonOnly = params.get("format") === "json";
       if (q0) { document.getElementById("lt-q").value = q0; run(q0, jsonOnly); }
+
+      function runTyped(v) {
+        window.__srfIncomingQ = v;
+        history.replaceState(null, "", location.pathname);
+        run(v, false);
+      }
 
       document.getElementById("lt-form").addEventListener("submit", (e) => {
         e.preventDefault();
         const v = document.getElementById("lt-q").value.trim();
         if (!v) return;
-        history.replaceState(null, "", "?q=" + encodeURIComponent(v));
-        run(v, false);
+        runTyped(v);
+      });
+
+      document.querySelector(".lt-examples")?.addEventListener("click", (e) => {
+        const a = e.target.closest("[data-lt-q]");
+        if (!a) return;
+        e.preventDefault();
+        const v = (a.getAttribute("data-lt-q") || "").trim();
+        if (!v) return;
+        document.getElementById("lt-q").value = v;
+        runTyped(v);
       });
     </script>
   </body>

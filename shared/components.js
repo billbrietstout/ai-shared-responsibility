@@ -195,6 +195,9 @@ customElements.define("site-footer", SiteFooter);
   var path = String(location.pathname || "");
   try { path = decodeURIComponent(path); } catch (e) { /* keep raw path */ }
   path = path.replace(/\\/g, "/");
+  path = path.split(";")[0];
+  path = path.replace(/\/{2,}/g, "/");
+  path = path.toLowerCase();
   var trimmed = path.replace(/\/+$/, "") || "/";
   var isLlmTest = trimmed === "/llm/test" ||
     path === "/llm/test/index.html" ||
