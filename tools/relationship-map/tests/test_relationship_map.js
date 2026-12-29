@@ -3673,6 +3673,16 @@ function interceptMap(mapDoc, httpStatus) {
   };
 }
 
+function interceptMapAtStatus(mapDoc, status) {
+  return (req, url) => {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      respondJson(req, mapDoc, status);
+      return true;
+    }
+    return false;
+  };
+}
+
 function interceptExportAndCatalog(exportDoc, catalogDoc, catalogStatus) {
   const doc = catalogDoc === undefined ? exportDoc : Object.assign({}, exportDoc, { titles: catalogDoc });
   return interceptMap(doc, catalogStatus);
@@ -4287,6 +4297,10 @@ async function testS81OpenCre(browser, base) {
       dupCre: v(payloads.dupCre, payloads.titles).ok,
       dupMixed: v(payloads.dupMixed, payloads.titles).ok,
       titleMismatch: v(payloads.titleMismatch, payloads.titles).ok,
+      wrongDataset: v(Object.assign({}, payloads.valid, { dataset: "roca-opencre-crosswalk" }), payloads.titles).ok,
+      proposedWithLink: v(payloads.proposedWithLink, payloads.titles).ok,
+      unmappedNoFitWithLink: v(payloads.unmappedNoFitWithLink, payloads.titles).ok,
+      unmappedPendingWithLink: v(payloads.unmappedPendingWithLink, payloads.titles).ok,
       enumHits: enumHits
     };
   }, {
@@ -4295,6 +4309,9 @@ async function testS81OpenCre(browser, base) {
     unknownRelation: envelopeFromRecords([map11Obligation(null, [patchVerified({ relation_type: "sideways" })])]),
     malformedCre: envelopeFromRecords([map11Obligation(null, [patchVerified({ cre_id: "307-2420" })])]),
     heldReview: envelopeFromRecords([map11Obligation(null, [patchVerified({ review_status: "held" })])]),
+    proposedWithLink: envelopeFromRecords([map11Obligation({ mapping_status: "proposed" })]),
+    unmappedNoFitWithLink: envelopeFromRecords([map11Obligation({ mapping_status: "unmapped_no_cre_fit" })]),
+    unmappedPendingWithLink: envelopeFromRecords([map11Obligation({ mapping_status: "unmapped_pending_review" })]),
     dupCre: envelopeFromRecords([map11Obligation(null, [
       verifiedMapping("307-242", "Security risk assessment", "related"),
       verifiedMapping("307-242", "Security risk assessment", "related")
@@ -4311,6 +4328,8 @@ async function testS81OpenCre(browser, base) {
   check("M9 parser rejects unknown review_status held", parser.heldReview === false, String(parser.heldReview));
   check("M11 parser rejects duplicate CRE ids in one record", parser.dupCre === false && parser.dupMixed === false, JSON.stringify({ dupCre: parser.dupCre, dupMixed: parser.dupMixed }));
   check("M14 parser rejects catalog title mismatch", parser.titleMismatch === false, String(parser.titleMismatch));
+  check("parser rejects a wrong dataset name", parser.wrongDataset === false, String(parser.wrongDataset));
+  check("parser rejects a well-formed verified link on proposed and unmapped records", parser.proposedWithLink === false && parser.unmappedNoFitWithLink === false && parser.unmappedPendingWithLink === false, JSON.stringify({ proposed: parser.proposedWithLink, noFit: parser.unmappedNoFitWithLink, pending: parser.unmappedPendingWithLink }));
   check("parser rejects toString, constructor, __proto__, per-field arrays, numbers, objects, and null in each enum field and cre_id", enumAccepted.length === 0, JSON.stringify(enumAccepted));
   const fetches = await parserPage.evaluate(() => window.__relationshipMap.openCreFetchCount());
   check("A12 no extra fetch after a ready page", fetches === 1, String(fetches));
@@ -4422,6 +4441,36 @@ async function testS81OpenCre(browser, base) {
   const unknownCreUi = await openCreUnavailableUi(unknownCrePage);
   check("CRE id missing from catalog fails closed and does not render 999-999", unknownCreUi.opencre === "unavailable" && unknownCreUi.hrefs === 0, JSON.stringify(unknownCreUi));
   await unknownCrePage.close();
+
+  const note1Link = [verifiedMapping("307-242", "Security risk assessment", "related")];
+  async function note1ClosedUi(onRequest) {
+    const page = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, onRequest);
+    await waitOpenCre(page);
+    const ui = await page.evaluate(() => ({
+      opencre: document.getElementById("map-status").dataset.opencre,
+      filterDisabled: document.getElementById("opencre-verified-filter").disabled,
+      retry: !document.getElementById("opencre-retry").hidden,
+      hrefs: document.querySelectorAll("#details-chain .details-opencre a[href^='https://www.opencre.org/cre/']").length,
+      slot: (document.querySelector('#chain-board [data-column="obligation"] .chain-card__opencre, #chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "",
+      details: (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText
+    }));
+    await page.close();
+    return ui;
+  }
+  function note1Closed(ui) {
+    return ui.opencre === "unavailable" && ui.filterDisabled === true && ui.retry === true && ui.hrefs === 0 && /Unavailable/.test(ui.slot) && !/307-242/.test(ui.details);
+  }
+  const proposedLeakUi = await note1ClosedUi(interceptMap(envelopeFromRecords([map11Obligation({ mapping_status: "proposed" }, note1Link)], map11Catalog)));
+  check("proposed record with a well-formed verified link is unavailable with no CRE href", note1Closed(proposedLeakUi), JSON.stringify(proposedLeakUi));
+  const noFitLeakUi = await note1ClosedUi(interceptMap(envelopeFromRecords([map11Obligation({ mapping_status: "unmapped_no_cre_fit" }, note1Link)], map11Catalog)));
+  check("unmapped_no_cre_fit record with a well-formed verified link is unavailable with no CRE href", note1Closed(noFitLeakUi), JSON.stringify(noFitLeakUi));
+  const pendingLeakUi = await note1ClosedUi(interceptMap(envelopeFromRecords([map11Obligation({ mapping_status: "unmapped_pending_review" }, note1Link)], map11Catalog)));
+  check("unmapped_pending_review record with a well-formed verified link is unavailable with no CRE href", note1Closed(pendingLeakUi), JSON.stringify(pendingLeakUi));
+  const wrongDatasetDoc = Object.assign({}, envelopeFromRecords([map11Obligation()], map11Catalog), { dataset: "roca-opencre-crosswalk" });
+  const wrongDatasetUi = await note1ClosedUi(interceptMap(wrongDatasetDoc));
+  check("wrong dataset name is unavailable with no CRE href", note1Closed(wrongDatasetUi), JSON.stringify(wrongDatasetUi));
+  const http500Ui = await note1ClosedUi(interceptMapAtStatus(envelopeFromRecords([map11Obligation()], map11Catalog), 500));
+  check("HTTP 500 with an otherwise valid map file is unavailable with no CRE href", note1Closed(http500Ui), JSON.stringify(http500Ui));
 
   const phone = await openPage(browser, base, 390, 844, mapQuery);
   const phoneUi = await phone.evaluate(() => {
