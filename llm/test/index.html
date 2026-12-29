@@ -210,45 +210,135 @@
         };
       }
 
-      function highlight(text, q) {
+      function isSafeHref(url) {
+        if (url == null) return false;
+        const s = String(url);
+        if (/^https:/i.test(s)) return true;
+        if (s.charAt(0) === "/" && s.charAt(1) !== "/") return true;
+        return false;
+      }
+
+      function linkOrText(url, label, className) {
+        const text = label == null ? "" : String(label);
+        if (isSafeHref(url)) {
+          const a = document.createElement("a");
+          if (className) a.className = className;
+          a.setAttribute("href", String(url));
+          a.textContent = text;
+          return a;
+        }
+        const span = document.createElement("span");
+        if (className) span.className = className;
+        span.textContent = text;
+        return span;
+      }
+
+      function highlightInto(parent, text, q) {
         const set = new Set(q);
-        return text.replace(/[a-z0-9][a-z0-9-]*/gi, (w) =>
-          set.has(w.toLowerCase()) ? `<mark>${w}</mark>` : w);
+        const src = String(text || "");
+        const re = /[a-z0-9][a-z0-9-]*/gi;
+        let last = 0;
+        let m;
+        while ((m = re.exec(src))) {
+          if (m.index > last) {
+            parent.appendChild(document.createTextNode(src.slice(last, m.index)));
+          }
+          if (set.has(m[0].toLowerCase())) {
+            const mark = document.createElement("mark");
+            mark.textContent = m[0];
+            parent.appendChild(mark);
+          } else {
+            parent.appendChild(document.createTextNode(m[0]));
+          }
+          last = m.index + m[0].length;
+        }
+        if (last < src.length) {
+          parent.appendChild(document.createTextNode(src.slice(last)));
+        }
       }
 
       function render(result) {
         const out = document.getElementById("lt-out");
         document.getElementById("lt-json").textContent = JSON.stringify(result.json, null, 2);
+        out.replaceChildren();
         if (!result.top.length) {
-          out.innerHTML = `<p class="lt-note">No chunks matched <strong>${result.query}</strong>. That is itself a signal: the concept may be missing from the knowledge pack or under-linked.</p>`;
+          const p = document.createElement("p");
+          p.className = "lt-note";
+          p.appendChild(document.createTextNode("No chunks matched "));
+          const strong = document.createElement("strong");
+          strong.textContent = result.query;
+          p.appendChild(strong);
+          p.appendChild(document.createTextNode(". That is itself a signal: the concept may be missing from the knowledge pack or under-linked."));
+          out.appendChild(p);
           return;
         }
         const pct = Math.round(result.confidence * 100);
-        const chips = result.json.concept_hits.map(c =>
-          `<span class="lt-chip"><a href="#" data-url="${c.url}">${c.id}</a></span>`).join("");
-        const results = result.top.map(r => `
-          <div class="lt-result">
-            <div class="lt-result__head">
-              <span class="lt-result__term">${r.ch.term}</span>
-              <span class="lt-result__score">score ${Math.round(r.score * 1000) / 1000}</span>
-            </div>
-            <div class="lt-result__id">${r.ch.id}</div>
-            <p class="lt-result__text">${highlight(r.ch.text.slice(0, 280), result.q)}</p>
-            <a class="lt-result__link" href="#" data-url="${r.ch.url}">${r.ch.url.replace(location.origin, "")}</a>
-          </div>`).join("");
-        out.innerHTML = `
-          <div class="lt-meta">
-            <span class="lt-conf">Confidence ${result.confidence.toFixed(2)}</span>
-            <span class="lt-bar"><span style="width:${pct}%"></span></span>
-            <span>${result.top.length} chunk${result.top.length === 1 ? "" : "s"}</span>
-          </div>
-          <p class="lt-section-title">Concept hits</p>
-          <div>${chips || '<span class="lt-note">none</span>'}</div>
-          <p class="lt-section-title">Matched chunks</p>
-          ${results}`;
-        out.querySelectorAll("a[data-url]").forEach((a) => {
-          a.setAttribute("href", a.getAttribute("data-url"));
-          a.removeAttribute("data-url");
+        const meta = document.createElement("div");
+        meta.className = "lt-meta";
+        const conf = document.createElement("span");
+        conf.className = "lt-conf";
+        conf.textContent = "Confidence " + result.confidence.toFixed(2);
+        meta.appendChild(conf);
+        const bar = document.createElement("span");
+        bar.className = "lt-bar";
+        const fill = document.createElement("span");
+        fill.style.width = pct + "%";
+        bar.appendChild(fill);
+        meta.appendChild(bar);
+        const count = document.createElement("span");
+        count.textContent = result.top.length + " chunk" + (result.top.length === 1 ? "" : "s");
+        meta.appendChild(count);
+        out.appendChild(meta);
+
+        const hitsTitle = document.createElement("p");
+        hitsTitle.className = "lt-section-title";
+        hitsTitle.textContent = "Concept hits";
+        out.appendChild(hitsTitle);
+        const chips = document.createElement("div");
+        if (result.json.concept_hits.length) {
+          result.json.concept_hits.forEach(function (c) {
+            const chip = document.createElement("span");
+            chip.className = "lt-chip";
+            chip.appendChild(linkOrText(c.url, c.id, ""));
+            chips.appendChild(chip);
+          });
+        } else {
+          const none = document.createElement("span");
+          none.className = "lt-note";
+          none.textContent = "none";
+          chips.appendChild(none);
+        }
+        out.appendChild(chips);
+
+        const matchTitle = document.createElement("p");
+        matchTitle.className = "lt-section-title";
+        matchTitle.textContent = "Matched chunks";
+        out.appendChild(matchTitle);
+        result.top.forEach(function (r) {
+          const card = document.createElement("div");
+          card.className = "lt-result";
+          const head = document.createElement("div");
+          head.className = "lt-result__head";
+          const term = document.createElement("span");
+          term.className = "lt-result__term";
+          term.textContent = r.ch.term;
+          head.appendChild(term);
+          const score = document.createElement("span");
+          score.className = "lt-result__score";
+          score.textContent = "score " + (Math.round(r.score * 1000) / 1000);
+          head.appendChild(score);
+          card.appendChild(head);
+          const idEl = document.createElement("div");
+          idEl.className = "lt-result__id";
+          idEl.textContent = r.ch.id;
+          card.appendChild(idEl);
+          const snippet = document.createElement("p");
+          snippet.className = "lt-result__text";
+          highlightInto(snippet, r.ch.text.slice(0, 280), result.q);
+          card.appendChild(snippet);
+          const shown = String(r.ch.url || "").replace(location.origin, "");
+          card.appendChild(linkOrText(r.ch.url, shown, "lt-result__link"));
+          out.appendChild(card);
         });
       }
 
@@ -257,7 +347,10 @@
         await READY;
         const result = search(query);
         if (jsonOnly) {
-          document.body.innerHTML = `<pre style="padding:16px;font:13px/1.5 monospace;white-space:pre-wrap">${JSON.stringify(result.json, null, 2)}</pre>`;
+          const pre = document.createElement("pre");
+          pre.setAttribute("style", "padding:16px;font:13px/1.5 monospace;white-space:pre-wrap");
+          pre.textContent = JSON.stringify(result.json, null, 2);
+          document.body.replaceChildren(pre);
           return;
         }
         render(result);
