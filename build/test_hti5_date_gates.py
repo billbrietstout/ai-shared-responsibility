@@ -104,6 +104,70 @@ def main():
         rules.hti5_delayed_label(record, date(2027, 1, 1)) == record["in_effect_label"],
     )
 
+    missing_tz = dict(record)
+    missing_tz.pop("calendar_timezone", None)
+    invalid_tz = dict(record)
+    invalid_tz["calendar_timezone"] = "Not/AZone"
+    check(
+        "live delayed timezone is accepted",
+        rules.hti5_delayed_timezone_errors(record) == [],
+    )
+    check(
+        "missing calendar_timezone is rejected",
+        "HTI5_DELAYED_TIMEZONE_MISSING"
+        in rules.hti5_delayed_timezone_errors(missing_tz),
+        rules.hti5_delayed_timezone_errors(missing_tz),
+    )
+    check(
+        "invalid calendar_timezone Not/AZone is rejected",
+        any(
+            "HTI5_DELAYED_TIMEZONE_INVALID" in err
+            for err in rules.hti5_delayed_timezone_errors(invalid_tz)
+        ),
+        rules.hti5_delayed_timezone_errors(invalid_tz),
+    )
+    vis_src = inspect.getsource(rules.visitor_calendar_date)
+    check(
+        "visitor_calendar_date does not silently default the timezone",
+        "time_zone or HTI5_VISITOR_TIMEZONE" not in vis_src,
+    )
+    tz_fn_src = inspect.getsource(rules.hti5_delayed_timezone_errors)
+    check(
+        "timezone validator checks a missing calendar_timezone",
+        'if tz in (None, ""):' in tz_fn_src,
+    )
+    mutated_tz_src = tz_fn_src.replace('if tz in (None, ""):', "if False:", 1)
+    mutated_tz_src = mutated_tz_src.replace("ZoneInfo(str(tz))", 'ZoneInfo("UTC")', 1)
+    check("timezone validator mutation rewrites the checks", mutated_tz_src != tz_fn_src)
+    tz_ns = {"ZoneInfo": ZoneInfo, "Exception": Exception}
+    exec(mutated_tz_src, tz_ns)
+    check(
+        "timezone validator mutation accepts a missing timezone",
+        tz_ns["hti5_delayed_timezone_errors"](missing_tz) == [],
+    )
+    check(
+        "timezone validator mutation accepts Not/AZone",
+        tz_ns["hti5_delayed_timezone_errors"](invalid_tz) == [],
+    )
+    raised_missing = False
+    try:
+        rules.hti5_delayed_label(missing_tz, date(2026, 12, 31))
+    except ValueError:
+        raised_missing = True
+    check(
+        "hti5_delayed_label raises when calendar_timezone is missing",
+        raised_missing,
+    )
+    raised_invalid = False
+    try:
+        rules.hti5_delayed_label(invalid_tz, date(2026, 12, 31))
+    except ValueError:
+        raised_invalid = True
+    check(
+        "hti5_delayed_label raises when calendar_timezone is Not/AZone",
+        raised_invalid,
+    )
+
     src = inspect.getsource(rules.hti5_delayed_label)
     check("date-driven switch is present in hti5_delayed_label", "if visitor < effective:" in src)
 
@@ -168,11 +232,38 @@ def main():
         "regulations page does not hard-code the delayed date in its script",
         "2027-01-01" not in page.split("<script type=\"module\">", 1)[-1],
     )
+    check(
+        "regulations page does not build the delayed label as an HTML string",
+        "function delayedLabelHtml" not in page,
+    )
+    check(
+        "regulations page creates the delayed label with createElement",
+        'document.createElement("p")' in page,
+    )
+    check(
+        "regulations page sets delayed label textContent",
+        "p.textContent = text" in page,
+    )
+    check(
+        "regulations page wraps delayed label calculation in try/catch",
+        "function delayedLabelText" in page and "catch" in page,
+    )
     js = open(
         os.path.join(ROOT, "shared", "hti5-date-gates.js"), encoding="utf-8"
     ).read()
     check("page helper does not hard-code 2027-01-01", "2027-01-01" not in js)
     check("page helper compares visitor to effective_date", "visitor < effective" in js)
+    check(
+        "page helper rejects a missing calendar_timezone",
+        "hti5 delayed calendar_timezone is missing" in js,
+    )
+    vs = open(
+        os.path.join(ROOT, "build", "validate_standards.py"), encoding="utf-8"
+    ).read()
+    check(
+        "build validator calls hti5_delayed_timezone_errors",
+        "hti5_delayed_timezone_errors" in vs,
+    )
 
     print("failed" if failed else "ok", failed)
     return 1 if failed else 0

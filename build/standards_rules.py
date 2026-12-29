@@ -484,15 +484,40 @@ def visitor_calendar_date(when=None, time_zone=None):
 
     CI validators keep utc_today() for HTI5_REMOVAL_DATE and freshness.
     Visitor pages compare this date to the record's effective_date.
+    A missing or invalid calendar_timezone is an error. There is no
+    silent fallback to a default zone.
     """
-    tz_name = time_zone or HTI5_VISITOR_TIMEZONE
+    if time_zone in (None, ""):
+        raise ValueError("hti5 delayed calendar_timezone is missing")
+    try:
+        zone = ZoneInfo(str(time_zone))
+    except Exception as exc:
+        raise ValueError(
+            f"hti5 delayed calendar_timezone is invalid: {time_zone}"
+        ) from exc
     if when is None:
         when = datetime.now(timezone.utc)
     if isinstance(when, datetime):
         if when.tzinfo is None:
             when = when.replace(tzinfo=timezone.utc)
-        return when.astimezone(ZoneInfo(tz_name)).date()
+        return when.astimezone(zone).date()
     return when
+
+
+def hti5_delayed_timezone_errors(record):
+    """Reject a missing or invalid calendar_timezone on the delayed record."""
+    errs = []
+    if not record:
+        return errs
+    tz = record.get("calendar_timezone")
+    if tz in (None, ""):
+        errs.append("HTI5_DELAYED_TIMEZONE_MISSING")
+        return errs
+    try:
+        ZoneInfo(str(tz))
+    except Exception:
+        errs.append(f"HTI5_DELAYED_TIMEZONE_INVALID: {tz}")
+    return errs
 
 
 def hti5_delayed_label(record, when=None):

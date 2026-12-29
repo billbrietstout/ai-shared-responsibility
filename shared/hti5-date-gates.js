@@ -29,16 +29,27 @@
   }
 
   function clockInstant(now) {
-    if (now instanceof Date) return now;
-    if (typeof now === "string" || typeof now === "number") return new Date(now);
-    if (typeof globalThis !== "undefined" && globalThis.__SRF_NOW) {
+    var instant;
+    if (now instanceof Date) {
+      instant = now;
+    } else if (typeof now === "string" || typeof now === "number") {
+      instant = new Date(now);
+    } else if (typeof globalThis !== "undefined" && globalThis.__SRF_NOW) {
       var injected = globalThis.__SRF_NOW;
-      return injected instanceof Date ? injected : new Date(injected);
+      instant = injected instanceof Date ? injected : new Date(injected);
+    } else {
+      instant = new Date();
     }
-    return new Date();
+    if (Number.isNaN(instant.getTime())) {
+      throw new Error("hti5 clock is not a valid date");
+    }
+    return instant;
   }
 
   function visitorCalendarDate(now, timeZone) {
+    if (timeZone == null || timeZone === "") {
+      throw new Error("hti5 delayed calendar_timezone is missing");
+    }
     var instant = clockInstant(now);
     var fmt = new Intl.DateTimeFormat("en-CA", {
       timeZone: timeZone,
