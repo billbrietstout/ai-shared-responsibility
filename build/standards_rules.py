@@ -12,6 +12,7 @@ import json
 import os
 import re
 from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -337,6 +338,11 @@ HTI5_D1 = [
 HTI5_REMAINING = ["SRF-L1-DEV-002", "SRF-L1-HOR-003", "SRF-L3-DEV-001"]
 HTI5_ALL_ELEVEN = HTI5_REMOVED + HTI5_D1
 HTI5_DELAYED_DATE = "2027-01-01"
+HTI5_DELAYED_INSTRUCTIONS = "7, 10, and 12"
+# Visitor-facing delayed-instruction labels use this zone. The served
+# record copies calendar_timezone from build/standards_source_states.json,
+# so page scripts read the zone from data. CI validators keep utc_today().
+HTI5_VISITOR_TIMEZONE = "America/Los_Angeles"
 HTI5_DELAYED_TOKENS = ('170.207(r)',
  '170.207(s)',
  '170.299(c)(3)',
@@ -458,6 +464,48 @@ def load_source_states(root=None):
 def utc_today():
     """Calendar date in Coordinated Universal Time (UTC). Never the local calendar date."""
     return datetime.now(timezone.utc).date()
+
+
+def hti5_delayed_record(state_doc=None, root=None):
+    """Return the Instructions 7, 10, and 12 source record, or None."""
+    if state_doc is None:
+        state_doc, _by_id = load_source_states(root=root)
+    for row in state_doc.get("rows") or []:
+        if row.get("id") != "onc-hti-1":
+            continue
+        for item in row.get("hti5_effective_dates") or []:
+            if item.get("instructions") == HTI5_DELAYED_INSTRUCTIONS:
+                return item
+    return None
+
+
+def visitor_calendar_date(when=None, time_zone=None):
+    """America/Los_Angeles calendar date for visitor-facing HTI-5 labels.
+
+    CI validators keep utc_today() for HTI5_REMOVAL_DATE and freshness.
+    Visitor pages compare this date to the record's effective_date.
+    """
+    tz_name = time_zone or HTI5_VISITOR_TIMEZONE
+    if when is None:
+        when = datetime.now(timezone.utc)
+    if isinstance(when, datetime):
+        if when.tzinfo is None:
+            when = when.replace(tzinfo=timezone.utc)
+        return when.astimezone(ZoneInfo(tz_name)).date()
+    return when
+
+
+def hti5_delayed_label(record, when=None):
+    """Scheduled label before effective_date; in-effect label from that date."""
+    if not record:
+        raise ValueError("hti5 delayed record is missing")
+    visitor = visitor_calendar_date(when, record.get("calendar_timezone"))
+    effective = parse_date(record.get("effective_date"))
+    if effective is None:
+        raise ValueError("hti5 delayed effective_date is missing")
+    if visitor < effective:
+        return record["state_label"]
+    return record["in_effect_label"]
 
 
 def parse_date(value):
