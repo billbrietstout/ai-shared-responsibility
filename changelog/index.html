@@ -115,6 +115,12 @@
         </div>
         <div class="rel__body">
           <div class="rel__entry">
+            <h2 class="rel__title">Verify checks run in four parallel jobs</h2>
+            <p class="rel__desc">
+              Continuous integration now splits the knowledge-layer verify work into four parallel jobs: verify-data, verify-exports, verify-browser-a, and verify-browser-b. A final job named verify waits for all four and fails unless every shard succeeded, including when a shard is canceled or skipped. Python, Node, axe-core, and playwright-core caches are restored on pull requests and saved on pushes to develop. The required check names are unchanged.
+            </p>
+          </div>
+          <div class="rel__entry">
             <h2 class="rel__title">COBIT 2019 URL and date correction, and COBIT and COSO verification</h2>
             <p class="rel__desc">
               Corrected the Control Objectives for Information and Related Technologies (COBIT) 2019 catalog URL to

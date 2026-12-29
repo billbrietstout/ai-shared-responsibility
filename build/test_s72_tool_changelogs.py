@@ -131,7 +131,7 @@ class TestS70VerifyJob(unittest.TestCase):
             code, report = s72.check_s70_in_verify_job(s72.read_text(copy_path))
             self.assertEqual(code, 1, report)
             self.assertIn(
-                "FAIL: verify job has no step command that runs %s." % s72.S70_CMD,
+                "FAIL: no verify shard has a step command that runs %s." % s72.S70_CMD,
                 report,
             )
         finally:
@@ -286,7 +286,7 @@ class TestS70Bypasses(unittest.TestCase):
         code, report = s72.check_s70_in_verify_job(workflow)
         self.assertEqual(code, 1, report)
         self.assertIn(
-            "FAIL: verify job has no step command that runs %s." % s72.S70_CMD,
+            "FAIL: no verify shard has a step command that runs %s." % s72.S70_CMD,
             report,
         )
         return report
@@ -316,7 +316,7 @@ class TestS70Bypasses(unittest.TestCase):
         code, report = s72.check_s70_in_verify_job(workflow)
         self.assertEqual(code, 1, report)
         self.assertIn(
-            "FAIL: verify job step that runs %s is disabled or ignores failure."
+            "FAIL: verify shard step that runs %s is disabled or ignores failure."
             % s72.S70_CMD,
             report,
         )
@@ -328,8 +328,21 @@ class TestS70Bypasses(unittest.TestCase):
         code, report = s72.check_s70_in_verify_job(workflow)
         self.assertEqual(code, 1, report)
         self.assertIn(
-            "FAIL: verify job step that runs %s is disabled or ignores failure."
+            "FAIL: verify shard step that runs %s is disabled or ignores failure."
             % s72.S70_CMD,
+            report,
+        )
+
+    def test_aggregator_omitting_s70_shard_fails(self):
+        workflow = self.original.replace(
+            "needs: [verify-data, verify-exports, verify-browser-a, verify-browser-b]",
+            "needs: [verify-exports, verify-browser-a, verify-browser-b]",
+        )
+        self.assertNotEqual(workflow, self.original)
+        code, report = s72.check_s70_in_verify_job(workflow)
+        self.assertEqual(code, 1, report)
+        self.assertIn(
+            "FAIL: verify aggregator does not list the S70 shard (verify-data) in needs.",
             report,
         )
 

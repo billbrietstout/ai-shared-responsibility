@@ -6,8 +6,9 @@ ignored. The /tools/ hub is not a root. Six paths are excluded with a
 stated reason. Every other landing page is an applicable root and must
 have tools/<root>/changelog/index.html.
 
-Also fails if the verify job in .github/workflows/verify.yml no longer
-runs build/test_s70_opencre_research_page.py.
+Also fails if no verify shard in .github/workflows/verify.yml runs
+build/test_s70_opencre_research_page.py, or if the verify aggregator does
+not list that shard in needs.
 """
 from __future__ import annotations
 
@@ -33,6 +34,12 @@ EXCLUSIONS = {
 S70_TEST_REL = "build/test_s70_opencre_research_page.py"
 S70_CMD = "python3 " + S70_TEST_REL
 VERIFY_WORKFLOW_REL = os.path.join(".github", "workflows", "verify.yml")
+SHARD_JOB_IDS = (
+    "verify-data",
+    "verify-exports",
+    "verify-browser-a",
+    "verify-browser-b",
+)
 COMPONENTS_REL = os.path.join("shared", "components.js")
 STEP_START_RE = re.compile(r"^      - ")
 STEP_KEY_RE = re.compile(r"^        ([A-Za-z0-9_-]+):\s*(.*)$")
@@ -348,31 +355,75 @@ def step_ignores_or_skips(step: dict) -> bool:
     return flag in ("true", "yes")
 
 
+def parse_job_needs(job_body: str) -> list[str]:
+    match = re.search(r"(?m)^    needs:\s*\[([^\]]*)\]", job_body)
+    if match:
+        return [part.strip() for part in match.group(1).split(",") if part.strip()]
+    names = []
+    in_needs = False
+    for line in job_body.splitlines():
+        if re.match(r"^    needs:\s*$", line):
+            in_needs = True
+            continue
+        if in_needs:
+            item = re.match(r"^      - (.+)$", line)
+            if item:
+                names.append(item.group(1).strip())
+            else:
+                break
+    return names
+
+
 def check_s70_in_verify_job(workflow_text: str) -> tuple[int, str]:
     bodies = github_job_bodies(workflow_text)
     if "verify" not in bodies:
         return 1, "FAIL: .github/workflows/verify.yml has no verify job.\n"
-    steps = parse_job_steps(bodies["verify"])
-    found_active = False
-    found_skipped = False
-    for step in steps:
-        if not any(run_line_is_s70_cmd(line) for line in step["run"]):
+    found_active = []
+    found_skipped = []
+    for shard in SHARD_JOB_IDS:
+        if shard not in bodies:
             continue
-        if step_ignores_or_skips(step):
-            found_skipped = True
-        else:
-            found_active = True
-    if found_active:
-        return 0, "PASS: verify job runs %s.\n" % S70_CMD
-    if found_skipped:
+        steps = parse_job_steps(bodies[shard])
+        for step in steps:
+            if not any(run_line_is_s70_cmd(line) for line in step["run"]):
+                continue
+            if step_ignores_or_skips(step):
+                found_skipped.append(shard)
+            else:
+                found_active.append(shard)
+    unique = []
+    for shard in found_active:
+        if shard not in unique:
+            unique.append(shard)
+    if not unique:
+        if found_skipped:
+            return (
+                1,
+                "FAIL: verify shard step that runs %s is disabled or ignores failure.\n"
+                % S70_CMD,
+            )
         return (
             1,
-            "FAIL: verify job step that runs %s is disabled or ignores failure.\n"
-            % S70_CMD,
+            "FAIL: no verify shard has a step command that runs %s.\n" % S70_CMD,
+        )
+    if len(unique) != 1:
+        return (
+            1,
+            "FAIL: %s runs in more than one verify shard: %s.\n"
+            % (S70_CMD, ", ".join(unique)),
+        )
+    shard = unique[0]
+    needs = parse_job_needs(bodies["verify"])
+    if shard not in needs:
+        return (
+            1,
+            "FAIL: verify aggregator does not list the S70 shard (%s) in needs.\n"
+            % shard,
         )
     return (
-        1,
-        "FAIL: verify job has no step command that runs %s.\n" % S70_CMD,
+        0,
+        "PASS: verify shard %s runs %s and aggregator lists it in needs.\n"
+        % (shard, S70_CMD),
     )
 
 
@@ -461,7 +512,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--workflow-only",
         action="store_true",
-        help="Run only the verify-job S70 test check.",
+        help="Run only the verify-shard S70 test check.",
     )
     args = parser.parse_args(argv)
     repo_root = os.path.abspath(args.repo_root)

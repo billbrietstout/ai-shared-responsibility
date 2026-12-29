@@ -350,14 +350,17 @@ python3 build/render_nist_sp2400_101.py --check
 ## Continuous integration
 
 `.github/workflows/verify.yml` runs on every push to `develop`/`main` and on
-pull requests. `.github/workflows/validate-principles.yml` runs on every push
+pull requests. Check steps run in four parallel jobs (`verify-data`,
+`verify-exports`, `verify-browser-a`, `verify-browser-b`). A final job named
+`verify` waits for those shards and fails unless each one succeeded.
+`.github/workflows/validate-principles.yml` runs on every push
 and pull request to `develop` and `main`, with no path filter. Its jobs are
 `validate-principles` (catalog rules) and `whitepapers-fixture` (the fixture
 matches the monitor export, and the fixture `updated` date is not more than
 14 days old). Require both jobs, plus `verify`, in branch protection.
 See [`docs/monitor-data-flow.md`](../docs/monitor-data-flow.md).
 
-`verify.yml` runs:
+`verify.yml` shards run:
 
 1. `generate_knowledge_layer.py --check` (structural parse)
 2. `render_nist_sp2400_101.py --check` (NIST SP 2400-101 page and figure files match the Markdown source)
