@@ -1239,11 +1239,49 @@ def discovery_checks(schema):
     check("developers page explains preview runs additional checks", "additional checks" in dev)
 
     llms = (ROOT / "llms.txt").read_text(encoding="utf-8").splitlines()
-    check("llms.txt line 91 preview sentence", "You can preview a deployment context file before using its confirmed facts to create new answers. Context files use schema version 1.1." in llms[90])
-    check("llms.txt line 101 preview sentence", "You can preview a deployment context file before using its confirmed facts to create a new threat model. Context files use schema version 1.1." in llms[100])
-    check("llms.txt line 91 keeps download sentence", "The wizard can download a deployment context file." in llms[90])
-    check("llms.txt line 101 keeps download sentence", "The tool can download a deployment context file." in llms[100])
-    check("llms.txt does not reintroduce a later-change sentence on 91/101", all("waits for a later change" not in llms[i] for i in (90, 100)))
+
+    def llms_tool_line(landing_url):
+        needle = landing_url.rstrip("/") + "/)"
+        in_tools = False
+        for line in llms:
+            if line.strip() == "## Tools":
+                in_tools = True
+                continue
+            if in_tools and line.startswith("## "):
+                break
+            if in_tools and needle in line:
+                return line
+        return ""
+
+    regulation_discovery_line = llms_tool_line(
+        "https://aisharedresponsibility.com/tools/regulation-discovery/"
+    )
+    threat_model_line = llms_tool_line(
+        "https://aisharedresponsibility.com/tools/threat-model/"
+    )
+    check(
+        "llms.txt regulation-discovery preview sentence",
+        "You can preview a deployment context file before using its confirmed facts to create new answers. Context files use schema version 1.1."
+        in regulation_discovery_line,
+    )
+    check(
+        "llms.txt threat-model preview sentence",
+        "You can preview a deployment context file before using its confirmed facts to create a new threat model. Context files use schema version 1.1."
+        in threat_model_line,
+    )
+    check(
+        "llms.txt regulation-discovery keeps download sentence",
+        "The wizard can download a deployment context file." in regulation_discovery_line,
+    )
+    check(
+        "llms.txt threat-model keeps download sentence",
+        "The tool can download a deployment context file." in threat_model_line,
+    )
+    check(
+        "llms.txt does not reintroduce a later-change sentence on those tool entries",
+        "waits for a later change" not in regulation_discovery_line
+        and "waits for a later change" not in threat_model_line,
+    )
 
     for rel in (
         "shared/deployment-context.js",

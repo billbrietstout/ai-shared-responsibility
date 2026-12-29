@@ -155,7 +155,7 @@ class SiteFooter extends HTMLElement {
 
     const links = FOOTER_LINKS.map((link) => {
       const external = link.external
-        ? ' target="_blank" rel="noopener"'
+        ? ' target="_blank" rel="noopener noreferrer"'
         : "";
       return `<a href="${link.href}"${external}>${link.label}</a>`;
     }).join("");

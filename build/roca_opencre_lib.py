@@ -1168,12 +1168,26 @@ CSV_COLUMNS = (
 CSV_LIST_SEP = "|"
 
 
+_FORMULA_START = frozenset("=+-@")
+
+
+def csv_cell_needs_formula_guard(text: str) -> bool:
+    """True when a spreadsheet would treat the cell as a formula."""
+    if text.startswith("\t") or text.startswith("\r"):
+        return True
+    stripped = text.lstrip(" \t\r\n")
+    return bool(stripped) and stripped[0] in _FORMULA_START
+
+
 def csv_cell(value) -> str:
     if value is None:
         return ""
     if isinstance(value, bool):
         return "true" if value else "false"
-    return str(value)
+    text = str(value)
+    if csv_cell_needs_formula_guard(text):
+        return "'" + text
+    return text
 
 
 def aligned_anchor_fields(mapping: dict | None) -> tuple[str, str, str]:
