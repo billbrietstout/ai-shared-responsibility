@@ -32,7 +32,12 @@
       .rag-filters label { display: flex; align-items: center; gap: 6px; color: var(--slate-600); }
       .rag-filters select { font: inherit; padding: 4px 8px; border: 1px solid var(--slate-300); border-radius: var(--radius-md); }
       .rag-examples { font-size: var(--text-sm); color: var(--slate-600); margin-bottom: var(--sp-6); line-height: 1.8; }
-      .rag-examples a { color: var(--cosai-blue); text-decoration: none; margin-right: var(--sp-3); }
+      .rag-examples a, .rag-examples button {
+        color: var(--cosai-blue); text-decoration: none; margin-right: var(--sp-3);
+      }
+      .rag-examples button {
+        background: none; border: none; padding: 0; font: inherit; cursor: pointer;
+      }
       .rag-meta {
         display: flex; flex-wrap: wrap; gap: var(--sp-4); align-items: center;
         padding: var(--sp-4); background: var(--slate-50); border: 1px solid var(--slate-200);
@@ -120,6 +125,7 @@
          llm:meta markers and llm:concepts so inject_page_metadata.py leaves this
          standalone NIST corpus alone (same contract as /nist/ TACIP). -->
     <meta name="llm:type" content="tool" />
+    <script src="/shared/strip-query-q.js"></script>
     <script src="/shared/analytics.js"></script>
     <script type="module" src="/shared/components.js"></script>
   </head>
@@ -149,11 +155,10 @@
           See <a href="sources/ATTRIBUTION.md">attribution</a>.
         </p>
 
-        <form class="rag-form" id="rag-form" role="search">
+        <form class="rag-form" id="rag-form" role="search" action="#" method="get">
           <input
             type="search"
             id="rag-q"
-            name="q"
             placeholder="e.g. human oversight for generative AI chatbots"
             aria-label="Retrieval query"
             autocomplete="off"

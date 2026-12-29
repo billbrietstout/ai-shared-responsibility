@@ -239,6 +239,11 @@ jobs:
       - name: No analytics on /llm/test/
         run: python3 scripts/check_llm_test_no_analytics.py
 
+      - name: Query-string privacy (S71)
+        run: |
+          python3 build/test_s71_query_privacy.py
+          python3 build/check_s71_query_privacy.py --repo-root .
+
       - name: OpenCRE catalog schema, license gate, and determinism
         run: |
           python3 -m pip install "jsonschema>=4.0"
@@ -256,6 +261,9 @@ jobs:
 
       - name: Site tool patterns (S40)
         run: node scripts/test_site_tool_patterns.js
+
+      - name: Typed search stays off the address bar (S71)
+        run: node scripts/test_s71_query_privacy.js
 
       - name: Stress Test evaluation mode (S43 / CT-06)
         run: node scripts/test_s43_ct06_stress.js

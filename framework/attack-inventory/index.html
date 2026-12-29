@@ -513,6 +513,7 @@
     <meta name="llm:canonical-id" content="srf.page.framework-attack-inventory" />
     <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.data.attack-inventory, srf.data.threats" />
     <!-- /llm:meta -->
+    <script src="/shared/strip-query-q.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -4455,8 +4456,10 @@
         const fTopic = document.getElementById("f-topic");
         const fText = document.getElementById("f-text");
         const fClear = document.getElementById("f-clear");
-        const params = new URLSearchParams(location.search);
-        if (params.get("q")) fText.value = params.get("q");
+        const incomingQ = (typeof window.__srfIncomingQ === "string")
+          ? window.__srfIncomingQ
+          : (new URLSearchParams(location.search).get("q") || "");
+        if (incomingQ) fText.value = incomingQ;
         try {
           const [invRes, thrRes] = await Promise.all([
             fetch("/data/attack-inventory.json"),
@@ -4472,13 +4475,6 @@
           const topics = [...new Set(entries.flatMap((e) => e.topics))].sort((a, b) => a.localeCompare(b));
           fTopic.insertAdjacentHTML("beforeend", topics.map((t) => "<option value=\"" + esc(t) + "\">" + esc(t) + "</option>").join(""));
 
-          const syncQuery = () => {
-            const url = new URL(location.href);
-            const q = fText.value.trim();
-            if (q) url.searchParams.set("q", q);
-            else url.searchParams.delete("q");
-            history.replaceState(null, "", url);
-          };
           const openRow = (id) => {
             const rowEl = document.getElementById(id);
             if (!rowEl) return false;
@@ -4515,8 +4511,6 @@
             if (firstDraw) {
               firstDraw = false;
               revealFromUrl();
-            } else {
-              syncQuery();
             }
           };
           [fScope, fTopic].forEach((el) => el.addEventListener("change", draw));
