@@ -263,15 +263,80 @@ async function measureLayout(page, width) {
     const names = Array.from(document.querySelectorAll("#download-cards a[download]")).map(function (el) {
       return el.getAttribute("aria-label");
     });
+    const standaloneSels = [
+      '#how-to-read a.s80-standalone[href="#public-check"]',
+      '#research-findings a.s80-standalone[href="#reviewer-disclosure"]',
+      '#important-limits a.s80-standalone[href="#limitations"]'
+    ];
+    const standalone = standaloneSels.map(function (sel) {
+      const el = document.querySelector(sel);
+      if (!el) return { sel: sel, missing: true };
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      return {
+        sel: sel,
+        missing: false,
+        h: r.height,
+        w: r.width,
+        display: s.display,
+        marginTop: parseFloat(s.marginTop) || 0,
+        marginBottom: parseFloat(s.marginBottom) || 0,
+        text: (el.innerText || "").replace(/\s+/g, " ")
+      };
+    });
     return {
       overflow: overflow,
       small: small,
       gpt: gpt,
       cre: cre,
       regions: regions,
-      names: names
+      names: names,
+      standalone: standalone
     };
   }, width <= 390);
+}
+
+function focusLooksVisible(style) {
+  const outlineOk = style.outlineStyle && style.outlineStyle !== "none" && parseFloat(style.outlineWidth) >= 2;
+  const shadow = style.boxShadow || "";
+  const ringOk = /0px 0px 0px 3px/.test(shadow) && !/^rgba\(0,\s*0,\s*0,\s*0\)/.test(shadow);
+  return !!(outlineOk || ringOk);
+}
+
+async function measureButtonFocus(page) {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.locator("body").click({ position: { x: 4, y: 4 } });
+  const wanted = {
+    "Download JSON": false,
+    "Download CSV": false,
+    "Download metrics JSON": false,
+    "New to AI systems security? Start here": false,
+    "Tools & Explorers": false
+  };
+  const found = [];
+  for (let i = 0; i < 30; i += 1) {
+    await page.keyboard.press("Tab");
+    const info = await page.evaluate(function () {
+      const el = document.activeElement;
+      if (!el) return null;
+      const s = getComputedStyle(el);
+      return {
+        text: (el.innerText || "").replace(/\s+/g, " ").trim(),
+        outlineStyle: s.outlineStyle,
+        outlineWidth: s.outlineWidth,
+        boxShadow: s.boxShadow,
+        cls: (el.className || "").toString()
+      };
+    });
+    if (!info) continue;
+    Object.keys(wanted).forEach(function (label) {
+      if (info.text === label || info.text.indexOf(label) === 0) {
+        wanted[label] = focusLooksVisible(info);
+        found.push({ label: label, style: info, visible: wanted[label] });
+      }
+    });
+  }
+  return { wanted: wanted, found: found };
 }
 
 async function run() {
@@ -477,6 +542,17 @@ async function run() {
           layout.small.length === 0,
           JSON.stringify(layout.small)
         );
+        const standaloneOk = layout.standalone.every(function (item) {
+          return !item.missing
+            && item.h + 0.5 >= 44
+            && item.marginTop + 0.01 >= 8
+            && item.marginBottom + 0.01 >= 8;
+        });
+        check(
+          "A07 standalone limits links are 44px with 8px spacing at " + width,
+          standaloneOk,
+          JSON.stringify(layout.standalone)
+        );
       }
       const gptBreaks = layout.gpt.filter(function (hit) { return hit.lines > 1 && !hit.inTable; });
       const creBreaks = layout.cre.filter(function (hit) { return hit.lines > 1 && !hit.inTable; });
@@ -500,6 +576,12 @@ async function run() {
         );
       }
     }
+
+    const focus = await measureButtonFocus(shot);
+    const focusLabels = Object.keys(focus.wanted);
+    focusLabels.forEach(function (label) {
+      check("A10 keyboard focus is visible on " + label, focus.wanted[label] === true, JSON.stringify(focus.found.filter(function (row) { return row.label === label; })));
+    });
 
     const dev390 = await shotCtx.newPage();
     await dev390.setViewportSize({ width: 390, height: 844 });

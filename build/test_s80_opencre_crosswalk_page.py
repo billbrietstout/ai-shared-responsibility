@@ -397,6 +397,36 @@ def assert_structure(root: str) -> None:
     )
     check("A07 download buttons are 44px tall", ".s70-download .btn { min-height: 44px; }" in page)
     check("A07 appendix summaries are 44px tall", "#technical-appendix > details > summary" in page and "min-height: 44px;" in page)
+    check(
+        "A07 Check the published data is standalone",
+        'id="how-to-read"' in page
+        and 'class="s80-standalone" href="#public-check">Check the published data</a>' in page,
+    )
+    check(
+        "A07 Read the reviewer disclosure is standalone",
+        'class="s80-standalone" href="#reviewer-disclosure">Read the reviewer disclosure</a>' in page,
+    )
+    check(
+        "A07 Full limitations and scope is standalone",
+        'id="important-limits"' in page
+        and 'class="s80-standalone" href="#limitations">Full limitations and scope</a>' in page,
+    )
+    check(
+        "A07 C17 limitations link stays in-sentence",
+        'listed in <a href="#appendix-limitations">Full limitations and scope</a>' in page,
+    )
+    check("A07 standalone phone CSS is block-level", "a.s80-standalone" in page and "display: flex;" in page)
+    check("A07 standalone phone CSS has 8px spacing", "a.s80-standalone {\n          margin-top: 8px;\n          margin-bottom: 8px;" in page)
+    check(
+        "A10 download buttons have page-local focus-visible",
+        "#download-cards a.btn:focus-visible" in page
+        and "outline: 3px solid var(--fill-blue);" in page
+        and "box-shadow: var(--focus-ring);" in page,
+    )
+    check(
+        "A10 header CTA buttons have page-local focus-visible",
+        "site-nav .nav__cta a.btn:focus-visible" in page,
+    )
     check("A08 main overflow is visible", "main.page-body" in page and "overflow-x: visible;" in page)
     check("A09 ordinary table cells do not break words", ".s70-table th,\n      .s70-table td {\n        overflow-wrap: normal;\n        word-break: normal;\n      }" in page)
     check("A09 CRE identifier stays on one line", ".s80-cre-id { white-space: nowrap; }" in page)
@@ -579,6 +609,36 @@ def assert_mutations(root: str) -> None:
         check(
             "mutation privacy disclosure fails when the new sentence is removed",
             PRIVACY not in read(scratch, PAGE_REL) and OLD_PRIVACY in read(scratch, PAGE_REL),
+        )
+        mutated_standalone = page.replace('class="s80-standalone" href="#public-check"', 'href="#public-check"', 1)
+        mutated_standalone = mutated_standalone.replace(
+            'class="s80-standalone" href="#reviewer-disclosure"',
+            'href="#reviewer-disclosure"',
+            1,
+        )
+        mutated_standalone = mutated_standalone.replace(
+            'class="s80-standalone" href="#limitations"',
+            'href="#limitations"',
+            1,
+        )
+        open(os.path.join(scratch, PAGE_REL), "w", encoding="utf-8").write(mutated_standalone)
+        mutated_page = read(scratch, PAGE_REL)
+        check(
+            "mutation standalone 44px class fails when the three links lose s80-standalone",
+            'class="s80-standalone" href="#public-check"' not in mutated_page
+            and 'class="s80-standalone" href="#reviewer-disclosure"' not in mutated_page
+            and 'class="s80-standalone" href="#limitations"' not in mutated_page,
+        )
+        open(os.path.join(scratch, PAGE_REL), "w", encoding="utf-8").write(page)
+        mutated_focus = page.replace(
+            "#download-cards a.btn:focus-visible,\n      site-nav .nav__cta a.btn:focus-visible {",
+            "/* focus-visible removed */ .s80-no-focus {",
+            1,
+        )
+        open(os.path.join(scratch, PAGE_REL), "w", encoding="utf-8").write(mutated_focus)
+        check(
+            "mutation focus-visible fails when the page-local button ring is removed",
+            "#download-cards a.btn:focus-visible" not in read(scratch, PAGE_REL),
         )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

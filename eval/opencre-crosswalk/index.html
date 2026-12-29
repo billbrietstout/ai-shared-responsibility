@@ -115,6 +115,13 @@
         -webkit-overflow-scrolling: touch;
       }
       .s70-scroll:focus-visible { box-shadow: var(--focus-ring); }
+      #download-cards a.btn:focus-visible,
+      site-nav .nav__cta a.btn:focus-visible {
+        outline: 3px solid var(--fill-blue);
+        outline-offset: 2px;
+        box-shadow: var(--focus-ring);
+        transition: background 0.12s, color 0.12s;
+      }
       .s70-table code {
         overflow-wrap: anywhere;
         word-break: break-all;
@@ -327,15 +334,19 @@
         #on-this-page a,
         #appendix-index a,
         #related-resources a,
-        #downloads a.s80-standalone,
+        a.s80-standalone,
         #download-cards a[href="/schemas/roca-opencre-crosswalk.schema.json"],
         header.page-hero .s70-breadcrumb a,
         main#main details > summary {
           min-height: 44px;
           min-width: 44px;
-          display: inline-flex;
+          display: flex;
           align-items: center;
           box-sizing: border-box;
+        }
+        a.s80-standalone {
+          margin-top: 8px;
+          margin-bottom: 8px;
         }
         #technical-appendix > details > summary {
           display: flex;
@@ -555,7 +566,7 @@
           <dd>The control requires each AI system user to read and acknowledge the acceptable use policy. The CRE covers security awareness training. Acknowledgment of a use policy is one awareness activity, so the topics overlap but neither contains the other.</dd>
         </dl>
         <p class="s70-copy">This is the site's reviewed interpretation. It does not mean the requirements are equivalent or that using the CRE establishes compliance.</p>
-        <p class="s70-copy"><a href="#public-check">Check the published data</a></p>
+        <p class="s70-copy"><a class="s80-standalone" href="#public-check">Check the published data</a></p>
       </section>
 
       <section id="research-findings" class="s70-section-anchor">
@@ -564,14 +575,14 @@
           <span class="badge s70-badge s70-badge--historical" data-status-scope="historical">Historical experiment, December 26, 2026</span>
         </h2>
         <p class="s70-copy">In a test on December 26, 2026, the stored list of automated suggestions found 83 of the 252 links that reviewers kept and missed 169. Reviewers still needed to check the suggestions. The automated method in this test suggested candidates for all 27 records reviewers judged to have no suitable match (27 of 27). Reviewers saw the candidate queue, so the reviewed reference links are not independent of that queue.</p>
-        <p class="s70-copy"><a href="#reviewer-disclosure">Read the reviewer disclosure</a></p>
+        <p class="s70-copy"><a class="s80-standalone" href="#reviewer-disclosure">Read the reviewer disclosure</a></p>
         <p class="s70-copy">The data use OpenCRE version 3.0.4, as captured on December 26, 2026. If the links used to check the experiment change, the experiment must be run again. Its historical results remain labeled as historical.</p>
       </section>
 
       <section id="important-limits" class="s70-section-anchor">
         <h2 class="section__title">Important limits</h2>
         <p class="s70-copy">This crosswalk is not an official statement or a compliance assessment, and it does not determine who is accountable. Each link runs from a site obligation or control to an OpenCRE requirement or topic. Not all records have been reviewed. A record without a link has not necessarily failed as a control. The source snapshot and regulations can change. A link is not verified merely because its source cites a matching section. The research results above come from the historical experiment and do not establish results for future data or methods.</p>
-        <p class="s70-copy"><a href="#limitations">Full limitations and scope</a></p>
+        <p class="s70-copy"><a class="s80-standalone" href="#limitations">Full limitations and scope</a></p>
       </section>
 
       <section id="technical-appendix" class="s70-section-anchor">
