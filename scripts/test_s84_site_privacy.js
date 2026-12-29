@@ -182,13 +182,54 @@ function isGoat(url) {
   }
 }
 
-function leakIn(url, values) {
-  const text = String(url || "");
-  if (text.indexOf("?") !== -1 && isGoat(text)) return "query";
-  for (let i = 0; i < values.length; i += 1) {
-    if (values[i] && text.indexOf(values[i]) !== -1) return values[i];
+const COUNT_HOST = "aisharedresponsibility.goatcounter.com";
+// Vendored shared/vendor/goatcounter-count.js get_data() fields: p, r, t, e, s, b, q.
+// url() then adds rnd. bind_events may set ns via no_session. This site never
+// sends q. Allowlisted keys on a /count request:
+const COUNT_KEYS = ["p", "r", "t", "e", "s", "b", "rnd", "ns"];
+
+function isCountUrl(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.hostname === COUNT_HOST && parsed.pathname.replace(/\/+$/, "") === "/count";
+  } catch (err) {
+    return false;
   }
-  return "";
+}
+
+function originOf(url) {
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol + "//" + parsed.host;
+  } catch (err) {
+    return "";
+  }
+}
+
+function inspectCountUrl(url) {
+  const problems = [];
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch (err) {
+    return ["unparseable"];
+  }
+  if (parsed.hostname !== COUNT_HOST) problems.push("host");
+  if (parsed.pathname.replace(/\/+$/, "") !== "/count") problems.push("path");
+  if (parsed.hash) problems.push("hash");
+  const p = parsed.searchParams.get("p");
+  if (p == null || p.charAt(0) !== "/" || p.indexOf("?") !== -1 || p.indexOf("#") !== -1) {
+    problems.push("p=" + String(p));
+  }
+  const r = parsed.searchParams.get("r") || "";
+  if (r && r !== originOf(r)) problems.push("r=" + r);
+  if (parsed.searchParams.has("q")) problems.push("q");
+  const keys = [];
+  parsed.searchParams.forEach(function (_value, key) { keys.push(key); });
+  keys.forEach(function (key) {
+    if (COUNT_KEYS.indexOf(key) === -1) problems.push("key=" + key);
+  });
+  return problems;
 }
 
 async function runPage(browser, origin, spec) {
@@ -227,9 +268,19 @@ async function runPage(browser, origin, spec) {
   });
 
   const start = origin + spec.path + (spec.query || "");
-  await page.goto(start, { waitUntil: "networkidle", timeout: 60000 });
+  // Referrer is required so a broken originOnly() cannot hide behind empty r.
+  await page.goto(start, {
+    waitUntil: "networkidle",
+    timeout: 60000,
+    referer: origin + "/about/"
+  });
   if (spec.ready) {
     await page.waitForSelector(spec.ready, { timeout: 60000 });
+  }
+  if (!spec.noAnalytics) {
+    await page.waitForFunction(function () {
+      return window.goatcounter && typeof window.goatcounter.count === "function";
+    }, { timeout: 15000 });
   }
   await page.waitForTimeout(400);
 
@@ -266,30 +317,127 @@ async function runPage(browser, origin, spec) {
   check(spec.name + " reload keeps the query string empty", afterReload.search === "", afterReload.search);
 
   const onPageRequests = requests.slice();
+  const onPageCounts = onPageRequests.filter(function (req) { return isCountUrl(req.url); });
+  const onPageBeacons = beacons.filter(isCountUrl);
   if (spec.noAnalytics) {
     const goat = onPageRequests.filter(function (req) {
       return isGoat(req.url) || req.url.indexOf("/shared/analytics.js") !== -1;
     });
     check(spec.name + " loads no analytics", goat.length === 0, JSON.stringify(goat.slice(0, 5)));
+    check(spec.name + " sends no GoatCounter /count", onPageCounts.length === 0 && onPageBeacons.length === 0);
+  } else {
+    check(
+      spec.name + " sends at least 1 GoatCounter /count",
+      onPageCounts.length + onPageBeacons.length >= 1,
+      "counts=" + onPageCounts.length + " beacons=" + onPageBeacons.length
+    );
   }
 
-  const next = origin + "/about/";
-  await page.goto(next, { waitUntil: "networkidle", timeout: 60000 });
+  await page.evaluate(function () { location.assign("/about/"); });
+  await page.waitForURL("**/about/**", { timeout: 60000 });
+  await page.waitForLoadState("networkidle");
   await page.waitForTimeout(300);
 
   const values = [MARKER, spec.selected].filter(Boolean);
   const leaks = [];
+  const countSeen = [];
   requests.concat(beacons.map(function (url) { return { url: url }; })).forEach(function (req) {
     if (!isGoat(req.url) && req.url.indexOf("goatcounter") === -1 && req.url.indexOf("gc.zgo.at") === -1) return;
-    const hit = leakIn(req.url, values);
-    if (hit) leaks.push(req.url);
+    if (isCountUrl(req.url)) {
+      countSeen.push(req.url);
+      const problems = inspectCountUrl(req.url);
+      if (problems.length) leaks.push(req.url + " " + problems.join(","));
+      values.forEach(function (v) {
+        let parsed;
+        try { parsed = new URL(req.url); } catch (err) { parsed = null; }
+        if (!parsed) return;
+        const p = parsed.searchParams.get("p") || "";
+        const r = parsed.searchParams.get("r") || "";
+        if (p.indexOf(v) !== -1 || r.indexOf(v) !== -1) leaks.push("selected " + v + " in " + req.url);
+      });
+    } else {
+      values.forEach(function (v) {
+        if (v && req.url.indexOf(v) !== -1) leaks.push(req.url);
+      });
+    }
     const referrer = (req.headers && (req.headers.referer || req.headers.referrer)) || "";
-    if (referrer.indexOf("?") !== -1 || values.some(function (v) { return v && referrer.indexOf(v) !== -1; })) {
+    if (values.some(function (v) { return v && referrer.indexOf(v) !== -1; })) {
       leaks.push("referrer " + referrer);
     }
   });
   check(spec.name + " analytics never carries query or selected values", leaks.length === 0, leaks.join(" | "));
+  countSeen.forEach(function (url, i) {
+    const problems = inspectCountUrl(url);
+    check(spec.name + " /count " + i + " fields are sanitized", problems.length === 0, problems.join(",") + " " + url);
+  });
 
+  await page.close();
+  await ctx.close();
+}
+
+async function testWrapTransport(browser, origin) {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  const requests = [];
+  await page.route("**/*", async function (route) {
+    const url = route.request().url();
+    requests.push(url);
+    if (isGoat(url)) return route.abort();
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname !== HOST && parsed.hostname !== "127.0.0.1") return route.abort();
+    } catch (err) {
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto(origin + "/about/", {
+    waitUntil: "networkidle",
+    timeout: 60000,
+    referer: origin + "/"
+  });
+  await page.waitForFunction(function () {
+    return window.goatcounter && typeof window.goatcounter.count === "function" &&
+      navigator.sendBeacon !== undefined;
+  }, { timeout: 15000 });
+  await page.waitForTimeout(400);
+  const before = requests.slice();
+  const dirty = "https://" + COUNT_HOST + "/count?p=/about/?secret=1";
+  await page.evaluate(function (url) {
+    navigator.sendBeacon(url);
+  }, dirty);
+  await page.waitForTimeout(300);
+  const afterDirty = requests.slice(before.length);
+  const dirtyHit = afterDirty.filter(function (url) {
+    return url.indexOf("secret=1") !== -1 || url.indexOf("p=/about/?secret") !== -1;
+  });
+  check(
+    "wrapTransport blocks sendBeacon of a /count URL with p containing a query",
+    dirtyHit.length === 0,
+    JSON.stringify(dirtyHit)
+  );
+
+  await page.evaluate(function () {
+    history.replaceState(null, "", location.pathname + "?secret=1");
+    window.goatcounter.count();
+  });
+  await page.waitForTimeout(400);
+  const afterPlant = requests.slice(before.length);
+  const plantedCounts = afterPlant.filter(isCountUrl);
+  const plantedOk = plantedCounts.filter(function (url) {
+    const problems = inspectCountUrl(url);
+    let parsed;
+    try { parsed = new URL(url); } catch (err) { return false; }
+    return problems.length === 0 && parsed.searchParams.get("p") === "/about/";
+  });
+  const plantedDirty = plantedCounts.filter(function (url) {
+    return url.indexOf("secret=1") !== -1;
+  });
+  check(
+    "count after a planted query still sends a bare path",
+    plantedOk.length >= 1 && plantedDirty.length === 0,
+    JSON.stringify(plantedCounts)
+  );
   await page.close();
   await ctx.close();
 }
@@ -309,12 +457,22 @@ async function testClaimsContradiction(browser, origin) {
     }
     return route.continue();
   });
-  await page.goto(origin + "/about/", { waitUntil: "networkidle", timeout: 60000 });
+  await page.goto(origin + "/about/", {
+    waitUntil: "networkidle",
+    timeout: 60000,
+    referer: origin + "/"
+  });
   const text = await page.evaluate(function () { return document.body.innerText; });
   const loadedAnalytics = requests.some(function (url) {
     return url.indexOf("/shared/analytics.js") !== -1 || url.indexOf("goatcounter") !== -1;
   });
   check("about page loads analytics", loadedAnalytics);
+  const aboutCounts = requests.filter(isCountUrl);
+  check("about page sends at least 1 GoatCounter /count", aboutCounts.length >= 1, JSON.stringify(aboutCounts.slice(0, 3)));
+  aboutCounts.forEach(function (url, i) {
+    const problems = inspectCountUrl(url);
+    check("about /count " + i + " fields are sanitized", problems.length === 0, problems.join(",") + " " + url);
+  });
   check("about page does not claim it collects no visitor data", text.indexOf("This page collects no visitor data.") === -1);
   await page.close();
   await ctx.close();
@@ -424,6 +582,7 @@ async function main() {
     for (let i = 0; i < PAGES.length; i += 1) {
       await runPage(browser, origin, PAGES[i]);
     }
+    await testWrapTransport(browser, origin);
     await testClaimsContradiction(browser, origin);
     await testPrefixExclusion(browser, origin);
   } finally {

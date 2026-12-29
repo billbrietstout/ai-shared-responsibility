@@ -52,9 +52,9 @@
       var host = parsed.hostname || "";
       return (
         host === "goatcounter.com" ||
-        host.slice(-15) === ".goatcounter.com" ||
+        host.endsWith(".goatcounter.com") ||
         host === "gc.zgo.at" ||
-        host.slice(-7) === ".zgo.at"
+        host.endsWith(".zgo.at")
       );
     } catch (err) {
       return false;
