@@ -380,6 +380,28 @@ def assert_structure(root: str) -> None:
     check("A05 appendix summaries are h3", page.count("<summary><h3>") == 5)
     check("A07 JSON download describedby", 'aria-describedby="json-download-description json-download-caveat"' in page)
     check("A07 JSON schema visible label", ">JSON schema</a>" in page)
+    check(
+        "A07 CSV accessible name",
+        'aria-label="Download CSV, flat crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.csv"'
+        in element_html(page, "download-cards"),
+    )
+    check(
+        "A07 JSON accessible name",
+        'aria-label="Download JSON, full crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.json"'
+        in element_html(page, "download-cards"),
+    )
+    check(
+        "A07 metrics accessible name",
+        'aria-label="Download metrics JSON, historical experiment, December 26, 2026, roca-opencre-retrieval-experiment.json"'
+        in element_html(page, "download-cards"),
+    )
+    check("A07 download buttons are 44px tall", ".s70-download .btn { min-height: 44px; }" in page)
+    check("A07 appendix summaries are 44px tall", "#technical-appendix > details > summary" in page and "min-height: 44px;" in page)
+    check("A08 main overflow is visible", "main.page-body" in page and "overflow-x: visible;" in page)
+    check("A09 ordinary table cells do not break words", ".s70-table th,\n      .s70-table td {\n        overflow-wrap: normal;\n        word-break: normal;\n      }" in page)
+    check("A09 CRE identifier stays on one line", ".s80-cre-id { white-space: nowrap; }" in page)
+    check("A09 long identifiers may wrap", ".s80-breakable {\n        overflow-wrap: anywhere;\n        word-break: normal;\n      }" in page)
+    check("A10 ten table regions have tabindex", page.count('class="table-scroll s70-scroll" tabindex="0" role="region"') == 10, str(page.count('class="table-scroll s70-scroll" tabindex="0" role="region"')))
     stats = element_html(page, "live-status")
     order = [eid for eid, _, _ in STAT_LABELS]
     positions = [stats.find(f'id="{eid}"') for eid in order]

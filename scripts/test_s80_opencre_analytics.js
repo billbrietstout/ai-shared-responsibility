@@ -133,14 +133,15 @@ function classify(url) {
 async function recordPage(browser, origin, targetPath, options) {
   const page = await browser.newPage();
   const requests = [];
-  await page.route("**/*", async function (route) {
-    const req = route.request();
-    const url = req.url();
+  page.on("request", function (req) {
     requests.push({
-      url: url,
+      url: req.url(),
       method: req.method(),
       resourceType: req.resourceType()
     });
+  });
+  await page.route("**/*", async function (route) {
+    const url = route.request().url();
     const kind = classify(url);
     if (kind.goat || kind.otherRemote) {
       return route.abort();
@@ -183,6 +184,94 @@ function analyticsHits(requests) {
     if (kind.goat) goat += 1;
   });
   return { analyticsJs: analyticsJs, goat: goat };
+}
+
+async function measureLayout(page, width) {
+  const height = width === 1280 ? 800 : 844;
+  await page.setViewportSize({ width: width, height: height });
+  await page.evaluate(function () {
+    document.querySelectorAll("details").forEach(function (el) { el.open = true; });
+  });
+  await page.waitForTimeout(150);
+  return page.evaluate(function (need44) {
+    const doc = document.documentElement;
+    const overflow = {
+      scrollWidth: doc.scrollWidth,
+      clientWidth: doc.clientWidth,
+      bodyWidth: document.body.getBoundingClientRect().width,
+      scrollX: window.scrollX
+    };
+    const small = [];
+    if (need44) {
+      const nodes = document.querySelectorAll([
+        "#download-cards a.btn",
+        "#download-cards a[href='/schemas/roca-opencre-crosswalk.schema.json']",
+        "main#main details > summary",
+        "#on-this-page a",
+        "#appendix-index a",
+        "#related-resources a",
+        "a.s80-standalone"
+      ].join(","));
+      nodes.forEach(function (el) {
+        const r = el.getBoundingClientRect();
+        if (r.width + 0.5 < 44 || r.height + 0.5 < 44) {
+          small.push({
+            text: (el.innerText || "").replace(/\s+/g, " ").slice(0, 60),
+            w: Math.round(r.width * 10) / 10,
+            h: Math.round(r.height * 10) / 10,
+            href: el.getAttribute("href")
+          });
+        }
+      });
+    }
+    function tokenHits(token) {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const hits = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        const text = node.nodeValue || "";
+        let idx = text.indexOf(token);
+        while (idx !== -1) {
+          const range = document.createRange();
+          range.setStart(node, idx);
+          range.setEnd(node, idx + token.length);
+          const tops = {};
+          Array.from(range.getClientRects()).forEach(function (rect) {
+            tops[Math.round(rect.top)] = true;
+          });
+          hits.push({
+            token: token,
+            lines: Object.keys(tops).length,
+            inTable: !!(node.parentElement && node.parentElement.closest("table"))
+          });
+          idx = text.indexOf(token, idx + 1);
+        }
+      }
+      return hits;
+    }
+    const gpt = tokenHits("GPT-003");
+    const cre = tokenHits("428-544");
+    const regions = Array.from(document.querySelectorAll("main .s70-scroll")).map(function (el) {
+      return {
+        labelled: el.getAttribute("aria-labelledby"),
+        tabindex: el.getAttribute("tabindex"),
+        role: el.getAttribute("role"),
+        clientWidth: el.clientWidth,
+        scrollWidth: el.scrollWidth
+      };
+    });
+    const names = Array.from(document.querySelectorAll("#download-cards a[download]")).map(function (el) {
+      return el.getAttribute("aria-label");
+    });
+    return {
+      overflow: overflow,
+      small: small,
+      gpt: gpt,
+      cre: cre,
+      regions: regions,
+      names: names
+    };
+  }, width <= 390);
 }
 
 async function run() {
@@ -365,6 +454,83 @@ async function run() {
     const phonePath = path.join(ARTIFACT_DIR, "opencre-crosswalk-390.png");
     await shot.screenshot({ path: phonePath, fullPage: true });
     check("A01 screenshot 390", fs.existsSync(phonePath));
+
+    const layoutWidths = [1280, 390, 375, 320];
+    for (let w = 0; w < layoutWidths.length; w += 1) {
+      const width = layoutWidths[w];
+      const layout = await measureLayout(shot, width);
+      const overflowAmt = layout.overflow.scrollWidth - layout.overflow.clientWidth;
+      check(
+        "A08 reflow at " + width,
+        overflowAmt <= 1,
+        JSON.stringify(layout.overflow)
+      );
+      check(
+        "A10 ten table regions at " + width,
+        layout.regions.length === 10
+          && layout.regions.every(function (r) { return r.tabindex === "0" && r.role === "region"; }),
+        JSON.stringify(layout.regions.map(function (r) { return r.labelled + ":" + r.tabindex; }))
+      );
+      if (width <= 390) {
+        check(
+          "A07 44px targets at " + width,
+          layout.small.length === 0,
+          JSON.stringify(layout.small)
+        );
+      }
+      const gptBreaks = layout.gpt.filter(function (hit) { return hit.lines > 1 && !hit.inTable; });
+      const creBreaks = layout.cre.filter(function (hit) { return hit.lines > 1 && !hit.inTable; });
+      check(
+        "A09 GPT-003 stays on one line outside tables at " + width,
+        gptBreaks.length === 0,
+        JSON.stringify(gptBreaks.concat(layout.gpt.slice(0, 3)))
+      );
+      check(
+        "A09 428-544 stays on one line at " + width,
+        creBreaks.length === 0,
+        JSON.stringify(creBreaks.concat(layout.cre))
+      );
+      if (width === 1280) {
+        check(
+          "A07 download accessible names",
+          layout.names.indexOf("Download CSV, flat crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.csv") !== -1
+            && layout.names.indexOf("Download JSON, full crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.json") !== -1
+            && layout.names.indexOf("Download metrics JSON, historical experiment, December 26, 2026, roca-opencre-retrieval-experiment.json") !== -1,
+          JSON.stringify(layout.names)
+        );
+      }
+    }
+
+    const dev390 = await shotCtx.newPage();
+    await dev390.setViewportSize({ width: 390, height: 844 });
+    await dev390.goto(origin + "/developers/", { waitUntil: "networkidle", timeout: 45000 });
+    const devBox = await dev390.evaluate(function () {
+      const el = document.querySelector('a[href="/eval/opencre-crosswalk/"]');
+      if (!el) return { missing: true };
+      const r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height, text: el.innerText };
+    });
+    check(
+      "A07 developers discovery link is 44px at 390",
+      !devBox.missing && devBox.w + 0.5 >= 44 && devBox.h + 0.5 >= 44,
+      JSON.stringify(devBox)
+    );
+    await dev390.close();
+    const schema390 = await shotCtx.newPage();
+    await schema390.setViewportSize({ width: 390, height: 844 });
+    await schema390.goto(origin + "/developers/schema/", { waitUntil: "networkidle", timeout: 45000 });
+    const schemaBox = await schema390.evaluate(function () {
+      const el = document.querySelector('a[href="/eval/opencre-crosswalk/"]');
+      if (!el) return { missing: true };
+      const r = el.getBoundingClientRect();
+      return { w: r.width, h: r.height, text: el.innerText };
+    });
+    check(
+      "A07 schema discovery link is 44px at 390",
+      !schemaBox.missing && schemaBox.w + 0.5 >= 44 && schemaBox.h + 0.5 >= 44,
+      JSON.stringify(schemaBox)
+    );
+    await schema390.close();
 
     const map = await shotCtx.newPage();
     await map.setViewportSize({ width: 1280, height: 800 });
