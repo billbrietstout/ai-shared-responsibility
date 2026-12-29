@@ -1,0 +1,1192 @@
+{
+  "dataset": "roca-opencre-mappings",
+  "dataset_version": "1.1.0",
+  "schema_version": "1.0.0",
+  "decisions": [
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-DEV-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires an approved policy that assigns FDA SaMD classes and EU AI Act risk levels to clinical AI systems and names an accountable executive. It is a regulatory and patient safety classification duty, and no CRE in the pinned catalog covers legal or device risk classification.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "287-823",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a complete registry of AI-enabled clinical systems, with intended use, regulatory status, accountable clinician and deployment date, filled before clinical use. The CRE covers Asset management. Keeping an inventory of systems is the shared activity. The control also holds clinical and regulatory fields and blocks unregistered use.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a clinical AI governance body with a named chairperson, CMO or CMIO accountability, and a charter with scope, cadence, escalation criteria and suspension authority. The CRE covers Roles and responsibilities. Assigning named governance roles is the shared activity. The control also sets a body, a cadence and suspension authority.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "755-340",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a clinical AI governance body with a named chairperson, CMO or CMIO accountability, and a charter with scope, cadence, escalation criteria and suspension authority. The CRE covers AI management system. A chartered AI governance body is one element of an AI management system.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-DEV-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a register of third-party AI vendors with a named accountable officer, vendor-risk category, Business Associate Agreement where the vendor touches PHI, tiered assessment, and model provider evidence pass-through. The CRE covers Supply chain management. A third-party AI vendor register is one specific part of supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "881-234",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a register of third-party AI vendors with a named accountable officer, vendor-risk category, Business Associate Agreement where the vendor touches PHI, tiered assessment, and model provider evidence pass-through. The CRE covers AI supply chain management. Tracking AI vendors and collecting their model evidence is one specific part of AI supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-HOR-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "755-340",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the clinical AI governance body to meet on the approved cadence and record reviews of system performance, adverse events and algorithm change requests. The CRE covers AI management system. A periodic recorded review of AI systems by their governing body is one element of an AI management system.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-HOR-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "428-544",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a published and enforced acceptable use policy for clinical AI that sets permitted and prohibited uses, required staff training and consequences of misuse, with annual verification. The CRE covers Security awareness training. Required staff training on secure and permitted use overlaps. The control is mainly a use policy.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "755-340",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a published and enforced acceptable use policy for clinical AI that sets permitted and prohibited uses, required staff training and consequences of misuse, with annual verification. The CRE covers AI management system. An AI acceptable use policy is one element of an AI management system.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-HOR-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a policy that clinicians document each override of an AI recommendation with rationale, captured in the EHR audit log and reviewed by governance. The CRE covers Human AI oversight. Human review and override of model output is the oversight activity involved. The control is about documenting the override.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-PMS-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires current FDA marketing authorization or a documented non-device decision support determination for each system. It is a regulatory filing duty, and no CRE in the pinned catalog covers marketing authorization.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-PMS-002",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a tested process for reporting AI-related adverse events to FDA under 21 CFR Part 803. It is patient safety reporting, not security incident response, and no CRE covers medical device adverse event reporting.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L1-PMS-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "112-648",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a change governance process that keeps every algorithm update inside the approved Predetermined Change Control Plan scope and blocks out-of-scope updates. The CRE covers Change management. Reviewing and gating changes before deployment is shared. The test applied by the control is the FDA-approved modification scope.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L2-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented provenance for every training dataset, including source, period, IRB approval or waiver, HIPAA authorization or de-identification certification and data use agreements, linked to the model version. The CRE covers Data supply chain management. Recording where training data came from and on what terms is a data supply chain activity. The control also covers research ethics and privacy permissions.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L2-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "041-188",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires minimum demographic representation in training data relative to the intended patient population, with disclosure. The CRE covers Data quality control. Both concern training data quality, but the control covers representativeness, which the CRE does not name.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L2-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "077-772",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM02:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM02: Sensitive Information Disclosure"
+            }
+          ],
+          "rationale": "The control requires that PHI stays out of development, test and staging environments unless they meet HIPAA Security Rule requirements, with automated PHI scanning of non-production data stores. The CRE covers Direct training or test data leak. Exposure of real data held in development and test sets is the threat the control addresses.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "356-282",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires that PHI stays out of development, test and staging environments unless they meet HIPAA Security Rule requirements, with automated PHI scanning of non-production data stores. The CRE covers Minimize sensitive data scattering and retention. Limiting where PHI is copied and retained overlaps with keeping it out of non-production stores.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L2-PMS-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires continuous measurement of input distribution shift against the training distribution, with re-validation when the threshold is exceeded. The CRE covers AI model performance validation. Ongoing checking that the model remains valid in production overlaps. The control monitors inputs as the trigger.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L2-PMS-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "342-641",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a data quality score on each inference input for completeness, value range and temporal consistency, with a flag to the clinician below the threshold. The CRE covers Anomalous AI input handling. Detecting abnormal inputs at inference is shared. The control targets data quality and warns the clinician rather than detecting attacks.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L2-PMS-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "088-316",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires integrity verification of agent patient context stores at each use, with audits for unauthorized modification and provenance references. The CRE covers Augmentation data integrity controls. A patient context store is one kind of augmentation data, and the control applies integrity checks to it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "217-163",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires integrity verification of agent patient context stores at each use, with audits for unauthorized modification and provenance references. The CRE covers Augmentation data manipulation. Unauthorized modification of augmentation data is the threat the integrity checks address.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L2-VV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a validation cohort that is geographically and demographically distinct from the training data, documented in the validation report. The CRE covers AI model performance validation. Cohort independence is one specific requirement within model performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L2-VV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires that primary model performance does not degrade beyond the threshold across demographic subgroups, with subgroup results in the validation report. The CRE covers AI model performance validation. Subgroup performance testing for bias is one specific part of model performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L3-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires high-risk clinical AI output to be advisory only, with explicit clinician confirmation before downstream action and an EHR AuditEvent record. The CRE covers Human AI oversight. A clinician confirmation gate on high-risk output is a specific form of human oversight of AI.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L3-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a human-interpretable rationale with each clinical AI recommendation, with a measured explanation coverage rate. The CRE covers AI user transparency. Telling users how an AI result should be understood is shared. The control is specific to a rationale for each recommendation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L3-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection; LLM09: Misinformation"
+            }
+          ],
+          "rationale": "The control requires adversarial testing before first deployment, including prompt injection, jailbreak and clinical misinformation scenarios for LLM tools, with critical findings fixed. The CRE covers Indirect prompt injection. The testing has to cover prompt injection, and indirect injection is one form of it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection; LLM09: Misinformation"
+            }
+          ],
+          "rationale": "The control requires adversarial testing before first deployment, including prompt injection, jailbreak and clinical misinformation scenarios for LLM tools, with critical findings fixed. The CRE covers Direct prompt injection. Direct prompt injection is one of the attack classes the testing has to cover.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "536-158",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires adversarial testing before first deployment, including prompt injection, jailbreak and clinical misinformation scenarios for LLM tools, with critical findings fixed. The CRE covers Testing against direct prompt injection. The control covers direct prompt injection testing and also other adversarial scenarios and remediation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "483-253",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires adversarial testing before first deployment, including prompt injection, jailbreak and clinical misinformation scenarios for LLM tools, with critical findings fixed. The CRE covers Testing against indirect prompt injection. The control covers prompt injection testing and also other adversarial scenarios and remediation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "011-322",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires adversarial testing before first deployment, including prompt injection, jailbreak and clinical misinformation scenarios for LLM tools, with critical findings fixed. The CRE covers Testing against evasion. Testing under manipulated inputs includes evasion testing, and the control covers more scenarios.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L3-PMS-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control monitors how often clinicians override or dismiss AI recommendations as a sign of poor fit or alert fatigue. It is a clinical quality signal, and no CRE in the pinned catalog covers override rate monitoring.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L3-PMS-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "333-480",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires zero bypass of safety-critical output filters such as lethal dose and contraindication filters, with any bypass handled as a patient safety incident. The CRE covers Impact limitation of unwanted model behaviour. Output filters limit the effect of unwanted model behaviour. The control measures bypass of clinical safety filters.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "205-522",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires zero bypass of safety-critical output filters such as lethal dose and contraindication filters, with any bypass handled as a patient safety incident. The CRE covers Automated AI oversight. An automated filter on model output is automated oversight. The control adds a zero bypass rule and incident handling.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L3-PMS-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "220-442",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires agentic clinical AI to stay within authorized SMART on FHIR scopes, with access outside scope detected and blocked in real time. The CRE covers Model action privilege minimization. Holding an agent to deployment-defined FHIR scopes is a specific case of minimizing model action privileges.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "368-633",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires agentic clinical AI to stay within authorized SMART on FHIR scopes, with access outside scope detected and blocked in real time. The CRE covers Enforce least privilege. Enforcing authorized scopes is a specific application of least privilege.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L3-VV-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires usability testing with clinical end users under FDA human factors guidance and IEC 62366. It is a clinical safety and human factors duty, and no CRE in the pinned catalog covers usability validation.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L3-VV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control requires defenses against prompt injection, jailbreak and adversarial input manipulation in LLM clinical tools, verified by structured testing before deployment. The CRE covers Indirect prompt injection. Indirect prompt injection is a threat the required defenses address.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control requires defenses against prompt injection, jailbreak and adversarial input manipulation in LLM clinical tools, verified by structured testing before deployment. The CRE covers Direct prompt injection. Direct prompt injection is a threat the required defenses address.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "843-475",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires defenses against prompt injection, jailbreak and adversarial input manipulation in LLM clinical tools, verified by structured testing before deployment. The CRE covers Prompt injection I/O handling. Prompt injection handling is included, and the control also covers jailbreaks, adversarial inputs and structured validation before deployment.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L4-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "270-568",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires OAuth 2.0 with SMART on FHIR scopes for EHR integrations, no over-privileged service accounts, and periodic scope reduction to minimum necessary. The CRE covers Authentication mechanism. Using a defined authentication and authorization mechanism overlaps. The control is specific to EHR integrations and also limits scopes.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "368-633",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires OAuth 2.0 with SMART on FHIR scopes for EHR integrations, no over-privileged service accounts, and periodic scope reduction to minimum necessary. The CRE covers Enforce least privilege. The control requires least privilege scopes and also a specific authentication protocol and periodic review.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L4-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "015-063",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires FHIR AuditEvent records for AI-assisted decisions, recommendations, overrides and PHI access, with a measured completeness rate. The CRE covers Log access to sensitive data. Logging PHI access is included, and the control also logs AI decisions and overrides.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "217-168",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires FHIR AuditEvent records for AI-assisted decisions, recommendations, overrides and PHI access, with a measured completeness rate. The CRE covers Audit & accountability. An audit record completeness duty is one part of audit and accountability.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L4-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "224-321",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires PHI processed by clinical AI to be encrypted at rest with at least AES-256 and in transit with at least TLS 1.2, verified at deployment and monitored. The CRE covers Encrypt health data at rest. Encryption of health data at rest is included, and the control also covers transit and monitoring.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "435-702",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires PHI processed by clinical AI to be encrypted at rest with at least AES-256 and in transit with at least TLS 1.2, verified at deployment and monitored. The CRE covers Communication encryption. Encryption of PHI in transit is included, and the control also covers storage and monitoring.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L4-PMS-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "418-853",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires real-time detection and alerting of unauthorized access to clinical AI systems or PHI, with documented breach assessment for confirmed access. The CRE covers Monitor unusual activities on system. Monitoring for unusual activity overlaps with detecting unauthorized access.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "463-577",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires real-time detection and alerting of unauthorized access to clinical AI systems or PHI, with documented breach assessment for confirmed access. The CRE covers Incident response. Treating confirmed access as a security incident with assessment overlaps with incident response.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L4-PMS-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "240-464",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires clinical AI platforms to meet a tiered availability target, with downtime logged and root cause documented. The CRE covers Contingency planning. Keeping a system available for critical use is a goal of contingency planning. The control is a measured service level.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L4-PMS-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "020-540",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM04:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires verification of the deployed model hash at each load, with alert, serving block and incident response on mismatch. The CRE covers Direct runtime model poisoning. Tampering with a deployed model is the threat the load-time check detects.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM03:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires verification of the deployed model hash at each load, with alert, serving block and incident response on mismatch. The CRE covers Supply-chain model poisoning. A tampered model arriving through the supply chain is a threat the hash check detects.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "481-710",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM04:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires verification of the deployed model hash at each load, with alert, serving block and incident response on mismatch. The CRE covers AI model poisoning. Model poisoning by altering artifacts is a threat the check helps detect.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "276-748",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification of the deployed model hash at each load, with alert, serving block and incident response on mismatch. The CRE covers Runtime model integrity controls. A hash check at model load is one specific runtime model integrity control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "171-222",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification of the deployed model hash at each load, with alert, serving block and incident response on mismatch. The CRE covers Check binary integrity before deployment. Checking artifact integrity before use overlaps with a binary integrity check. The control repeats it at each model load.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L4-VV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "570-487",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a penetration test and vulnerability scan before clinical deployment, with critical and high findings fixed and results reviewed each cycle. The CRE covers Manual penetration testing. Penetration testing is included, and the control also requires scanning, remediation and review.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "732-148",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a penetration test and vulnerability scan before clinical deployment, with critical and high findings fixed and results reviewed each cycle. The CRE covers Vulnerability management. Scanning and fixing findings overlaps with vulnerability management. The control adds a pre-deployment penetration test.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L4-VV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "347-352",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires automated verification that clinical guardrails are active and correctly configured at deployment, with a signed baseline record. The CRE covers Set and confirm integrity of security deployment configuration. Setting and confirming the integrity of deployment configuration overlaps. The control applies it to clinical safety guardrails.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "205-522",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires automated verification that clinical guardrails are active and correctly configured at deployment, with a signed baseline record. The CRE covers Automated AI oversight. The guardrails being verified are automated oversight of model behaviour.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L5-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a model card with intended use, contraindications, training data summary, performance, limitations and update history, tied to the model version. The CRE covers Technical system documentation. Maintaining technical documentation of the system overlaps. The control adds clinical content.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a model card with intended use, contraindications, training data summary, performance, limitations and update history, tied to the model version. The CRE covers AI user transparency. Disclosing model limits and performance supports user transparency.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L5-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "863-521",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documentation of all third-party AI components as Software of Unknown Provenance, with version, license, known vulnerabilities and validation evidence. The CRE covers Maintain/manage inventory of third party components. A third-party component inventory is included, and the control also records licenses, vulnerabilities and validation evidence.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documentation of all third-party AI components as Software of Unknown Provenance, with version, license, known vulnerabilities and validation evidence. The CRE covers AI model supply chain management. Documenting pre-trained models and their evidence overlaps with AI model supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L5-DEV-003",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires an ISO 14971 risk-benefit analysis of patient harm before first deployment. It is clinical safety risk management, and no CRE in the pinned catalog covers patient harm analysis. CRE 307-242 concerns security risk. It differs from the AI impact assessment that Wave 1 linked to CRE 307-242 as related, because that assessment covers impacts on people and rights as well as security, while this ISO 14971 analysis weighs patient harm against clinical benefit, which is outside the scope of the CRE.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L5-PMS-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a post-market surveillance plan with performance metrics, monitoring cadence, drift thresholds and conditions for a new FDA submission. The CRE covers AI model performance validation. Continued validation of model performance overlaps. The control is also a regulatory surveillance plan.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L5-PMS-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires critical CVEs in clinical AI model components to be assessed and patched within the configured time limit, with deployment logged. The CRE covers Vulnerability management. A time limit for critical model component CVEs is one part of vulnerability management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "007-274",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires critical CVEs in clinical AI model components to be assessed and patched within the configured time limit, with deployment logged. The CRE covers Patching and updating system components. Patching clinical AI model components within a time limit is a specific case of patching system components.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L5-VV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires validation of clinical AI model performance by a party independent of the development team, with the report archived. The CRE covers AI model performance validation. Independence of the validator is one specific requirement within model performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.healthcare.SRF-L5-VV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM03:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires cryptographic signing of model artifacts, verification at load, and provenance linking each artifact to training data, code commit and build pipeline. The CRE covers Supply-chain model poisoning. Supply chain model tampering is the threat that signing and provenance address.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "020-540",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM04:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires cryptographic signing of model artifacts, verification at load, and provenance linking each artifact to training data, code commit and build pipeline. The CRE covers Direct runtime model poisoning. Verifying signatures at load addresses alteration of the deployed model.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "481-710",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM04:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03: Supply Chain; LLM04: Data and Model Poisoning"
+            }
+          ],
+          "rationale": "The control requires cryptographic signing of model artifacts, verification at load, and provenance linking each artifact to training data, code commit and build pipeline. The CRE covers AI model poisoning. Model poisoning by altering artifacts is a threat that signing helps detect.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "171-222",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires cryptographic signing of model artifacts, verification at load, and provenance linking each artifact to training data, code commit and build pipeline. The CRE covers Check binary integrity before deployment. Integrity checking before deployment is included, and the control also requires signing keys and provenance records.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires cryptographic signing of model artifacts, verification at load, and provenance linking each artifact to training data, code commit and build pipeline. The CRE covers AI model supply chain management. Signing and provenance for models is one part of AI model supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "onc-hti-1.b11",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "This is the parent decision support interventions certification criterion, a health IT function and transparency requirement. No CRE in the pinned catalog covers clinical decision support. ONC HTI-5 (91 FR 67916, Instruction 11) keeps the parent criterion but revises child paragraphs and removes others effective December 28, 2026, including (b)(11)(iv) through (vi). Role-based access is carried by the (b)(11)(ii) and (iii) records.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "onc-hti-1.b11-i",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The paragraph requires interventions to appear when a user is interacting with the technology. It is a clinical workflow behaviour, and no CRE in the pinned catalog covers it. It is not named in HTI-5 Instruction 11.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "onc-hti-1.b11-ii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "746-705",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires that only a limited set of identified users, based on role, can configure decision support interventions, with feedback capture and export. The CRE covers Limit/authorize user's access to functionality. Limiting a function to users by role is shared. The obligation also covers feedback and clinical triggers. ONC HTI-5 (91 FR 67916, Instruction 11) removes (b)(11)(ii)(B) and redesignates (b)(11)(ii)(C) as (b)(11)(ii)(B) effective December 28, 2026; this link rests on the role-based configuration duty.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "onc-hti-1.b11-iii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "746-705",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires that a limited set of identified users can select (activate) evidence-based and predictive decision support interventions. The CRE covers Limit/authorize user's access to functionality. Limiting a function to identified users is shared. The obligation also defines which interventions can be selected. ONC HTI-5 (91 FR 67916, Instruction 11) revises the (b)(11)(iii) introductory text and (b)(11)(iii)(B) effective December 28, 2026; this link rests on the limited-user selection duty.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "onc-hti-1.d2",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "217-168",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires the health IT module to record actions on electronic health information and to record whether the audit log is enabled or disabled unless no user can disable it. The CRE covers Audit & accountability. Recording actions on health information is one part of audit and accountability.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "015-063",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires the health IT module to record actions on electronic health information and to record whether the audit log is enabled or disabled unless no user can disable it. The CRE covers Log access to sensitive data. Recording actions on health information overlaps with logging access to sensitive data.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "148-420",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires the health IT module to record actions on electronic health information and to record whether the audit log is enabled or disabled unless no user can disable it. The CRE covers Log integrity. The paragraph heading includes tamper-resistance, which concerns log integrity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "onc-hti-1.g10",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "633-428",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires an API for single patient and population data requests under the adopted standards, with application access authenticated and authorized under SMART Backend Services. The CRE covers Authentication. Authenticating application access is shared. The obligation is also an interoperability API requirement.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "118-110",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires an API for single patient and population data requests under the adopted standards, with application access authenticated and authorized under SMART Backend Services. The CRE covers API/web services. The obligation concerns an API, and the CRE covers API and web service protection.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "S75 Wave 2 Batch 3 (W2-B3, healthcare, 50 manifest records) proposed decisions, handoff only and not committed. 47 records are decided here (6 ONC HTI-1 obligations and 41 healthcare controls). 3 records are held and left out so they stay unmapped_pending_review until the site HTI-5 obligation update lands: onc-hti-1.b11-iv, onc-hti-1.b11-v and onc-hti-1.b11-vi, removed by ONC HTI-5 (91 FR 67916, Federal Register document 2026-21943, Instruction 11) effective December 28, 2026. Every link is proposed with verified_by and verified_on null, pending Research Lead verification and owner sign-off."
+    },
+    {
+      "date": "2026-12-26",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "Applied Research Lead verification edits M1 and L1 (PASS WITH EDITS). M1: srf.control.healthcare.SRF-L2-DEV-002 changed from unmapped_no_cre_fit to mapped, with one proposed related curated_semantic link to CRE 041-188 (Data quality control), following the verified Wave 1 representativeness links from SRF-COM-L2-003 and eu-ai-act.art-10; its decision_note was removed. L1: a clause was added to the unmapped_no_cre_fit decision_note of srf.control.healthcare.SRF-L5-DEV-003 explaining why its ISO 14971 patient harm risk-benefit analysis differs from the AI impact assessment that Wave 1 linked to CRE 307-242; the decision is unchanged. After these edits the 47 authored records are 39 mapped and 8 unmapped_no_cre_fit, with 72 proposed links. The 3 held HTI-5-removed obligations stay out. Every link is proposed with verified_by and verified_on null."
+    },
+    {
+      "date": "2026-12-28",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "Held and removed note for the 3 W2-B3 obligations onc-hti-1.b11-iv, onc-hti-1.b11-v and onc-hti-1.b11-vi. These records have no decision bodies in this file. They stay held and are not added as mapping decisions. Bill Stout decided on December 28, 2026 that the site HTI-5 update marks them in the same fix. On develop they are served only as generated crosswalk obligation rows. The crosswalk generator marks those rows with source_title ending in [Removed effective December 28, 2026 (HTI-5, 91 FR 67916)], lifecycle_state superseded, and current_obligation false, while mapping_status stays unmapped_pending_review. data/roca-opencre-mappings.json is not changed, and no Wave 2 mapping decision is added. Instructions 7, 10, and 12 of 91 FR 67916 are not in effect before January 1, 2027, and none of these 3 records depends on those instructions."
+    }
+  ]
+}

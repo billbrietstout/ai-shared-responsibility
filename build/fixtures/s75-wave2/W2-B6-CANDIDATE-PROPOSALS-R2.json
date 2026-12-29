@@ -1,0 +1,889 @@
+{
+  "dataset": "roca-opencre-mappings",
+  "dataset_version": "1.1.0",
+  "schema_version": "1.0.0",
+  "changelog": [
+    {
+      "date": "2026-12-29",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "Revised S75 Wave 2 Batch 6 (W2-B6, insurance) after the independent Grok 4.7 High review. Applied H-1, M-1, M-2, M-4 (partial), M-6 and M-8. H-1: SRF-L1-DEV-004 changed to unmapped_no_cre_fit, removing its link to CRE 202-604, consistent with the Wave 1 contestability no-fit australia-ai-ethics-principles.contestability. M-1: removed the SRF-L1-DEV-003 link to CRE 863-521. M-2: removed the SRF-L2-TPO-001 link to CRE 858-745. M-4 (partial): removed the SRF-L5-DEV-001 link to CRE 852-770. M-6: revised the 547-824 rationales of SRF-L3-MON-001 and SRF-L5-VAL-001 to name the pinned OWASP AI Exchange bias-testing pointer. M-8: revised the rationales of SRF-L5-MON-001 to distinguish monitoring and reporting from the contractual notice SLA, consistent with the Wave 1 no-fit SRF-COM-L5-005. The 40 records are now 36 mapped and 4 unmapped_no_cre_fit, with 53 proposed links and the same 4 shared-standard anchors. Every link is proposed with verified_by and verified_on null."
+    }
+  ],
+  "decisions": [
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "755-340",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The written AI systems program establishes governance, risk management, internal controls and supplier oversight. The CRE concerns an AI management system under organizational security controls. Both address AI governance, but the insurance program and approval and review requirements are not interchangeable.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "287-823",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control inventories deployed AI systems and their business and risk attributes. The CRE concerns asset management more generally; system inventory is a shared activity, but the CRE does not establish the insurance inventory fields.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The insurer maintains a vendor register and categorizes supplier risk, including pass-through model evidence. AI supply chain management overlaps in tracking and overseeing dependencies, but vendor relationship records and the broader AI supply chain are different scopes.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-004",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a documented and published process by which consumers can appeal or seek human review of adverse AI-assisted decisions. Human AI oversight covers operational oversight of AI behaviour. AI user transparency covers explanation and notice. Wave 1 held that a process for people to challenge AI outcomes has no CRE fit. No catalog entry covers consumer appeal or contestability.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control assembles current AI governance and risk documentation for examination on request. AI compliance management overlaps in maintaining evidence of governance, without establishing the specific jurisdiction, availability date or response deadline.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "307-242",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The risk appetite statement sets insurance AI tolerances and requires review when material conditions change. Security risk assessment concerns evaluating risks; appetite and assessment inform one another but are not the same activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "755-340",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Defining and reviewing risk tolerance is an element of an AI management program, while this control focuses on approval and insurance-specific review cadence.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Documenting the authority, responsibilities and reporting line of the designated AI governance officer overlaps with security roles and responsibilities; the requirement is for a particular insurance program officer and review cadence, not a general security role model.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-TPO-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Periodic review of external AI supplier governance, remediation and risk ratings overlaps with AI supply chain oversight. The CRE does not establish a requirement for equivalence with the insurer program or an annual review.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L1-TPO-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Maintaining indexed examination evidence for AI governance and controls relates to AI compliance management; regulator-facing evidence format and production timing are additional insurance-specific expectations.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L2-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Recording the source, type and use of external consumer data overlaps with data supply chain management; the insurance permissible-purpose determination and protected-characteristic proxy screen are distinct and not implied by the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L2-DEV-002",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "Protected-class proxy detection and documented fairness mitigation are the required activity. Data classification, input validation, data quality and business-logic protections in the pinned catalog do not establish a proxy-variable fairness screen. No sufficient CRE fit identified.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L2-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "041-188",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Assessing the representativeness of training data and addressing documented gaps concerns data quality. The CRE is not specific to demographic and geographic representativeness or fairness by insurance line.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L2-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "041-188",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Comparing production inputs against the training distribution monitors a data quality characteristic. The CRE does not prescribe PSI, a reference population or a drift threshold.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "703-813",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Input-distribution drift monitoring is relevant to monitoring inference inputs; the CRE does not specify statistical drift measurement or insurance model-review triggers.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L2-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "058-443",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control limits consumer data in agent context and retrieval stores to the session need. The CRE concerns data minimization more generally, without requiring the same retention window or cross-session profile policy.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "268-272",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Session-context purge requirements overlap with deletion of personal data when its retention period expires. The CRE does not specify the agent storage, session or authorization constraints.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L2-MON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "041-188",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Measuring missing input values against a baseline concerns data completeness and quality. The CRE does not prescribe the null-rate threshold, cadence or model review workflow.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L2-TPO-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Documenting external training data origin, collection and transformations overlaps data supply chain management, without establishing the insurer vendor-document obligations.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L2-VAL-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The decisive requirement is legal and contractual permissible use of external data for the particular insurance case, with retained audit evidence. Data supply chain, security audit and source-control CREs do not establish permission under licensing and regulatory terms. No sufficiently specific fit identified.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L3-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01 (Prompt Injection)"
+            }
+          ],
+          "rationale": "The control requires tested defenses for consumer-facing applications against prompt injection. The CRE describes direct prompt injection as a threat; input and output defenses address that threat without constituting an equivalent requirement.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01 (Prompt Injection)"
+            }
+          ],
+          "rationale": "The prompt-injection defense applies to agentic and other consumer-facing AI interfaces, including untrusted content reaching prompts. Indirect prompt injection is a corresponding threat, not equivalent to the control or its validation cadence.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "010-308",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Input validation is one explicitly required defense; the CRE includes input validation generally, not the full prompt-injection defense package.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "782-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Specifying permissible inputs and outputs overlaps filtering and validation in the control, without covering the full prompt-injection mitigation and testing scope.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L3-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "220-442",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control technically restricts an agent to the approved task scope. The CRE minimizes the privileges of model actions, addressing a mechanism for limiting actions, but not the whole task-boundary and authorization workflow.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Out-of-scope actions require human authorization, overlapping human oversight of AI. The control requires an enforced boundary, not merely oversight.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L3-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control tests outcomes for unfair discrimination, including adverse impact ratios across protected-class proxies. The CRE covers AI model performance validation, and its pinned OWASP AI Exchange pointers include unwanted bias testing and continuous validation. Fairness outcome testing overlaps that validation topic. The CRE does not establish the insurance adverse-impact method, cadence, or line-of-business threshold.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L3-MON-002",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control is consumer complaint intake, classification, trend analysis and escalation for AI-assisted decisions. Technical system monitoring, incident response and user transparency do not specifically cover this market-conduct complaint process; keyword monitoring alone is insufficient.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L3-TPO-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "433-442",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Pre-integration security testing and retained results correspond to verification, while the control specifies vendor application interfaces and authentication, authorization, validation and output integrity. The CRE is selected semantically, not from the unapproved AICM-to-CCM candidate.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "010-308",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Input validation is explicitly within the required security test scope; the CRE is a general control rather than the test and evidence requirement.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L3-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Providing explanations or reason codes for AI-assisted adverse decisions supports transparency to users. The CRE covers AI user transparency, not insurance adverse-action explanation coverage or legal sufficiency.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L3-VAL-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "A technical gate requiring documented human review before communicating an adverse decision is a concrete human AI oversight mechanism. Insurance workflow timing and review evidence are additional constraints.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L3-VAL-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Validating whether AI decision logic can be explained to a consumer overlaps transparency to AI users; the control additionally concerns examiner explanations, validation methodology and retained artifacts.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L4-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "530-671",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The gateway must mutually authenticate or enforce equivalent strong authentication between communicating components. The general CRE addresses mutual component authentication without the gateway-specific deployment checks or alternative mechanism.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "715-644",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Strong gateway authentication limits unauthorized access to model inference, overlapping inference access control; the control does not prescribe every authorization decision and the CRE does not establish mTLS.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L4-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "124-564",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Guardrail baselines and approved, logged changes are configuration-management activities. The CRE is broader in topic but does not establish which AI guardrail categories, thresholds or approvals are required.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L4-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "400-007",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Encrypting consumer data at rest is required by the control, overlapping the general CRE on at-rest encryption. The insurance data class and algorithm strength are additional scope.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "435-702",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Encrypting sensitive insurance data in transit overlaps communication encryption; the protocol floor and the separate at-rest requirement are not stated by the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L4-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "515-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Network-level isolation of vendor model endpoints from core systems overlaps isolation of applications at network level. The control also requires data minimization, egress monitoring and incident treatment.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "058-443",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control restricts outgoing insurance data to the inference task need, overlapping minimization; network segregation and ongoing egress enforcement are separate requirements.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L4-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "148-420",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Tamper-evident audit records for AI-assisted decisions overlap log integrity. The CRE does not specify the insurance decision fields or completeness threshold.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "184-284",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Logging decision events relates to recording security-relevant events where AI decision activity is security-relevant; the control covers all specified insurance decision events, not just security events.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L4-MON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "703-813",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors inference volume, latency and outputs, overlapping monitoring inference. It also monitors network activity and requires an incident workflow.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "020-540",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM04:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM04 (Data and Model Poisoning, detected via runtime behavior)"
+            }
+          ],
+          "rationale": "Unexpected runtime model behavior can indicate model tampering during execution; the cited CRE describes a runtime poisoning threat that anomaly monitoring may help detect, not proof that the monitoring diagnoses poisoning.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L4-TPO-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "247-250",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Reviewing supplier credentials and access and revoking or reauthorizing stale access overlaps operating access control processes. A vendor-specific 90-day inactivity rule and agreement review are not stated by the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L4-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "433-442",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The platform must undergo security assessment before deployment and periodically thereafter. Verification overlaps the review of technical safeguards, but the assessment scope, annual schedule and remediation gate are not specified by the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "307-242",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Assessing platform safeguards and prioritizing findings relates to security risk assessment; the control also requires particular tests and blocking remediation criteria.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L5-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "A model card documents intended uses, limitations and evaluation results, which can support transparency to model users. The CRE does not establish a model-card template, insurance line-of-business classification or update deadline.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L5-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "171-222",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Automated verification of signed model artifacts before deployment overlaps checking binary integrity before deployment. Model artifacts may include non-binary formats, and the control additionally requires a provenance package.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM03:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03 (Supply Chain)"
+            }
+          ],
+          "rationale": "Signing and provenance evidence can mitigate substitution or tampering in the model supply chain. The CRE describes supply-chain model poisoning, a threat rather than an equivalent mitigation requirement.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L5-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires vendors to monitor deployed model performance and to provide drift and degradation reports. The CRE covers AI model performance validation. Continued performance evidence overlaps validation. The contractual notice window, PSI report cadence, and advance notice of model updates are not established by the CRE. Wave 1 found no CRE for deployer notice of model change or drift.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "703-813",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Vendor monitoring of deployed inference performance overlaps monitoring inference. The CRE does not prescribe contractual notification, report cadence, or notice of planned model updates.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L5-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Vulnerability notification and the triggered patch procedure are activities relevant to vulnerability management. The CRE does not define a notification SLA or contractual responsibilities of a model supplier.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L5-TPO-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The model due-diligence package collects card, validation, fairness, signing, and performance evidence for external models. These activities overlap AI model supply chain management but the CRE does not define the insurance evidence package or pass-through requirements.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L5-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control evaluates model performance across protected-class proxies for one line of business before deployment. The CRE covers AI model performance validation, and its pinned OWASP AI Exchange pointers include unwanted bias testing. The evaluation activity overlaps. The CRE does not establish the fairness methodology or the clearance rule.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.insurance.SRF-L5-VAL-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Performance evaluation is one component of independent model validation. The CRE does not cover all required conceptual soundness, data quality and limitations checks or organizational independence.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "041-188",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "Data quality is explicitly part of the independent validation scope. The CRE concerns data quality controls and does not independently establish the model-validation process.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    }
+  ]
+}
