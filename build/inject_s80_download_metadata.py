@@ -21,7 +21,7 @@ PAGE_REL = os.path.join("eval", "opencre-crosswalk", "index.html")
 BASELINE = {
     "export/roca-opencre-crosswalk.json": (
         1374066,
-        "0f2ada55f8dcd0293670d3c8d7d5853ae4d21f07e3b4d2f16424350503c339af",
+        "68b0e32aa5d009a2d9ef072e59d20f4c8a23a4d2891fe7a3ca03ad9cd0402102",
     ),
     "export/roca-opencre-crosswalk.csv": (
         180178,
@@ -44,12 +44,12 @@ BASELINE = {
         "2da617d0a306c131631696797e518fcf94bdada3c9eb4d145368d967d148eb2c",
     ),
     "export/opencre-srf.csv": (
-        6901,
-        "f74690e30b57ea8385267e9145663ef415a643c58940f22c7bc3854edaf1b5f6",
+        6935,
+        "7fa7bc363bdc4ec4a2995fda24b9b69d80dec84e29459383a69080b683db9c85",
     ),
     "export/opencre-srf.json": (
-        26885,
-        "9c7d3549b5a75afa9939ee8a66531acf291149c3088ee2e34aa9061db26b0305",
+        27195,
+        "42a41ed861300a519e4693ddad34ee4b5d1c62670cb1e545f5b0d79ea4faf1c0",
     ),
     "schemas/roca-opencre-crosswalk.schema.json": (
         12521,
