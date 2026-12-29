@@ -19,6 +19,7 @@ from urllib.parse import unquote
 from obligation_kind import (
     citation_pattern,
     current_obligation as instrument_current_obligation,
+    source_state_defers_current_obligation,
     SUPERSEDED_MARKER,
     requirement_superseded,
 )
@@ -491,8 +492,9 @@ def lifecycle_facts(instrument: dict) -> dict:
     1. superseded_by set: superseded if a successor is named, else deprecated
     2. lifecycle rescinded, or tag withdrawn: deprecated
     3. lifecycle draft, or tag proposed: pending_effective_date
-    4. current_obligation override false: deprecated
-    5. else active
+    4. source-state pending_effective_date with a stated instrument-level date
+    5. current_obligation override false: deprecated
+    6. else active
 
     current_obligation is always the result of obligation_kind.current_obligation.
     """
@@ -505,6 +507,8 @@ def lifecycle_facts(instrument: dict) -> dict:
     elif lifecycle == "rescinded" or "withdrawn" in tags:
         state = "deprecated"
     elif lifecycle == "draft" or "proposed" in tags:
+        state = "pending_effective_date"
+    elif source_state_defers_current_obligation(instrument):
         state = "pending_effective_date"
     elif override is False:
         state = "deprecated"
