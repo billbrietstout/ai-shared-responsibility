@@ -208,7 +208,7 @@ def main() -> int:
     check("page experiment hash", exp_hash in page)
 
     by_status = crosswalk["coverage_summary"]["by_status"]
-    check("live counts 513", ">513<" in page[page.find("stat-records"):page.find("stat-verified-records")])
+    check("live counts 513", element_text(page, "stat-records").startswith("513"))
     check("live verified records 147", by_status["verified"] == 147)
     check("page verified records 147", element_text(page, "stat-verified-records").startswith("147"))
     check("page verified links 252", element_text(page, "stat-verified-links").startswith("252"))
