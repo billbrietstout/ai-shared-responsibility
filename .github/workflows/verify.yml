@@ -260,8 +260,10 @@ jobs:
         run: |
           python3 -m pip install "jsonschema>=4.0"
           python3 build/build_roca_opencre_crosswalk.py --check
+          python3 build/build_roca_opencre_map.py --check
           python3 build/validate_roca_opencre_crosswalk.py
           python3 build/test_roca_opencre_crosswalk.py
+          python3 build/test_roca_opencre_map.py
           python3 build/test_s70_opencre_research_page.py
 
       - name: Site tool patterns (S40)
@@ -310,6 +312,7 @@ jobs:
           python3 build/inject_social_metadata.py
           python3 build/generate_pqc_guide.py
           python3 build/build_roca_opencre_crosswalk.py
+          python3 build/build_roca_opencre_map.py
           python3 build/generate_roca_opencre_candidates.py
           if ! git diff --quiet; then
             echo "::error::Generated artifacts or page markers are out of date. Run the build/ scripts locally and commit the result."
