@@ -17,6 +17,8 @@ import re
 import sys
 from pathlib import Path
 
+from obligation_kind import requirement_lifecycle_marker
+
 ROOT = Path(__file__).resolve().parents[1]
 THREATS_PATH = ROOT / "data" / "threats.json"
 PAGE_PATH = ROOT / "framework" / "attack-inventory" / "index.html"
@@ -340,7 +342,7 @@ def obligation_line(record, link, ctx):
     citation = req.get("citation") or ""
     title = req.get("title") or ""
     text = f"{short}, {citation}: {title} ({source_label}; {method})"
-    marker = HTI5_REQUIREMENT_MARKERS.get(req_id)
+    marker = requirement_lifecycle_marker(req, HTI5_REQUIREMENT_MARKERS)
     if marker:
         text = f"{text} [{marker}]"
     href = req["url"]

@@ -2,7 +2,7 @@
   "$schema_version": "1.0",
   "description": "Moral orientation tags for concrete regulatory requirements, used as a descriptive analytical lens over AI instruments. Each requirement carries independent 0-3 salience on actor, action, and outcome. Pure forms are rare; most instruments mix all three. This file is hand-authored. Instrument-level rollups and ontology edges are derived by build/generate_knowledge_layer.py.  A requirement with moral_profile null is an obligation record that has not been tagged on actor, action, and outcome.",
   "srf_version": "1.0",
-  "updated": "2026-12-24",
+  "updated": "2026-12-28",
   "caveats": [
     "Pure actor, action, or outcome regimes are rare; most national and international rules are hybrids.",
     "A single provision can carry material weight on more than one dimension; salience scores are independent, not a partition that sums to 1.",
@@ -1266,14 +1266,16 @@
       "citation_match": [
         "GOVERN 1.2"
       ],
-      "title": "GOVERN 1.2",
+      "title": "Trustworthy AI characteristics integrated into organizational policies and practices",
       "summary": "The characteristics of trustworthy AI are integrated into organizational policies, processes, procedures, and practices.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 22 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-1-3",
@@ -1282,17 +1284,19 @@
       "citation_match": [
         "GOVERN 1.3"
       ],
-      "title": "GOVERN 1.3",
+      "title": "Risk management activity levels aligned with organizational risk tolerance",
       "summary": "Processes, procedures, and practices are in place to determine the needed level of risk management activities based on the organization's risk tolerance.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 22 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
         "L3",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-1-4",
@@ -1301,15 +1305,17 @@
       "citation_match": [
         "GOVERN 1.4"
       ],
-      "title": "GOVERN 1.4",
+      "title": "Transparent policies and controls for AI risk management processes and outcomes",
       "summary": "The risk management process and its outcomes are established through transparent policies, procedures, and other controls based on organizational risk priorities.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 22 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L3"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-1-5",
@@ -1318,16 +1324,18 @@
       "citation_match": [
         "GOVERN 1.5"
       ],
-      "title": "GOVERN 1.5",
+      "title": "Planned ongoing monitoring and periodic review of AI risk management",
       "summary": "Ongoing monitoring and periodic review of the risk management process and its outcomes are planned and organizational roles and responsibilities clearly defined, including determining the frequency of periodic review.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 23 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
         "L4"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-1-6",
@@ -1336,17 +1344,19 @@
       "citation_match": [
         "GOVERN 1.6"
       ],
-      "title": "GOVERN 1.6",
+      "title": "AI system inventory mechanisms resourced by risk priority",
       "summary": "Mechanisms are in place to inventory AI systems and are resourced according to organizational risk priorities.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 23 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L3",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-1-7",
@@ -1355,14 +1365,16 @@
       "citation_match": [
         "GOVERN 1.7"
       ],
-      "title": "GOVERN 1.7",
+      "title": "Safe decommissioning and phase-out procedures for AI systems",
       "summary": "Processes and procedures are in place for decommissioning and phasing out AI systems safely and in a manner that does not increase risks or decrease the organization's trustworthiness.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 23 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-2-2",
@@ -1371,14 +1383,16 @@
       "citation_match": [
         "GOVERN 2.2"
       ],
-      "title": "GOVERN 2.2",
+      "title": "AI risk management training for organizational personnel and partners",
       "summary": "The organization's personnel and partners receive AI risk management training to enable them to perform their duties and responsibilities consistent with related policies, procedures, and agreements.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 23 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-3-2",
@@ -1387,15 +1401,17 @@
       "citation_match": [
         "GOVERN 3.2"
       ],
-      "title": "GOVERN 3.2",
+      "title": "Defined roles and responsibilities for human-AI oversight",
       "summary": "Policies and procedures are in place to define and differentiate roles and responsibilities for human-AI configurations and oversight of AI systems.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 23 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L3"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-4-1",
@@ -1404,15 +1420,17 @@
       "citation_match": [
         "GOVERN 4.1"
       ],
-      "title": "GOVERN 4.1",
+      "title": "Policies fostering critical thinking and a safety-first mindset for AI",
       "summary": "Organizational policies and practices are in place to foster a critical thinking and safety-first mindset in the design, development, deployment, and uses of AI systems to minimize potential negative impacts.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 23 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L3"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-5-1",
@@ -1421,10 +1439,10 @@
       "citation_match": [
         "GOVERN 5.1"
       ],
-      "title": "GOVERN 5.1",
+      "title": "Collection and integration of external feedback on AI individual and societal impacts",
       "summary": "Organizational policies and practices are in place to collect, consider, prioritize, and integrate feedback from those external to the team that developed or deployed the AI system regarding the potential individual and societal impacts related to AI risks.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 24 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
@@ -1432,7 +1450,9 @@
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-5-2",
@@ -1441,10 +1461,10 @@
       "citation_match": [
         "GOVERN 5.2"
       ],
-      "title": "GOVERN 5.2",
+      "title": "Mechanisms to incorporate adjudicated AI actor feedback into system design",
       "summary": "Mechanisms are established to enable the team that developed or deployed AI systems to regularly incorporate adjudicated feedback from relevant AI actors into system design and implementation.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 24 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
@@ -1452,7 +1472,9 @@
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-6-1",
@@ -1461,17 +1483,19 @@
       "citation_match": [
         "GOVERN 6.1"
       ],
-      "title": "GOVERN 6.1",
+      "title": "Policies addressing third-party AI and intellectual property infringement risks",
       "summary": "Policies and procedures are in place that address AI risks associated with third-party entities, including risks of infringement of a third party's intellectual property or other rights.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 24 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-6-2",
@@ -1480,15 +1504,17 @@
       "citation_match": [
         "GOVERN 6.2"
       ],
-      "title": "GOVERN 6.2",
+      "title": "Contingency processes for failures or incidents in high-risk third-party AI",
       "summary": "Contingency processes are in place to handle failures or incidents in third-party data or AI systems deemed to be high-risk.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 24 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L3",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-2-2",
@@ -1497,15 +1523,17 @@
       "citation_match": [
         "MAP 2.2"
       ],
-      "title": "MAP 2.2",
+      "title": "Documentation of AI system knowledge limits and human oversight of output",
       "summary": "Information about the AI system's knowledge limits and how system output may be utilized and overseen by humans is documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 26 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-2-3",
@@ -1514,14 +1542,16 @@
       "citation_match": [
         "MAP 2.3"
       ],
-      "title": "MAP 2.3",
-      "summary": "Scientific integrity and TEVV considerations are identified and documented, including those related to experimental design, data collection and selection, system trustworthiness, and construct validation.",
+      "title": "Scientific integrity and TEVV considerations identified and documented",
+      "summary": "Scientific integrity and TEVV considerations are identified and documented, including those related to experimental design, data collection and selection (e.g., availability, representativeness, suitability), system trustworthiness, and construct validation.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 27 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Restored omitted parenthetical '(e.g., availability, representativeness, suitability)' from primary PDF. Verified by Research Lead.",
       "srf_layers": [
         "L2"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-3-5",
@@ -1530,15 +1560,17 @@
       "citation_match": [
         "MAP 3.5"
       ],
-      "title": "MAP 3.5",
+      "title": "Human oversight processes defined, assessed, and documented under GOVERN policies",
       "summary": "Processes for human oversight are defined, assessed, and documented in accordance with organizational policies from the GOVERN function.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 27 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L3"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-4-1",
@@ -1547,16 +1579,18 @@
       "citation_match": [
         "MAP 4.1"
       ],
-      "title": "MAP 4.1",
+      "title": "Mapping of AI component technology, third-party, legal, and IP risks",
       "summary": "Approaches for mapping AI technology and legal risks of its components, including the use of third-party data or software, are in place, followed, and documented, as are risks of infringement of a third party's intellectual property or other rights.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 27 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-5-1",
@@ -1565,17 +1599,19 @@
       "citation_match": [
         "MAP 5.1"
       ],
-      "title": "MAP 5.1",
-      "summary": "Likelihood and magnitude of each identified impact, both potentially beneficial and harmful, based on expected use, past uses of AI systems in similar contexts, public incident reports, feedback from those external to the team that developed or deployed the AI system, or other data, are identified and documented.",
+      "title": "Likelihood and magnitude of identified beneficial and harmful AI impacts documented",
+      "summary": "Likelihood and magnitude of each identified impact (both potentially beneficial and harmful) based on expected use, past uses of AI systems in similar contexts, public incident reports, feedback from those external to the team that developed or deployed the AI system, or other data are identified and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 27 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
         "L3",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-5-2",
@@ -1584,17 +1620,19 @@
       "citation_match": [
         "MAP 5.2"
       ],
-      "title": "MAP 5.2",
+      "title": "Regular engagement with AI actors to integrate impact feedback",
       "summary": "Practices and personnel for supporting regular engagement with relevant AI actors and integrating feedback about positive, negative, and unanticipated impacts are in place and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 28 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L3",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-1-3",
@@ -1603,10 +1641,10 @@
       "citation_match": [
         "MEASURE 1.3"
       ],
-      "title": "MEASURE 1.3",
+      "title": "Involvement of independent internal experts or assessors in AI evaluations",
       "summary": "Internal experts who did not serve as front-line developers for the system and/or independent assessors are involved in regular assessments and updates.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 29 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
@@ -1614,7 +1652,9 @@
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-1",
@@ -1623,15 +1663,17 @@
       "citation_match": [
         "MEASURE 2.1"
       ],
-      "title": "MEASURE 2.1",
+      "title": "Documentation of TEVV test sets, metrics, and evaluation tools",
       "summary": "Test sets, metrics, and details about the tools used during TEVV are documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 29 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L3"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-2",
@@ -1640,16 +1682,18 @@
       "citation_match": [
         "MEASURE 2.2"
       ],
-      "title": "MEASURE 2.2",
+      "title": "Human subjects protection and population representativeness in AI evaluations",
       "summary": "Evaluations involving human subjects meet applicable requirements, including human subject protection, and are representative of the relevant population.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 29 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L3",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-4",
@@ -1658,17 +1702,19 @@
       "citation_match": [
         "MEASURE 2.4"
       ],
-      "title": "MEASURE 2.4",
+      "title": "Production monitoring of AI system functionality and behavior",
       "summary": "The functionality and behavior of the AI system and its components, as identified in the MAP function, are monitored when in production.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 29 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L3",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-5",
@@ -1677,16 +1723,18 @@
       "citation_match": [
         "MEASURE 2.5"
       ],
-      "title": "MEASURE 2.5",
+      "title": "Demonstration of AI validity, reliability, and generalizability limits",
       "summary": "The AI system to be deployed is demonstrated to be valid and reliable. Limitations of the generalizability beyond the conditions under which the technology was developed are documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 29 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-7",
@@ -1695,17 +1743,19 @@
       "citation_match": [
         "MEASURE 2.7"
       ],
-      "title": "MEASURE 2.7",
+      "title": "Evaluation and documentation of AI system security and resilience",
       "summary": "AI system security and resilience, as identified in the MAP function, are evaluated and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 30 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L3",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-8",
@@ -1714,17 +1764,19 @@
       "citation_match": [
         "MEASURE 2.8"
       ],
-      "title": "MEASURE 2.8",
+      "title": "Examination and documentation of AI transparency and accountability risks",
       "summary": "Risks associated with transparency and accountability, as identified in the MAP function, are examined and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 30 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L3",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-9",
@@ -1733,14 +1785,16 @@
       "citation_match": [
         "MEASURE 2.9"
       ],
-      "title": "MEASURE 2.9",
+      "title": "AI model explanation, validation, and contextual output interpretation",
       "summary": "The AI model is explained, validated, and documented, and AI system output is interpreted within its context, as identified in the MAP function, to inform responsible use and governance.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 30 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L3"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-10",
@@ -1749,15 +1803,17 @@
       "citation_match": [
         "MEASURE 2.10"
       ],
-      "title": "MEASURE 2.10",
+      "title": "Examination and documentation of AI system privacy risks",
       "summary": "Privacy risk of the AI system, as identified in the MAP function, is examined and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 30 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L4"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-11",
@@ -1766,16 +1822,18 @@
       "citation_match": [
         "MEASURE 2.11"
       ],
-      "title": "MEASURE 2.11",
+      "title": "Evaluation and documentation of AI fairness and bias",
       "summary": "Fairness and bias, as identified in the MAP function, are evaluated and results are documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 30 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L3",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-13",
@@ -1784,17 +1842,19 @@
       "citation_match": [
         "MEASURE 2.13"
       ],
-      "title": "MEASURE 2.13",
+      "title": "Evaluation and documentation of TEVV metric and process effectiveness",
       "summary": "Effectiveness of the employed TEVV metrics and processes in the MEASURE function are evaluated and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 30 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L2",
         "L3",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.manage-1-3",
@@ -1803,15 +1863,17 @@
       "citation_match": [
         "MANAGE 1.3"
       ],
-      "title": "MANAGE 1.3",
+      "title": "Planned and documented responses to high-priority AI risks",
       "summary": "Responses to the AI risks deemed high priority, as identified by the MAP function, are developed, planned, and documented. Risk response options can include mitigating, transferring, avoiding, or accepting.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 4, printed page 32 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L3",
         "L4"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.manage-2-2",
@@ -1820,17 +1882,19 @@
       "citation_match": [
         "MANAGE 2.2"
       ],
-      "title": "MANAGE 2.2",
+      "title": "Mechanisms to sustain the value of deployed AI systems",
       "summary": "Mechanisms are in place and applied to sustain the value of deployed AI systems.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 4, printed page 32 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L3",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.manage-3-1",
@@ -1839,17 +1903,19 @@
       "citation_match": [
         "MANAGE 3.1"
       ],
-      "title": "MANAGE 3.1",
+      "title": "Regular monitoring and risk controls for third-party AI resources",
       "summary": "AI risks and benefits from third-party resources are regularly monitored, and risk controls are applied and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 4, printed page 32 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L3",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.manage-3-2",
@@ -1858,14 +1924,16 @@
       "citation_match": [
         "MANAGE 3.2"
       ],
-      "title": "MANAGE 3.2",
+      "title": "Ongoing monitoring and maintenance of pre-trained models used in development",
       "summary": "Pre-trained models which are used for development are monitored as part of AI system regular monitoring and maintenance.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 4, printed page 32 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L3"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.manage-4-1",
@@ -1874,10 +1942,10 @@
       "citation_match": [
         "MANAGE 4.1"
       ],
-      "title": "MANAGE 4.1",
+      "title": "Implementation of post-deployment AI monitoring, appeal, recovery, and change plans",
       "summary": "Post-deployment AI system monitoring plans are implemented, including mechanisms for capturing and evaluating input from users and other relevant AI actors, appeal and override, decommissioning, incident response, recovery, and change management.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 4, printed page 33 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L2",
@@ -1885,7 +1953,9 @@
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.manage-4-3",
@@ -1894,16 +1964,18 @@
       "citation_match": [
         "MANAGE 4.3"
       ],
-      "title": "MANAGE 4.3",
+      "title": "Communication, tracking, response, and recovery for AI incidents and errors",
       "summary": "Incidents and errors are communicated to relevant AI actors, including affected communities. Processes for tracking, responding to, and recovering from incidents and errors are followed and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the function tables. Line-break hyphens in the PDF extract were rejoined. Fetched 2026-11-15.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 4, printed page 33 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "srf_layers": [
         "L1",
         "L4",
         "L5"
       ],
-      "moral_profile": null
+      "moral_profile": null,
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "omb-m-25-21.4b-i",
@@ -1965,14 +2037,16 @@
       "citation_match": [
         "GOVERN 2.3"
       ],
-      "title": "GOVERN 2.3",
+      "title": "Executive leadership accountability for AI risk decisions",
       "summary": "Executive leadership of the organization takes responsibility for decisions about risks associated with AI system development and deployment.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023). GOVERN 2.3 was left out on 2026-11-15 because a PDF table extract inserted an extra token. This sentence is the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 23 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-3-1",
@@ -1981,14 +2055,16 @@
       "citation_match": [
         "GOVERN 3.1"
       ],
-      "title": "GOVERN 3.1",
+      "title": "Diverse team input in AI risk management decision-making",
       "summary": "Decision-making related to mapping, measuring, and managing AI risks throughout the lifecycle is informed by a diverse team (e.g., diversity of demographics, disciplines, experience, expertise, and backgrounds).",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 23 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.govern-4-2",
@@ -1997,14 +2073,16 @@
       "citation_match": [
         "GOVERN 4.2"
       ],
-      "title": "GOVERN 4.2",
+      "title": "Documentation and broader communication of AI technology risks and impacts",
       "summary": "Organizational teams document the risks and potential impacts of the AI technology they design, develop, deploy, evaluate, and use, and they communicate about the impacts more broadly.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 1, printed page 24 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L3"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-1-1",
@@ -2013,14 +2091,16 @@
       "citation_match": [
         "MAP 1.1"
       ],
-      "title": "MAP 1.1",
+      "title": "Intended AI purposes, context, laws, norms, and deployment settings documented",
       "summary": "Intended purposes, potentially beneficial uses, context-specific laws, norms and expectations, and prospective settings in which the AI system will be deployed are understood and documented. Considerations include the specific set or types of users along with their expectations; potential positive and negative impacts of system uses to individuals, communities, organizations, society, and the planet; assumptions and related limitations about AI system purposes, uses, and risks across the development or product AI lifecycle; and related TEVV and system metrics.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 26 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-1-6",
@@ -2029,14 +2109,16 @@
       "citation_match": [
         "MAP 1.6"
       ],
-      "title": "MAP 1.6",
+      "title": "AI system requirements elicited with socio-technical design considerations",
       "summary": "System requirements (e.g., \"the system shall respect the privacy of its users\") are elicited from and understood by relevant AI actors. Design decisions take socio-technical implications into account to address AI risks.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 26 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-2-1",
@@ -2045,15 +2127,17 @@
       "citation_match": [
         "MAP 2.1"
       ],
-      "title": "MAP 2.1",
+      "title": "Specific AI system tasks and implementation methods defined",
       "summary": "The specific tasks and methods used to implement the tasks that the AI system will support are defined (e.g., classifiers, generative models, recommenders).",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 26 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1",
         "L3"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-3-1",
@@ -2062,14 +2146,16 @@
       "citation_match": [
         "MAP 3.1"
       ],
-      "title": "MAP 3.1",
+      "title": "Potential benefits of intended AI functionality and performance documented",
       "summary": "Potential benefits of intended AI system functionality and performance are examined and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 27 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-3-2",
@@ -2078,14 +2164,16 @@
       "citation_match": [
         "MAP 3.2"
       ],
-      "title": "MAP 3.2",
+      "title": "Potential monetary and non-monetary costs of AI errors examined and documented",
       "summary": "Potential costs, including non-monetary costs, which result from expected or realized AI errors or system functionality and trustworthiness, as connected to organizational risk tolerance, are examined and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 27 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.map-3-4",
@@ -2094,14 +2182,16 @@
       "citation_match": [
         "MAP 3.4"
       ],
-      "title": "MAP 3.4",
+      "title": "Operator and practitioner AI proficiency processes defined and assessed",
       "summary": "Processes for operator and practitioner proficiency with AI system performance and trustworthiness, and relevant technical standards and certifications, are defined, assessed, and documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 2, printed page 27 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L3"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-1-1",
@@ -2110,14 +2200,16 @@
       "citation_match": [
         "MEASURE 1.1"
       ],
-      "title": "MEASURE 1.1",
+      "title": "Selection of AI risk measurement approaches and documentation of unmeasured risks",
       "summary": "Approaches and metrics for measurement of AI risks enumerated during the MAP function are selected for implementation starting with the most significant AI risks. The risks or trustworthiness characteristics that will not, or cannot, be measured are properly documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 29 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. En dashes in the published PDF ('will not - or cannot - be measured') are rendered as commas for plain-language formatting. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-2-3",
@@ -2126,14 +2218,16 @@
       "citation_match": [
         "MEASURE 2.3"
       ],
-      "title": "MEASURE 2.3",
+      "title": "AI performance and assurance measured under deployment-like conditions",
       "summary": "AI system performance or assurance criteria are measured qualitatively or quantitatively and demonstrated for conditions similar to deployment setting(s). Measures are documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 29 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.measure-4-2",
@@ -2142,14 +2236,16 @@
       "citation_match": [
         "MEASURE 4.2"
       ],
-      "title": "MEASURE 4.2",
+      "title": "Domain expert and AI actor validation of deployment trustworthiness results",
       "summary": "Measurement results regarding AI system trustworthiness in deployment context(s) and across the AI lifecycle are informed by input from domain experts and relevant AI actors to validate whether the system is performing consistently as intended. Results are documented.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 3, printed page 31 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-ai-rmf.manage-4-2",
@@ -2158,16 +2254,18 @@
       "citation_match": [
         "MANAGE 4.2"
       ],
-      "title": "MANAGE 4.2",
+      "title": "Continual improvement activities integrated into AI updates with actor engagement",
       "summary": "Measurable activities for continual improvements are integrated into AI system updates and include regular engagement with interested parties, including relevant AI actors.",
       "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
-      "source_note": "Sentence from NIST AI 100-1 (January 26, 2023), the subcategory statement in nist-ai-rmf/sources/nist-ai-100-1.md, derived from the public NIST publication. Recorded 2026-11-16.",
+      "source_note": "Verbatim subcategory statement from National Institute of Standards and Technology (NIST) AI 100-1, Artificial Intelligence Risk Management Framework (AI RMF 1.0), Table 4, printed page 33 (published January 26, 2023; voluntary guidance, not a binding legal mandate). Primary PDF and NIST status page (https://www.nist.gov/itl/ai-risk-management-framework) opened and verified 2026-12-28. Note: NIST released draft Super Intelligence Risk Management Framework (SI RMF) 2.0 on December 9, 2026 for public comment through February 8, 2027; AI RMF 1.0 remains the published voluntary baseline. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1",
         "L2",
         "L3"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "nist-sp-800-171.3-1-1",
@@ -2176,15 +2274,17 @@
       "citation_match": [
         "3.1.1"
       ],
-      "title": "3.1.1",
+      "title": "Limit system access to authorized users, processes, and devices",
       "summary": "Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems).",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Access Control family, printed page 10 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L3",
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-1-3",
@@ -2193,14 +2293,16 @@
       "citation_match": [
         "3.1.3"
       ],
-      "title": "3.1.3",
+      "title": "Control CUI flow in accordance with approved authorizations",
       "summary": "Control the flow of CUI in accordance with approved authorizations.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Access Control family, printed page 11 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-2-1",
@@ -2209,14 +2311,16 @@
       "citation_match": [
         "3.2.1"
       ],
-      "title": "3.2.1",
+      "title": "Security risk and policy awareness for managers, administrators, and users",
       "summary": "Ensure that managers, systems administrators, and users of organizational systems are made aware of the security risks associated with their activities and of the applicable policies, standards, and procedures related to the security of those systems.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Awareness and Training family, printed page 16 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-3-1",
@@ -2225,15 +2329,17 @@
       "citation_match": [
         "3.3.1"
       ],
-      "title": "3.3.1",
+      "title": "Create and retain system audit logs for monitoring and investigation",
       "summary": "Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Audit and Accountability family, printed page 17 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2",
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-4-1",
@@ -2242,14 +2348,16 @@
       "citation_match": [
         "3.4.1"
       ],
-      "title": "3.4.1",
+      "title": "Establish and maintain baseline configurations and system inventories",
       "summary": "Establish and maintain baseline configurations and inventories of organizational systems (including hardware, software, firmware, and documentation) throughout the respective system development life cycles.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Configuration Management family, printed page 20 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-5-3",
@@ -2258,14 +2366,16 @@
       "citation_match": [
         "3.5.3"
       ],
-      "title": "3.5.3",
+      "title": "Multifactor authentication for privileged and network account access",
       "summary": "Use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Identification and Authentication family, printed page 24 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-6-1",
@@ -2274,14 +2384,16 @@
       "citation_match": [
         "3.6.1"
       ],
-      "title": "3.6.1",
+      "title": "Establish operational incident-handling capability across response phases",
       "summary": "Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user response activities.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Incident Response family, printed page 26 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-9-1",
@@ -2290,14 +2402,16 @@
       "citation_match": [
         "3.9.1"
       ],
-      "title": "3.9.1",
+      "title": "Screen individuals before authorizing access to CUI systems",
       "summary": "Screen individuals prior to authorizing access to organizational systems containing CUI.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Personnel Security family, printed page 31 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-11-1",
@@ -2306,16 +2420,18 @@
       "citation_match": [
         "3.11.1"
       ],
-      "title": "3.11.1",
+      "title": "Periodic risk assessments of systems processing, storing, or transmitting CUI",
       "summary": "Periodically assess the risk to organizational operations (including mission, functions, image, or reputation), organizational assets, and individuals, resulting from the operation of organizational systems and the associated processing, storage, or transmission of CUI.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Risk Assessment family, printed page 33 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1",
         "L2",
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-11-2",
@@ -2324,15 +2440,17 @@
       "citation_match": [
         "3.11.2"
       ],
-      "title": "3.11.2",
+      "title": "Periodic and event-driven vulnerability scanning of systems and applications",
       "summary": "Scan for vulnerabilities in organizational systems and applications periodically and when new vulnerabilities affecting those systems and applications are identified.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Risk Assessment family, printed page 33 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L3",
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-12-1",
@@ -2341,14 +2459,16 @@
       "citation_match": [
         "3.12.1"
       ],
-      "title": "3.12.1",
+      "title": "Periodic assessment of organizational security control effectiveness",
       "summary": "Periodically assess the security controls in organizational systems to determine if the controls are effective in their application.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, Security Assessment family, printed page 34 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-13-8",
@@ -2357,14 +2477,16 @@
       "citation_match": [
         "3.13.8"
       ],
-      "title": "3.13.8",
+      "title": "Cryptographic protection of CUI confidentiality during transmission",
       "summary": "Implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission unless otherwise protected by alternative physical safeguards.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, System and Communications Protection family, printed page 38 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-14-1",
@@ -2373,15 +2495,17 @@
       "citation_match": [
         "3.14.1"
       ],
-      "title": "3.14.1",
+      "title": "Timely identification, reporting, and correction of system flaws",
       "summary": "Identify, report, and correct system flaws in a timely manner.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, System and Information Integrity family, printed page 40 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2",
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-14-2",
@@ -2390,14 +2514,16 @@
       "citation_match": [
         "3.14.2"
       ],
-      "title": "3.14.2",
+      "title": "Malicious code protection at designated organizational system locations",
       "summary": "Provide protection from malicious code at designated locations within organizational systems.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, System and Information Integrity family, printed page 41 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L3"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "nist-sp-800-171.3-14-3",
@@ -2406,14 +2532,16 @@
       "citation_match": [
         "3.14.3"
       ],
-      "title": "3.14.3",
+      "title": "Monitor system security alerts and advisories and take response actions",
       "summary": "Monitor system security alerts and advisories and take action in response.",
       "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "Requirement statement from NIST SP 800-171 Revision 2. Defense controls cite this Rev. 2 number. The regulations.json URL for the instrument points at Rev. 3, which renumbers these requirements. Fetched 2026-11-16.",
+      "source_note": "Verbatim requirement statement from National Institute of Standards and Technology (NIST) Special Publication 800-171 Revision 2, System and Information Integrity family, printed page 41 (published February 2020, updated January 28, 2021). Primary PDF and NIST Computer Security Resource Center (CSRC) status pages (https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final and r3/final) opened and verified 2026-12-28. Qualification: NIST withdrew Revision 2 on May 14, 2024 and superseded it with Revision 3 (May 2024), which renumbers requirements; however, defense controls and 32 CFR Part 170 (Section 170.2 and Section 170.14(c)(3)) still incorporate Revision 2 by reference. Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "superseded"
     },
     {
       "id": "cmmc-2-0.at-l2-3-2-1",
@@ -2422,14 +2550,16 @@
       "citation_match": [
         "AT.L2-3.2.1"
       ],
-      "title": "AT.L2-3.2.1",
+      "title": "CMMC Level 2 role-based security risk and policy awareness",
       "summary": "AT.L2-3.2.1 tracks NIST SP 800-171 Rev. 2 requirement 3.2.1. Ensure that managers, systems administrators, and users of organizational systems are made aware of the security risks associated with their activities and of the applicable policies, standards, and procedures related to the security of those systems.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice AT.L2-3.2.1 (Awareness and Training domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 16, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.at-l2-3-2-2",
@@ -2438,14 +2568,16 @@
       "citation_match": [
         "AT.L2-3.2.2"
       ],
-      "title": "AT.L2-3.2.2",
+      "title": "CMMC Level 2 security duty and responsibility training for personnel",
       "summary": "AT.L2-3.2.2 tracks NIST SP 800-171 Rev. 2 requirement 3.2.2. Ensure that personnel are trained to carry out their assigned information security-related duties and responsibilities.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice AT.L2-3.2.2 (Awareness and Training domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 17, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ca-l2-3-12-1",
@@ -2454,14 +2586,16 @@
       "citation_match": [
         "CA.L2-3.12.1"
       ],
-      "title": "CA.L2-3.12.1",
+      "title": "CMMC Level 2 periodic assessment of security control effectiveness",
       "summary": "CA.L2-3.12.1 tracks NIST SP 800-171 Rev. 2 requirement 3.12.1. Periodically assess the security controls in organizational systems to determine if the controls are effective in their application.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice CA.L2-3.12.1 (Security Assessment domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 34, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.cm-l2-3-4-1",
@@ -2470,14 +2604,16 @@
       "citation_match": [
         "CM.L2-3.4.1"
       ],
-      "title": "CM.L2-3.4.1",
+      "title": "CMMC Level 2 baseline configurations and system inventories",
       "summary": "CM.L2-3.4.1 tracks NIST SP 800-171 Rev. 2 requirement 3.4.1. Establish and maintain baseline configurations and inventories of organizational systems (including hardware, software, firmware, and documentation) throughout the respective system development life cycles.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice CM.L2-3.4.1 (Configuration Management domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 20, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.cm-l2-3-4-2",
@@ -2486,14 +2622,16 @@
       "citation_match": [
         "CM.L2-3.4.2"
       ],
-      "title": "CM.L2-3.4.2",
+      "title": "CMMC Level 2 security configuration settings enforcement",
       "summary": "CM.L2-3.4.2 tracks NIST SP 800-171 Rev. 2 requirement 3.4.2. Establish and enforce security configuration settings for information technology products employed in organizational systems.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice CM.L2-3.4.2 (Configuration Management domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 21, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ia-l2-3-5-3",
@@ -2502,14 +2640,16 @@
       "citation_match": [
         "IA.L2-3.5.3"
       ],
-      "title": "IA.L2-3.5.3",
+      "title": "CMMC Level 2 multifactor authentication for privileged and network access",
       "summary": "IA.L2-3.5.3 tracks NIST SP 800-171 Rev. 2 requirement 3.5.3. Use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice IA.L2-3.5.3 (Identification and Authentication domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 24, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ir-l2-3-6-1",
@@ -2518,14 +2658,16 @@
       "citation_match": [
         "IR.L2-3.6.1"
       ],
-      "title": "IR.L2-3.6.1",
+      "title": "CMMC Level 2 operational incident-handling capability",
       "summary": "IR.L2-3.6.1 tracks NIST SP 800-171 Rev. 2 requirement 3.6.1. Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user response activities.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice IR.L2-3.6.1 (Incident Response domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 26, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ir-l2-3-6-2",
@@ -2534,14 +2676,16 @@
       "citation_match": [
         "IR.L2-3.6.2"
       ],
-      "title": "IR.L2-3.6.2",
+      "title": "CMMC Level 2 incident tracking, documentation, and reporting",
       "summary": "IR.L2-3.6.2 tracks NIST SP 800-171 Rev. 2 requirement 3.6.2. Track, document, and report incidents to designated officials and/or authorities both internal and external to the organization.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice IR.L2-3.6.2 (Incident Response domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 26, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ps-l2-3-9-1",
@@ -2550,14 +2694,16 @@
       "citation_match": [
         "PS.L2-3.9.1"
       ],
-      "title": "PS.L2-3.9.1",
+      "title": "CMMC Level 2 personnel screening before CUI system access",
       "summary": "PS.L2-3.9.1 tracks NIST SP 800-171 Rev. 2 requirement 3.9.1. Screen individuals prior to authorizing access to organizational systems containing CUI.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice PS.L2-3.9.1 (Personnel Security domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 31, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ps-l2-3-9-2",
@@ -2566,14 +2712,16 @@
       "citation_match": [
         "PS.L2-3.9.2"
       ],
-      "title": "PS.L2-3.9.2",
+      "title": "CMMC Level 2 protection of CUI systems during personnel terminations and transfers",
       "summary": "PS.L2-3.9.2 tracks NIST SP 800-171 Rev. 2 requirement 3.9.2. Ensure that organizational systems containing CUI are protected during and after personnel actions such as terminations and transfers.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice PS.L2-3.9.2 (Personnel Security domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 31, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ra-l2-3-11-1",
@@ -2582,16 +2730,18 @@
       "citation_match": [
         "RA.L2-3.11.1"
       ],
-      "title": "RA.L2-3.11.1",
+      "title": "CMMC Level 2 periodic risk assessments for CUI systems",
       "summary": "RA.L2-3.11.1 tracks NIST SP 800-171 Rev. 2 requirement 3.11.1. Periodically assess the risk to organizational operations (including mission, functions, image, or reputation), organizational assets, and individuals, resulting from the operation of organizational systems and the associated processing, storage, or transmission of CUI.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice RA.L2-3.11.1 (Risk Assessment domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 33, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L1",
         "L2",
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ra-l2-3-11-2",
@@ -2600,15 +2750,17 @@
       "citation_match": [
         "RA.L2-3.11.2"
       ],
-      "title": "RA.L2-3.11.2",
+      "title": "CMMC Level 2 periodic and event-driven vulnerability scanning",
       "summary": "RA.L2-3.11.2 tracks NIST SP 800-171 Rev. 2 requirement 3.11.2. Scan for vulnerabilities in organizational systems and applications periodically and when new vulnerabilities affecting those systems and applications are identified.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice RA.L2-3.11.2 (Risk Assessment domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 33, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L3",
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.ra-l2-3-11-3",
@@ -2617,14 +2769,16 @@
       "citation_match": [
         "RA.L2-3.11.3"
       ],
-      "title": "RA.L2-3.11.3",
+      "title": "CMMC Level 2 vulnerability remediation per risk assessments",
       "summary": "RA.L2-3.11.3 tracks NIST SP 800-171 Rev. 2 requirement 3.11.3. Remediate vulnerabilities in accordance with risk assessments.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice RA.L2-3.11.3 (Risk Assessment domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 34, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.sc-l2-3-13-1",
@@ -2633,14 +2787,16 @@
       "citation_match": [
         "SC.L2-3.13.1"
       ],
-      "title": "SC.L2-3.13.1",
+      "title": "CMMC Level 2 boundary protection and communications monitoring",
       "summary": "SC.L2-3.13.1 tracks NIST SP 800-171 Rev. 2 requirement 3.13.1. Monitor, control, and protect communications (i.e., information transmitted or received by organizational systems) at the external boundaries and key internal boundaries of organizational systems.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice SC.L2-3.13.1 (System and Communications Protection domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 36, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.sc-l2-3-13-5",
@@ -2649,14 +2805,16 @@
       "citation_match": [
         "SC.L2-3.13.5"
       ],
-      "title": "SC.L2-3.13.5",
+      "title": "CMMC Level 2 subnetwork separation for publicly accessible components",
       "summary": "SC.L2-3.13.5 tracks NIST SP 800-171 Rev. 2 requirement 3.13.5. Implement subnetworks for publicly accessible system components that are physically or logically separated from internal networks.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice SC.L2-3.13.5 (System and Communications Protection domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 37, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.sc-l2-3-13-8",
@@ -2665,14 +2823,16 @@
       "citation_match": [
         "SC.L2-3.13.8"
       ],
-      "title": "SC.L2-3.13.8",
+      "title": "CMMC Level 2 cryptographic protection of CUI in transmission",
       "summary": "SC.L2-3.13.8 tracks NIST SP 800-171 Rev. 2 requirement 3.13.8. Implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission unless otherwise protected by alternative physical safeguards.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice SC.L2-3.13.8 (System and Communications Protection domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 38, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.sc-l2-3-13-10",
@@ -2681,14 +2841,16 @@
       "citation_match": [
         "SC.L2-3.13.10"
       ],
-      "title": "SC.L2-3.13.10",
+      "title": "CMMC Level 2 cryptographic key establishment and management",
       "summary": "SC.L2-3.13.10 tracks NIST SP 800-171 Rev. 2 requirement 3.13.10. Establish and manage cryptographic keys for cryptography employed in organizational systems.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice SC.L2-3.13.10 (System and Communications Protection domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 39, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L4"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.si-l2-3-14-1",
@@ -2697,15 +2859,17 @@
       "citation_match": [
         "SI.L2-3.14.1"
       ],
-      "title": "SI.L2-3.14.1",
+      "title": "CMMC Level 2 timely identification, reporting, and correction of system flaws",
       "summary": "SI.L2-3.14.1 tracks NIST SP 800-171 Rev. 2 requirement 3.14.1. Identify, report, and correct system flaws in a timely manner.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice SI.L2-3.14.1 (System and Information Integrity domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 40, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2",
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.si-l2-3-14-2",
@@ -2714,15 +2878,17 @@
       "citation_match": [
         "SI.L2-3.14.2"
       ],
-      "title": "SI.L2-3.14.2",
+      "title": "CMMC Level 2 malicious code protection at designated system locations",
       "summary": "SI.L2-3.14.2 tracks NIST SP 800-171 Rev. 2 requirement 3.14.2. Provide protection from malicious code at designated locations within organizational systems.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice SI.L2-3.14.2 (System and Information Integrity domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 41, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L2",
         "L3"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "cmmc-2-0.si-l2-3-14-3",
@@ -2731,14 +2897,16 @@
       "citation_match": [
         "SI.L2-3.14.3"
       ],
-      "title": "SI.L2-3.14.3",
+      "title": "CMMC Level 2 security alert and advisory monitoring and response",
       "summary": "SI.L2-3.14.3 tracks NIST SP 800-171 Rev. 2 requirement 3.14.3. Monitor system security alerts and advisories and take action in response.",
-      "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf",
-      "source_note": "CMMC Level 2 practice identifier for the NIST SP 800-171 Revision 2 requirement with the same number. The sentence is that Rev. 2 requirement statement, fetched 2026-11-16. Enhanced practices ending in e are not in Rev. 2 and are not recorded here.",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/section-170.14",
+      "source_note": "Cybersecurity Maturity Model Certification (CMMC) 2.0 Level 2 practice SI.L2-3.14.3 (System and Information Integrity domain). Under 32 CFR Section 170.14(c)(1) and (c)(3) (89 FR 83092, published October 15, 2024, effective December 16, 2024; eCFR up to date as of December 23, 2026), CMMC Level 2 security requirements are identical to NIST SP 800-171 Revision 2 (incorporated by reference at 32 CFR Section 170.2). Requirement statement verified verbatim against NIST SP 800-171r2 PDF (printed page 41, https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-171r2.pdf) on 2026-12-28. Qualification: on July 13, 2026, the Department of War suspended CMMC Phase II (originally scheduled for November 10, 2026) while keeping Phase I self-assessment requirements in place (https://dodcio.defense.gov/CMMC/Implementation/, opened 2026-12-28). Verified by Research Lead.",
       "moral_profile": null,
       "srf_layers": [
         "L5"
-      ]
+      ],
+      "verified_on": "2026-12-28",
+      "lifecycle_state": "active"
     },
     {
       "id": "omb-m-25-21.3a-i",

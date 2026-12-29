@@ -3501,7 +3501,8 @@ async function testS68VisualizationUx(browser, base) {
     };
   }, map11.summary);
   check("MAP 1.1 keeps the list URL", desk.url.indexOf("type=obligation") !== -1 && desk.url.indexOf("nist-ai-rmf.map-1-1") !== -1 && desk.url.indexOf("view=list") !== -1, desk.url);
-  check("MAP 1.1 heading, card, and details heading use the short label", /NIST AI RMF MAP 1\.1/.test(desk.heading) && desk.obligationTitle === "NIST AI RMF MAP 1.1" && desk.detailsHeading === "NIST AI RMF MAP 1.1" && desk.menuHit, JSON.stringify({ heading: desk.heading, card: desk.obligationTitle, details: desk.detailsHeading, menu: desk.menuHit }));
+  const map11Label = "NIST AI RMF MAP 1.1: Intended AI purposes, context, laws, norms, and deployment settings documented";
+  check("MAP 1.1 heading, card, and details heading use the descriptive label", desk.heading.indexOf(map11Label) !== -1 && desk.obligationTitle === map11Label && desk.detailsHeading === map11Label && desk.menuHit, JSON.stringify({ heading: desk.heading, card: desk.obligationTitle, details: desk.detailsHeading, menu: desk.menuHit }));
   check("the official MAP 1.1 text appears once, in Official text", desk.officialSection && desk.officialHits === 1, JSON.stringify({ hits: desk.officialHits, section: desk.officialSection }));
   check("MAP 1.1 shows both controls and Hide sector controls", desk.controls.length >= 2 && desk.controls.some((id) => /SRF-L1-ACQ-001/.test(id)) && desk.sector.some((t) => /^Hide sector controls \(1\)$/.test(t)), JSON.stringify({ controls: desk.controls, sector: desk.sector }));
   check("MAP 1.1 persona wording counts assignments across distinct controls", /7 persona assignments across 2 controls in this chain/.test(desk.persona), desk.persona.slice(0, 240));
@@ -3541,7 +3542,7 @@ async function testS68VisualizationUx(browser, base) {
       short: Array.from(document.querySelectorAll('#chain-board .chain-stack [data-column="obligation"] .chain-card__title')).map((el) => el.textContent)
     }));
     check("stacked chain at " + width + " px shows the MAP 1.1 items in ROCA order", stacked.steps.join() === "risk,obligation,control,accountable" && stacked.risks === 2 && stacked.obligations === 1 && stacked.controls === 2 && stacked.personas === 1, JSON.stringify(stacked));
-    check("stacked chain at " + width + " px writes link types and keeps the OpenCRE slot off Accountable", stacked.links.length > 0 && stacked.links.every((t) => /to /.test(t)) && stacked.opencreAccountable === 0 && stacked.opencreDuty > 0 && stacked.short[0] === "NIST AI RMF MAP 1.1", JSON.stringify({ links: stacked.links.slice(0, 3), opencre: stacked.opencreDuty, acc: stacked.opencreAccountable, short: stacked.short }));
+    check("stacked chain at " + width + " px writes link types and keeps the OpenCRE slot off Accountable", stacked.links.length > 0 && stacked.links.every((t) => /to /.test(t)) && stacked.opencreAccountable === 0 && stacked.opencreDuty > 0 && stacked.short[0] === "NIST AI RMF MAP 1.1: Intended AI purposes, context, laws, norms, and deployment settings documented", JSON.stringify({ links: stacked.links.slice(0, 3), opencre: stacked.opencreDuty, acc: stacked.opencreAccountable, short: stacked.short }));
     check("no sideways scroll at " + width + " px", stacked.overflow <= 1, String(stacked.overflow));
     await phone.close();
   }
@@ -3838,7 +3839,7 @@ async function testS81OpenCre(browser, base) {
   const map11Link = (facts.map11.mappings || []).find((row) => row.cre_id === "307-242");
   const map11Rationales = (facts.map11.mappings || []).map((row) => row.rationale).filter(Boolean);
   const map11Reviewers = (facts.map11.mappings || []).map((row) => row.reviewed_by).filter(Boolean);
-  check("A02 MAP 1.1 card is one button with a noninteractive OpenCRE summary", mapUi.nested === 0 && /OpenCRE:/.test(mapUi.slot) && /1 verified link/.test(mapUi.slot) && mapUi.title === "NIST AI RMF MAP 1.1", JSON.stringify({ nested: mapUi.nested, slot: mapUi.slot, title: mapUi.title }));
+  check("A02 MAP 1.1 card is one button with a noninteractive OpenCRE summary", mapUi.nested === 0 && /OpenCRE:/.test(mapUi.slot) && /1 verified link/.test(mapUi.slot) && mapUi.title === "NIST AI RMF MAP 1.1: Intended AI purposes, context, laws, norms, and deployment settings documented", JSON.stringify({ nested: mapUi.nested, slot: mapUi.slot, title: mapUi.title }));
   check("A03 MAP 1.1 details expose 307-242 as related with a constructed href", mapUi.links.length === 1 && mapUi.links[0].href === "https://www.opencre.org/cre/307-242" && /307-242 Security risk assessment/.test(mapUi.links[0].text) && mapUi.links[0].target === "_blank" && /Related/.test(mapUi.detailsText) && map11Link && map11Link.relation_type === "related", JSON.stringify(mapUi.links));
   check("M2 OpenCRE CRE hrefs require noopener and noreferrer as separate rel tokens", mapUi.links.length === 1 && mapUi.links[0].relTokens.indexOf("noopener") !== -1 && mapUi.links[0].relTokens.indexOf("noreferrer") !== -1 && mapUi.links[0].hasNoopener === true && mapUi.links[0].hasNoreferrer === true, JSON.stringify(mapUi.links));
   const disclaimer = "These site-reviewed links show correspondence only and do not establish compliance, certification, control effectiveness, or accountability.";

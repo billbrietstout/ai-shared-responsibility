@@ -20,12 +20,12 @@ PAGE_REL = os.path.join("eval", "opencre-crosswalk", "index.html")
 # Approved baseline at develop 3b27920f. Compare only; do not copy into HTML.
 BASELINE = {
     "export/roca-opencre-crosswalk.json": (
-        996829,
-        "496298a20a7bc40751a8bd35de63b975b9062979f687b5d4a2ca9f61a13f0718",
+        1002718,
+        "d80862484116d91ed84310d6c2852d8904885a39338d999c9e23e26b880dcd96",
     ),
     "export/roca-opencre-crosswalk.csv": (
-        106461,
-        "dc2abae53d2a77860e432a7d4daf0774221d3009cf7d022f93ac2808a42a1661",
+        114062,
+        "59675cf4bc580a0ac0cebf7ef3e8e095a392220989f9b0a7d3b0d51f3a4a8158",
     ),
     "export/roca-opencre-retrieval-experiment.json": (
         38453,
