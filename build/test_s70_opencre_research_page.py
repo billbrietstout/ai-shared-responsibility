@@ -26,7 +26,7 @@ JSON_REL = "export/roca-opencre-crosswalk.json"
 CSV_REL = "export/roca-opencre-crosswalk.csv"
 EXPERIMENT_REL = "export/roca-opencre-retrieval-experiment.json"
 EXPERIMENT_SHA256 = "4bb5b03483c2fdc18f0884f53ef16e8e31548f06635bd546e839681d159026a2"
-JSON_SHA256 = "d80862484116d91ed84310d6c2852d8904885a39338d999c9e23e26b880dcd96"
+JSON_SHA256 = "bdd902a44336b64b48b994a8792893ad090bee715456b10d93dc523bff1cd200"
 HELD_QUEUE_SHA256 = "58f00c0219a72545951a6c6ade87c1946fd96a82e33275213ab485bfab481d60"
 PRIVATE_PATHS = ("/" + "opt/", "/" + "cursor/", "/" + "workspace/")
 HOOKS = (
@@ -212,11 +212,11 @@ def main() -> int:
     check("live verified records 147", by_status["verified"] == 147)
     check("page verified records 147", element_text(page, "stat-verified-records").startswith("147"))
     check("page verified links 252", element_text(page, "stat-verified-links").startswith("252"))
-    check("page proposed 0", element_text(page, "stat-proposed").startswith("0"))
-    check("page no-fit 27", element_text(page, "stat-no-fit").startswith("27"))
-    check("page pending 339", element_text(page, "stat-pending").startswith("339"))
-    check("dataset_version 1.1.0", crosswalk["dataset_version"] == "1.1.0")
-    check("live heading names 1.1.0", "dataset version 1.1.0" in page.lower())
+    check("page proposed 297", element_text(page, "stat-proposed").startswith("297"))
+    check("page no-fit 66", element_text(page, "stat-no-fit").startswith("66"))
+    check("page pending 3", element_text(page, "stat-pending").startswith("3"))
+    check("dataset_version 1.2.0", crosswalk["dataset_version"] == "1.2.0")
+    check("live heading names 1.2.0", "dataset version 1.2.0" in page.lower())
     live_status = page[page.find('id="live-status"'):page.find('id="methodology"')]
     check("live status does not show 1.0.0 as current", "1.0.0" not in live_status)
     check("Research Lead is the verifier", "Verified by Research Lead on 2026-12-26 (252 of 252 links)." in page)
@@ -224,7 +224,7 @@ def main() -> int:
     check("Bill Stout appears in owner approval", owner_row)
     check("page omits pending-sign-off wording", "pending Bill Stout sign-off" not in page)
     check("page omits until-sign-off wording", "no link is verified until Bill Stout signs off" not in page)
-    check("current Wave 1 is not labeled Proposed - unverified", "Proposed - unverified" not in live_status)
+    check("Wave 2 proposed links are labeled Proposed - unverified", "Proposed - unverified" in live_status)
     check("independence sentence", "Correspondence claims are site interpretation." in page)
     check("canonical URL", 'rel="canonical" href="https://aisharedresponsibility.com/eval/opencre-crosswalk/"' in page)
     check("CSP present", "Content-Security-Policy" in page)
@@ -321,9 +321,9 @@ def main() -> int:
 
     rows = list(csv.reader(io.StringIO(csv_text)))
     data_rows = rows[1:]
-    check("L2: 618 CSV data rows", len(data_rows) == 618, str(len(data_rows)))
+    check("L2: 829 CSV data rows", len(data_rows) == 829, str(len(data_rows)))
     empty_cre = sum(1 for row in data_rows if row[lib.CSV_COLUMNS.index("cre_id")] == "")
-    check("L2: 366 unmapped CSV rows", empty_cre == 366, str(empty_cre))
+    check("L2: 69 unmapped CSV rows", empty_cre == 69, str(empty_cre))
     name_i = lib.CSV_COLUMNS.index("anchor_standard_names")
     sec_i = lib.CSV_COLUMNS.index("anchor_section_ids")
     via_i = lib.CSV_COLUMNS.index("via_controls")
@@ -376,7 +376,7 @@ def main() -> int:
     check("sitemap lists CSV", "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.csv" in sitemap)
     check("sitemap lists experiment JSON", "https://aisharedresponsibility.com/export/roca-opencre-retrieval-experiment.json" in sitemap)
     check("llms.txt lists research page", "/eval/opencre-crosswalk/" in llms)
-    check("llms.txt has live 1.1.0 counts", "147 verified records with 252 verified links" in llms)
+    check("llms.txt has live 1.2.0 counts", "147 verified records with 252 verified links, 297 proposed" in llms)
     check("llms-full.txt lists research page", "/eval/opencre-crosswalk/" in llms_full)
     check("changelog links research page", "/eval/opencre-crosswalk/" in changelog)
     check("data index lists CSV", "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.csv" in urls)

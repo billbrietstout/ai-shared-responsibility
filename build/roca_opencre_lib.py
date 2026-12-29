@@ -25,7 +25,7 @@ from obligation_kind import (
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-DATASET_VERSION = "1.1.0"
+DATASET_VERSION = "1.2.0"
 SCHEMA_VERSION = "1.0.0"
 OPENCRE_SNAPSHOT_ID = "2026-12-26"
 OPENCRE_SNAPSHOT_TAG = "v3.0.4"
@@ -179,6 +179,18 @@ CHANGELOG = [
             "191 curated_semantic; 98 shared-standard anchors). "
             "27 records remain unmapped_no_cre_fit. 339 Wave 2 records "
             "stay unmapped_pending_review. Mapping only; no accountability."
+        ),
+    },
+    {
+        "date": "2026-12-29",
+        "version": "1.2.0",
+        "change_type": "minor",
+        "summary": (
+            "Wave 2 decisions: 508 proposed CRE links across 297 records. "
+            "39 additional records are unmapped_no_cre_fit (66 total). "
+            "Three Health Data, Technology, and Interoperability (HTI-5) "
+            "removed obligations stay unmapped_pending_review. Wave 2 links "
+            "remain proposed and unverified. Mapping only; no accountability."
         ),
     },
 ]
@@ -814,6 +826,14 @@ def validate_decisions(decisions_doc, sources, schema_validator=None) -> list[di
             errors.append(error("E_EMPTY_MAPPINGS_WHEN_MAPPED", "mapped decision has empty mappings", path))
         if decision.get("decision") != "mapped" and decision.get("mappings"):
             errors.append(error("E_EMPTY_MAPPINGS_WHEN_MAPPED", "unmapped decision has non-empty mappings", path))
+        if hti5_removed_obligation(source_id):
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must have no decision row",
+                    path,
+                )
+            )
         for mindex, mapping in enumerate(decision.get("mappings") or []):
             mpath = f"{path}.mappings[{mindex}]"
             errors.extend(_mapping_field_errors(mapping, mpath, live=True, sources=sources))
@@ -1000,6 +1020,39 @@ def _validate_record(rec, path, sources, pointer_index, compact_by_id, by_cre) -
         recomputed = "unmapped_pending_review"
     if mapping_status != recomputed:
         errors.append(error("E_STATUS_DERIVATION", "mapping_status differs from the derivation rule", path))
+    if hti5_removed_obligation(source_id):
+        if mapping_status != "unmapped_pending_review":
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must stay unmapped_pending_review",
+                    path,
+                )
+            )
+        if rec.get("lifecycle_state") != "superseded":
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must stay superseded",
+                    path,
+                )
+            )
+        if rec.get("current_obligation") is not False:
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must not be current",
+                    path,
+                )
+            )
+        if mappings:
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must have no mapping links",
+                    path,
+                )
+            )
     if mapping_status in ("verified", "proposed") and not mappings:
         errors.append(error("E_EMPTY_MAPPINGS_WHEN_MAPPED", "mapped status has empty mappings", path))
     if mapping_status in ("unmapped_no_cre_fit", "unmapped_pending_review") and mappings:
