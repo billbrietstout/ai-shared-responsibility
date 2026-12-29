@@ -1253,3 +1253,80 @@ def build_crosswalk_csv(doc: dict) -> str:
     writer.writerow(CSV_COLUMNS)
     writer.writerows(rows)
     return buf.getvalue()
+
+
+MAP_DATASET = "roca-opencre-map"
+MAP_OUT_REL = "data/roca-opencre-map.json"
+RESEARCH_INDEX_PREFIX = ".github/" + "research-index/"
+
+
+def dump_compact(obj) -> str:
+    """Minified JSON with sorted keys and a trailing newline."""
+    return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n"
+
+
+def build_relationship_map(export_doc, compact_doc) -> dict:
+    """Project the public crosswalk into the Relationship Map payload.
+
+    Each export record keeps its typed source id, mapping status, and
+    lifecycle state. Verified links keep CRE id and relation type only.
+    Titles list only catalog names used by those verified links.
+    """
+    compact_titles = {}
+    for row in compact_doc.get("records") or []:
+        cre_id = row.get("cre_id")
+        title = row.get("title")
+        if isinstance(cre_id, str) and isinstance(title, str):
+            compact_titles[cre_id] = title
+    used = {}
+    records = []
+    for rec in export_doc.get("records") or []:
+        verified = []
+        seen = set()
+        for mapping in rec.get("mappings") or []:
+            if mapping.get("review_status") != "verified":
+                continue
+            cre_id = mapping.get("cre_id")
+            relation = mapping.get("relation_type")
+            if cre_id in seen:
+                continue
+            seen.add(cre_id)
+            verified.append({"cre_id": cre_id, "relation_type": relation})
+            title = compact_titles.get(cre_id)
+            if not isinstance(title, str) or not title.strip():
+                raise SystemExit("verified CRE " + str(cre_id) + " is missing from the compact catalog")
+            used[cre_id] = title
+        verified.sort(key=lambda row: row["cre_id"])
+        row = {
+            "source_id": rec["source_id"],
+            "source_type": rec["source_type"],
+            "mapping_status": rec["mapping_status"],
+            "lifecycle_state": rec["lifecycle_state"],
+            "verified": verified,
+        }
+        if rec.get("source_type") == "obligation":
+            row["current_obligation"] = rec["current_obligation"]
+        records.append(row)
+    titles = [{"cre_id": cre_id, "title": used[cre_id]} for cre_id in sorted(used)]
+    return {
+        "dataset": MAP_DATASET,
+        "schema_version": SCHEMA_VERSION,
+        "records": records,
+        "titles": titles,
+    }
+
+
+def map_hold_errors(doc, text: str) -> list[str]:
+    """Hard Gate G10: the map file must omit the held field and research-index paths."""
+    errors = []
+    if _contains_g10(doc) or G10_FIELD in text:
+        errors.append("held G10 field")
+    if RESEARCH_INDEX_PREFIX in text:
+        errors.append("held research-index path")
+    return errors
+
+
+def assert_map_public(doc, text: str) -> None:
+    errors = map_hold_errors(doc, text)
+    if errors:
+        raise SystemExit("map file contains " + ", ".join(errors))
