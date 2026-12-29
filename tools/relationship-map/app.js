@@ -534,21 +534,21 @@
   var OPENCRE_DATASET = "roca-opencre-crosswalk";
   var OPENCRE_SCHEMA_VERSION = "1.0.0";
   var OPENCRE_CRE_ID_RE = /^[0-9]{3}-[0-9]{3}$/;
-  var OPENCRE_SOURCE_TYPES = { obligation: true, control: true };
-  var OPENCRE_MAPPING_STATUSES = {
-    verified: true,
-    proposed: true,
-    unmapped_no_cre_fit: true,
-    unmapped_pending_review: true
-  };
-  var OPENCRE_REVIEW_STATUSES = { verified: true, proposed: true };
-  var OPENCRE_RELATIONS = { exact: true, broader: true, narrower: true, related: true };
-  var OPENCRE_LIFECYCLES = {
-    active: true,
-    pending_effective_date: true,
-    superseded: true,
-    deprecated: true
-  };
+  var OPENCRE_SOURCE_TYPES = new Set(["obligation", "control"]);
+  var OPENCRE_MAPPING_STATUSES = new Set([
+    "verified",
+    "proposed",
+    "unmapped_no_cre_fit",
+    "unmapped_pending_review"
+  ]);
+  var OPENCRE_REVIEW_STATUSES = new Set(["verified", "proposed"]);
+  var OPENCRE_RELATIONS = new Set(["exact", "broader", "narrower", "related"]);
+  var OPENCRE_LIFECYCLES = new Set([
+    "active",
+    "pending_effective_date",
+    "superseded",
+    "deprecated"
+  ]);
   var OPENCRE_RELATION_GLOSS = {
     exact: "Exact. Same requirement topic and scope.",
     broader: "Broader. The site record covers more than the CRE; the CRE is one part of it.",
@@ -624,21 +624,27 @@
     return value == null ? "" : String(value);
   }
 
+  function openCreAllowed(allowed, value) {
+    return typeof value === "string" && allowed.has(value);
+  }
+
   function openCreRecordKey(sourceType, sourceId) {
     return sourceType + "|" + sourceId;
   }
 
   function catalogTitleIndex(catalog) {
-    var titles = {};
-    var records = catalog && catalog.records;
+    if (!catalog || typeof catalog !== "object" || Array.isArray(catalog)) return null;
+    var titles = Object.create(null);
+    var records = catalog.records;
     if (!Array.isArray(records)) return null;
     var i;
     for (i = 0; i < records.length; i++) {
       var row = records[i];
-      if (!row || typeof row !== "object") return null;
-      var creId = openCrePlain(row.cre_id);
-      var title = openCrePlain(row.title);
-      if (!OPENCRE_CRE_ID_RE.test(creId) || !title) return null;
+      if (!row || typeof row !== "object" || Array.isArray(row)) return null;
+      if (typeof row.cre_id !== "string" || typeof row.title !== "string") return null;
+      var creId = row.cre_id;
+      var title = row.title;
+      if (!OPENCRE_CRE_ID_RE.test(creId) || !title.trim()) return null;
       if (Object.prototype.hasOwnProperty.call(titles, creId)) return null;
       titles[creId] = title;
     }
@@ -656,8 +662,13 @@
     if (!doc || typeof doc !== "object" || Array.isArray(doc)) {
       return { ok: false, error: "unsupported" };
     }
-    if (doc.dataset !== OPENCRE_DATASET) return { ok: false, error: "unsupported" };
-    if (openCrePlain(doc.schema_version) !== OPENCRE_SCHEMA_VERSION) {
+    if (!catalogTitles || typeof catalogTitles !== "object" || Array.isArray(catalogTitles)) {
+      return { ok: false, error: "unsupported" };
+    }
+    if (typeof doc.dataset !== "string" || doc.dataset !== OPENCRE_DATASET) {
+      return { ok: false, error: "unsupported" };
+    }
+    if (typeof doc.schema_version !== "string" || doc.schema_version !== OPENCRE_SCHEMA_VERSION) {
       return { ok: false, error: "unsupported" };
     }
     if (!Array.isArray(doc.records)) return { ok: false, error: "unsupported" };
@@ -668,14 +679,14 @@
       if (!rec || typeof rec !== "object" || Array.isArray(rec)) {
         return { ok: false, error: "unsupported" };
       }
-      var sourceType = openCrePlain(rec.source_type);
-      var sourceId = openCrePlain(rec.source_id);
-      var mappingStatus = openCrePlain(rec.mapping_status);
-      var lifecycle = openCrePlain(rec.lifecycle_state);
-      if (!OPENCRE_SOURCE_TYPES[sourceType] || !sourceId) {
+      var sourceType = rec.source_type;
+      var sourceId = rec.source_id;
+      var mappingStatus = rec.mapping_status;
+      var lifecycle = rec.lifecycle_state;
+      if (!openCreAllowed(OPENCRE_SOURCE_TYPES, sourceType) || typeof sourceId !== "string" || !sourceId) {
         return { ok: false, error: "unsupported" };
       }
-      if (!OPENCRE_MAPPING_STATUSES[mappingStatus] || !OPENCRE_LIFECYCLES[lifecycle]) {
+      if (!openCreAllowed(OPENCRE_MAPPING_STATUSES, mappingStatus) || !openCreAllowed(OPENCRE_LIFECYCLES, lifecycle)) {
         return { ok: false, error: "unsupported" };
       }
       if (sourceType === "obligation" && typeof rec.current_obligation !== "boolean") {
@@ -699,12 +710,13 @@
         if (!mapping || typeof mapping !== "object" || Array.isArray(mapping)) {
           return { ok: false, error: "unsupported" };
         }
-        var review = openCrePlain(mapping.review_status);
-        var relation = openCrePlain(mapping.relation_type);
-        var creId = openCrePlain(mapping.cre_id);
-        if (!OPENCRE_REVIEW_STATUSES[review] || !OPENCRE_RELATIONS[relation]) {
+        var review = mapping.review_status;
+        var relation = mapping.relation_type;
+        var creId = mapping.cre_id;
+        if (!openCreAllowed(OPENCRE_REVIEW_STATUSES, review) || !openCreAllowed(OPENCRE_RELATIONS, relation)) {
           return { ok: false, error: "unsupported" };
         }
+        if (typeof creId !== "string" || !creId) return { ok: false, error: "unsupported" };
         if (Object.prototype.hasOwnProperty.call(seenCre, creId)) {
           return { ok: false, error: "duplicate" };
         }
@@ -713,19 +725,22 @@
           proposedCount += 1;
           continue;
         }
+        if (review !== "verified") return { ok: false, error: "unsupported" };
         verifiedCount += 1;
         if (!OPENCRE_CRE_ID_RE.test(creId)) return { ok: false, error: "malformed" };
-        var creName = openCrePlain(mapping.cre_name).trim();
+        if (typeof mapping.cre_name !== "string") return { ok: false, error: "malformed" };
+        var creName = mapping.cre_name.trim();
         if (!creName) return { ok: false, error: "malformed" };
-        if (!openCrePlain(mapping.verified_by).trim() || !openCrePlain(mapping.verified_on).trim()) {
+        if (typeof mapping.verified_by !== "string" || !mapping.verified_by.trim()) {
           return { ok: false, error: "malformed" };
         }
-        if (catalogTitles) {
-          if (!Object.prototype.hasOwnProperty.call(catalogTitles, creId)) {
-            return { ok: false, error: "malformed" };
-          }
-          if (catalogTitles[creId] !== creName) return { ok: false, error: "contradictory" };
+        if (typeof mapping.verified_on !== "string" || !mapping.verified_on.trim()) {
+          return { ok: false, error: "malformed" };
         }
+        if (!Object.prototype.hasOwnProperty.call(catalogTitles, creId)) {
+          return { ok: false, error: "malformed" };
+        }
+        if (catalogTitles[creId] !== creName) return { ok: false, error: "contradictory" };
         verifiedLinks.push({
           cre_id: creId,
           cre_name: creName,
@@ -992,9 +1007,13 @@
     openCre.fetchCount += 1;
     refreshOpenCreSurfaces();
     var catalogTitlesP = fetch(OPENCRE_CATALOG_URL).then(function (res) {
-      if (!res.ok) return null;
-      return res.json().then(catalogTitleIndex).catch(function () { return null; });
-    }).catch(function () { return null; });
+      if (!res.ok) throw new Error("catalog-http");
+      return res.json().then(function (catalog) {
+        var titles = catalogTitleIndex(catalog);
+        if (!titles) throw new Error("catalog-malformed");
+        return titles;
+      });
+    });
     fetch(OPENCRE_EXPORT_URL).then(function (res) {
       if (!res.ok) throw new Error("crosswalk-http");
       return res.json();
