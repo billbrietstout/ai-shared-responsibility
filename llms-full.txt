@@ -7403,15 +7403,30 @@ URL: https://aisharedresponsibility.com/tools/controls-assessment/
 
 Assess control implementation status against the SRF across all five layers (L1 AI Business & Usage through L5 AI Model Provider).
 
+### Controls Assessment changelog
+URL: https://aisharedresponsibility.com/tools/controls-assessment/changelog/
+
+Dated record of changes to the five-layer Cloud Security Alliance (CSA) AI Controls Matrix (AICM) assessment wizard.
+
 ### Layer Matrix
 URL: https://aisharedresponsibility.com/tools/layer-matrix/
 
 Visual matrix of accountability assignments across all five SRF layers and four operating models (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS).
 
+### Layer Integration Matrix changelog
+URL: https://aisharedresponsibility.com/tools/layer-matrix/changelog/
+
+Dated record of changes to the Layer Integration Matrix of Shared Responsibility Framework layers and operating models.
+
 ### Policy Pyramid
 URL: https://aisharedresponsibility.com/tools/policy-pyramid/
 
 Governance policy hierarchy showing how L1 (AI Business & Usage) policy cascades down through L2-L5.
+
+### AI Policy Pyramid changelog
+URL: https://aisharedresponsibility.com/tools/policy-pyramid/changelog/
+
+Dated record of changes to the AI Policy Pyramid governance hierarchy tool.
 
 ### Security Controls
 URL: https://aisharedresponsibility.com/tools/controls-assessment/
@@ -7423,10 +7438,20 @@ URL: https://aisharedresponsibility.com/tools/srf-stress/
 
 Accepts a plain-language AI deployment scenario and stress-tests it against SRF accountability rules. Identifies unassigned accountability gaps.
 
+### SRF Stress Test changelog
+URL: https://aisharedresponsibility.com/tools/srf-stress/changelog/
+
+Dated record of changes to the Shared Responsibility Framework Stress Test tool.
+
 ### Vendor Risk Assessment
 URL: https://aisharedresponsibility.com/tools/vendor-risk/
 
 Seven AI supplier categories mapped to SRF layers for vendor risk, third-party risk, and procurement teams: (1) core AI platform and infrastructure (L4/L5, IaaS and AI-PaaS), (2) pre-trained model and algorithm providers (L5, AI-PaaS), (3) AI-enabled SaaS applications (L3, AI-SaaS), (4) agentic AI and autonomous systems (L3/L4, Agent-PaaS), (5) data, labeling and retrieval services (L2), (6) AI consulting and professional services (cross-layer), and (7) software, VARs and distributors (L3/L4). Each category states which responsibilities the vendor owns versus which stay with the customer, the attestation baseline (SOC 2, ISO 27001, ISO 42001, ISO 9001, FedRAMP), and the specific evidence to request. Adds a three-tier risk model, a cross-cutting AI-risk checklist (prompt injection direct and indirect, model and weight supply chain, agent authorization and override, retrieval/RAG integrity, liability for AI-generated harm), and an attestation reference explaining what each certification does and does not prove. Categories 3 and 4 close gaps in a typical third-party questionnaire. Machine-readable as /data/vendor-risk.json.
+
+### Vendor Risk Assessment changelog
+URL: https://aisharedresponsibility.com/tools/vendor-risk/changelog/
+
+Dated record of changes to the Vendor Risk Assessment for AI suppliers.
 
 ### Vendor Risk Assessment How-To
 URL: https://aisharedresponsibility.com/tools/vendor-risk/how-to/
@@ -7437,6 +7462,11 @@ Five-step workflow for running a vendor risk assessment with the SRF: tier the v
 URL: https://aisharedresponsibility.com/tools/ir-playbooks/
 
 Day-2 incident response playbooks for when an AI accountability boundary fails. Covers a common first-fifteen-minutes triage and seven scenario playbooks: (1) prompt injection leading to data exfiltration (L3), (2) model or training-data poisoning (L5/L2), (3) autonomous agent took a harmful or unauthorized action (L3/L4), (4) sensitive data leaked through prompts, logs, or output (L2/L4), (5) harmful, infringing, or non-compliant output (L1/L3), (6) sub-processor or model supply-chain breach (L5/L4), and (7) silent model change broke a control (L5). Each playbook resolves who leads the response per operating model (AI-SaaS, AI-PaaS, Agent-PaaS, IaaS) from the SRF responsibility matrix, then lists triage steps, what to demand from the vendor, and what evidence to preserve. The vendor asks align with the contract clauses on the vendor risk page. Machine-readable as /export/playbooks.json.
+
+### Incident Response Playbooks changelog
+URL: https://aisharedresponsibility.com/tools/ir-playbooks/changelog/
+
+Dated record of changes to the AI incident response playbooks mapped to Shared Responsibility Framework layers.
 
 ### Layer-by-layer threat model
 URL: https://aisharedresponsibility.com/tools/threat-model/
@@ -7470,15 +7500,30 @@ URL: https://aisharedresponsibility.com/tools/prompts/
 
 Copy-ready prompts for grounding AI assistants in the SRF. Core instruction enforcing one accountable party per activity. Role variants: executive, auditor, developer, legal/procurement. Sector context parameters for all six verticals.
 
+### System Instructions changelog
+URL: https://aisharedresponsibility.com/tools/prompts/changelog/
+
+Dated record of changes to the System Instructions prompt page.
+
 ### Lifecycle Prompt Builder
 URL: https://aisharedresponsibility.com/tools/prompts/lifecycle/
 
 Builds one grounded prompt from a persona, an industry vertical, one of the six AI security lifecycle stages, and an operating model. Names the single accountable party, resolves a shared matrix cell to one owner, cites canonical IDs, and points the agent at the data file and on-site tool for that stage.
 
+### Lifecycle Prompt Builder changelog
+URL: https://aisharedresponsibility.com/tools/prompts/lifecycle/changelog/
+
+Dated record of changes to the Lifecycle Prompt Builder.
+
 ### AI-Enabled System Threat Modeling
 URL: https://aisharedresponsibility.com/tools/prompts/threat-model/
 
 Pack v3.2 reads a system representation and writes a threat matrix, markdown report, completed JSON, CSV, and Mermaid diagram. Operator fields belong in the first message; the chain does not pause for later input. Track A records review context, typed traditional analysis, PHANTOM-B, AI-to-traditional composition paths, pinned source references, evidence-backed importance, actions, and QA. Optional Track B assigns SRF accountability and audits L1 to L5 coverage. Optional Track C joins vertical obligations, candidate controls, and acceptance authority. Templates at /tools/prompts/threat-model/prompts.json.
+
+### Threat-model prompt pack changelog
+URL: https://aisharedresponsibility.com/tools/prompts/threat-model/changelog/
+
+Dated record of changes to the AI-enabled system threat modeling prompt pack page.
 
 ### Threat-model prompt pack releases
 URL: https://aisharedresponsibility.com/tools/prompts/threat-model/releases/
