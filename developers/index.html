@@ -34,6 +34,14 @@
       }
       .start-paths li { margin-bottom: var(--sp-2); }
       .start-paths li:last-child { margin-bottom: 0; }
+      @media (max-width: 390px) {
+        .start-paths a[href="/eval/opencre-crosswalk/"] {
+          min-height: 44px;
+          min-width: 44px;
+          display: inline-flex;
+          align-items: center;
+        }
+      }
 
       .dev-grid {
         display: grid;
@@ -264,6 +272,10 @@
             <a href="/developers/schema/">Wire the JSON catalog</a>
             via join conventions, then open
             <a href="/data/index.json"><code>/data/index.json</code></a>.
+          </li>
+          <li>
+            <a href="/eval/opencre-crosswalk/">Download the OpenCRE crosswalk</a>
+            for reviewed obligation and control mappings, CSV and JSON, and evidence.
           </li>
           <li>
             <a href="/developers/skills/">Install an agent skill</a>
