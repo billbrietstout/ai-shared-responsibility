@@ -16,11 +16,17 @@ from collections import defaultdict
 from datetime import date as date_cls
 from urllib.parse import unquote
 
-from obligation_kind import citation_pattern, current_obligation as instrument_current_obligation
+from obligation_kind import (
+    citation_pattern,
+    current_obligation as instrument_current_obligation,
+    source_state_defers_current_obligation,
+    SUPERSEDED_MARKER,
+    requirement_superseded,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-DATASET_VERSION = "1.1.0"
+DATASET_VERSION = "1.2.0"
 SCHEMA_VERSION = "1.0.0"
 OPENCRE_SNAPSHOT_ID = "2026-12-26"
 OPENCRE_SNAPSHOT_TAG = "v3.0.4"
@@ -176,6 +182,18 @@ CHANGELOG = [
             "stay unmapped_pending_review. Mapping only; no accountability."
         ),
     },
+    {
+        "date": "2026-12-29",
+        "version": "1.2.0",
+        "change_type": "minor",
+        "summary": (
+            "Wave 2 decisions: 508 proposed CRE links across 297 records. "
+            "39 additional records are unmapped_no_cre_fit (66 total). "
+            "Three Health Data, Technology, and Interoperability (HTI-5) "
+            "removed obligations stay unmapped_pending_review. Wave 2 links "
+            "remain proposed and unverified. Mapping only; no accountability."
+        ),
+    },
 ]
 
 
@@ -190,6 +208,23 @@ HTI5_REMOVED_OBLIGATIONS = (
 
 def hti5_removed_obligation(source_id):
     return source_id in HTI5_REMOVED_OBLIGATIONS
+
+
+def obligation_display_override(req):
+    """Return (title_marker, lifecycle_state, current_obligation) or None.
+
+    HTI-5 removed paragraphs keep their dedicated marker. A requirement with
+    lifecycle_state "superseded" (NIST SP 800-171 Rev 2) is shown as
+    superseded and not current, even when the instrument in
+    data/regulations.json is still treated as a current duty.
+    """
+    if not isinstance(req, dict):
+        return None
+    if hti5_removed_obligation(req.get("id")):
+        return HTI5_REMOVED_MARKER, "superseded", False
+    if requirement_superseded(req):
+        return SUPERSEDED_MARKER, "superseded", False
+    return None
 
 
 
@@ -457,8 +492,9 @@ def lifecycle_facts(instrument: dict) -> dict:
     1. superseded_by set: superseded if a successor is named, else deprecated
     2. lifecycle rescinded, or tag withdrawn: deprecated
     3. lifecycle draft, or tag proposed: pending_effective_date
-    4. current_obligation override false: deprecated
-    5. else active
+    4. source-state pending_effective_date with a stated instrument-level date
+    5. current_obligation override false: deprecated
+    6. else active
 
     current_obligation is always the result of obligation_kind.current_obligation.
     """
@@ -471,6 +507,8 @@ def lifecycle_facts(instrument: dict) -> dict:
     elif lifecycle == "rescinded" or "withdrawn" in tags:
         state = "deprecated"
     elif lifecycle == "draft" or "proposed" in tags:
+        state = "pending_effective_date"
+    elif source_state_defers_current_obligation(instrument):
         state = "pending_effective_date"
     elif override is False:
         state = "deprecated"
@@ -792,6 +830,14 @@ def validate_decisions(decisions_doc, sources, schema_validator=None) -> list[di
             errors.append(error("E_EMPTY_MAPPINGS_WHEN_MAPPED", "mapped decision has empty mappings", path))
         if decision.get("decision") != "mapped" and decision.get("mappings"):
             errors.append(error("E_EMPTY_MAPPINGS_WHEN_MAPPED", "unmapped decision has non-empty mappings", path))
+        if hti5_removed_obligation(source_id):
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must have no decision row",
+                    path,
+                )
+            )
         for mindex, mapping in enumerate(decision.get("mappings") or []):
             mpath = f"{path}.mappings[{mindex}]"
             errors.extend(_mapping_field_errors(mapping, mpath, live=True, sources=sources))
@@ -947,8 +993,9 @@ def _validate_record(rec, path, sources, pointer_index, compact_by_id, by_cre) -
             if source_file != "data/moral-regulatory-hierarchy.json":
                 errors.append(error("E_SOURCE_ID_MISSING", "obligation source_file is wrong", path))
             expected_title = req["title"]
-            if hti5_removed_obligation(source_id):
-                expected_title = f"{req['title']} [{HTI5_REMOVED_MARKER}]"
+            override = obligation_display_override(req)
+            if override:
+                expected_title = f"{req['title']} [{override[0]}]"
             if rec.get("source_title") != expected_title:
                 errors.append(error("E_SOURCE_ID_MISSING", "source_title does not match the obligation title", path))
             instrument = sources["instruments"].get(req["instrument"])
@@ -957,9 +1004,9 @@ def _validate_record(rec, path, sources, pointer_index, compact_by_id, by_cre) -
                 errors.append(error("E_SOURCE_ID_MISSING", "instrument_id does not match the obligation instrument", path))
             expected_state = facts["lifecycle_state"]
             expected_current = facts["current_obligation"]
-            if hti5_removed_obligation(source_id):
-                expected_state = "superseded"
-                expected_current = False
+            if override:
+                expected_state = override[1]
+                expected_current = override[2]
             if rec.get("lifecycle_state") != expected_state or rec.get("current_obligation") != expected_current:
                 errors.append(error("E_LIFECYCLE_STATE_MISMATCH", "lifecycle_state or current_obligation differs from regulations.json", path))
             if rec.get("lifecycle_basis") != facts["lifecycle_basis"]:
@@ -977,6 +1024,39 @@ def _validate_record(rec, path, sources, pointer_index, compact_by_id, by_cre) -
         recomputed = "unmapped_pending_review"
     if mapping_status != recomputed:
         errors.append(error("E_STATUS_DERIVATION", "mapping_status differs from the derivation rule", path))
+    if hti5_removed_obligation(source_id):
+        if mapping_status != "unmapped_pending_review":
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must stay unmapped_pending_review",
+                    path,
+                )
+            )
+        if rec.get("lifecycle_state") != "superseded":
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must stay superseded",
+                    path,
+                )
+            )
+        if rec.get("current_obligation") is not False:
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must not be current",
+                    path,
+                )
+            )
+        if mappings:
+            errors.append(
+                error(
+                    "E_HTI5_HOLD",
+                    "HTI-5 removed obligations must have no mapping links",
+                    path,
+                )
+            )
     if mapping_status in ("verified", "proposed") and not mappings:
         errors.append(error("E_EMPTY_MAPPINGS_WHEN_MAPPED", "mapped status has empty mappings", path))
     if mapping_status in ("unmapped_no_cre_fit", "unmapped_pending_review") and mappings:
@@ -1084,10 +1164,11 @@ def build_record(source_type, source_id, source_file, source_title, sources, poi
         record["lifecycle_state"] = facts["lifecycle_state"]
         record["lifecycle_basis"] = facts["lifecycle_basis"]
         record["current_obligation"] = facts["current_obligation"]
-        if hti5_removed_obligation(source_id):
-            record["source_title"] = f"{source_title} [{HTI5_REMOVED_MARKER}]"
-            record["lifecycle_state"] = "superseded"
-            record["current_obligation"] = False
+        override = obligation_display_override(req)
+        if override:
+            record["source_title"] = f"{source_title} [{override[0]}]"
+            record["lifecycle_state"] = override[1]
+            record["current_obligation"] = override[2]
     else:
         record["lifecycle_state"] = "active"
     record["mapping_status"] = mapping_status

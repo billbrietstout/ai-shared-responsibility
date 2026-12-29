@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="color-scheme" content="light dark" />
   <title>JSON Input and Vendor Exports · Threat Modeling · AI Shared Responsibility</title>
   <meta name="description" content="How to author canonical system representation JSON from scratch or import JSON exports from OWASP Threat Dragon, Structurizr, Excalidraw, and graph tools into the Threat Modeling Prompt Pack." />
@@ -146,6 +147,7 @@
       </p>
       <p class="page-hero__eyebrow">Threat Modeling Prompt Pack · v3.2</p>
       <h1 class="page-hero__title">JSON system representation guide</h1>
+      <p class="analytics-disclosure">This page uses GoatCounter, an analytics service that does not use cookies, to count page views. GoatCounter receives the page path, the website that referred you, and browser information. The hosting provider receives the standard request for the page. This page does not send your answers or choices to GoatCounter. <a href="/about/#analytics" style="min-height:44px;display:inline-flex;align-items:center;">Read more about analytics</a>.</p>
       <p class="page-hero__lede">
         Pass structured JSON instead of an image, Mermaid diagram, or SVG to keep your component ids, mark AI components, and import exports directly from OWASP Threat Dragon, Structurizr, or Excalidraw.
       </p>
@@ -320,7 +322,7 @@
     <section class="tm-section" aria-labelledby="validator-tool" data-llm="3-validate-normalize-json-locally">
       <h2 id="validator-tool">3. Validate and normalize JSON locally</h2>
       <p>
-        Runs entirely in your browser using <code>json-normalizer.js</code>—no data leaves your machine.
+        This page checks your JSON in your browser using <code>json-normalizer.js</code>. This page does not send the JSON you enter anywhere.
         Paste canonical JSON or a vendor export (Threat Dragon v2, Structurizr, Excalidraw) to check referential integrity or convert to canonical format.
       </p>
 

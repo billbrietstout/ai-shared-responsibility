@@ -125,7 +125,7 @@ function classify(url) {
   }
   const analyticsJs = parsed.pathname === "/shared/analytics.js";
   const host = parsed.hostname;
-  const goat = host === "gc.zgo.at" || host === "goatcounter.com" || host.endsWith(".goatcounter.com") || host.endsWith(".zgo.at");
+  const goat = host === "gc.zgo.at" || host === "goatcounter.com" || host.endsWith(".goatcounter.com") || host.endsWith(".zgo.at") || parsed.pathname === "/shared/vendor/goatcounter-count.js";
   const otherRemote = !isLocalHost(host) && !url.startsWith("data:") && !url.startsWith("blob:");
   return { analyticsJs: analyticsJs, goat: goat, otherRemote: otherRemote && !goat };
 }
@@ -569,8 +569,8 @@ async function run() {
       if (width === 1280) {
         check(
           "A07 download accessible names",
-          layout.names.indexOf("Download CSV, flat crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.csv") !== -1
-            && layout.names.indexOf("Download JSON, full crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.json") !== -1
+          layout.names.indexOf("Download CSV, flat crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.csv") !== -1
+            && layout.names.indexOf("Download JSON, full crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.json") !== -1
             && layout.names.indexOf("Download metrics JSON, historical experiment, December 26, 2026, roca-opencre-retrieval-experiment.json") !== -1,
           JSON.stringify(layout.names)
         );

@@ -479,7 +479,7 @@ class StandardsMonitorTests(unittest.TestCase):
         }
         self.assertEqual(
             stale_ids,
-            {"coso-icif-2013", "cobit-2019", "cobit-7"},
+            set(),
         )
         other = [
             row
@@ -546,7 +546,7 @@ class StandardsMonitorTests(unittest.TestCase):
             }
             self.assertEqual(
                 stale_ids,
-                {"coso-icif-2013", "cobit-2019", "cobit-7"},
+                set(),
             )
             self.assertTrue(issue_body.exists())
             porcelain = subprocess.run(
@@ -784,7 +784,7 @@ class StandardsMonitorTests(unittest.TestCase):
         for item in regs["items"]:
             if item["id"] in {"coso-icif-2013", "cobit-2019", "cobit-7"}:
                 self.assertEqual(item["review_interval_days"], 90)
-                self.assertIsNone(item["last_verified"])
+                self.assertEqual(item["last_verified"], "2026-12-29")
                 found.append(item["id"])
             else:
                 self.assertNotIn("review_interval_days", item)

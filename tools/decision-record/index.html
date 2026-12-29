@@ -2,13 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>AI Accountability Decision Record | CoSAI SRF</title>
     <meta
       name="description"
-      content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device."
+      content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser. This page does not send your Decision Record entries anywhere. This page counts page views with GoatCounter."
     />
     <link rel="stylesheet" href="/shared/styles.css?v=ac3cfd5a6ca1" />
     <link rel="stylesheet" href="styles.css?v=8641e6091f24" />
@@ -45,7 +46,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="AI Accountability Decision Record | CoSAI SRF" />
-    <meta property="og:description" content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser; no Decision Record data leaves your device." />
+    <meta property="og:description" content="Turn the CoSAI AI Shared Responsibility Framework into a signable decision record with a one-page Scope and Interpretation appendix. Record one accountable party per layer as a layer summary for a specific AI deployment, flag residual gaps, and export a Decision Record to PDF. This tool runs in your browser. This page does not send your Decision Record entries anywhere. This page counts page views with GoatCounter." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/decision-record/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -60,7 +61,7 @@
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
 
-    <script type="module" src="/shared/components.js?v=d0608b0a5b47"></script>
+    <script type="module" src="/shared/components.js?v=efd335c6d37f"></script>
     <site-nav current="tools"></site-nav>
 
     <header class="header" role="banner">
@@ -88,7 +89,7 @@
 
     <main id="main" class="layout" data-llm="accountability-decision-record">
       <div class="state-bar" role="region" aria-label="Decision Record actions">
-        <p class="state-bar__label" id="privacy-note">Your Decision Record stays in this browser. Nothing from this form leaves your device.</p>
+        <p class="state-bar__label" id="privacy-note">Your Decision Record is processed in this browser. This page does not send your form entries anywhere.</p>
         <div class="state-actions">
           <div class="state-actions__primary">
             <button id="btn-pdf" class="btn btn--primary" type="button">Download PDF</button>
@@ -127,6 +128,7 @@
 
       <section class="intro-block" aria-labelledby="intro-heading" data-llm="accountability-decision-record">
         <h1 id="intro-heading" class="page-hero__title">Accountability Decision Record</h1>
+        <p class="analytics-disclosure">This page uses GoatCounter, an analytics service that does not use cookies, to count page views. GoatCounter receives the page path, the website that referred you, and browser information. The hosting provider receives the standard request for the page. This page does not send your answers or choices to GoatCounter. <a href="/about/#analytics" style="min-height:44px;display:inline-flex;align-items:center;">Read more about analytics</a>.</p>
         <p class="intro-block__lede">
           The framework tells you who <em>should</em> be accountable. This turns that into the
           artifact your organization keeps: a short record that names one accountable party for each SRF layer of one specific deployment as a layer summary, captures residual gaps, and carries a sign-off. Document activity-level assignments separately; this summary is not evidence that every activity is owned or every control is effective.
@@ -234,8 +236,8 @@
           <circle cx="10" cy="13" r="1.1" fill="currentColor" stroke="none" />
         </svg>
         <p class="privacy-strip__text">
-          <strong>This tool runs in your browser. No Decision Record data leaves your device.</strong>
-          Names, vendors, and accepted-risk notes stay local and are never sent anywhere.
+          <strong>This tool runs in your browser.</strong>
+          This page does not send your names, vendors, or accepted-risk notes anywhere.
           Working in an air-gapped or locked-down environment?
           <a href="srf-decision-record-template.docx" download>Download the offline template (DOCX)</a>
           and fill it in with no browser at all.

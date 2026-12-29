@@ -222,7 +222,7 @@
    "file": "roca-opencre-mappings.json",
    "url": "https://aisharedresponsibility.com/data/roca-opencre-mappings.json",
    "schema_url": "https://aisharedresponsibility.com/schemas/roca-opencre-mappings.schema.json",
-   "description": "Canonical reviewed decisions mapping Risk, Obligation, Control, Accountable (ROCA) obligations and controls to Open Common Requirement Enumeration (OpenCRE) Common Requirement Enumeration (CRE) identifiers. Mapping only; no accountability. Proposed links are unverified. Version 1.1.0 promotes 252 Wave 1 links across 147 records to verified, keeps 27 unmapped_no_cre_fit records, and leaves 339 Wave 2 records as unmapped_pending_review.",
+   "description": "Canonical reviewed decisions mapping Risk, Obligation, Control, Accountable (ROCA) obligations and controls to Open Common Requirement Enumeration (OpenCRE) Common Requirement Enumeration (CRE) identifiers. Mapping only; no accountability. Proposed links are unverified. Version 1.2.0 keeps 252 Wave 1 verified links across 147 records, adds 508 Wave 2 proposed links across 297 records, has 66 unmapped_no_cre_fit records, and leaves 3 HTI-5 removed obligations as unmapped_pending_review.",
    "schema_keys": [
     "dataset",
     "dataset_version",
@@ -235,7 +235,7 @@
     "review_status",
     "provenance"
    ],
-   "record_count": 174,
+   "record_count": 510,
    "hand_maintained": true,
    "related_page": "https://aisharedresponsibility.com/eval/opencre-crosswalk/"
   },
@@ -426,7 +426,7 @@
   {
    "file": "standards/manifest.json",
    "url": "https://aisharedresponsibility.com/data/standards/manifest.json",
-   "description": "Dataset version 1.0.0 manifest for the public canonical standard catalogs: declared domains, control counts, TBD counts, pending mapping counts, file hashes, checklist exception, and promotion hold.",
+   "description": "Dataset version 1.1.0 manifest for the public canonical standard catalogs: declared domains, control counts, TBD counts, pending mapping counts, file hashes, checklist exception, and promotion hold.",
    "schema_keys": [
     "dataset_version",
     "schema_version",
@@ -1041,7 +1041,7 @@
    "url": "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.json",
    "schema_url": "https://aisharedresponsibility.com/schemas/roca-opencre-crosswalk.schema.json",
    "format": "json",
-   "description": "Generated Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk. Maps obligations and controls only (513 records). Wave 1 links are verified. Proposed links are unverified. Derived standard bridges use verified mappings only. Mapping only; no accountability. Live dataset version 1.1.0: 147 verified records with 252 verified links, 0 proposed, 27 unmapped_no_cre_fit, 339 unmapped_pending_review.",
+   "description": "Generated Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk. Maps obligations and controls only (513 records). Wave 1 links are verified. Wave 2 links are proposed and not yet verified. Derived standard bridges use verified mappings only. Mapping only; no accountability. Live dataset version 1.2.0: 147 verified records with 252 verified links, 297 proposed, 66 unmapped_no_cre_fit, 3 unmapped_pending_review.",
    "record_count": 513,
    "related_page": "https://aisharedresponsibility.com/eval/opencre-crosswalk/"
   },
@@ -1049,15 +1049,15 @@
    "file": "export/roca-opencre-crosswalk.csv",
    "url": "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.csv",
    "format": "csv",
-   "description": "Flat analyst table of the live Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk, dataset version 1.1.0. One row per record and CRE link. Unmapped records have one row with empty link columns. Mapping only; no accountability.",
-   "record_count": 618,
+   "description": "Flat analyst table of the live Risk, Obligation, Control, Accountable (ROCA) to Open Common Requirement Enumeration (OpenCRE) crosswalk, dataset version 1.2.0. One row per record and CRE link. Unmapped records have one row with empty link columns. Mapping only; no accountability.",
+   "record_count": 829,
    "related_page": "https://aisharedresponsibility.com/eval/opencre-crosswalk/"
   },
   {
    "file": "export/roca-opencre-retrieval-experiment.json",
    "url": "https://aisharedresponsibility.com/export/roca-opencre-retrieval-experiment.json",
    "format": "json",
-   "description": "Aggregate measurements from the historical offline ROCA to OpenCRE retrieval experiment of December 26, 2026. Status words describe the Wave 1 Rev 2A baseline before S69, not the live dataset version 1.1.0. Mapping only; no accountability.",
+   "description": "Aggregate measurements from the historical offline ROCA to OpenCRE retrieval experiment of December 26, 2026. Status words describe the Wave 1 Rev 2A baseline before S69, not the live dataset version 1.2.0. Mapping only; no accountability.",
    "related_page": "https://aisharedresponsibility.com/eval/opencre-crosswalk/"
   },
   {

@@ -17,6 +17,11 @@ import re
 import sys
 from pathlib import Path
 
+REPO = Path(__file__).resolve().parents[2]
+if str(REPO / "build") not in sys.path:
+    sys.path.insert(0, str(REPO / "build"))
+import inject_url_state  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "index.html"
 
@@ -992,6 +997,8 @@ def main() -> None:
   </body>
 </html>
 """
+    pin = inject_url_state.file_pin(str(REPO / "shared" / "url-state.js"))
+    html_out = inject_url_state.transform(html_out, pin)
     errors: list[str] = []
     for tok in REQUIRED_STYLE_TOKENS:
         if tok not in html_out:

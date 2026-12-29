@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Regulations &amp; Standards | AI Shared Responsibility</title>
     <meta
@@ -106,6 +107,17 @@
         color: var(--slate-600);
         line-height: var(--leading-normal);
         margin-bottom: var(--sp-3);
+      }
+      .hti5-delayed-label {
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--slate-800);
+        line-height: var(--leading-normal);
+        margin: 0 0 var(--sp-3);
+        padding: var(--sp-2) var(--sp-3);
+        border-left: 3px solid var(--cosai-blue);
+        background: var(--slate-50);
+        border-radius: var(--radius);
       }
       .reg-item__layers {
         display: flex;
@@ -264,6 +276,7 @@
 
     <site-footer></site-footer>
 
+    <script src="/shared/hti5-date-gates.js"></script>
     <script type="module">
       const LAYER_COLORS = { L1: "l1", L2: "l2", L3: "l3", L4: "l4", L5: "l5" };
       const STALE_DAYS = 180;
@@ -308,6 +321,40 @@
         </span>`;
       }
 
+      function delayedLabelText(delayed) {
+        if (!delayed) return "";
+        try {
+          const gates = window.Hti5DateGates;
+          const now = window.__SRF_NOW;
+          const text = gates
+            ? gates.pageText(delayed, now)
+            : (delayed.static_fallback || "");
+          return text || "";
+        } catch {
+          return delayed.static_fallback || "";
+        }
+      }
+
+      function attachDelayedLabel(rootEl, delayed) {
+        const card = rootEl.querySelector("#reg-onc-hti-1");
+        if (!card) return;
+        let text = "";
+        try {
+          text = delayedLabelText(delayed);
+        } catch {
+          text = (delayed && delayed.static_fallback) || "";
+        }
+        if (!text) return;
+        const p = document.createElement("p");
+        p.className = "hti5-delayed-label";
+        p.setAttribute("data-hti5-delayed-label", "");
+        p.textContent = text;
+        const scope = card.querySelector(".reg-item__scope");
+        if (scope && scope.parentNode) {
+          scope.parentNode.insertBefore(p, scope);
+        }
+      }
+
       function regItem(item, threshold) {
         const itemDays = itemThreshold(item, threshold);
         const reason = needsVerification(item, itemDays);
@@ -326,7 +373,7 @@
         ` : "";
 
         return `
-          <article class="reg-item" data-tags="${item.tags.join(",")}" aria-label="${item.name}">
+          <article class="reg-item" id="reg-${item.id}" data-reg-id="${item.id}" data-tags="${item.tags.join(",")}" aria-label="${item.name}">
             <div class="reg-item__main">
               <div>
                 <div class="reg-item__name">${item.name}</div>
@@ -383,13 +430,24 @@
       async function init() {
         const root = document.getElementById("root");
         let data;
+        let delayed = null;
         try {
-          const res = await fetch("/data/regulations.json");
-          data = await res.json();
+          const regsRes = await fetch("/data/regulations.json");
+          data = await regsRes.json();
         } catch {
           root.innerHTML = `<p style="color:var(--status-bad)">Could not load regulations data.</p>`;
           root.classList.remove("is-loading");
           return;
+        }
+        try {
+          const manifestRes = await fetch("/data/standards/manifest.json");
+          const manifest = await manifestRes.json();
+          const gates = window.Hti5DateGates;
+          delayed = gates
+            ? gates.delayedRecord(manifest.hti5_effective_dates)
+            : null;
+        } catch {
+          delayed = null;
         }
 
         const threshold = data.stale_threshold_days || STALE_DAYS;
@@ -445,6 +503,7 @@
           `;
 
           root.classList.remove("is-loading");
+          attachDelayedLabel(root, delayed);
           root.querySelectorAll("a[data-url]").forEach((a) => {
             a.setAttribute("href", a.getAttribute("data-url"));
             a.removeAttribute("data-url");

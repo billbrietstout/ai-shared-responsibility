@@ -1,0 +1,1701 @@
+{
+  "dataset": "roca-opencre-mappings",
+  "dataset_version": "1.1.0",
+  "schema_version": "1.0.0",
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "S75 Wave 2 Batch 4 (W2-B4, finance and Tapestry, 67 manifest records) proposed decisions, handoff only and not committed. Rows are in two ordered sections: 41 finance controls first (38 mapped, 3 unmapped_no_cre_fit, 83 links), then 26 Tapestry controls (18 mapped, 8 unmapped_no_cre_fit, 24 links). Every link is proposed with verified_by and verified_on null, pending Research Lead verification and owner sign-off."
+    }
+  ],
+  "decisions": [
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a board-approved AI risk appetite statement that names an accountable senior executive and sets tolerance thresholds per operating model. The CRE covers Roles and responsibilities. Naming an accountable executive is the shared activity. The risk appetite thresholds are business risk duties outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "287-823",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a complete inventory of AI models in use, with a materiality tier for each model and approved tier criteria. The CRE covers Asset management. Keeping an inventory and classifying its entries is the shared activity. The materiality tier follows model risk guidance rather than security asset value.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "428-544",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires every AI system user in a business unit to sign or acknowledge the acceptable use policy before use, tied to an individual identity. The CRE covers Security awareness training. Making users aware of their duties is the shared aim. The control requires a policy acknowledgment and does not require training.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-DEV-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "220-442",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a written authorization policy for each business process an agent may act in, with bounded authority, human approval points, escalation and halt conditions. The CRE covers Model action privilege minimization. Bounding the actions an agent may take is the shared activity. The control states policy and ownership duties that go beyond technical privilege settings.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a written authorization policy for each business process an agent may act in, with bounded authority, human approval points, escalation and halt conditions. The CRE covers Human AI oversight. The control sets which actions need human approval and when the agent must refer to a human.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-DEV-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a register of third-party AI vendors with an accountable officer, a risk category, a tiered assessment and model provider evidence for resold models. The CRE covers AI supply chain management. Tracking AI suppliers and their evidence is the shared activity. The control also assigns officers and vendor risk categories.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "863-521",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a register of third-party AI vendors with an accountable officer, a risk category, a tiered assessment and model provider evidence for resold models. The CRE covers Maintain/manage inventory of third party components. Both keep an inventory of outside parts in use. The control lists vendors and services rather than software components.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-ECH-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires annual board-level effective challenge of the AI risk profile. It is a board oversight duty over model risk, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "287-823",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors the share of production AI models that have an assigned materiality tier and treats late assignment as a breach. The CRE covers Asset management. Checking that the model inventory carries its classification is the shared activity. The coverage rate is a governance measure.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-MON-002",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control monitors that the AI governance committee reviews the model portfolio on schedule. It is a committee cadence duty, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-MON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires vacancies and changes in named AI governance roles to be filled within set time limits and flags overdue reassignments. The CRE covers Roles and responsibilities. The control covers only the continuity of named AI governance roles, which is one part of defining roles and responsibilities.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L1-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "135-200",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an annual independent second line review of the AI risk appetite statement and the tier classification policy. The CRE covers Review of security policies. Periodic policy review is the shared activity. The reviewed documents are model risk policies rather than security policies.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L2-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a provenance record for each training dataset and RAG corpus, covering source, license, collection date, preprocessing, known biases and an accountable owner. The CRE covers Data supply chain management. Knowing where AI data comes from is the shared activity. The control is a documentation duty that also covers licensing and stewardship.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L2-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "074-873",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a current classification label on every data store an AI system can access at runtime, set or reviewed by the data owner. The CRE covers Data classification and handling. The control applies classification labels to AI accessible stores only and does not set handling rules.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L2-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a reference distribution of all model features at initial training to anchor later stability index calculations. The CRE covers AI model performance validation. The baseline supports later checks that model inputs and behavior stay valid. The control only records the reference distribution.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L2-ECH-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires annual second line challenge of drift thresholds and classification coverage targets. It is a model risk effective challenge duty, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L2-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "058-083",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors the population stability index of training data and RAG corpora, with thresholds that trigger investigation or re-validation. The CRE covers Monitoring. The control monitors data drift only, which is one part of monitoring.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors the population stability index of training data and RAG corpora, with thresholds that trigger investigation or re-validation. The CRE covers AI model performance validation. Drift thresholds trigger model re-validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L2-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "074-873",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors the share of AI accessible data stores with a current classification, including newly connected stores and reclassification. The CRE covers Data classification and handling. The control tracks classification coverage for AI accessible stores, which is one part of classification and handling.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L2-MON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "217-163",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires monitoring of agent runtime memory stores for unauthorized or anomalous writes, including memory poisoning. The CRE covers Augmentation data manipulation. Memory poisoning is manipulation of data the model reads back. The control detects it in agent memory.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "088-316",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires monitoring of agent runtime memory stores for unauthorized or anomalous writes, including memory poisoning. The CRE covers Augmentation data integrity controls. Watching write access protects the integrity of stored context. The control is detective and does not itself block writes.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "058-083",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires monitoring of agent runtime memory stores for unauthorized or anomalous writes, including memory poisoning. The CRE covers Monitoring. The control monitors memory writes only, which is one part of monitoring.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L2-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "041-188",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires independent assessment of training data representativeness, prohibited data, bias indicators and provenance completeness before production approval. The CRE covers Data quality control. Data quality assessment is shared. The control also covers bias across protected classes and an approval disposition.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires independent assessment of training data representativeness, prohibited data, bias indicators and provenance completeness before production approval. The CRE covers AI model performance validation. Bias indicators are checked as part of validation. The control examines the data rather than model outputs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L3-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control requires documented input validation for model applications, covering length, encoding, prompt injection detection, sanitization and untrusted retrieved content. The CRE covers Indirect prompt injection. Retrieved content is treated as untrusted to counter injection through RAG sources. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control requires documented input validation for model applications, covering length, encoding, prompt injection detection, sanitization and untrusted retrieved content. The CRE covers Direct prompt injection. The control detects instruction override, role switch and jailbreak input from users. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "843-475",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented input validation for model applications, covering length, encoding, prompt injection detection, sanitization and untrusted retrieved content. The CRE covers Prompt injection I/O handling. The control handles the input side of prompt injection defense.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "010-308",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented input validation for model applications, covering length, encoding, prompt injection detection, sanitization and untrusted retrieved content. The CRE covers Input validation. Length and encoding checks are input validation, applied here to model context.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L3-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "044-202",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM02:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM05: Improper Output Handling; LLM02: Sensitive Information Disclosure"
+            }
+          ],
+          "rationale": "The control requires output filtering after every model call, with content safety, personal information redaction and structured output validation. The CRE covers Data disclosure in model output. Redaction of personal information limits disclosure in model output. It is reached through the OWASP Top10 for LLM pointer LLM02:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "780-757",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM05:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM05: Improper Output Handling; LLM02: Sensitive Information Disclosure"
+            }
+          ],
+          "rationale": "The control requires output filtering after every model call, with content safety, personal information redaction and structured output validation. The CRE covers Model output contains conventional injection. Structured output validation guards downstream systems that parse model output. It is reached through the OWASP Top10 for LLM pointer LLM05:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "204-272",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires output filtering after every model call, with content safety, personal information redaction and structured output validation. The CRE covers Sensitive AI output handling. The control handles sensitive output and also covers content safety and structured output checks.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L3-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "220-442",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires least privilege tool execution for agents, with per role allow-lists, per call authorization, confirmation gates and an audit trail. The CRE covers Model action privilege minimization. The control limits agent actions and also adds confirmation gates and audit trail duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires least privilege tool execution for agents, with per role allow-lists, per call authorization, confirmation gates and an audit trail. The CRE covers Human AI oversight. Irreversible or high consequence tool calls need a confirmation gate.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L3-ECH-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "888-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires annual second line challenge of application security thresholds, including the current threat environment, filter effectiveness and agent allow-list scope. The CRE covers Threat intelligence - stay up to date with new threats and consider them. Checking limits against new injection techniques and updated threat categories is shared. The control is an independent challenge of thresholds.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L3-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control monitors the rate of detected prompt injection attempts in production and treats sustained rises or unexpected drops as breaches. The CRE covers Indirect prompt injection. The monitored detection layer screens for injection in model input. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The control monitors the rate of detected prompt injection attempts in production and treats sustained rises or unexpected drops as breaches. The CRE covers Direct prompt injection. Rising detection rates can signal active direct injection attacks. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "703-813",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors the rate of detected prompt injection attempts in production and treats sustained rises or unexpected drops as breaches. The CRE covers Monitor inference. The control monitors one inference signal, the injection detection rate.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L3-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "044-202",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM02:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM05: Improper Output Handling; LLM02: Sensitive Information Disclosure"
+            }
+          ],
+          "rationale": "The control monitors how often the output filter blocks or redacts model outputs, broken down by filter category. The CRE covers Data disclosure in model output. The redaction category shows attempts or tendencies to disclose personal information. It is reached through the OWASP Top10 for LLM pointer LLM02:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "780-757",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM05:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM05: Improper Output Handling; LLM02: Sensitive Information Disclosure"
+            }
+          ],
+          "rationale": "The control monitors how often the output filter blocks or redacts model outputs, broken down by filter category. The CRE covers Model output contains conventional injection. The structured output validation category is tracked for anomalies. It is reached through the OWASP Top10 for LLM pointer LLM05:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "703-813",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors how often the output filter blocks or redacts model outputs, broken down by filter category. The CRE covers Monitor inference. The control monitors one inference signal, the output filter block rate.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L3-MON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "220-442",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors failed tool authorization attempts by agents, treats calls outside the allow-list as top severity and correlates failures with session and user. The CRE covers Model action privilege minimization. The failures measured are attempts to exceed agent privileges.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "418-853",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors failed tool authorization attempts by agents, treats calls outside the allow-list as top severity and correlates failures with session and user. The CRE covers Monitor unusual activities on system. The control watches one kind of unusual activity, agent tool authorization failures.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "443-447",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors failed tool authorization attempts by agents, treats calls outside the allow-list as top severity and correlates failures with session and user. The CRE covers Log access control decisions. Forensic review depends on records of authorization decisions. The control is about rates and severity rather than log content.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L3-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01 through LLM10: full 2025 top 10 scope for adversarial testing"
+            }
+          ],
+          "rationale": "The control requires independent adversarial testing of application security controls before production, including prompt injection, filter bypass, tool authorization bypass and reasoning leakage. The CRE covers Indirect prompt injection. Indirect injection through retrieval is in the required test scope. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01 through LLM10: full 2025 top 10 scope for adversarial testing"
+            }
+          ],
+          "rationale": "The control requires independent adversarial testing of application security controls before production, including prompt injection, filter bypass, tool authorization bypass and reasoning leakage. The CRE covers Direct prompt injection. Prompt injection attempts are in the required test scope. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "536-158",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires independent adversarial testing of application security controls before production, including prompt injection, filter bypass, tool authorization bypass and reasoning leakage. The CRE covers Testing against direct prompt injection. The control tests direct injection and also tests other application controls.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "483-253",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires independent adversarial testing of application security controls before production, including prompt injection, filter bypass, tool authorization bypass and reasoning leakage. The CRE covers Testing against indirect prompt injection. The control tests indirect injection and also tests other application controls.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "364-516",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires independent adversarial testing of application security controls before production, including prompt injection, filter bypass, tool authorization bypass and reasoning leakage. The CRE covers AI security assurance & validation. The control covers application layer security testing only, which is one part of AI assurance and validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L4-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "205-522",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires platform guardrails on model input and output, a configuration baseline per tier, change control and settings that application callers cannot disable. The CRE covers Automated AI oversight. Guardrails are automated checks on model behavior that sit outside the application.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "112-648",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires platform guardrails on model input and output, a configuration baseline per tier, change control and settings that application callers cannot disable. The CRE covers Change management. Guardrail configuration changes require re-validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L4-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "715-644",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires gateway authentication and authorization for model endpoints, with mutual authentication, model entitlements, rate limits, audit logging and credential rotation. The CRE covers Access control to AI inference. The control restricts who may call each model and also adds logging, quotas and credential rotation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "530-671",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires gateway authentication and authorization for model endpoints, with mutual authentication, model entitlements, rate limits, audit logging and credential rotation. The CRE covers Mutually authenticate application components. Service to service mutual authentication is one of several required elements.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "187-083",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires gateway authentication and authorization for model endpoints, with mutual authentication, model entitlements, rate limits, audit logging and credential rotation. The CRE covers Rate limiting against AI input attacks. Per caller rate limits and quotas are one of several required elements.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L4-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "805-126",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires Tier-1 models handling confidential or restricted data to run in trusted execution environments with stored and renewed attestation. The CRE covers Runtime model confidentiality controls. Hardware memory encryption protects the model at runtime and also protects the data it processes.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "276-748",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires Tier-1 models handling confidential or restricted data to run in trusted execution environments with stored and renewed attestation. The CRE covers Runtime model integrity controls. Attestation gives evidence that the runtime environment holding the model is as expected.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L4-ECH-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "217-168",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires annual second line challenge of platform security controls, covering guardrail baseline, bypass handling, credential rotation, attestation gaps and new serving architectures. The CRE covers Audit & accountability. Independently checking whether controls operated as required is the shared activity. The control is a challenge of thresholds and design more than a formal audit.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L4-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "703-813",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors the rate at which requests or responses bypass platform guardrails, classified by category and severity, with zero tolerance for critical ones. The CRE covers Monitor inference. Guardrail verdicts on model input and output are inference monitoring data.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "205-522",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors the rate at which requests or responses bypass platform guardrails, classified by category and severity, with zero tolerance for critical ones. The CRE covers Automated AI oversight. The control measures whether automated guardrails keep working.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L4-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "715-644",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors authentication and authorization failures at model gateway and router endpoints and treats Tier-1 authorization failures as top severity. The CRE covers Access control to AI inference. The control watches for attempts to get past access control on model inference.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "418-853",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors authentication and authorization failures at model gateway and router endpoints and treats Tier-1 authorization failures as top severity. The CRE covers Monitor unusual activities on system. The control watches one kind of unusual activity, gateway access failures.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "841-710",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors authentication and authorization failures at model gateway and router endpoints and treats Tier-1 authorization failures as top severity. The CRE covers Log authentication decisions without exposing sensitive data. Tracking authentication outcomes relies on recording them. The control does not state log content rules.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L4-MON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "805-126",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors that each running Tier-1 confidential compute instance keeps a valid attestation and treats lapsed instances as unprotected. The CRE covers Runtime model confidentiality controls. A valid attestation is what keeps the runtime confidentiality protection in force.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "276-748",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors that each running Tier-1 confidential compute instance keeps a valid attestation and treats lapsed instances as unprotected. The CRE covers Runtime model integrity controls. Attestation checks show whether the runtime environment has changed.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L4-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "364-516",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires independent testing of guardrail bypass, gateway access boundaries, attestation and guardrail change records before production approval. The CRE covers AI security assurance & validation. The control validates platform layer security only, which is one part of AI assurance and validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "570-487",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires independent testing of guardrail bypass, gateway access boundaries, attestation and guardrail change records before production approval. The CRE covers Manual penetration testing. Attempting to bypass guardrails and access boundaries is adversarial testing, though the control does not name penetration testing.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L5-DEV-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a versioned model card with intended and out of scope uses, failure modes, evaluation results, training data description, security summary and disclosure contact. The CRE covers Technical system documentation. A model card is system documentation with model specific content.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a versioned model card with intended and out of scope uses, failure modes, evaluation results, training data description, security summary and disclosure contact. The CRE covers AI user transparency. Publishing uses and limitations tells users what the model can and cannot do.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L5-DEV-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "852-770",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the model provider to sign all model artifacts and publish a software bill of materials or equivalent provenance record for each release. The CRE covers AI model supply chain management. Signing and provenance records are one part of managing the model supply chain.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "171-222",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the model provider to sign all model artifacts and publish a software bill of materials or equivalent provenance record for each release. The CRE covers Check binary integrity before deployment. Signatures let a deployer check artifact integrity. Verification itself is a separate control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "863-521",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the model provider to sign all model artifacts and publish a software bill of materials or equivalent provenance record for each release. The CRE covers Maintain/manage inventory of third party components. A bill of materials is a component inventory for the model release.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the model provider to sign all model artifacts and publish a software bill of materials or equivalent provenance record for each release. The CRE covers Supply-chain model poisoning. Signed artifacts help detect tampering between the provider and the deployer.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L5-DEV-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection; LLM02: Sensitive Information Disclosure; LLM09: Misinformation"
+            }
+          ],
+          "rationale": "The control requires the model provider to run and publish a security evaluation before release, covering injection, jailbreaks, ungrounded financial claims, data exfiltration and agent tool use. The CRE covers Indirect prompt injection. Resistance to indirect injection is a required evaluation category. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection; LLM02: Sensitive Information Disclosure; LLM09: Misinformation"
+            }
+          ],
+          "rationale": "The control requires the model provider to run and publish a security evaluation before release, covering injection, jailbreaks, ungrounded financial claims, data exfiltration and agent tool use. The CRE covers Direct prompt injection. Resistance to direct injection and jailbreaks is a required evaluation category. It is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "044-202",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM02:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection; LLM02: Sensitive Information Disclosure; LLM09: Misinformation"
+            }
+          ],
+          "rationale": "The control requires the model provider to run and publish a security evaluation before release, covering injection, jailbreaks, ungrounded financial claims, data exfiltration and agent tool use. The CRE covers Data disclosure in model output. Verbatim reproduction of training data is evaluated as an exfiltration risk. It is reached through the OWASP Top10 for LLM pointer LLM02:2025 cited by the control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "043-703",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the model provider to run and publish a security evaluation before release, covering injection, jailbreaks, ungrounded financial claims, data exfiltration and agent tool use. The CRE covers Testing against sensitive data extraction by inference. Testing whether the model reproduces training data probes sensitive data extraction.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "536-158",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the model provider to run and publish a security evaluation before release, covering injection, jailbreaks, ungrounded financial claims, data exfiltration and agent tool use. The CRE covers Testing against direct prompt injection. Direct injection testing is one of several evaluation categories.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "483-253",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the model provider to run and publish a security evaluation before release, covering injection, jailbreaks, ungrounded financial claims, data exfiltration and agent tool use. The CRE covers Testing against indirect prompt injection. Indirect injection testing is one of several evaluation categories.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L5-ECH-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires annual challenge of model provider requirements, covering model cards, disclosure time limits, evaluation method, new versions, signing and bill of materials practice. The CRE covers Supply chain management. Reviewing supplier performance against requirements is shared. The control is an independent model risk challenge.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires annual challenge of model provider requirements, covering model cards, disclosure time limits, evaluation method, new versions, signing and bill of materials practice. The CRE covers AI model supply chain management. The reviewed practices concern the supply of foundation models.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L5-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "307-507",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires signature verification each time a model artifact is loaded, rejection of unverifiable artifacts and logging of each result. The CRE covers Allow only trusted sources both build time and runtime; therefore perform integrity checks on all resources and code. The control applies runtime integrity checking to model artifacts only.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires signature verification each time a model artifact is loaded, rejection of unverifiable artifacts and logging of each result. The CRE covers Supply-chain model poisoning. The control names substitution of a malicious model artifact as the threat it detects.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "171-222",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires signature verification each time a model artifact is loaded, rejection of unverifiable artifacts and logging of each result. The CRE covers Check binary integrity before deployment. Both check integrity before code or artifacts are used. The control checks at each load.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L5-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a provider vulnerability disclosure program with time limits and requires the institution to track open issues and escalate overdue critical ones. The CRE covers Vulnerability management. Tracking and remediating vulnerabilities on time is shared. The control also adds institution escalation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a provider vulnerability disclosure program with time limits and requires the institution to track open issues and escalate overdue critical ones. The CRE covers Supply chain management. The institution monitors how a supplier meets its obligations.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.finance.SRF-L5-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "364-516",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the institution to evaluate Tier-1 and Tier-2 foundation models independently of the provider, with benchmark reproduction and use case red teaming. The CRE covers AI security assurance & validation. Independent security evaluation is assurance and validation. The control also assesses whether other layers address known failures.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the institution to evaluate Tier-1 and Tier-2 foundation models independently of the provider, with benchmark reproduction and use case red teaming. The CRE covers AI model supply chain management. Checking a supplier model before deployment is part of model supply chain management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-CON-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control bars conditioning access or participation on contributing sovereign assets. It is a consortium participation term, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-CRT-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control keeps certification marks and conformance conditions from claiming private participant assets. It is an intellectual property and certification scope term with no CRE equivalent.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-EVL-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires an anti-capture review before adopting standards, architecture decisions or operations policy. It is a consortium governance safeguard with no security or privacy CRE equivalent.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-EXT-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "847-247",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires current documentation for independent operation, migration and exit, so that a participant can leave and keep its assets. The CRE covers Interoperability and portability policy and procedures. Portability and exit documentation is shared. The control does not require a broader interoperability policy.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-INT-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires governance rules, contribution requirements, evaluation methods and certification criteria to be published before enforcement. It is a governance publication duty with no CRE equivalent.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-MON-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a designated body to approve independent auditors and publish the registry. No CRE in the pinned catalog covers accrediting auditors.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-MON-002",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control limits concentration of decision rights in a consortium. It is a governance power duty, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-MON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires each participant node to govern its own acceptable use and legal compliance and to represent that its participation is lawful. The CRE covers AI compliance management. Meeting the law that applies to AI activity is the shared aim. The control places it on each node and adds a representation to the consortium.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-CON-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a declaration of rights and authorization for a weight contribution. It is a legal rights warranty, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-CON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a descriptor for every training dataset covering provenance, license, consent basis, composition and quality, disclosed at a suitable tier. The CRE covers Data supply chain management. Recording the origin and quality of training data is shared. The control also sets disclosure audiences.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-CON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "661-440",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires data under an access boundary to be used only by a node inside that boundary, with local training allowed and movement across it barred. The CRE covers Federated learning. Keeping raw data local while contributing model updates is the shared design. The control is a legal boundary rule.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-CON-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a minimum set of non-public evidence with a weight contribution when dataset source identities are withheld. The CRE covers Data supply chain management. Both seek assurance about training data origin. The control defines evidence to use when sources are not disclosed.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "074-873",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires every dataset a node manages to be placed in a data sovereignty category and to carry that category of controls. The CRE covers Data classification and handling. The control classifies node datasets into sovereignty categories, which is one part of classification and handling.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "217-168",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires each node to audit its enforcement of data requirements and give the result to oversight without disclosing the data. The CRE covers Audit & accountability. The control covers auditing of node data requirements only, which is one part of audit and accountability.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-MON-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "858-745",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a published policy on how consent withdrawal or data revocation affects releases that already integrated a contribution. The CRE covers Training data retention management. Removal of data from training use is shared. The control addresses effects on released models, including irreversible ones.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L3-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a participant to record the base checkpoint and the license and third-party terms that bind each sovereign derivative. The CRE covers AI model supply chain management. Recording model lineage is shared. The license record serves commercial terms rather than security.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L3-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "860-723",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an internal approval path for changes to a participant constitution, protected knowledge rules and local alignment configuration. The CRE covers GenAI model alignment. The governed settings steer model alignment. The control is about who approves changes rather than how alignment is trained.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "112-648",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an internal approval path for changes to a participant constitution, protected knowledge rules and local alignment configuration. The CRE covers Change management. Approval of configuration changes is change management.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L4-CON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "661-440",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires local training and alignment compute to stay under the participant control, with no forced move to outside infrastructure. The CRE covers Federated learning. Training locally and sharing only results is the shared design. The control is about who controls the compute.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L4-INT-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "661-440",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verification at every aggregation cycle that only governed weight updates arrive from nodes and never raw data. The CRE covers Federated learning. Federated learning keeps raw data at the nodes. The control verifies that boundary at aggregation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L4-INT-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "863-521",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a public register of every Shared Commons dependency, each marked avoidable or pragmatic, with no exclusive or proprietary lock-in. The CRE covers Maintain/manage inventory of third party components. The control keeps a dependency inventory and also sets removal and anti lock-in rules.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-CON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "034-540",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a recorded memorization risk control before submitting weights derived from sovereign or controlled data. The CRE covers Model inversion / Membership inference. Memorized training details can be inferred from a model. The control reduces that risk before contribution.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "044-202",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a recorded memorization risk control before submitting weights derived from sovereign or controlled data. The CRE covers Data disclosure in model output. Protected details could later appear in model output.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "488-626",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a recorded memorization risk control before submitting weights derived from sovereign or controlled data. The CRE covers Training data obfuscation. Obfuscating training data is one possible memorization control. The control does not prescribe a method.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-CRT-001",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires license compatibility assessment before adopting a base model. It is a licensing duty, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-EVL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the coordinator to evaluate a weight update for memorization, poisoning, safety and legal risk before integration, without raw training data. The CRE covers Supply-chain model poisoning. A contributed update is outside model material that may carry poisoning.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "555-083",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the coordinator to evaluate a weight update for memorization, poisoning, safety and legal risk before integration, without raw training data. The CRE covers Testing against backdoor poisoning. The control checks for poisoning and also for memorization, safety and legal risk.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "043-703",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the coordinator to evaluate a weight update for memorization, poisoning, safety and legal risk before integration, without raw training data. The CRE covers Testing against sensitive data extraction by inference. Memorization checks probe whether sensitive data can be extracted. The control does not name a test method.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-EVL-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires authority to reject or quarantine a failing contribution and to record the ground so that the participant can contest it. The CRE covers Supply-chain model poisoning. Quarantine keeps a suspect contribution out of the shared model. The control also covers legal and compatibility grounds.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-INT-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires each Shared Base release to ship information for independent use and a model card with provenance, evaluation results and intended use. The CRE covers Technical system documentation. Release documentation and a model card are system documentation with model specific content.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-MON-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "860-723",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the consortium to measure whether integrated contributions and later training have degraded shared safety alignment. The CRE covers GenAI model alignment. Keeping alignment intact is shared. The control measures degradation rather than training alignment.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the consortium to measure whether integrated contributions and later training have degraded shared safety alignment. The CRE covers AI model performance validation. Measuring behavior after model changes is performance validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    }
+  ]
+}

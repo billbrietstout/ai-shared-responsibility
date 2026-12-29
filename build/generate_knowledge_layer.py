@@ -31,7 +31,12 @@ import os
 import re
 import sys
 
-from obligation_kind import citation_pattern, current_obligation
+from obligation_kind import (
+    citation_pattern,
+    current_obligation,
+    pending_lifecycle_state,
+    requirement_lifecycle_marker,
+)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -443,6 +448,9 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
         if item.get("source_kind"):
             nodes[nid]["source_kind"] = item["source_kind"]
             nodes[nid]["current_obligation"] = current_obligation(item)
+            pending = pending_lifecycle_state(item)
+            if pending:
+                nodes[nid]["lifecycle_state"] = pending
         if item.get("mapping_key"):
             key_to_ext[item["mapping_key"]] = nid
         ext_current[nid] = current_obligation(item)
@@ -523,7 +531,7 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
             rid = requirement_id(req["id"])
             instrument = req["instrument"]
             label = f'{req["citation"]}: {req["title"]}'
-            marker = HTI5_REQUIREMENT_MARKERS.get(req["id"])
+            marker = requirement_lifecycle_marker(req, HTI5_REQUIREMENT_MARKERS)
             if marker:
                 label = f"{label} [{marker}]"
             add_node(rid, label, "concept",
@@ -921,6 +929,8 @@ def build_exports(terms, nodes, edges, layers, personas, matrix):
         if "source_kind" in n:
             row["source_kind"] = n["source_kind"]
             row["current_obligation"] = n["current_obligation"]
+            if n.get("lifecycle_state"):
+                row["lifecycle_state"] = n["lifecycle_state"]
         concepts.append(row)
     relationships = [
         {"source": e["source"], "rel": e["rel"], "target": e["target"],

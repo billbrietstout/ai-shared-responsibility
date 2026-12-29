@@ -114,67 +114,140 @@ def main() -> int:
     check("coverage obligations is 186", doc["coverage_summary"]["obligations"] == 186)
     check("coverage controls is 327", doc["coverage_summary"]["controls"] == 327)
     by_status = doc["coverage_summary"]["by_status"]
+    package = lib.load_json("build/fixtures/s75-wave2/approved-package.json")
+    wave1_ids = set(package["wave1_source_ids"])
+    wave1_records = [rec for rec in doc["records"] if rec["source_id"] in wave1_ids]
+    wave1_by_status = {}
+    for rec in wave1_records:
+        status = rec["mapping_status"]
+        wave1_by_status[status] = wave1_by_status.get(status, 0) + 1
+    check("Wave 1 decision count is 174", len(wave1_ids) == 174)
     check(
         "Wave 1 verified record count is 147",
+        wave1_by_status.get("verified") == 147,
+        str(wave1_by_status),
+    )
+    check(
+        "total verified record count is 147",
         by_status["verified"] == 147,
         str(by_status),
     )
-    check("Wave 1 proposed record count is 0", by_status["proposed"] == 0, str(by_status))
+    check(
+        "Wave 1 proposed record count is 0",
+        wave1_by_status.get("proposed", 0) == 0,
+        str(wave1_by_status),
+    )
+    check(
+        "total proposed record count is 297",
+        by_status["proposed"] == 297,
+        str(by_status),
+    )
     check(
         "Wave 1 unmapped_no_cre_fit record count is 27",
-        by_status["unmapped_no_cre_fit"] == 27,
+        wave1_by_status.get("unmapped_no_cre_fit") == 27,
+        str(wave1_by_status),
+    )
+    check(
+        "total unmapped_no_cre_fit record count is 66",
+        by_status["unmapped_no_cre_fit"] == 66,
         str(by_status),
     )
     check(
-        "Wave 2 unmapped_pending_review record count is 339",
-        by_status["unmapped_pending_review"] == 339,
+        "Wave 1 unmapped_pending_review record count is 0",
+        wave1_by_status.get("unmapped_pending_review", 0) == 0,
+        str(wave1_by_status),
+    )
+    check(
+        "Wave 2 unmapped_pending_review record count is 3",
+        by_status["unmapped_pending_review"] == 3,
         str(by_status),
     )
+    obl = doc["coverage_summary"]["by_source_type"]["obligation"]
+    ctrl = doc["coverage_summary"]["by_source_type"]["control"]
+    check("by_source_type obligation verified is 107", obl["verified"] == 107)
     check(
-        "by_source_type obligation verified is 107",
-        doc["coverage_summary"]["by_source_type"]["obligation"]["verified"] == 107,
+        "Wave 1 by_source_type obligation unmapped_no_cre_fit is 26",
+        sum(
+            1
+            for rec in wave1_records
+            if rec["source_type"] == "obligation" and rec["mapping_status"] == "unmapped_no_cre_fit"
+        )
+        == 26,
     )
+    check("by_source_type obligation unmapped_no_cre_fit is 35", obl["unmapped_no_cre_fit"] == 35)
+    check("by_source_type obligation proposed is 41", obl["proposed"] == 41)
+    check("by_source_type obligation pending is 3", obl["unmapped_pending_review"] == 3)
+    check("by_source_type control verified is 40", ctrl["verified"] == 40)
     check(
-        "by_source_type obligation unmapped_no_cre_fit is 26",
-        doc["coverage_summary"]["by_source_type"]["obligation"]["unmapped_no_cre_fit"] == 26,
+        "Wave 1 by_source_type control unmapped_no_cre_fit is 1",
+        sum(
+            1
+            for rec in wave1_records
+            if rec["source_type"] == "control" and rec["mapping_status"] == "unmapped_no_cre_fit"
+        )
+        == 1,
     )
-    check(
-        "by_source_type obligation pending is 53",
-        doc["coverage_summary"]["by_source_type"]["obligation"]["unmapped_pending_review"] == 53,
-    )
-    check(
-        "by_source_type control verified is 40",
-        doc["coverage_summary"]["by_source_type"]["control"]["verified"] == 40,
-    )
-    check(
-        "by_source_type control unmapped_no_cre_fit is 1",
-        doc["coverage_summary"]["by_source_type"]["control"]["unmapped_no_cre_fit"] == 1,
-    )
-    check(
-        "by_source_type control pending is 286",
-        doc["coverage_summary"]["by_source_type"]["control"]["unmapped_pending_review"] == 286,
-    )
+    check("by_source_type control unmapped_no_cre_fit is 31", ctrl["unmapped_no_cre_fit"] == 31)
+    check("by_source_type control proposed is 256", ctrl["proposed"] == 256)
+    check("by_source_type control pending is 0", ctrl["unmapped_pending_review"] == 0)
     live_links = [
         mapping
         for rec in doc["records"]
         for mapping in rec.get("mappings") or []
     ]
-    check("Wave 1 verified link count is 252", len(live_links) == 252)
-    check("every live link is verified", all(m.get("review_status") == "verified" for m in live_links))
+    wave1_links = [
+        mapping
+        for rec in wave1_records
+        for mapping in rec.get("mappings") or []
+    ]
+    check("Wave 1 verified link count is 252", len(wave1_links) == 252)
+    check("total live link count is 760", len(live_links) == 760)
+    check("every Wave 1 link is verified", all(m.get("review_status") == "verified" for m in wave1_links))
+    check(
+        "every live verified link is a Wave 1 link",
+        all(
+            m.get("review_status") != "verified" or rec["source_id"] in wave1_ids
+            for rec in doc["records"]
+            for m in rec.get("mappings") or []
+        ),
+    )
     relation_counts = {}
     method_counts = {}
-    for mapping in live_links:
+    for mapping in wave1_links:
         relation_counts[mapping["relation_type"]] = relation_counts.get(mapping["relation_type"], 0) + 1
         method_counts[mapping["match_method"]] = method_counts.get(mapping["match_method"], 0) + 1
-    check("relation_type exact is 0", relation_counts.get("exact", 0) == 0, str(relation_counts))
-    check("relation_type broader is 2", relation_counts.get("broader", 0) == 2, str(relation_counts))
-    check("relation_type narrower is 15", relation_counts.get("narrower", 0) == 15, str(relation_counts))
-    check("relation_type related is 235", relation_counts.get("related", 0) == 235, str(relation_counts))
-    check("match_method hybrid is 61", method_counts.get("hybrid", 0) == 61, str(method_counts))
-    check("match_method curated_semantic is 191", method_counts.get("curated_semantic", 0) == 191, str(method_counts))
+    check("Wave 1 relation_type exact is 0", relation_counts.get("exact", 0) == 0, str(relation_counts))
+    check("Wave 1 relation_type broader is 2", relation_counts.get("broader", 0) == 2, str(relation_counts))
+    check("Wave 1 relation_type narrower is 15", relation_counts.get("narrower", 0) == 15, str(relation_counts))
+    check("Wave 1 relation_type related is 235", relation_counts.get("related", 0) == 235, str(relation_counts))
+    check("Wave 1 match_method hybrid is 61", method_counts.get("hybrid", 0) == 61, str(method_counts))
     check(
-        "shared-standard anchor object count is 98",
-        sum(len(m.get("shared_standards") or []) for m in live_links) == 98,
+        "Wave 1 match_method curated_semantic is 191",
+        method_counts.get("curated_semantic", 0) == 191,
+        str(method_counts),
+    )
+    check(
+        "Wave 1 shared-standard anchor object count is 98",
+        sum(len(m.get("shared_standards") or []) for m in wave1_links) == 98,
+    )
+    total_relation = {}
+    total_method = {}
+    for mapping in live_links:
+        total_relation[mapping["relation_type"]] = total_relation.get(mapping["relation_type"], 0) + 1
+        total_method[mapping["match_method"]] = total_method.get(mapping["match_method"], 0) + 1
+    check("total relation_type exact is 0", total_relation.get("exact", 0) == 0, str(total_relation))
+    check("total relation_type broader is 45", total_relation.get("broader", 0) == 45, str(total_relation))
+    check("total relation_type narrower is 102", total_relation.get("narrower", 0) == 102, str(total_relation))
+    check("total relation_type related is 613", total_relation.get("related", 0) == 613, str(total_relation))
+    check("total match_method hybrid is 107", total_method.get("hybrid", 0) == 107, str(total_method))
+    check(
+        "total match_method curated_semantic is 653",
+        total_method.get("curated_semantic", 0) == 653,
+        str(total_method),
+    )
+    check(
+        "total shared-standard anchor object count is 144",
+        sum(len(m.get("shared_standards") or []) for m in live_links) == 144,
     )
     check("controls sort before obligations", doc["records"][0]["source_type"] == "control")
     check("last record is an obligation", doc["records"][-1]["source_type"] == "obligation")
@@ -654,7 +727,7 @@ def main() -> int:
     # Committed file checks
     committed = lib.load_json("export/roca-opencre-crosswalk.json")
     check("committed crosswalk has 513 records", len(committed["records"]) == 513)
-    check("committed dataset_version is 1.1.0", committed["dataset_version"] == "1.1.0")
+    check("committed dataset_version is 1.2.0", committed["dataset_version"] == "1.2.0")
     chk = run_cmd([sys.executable, os.path.join(HERE, "build_roca_opencre_crosswalk.py"), "--check"])
     check("builder --check passes", chk.returncode == 0, chk.stdout + chk.stderr)
     chk2 = run_cmd([sys.executable, os.path.join(HERE, "build_roca_opencre_crosswalk.py"), "--check"])
@@ -670,9 +743,9 @@ def main() -> int:
     csv_rows = list(csv_mod.reader(io_mod.StringIO(csv_one)))
     check("CSV has expected columns", csv_rows[0] == list(lib.CSV_COLUMNS))
     data_rows = csv_rows[1:]
-    check("CSV has 618 data rows", len(data_rows) == 618, str(len(data_rows)))
+    check("CSV has 829 data rows", len(data_rows) == 829, str(len(data_rows)))
     empty_cre = [row for row in data_rows if row[lib.CSV_COLUMNS.index("cre_id")] == ""]
-    check("CSV has 366 unmapped rows", len(empty_cre) == 366, str(len(empty_cre)))
+    check("CSV has 69 unmapped rows", len(empty_cre) == 69, str(len(empty_cre)))
     aligned = True
     max_anchors = 0
     round_trip_ok = False
@@ -709,7 +782,7 @@ def main() -> int:
     check(
         "committed CSV SHA-256 is unchanged",
         hashlib_mod.sha256(committed_csv_bytes).hexdigest()
-        == "dc2abae53d2a77860e432a7d4daf0774221d3009cf7d022f93ac2808a42a1661",
+        == "e823d539fa9e66c72b57fde21c8cf45d10ebd4bf91ced2924dabd86de21d540d",
     )
 
     hostile_payloads = [

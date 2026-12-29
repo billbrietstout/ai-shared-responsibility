@@ -17,23 +17,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ROOT = os.path.dirname(HERE)
 PAGE_REL = os.path.join("eval", "opencre-crosswalk", "index.html")
 
-# Approved baseline at develop 3b27920f. Compare only; do not copy into HTML.
+# Approved baseline at dataset 1.2.0. Compare only; do not copy into HTML.
 BASELINE = {
     "export/roca-opencre-crosswalk.json": (
-        996829,
-        "496298a20a7bc40751a8bd35de63b975b9062979f687b5d4a2ca9f61a13f0718",
+        1374066,
+        "0f2ada55f8dcd0293670d3c8d7d5853ae4d21f07e3b4d2f16424350503c339af",
     ),
     "export/roca-opencre-crosswalk.csv": (
-        106461,
-        "dc2abae53d2a77860e432a7d4daf0774221d3009cf7d022f93ac2808a42a1661",
+        180178,
+        "e823d539fa9e66c72b57fde21c8cf45d10ebd4bf91ced2924dabd86de21d540d",
     ),
     "export/roca-opencre-retrieval-experiment.json": (
         38453,
         "4bb5b03483c2fdc18f0884f53ef16e8e31548f06635bd546e839681d159026a2",
     ),
     "data/roca-opencre-mappings.json": (
-        203290,
-        "4114ef89ee0a2f67763e35d5db06c059549f710adcbb2ec0dfa2bb636c5b3754",
+        591167,
+        "7b48691d174ddf1f1cdab9dd6a993aa75a5080c21e8a0a751dac3abdbaba6234",
     ),
     "export/opencre-compact.json": (
         110847,
@@ -73,7 +73,16 @@ def posix(rel: str) -> str:
     return rel.replace(os.sep, "/")
 
 
+def refuse_symlink(path: str, label: str) -> None:
+    if os.path.islink(path):
+        raise SystemExit("FAIL " + label + " is a symbolic link")
+    parent = os.path.dirname(path)
+    if parent and os.path.islink(parent):
+        raise SystemExit("FAIL " + label + " parent is a symbolic link")
+
+
 def compute_file(path: str) -> tuple[int, str]:
+    refuse_symlink(path, path)
     data = open(path, "rb").read()
     return len(data), hashlib.sha256(data).hexdigest()
 
@@ -146,6 +155,7 @@ def main() -> int:
     root = os.path.abspath(args.repo_root)
     computed = compute_all(root)
     page_path = os.path.join(root, PAGE_REL)
+    refuse_symlink(page_path, PAGE_REL)
     if not os.path.isfile(page_path):
         raise SystemExit("FAIL missing " + PAGE_REL)
     original = open(page_path, encoding="utf-8").read()

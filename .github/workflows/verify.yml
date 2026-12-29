@@ -76,6 +76,20 @@ jobs:
       - name: ONC HTI-5 live healthcare mapping tests
         run: python3 build/test_hti5_live_healthcare.py
 
+      - name: HTI-5 delayed instruction date gates (S86)
+        run: python3 build/test_hti5_date_gates.py
+
+      - name: Pending effective-date instruments are not current obligations (S86)
+        run: python3 build/test_pending_effective_date_obligation.py
+
+      - name: HTI-5 removed-obligation hold
+        run: |
+          python3 build/test_s75_hti5_hold.py
+          python3 build/test_s75_hti5_hold.py --mutate
+
+      - name: S74 obligation backfill and superseded markers
+        run: python3 build/test_s74_obligation_backfill.py
+
       - name: Sector control source hygiene (S28 D5)
         run: python3 build/test_sector_control_hygiene.py
 
@@ -249,10 +263,38 @@ jobs:
           npm install --prefix /tmp/pw-s80 --no-save playwright-core@1.49.1
           PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s80_opencre_analytics.js
 
+      - name: Site-wide stateful page privacy (S84)
+        run: |
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s84_site_privacy.js
+
+      - name: Retrieval page renders obligation data as text (S74)
+        run: |
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s74_llm_render.js
+
+      - name: HTI-5 delayed instruction page labels (S86)
+        run: |
+          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core node scripts/test_hti5_date_gates.js
+
+      - name: HTI-5 delayed label is text (S86)
+        run: |
+          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core S86_TEST=s86_label_renders_as_text node scripts/test_hti5_date_gates.js
+
+      - name: HTI-5 bad delayed manifest still renders (S86)
+        run: |
+          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core S86_TEST=s86_bad_manifest_still_renders_list node scripts/test_hti5_date_gates.js
+
       - name: Query-string privacy (S71)
         run: |
           python3 build/test_s71_query_privacy.py
           python3 build/check_s71_query_privacy.py --repo-root .
+
+      - name: Site privacy claims and URL-state guards (S84)
+        run: |
+          python3 build/test_s84_privacy_claims.py
+          python3 build/test_s84_guards.py
 
       - name: OpenCRE catalog schema, license gate, and determinism
         run: |
@@ -268,6 +310,7 @@ jobs:
           python3 build/build_roca_opencre_map.py --check
           python3 build/validate_roca_opencre_crosswalk.py
           python3 build/test_roca_opencre_crosswalk.py
+          python3 build/test_s75_wave2_approved_package.py
           python3 build/test_roca_opencre_map.py
           python3 build/test_s70_opencre_research_page.py
           python3 build/inject_s80_download_metadata.py --check
@@ -322,6 +365,7 @@ jobs:
           python3 build/build_roca_opencre_map.py
           python3 build/generate_roca_opencre_candidates.py
           python3 build/inject_s80_download_metadata.py
+          python3 build/inject_url_state.py
           if ! git diff --quiet; then
             echo "::error::Generated artifacts or page markers are out of date. Run the build/ scripts locally and commit the result."
             git --no-pager diff --stat
@@ -413,3 +457,6 @@ jobs:
       - name: Search, control list, layer filter, basis labels, and DSGAI source links in Chrome
         working-directory: tools/relationship-map/tests
         run: node test_relationship_map.js
+
+      - name: S82 privacy gap tests after connector redraws
+        run: node scripts/test_s82_privacy_gaps.js

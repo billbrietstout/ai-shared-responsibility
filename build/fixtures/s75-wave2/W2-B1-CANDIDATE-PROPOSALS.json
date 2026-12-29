@@ -1,0 +1,1460 @@
+{
+  "dataset": "roca-opencre-mappings",
+  "dataset_version": "1.1.0",
+  "schema_version": "1.0.0",
+  "decisions": [
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "287-823",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a current inventory of AI use cases checked against known deployments and posted publicly. The CRE covers Asset management. Keeping an inventory is the shared activity, but the control also requires public posting and high-impact flags, and the CRE covers assets well beyond AI use cases.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-002",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a documented high-impact designation decision, a named designating official, and annual review under M-25-21. It is a regulatory classification step, and no CRE in the pinned catalog covers legal impact classification of AI use cases.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a confirmed Chief AI Officer and a board charter that defines membership, decision rights, cadence, and escalation paths. The CRE covers Roles and responsibilities. Defining governance roles is shared, but the control also sets board charter terms and the CRE is not specific to AI.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "755-340",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control sets up the officer and board structure for governing AI. The CRE covers the AI management system as a whole, of which that governance structure is one part.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a published and current plan covering the M-25-21 minimum practices, the use cases in scope, and target dates. The CRE covers AI compliance management. Planning and tracking AI compliance is shared, while publication and the memorandum contents fall outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires AI service contracts to carry performance, data rights, portability, and transparency clauses and to be certified for each contract. The CRE covers Supply chain management. Setting supplier terms is shared, but several clauses are not security terms and the CRE is wider than AI contracting.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "847-247",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires lock-in avoidance provisions in AI contracts. The CRE covers Interoperability and portability policy and procedures. Portability is one topic in common, and neither record contains the other.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "533-635",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires AI literacy and risk training before staff operate or oversee high-impact AI, repeated annually and tracked. The CRE covers AI security Education. Both train people about AI risk, but the control covers more than security and the CRE is not limited to operators of high-impact uses.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "428-544",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control tracks required training completion and reports completion to the CAIO. The CRE covers Security awareness training. Recurring role training is shared, while the AI literacy content goes beyond security awareness.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-010",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a register of AI vendors and a supply chain risk assessment before contract execution with annual refresh. The CRE covers Supply chain management. Supplier risk assessment is shared, but the control adds financial stability and tiering topics and applies only to AI vendors.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control assesses sub-processors, open source provenance, and model provider evidence for AI vendors. The CRE covers AI supply chain management. Both manage risk from AI suppliers, and each also covers matters the other does not.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-MON-005",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a waiver and discontinuation process for high-impact uses that miss the minimum practices, with approval criteria and remediation timelines. It is an agency compliance waiver process, and no CRE covers regulatory waivers or withdrawal of a noncompliant use.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-MON-009",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "755-340",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires periodic board review of high-impact use cases, open remediation items, and material changes, with minutes kept. The CRE covers the AI management system, of which periodic governance review of AI uses is one part.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L1-OVR-006",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a public channel for affected people to report concerns and outcomes. It is a public engagement duty, and no CRE covers feedback intake from the public about an AI use.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "571-640",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires Privacy Act records notice coverage to be confirmed before personal records enter training or retrieval stores. The CRE covers Personal data handling management. Confirming that personal data may be used is shared, but the control also covers copyright and vendor data rights.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented authority to use for every data source before it is ingested into training or retrieval pipelines. The CRE covers Data supply chain management. Both govern which data sources enter an AI system, while the control turns on legal authority rather than data integrity alone.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "074-873",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control keeps agency data from training commercial vendor models without consent and audits sharing settings at onboarding and after terms change. The CRE covers Data classification and handling. A handling restriction on agency data is shared, but the CRE does not itself address model training by vendors.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "074-873",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires personal data and Controlled Unclassified Information labels on data stores that AI systems can reach. The CRE covers Data classification and handling for all data, so the control is a specific part of it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "227-045",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires sensitive data stores to be identified and labeled before AI access and tracks coverage. The CRE is Identify sensitive data and subject it to a policy. Identification of sensitive data is shared, while coverage reporting and the access condition go further.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "842-876",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires records retention decisions and matching retention settings for AI interaction logs. The CRE covers Logging and error handling. Management of logs is shared, but federal records retention is a narrower legal matter and the CRE also covers error handling.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires FedRAMP authorization at the needed impact level for cloud data services that feed AI, checked at onboarding and quarterly. The CRE covers Supply chain management. Verifying a supplier cloud service is shared, while the authorization level test is specific to federal use.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L2-MON-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control monitors AI inputs for drift from a deployment baseline and alerts on a threshold. The CRE covers AI model performance validation. Drift monitoring supports continued validation of the model, but it measures inputs rather than model performance itself.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L2-MON-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control measures output accuracy against a human reviewer baseline on a set cadence. The CRE covers AI model performance validation, which includes continuous validation in general. The control is one accuracy check within it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L2-MON-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control tests output rates across protected groups for disparate impact before deployment and on a cadence. The CRE covers AI model performance validation and links to unwanted bias testing. The control is one part of that validation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L3-MON-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "220-442",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control limits agents to defined actions and data scopes and also requires violation logging and session suspension. The CRE covers Model action privilege minimization, which addresses the limit on actions but not the logging and suspension duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control suspends an agent session for human review when a task boundary is violated. The CRE covers Human AI oversight. Human review of agent behavior is shared, while the boundary enforcement itself is outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L3-OVR-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented and tested human gate before adverse decisions about citizens are final. The CRE covers Human AI oversight in general, and the gate is one specific oversight measure.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L3-OVR-005",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a published remedy and appeal path with human review for people affected by an AI informed decision. It is a due process duty, and no CRE covers appeals or remedies for affected individuals.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L3-OVR-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a plain language explanation of the factors behind an adverse decision informed by AI. The CRE covers AI user transparency. Both inform people about AI use, but the control calls for decision specific reasons and the CRE covers wider transparency about the system.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L3-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "364-516",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires testing for accuracy, safety limits, bias, and security with sign-off before deployment or material change. The CRE covers AI security assurance & validation, which addresses the security portion, so the control asks for more.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a pre-deployment test plan and report for the current model version. The CRE covers AI model performance validation. The control includes that validation and adds security, safety, and sign-off duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L3-VAL-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "307-242",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an impact assessment of harms, mitigations, and residual risk reviewed before deployment. The CRE covers Security risk assessment. Assessing risk and mitigations is shared, but the control looks at harms to people and communities beyond security.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L3-VAL-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "686-110",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The CRE names the threat of Direct prompt injection and is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control. The control detects that threat in citizen supplied text.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "012-625",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01: Prompt Injection"
+            }
+          ],
+          "rationale": "The CRE names the threat of Indirect prompt injection and is reached through the OWASP Top10 for LLM pointer LLM01:2025 cited by the control. Citizen supplied content can carry instructions that the control is meant to detect.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "843-475",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires prompt injection detection before production and retesting after material change. The CRE covers Prompt injection I/O handling. Detection is shared with handling of inputs and outputs, while the control adds deployment and retest duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "536-158",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires detection to be tested in the pre-deployment security test plan. The CRE covers Testing against direct prompt injection. Testing is shared, but the control also requires the detection measure itself.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L3-VAL-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documentation of which controls are inherited, shared, or held by the agency for shared AI services. The CRE covers Supply chain management. Managing the security arrangement with a service supplier is shared, but the inheritance record is a narrower federal artifact and the CRE is wider.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control records which party carries each control for a shared service and confirms it at each authorization renewal. The CRE covers Roles and responsibilities. Defining security duties is shared, and neither record contains the other.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L4-ACQ-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires every AI service to hold FedRAMP authorization at the needed impact level before onboarding. The CRE covers Supply chain management. Security acceptance of a supplier service is shared, while the federal authorization requirement is specific to this control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L4-ACQ-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "124-564",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control keeps an approved guardrail configuration baseline for AI platforms. The CRE covers Configuration Management in general, and guardrail baselines are one specific use of it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "112-648",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control sends guardrail changes through formal change control with logging and security review. The CRE covers Change management in general, and guardrail changes are one kind of change.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L4-ACQ-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "715-644",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an agency gateway for AI API access with authentication, authorization, no direct paths, and documented configuration. The CRE covers Access control to AI inference. The control includes that access control and adds routing and documentation duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "187-083",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires rate limiting at the gateway along with authentication and authorization. The CRE is Rate limiting against AI input attacks, which covers only the rate limit part.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L4-MON-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "400-007",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires encryption at rest for Controlled Unclassified Information used by AI workloads. The CRE is Encrypt data at rest. Encryption at rest is shared, but the control also covers transit and access monitoring and is limited to one data class.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "636-854",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires encryption in transit for Controlled Unclassified Information. The CRE is Encrypt all communications. Encryption in transit is shared, while the data scope and the other duties differ.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "015-063",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control logs and reviews AI process access to Controlled Unclassified Information stores. The CRE is Log access to sensitive data. Access logging is shared, but the control adds encryption and periodic review.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L4-MON-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "842-876",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control sets completeness expectations for AI platform audit logs as evidence. The CRE covers Logging and error handling in general, and these audit logs are one part of it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "841-710",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires logs of authentication, authorization, configuration, and API activity. The CRE is Log authentication decisions without exposing sensitive data, which covers only the authentication events.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "443-447",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires authorization events along with several other event types in production logs. The CRE is Log access control decisions, which covers only the access decision events.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L4-MON-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "058-083",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires continuous monitoring and board reporting of model serving availability against a contract service level. The CRE covers Monitoring. Continuous monitoring is shared, but the service level and contract duties are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L4-MON-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control scans AI platform components and fixes critical and high findings on set timelines. The CRE covers Vulnerability management for all systems, so the control is a specific part of it.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "007-274",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires remediation of findings in model serving, gateway, and retrieval components. The CRE is Patching and updating system components. Patching is a common remedy, but the control also covers scanning and reporting.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L4-VAL-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "464-513",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control verifies inherited and agency controls and completes a responsibility matrix before authorization. The CRE covers Assurance processes. Checking that controls are in place is shared, while the federal authorization boundary work is specific to this control.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L5-ACQ-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires vendor documentation of training data, limitations, evaluation results, and use limits. The CRE covers Technical system documentation. Documenting a system is shared, but the control concerns vendor delivery and contract conditions.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control has the agency verify model evidence from vendors and underlying providers before contract action. The CRE covers AI supply chain management. Obtaining supplier evidence is shared, and each covers more than the other.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L5-ACQ-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "171-222",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control verifies signatures on model weights, images, and adapters before deployment. The CRE is Check binary integrity before deployment. Integrity checking before release is shared, but model artifacts are a different kind of artifact from program binaries.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control blocks unsigned or unverifiable model artifacts from production. The CRE names the threat of Supply-chain model poisoning. Signature checks help counter tampering in delivery, but they do not detect poisoning done before signing.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires vendor signing and verification of model artifacts. The CRE covers AI model supply chain management, of which artifact provenance checks are one part.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L5-ACQ-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "847-247",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires proof before contract that data and assets can be exported and moved to another provider. The CRE covers Interoperability and portability policy and procedures. Portability is shared, while the CRE concerns policy and the control concerns per contract evidence.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L5-MON-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires vendors to disclose material model changes within contract timelines and escalates gaps. The CRE covers Supply chain management. Managing supplier notice duties is shared, but the control is specific to model behavior.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L5-MON-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control tracks vendor vulnerability disclosures and confirms fixes within agreed timelines. The CRE covers Vulnerability management. Handling vulnerabilities is shared, while the supplier notice duty goes beyond internal handling.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control enforces disclosure timelines that vendors accept by contract. The CRE covers Supply chain management. Supplier security obligations are shared, but the control addresses only vulnerability disclosure.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.public-sector.SRF-L5-MON-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "112-648",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires advance notice and revalidation before a new vendor model version enters production. The CRE covers Change management. Controlling a change before production is shared, and the control adds supplier notice and AI testing duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires the new model version to meet pre-deployment testing requirements. The CRE covers AI model performance validation. Revalidating a changed model is shared, while notice duties fall outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.3a-i",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires each agency head to designate a Chief AI Officer with authority for listed duties. The CRE covers Roles and responsibilities. Assigning a defined governance role is shared, but the officer also promotes innovation and adoption, which the CRE does not cover.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.3a-ii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "755-340",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires a senior board to coordinate and govern agency AI use. The CRE covers the AI management system as a whole, of which a governing board is one part.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.3b-ii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires a posted plan for achieving consistency with the memorandum or a written determination of no covered use. The CRE covers AI compliance management. Planning for AI compliance is shared, while filing and posting duties are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.3b-v",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "287-823",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires an annual inventory of AI use cases with submission and a public version. The CRE covers Asset management. Keeping an inventory is shared, but the reporting and publication duties go beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4a",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The obligation defines which agency uses of AI count as high-impact. It is a legal classification rule, and no CRE in the pinned catalog covers impact classification of AI uses.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4a-i",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires documented implementation of the minimum practices and discontinuation of noncompliant high-impact AI. The CRE covers AI compliance management. Tracking and acting on AI compliance is shared, while the discontinuation duty is specific to the memorandum.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4a-ii",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The obligation governs written, certified, and revocable waivers of minimum practices by the Chief AI Officer. It is an agency waiver authority, and no CRE covers regulatory waivers.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4b-i",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "364-516",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires pre-deployment testing and risk mitigation plans that reflect expected outcomes and benefits. The CRE covers AI security assurance & validation. Testing AI before use is shared, but the obligation reaches beyond security and the CRE includes methods the obligation does not name.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation calls for testing that reflects expected real world outcomes. The CRE covers AI model performance validation. Validating performance before use is shared, while mitigation plans and benefit analysis are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4b-ii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "307-242",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires an AI impact assessment before deployment, kept current through the lifecycle. The CRE covers Security risk assessment. Documented risk assessment is shared, but impact assessment reaches rights and safety effects beyond security.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4b-iii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires ongoing testing to find adverse effects on AI performance. The CRE covers AI model performance validation. Continued testing is shared, while the obligation also reaches privacy and civil rights effects.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "058-083",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires ongoing monitoring for adverse effects on AI performance and security. The CRE covers Monitoring. Monitoring is shared, but the obligation adds testing and human review.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation calls for periodic human review where feasible. The CRE covers Human AI oversight. Human review of AI behavior is shared, and neither record contains the other.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4b-iv",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "533-635",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires periodic system specific training and assessment so operators can interpret output, act on it, and manage risk. The CRE covers AI security Education. Training people about AI risk is shared, but operator proficiency reaches beyond security.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation prepares operators to oversee high-impact AI. The CRE covers Human AI oversight. Capable human oversight is the shared aim, while the CRE does not itself cover training.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4b-v",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires human oversight, intervention, and accountability plus a fail-safe where practicable. The CRE covers Human AI oversight. The obligation includes that oversight and adds the fail-safe and accountability duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "333-480",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires a fail-safe that lowers the risk of significant harm. The CRE is Impact limitation of unwanted model behaviour. Limiting harm from wrong behavior is shared, and each also covers other measures.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4b-vi",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The obligation gives affected people timely human review and an appeal of negative impacts. It is a due process duty, and no CRE covers appeals or remedies for affected individuals.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.4b-vii",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The obligation requires agencies to collect and use feedback from users and the public about a high-impact use. It is a public engagement duty, and no CRE covers feedback intake or incorporation.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-21.6",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The obligation lists categories of AI use presumed high-impact. It is a legal classification list, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.3c",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "571-640",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires policies and contract terms so that acquired AI handling personal information complies with privacy law, with the privacy official involved early. The CRE covers Personal data handling management. Managing personal data duties is shared, while the acquisition planning and contract duties go further.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.3d",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The obligation requires a process and contract statements on data ownership and intellectual property rights. It is a legal rights and procurement matter, and no CRE covers ownership or intellectual property terms.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.3d-iv",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "074-873",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation prohibits using nonpublic agency inputs and results to further train available AI algorithms without consent. The CRE covers Data classification and handling. A handling restriction on nonpublic data is shared, but the CRE does not itself address vendor model training.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.3d-v",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation encourages documentation of procured AI that supports transparency, explanation, and performance tracking. The CRE covers Technical system documentation. System documentation is shared, while the obligation is a procurement preference with a different aim.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4c-i",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The obligation concerns what solicitations disclose about planned high-impact use and required vendor documentation. It is a procurement notice duty, and no CRE covers solicitation disclosure.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4c-ii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "847-247",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation asks solicitations to seek proposals that reduce lock-in through portability, knowledge transfer, and clear pricing. The CRE covers Interoperability and portability policy and procedures. Portability is shared, while pricing and solicitation content are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4d-i",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires agencies to test offered AI to understand capabilities and limits during evaluation, as far as practicable. The CRE covers AI model performance validation. Testing model performance is shared, but the pre-award procurement setting differs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4d-ii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "307-242",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation asks agencies to look for unidentified AI risks in a proposal before selection. The CRE covers Security risk assessment. Assessing risk is shared, while the obligation covers AI risks beyond security and compliance challenges.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4d-iii",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation lists subjects that AI contracts must address, including privacy, lock-in, testing, and monitoring. The CRE covers Supply chain management. Setting supplier contract terms is shared, but several listed subjects are not supply chain security.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4d-iii-c",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "847-247",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires terms that keep a change of vendor from becoming cost prohibitive, such as data and model portability. The CRE covers Interoperability and portability policy and procedures. Portability is shared, while code rights and pricing terms are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4d-iii-e",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires terms for regular monitoring and independent evaluation of the AI with data the vendor cannot access. The CRE covers AI model performance validation. Ongoing validation is shared, while the contract access duties go further.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation secures agency ability to monitor a supplier system and requires vendor support. The CRE covers Supply chain management. Supplier monitoring is shared, but the obligation centers on AI evaluation terms.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4d-iii-f",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation encourages terms requiring vendors to monitor performance and meet standards before a new version is deployed. The CRE covers AI model performance validation. Version and performance checks are shared, while correction and contract duties go further.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "112-648",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation covers meeting standards before a new version and rolling back a failing one. The CRE covers Change management. Controlled release and rollback are shared, but the obligation also covers runtime behavior correction.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4d-iii-g",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "112-648",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation asks vendors to give notice before adding AI features and to confirm compliance requirements. The CRE covers Change management. Control over changes before they arrive is shared, while the notice and compliance confirmation are contract duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "obligation",
+      "source_id": "omb-m-25-22.4e-i",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "464-513",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The obligation requires an authorization to operate from an agency official before an AI information system is deployed. The CRE covers Assurance processes. Assurance before operation is shared, while the formal federal authorization decision is not itself covered.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "S75 Wave 2 Batch 1 (W2-B1, public sector, 69 records) proposed decisions, handoff only and not committed. Every link is proposed with verified_by and verified_on null, pending Research Lead verification and owner sign-off."
+    }
+  ]
+}

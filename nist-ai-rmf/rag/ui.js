@@ -147,29 +147,40 @@ function syncFilterChrome() {
 
 function incomingQuery() {
   if (typeof window.__srfIncomingQ === "string") return window.__srfIncomingQ;
-  try {
-    return new URLSearchParams(location.search).get("q") || "";
-  } catch (err) {
-    return "";
+  if (window.SrfUrlState && typeof window.SrfUrlState.incomingQ === "function") {
+    return window.SrfUrlState.incomingQ();
   }
+  return "";
+}
+
+function stateParams() {
+  if (window.SrfUrlState && typeof window.SrfUrlState.params === "function") {
+    return window.SrfUrlState.params();
+  }
+  return new URLSearchParams();
 }
 
 function writeFilterUrl() {
-  const next = new URLSearchParams();
+  const values = {};
   const doc = document.getElementById("f-doc")?.value || "";
-  if (doc) next.set("doc", doc);
+  if (doc) values.doc = doc;
   if (doc === SP80053_DOC) {
     const fam = document.getElementById("f-fam")?.value || "";
-    if (fam) next.set("fam", fam);
+    if (fam) values.fam = fam;
   } else {
     const fn = document.getElementById("f-fn")?.value || "";
-    if (fn) next.set("fn", fn);
-    if (document.getElementById("f-genai")?.checked) next.set("genai", "1");
+    if (fn) values.fn = fn;
+    if (document.getElementById("f-genai")?.checked) values.genai = "1";
   }
-  const format = new URLSearchParams(location.search).get("format");
-  if (format) next.set("format", format);
+  const format = stateParams().get("format");
+  if (format) values.format = format;
+  if (window.SrfUrlState) {
+    window.SrfUrlState.write(values, { keepSection: true });
+    return;
+  }
+  const next = new URLSearchParams(values);
   const qs = next.toString();
-  history.replaceState(null, "", qs ? "?" + qs : location.pathname + location.hash);
+  history.replaceState(null, "", qs ? "?" + qs : location.pathname);
 }
 
 async function run(query, jsonOnly) {
@@ -221,7 +232,7 @@ async function run(query, jsonOnly) {
 export function boot() {
   const form = document.getElementById("rag-form");
   const input = document.getElementById("rag-q");
-  const params = new URLSearchParams(location.search);
+  const params = stateParams();
   const jsonOnly = params.get("format") === "json";
   const q0 = (incomingQuery() || "").trim();
 
@@ -230,7 +241,7 @@ export function boot() {
       writePureJson({
         error: "missing_query",
         message:
-          "Pass ?q=... with format=json for browser-JS debug output. Agents should fetch /nist-ai-rmf/retrieve/*.json, data/chunks.json, or sp800-53/data/chunks.json instead.",
+          "Pass q in memory with format=json for browser-JS debug output. Agents should fetch /nist-ai-rmf/retrieve/*.json, data/chunks.json, or sp800-53/data/chunks.json instead.",
         matched_chunks: [],
         transport: "browser-js",
         agent_urls: {

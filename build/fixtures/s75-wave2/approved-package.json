@@ -1,0 +1,3657 @@
+{
+  "dataset_version": "1.2.0",
+  "extraction_rule": "Each candidate file is a decisions document whose decisions array holds only that batch's Wave 2 records (no Wave 1 rows). Combine in order B1, B2, B3, B4, B5, B6 (R2). Do not add unmapped_pending_review rows. Protected fields: source_type, source_id, decision, decision_note, and each mapping's cre_id, relation_type, match_method, shared_standards (anchors), rationale, review_status, verified_by, verified_on. Digest is SHA-256 of those fields as canonical JSON (sort_keys, separators comma-colon, ASCII).",
+  "held_hti5_source_ids": [
+    "onc-hti-1.b11-iv",
+    "onc-hti-1.b11-v",
+    "onc-hti-1.b11-vi"
+  ],
+  "wave1_decision_count": 174,
+  "wave2_decision_count": 336,
+  "candidates": [
+    {
+      "batch": "B1",
+      "file": "W2-B1-CANDIDATE-PROPOSALS.json",
+      "sha256": "0da730311598b8f955c5ee3a93305f0f147b361114af80071ce522073f9c1128"
+    },
+    {
+      "batch": "B2",
+      "file": "W2-B2-CANDIDATE-PROPOSALS.json",
+      "sha256": "ed0e9b502e10edff6b6e799977fda61a6b9a9623fb8191333a34d406a9d48524"
+    },
+    {
+      "batch": "B3",
+      "file": "W2-B3-CANDIDATE-PROPOSALS.json",
+      "sha256": "347f6442cd32b188dc3be53da0615773504706af068552fb494bf064c5a510e7"
+    },
+    {
+      "batch": "B4",
+      "file": "W2-B4-CANDIDATE-PROPOSALS.json",
+      "sha256": "e774fd204d8f95188dbed948a4a47aae5cbcf07a9d1769721967e863deb64b8b"
+    },
+    {
+      "batch": "B5",
+      "file": "W2-B5-CANDIDATE-PROPOSALS.json",
+      "sha256": "8647ed5ac3d1f37b0687a104407f847c7eab0f8842be97b3b581692494b62189"
+    },
+    {
+      "batch": "B6",
+      "file": "W2-B6-CANDIDATE-PROPOSALS-R2.json",
+      "sha256": "9d82b191b16160fefa581d4d6a0f97a085c0351bd21d0877b55e6fda1b55968e"
+    }
+  ],
+  "batch_counts": {
+    "B1": {
+      "added": 69,
+      "mapped": 58,
+      "unmapped_no_cre_fit": 11,
+      "links": 89
+    },
+    "B2": {
+      "added": 68,
+      "mapped": 66,
+      "unmapped_no_cre_fit": 2,
+      "links": 126
+    },
+    "B3": {
+      "added": 47,
+      "mapped": 39,
+      "unmapped_no_cre_fit": 8,
+      "links": 72
+    },
+    "B4": {
+      "added": 67,
+      "mapped": 56,
+      "unmapped_no_cre_fit": 11,
+      "links": 107
+    },
+    "B5": {
+      "added": 45,
+      "mapped": 42,
+      "unmapped_no_cre_fit": 3,
+      "links": 61
+    },
+    "B6": {
+      "added": 40,
+      "mapped": 36,
+      "unmapped_no_cre_fit": 4,
+      "links": 53
+    }
+  },
+  "wave1_source_ids": [
+    "srf.control.common.SRF-COM-L1-001",
+    "srf.control.common.SRF-COM-L1-002",
+    "srf.control.common.SRF-COM-L1-003",
+    "srf.control.common.SRF-COM-L1-004",
+    "srf.control.common.SRF-COM-L1-005",
+    "srf.control.common.SRF-COM-L1-006",
+    "srf.control.common.SRF-COM-L1-007",
+    "srf.control.common.SRF-COM-L1-008",
+    "srf.control.common.SRF-COM-L1-009",
+    "srf.control.common.SRF-COM-L1-010",
+    "srf.control.common.SRF-COM-L2-001",
+    "srf.control.common.SRF-COM-L2-002",
+    "srf.control.common.SRF-COM-L2-003",
+    "srf.control.common.SRF-COM-L2-004",
+    "srf.control.common.SRF-COM-L2-005",
+    "srf.control.common.SRF-COM-L2-006",
+    "srf.control.common.SRF-COM-L2-007",
+    "srf.control.common.SRF-COM-L2-008",
+    "srf.control.common.SRF-COM-L3-001",
+    "srf.control.common.SRF-COM-L3-002",
+    "srf.control.common.SRF-COM-L3-003",
+    "srf.control.common.SRF-COM-L3-004",
+    "srf.control.common.SRF-COM-L3-005",
+    "srf.control.common.SRF-COM-L3-006",
+    "srf.control.common.SRF-COM-L3-007",
+    "srf.control.common.SRF-COM-L3-008",
+    "srf.control.common.SRF-COM-L4-001",
+    "srf.control.common.SRF-COM-L4-002",
+    "srf.control.common.SRF-COM-L4-003",
+    "srf.control.common.SRF-COM-L4-004",
+    "srf.control.common.SRF-COM-L4-005",
+    "srf.control.common.SRF-COM-L4-006",
+    "srf.control.common.SRF-COM-L4-007",
+    "srf.control.common.SRF-COM-L4-008",
+    "srf.control.common.SRF-COM-L4-009",
+    "srf.control.common.SRF-COM-L5-001",
+    "srf.control.common.SRF-COM-L5-002",
+    "srf.control.common.SRF-COM-L5-003",
+    "srf.control.common.SRF-COM-L5-004",
+    "srf.control.common.SRF-COM-L5-005",
+    "srf.control.common.SRF-COM-L5-006",
+    "eu-ai-act.art-4",
+    "eu-ai-act.art-5",
+    "eu-ai-act.art-6",
+    "eu-ai-act.art-9",
+    "eu-ai-act.art-10",
+    "eu-ai-act.art-11",
+    "eu-ai-act.art-12",
+    "eu-ai-act.art-13",
+    "eu-ai-act.art-14",
+    "eu-ai-act.art-15",
+    "eu-ai-act.art-16",
+    "eu-ai-act.art-17",
+    "eu-ai-act.art-25",
+    "eu-ai-act.art-26",
+    "eu-ai-act.art-27",
+    "eu-ai-act.art-28",
+    "eu-ai-act.art-43",
+    "eu-ai-act.art-47",
+    "eu-ai-act.art-49",
+    "eu-ai-act.art-51",
+    "eu-ai-act.art-52",
+    "eu-ai-act.art-53",
+    "eu-ai-act.art-72",
+    "eu-ai-act.art-73",
+    "eu-ai-act.art-86",
+    "eu-ai-act.annex-iii",
+    "eu-ai-act.annex-iv",
+    "eu-ai-act.annex-vi",
+    "eu-ai-act.annex-vii",
+    "oecd-ai-principles.1-2",
+    "oecd-ai-principles.1-3",
+    "oecd-ai-principles.1-4",
+    "oecd-ai-principles.1-5",
+    "nist-ai-rmf.govern-1-1",
+    "nist-ai-rmf.govern-2-1",
+    "nist-ai-rmf.map-1-5",
+    "nist-ai-rmf.measure-2-6",
+    "nist-ai-rmf.manage-2-4",
+    "nist-ai-rmf.govern-1-2",
+    "nist-ai-rmf.govern-1-3",
+    "nist-ai-rmf.govern-1-4",
+    "nist-ai-rmf.govern-1-5",
+    "nist-ai-rmf.govern-1-6",
+    "nist-ai-rmf.govern-1-7",
+    "nist-ai-rmf.govern-2-2",
+    "nist-ai-rmf.govern-3-2",
+    "nist-ai-rmf.govern-4-1",
+    "nist-ai-rmf.govern-5-1",
+    "nist-ai-rmf.govern-5-2",
+    "nist-ai-rmf.govern-6-1",
+    "nist-ai-rmf.govern-6-2",
+    "nist-ai-rmf.map-2-2",
+    "nist-ai-rmf.map-2-3",
+    "nist-ai-rmf.map-3-5",
+    "nist-ai-rmf.map-4-1",
+    "nist-ai-rmf.map-5-1",
+    "nist-ai-rmf.map-5-2",
+    "nist-ai-rmf.measure-1-3",
+    "nist-ai-rmf.measure-2-1",
+    "nist-ai-rmf.measure-2-2",
+    "nist-ai-rmf.measure-2-4",
+    "nist-ai-rmf.measure-2-5",
+    "nist-ai-rmf.measure-2-7",
+    "nist-ai-rmf.measure-2-8",
+    "nist-ai-rmf.measure-2-9",
+    "nist-ai-rmf.measure-2-10",
+    "nist-ai-rmf.measure-2-11",
+    "nist-ai-rmf.measure-2-13",
+    "nist-ai-rmf.manage-1-3",
+    "nist-ai-rmf.manage-2-2",
+    "nist-ai-rmf.manage-3-1",
+    "nist-ai-rmf.manage-3-2",
+    "nist-ai-rmf.manage-4-1",
+    "nist-ai-rmf.manage-4-3",
+    "nist-ai-rmf.govern-2-3",
+    "nist-ai-rmf.govern-3-1",
+    "nist-ai-rmf.govern-4-2",
+    "nist-ai-rmf.map-1-1",
+    "nist-ai-rmf.map-1-6",
+    "nist-ai-rmf.map-2-1",
+    "nist-ai-rmf.map-3-1",
+    "nist-ai-rmf.map-3-2",
+    "nist-ai-rmf.map-3-4",
+    "nist-ai-rmf.measure-1-1",
+    "nist-ai-rmf.measure-2-3",
+    "nist-ai-rmf.measure-4-2",
+    "nist-ai-rmf.manage-4-2",
+    "sr-26-2.section-iii",
+    "sr-26-2.section-iv",
+    "sr-26-2.section-v",
+    "sr-26-2.section-vi",
+    "sr-26-2.section-vii",
+    "gdpr.art-5",
+    "gdpr.art-22",
+    "gdpr.art-35",
+    "hipaa-security-rule.164-308",
+    "hipaa-security-rule.164-312",
+    "hipaa-security-rule.164-310-a-2-i",
+    "hipaa-security-rule.164-502-e",
+    "hipaa-security-rule.164-514",
+    "uk-ai-regulation-white-paper.principles",
+    "uk-ai-regulation-white-paper.regulator-led",
+    "china-genai-interim-measures.training-data",
+    "china-genai-interim-measures.content-labeling",
+    "canada-directive-adm.aia",
+    "canada-directive-adm.transparency",
+    "cmmc-2-0.access-control",
+    "cmmc-2-0.accountability",
+    "cmmc-2-0.at-l2-3-2-1",
+    "cmmc-2-0.at-l2-3-2-2",
+    "cmmc-2-0.ca-l2-3-12-1",
+    "cmmc-2-0.cm-l2-3-4-1",
+    "cmmc-2-0.cm-l2-3-4-2",
+    "cmmc-2-0.ia-l2-3-5-3",
+    "cmmc-2-0.ir-l2-3-6-1",
+    "cmmc-2-0.ir-l2-3-6-2",
+    "cmmc-2-0.ps-l2-3-9-1",
+    "cmmc-2-0.ps-l2-3-9-2",
+    "cmmc-2-0.ra-l2-3-11-1",
+    "cmmc-2-0.ra-l2-3-11-2",
+    "cmmc-2-0.ra-l2-3-11-3",
+    "cmmc-2-0.sc-l2-3-13-1",
+    "cmmc-2-0.sc-l2-3-13-5",
+    "cmmc-2-0.sc-l2-3-13-8",
+    "cmmc-2-0.sc-l2-3-13-10",
+    "cmmc-2-0.si-l2-3-14-1",
+    "cmmc-2-0.si-l2-3-14-2",
+    "cmmc-2-0.si-l2-3-14-3",
+    "sec-pda-conflicts.investor-interest",
+    "korea-ai-basic-act.governance",
+    "korea-ai-basic-act.transparency",
+    "australia-ai-ethics-principles.accountability",
+    "australia-ai-ethics-principles.contestability"
+  ],
+  "wave1_protected_digests": [
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9baee191eb36a3c2cfcb9b0273abd34145b1c74b86edf60bba6eada6549fde01"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a9e5eadfbd1c4fbb87fe01ed9cd8fc538574b17edbc099192a1cd0ee240ac67a"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9600b5edea1532b3cf65a60e5d673d7c3afec38d5f4a9851b4fc2e2e6268a4fc"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e204eab0cb9a4026036cd7c01cd7a8005c66d87749d5c73eb0255b3dc43e52cf"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "beecc0944e07d9af126d8174b19c1bd44a1fa955d69fd083405d15f58ec14f77"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "183d0e45972cabf0d9bf87dd079db2a49c5c8fa293304a609cadd5023ee2fccf"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f7ab4c8d61e4e752b2676ea44ecdfffde261a9ed0eb26d85e82d7b3d12cc43a2"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "dd61e1f877c61bcc4d2ff61be977272d96eb3c1db5cdf374288b082dddc46246"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "368fd92e7aeed57a2561cd58868d0106b7e78ebbb8c8f1f345b193256536ffbf"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L1-010",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "184c6ab7f42691c0bdbbea4d815e540c77d838b9c4823013acd54c2ce2b96781"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L2-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "90627358eede908119c69af09d482ae775bb6bcb541f0525825321a0d7a82a3a"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L2-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "60de5a2260f764f94ba7599ef5fd9a41eddcc9ced1ce66c5b00721c9e92fd835"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L2-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b1b9bdca12f39097c6cf7d28947b0362d7f2d7f36c1c6c883257dd8858ddcec1"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L2-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "063322a9a98f6f1ec0bfd110654d3d389300a5e5887c1594f3f3026a5bb7e8cc"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L2-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "aa9d9079bbbee3c3d2f3ab7304846b4cd5d61fbb8dd2413aaedc14426960a86b"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L2-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "01bee548eba242bf0deaa8813c2694fd6579f125a089b790b7a6802e8b24061f"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L2-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "27cca0f8f761b8538862a1b249d38ba10fa2317bac0ba3dd5ab17c4892a9aab9"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L2-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "5cffc9f9eff4b9684a285b2683f50dd7324618b40bee461b90f15368b0bdcbde"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L3-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ec944deab59fedea9f259bdf70e933e8a44bfea3781287591e013f6c20a1976a"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L3-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e6ddfd4266c6681ab1db648694297cad4fa62be765c8ed6a97b6c24f99d74f71"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L3-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6af31cc7d37080445950502a35fa33ace32d97599bfdd90455bdbdcdb0bcdbb9"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L3-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a274acad018ee59a4a5f76b1c4d64df294ba88124e7473e7dac65ea65d05c5ec"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L3-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "60ee30a6f6554c66db939b2120b629bec5c3fc82d88aaccfad6b0f8b0317cfe6"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L3-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "80dd8abfeb918573bc111a4236c0ccfc3db1de6dbbe14f3ef62776f0f473da49"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L3-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7e3ea93009788f75f3822c168a631f27e2cc610365605099a266ef3df238d878"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L3-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7fdc975f2eddeb1d6199322e6f5e280d9875a77ebe9b175bbec27c64a01f135a"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7d47025715b9709e4446f9969b708214ec7e7215065ed591fcf7677e3fd4942c"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "df9773af73c2b367a8eff2ad01fd9c4b8034628488f0275c11f43989c50581ad"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e5f1f0f47f365723e064835bd914786683985bfea9c6bfeb4ee5834243d94c8d"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0ddb116eb9d9c92c2d1843d24201c282f124989a293326acf6da2907999e8616"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c539314e0909e664d236993afbbc02283ea6c3169c6dbe2c3ee1bac495f4852c"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "dd56e835de9d511b461d84e7ef0e4397113a54a8dfc2c156620c85baa0234680"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "939e7741d3d74802e3f2263c44cc381be37c11d0fd65d956dee394f40d258fba"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "85bda1a44a83794885863c332c7d2239940fa83e9b722f7321d4a919dadf50b8"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L4-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c31d10fe624bf0b5367806204aa215ecce8306efaf03fb5bb3f223c5cd62172d"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L5-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "04ff8e2312c50550607cb34856722201b20364dc74b4e02c378739e6a14c29ce"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L5-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "8719e76558527b337a60d79da5f072054035c61d1a5649f187b2bcbb3e81538e"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L5-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a1cb8f48f1b6eb894ce74d418036780ed1cd950697ea104678e48fbbea6a5642"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L5-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "bba5093efda36668f0365a90cf18a19842efc0bd9873ee43db9f2fd893ac8677"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L5-005",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "c3395d45317764bdf678c826e98d54076565d90d013177e84e58f4ae34fba6f5"
+    },
+    {
+      "source_id": "srf.control.common.SRF-COM-L5-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "83eded8778661a1a629b537048e3dbefd449c18244ffd587bb1a7de33d8fcb62"
+    },
+    {
+      "source_id": "eu-ai-act.art-4",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "9560da0d80bdd5b6b7c713ea818a111678bca06483aac42d4431391288b57d77"
+    },
+    {
+      "source_id": "eu-ai-act.art-5",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "030b0654cc4f501a763f018ffa3663b0c1a3cbd9ec2de9348d26ba5c9a11e5b0"
+    },
+    {
+      "source_id": "eu-ai-act.art-6",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "011c477a6b4a7453a2215d58b858e00a99a3181f356d14c9793ae9f8f9a57013"
+    },
+    {
+      "source_id": "eu-ai-act.art-9",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d8151e713bc924921d0091a780a9005f623809463bd57036981f2eb8ad13c9dd"
+    },
+    {
+      "source_id": "eu-ai-act.art-10",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "403eb28eeea87373efbdb65a7fa53790be30438711a62616422ae66c27e6126f"
+    },
+    {
+      "source_id": "eu-ai-act.art-11",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "abc286b2b27c4d8e0c1ad81bd0b9897f55ca26d14e9559ef560b5f7fa9efa4d2"
+    },
+    {
+      "source_id": "eu-ai-act.art-12",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "de9013dc95ee7be774b6e8378dcc8da5f1452bdce021a191634d49901c14a395"
+    },
+    {
+      "source_id": "eu-ai-act.art-13",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "9a6aa5759343ef17e6cead283e4f7a13f20edb511a31419747908e1c8331be74"
+    },
+    {
+      "source_id": "eu-ai-act.art-14",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "0cbc76e58c4a50942df6290c4556910a287903f20d8e898d04c9b6c5cc77642c"
+    },
+    {
+      "source_id": "eu-ai-act.art-15",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "221c2b3fe1389c8907b44557f4329db4e1afa0d0c3f1ee9c5ecb2a2884627a84"
+    },
+    {
+      "source_id": "eu-ai-act.art-16",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "cfd9358897c13c7b97934336189a5ef1dd45b9b37928cb8452b89659b91bfba5"
+    },
+    {
+      "source_id": "eu-ai-act.art-17",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "599d17a39bc2477ffdf4e8f17bdc6b4cbc87bdf1fec6a07a4c5ad7b7cebc522a"
+    },
+    {
+      "source_id": "eu-ai-act.art-25",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "4cabfc2a98ce1dcdf3eb56d13831a5d55733f8d672fd00c50a3842794d5594dc"
+    },
+    {
+      "source_id": "eu-ai-act.art-26",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "11c9fb222c20aea58f0e136de31d218855a14c7129ff8c1b6da5bb96bb843619"
+    },
+    {
+      "source_id": "eu-ai-act.art-27",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "84b3f814eef3602fabe2de3d6cdff1b16ca8fefe81d8330ac9fadc1ca106ac07"
+    },
+    {
+      "source_id": "eu-ai-act.art-28",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "4bd740ba88bec9dd3286e7417aae39285a1897bd25bcb97069a04b494e6fc80b"
+    },
+    {
+      "source_id": "eu-ai-act.art-43",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "66934d4cc9db5cb028be012a97920b457fddd52d5440e2297fe0b67ac9862014"
+    },
+    {
+      "source_id": "eu-ai-act.art-47",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "e6c14216c6401db79c941ba8ed32be9e9e79fae77af08bac64e2ee8424813b83"
+    },
+    {
+      "source_id": "eu-ai-act.art-49",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "563033cebfcc71ba7fcf9b4007f7aa1fac1e748cf6a083a5e0139673f56dcd59"
+    },
+    {
+      "source_id": "eu-ai-act.art-51",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "d7787d52f33bd72a22f08300e824b567b874c7356bb7fdd5ac8067d9c70829f1"
+    },
+    {
+      "source_id": "eu-ai-act.art-52",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "fbd30077eb41094cc4c7a8619f107c5e77686887c92aa630f93d3ac28800926a"
+    },
+    {
+      "source_id": "eu-ai-act.art-53",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "99124072fe7e7e70444ad5384908509522877318ea27210c7676b8aca5acdc6f"
+    },
+    {
+      "source_id": "eu-ai-act.art-72",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "ea70fa9c455bd7591e3e1a9ff90a68e48047d6b6e768978b2512797331d96f78"
+    },
+    {
+      "source_id": "eu-ai-act.art-73",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "bc16b8373e4d10bfb79cbccb8e2f5b758f1d7c5c7915384b637934261fc4b5c6"
+    },
+    {
+      "source_id": "eu-ai-act.art-86",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "3b859aa68b3177435b8e8f4621dccd215ddedfd587aee50dccb6631781696223"
+    },
+    {
+      "source_id": "eu-ai-act.annex-iii",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "d36ced94fb07c43d2341c4c1293027b1558a5f03a941a444b4e52c0c88a5da1c"
+    },
+    {
+      "source_id": "eu-ai-act.annex-iv",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "45fc3c1150f87777903ff2d020134809451ed1b3c3776a2dbe3700a12793a3e8"
+    },
+    {
+      "source_id": "eu-ai-act.annex-vi",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "86636e0452b85566f83d7e07dc1dc37d90f7e762735cf39c8b2d32873b524c02"
+    },
+    {
+      "source_id": "eu-ai-act.annex-vii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "a9a31df12876ab61f1898f86007c7d1621dd4f83c0075f80ef45ec52ab41dbac"
+    },
+    {
+      "source_id": "oecd-ai-principles.1-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "1e89ff0093097ce82b1aaccd58d3050c6263d059f637ee0bcb15dc11fc08a90f"
+    },
+    {
+      "source_id": "oecd-ai-principles.1-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "a8820ffdd1542808764d9d1c5e3632a1304502a67e5ebfb706d17593d7cf6a03"
+    },
+    {
+      "source_id": "oecd-ai-principles.1-4",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d43980892f61df2b7482d3b8679613ea7894ba788809af8a1cd053ef4420c851"
+    },
+    {
+      "source_id": "oecd-ai-principles.1-5",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "c6193f109138c9bcf4f152b936af3dd18db4e2e3cf8a35213e863e485ad464d6"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-1-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "fec046d3fbab48eb2e1a30e067cf92f7b2ffaa9325352a0d92bcaee47804ca76"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-2-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d61305ec7a5264f9d1c1b1cf0f4fb850d4ba87e334303faede7b4b8215f8f55d"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-1-5",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "e258cc4bf8dff25d3ec37f8da86e917d0cb9d7fc9a89b418ae8d35aace30c330"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-6",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "861711ea90d30c14268b4813a9b044f3430c5e89f124ae60b16ea4050b2c44e8"
+    },
+    {
+      "source_id": "nist-ai-rmf.manage-2-4",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "8d42e0772166310349db07e76658a61c246a9636c01825bd51f597b0800b3fe3"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-1-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "ecac9fe847609be12114dd357d47dbc06a64d72c1daeb08ff185c7894fd6fc5d"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-1-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "ca9d5f804f2a29409cf2964e932e28eed50e821269bbe0fe2a9d703317673d24"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-1-4",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "6f793efcc4082d1e2463eb30f038d5c304389f1d772dc028d4672b36fba50ecb"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-1-5",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "bc552111f4f5c2c932abb5e580439520d960263ce4b30185ec0d676c48b11ed0"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-1-6",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "e5c5235b2d57e96d82d09a50db410eeee1738f5adcfd7f6e2bd6603796295f08"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-1-7",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "ab15f39b86f49bd9521316cd12848ed68a6093c934e964e00a7cb9e1b9a2b060"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-2-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "abcac3fd419b19bc2f0a4dff3fb740c45b78b833b3ca31003c561a2ab0382bb3"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-3-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "421b2df427505c83d751f23f5a4183f7c999339ce6766760a10c48a6e3dd1ebe"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-4-1",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "70adc7e5da3fbbc5b8c1539f0158d476424d745dc9e06887a43b8d56213374dc"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-5-1",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "5282fc3c6f67bf911a351a6e6f93ee2d806726ab4e0cc2d409c18d76c6870439"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-5-2",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "1fc1f642bcd31f782e61b7c1deab49eab0e571e7be3d186d7ddb257c023e0813"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-6-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "542ea892db4f98c9e1649600a0de95abcd275b7019dd8869d4a4c181ab1afb05"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-6-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "57d8b21def7c365c33a98c7935c72eb3cd7914e3f2e2c0418947cf44f382ffca"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-2-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "4cf3425b97d8827f17327f7e067454cddf35d7bd55b0b14d32a665dfc7810906"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-2-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "33f16cc426e008638cb588a3a7515b467560cfdc9ccb77623ce925a9e21f5b71"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-3-5",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "8fc704674fbd7d604c13ffe56766763ae8140abf95ba3f97fd419de7a68a9d69"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-4-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d6ae144788fcbfcb282845b95d95af38a22094c1ba25953f49d25351a2758011"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-5-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d62c6b0d662ff55720df4574e52f559feb307229bf359bee3e789d0e863d8533"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-5-2",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "d3e885066dc93dfc4ae2a58c4fae6ea0dbd42c6836146b2fa6a9522df22e74e1"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-1-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "4acedc5d73824442917d23b2ae8441046497cddb1646177a293b2e4f14b5d602"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "a75f8e88ee312f07c8760df84d684ce2fd02216f24652532923ce9762034fb64"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-2",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "5babb36d3c43550f5fed2df5b688f9e1e037219de62f4c9dfdd96d9ffd93c73a"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-4",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "a944fc65e93ab440bd5e4e7f7e77ac8c1409449f98e6c3d5cff7a6d79939be25"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-5",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "3a120786012eeb496075b3afacce35d0b7c6ab3c13301f43bbb7e2b28aeb84ec"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-7",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "e69b3e014419639d81f52d9d93bee96448c2102e0fa3b83d111348e92690eebf"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-8",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "413442d2da12e9b07e0c60c537fed3adcf316049c9da74ab12eb44c0da582c07"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-9",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "dd7a93dbce261c3a4986f072cc53f769cba3582294a3dba79f2824e00c214de0"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-10",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "7a6bef933a00e0edcadf131d2c140e38b24b74745c842688cbf40e059863b2d0"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-11",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "f0ce60defa547a079fe2ca0b0a86db2a17c957b6ad988b97cf8ed61d1f47f143"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-13",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "9d267ed64f190762f9119353a0871d8d81321ec57bbb125d1f026181ede5cddd"
+    },
+    {
+      "source_id": "nist-ai-rmf.manage-1-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "7d5bf9f76fd1ba3e8c95e863701c5ec3a25743164e96294c893df4d4badcf0f6"
+    },
+    {
+      "source_id": "nist-ai-rmf.manage-2-2",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "082fb2a036c48a3d790f5bfe8406bbe0ad8c94bc667a50d3e1f5561b8de2948c"
+    },
+    {
+      "source_id": "nist-ai-rmf.manage-3-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "c8b1ba3d9e3b1163a4c8c17a0c5581c5d97ceab605dc47d29b8f81fc720852e0"
+    },
+    {
+      "source_id": "nist-ai-rmf.manage-3-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "88df992dac93ecc2424ee9454bd35cb9ff2630be675d0875094887ea52ea9dfd"
+    },
+    {
+      "source_id": "nist-ai-rmf.manage-4-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "a24cc4b1c3d57523a3cccdfeb962340725ca3732099e3c182b1e93210a934fcd"
+    },
+    {
+      "source_id": "nist-ai-rmf.manage-4-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "dcfd400da57b249fb2159c5a75ccc7a5f80d2b4bc697ba4f510d7404219edff8"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-2-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "df859a86ecbf0b89c1f6e505291500c9716e8e928c0970c91181def8f6832bda"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-3-1",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "1eb85b5c367ee7a8d56d65eb706d3413ce09e42ac4db118efa1ea6c4c1b6486c"
+    },
+    {
+      "source_id": "nist-ai-rmf.govern-4-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "1ecaf0d82311b2d6ecfe90dbd0453390c179c5c1498d0eb006807c9db2bb7107"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-1-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d7dae9287f772edb14b53d93ab1ce5377d37eaffcc720d27790489027c85c038"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-1-6",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "0077aae17541d72cea275ff0ac41ad69834c9673db6265b0c575e6e60bca8e0f"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-2-1",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "09d9cefc4252ee2c8c84e9a3b93e366699c798404c53802a96995770cc40be7c"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-3-1",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "685a4942b2b4e6174a326224d15d87a3b6bde072066b90cb5955c2e9739e699e"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-3-2",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "c5460e43440888e4c13cadbe85735b0f7cf697a273d5d8ca3ff0329d9f4e34a9"
+    },
+    {
+      "source_id": "nist-ai-rmf.map-3-4",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "f8ab006b12bde4e135e745ab314d8b7deeef04ed9cb65c286cb9af5ae18a8f8a"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-1-1",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "e776094efcf2049e2fd693a67568536ed1b5f7d1df3d28a15d123acf6a6db3a4"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-2-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "13c959b97e8ce02ba575bc6b5f48973058069b1fa5ffd2b568c56ab0f4c3e386"
+    },
+    {
+      "source_id": "nist-ai-rmf.measure-4-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "f2d8890a09864d0564f989ca4eaf7dfca3cb2ddaf87b69e627f4466306157939"
+    },
+    {
+      "source_id": "nist-ai-rmf.manage-4-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "fb30306db5e4ee073d11cdc8047c6ca02ca4d675b37a4c79006962f8ed7cb559"
+    },
+    {
+      "source_id": "sr-26-2.section-iii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "bb8a8da38748ec6d0b1857faedc185f4691034aa36270712fe4f67ebbcba0d76"
+    },
+    {
+      "source_id": "sr-26-2.section-iv",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "fe6774ef22dbe329d1d902bfd9617193c2e0a14e5b7f8b008b7517c87cf9d919"
+    },
+    {
+      "source_id": "sr-26-2.section-v",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "c1457261d79e51532cc2ad269e601d9deab3dee6dc1753d0bc48a9e8659d973e"
+    },
+    {
+      "source_id": "sr-26-2.section-vi",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "a98683de120bb2b723f990329b95de74e4305f3abea94b5b975934554d1b5322"
+    },
+    {
+      "source_id": "sr-26-2.section-vii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "30316f66ab9f158dd338c62cea19026482fd7a1c4fb7deba6996ed101d113ec5"
+    },
+    {
+      "source_id": "gdpr.art-5",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "431b99988fa25b111553d320cc3b054867fbebe542f96bb29cd3117bfbaa27f0"
+    },
+    {
+      "source_id": "gdpr.art-22",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "76236b75b7404eab1af7682e62e7001f5cc741938d590d87f44aec77b1940cb6"
+    },
+    {
+      "source_id": "gdpr.art-35",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d7bb723c152d8eb55e68bf9328ae50469f7d622ed29fe3a7f5a55ed0ec11f6e5"
+    },
+    {
+      "source_id": "hipaa-security-rule.164-308",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "78dd565b2b61bc99e67a86d433e4b82cee86f0f9d7523f87e8e93e3f463c104e"
+    },
+    {
+      "source_id": "hipaa-security-rule.164-312",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "dceb365b4d397928e769cc15ff38d189c7cdd63920331c7233a1a71ed5b0f2e7"
+    },
+    {
+      "source_id": "hipaa-security-rule.164-310-a-2-i",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "be51969be2ec4e440057c03a039c5f2aaf04c3ebd15f777a09fdd0ad8439f736"
+    },
+    {
+      "source_id": "hipaa-security-rule.164-502-e",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d81770b020d1ebce0584cd66285c36950e96017f51425f0c46c6e65297a583f0"
+    },
+    {
+      "source_id": "hipaa-security-rule.164-514",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "f9edbef5bd1131e7a2a2cf6de1f2d78c8d21a131855bfa16f4a5ab161c9ed6fc"
+    },
+    {
+      "source_id": "uk-ai-regulation-white-paper.principles",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "8c292f264321d4a8dad34727ab7fe53aa853d50332101713122c4414861822fd"
+    },
+    {
+      "source_id": "uk-ai-regulation-white-paper.regulator-led",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "a9a07ebcac010a061c901dbf989f5afb41c656556a5cfe3e420c83aca35ab019"
+    },
+    {
+      "source_id": "china-genai-interim-measures.training-data",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "009d2356bd01f13f9907a93233c9d4e695676813c1ba08726ec2171f1a1ab0db"
+    },
+    {
+      "source_id": "china-genai-interim-measures.content-labeling",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "f3c049f7a62d7e4e413c5926469dc6ed531a59a63567b2678feb4bfb90e06b01"
+    },
+    {
+      "source_id": "canada-directive-adm.aia",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "c7b0c6ce569479b349e4bcaec1b6aebee2c18600de04ddd94c13bfd6a6c4c0f5"
+    },
+    {
+      "source_id": "canada-directive-adm.transparency",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "45792ee4256c4c69b89001848394115ae839c089071d86fa142af23f3a90888b"
+    },
+    {
+      "source_id": "cmmc-2-0.access-control",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "0783ce8da32873488fc1bbf10f5fadaff8cb4cc5c79991362d06128d560d3ded"
+    },
+    {
+      "source_id": "cmmc-2-0.accountability",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "0da92bb6b7780fa7a357dbbf0cbd8d69e15b01c4c300290c81faf64d4264dfdc"
+    },
+    {
+      "source_id": "cmmc-2-0.at-l2-3-2-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "898a7b3e153f2ef16ff73e6912208aedd7bca18ab0b820a4f2a38ab4aa7f2e08"
+    },
+    {
+      "source_id": "cmmc-2-0.at-l2-3-2-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d550a2e2ee5c0d6f666edfe64d558ea9f21233f104ec3272bdd4041a62c5dd78"
+    },
+    {
+      "source_id": "cmmc-2-0.ca-l2-3-12-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "06898bab93815bd49df6bebf115b110200fe98114ada5514ba30aea1e1edf778"
+    },
+    {
+      "source_id": "cmmc-2-0.cm-l2-3-4-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "5a0a731309cccfaaae6c8fefc253e340083b2ae0400cfc24ddab3c8f24bf994b"
+    },
+    {
+      "source_id": "cmmc-2-0.cm-l2-3-4-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "42f911aa306a19a4d2389896a0c4a47aea404907f0afcaf13ad48d711037236b"
+    },
+    {
+      "source_id": "cmmc-2-0.ia-l2-3-5-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "7618c4399f41256c8bd8f8a240aef6b88260b465d20f2b26c9c8b26c5a3a5045"
+    },
+    {
+      "source_id": "cmmc-2-0.ir-l2-3-6-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "50d7ab356912a09b2dd41e1abd408c4f5883d3f54c7cdb702070da7c2d9c5375"
+    },
+    {
+      "source_id": "cmmc-2-0.ir-l2-3-6-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "8e75bfe6f9cb5107b56cc9ab837c98a4d6ba47b4e636038e0906216fa91f4a92"
+    },
+    {
+      "source_id": "cmmc-2-0.ps-l2-3-9-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "e1a80f3552726dda8907b5e996149c7c205d1d29047c107b8608428b8d4507bd"
+    },
+    {
+      "source_id": "cmmc-2-0.ps-l2-3-9-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "c99c23e0a807c44e297796f2bb16958df3c4ecc455646fd7827ea5f722a90ccb"
+    },
+    {
+      "source_id": "cmmc-2-0.ra-l2-3-11-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "457229c9b984cbadc2e808d58ed1548cd6b51c32427f214a714774818cb82d61"
+    },
+    {
+      "source_id": "cmmc-2-0.ra-l2-3-11-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "0ff42be6c4622ccc74b048d455f2b95100a504e3f7666544aaf92999a7d0b66c"
+    },
+    {
+      "source_id": "cmmc-2-0.ra-l2-3-11-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "c2c229bec9e97384ef3b39bf23833bd9f18aafcb5b47bf248a24d651bea4f9a3"
+    },
+    {
+      "source_id": "cmmc-2-0.sc-l2-3-13-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "477ac90cea1fda20012e538e3339ca8ef426a26d594a38a553dcf603fb0d444a"
+    },
+    {
+      "source_id": "cmmc-2-0.sc-l2-3-13-5",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "c43c16dadd1852713c0c5fd9a70a880dff0047f50318acfc35876f469dcc6912"
+    },
+    {
+      "source_id": "cmmc-2-0.sc-l2-3-13-8",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "a80b0e4d9b2c223cca3a2138b3005b3d6a4e5334409ed40cf3d0c644e699599a"
+    },
+    {
+      "source_id": "cmmc-2-0.sc-l2-3-13-10",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "5c0f9a1bdf59a40c396692c0f7f1108269d25912297133bd0d4666cdfbbb3192"
+    },
+    {
+      "source_id": "cmmc-2-0.si-l2-3-14-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "ff254f01790d8b3c39cf2ebd10075cbf763d74f8fb93ccf0ad56b2d28e4cb96d"
+    },
+    {
+      "source_id": "cmmc-2-0.si-l2-3-14-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "beba6f2bbe1de95bfe8ee423e6fc0284736267599dc44a0e39c84f3d38a97eec"
+    },
+    {
+      "source_id": "cmmc-2-0.si-l2-3-14-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "804acad0d4306701da9070f59d70f344d56a6835b62025939ddf4e9da6f5efd4"
+    },
+    {
+      "source_id": "sec-pda-conflicts.investor-interest",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "89df6496a0dc82fa5e7c667f79b63a58965cb0e99f74b848d4f4334d646f9e42"
+    },
+    {
+      "source_id": "korea-ai-basic-act.governance",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "fa496030e2f00d1d0519a3af4d2b4008fec4bf6357bdf8c98aff804bd2665282"
+    },
+    {
+      "source_id": "korea-ai-basic-act.transparency",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "ff1cbb829386c42d1831e044cc7a2c6f841e056391316822345cf1da80d8edda"
+    },
+    {
+      "source_id": "australia-ai-ethics-principles.accountability",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "afe82a38be99a8ec66e6fd109ec051bbf0a829719cf4cc940aa098e15aeaedf7"
+    },
+    {
+      "source_id": "australia-ai-ethics-principles.contestability",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "e758edb99dd8e5776125cb4b10ad5e713ef492981be4d8ca6c984c6d5bb520ac"
+    }
+  ],
+  "wave2_protected_digests": [
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6624d3272ebc9e5760d7a72611366518a5a2a1b850966f3b4f38a7003a53c171"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-002",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "865a0305b80e62b6c8a552d3748e137ee987b9fd7c23982736d292cdd95e9b2c"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e48ee05066e5f9ae40978a2e24136a444e4ef18d28ddb4d2170c355187bc2d90"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9fdeefd819cbd629b7c963d0875ab54b53a40119a3c33f2de21528aa87e404ac"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "80349329ae23ae6b289d044528e4c5cc24b157e0e35b4f5a14c876fc3f6d340c"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6c14968dca6eb3dcdc38cdea1e8ff576ade803a6c17289a1aa9eaf2318a2f770"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-ACQ-010",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "fdb31216a74b74d1c9c214e98d785a3383bfc705f254e4f28239175b0b8f1d4e"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-MON-005",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "77f60aa1e01a6819fa069b6ac1ab6112f136e3e3ccb7a8af63efcbfdb9daf4cb"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-MON-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "197654123ea8fb117b4f7a019a7721694d8e1d9fb3d14bc2d9b6d05441ff606b"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L1-OVR-006",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "37ef7965826fe84b7c384d14c2446332cd40ff71e7c767bdf59c5d9bc79aac11"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "385347ef8c0a93584d7a98237b0dc71355cbdb9ec8f0debc8f8a87224cd440bf"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "83a211ef08c0f7b68ffde9db77525e1af7c5446f9a4ef7b1b622a07a25623dc0"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "24e432335989036383b414b70643fa76358888fa7f733626aff892e270ace35f"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f5e448db1ce098e81d22a284fae115343b6eca1e2983505846b1f0e7367b2b36"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L2-ACQ-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b36db731b91c378b0cede1c6d693364053581905628ce0ddb23c95112730c9e9"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L2-MON-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "71ac68128e8012f24cada4dc9c450b13ee22af9b89c0d450571bbb142c987787"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L2-MON-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "5c8844b550f1fb78c549ec1f06e0e5ba3f04edfcf6013f20a6dbb368b5d44961"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L2-MON-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "64c0097c51dd4717d535e00d4578bff35ea18fae4fb01632d12989523f9bd8d6"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L3-MON-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "53db413ef4c98dbfbef48ea6b0c56da3fe69cc2f8de2e4486538e4d2883b4e84"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L3-OVR-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f29b3d44670635dd49c52d50cb1efabcd7bbf069a405a7341f7f0f63d4de214b"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L3-OVR-005",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "4d0fe2e2e98b73edb5b7f3a4510a5c670d4b5b7280f3116c313ae2e943dd0b50"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L3-OVR-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "fa9b8e2073a463cdba652a23e1eacb7df9ff34e424950603030938a43171b9df"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L3-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c8b03e24f94b6c73ba56cd0f35a1211e00a4194196ddf4778cd7e96cccc396b2"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L3-VAL-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b197438ec099dc48295e8bd5f734caa69492ee6638c0db4281b90b9fc507a394"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L3-VAL-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6c74d5280c907bc99737685fabd0d8051fa392c3f1c93a4af0d2bb7e3c33df6d"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L3-VAL-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "2156cc367eb21dd0c334dc10f3529a7f15e3063bc25dbfd5fff473da8b45611b"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L4-ACQ-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b28b359d6f5ba5bce3e256403a07ec02c7fec8f3abff90f7f83f84ba99b85334"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L4-ACQ-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7eabcb35c1cb2084a3ae06b728a3e3baeeb0ec9f0f64c231bf73630978477b2e"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L4-ACQ-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "30c8902d39e62828bb509b5ac1b0ceb741ef4cd3f6abe3f9671ee965f3798288"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L4-MON-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "215d82173c02c1e2fadbc58d8c3ca67e1909a7a1c29413b98b97171a631f170c"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L4-MON-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "dffa818dd8ba51af5691bf32c64898cabfc2c02eed1a02233bfdc84bbe35e01f"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L4-MON-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "25f80fd144eab784ef1e37f55fb08597db8cbe11f89bf8be6dfb41826bd78e92"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L4-MON-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "efb893e1daf31f1ed2c35eaf727b7527723b1d2bcda828c30ebf648d557a5139"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L4-VAL-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "635e6e86dac493e6fb30764ab506235e779b24448bcd5d58a053bd2d6a0e74f5"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L5-ACQ-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a695c06ca59583635302dd77f4f73246344688f39be975882807006dd6b37217"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L5-ACQ-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f94bfffdbe25709b329689d2a890a059fd15138668916e328f78dab4c9a3d611"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L5-ACQ-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9a195c923d39c6fcfb92c53e0d2d5570f776ac62c5d4dd074fd432972d710220"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L5-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ad6185e74c2bfec7f10ac611e352be7bd2975d252a2fcdfdfcc0f1b83227077e"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L5-MON-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6380e4413f8ad7de8b7361b0f5828cbdb940670719f1876cadc9dcae204403da"
+    },
+    {
+      "batch": "B1",
+      "source_id": "srf.control.public-sector.SRF-L5-MON-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c2b60a2e2242ff581aef883e5188349e0538b6c6a6c9175cdf571bdec58a796f"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.3a-i",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "85f9d60ba491c781651c6ca9ab55e20bb43914e5047cf4a17f284b3ec08675eb"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.3a-ii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "ebebbf83db9819f1b7f040d30593321bb3eedd36d3b7004d2550023dfb674683"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.3b-ii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d6e160254abba8b5ecbfb8627cb8748afb6c83578ef3db92af487c989e2b0366"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.3b-v",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "52c4ff0fc342f03f68364a4c0137814cf0250523e3202068fa5e4c928d68adb8"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4a",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "be225abe634e77ef4f203d87d7538450e1cb2517450c3c0d0db2ae01d03ffca5"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4a-i",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "b48a20e2445c7926a3d0a290442cc2bb66a99743c49feda36feb661a15ad92bc"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4a-ii",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "6aa7067636ee0b56be8dc0325bc99fb32aa2308edf8a0d68f91604ab584fb411"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4b-i",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "bf99e50bf783847bbd86f5422097e3544fdc0699ab6ff645758f2ec71ca8f35e"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4b-ii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "a0cec751715643f34ae470e9bafe89174a73b1487621232809b356a1c0357e02"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4b-iii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "800c8d9851bc64b0c5df1d38dbf2cb51cdb7525e2aff1a8800e9a8a2e56fa791"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4b-iv",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "864330033e781daf3ffd48f2bd95edc966b7e0d0b12bd83c873ca5422c5489a9"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4b-v",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "2068900db802581aa9c2cdda4ad06ff93fdd6a8275429bea7a02bf2d7c3d7822"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4b-vi",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "4d2e7b5e29e213ccd9ead6cd096507e38e2f09ed79ce6a85658af0c1b0af7496"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.4b-vii",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "3b50712745d11cd55dd92e9dca7da49565328d5e569799da58fbd06224ec1453"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-21.6",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "7b41ddf428a6ae19fdcc9cfb73717b8bc7a17138bee2faa4ade6abf58d7faf66"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.3c",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "e185a1bf5704086c66314eba875be2266fb2f24d9c5c16c36ba277985f9047a0"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.3d",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "5cf9377c27e451459e1e92f279002a4f96a9cb1b29fd86d09f9804d2d28b1ea6"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.3d-iv",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "fc3b0bb03654e834fc2016c61cb48de46d097294ab8fe0ce8a1e4179433f51a8"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.3d-v",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d192fad7cebce39bb0a3c37d93eefd3a67decf8daa0eee955575cb442e0cf6da"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4c-i",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "9fab5bbf71726d32c298cda04246575cbf7602ebdf2a71fc2dd01095a93d3d90"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4c-ii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "e607f2edb860d937340b6aff26522002c210d7a46978aa934383e29360283f62"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4d-i",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "6aa60b92d76c7e2b903063e1f97bd322a8ecd5ef158c9fc9454196e8b6ab2b50"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4d-ii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "0e169127fa457b10334f6e4c19a98c900204e41af965326540037baf42a7209a"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4d-iii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "3441abc199f921f8f03f713132e6f9645008c6075972e037b41c128326cae935"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4d-iii-c",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "560bb233f1d18dba7442c8a30d52b67c268f7179cc393099e6059e4feb8d30b1"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4d-iii-e",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "46f79114ad9a6b2a7d65fa0759d417e3e668c4e5e728945e9f6a5bb70b2ce7ec"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4d-iii-f",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "6fee81347b5926d3432b6ffd7af5c6daf3c7be7e9d36a561eb76f77c81eaff2e"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4d-iii-g",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "b246a2681530bb5f26ccde45b166a40a158b937f6795379a39836b6b6380abe9"
+    },
+    {
+      "batch": "B1",
+      "source_id": "omb-m-25-22.4e-i",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "1fcd44695103262a58abeefae4e8cfe326b8193ac32b756f0bcf5fd8887e5cda"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "dab2f369130c0d3d2b60761dadb13855bf77a2cf844971e910d0fa8b467cc011"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9dc84929f08756c15529dff29ec2ad96fe5f647299103578e625d3bef4597942"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0178628825e937d13d00bdd8c326989b070a9bd86cb2db930b2f4e3d456eac4a"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "2a6e89c0b54c0f977eb85163f1a01175c8ba77893b8921e1bd830f0ff9fd0255"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9faf4de7b5077d812a7a34c6d00c364213e3845fb6090305053e409bd380d981"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "53d273766ddfb25794ffbb05f8d981f393ad302092a6bc14ef892a79e802e0ab"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9d0be15fe83e1d842c23464538b02bce7c077fa4d79092679f5e45e4ec3b7378"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-ACQ-009",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "24b9f0eec5fd618be1d4f07efdfc9ef03375b8c8457e25a4d6c920a59f160766"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-OPS-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "223b911485e3bf0b3456b3f1e5a4246e5c1c291f26ad5c072191f0c8c7f5555f"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-OVR-011",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "98341a4261fbc2932310305c69ec1ae081dd267c1ed8fd8bd5822d4221c7ba12"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L1-TEVV-010",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "218bf4a6504733d17a7c8536930c863ebb1f9ef4045551f79628342d87b5cd88"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-ACQ-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "5c6f1015f57c634281178ba5ae0d3aa9d18c9a87c79006abb89bf0660d5a56a0"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-ACQ-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ca4c4b47f16c0c085621adfb14aab6b5f4e45bcb2750ed24ee62a51e968cdd8e"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-ACQ-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "aee911fcbefde7ce4edb6c11089ab0c21575217129187b18f3f3665776b9a5d8"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-OPS-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "8ce3bb6950ab80cd6f4381824b46c89d73aa089cc1a7f9f3ecb0da60b373887e"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-OPS-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "905349c2d5416a3cbeff3bdd60b510f44bb4a8a890a65883e928ba48b897ed20"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-OPS-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "d0733d6a4c0bea0c89cfe007055518251465da5037aa631a95f06c64a339f871"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-OPS-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cdc9415188fa695b0fb7674506fe4b931b681b8709778f3dbd67377ac0ae46a9"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-OPS-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "488476df208b571a576cc7deaa5d1ef328f3089d0e398c0e92a84a03abd55271"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-OVR-010",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "482fb29c6e50d7f3ce4af255c86d78842e9875e427bc46d10ccb80665b7777c9"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L2-TEVV-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "1786f0cd1bac414c54cde42dffbae4232e8f30ec6766381d87c55617a074e437"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-ACQ-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4a395a649cd274bd30037b87609c97d5faa2eb9ae153d841b54ec85e17fd5c34"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-OPS-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "24b7b0e56a0457a5387fd890071178a94a5e44ac1fc07c5e34dbb13645d7932c"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-OPS-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "bb19ba7048b16cb6634238426382258d439a245c6e83dba4bbc814b1a6c02284"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-OPS-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "2a0419252f3af042a12c17efcbba54c826c87bbcdfdd6c9be6e4e9bedb35a57c"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-OVR-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "86e06bdace17b271962b5dc23fbc02fae6158715e52f29036cb1289022c2038a"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-OVR-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cbead3187f4421d74eb64a61cd2e601a8b636bade80d28a26aabc9cc4e3c141d"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-OVR-005",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "0b88180bb534414c5ac9baece061fe0916f4b2eb5e8af44e6c168732eef5a210"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-TEVV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a5d6d6e6baae20b0761a7cd56cd6b5f2f8be43f9447f223f7f9eb63d30ae80fb"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-TEVV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "466d7c495c3a59147b22f0d4002c880d83140874fe9bdcfc204148a2fb471aaa"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-TEVV-010",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0faaf18cacd6f27bc79d076676a50693e716b8c11e110b28581f48137a21aa9b"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L3-TEVV-011",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "041c5160caab89d378600fe23ed342806ebaa73645c78d935b1a7f9c36798122"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "28464c8a9dc9ab570754db24e7459c034a704057d401de68f48ce73adb79f76f"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "fcdaca1aa66acd11e33ad2752c3096fa2beb8244f78e4cfb71d910260c5ec714"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ae0a1410a9f1e6194c763bddcb8dc0677097e645ee948685dc6f8cdf3f322927"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6789b52b844e2066caf2e56734bde464a164b790576554ad6ef055c86247ed79"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-ACQ-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "aa73ce66a7dbcb30a33c893769ddabe619adfbb4ec4461d2e828c7379d97551a"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-OPS-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "696ac60c6b5acc7abbcfecf9394998a94ea44411c24284aea2071258697d82a0"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-OPS-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "18c144d1ac2e6e0caa9130945f5a5b1344c30a2e02808be2554505f2eb7c8dcc"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-OPS-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c423dafacdf39ba1d8473a97d866aebd8bf8c9524f5b3e764eae7e147d74fbef"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-OPS-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "3b1b8ed51a2678fd21afdf04de30035fa405e70f6eb216d0fbf2f035a75bc73f"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-OPS-010",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "be0c013dea215a60a83a32a243651833374e69dffb0c1efa5277f294967f4ec7"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-OVR-012",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "157f531353683a8ac9ad5a134887115ec5c76a487ad08db040b0e80f77bb39eb"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L4-TEVV-011",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "71327f0a2993c0e4c9eb2a0a06ea60c99151a72ad61df9ea047909b3c9245268"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0fce85b75dbf031a69beec24a88ff437eb54f9841a3f88b1089599102e33094f"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "fb9188a7fdc172d3c2865a6973768e5f5467588a7857d01db98960ac00b39395"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "abcd413d61646799ad656eb5dd6a22c3d3d7ee7f5780a22d7dfbacd130f1c14d"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7347353b38c38754db580514c23cfffef7361bb263317dfd18c9eccd9c1614c7"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-ACQ-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b2ec1493a84558a13f879683c5a702d8461cc32d50571cf432a93096b6eaf824"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-OPS-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6f7528b9c01f585483a3bb0c0226cbf2a83de38c56bb503c08461c1b5ade83ed"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-OPS-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ff26db84a811edc47661af9e5ace23482d2b9e5a15c4122eb91251d798d01a74"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-OPS-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7c84b68d3c54b7e789c61658b665e7d6fb83a98b4859fc3866674cf45ff71799"
+    },
+    {
+      "batch": "B2",
+      "source_id": "srf.control.defense.SRF-L5-TEVV-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "fde2c1184c293e658c3cfa23d1cd1c550dbe9d6148576aec9da57f7a0b04f8b5"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-1-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "61bb5f743db721aea9c7ebc039832a2369e1c007f13c59bc8585ae0296db5e60"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-1-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "98d0867b75c95806892dfd677870366772a8c50519bbb78b617a9d7480a1296f"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-11-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "d253e95f22e4c0c55e5c3a3dc48ead05857ef7d52a0bf28c3e2e36880a651b16"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-11-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "0c04e3e77219a72cef5910b7937d7efdbda677fd462081a1e6d1c6c3218897e0"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-12-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "090dd5f61cc3b6c974c7761a69ad9d5751c12d08a46ef2e1f7eed0efac2a1a00"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-13-8",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "aca86d6155dd16aecd85a01a283f9448fcaa5791b641711718f2c1a524ae7138"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-14-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "5a2655636105bf276b1e7167aa29a3fd93d1ac4d4300f8567a374e2e5fc6434c"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-14-2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "c32c4130f11f62dab5638e675a66ccf313cda0cb17b5e00c8fff97374f7d0ea3"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-14-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "2d30b9f94907fdd0e516e164a76ab8aa528a1aaa9d1c335e1e5b8f8c3fd35b7c"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-2-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "38f4212f8eab63b89ad6e058c51fd831f6db81802c0a0671f3bcb9059b2194a3"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-3-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "9829890500b9dacd72bdb3994f84ba32c91332a42ff2f46d23719af078416315"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-4-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "0184bb852eabd09b1c795d414258d24a8c0bd0d0ea8d7e1ee81812f3139f1fd9"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-5-3",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "8e938f0a87336f29d557978b0eefa8992b169c02a59ff557410e3b78b7878ab1"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-6-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "692321f0ced89428d594c7b45c02c30d718d220aece58cdb09f005518c1814ac"
+    },
+    {
+      "batch": "B2",
+      "source_id": "nist-sp-800-171.3-9-1",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "f33093aa9f3384b5e232ddb2d5a699af37337c50cdb18b72f2e62d1db8b7b18b"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-DEV-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "7b8558ea63abd8516a974a6bc4126af30e6c95b3b520cedfdfab07d2d11290d7"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "d541b38fa8f0c5f8d7f1fad548b032b53f4cd7a92a28efc52583e99b8ccd91a9"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cefeff048826d06b99e5f7861b8757cada3d64c6f760c9519c794e2420353e0b"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-DEV-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "36a670c21be59a5d3332e514e99b8f1e7ba350daaca22bd4762c4a6c22593c82"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-HOR-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "dcdcd640833ba599a2a9ea2bca5af7fc5559d54984f4dd6b263136fccca14fdf"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-HOR-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cfec88f250849e0deee9febc012e3cc1a18cb6c539a6cae5f6885fa5f257b841"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-HOR-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "26f5ae7effd711db787a2deecfc9efcdc07368c11bffcbe79f4f2731551e4b3e"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-PMS-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "09c6b142eb354d2e90e6300005dd90bdb617ae3e7e89c05edbc1c8e74bea6455"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-PMS-002",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "155d3928ef82fa16bac7255f74294326ce16028238b1f5a7794f8f53e69ccd2b"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L1-PMS-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b5f25367be7be7d69c6d4004afea30a7830bcd496005c6d046b316e3c0d6bb8d"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L2-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "454bef502ee1e78210996e5077f5f6cc9a823e07a3bd28caf951a81101a84b0a"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L2-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c8e6bbcbfc63a1ea02aa9b0e0ab6c856fecbae7837aa08ce5843c55e1878bf52"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L2-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "fdabd856800441d8e23baf33e14b1245d0229b73ef907cc50b2e89473a88d4e7"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L2-PMS-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "373f7414420f4ccdc6dae894e708a680316bd3f2265be160f800fc2f37a13f38"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L2-PMS-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a41314b24da453877a0e8e8f589dee10580af73f16cdaae4262d54b5573ce7f4"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L2-PMS-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "326f29128e4526f15c2649f0570e6596333ae558d86b554d8f15c3947a9f13b0"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L2-VV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a599a6065860cca0c1903af83552f318dbf86c030550703b019eed23fab44f17"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L2-VV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7f624f020edab0e89d0ce38bf8d9b528b88f6965dd85650c835c3f5e3b2e7970"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L3-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c392687decc5b5e6686cfb7580194844cc51e4beb302c2ed2ef902efdce1ce7f"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L3-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "65dad329b8bd5366ab72bf93fe0f3ba0b434bbfa7f0a714eba5785cbad5dc04d"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L3-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "5d6a8e131cb65aab4897d0cb5bd40ec32293ca4ac268313873570c27055ce412"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L3-PMS-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "a83120d73487752304660dc1a7926e427d86b1565463e02c96906ed3742768ef"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L3-PMS-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "58ded604ea42d4f16605e8f3efc6e462dc426fea22e059db4c1f86c5c62f9371"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L3-PMS-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c1bb5b8f307f92df5854246f01a894454ec878aef93336fb4ec2675090433ca9"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L3-VV-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "580ecb6a403360a15836f99d4e49f1c36865e13a0b7a5900cc9ed76491cbd784"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L3-VV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "d87ed4bdb501adc062ff3bb7c5376a8714f5c3a2d4eb897177360fa6dd290785"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L4-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9649bedfb80fd534dfa5d59f05b2c214af0d49f0a86918a19a3625053e20a711"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L4-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0abda2220b6054cb7e9b51d1ab2d020fe000aee7d5823284ceca1148fcc6366e"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L4-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "8fd67324fe758b49b09dac0d5a1789f958160e10a90a74bc0bc4ab87aa2a47a3"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L4-PMS-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6d731621fd045cf57d60f38e62448e67f5649134b9cc5bebf459e07fdb8d0a2d"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L4-PMS-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a346123658063fe3e4d102d53de7db851babdb236e5a19d344edacdb9aec870a"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L4-PMS-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "428b565c07dca034febc534436d75aa9f98bff93b81dc1c4c574c5eab4af699b"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L4-VV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ddb26da9d24bae44ae7247ae0a557b5d949eaa8dbe28362f9012bdc625582092"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L4-VV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "5fb6b6ec7ca964c0f5bb3cfeab7ce103d7907402ad6754218c1f896d35348767"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L5-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f5b0aecf9d3469e6d14a9ad926bcd59b0e7fbe6b373d014c7249e859c7121ba5"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L5-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f50b99e13cd432d74098d90723d3df56158325d6ef22c31a6678f310785123fc"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L5-DEV-003",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "aa2d3d38ebff64a5f80d4a25c65046ece7e4b8fe2170784dad8f003c333fb652"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L5-PMS-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ba24f9f84ef45256a31caf5a70cc10c550b16323f1c5f54c16553b52ba9de04d"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L5-PMS-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b76f04e6e5c0e4235aab8b8e3f565fb5cf7fea90ba80bd1c116c12f0084a844e"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L5-VV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "bb0f17f07a446693e33c64277eed4f4413d7593453476d38541d1ff0130ca24f"
+    },
+    {
+      "batch": "B3",
+      "source_id": "srf.control.healthcare.SRF-L5-VV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "feaad1ab5dd853a9b0d2c699fe11f0455c6d52a642c1826da769ed771ff62603"
+    },
+    {
+      "batch": "B3",
+      "source_id": "onc-hti-1.b11",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "55db1ebcd70f22dd471faee6e69d1705e4d7ea9f885b1ad0e60809d9e0a090c3"
+    },
+    {
+      "batch": "B3",
+      "source_id": "onc-hti-1.b11-i",
+      "source_type": "obligation",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "3008854d91b58797df479f073460675c1151c04c7f375cd63cc82ef7daf94eab"
+    },
+    {
+      "batch": "B3",
+      "source_id": "onc-hti-1.b11-ii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "2f419fa114d533b9e018d174eecce02aec6daf2839ca213ce33dae92ed62717e"
+    },
+    {
+      "batch": "B3",
+      "source_id": "onc-hti-1.b11-iii",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "385fdc20e777531d3b46eb11199265c9d4d5686886da7864dbe34f641ce90b42"
+    },
+    {
+      "batch": "B3",
+      "source_id": "onc-hti-1.d2",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "520fbdd3d17c9e796bb4b30b402046daf9b3272f444996d5c9e809a108449d6c"
+    },
+    {
+      "batch": "B3",
+      "source_id": "onc-hti-1.g10",
+      "source_type": "obligation",
+      "decision": "mapped",
+      "digest": "cbd5ce648d0cf9114b6f6b0c4eb347efccba65e52dc891f58d56ba6de1f0fb6b"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9ba244e9684c71ca412684712007d35e54d7ec694f800ce19b72af847cf9c46e"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "01780eb299a4aee8de0b5f35164b0aeaa861158afa5aeefb21a17c0fe5f5f561"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4551ffa16430331dfd4e50e0e56d5a842d6e8098b253c0807831f91d37e08261"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-DEV-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "608265c700d96db09f26d7bb1af7ddc9c0f9b54fdcb06e5b0b9052d72e00605e"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-DEV-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c0244dfd0b56a6fb7d89f5056277f7da021cc79fb32b71081c10db0964f8a564"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-ECH-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "56447533b3ab15883c31bccb2455cadf35cd99055c00b543d7fa78e926e56602"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cb28440233cfd215d97d394d7855a91ace8b6d6ea145da125136d6eae50091be"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-MON-002",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "e9fbb7cc31a0020de33c7e11bc277dcf649a470c7542aecb24597624178ed537"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-MON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ee97fd0a129fd358a9ad9349c612c89fe3e451729cd49d72d9b1f328b0f54ed7"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L1-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0456481f3bc359c72aa8c9663593551af6f93c685542f7e46e26f74ee9da464c"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L2-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "61f6f0dcb70fc39f3a14fe6bee3792cf58e65851146a883c6a798ee0ba831cdb"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L2-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4ea7b35bd07fe445ebffbdb1016c7b002ee269bff8afc6b3b5a88f4b095d834c"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L2-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9ce8e3ea6a8c12d426c32b18a0b3d8a66df2c821be6c55f8b1007b018de0ff2e"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L2-ECH-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "34afbe84f3c637951071fbeb9fcc903f2d5472b3646c36e6dddf934d2c9fc79b"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L2-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "da429876d63d371e58068c2a9943bfd63975d76a2a235c014d3982b7f7ed08f9"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L2-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "bdce0cd7f95e3a8f13abf7e1929690f4ffcfaf46c867b7436450a8d34d478016"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L2-MON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ed0e9f8ba7e98546538a7a92f2272ccf6adbc19079759eb58a84a06a640c982c"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L2-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a904cb020e32b759563680d4728e1597654f8bd5f2907a47ecf8332fc2a393e1"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L3-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "762b390a661ef921b70bebbf02f9b6dac25040a53d96858ffbe2e37271838850"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L3-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cd94a223e4a10ab84431aec40c2b6a6f1f8760d19742c70d9deea3e2597fa5d4"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L3-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0f6564b03b985158884788c0d2c9ae07cb6338e0016ce8b092e1f109ab5748d6"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L3-ECH-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f8d8755988674aa07010c6ae3487395317caec213df0aee5d053b3a7ebcc85b2"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L3-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "3fd7c084013688571b34cb0a32ed18d8af624fac67a22066d6ef0e4183573011"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L3-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "2d9bdff8366055a3dbd2407e3ae91c9d8b93e08ff7351894981329a64627e462"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L3-MON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "bdeeff9e511a7c07d53b4d75f8898883cf4abe71a77cdaa12fa572963d80c4d0"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L3-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b0a79cc8108cd61bae7e3008c38b1483d26bcf878c8621c6f9432ac0f8c84b36"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L4-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "3a1f3337e2daf754893c07ca6d8456ed2b8d127fd9896142df13aaed3f1b4b49"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L4-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0552e855446e303867cf4d70ed0ef8f0774fb3c13f0fc607363253a601b2fcd9"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L4-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "17c0050fb86c2b8ea6bc50431a288e71432ff72380a769c212c8b79708599412"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L4-ECH-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "3650066b8a5ef294dabfac7683d5ce17f48c4268d0bd64108f8cb2d03b7db26c"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L4-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e1616b289b64bcd564311d209a0d7a81be4815923d964fce85bf0afc135652a2"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L4-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ed555ac0d95cebfa3bf667bfbc3112492fa69e73fe0d864b255aacc8beaf3170"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L4-MON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b8337c4e8347c6d4000eeabe65ef8832e00343fb35523d82f4218b5195b3f436"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L4-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f702f9cc380e76d83538898722a3fe8448bad9ead085d5b937a80146d81c62ee"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L5-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ed800848bdd1a73cadf19c501ebe422b596fec5ab27c7983654525e2e23e3133"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L5-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cde1f88e423beb0dd610d1dee0059135f28a8a00479e81a9f04a693a40b50f95"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L5-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a212e3c950e7743e59e5b6d9923f8b0f1340326c84545074413ddf042d09dc5e"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L5-ECH-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "90d1f7a0dae6e14081701da3de08c47085dd93444ba08754d6d807ef4444a516"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L5-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "5961849b54c63c790c46980c1f875467d8b6c944afe834fec8ec2fc4d91d9b54"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L5-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "38d8ab370a31cab6da47cb149f7d5befe71ed7b58e37409376fb62c3ccc52963"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.finance.SRF-L5-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f4c491498862f9a9a12315204c09f967db4c0986e6afd834c529d79c5ec27655"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-CON-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "80364581955f0bd170426ed73d87768655ff28dbe273c00165c6c286ea534d95"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-CRT-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "afb24b01d0b376f2250004552171a56175689fa5280f68ab30eecf31fe8ce7c7"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-EVL-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "b8d679d497f2f9ac82f073bf787f42bc42610d99f14e320a6ccc5b7f7b298265"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-EXT-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7be06a6e3e4d141ed33eb9aecf8574ff1e5f1d75cae3e4ce7fe0bb86392fa820"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-INT-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "b81564a7ef137cdfe2aca612e7e96c0a233d0463a3da3afa506f1082a20c8ab7"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-MON-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "d5503e54eb0fd4aef34cdb4234a7c29d4bebe74463aa5c006bf08769fc95a7f3"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-MON-002",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "5bc6ae6745b695533e84465f2d51b05911613110cb539938828bbd99d4f1d00e"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L1-MON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c869771fdc566b646a1ab027ad67a3fb1941ddd2354c25c7614ad9a6dab26eb8"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-CON-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "a0a2c06bfdcab0a02d5bbb4cfcad54c9aaebf0d368813d754717a32fa44005b1"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-CON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7455bdc4564ca35a88e010968ed0e079d72ecb6fb7de971d82e91c9827462879"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-CON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "977a49f494218602170c8f2a47223b8b1ec12ea675b66943ea9b806d2b4e9b99"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-CON-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "43b3432532cb190c04b972cfaf7ccb353720e64afd9c7ee1a837b5c3dd1fc1e2"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6ed89af4d4b46f74de9022049dfd4239c341f4076dc2905750e76c763616835c"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6ced4cdf385b11e9ae4cbe87738476aa3e829a33519f97caba12fd87b92d8c8a"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L2-MON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9bea3c8a12064f9d0b9bb761c0f36bebddb085915c3999761fc299835b19c966"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L3-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6a41ffff9227db3ed5df1848c976782215e85b51033bc112cbfe16b76fac4a1a"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L3-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c41504369b51a3a729abc5090a88180b0a8909dc98e8c1b6d0468efe0fc0f8cc"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L4-CON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cafd381e610fed4dacd8b76934e5c2a2ad4a6be8f3bac3df111b1596920161fa"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L4-INT-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f74a57a0601ae6a1d7fe9052df9c5c6c3bcaa88814049282557b58c6868db5df"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L4-INT-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "269ae74bd05a5d9003cae4ba968df9f8a03035968ffa6406d6344357348ffceb"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-CON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4b8cc6464146f4e612bc2eb2ce0d12de68ae7aa218e0b9ff250f6d4396536e78"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-CRT-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "5e88b058d3ee7483d71c233c31f73537b15c30e37674dd7a5e5d322761602924"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-EVL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "91c67d30b9dc49a0fec7d3915c1c6fdab1a054e366503cb2c0d945e086e0ff79"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-EVL-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4bc5866841d20c34082cad8076487256eb2a4037c24443462988e267270dad1d"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-INT-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b35b62dd29eb379f020d42197f5b4919be2da939a70382c0c62e68634a464485"
+    },
+    {
+      "batch": "B4",
+      "source_id": "srf.control.tapestry.TAP-SRF-L5-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "00341bb834320736d89e9242123a0cc697e07c43fda187d860c5f811d35264b0"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-CHG-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "2b41adec8100d77704e57d55186b912b23145c62456cfaa16d69fa2211f25021"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-CHG-010",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "980157903bd4dfe36842affe3bdb95c4c96d5acbe7feee625cbb235c199d5114"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "fad9cb971f8c21cf624a8a2c585daee9432fe5f05bdcca57c9928fb789d5d75a"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c96fd3e1bf3b5353e436fa9d8a19c3902aad83fc3e0162121c1e6ccbd4a69c86"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "00e1e426ff91fb5373acf596c4c45b41e88d799312d80aaca28bd019b4a009f5"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "44d0e7fd55c3c026ac12e7a77fcb82d5db8719d12b0a1fd23b8ec1d7096ad598"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "70577b0fe8497de25cbad9a79a536a6d989f5773a86876ac6caeb1bedda3c45e"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-OPS-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4d2aedf1140816ca71f880111c3a873885c8b633a3e14e436d409f7d32d2e786"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-OPS-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "d5b36a2d2c428cfd7a9033f913fa4c5adc5f624ec4ce2b387756b4549c711934"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L1-VAL-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "362e8b5d80438b60a55734272c18534c556926bd2ac082606fb833a443c2fb42"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L2-DES-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ff4e04a5f762f127c13dbeb5b854c08faea75e093c63d336269e2a39aed83580"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L2-DES-002",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "3ec8e1c162cb22999e8e04ed71a0271f1ae0a7e547c6ffc8093cfbbb68b7e07b"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c8a93e0c64bd47b0301c8df6013852f2e4f859fb053793ee7bb405fab856e74a"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6acddacb9dfb6ca391feeddb13db67006d8032fbed41297205992c89c5c78708"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "87ea2688bf4314f7e2e629960c4831cb014d9b96273b06ea4bc9e75363f0ba59"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9b46809ab8af50425dc7f7d2680793f3638a47605560f013c328a308ef865723"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "aff843b2bb22d3a58e8c6276d8b3dc67eb22ea92a9e2c8766ac17c98b0a05fb3"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L2-VAL-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f9250dad0c7b37a911ca9eb3a7b8e099272d51d17a17c9e2b07cd99418641620"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-OPS-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "5c0dc357de928b79a95bb4ea6a387360ead252801562a4ca6d765a024f1f1ca7"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-OPS-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ccd62bc0627402cd515bb546276c7642c6a9c488b30060daf5a3e61091b82e2c"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-OPS-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4225569939371c82bd98fcd55804d991e535c827d8a8bd63a0944b5595cf166d"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-OPS-010",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b04e2bfda31f3ccd97d756e60bfbe45f84ed05a243db397659092f8cde70b891"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "27208e11c8bb8197df590af5c2d5bff7bce5d43792be33a6a28c94c88b73281c"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "d39dd6155562edda08e457a8a5433be66af13eadf55535c686c3a64ca798559f"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-004",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "c64a5ecaa14a7d3568198df9c750a7c591c349c6d546075d2806ed33f2b5169c"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ea753253e0269c8efc51135e09a15e3cd5aa4ac8085848f6f1610f7a05284be7"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "8907ed25a747544d02beedf4162ea46e46baf05735a8b90962a67dfcd55256e6"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "35156b4206295b35957ce05cceb1c1bf6891799426687fc4736a560c3d729e9c"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-CHG-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c53c3c33a0439bc7a03f8d6d0bba46ada4cdfdae5843b2192aaccf44b33c067f"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-DES-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b0fc409e2772a730e9f9a8a25370da6c7c79fd252f1c87742e46911447b5e9ba"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-DES-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "59fa8de8da28479384f125e14921386b2ad23549dfce0e0437e9c4af0c6398ff"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-DES-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e276fae5af142dfc68e99de9c03e48fc1f16791ae302c2c1de8ba1e94cdb70e2"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "f912628ce6ba60320b135c9e61771bc99199d90419e51b12ae469bad4943440e"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a13495de0474739dd79d62a85a6516b7936d0f29d1555ae903a2e1b726f2b41b"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-006",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e9cd28ebc5859a8214c542dc8b18adfe4a39c42e7ab92005adebd94fe2e79e8c"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "30f03f11e52aeea0a43e777496fe1568612e3c75466bb56e75caef3ca1e75739"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-009",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6d46c157e1a23b7523f095fca6060762b6cbe6a5f26187e58fb44bc82202c19d"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L5-CHG-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "1f7b3e6038b1b24d7ea1b74432d9d82c4335a1380fc059b66c7c7f4eb6ece027"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L5-DES-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "167bdce66157cfaadc0e7c4ca4a9630b6b7ee1e0ee94b46d0361eba98e43be9e"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L5-DES-007",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "79ed3c9dfe8a7125f11bae8d4a7b80bffbecca5ad2bda035630210994eb388dd"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L5-DES-008",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "392dc535e94fd834719cc3e176e3ab118a291c30e1ad448e8e56794699f7aeb5"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L5-OPS-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9156051fc78889ecd83c2e6f7149a6120f23a5fdd7f7b2488509091ac89dbab4"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L5-OPS-004",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0a673ecf0efc16f3bc4981643e861002a8d59ad4107fc4ed7ac380ba14e46cd2"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L5-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "3432ca213c91210d4bf3c7f0df5427a1ace8db016262629290c1406b6029eba8"
+    },
+    {
+      "batch": "B5",
+      "source_id": "srf.control.manufacturing.SRF-L5-VAL-006",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "9bdc6590d3df18a1995d644eefbe2f84c1535c89ab24ce7e9c7048f925bc650e"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "9a640a628c33bf42c04482c10a17de10524b9e6daa966e717330befaa057cec4"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "175287eb7275fffbaea744ebcf804bb3f3a3aea3ffe891a4af3264f4a66b9012"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "ce6b11fd5f86d92c3f48621c7b81b217ebc77d9bf83d99cc14cce28a7a474023"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-004",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "354d4468cdd302e4d378fbef3f024d4eec3dfe80e8054d363a2b799f0e9bda85"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-DEV-005",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "174a4fa277a928f460c9549fa765619f158af7e959d30eabddc07b574d25083f"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e8e520b054974fe74acd284ca8dbfd7ab8d3b67b67fc20123ab499658985f92d"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "fb6139c8fab9977db4c717b72d16800c38b5f393d00650e90cf6aa33a765a2f4"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-TPO-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "e00ff4c2aa9d93d6932c334be55036d2dc3a6ae30b10aa867d24fb941fb45a80"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L1-TPO-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6959c3e452be0eb1176b9fdf08348af7ad4e26eab1eee828878b1abb19d051ab"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L2-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "1f33d49dddd4c4122b1545e94ada2e35a77a1424fdd88114489305d85d2ddd43"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L2-DEV-002",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "95197220d215fa0c96bd103deccb68e1163cc93eff72be2db6b879886afdd390"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L2-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "39ed5d2afecc35c88394f4bad038ac98b59a015e213ec5821c3985712490d084"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L2-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0834d788478ea0aafd38686e663e576f6e199de61725a0a0f0fd97fe84802529"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L2-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "d487128e1aa8e22d0c3185bc4adb12ec91c001a4cabcc8ba144bbd600b8036c1"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L2-MON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "271835efe656f2792132823409dab76c8533ef21259aac6a3d90f87d4fec872c"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L2-TPO-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "56f39908994deab86137045487b822b3463b8f297706567523d06c62ebb3f5b3"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L2-VAL-001",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "58de85e722795fc7914960240bb46b6da2c5d0a402ec309a723fc3fea400c1fd"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L3-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4b9de8c0914f18fb96b32af684563add9e622fdf8f50c7fb7ca1a9c36e9d8e38"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L3-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6e03319841d4f2b82d83cc6327f050bbbef035ce935951dcd42eb1f283fb918a"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L3-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "6487986f90da9246bc50d75b500de4dc0ce41d7217e70cdb1665377b9b2019f3"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L3-MON-002",
+      "source_type": "control",
+      "decision": "unmapped_no_cre_fit",
+      "digest": "d1817db7a15490c770df28e9e246d593b9e6b0e81729a8a6983a0549f9d5d8a2"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L3-TPO-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "375741224251bce0f49985ef61677cab125684dcf01df3005f08a18da07bb098"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L3-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "bd0b7c53208d18741f05d635331bff65247a4acea711c3da8dadea9ce25496e9"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L3-VAL-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "2175118cc5c3f451fcd8821980f2382682042a5673421635e2bfc69cdc6af143"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L3-VAL-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "be40994915cb35017b1e3f4cb2c2ebbeba2bccb3210c81995f93fbdcb89484aa"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L4-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "14cb592f1fc533e1cb48bc8dcb2451fa6b8a3f62b5d562acd7785e4dc12eaa89"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L4-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "a2a61415a4f9e4029b0dc6ae433aa262568a2759b46298f15b11fed7fa4d849a"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L4-DEV-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c6fa0d83c6246b3dbb3f5315200edae30a0bc88d2630f92e9537ffd67c1ea81a"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L4-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "0212066f058e520f6d584895a032fe36d810eb1361b78f7256a73a0422ccdc00"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L4-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "2dd98658a9f6e8cfd3acbdbf727f54c55b88caa368067c80f5b687fe0edfe52d"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L4-MON-003",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "cece76325d60cb66261a4df1f7f273f4ffcea6411d7b1fdfc792ef5e87d4d714"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L4-TPO-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "7c0f70d80d09b211a76ec9c04254a8a8f88d52e4f77c54afa8fe02da34be4211"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L4-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "c79c6fae5a748772e34f0c2f391d92e51c68caadaba4d1e82bb5acdf96895022"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L5-DEV-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "d96a2c165d234628dc27b50ee35fc5afff86445ac76f128ae5dcf55f81cf57be"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L5-DEV-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "605d82d5426413de3f7e6625381754e31461e59dc5d90bfdc4ac6372da681049"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L5-MON-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "b768f20f106ad167832504b1730dd3623d9c3944995eb7eabf9dd4f1d6f8869e"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L5-MON-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "1427dd415aef6e1b28f3534c73ae54f0e52b268bcbeb9f3faa5065a648b20b6e"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L5-TPO-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "8bd190329079780c3f09a7c7f1a8936fbfc17deccd5d97660698e67cc00dc153"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L5-VAL-001",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "4ca31dfba289bddc71f7facd275357b10b70468b01beeb454141018600e48932"
+    },
+    {
+      "batch": "B6",
+      "source_id": "srf.control.insurance.SRF-L5-VAL-002",
+      "source_type": "control",
+      "decision": "mapped",
+      "digest": "8e815c5f67bbbf722ef1538e551f790198695a567aeaaecc14d10d0a556e4f32"
+    }
+  ]
+}

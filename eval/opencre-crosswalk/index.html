@@ -10,6 +10,7 @@
     />
     <meta name="color-scheme" content="light dark" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'" />
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <link rel="canonical" href="https://aisharedresponsibility.com/eval/opencre-crosswalk/" />
     <link rel="stylesheet" href="/shared/styles.css" />
     <style>
@@ -414,7 +415,7 @@
         </nav>
         <h1 class="page-hero__title">Crosswalk between AI security obligations and controls and OpenCRE</h1>
         <p class="page-hero__lede">You can use this page to see which reviewed links connect the Artificial Intelligence (AI) security obligations and controls on this site to the Open Common Requirement Enumeration (OpenCRE), a catalog of security requirements and topics. Use the downloads to compare requirements, inspect reviewed links, and see where a match has not been established.</p>
-        <p class="page-hero__lede">The crosswalk includes 513 records. Of these, 339 are awaiting review (66.08%), and 27 were reviewed with no suitable match.</p>
+        <p class="page-hero__lede">The crosswalk includes 513 records. Of these, 297 have proposed (unverified) links, 3 are awaiting review (0.58%), and 66 were reviewed with no suitable match.</p>
         <p class="page-hero__lede">Download the data as a table of comma-separated values (CSV) or as JavaScript Object Notation (JSON).</p>
         <p class="page-hero__lede">A Common Requirement Enumeration (CRE) is a requirement or topic in OpenCRE; each has a CRE identifier (for example <span class="s80-cre-id">428-544</span>).</p>
       </div>
@@ -424,7 +425,7 @@
 
       <aside id="evidence-limits" class="callout s70-limits s70-section-anchor" aria-labelledby="evidence-limits-title" data-status-scope="live" data-llm="evidence-limits">
         <p id="evidence-limits-title">
-          <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.1.0</span>
+          <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.2.0</span>
           Evidence limits
         </p>
         <p class="s70-independence">Independent research by AI Shared Responsibility. Correspondence claims are site interpretation. They are not statements of the Coalition for Secure AI (CoSAI), Open Worldwide Application Security Project (OWASP), or OpenCRE. A mapping describes a relationship, not compliance, legal applicability, control effectiveness, or accountability. Risks connect only through linked obligations and controls.</p>
@@ -435,21 +436,21 @@
         <h2 class="section__title">Download the crosswalk</h2>
         <ul class="cards s70-downloads" id="download-cards">
           <li class="card s70-download" data-artifact="crosswalk-json" data-status-scope="live">
-            <p class="card__label">JSON <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.1.0</span></p>
+            <p class="card__label">JSON <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.2.0</span></p>
             <h3 class="card__title">Full crosswalk (JSON)</h3>
             <p class="card__body" id="json-download-description">All 513 records, with their review status and the site file each came from, plus the type of each link and the recorded reasons for reviewed decisions.</p>
             <p class="card__body" id="json-download-caveat">Some records also point to sections of other standards through their checked OpenCRE links. Use those pointers to find more information; this site has not verified these pointers as separate links to those standards.</p>
             <p class="card__foot">
-              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.json" download="roca-opencre-crosswalk.json" aria-label="Download JSON, full crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.json" aria-describedby="json-download-description json-download-caveat">Download JSON</a>
+              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.json" download="roca-opencre-crosswalk.json" aria-label="Download JSON, full crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.json" aria-describedby="json-download-description json-download-caveat">Download JSON</a>
               <a href="/schemas/roca-opencre-crosswalk.schema.json" aria-label="JSON schema">JSON schema</a>
             </p>
           </li>
           <li class="card s70-download" data-artifact="crosswalk-csv" data-status-scope="live">
-            <p class="card__label">CSV <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.1.0</span></p>
+            <p class="card__label">CSV <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.2.0</span></p>
             <h3 class="card__title">Flat crosswalk table (CSV)</h3>
             <p class="card__body">A flat table for comparing obligations, controls and their OpenCRE links. Unmapped records have one row with empty link columns.</p>
             <p class="card__foot">
-              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.csv">Download CSV</a>
+              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.csv">Download CSV</a>
             </p>
           </li>
           <li class="card s70-download" data-artifact="experiment-json" data-status-scope="historical">
@@ -468,7 +469,7 @@
           </p>
           <p>
             <strong>Use a spreadsheet:</strong>
-            <a href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.1.0, roca-opencre-crosswalk.csv">Download CSV</a>. Open the file and search the source_title column for the name of your control or obligation.
+            <a href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.csv">Download CSV</a>. Open the file and search the source_title column for the name of your control or obligation.
           </p>
         </div>
         <p class="s70-copy"><a class="s80-standalone" href="#appendix-files">File details and checksums</a></p>
@@ -490,10 +491,10 @@
       <section id="live-status" class="s70-section-anchor" data-llm="live-status" data-status-scope="live">
         <h2 class="section__title">
           What has been reviewed?
-          <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.1.0</span>
+          <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.2.0</span>
         </h2>
-        <p class="s70-copy">This section describes dataset version 1.1.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26.</p>
-        <p class="s70-copy">This crosswalk includes every obligation and control on this site and shows the review status of each. Of the 513 records, 339 are awaiting review (66.08%) and have not yet received a reviewed mapping decision.</p>
+        <p class="s70-copy">This section describes dataset version 1.2.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26.</p>
+        <p class="s70-copy">This crosswalk includes every obligation and control on this site and shows the review status of each. Of the 513 records, 297 have proposed, unverified links, 3 are awaiting review (0.58%) and have not yet received a reviewed mapping decision, and 66 were reviewed with no suitable match.</p>
         <ul class="s70-stats">
           <li class="card s70-stat" id="stat-records">
             <span class="s70-stat__value">513</span>
@@ -508,21 +509,21 @@
             <span class="s70-stat__label">Verified CRE links</span>
           </li>
           <li class="card s70-stat" id="stat-proposed">
-            <span class="s70-stat__value">0</span>
+            <span class="s70-stat__value">297</span>
             <span class="s70-stat__label">Proposed, unverified</span>
           </li>
           <li class="card s70-stat" id="stat-no-fit">
-            <span class="s70-stat__value">27</span>
+            <span class="s70-stat__value">66</span>
             <span class="s70-stat__label">Reviewed, no suitable match</span>
           </li>
           <li class="card s70-stat" id="stat-pending">
-            <span class="s70-stat__value">339</span>
+            <span class="s70-stat__value">3</span>
             <span class="s70-stat__label">Awaiting review</span>
           </li>
         </ul>
-        <p class="s70-copy">Link status in dataset 1.1.0: 252 verified links; 0 proposed links. Any proposed link is unverified.</p>
-        <p class="s70-copy">The 174 reviewed records are the 147 records with verified links plus the 27 records reviewed with no suitable match. A record can have more than one link, so the 252 verified links are a separate count.</p>
-        <p class="s70-copy">174 of 513 records reviewed (33.92%); 339 of 513 (66.08%) await review.</p>
+        <p class="s70-copy">Link status in dataset 1.2.0: 252 verified links; 508 proposed links. Any proposed link is unverified. Proposed links are labeled Proposed - unverified.</p>
+        <p class="s70-copy">147 records have verified links. 297 records have proposed, unverified links. 66 records were reviewed with no suitable match. 3 records await review. A record can have more than one link, so the 252 verified links and 508 proposed links are separate counts.</p>
+        <p class="s70-copy">510 of 513 records have a mapping decision (99.42%); 3 of 513 (0.58%) await review.</p>
         <p class="s70-copy">Three health data obligations in this dataset were removed effective December 28, 2026, by the fifth Health Data, Technology, and Interoperability final rule (HTI-5), published at volume 91 of the Federal Register, page 67916 (91 FR 67916). They are not current obligations and are listed in <a href="#appendix-limitations">Full limitations and scope</a>.</p>
         <dl class="s70-provenance">
           <dt>Verification</dt>
@@ -537,7 +538,7 @@
         <ol class="s70-steps">
           <li>In the CSV file, find a site obligation or control by its title or identifier. The JSON file also gives the recorded reasons for reviewed decisions, the recorded origin of each record and link, and a structured record of each link.</li>
           <li>Read the relation direction from the site record to the OpenCRE requirement or topic (the CRE). Use the CRE identifier to locate that same CRE in the downloaded files.</li>
-          <li>Check whether the record has a verified link, is awaiting review, or was reviewed with no suitable match. A record without a link has not necessarily failed as a control.</li>
+          <li>Check whether the record has a verified link, a proposed (unverified) link, is awaiting review, or was reviewed with no suitable match. A record without a link has not necessarily failed as a control.</li>
         </ol>
         <p class="s70-copy">In the CSV file, the cre_name column gives the name of the CRE requirement or topic, and the cre_id column gives its CRE identifier. For example, the CRE name "Security awareness training" has the CRE identifier <span class="s80-cre-id">428-544</span>.</p>
         <dl class="s70-defs">
@@ -550,7 +551,7 @@
           <dt>related</dt>
           <dd>the two share a topic but neither contains the other, or the scope relation is not established.</dd>
         </dl>
-        <h3>Example from dataset 1.1.0</h3>
+        <h3>Example from dataset 1.2.0</h3>
         <dl class="s70-defs" id="crosswalk-example">
           <dt>Site control:</dt>
           <dd>Acceptable Use Policy Acknowledgment by AI System Users</dd>
@@ -636,6 +637,8 @@
         </dl>
         <p class="s70-copy">Record-level outcomes:</p>
         <dl class="s70-defs">
+          <dt>Proposed - unverified</dt>
+          <dd>the record has one or more CRE links that are still proposed. They are not verified.</dd>
           <dt>Reviewed, no CRE fit (<code>unmapped_no_cre_fit</code>)</dt>
           <dd>a reviewer checked the record and found no CRE that fits, with a short decision note.</dd>
           <dt>Awaiting review (<code>unmapped_pending_review</code>)</dt>
@@ -682,17 +685,17 @@
           <summary><h3>Reviewed dataset and inventory</h3></summary>
           <section id="reviewed-dataset" class="s70-section-anchor" data-llm="reviewed-dataset" data-status-scope="live">
         <h4 class="section__title">
-          Reviewed dataset: Wave 1 (live dataset version 1.1.0)
-          <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.1.0</span>
+          Reviewed dataset: Wave 1 subset and live dataset version 1.2.0
+          <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.2.0</span>
         </h4>
         <p class="s70-copy">
-          The crosswalk covers 513 records: every obligation and control on the site. Wave 1 reviewed 174 of them (33.92%): the 41 common controls and 133 obligations from the 13 priority instruments.
+          The crosswalk covers 513 records: every obligation and control on the site. Wave 1 reviewed 174 of them (33.92%): the 41 common controls and 133 obligations from the 13 priority instruments. Those Wave 1 values are unchanged.
         </p>
         <p class="s70-copy">
-          In the live dataset version 1.1.0, 147 records are verified with at least one verified CRE link (40 controls and 107 obligations), for 252 verified links in total (86 on controls and 166 on obligations), pointing to 84 distinct CREs. 27 records are reviewed, no CRE fit (<code>unmapped_no_cre_fit</code>) (1 control and 26 obligations), including sec-pda-conflicts.investor-interest, which belongs to a deprecated instrument and is never shown as current. The remaining 339 records (66.08%) are Wave 2 and stay awaiting review (<code>unmapped_pending_review</code>).
+          In the live dataset version 1.2.0, 147 records are verified with at least one verified CRE link (40 controls and 107 obligations), for 252 verified links in total (86 on controls and 166 on obligations), pointing to 84 distinct CREs. 297 records have proposed, unverified CRE links (508 proposed links). Those proposed links are labeled Proposed - unverified and are not yet verified. 66 records are reviewed, no CRE fit (<code>unmapped_no_cre_fit</code>) (31 controls and 35 obligations), including sec-pda-conflicts.investor-interest, which belongs to a deprecated instrument and is never shown as current. The remaining 3 records (0.58%) stay awaiting review (<code>unmapped_pending_review</code>). They are the three Health Data, Technology, and Interoperability (HTI-5) removed obligations.
         </p>
         <p class="s70-copy">
-          All 252 Wave 1 links are review_status "verified", with verified_by "Research Lead" and verified_on "2026-12-26" (252 of 252). No record and no link is proposed. Owner approval is separate from verification.
+          All 252 Wave 1 links are review_status "verified", with verified_by "Research Lead" and verified_on "2026-12-26" (252 of 252). The 174 Wave 1 reviewed records are the 147 records with verified links plus the 27 Wave 1 records reviewed with no suitable match. Owner approval is separate from verification. Wave 2 links remain proposed.
         </p>
 
         <h5>Wave 1 by instrument</h5>
@@ -727,7 +730,7 @@
         <h5>Inventory</h5>
         <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="inventory-table-caption">
           <table id="inventory-table" class="tier-table s70-table">
-            <caption id="inventory-table-caption">Wave 1 inventory, live dataset version 1.1.0</caption>
+            <caption id="inventory-table-caption">Wave 1 subset and live dataset version 1.2.0 inventory</caption>
             <thead>
               <tr>
                 <th scope="col">Measure</th>
@@ -736,29 +739,33 @@
               </tr>
             </thead>
             <tbody>
-              <tr><th scope="row">Total crosswalk records</th><td class="num">513</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 1 reviewed records</th><td class="num">174</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 1 common controls</th><td class="num">41</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 1 priority-instrument obligations</th><td class="num">133</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 1 mapped records</th><td class="num">147</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 1 reviewed CRE links</th><td class="num">252</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 1 unmapped_no_cre_fit records</th><td class="num">27</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 2 unmapped_pending_review records</th><td class="num">339</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 2 sector controls</th><td class="num">286</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Wave 2 obligations (NIST SP 800-171 15, Office of Management and Budget (OMB) M-25-21 15, OMB M-25-22 14, Office of the National Coordinator for Health Information Technology (ONC) HTI-1 9)</th><td class="num">53</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Links with relation_type exact</th><td class="num">0</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Links with relation_type broader</th><td class="num">2</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Links with relation_type narrower</th><td class="num">15</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Links with relation_type related</th><td class="num">235</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Links with match_method hybrid</th><td class="num">61</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Links with match_method curated_semantic</th><td class="num">191</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Stored H1 anchors</th><td class="num">98</td><td>Live 1.1.0</td></tr>
-              <tr><th scope="row">Stored H1 anchors on obligations via via_control</th><td class="num">38</td><td>Live 1.1.0</td></tr>
+              <tr><th scope="row">Total crosswalk records</th><td class="num">513</td><td>Live 1.2.0</td></tr>
+              <tr><th scope="row">Wave 1 reviewed records</th><td class="num">174</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 common controls</th><td class="num">41</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 priority-instrument obligations</th><td class="num">133</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 mapped records</th><td class="num">147</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 reviewed CRE links</th><td class="num">252</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 unmapped_no_cre_fit records</th><td class="num">27</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Live verified records</th><td class="num">147</td><td>Live 1.2.0</td></tr>
+              <tr><th scope="row">Live proposed records</th><td class="num">297</td><td>Live 1.2.0, Proposed - unverified</td></tr>
+              <tr><th scope="row">Live proposed CRE links</th><td class="num">508</td><td>Live 1.2.0, Proposed - unverified</td></tr>
+              <tr><th scope="row">Live unmapped_no_cre_fit records</th><td class="num">66</td><td>Live 1.2.0</td></tr>
+              <tr><th scope="row">Live unmapped_pending_review records</th><td class="num">3</td><td>Live 1.2.0, HTI-5 hold</td></tr>
+              <tr><th scope="row">Wave 2 sector controls</th><td class="num">286</td><td>Wave 2 scope</td></tr>
+              <tr><th scope="row">Wave 2 obligations (NIST SP 800-171 15, Office of Management and Budget (OMB) M-25-21 15, OMB M-25-22 14, Office of the National Coordinator for Health Information Technology (ONC) HTI-1 9)</th><td class="num">53</td><td>Wave 2 scope</td></tr>
+              <tr><th scope="row">Wave 1 links with relation_type exact</th><td class="num">0</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 links with relation_type broader</th><td class="num">2</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 links with relation_type narrower</th><td class="num">15</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 links with relation_type related</th><td class="num">235</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 links with match_method hybrid</th><td class="num">61</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 links with match_method curated_semantic</th><td class="num">191</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 stored H1 anchors</th><td class="num">98</td><td>Wave 1 subset</td></tr>
+              <tr><th scope="row">Wave 1 stored H1 anchors on obligations via via_control</th><td class="num">38</td><td>Wave 1 subset</td></tr>
             </tbody>
           </table>
         </div>
         <p class="s70-copy">
-          Historical note: the Rev 2A proposal baseline, prepared December 26, 2026 before the S69 promotion, held the same 252 links as review_status "proposed", with verified_by and verified_on null. Those proposal labels are historical. They are not the live 1.1.0 status. See the <a href="#historical-experiment">historical retrieval experiment</a>.
+          Historical note: the Rev 2A proposal baseline, prepared December 26, 2026 before the S69 promotion, held the same 252 links as review_status "proposed", with verified_by and verified_on null. Those proposal labels are historical. They are not the live Wave 1 verified status. Live dataset 1.2.0 also has 508 Wave 2 proposed links that are not part of that historical baseline. See the <a href="#historical-experiment">historical retrieval experiment</a>.
         </p>
 
         <h5>Schemas and provenance</h5>
@@ -770,7 +777,7 @@
         </ul>
       </section>
           <div id="evidence-limits-detail" data-status-scope="live">
-            <p class="s70-copy">Wave 1 covers 174 of 513 records (33.92%). 339 records (66.08%) are not yet reviewed. Wave 1 has 147 verified records with 252 verified links, verified by Research Lead on 2026-12-26, and 0 proposed links. 27 reviewed records have no CRE fit. Results are measured against the pinned OpenCRE v3.0.4 snapshot of 2026-12-26.</p>
+            <p class="s70-copy">Wave 1 covers 174 of 513 records (33.92%) and is unchanged: 147 verified records with 252 verified links, verified by Research Lead on 2026-12-26, and 27 Wave 1 records with no CRE fit. Live dataset 1.2.0 adds 297 records with proposed, unverified links (508 proposed links) and 39 more no-fit records (66 total). 3 records (0.58%) still await review. Results are measured against the pinned OpenCRE v3.0.4 snapshot of 2026-12-26.</p>
           </div>
           <div id="owner-approval-details">
             <p class="s70-copy">Approved by Bill Stout. S69 pull request #524 was merged into develop on December 26, 2026, at 4:12 PM PT. Owner approval is recorded separately from the verifier.</p>
@@ -786,7 +793,7 @@
             <span class="badge s70-badge s70-badge--historical" data-status-scope="historical">Historical experiment, December 26, 2026</span>
           </h4>
           <div class="callout">
-            These results come from a historical offline experiment run on December 26, 2026, before S69 merged. Its reference set is the Wave 1 Rev 2A proposal baseline, where the 252 links were still marked proposed. The same 252 link pairs are verified in live dataset 1.1.0, so the measurements still hold. Status words inside the experiment file describe that earlier baseline, not the live crosswalk.
+            These results come from a historical offline experiment run on December 26, 2026, before S69 merged. Its reference set is the Wave 1 Rev 2A proposal baseline, where the 252 links were still marked proposed. The same 252 link pairs are verified in live dataset 1.2.0, so the measurements still hold. Status words inside the experiment file describe that earlier baseline, not the live crosswalk.
           </div>
 
           <h5>Question</h5>
@@ -799,7 +806,7 @@
             Historical experiment baseline, December 26, 2026, before the S69 promotion: Wave 1 Rev 2A, 174 records, 147 mapped records with 252 reviewed CRE links, and 27 unmapped_no_cre_fit records. In that historical file, all 252 links were review_status "proposed", with verified_by and verified_on null. The experiment metrics on this page are the original measurements against this baseline and are unchanged.
           </p>
           <p class="s70-copy">
-            Comparison with the live export: the 252 (source_id, cre_id) pairs in Rev 2A, with their relation_type, match_method, and shared-standard anchors, are identical to the 252 verified links in live dataset version 1.1.0, and the 27 unmapped_no_cre_fit records are the same. The live export therefore does not change the historical metrics. If a future wave changes the reference links, the retrieval experiment must be rerun.
+            Comparison with the live export: the 252 (source_id, cre_id) pairs in Rev 2A, with their relation_type, match_method, and shared-standard anchors, are identical to the 252 verified links in live dataset version 1.2.0, and the 27 Wave 1 unmapped_no_cre_fit records are the same. The live Wave 2 proposed links are not part of that historical reference set. If a future change alters the Wave 1 reference links, the retrieval experiment must be rerun.
           </p>
           <p class="s70-copy">
             Results are broken down by all Wave 1 records, the 41 common controls, and the 133 priority obligations.
@@ -1028,14 +1035,14 @@
             To measure bridges, the historical experiment copied the snapshot to scratch space, promoted all 252 Wave 1 Rev 2A links to verified in that copy only, and ran the repository builder and validator. Builder exit 0, builder check exit 0, validator exit 0. Scratch coverage: 147 verified, 27 unmapped_no_cre_fit, 339 unmapped_pending_review. This is a historical simulation run on December 26, 2026, before S69 merged. It is not a sign-off, and the Rev 2A file was not changed. Scratch verifier fields were measurement placeholders only. They are not the live verifier.
           </p>
           <p class="s70-copy">
-            Version note: the historical scratch output carries dataset_version 1.0.0 even though the scratch decisions file says 1.1.0. Keep this 1.0.0 simulation separate from the live 1.1.0 export. Live 1.1.0 has the same 785 distinct bridge tuples across 19 standards. Bridge counts do not depend on the version string.
+            Version note: the historical scratch output carries dataset_version 1.0.0 even though the scratch decisions file says 1.1.0. Keep this 1.0.0 simulation separate from the live 1.2.0 export. Live 1.2.0 has the same 785 distinct bridge tuples across 19 standards, because derived bridges use verified mappings only. Bridge counts do not depend on the version string.
           </p>
           <p class="s70-copy">
             A bridge is a distinct (cre_id, standard_name, standard_section_id) tuple, which is how coverage_summary counts them. Because the same CRE can be linked from several records, the sum of per-record bridge rows is larger. Bridges are derived from verified mappings only.
           </p>
           <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-summary-caption">
             <table id="bridge-summary" class="tier-table s70-table">
-              <caption id="bridge-summary-caption">Derived standard bridges (historical scratch, matching live 1.1.0)</caption>
+              <caption id="bridge-summary-caption">Derived standard bridges (historical scratch, matching live 1.2.0 verified bridges)</caption>
               <thead>
                 <tr>
                   <th scope="col">Measure</th>
@@ -1096,10 +1103,10 @@
           <section id="limitations" class="s70-section-anchor" data-llm="limitations">
         <h4 class="section__title">Limitations and scope</h4>
         <ul class="cite-list">
-          <li>Scope: Wave 1 covers 174 of 513 records (33.92%). Wave 2 holds 339 records (66.08%): 286 sector controls and 53 obligations (NIST SP 800-171 15, OMB M-25-21 15, OMB M-25-22 14, ONC HTI-1 9). No Wave 2 result is claimed.</li>
-          <li>Review status: in live dataset version 1.1.0, all 252 Wave 1 links are verified, with verified_by "Research Lead" and verified_on "2026-12-26", and 0 links are proposed. Owner approval (Bill Stout sign-off and the pull request #524 merge) is stated separately. If any future record or link is proposed, the page must label it "Proposed - unverified".</li>
+          <li>Scope: Wave 1 covers 174 of 513 records (33.92%). Wave 2 holds 339 records (66.08%): 286 sector controls and 53 obligations (NIST SP 800-171 15, OMB M-25-21 15, OMB M-25-22 14, ONC HTI-1 9). Live dataset 1.2.0 records Wave 2 decisions as proposed, unverified links, except the three HTI-5 removed obligations, which stay awaiting review.</li>
+          <li>Review status: in live dataset version 1.2.0, all 252 Wave 1 links are verified, with verified_by "Research Lead" and verified_on "2026-12-26". Wave 2 adds 508 proposed links across 297 records. Those proposed links are labeled Proposed - unverified and are not yet verified. Owner approval (Bill Stout sign-off of the Wave 1 promotion and the pull request #524 merge) is stated separately from Wave 2 proposal status.</li>
           <li>Zero exact links: no Wave 1 link is relation_type exact. All 12 Rev 1 exact proposals were downgraded by GPT-6 because the subject, operation, or population differed. Legal and governance obligations and AI-specific controls rarely match a general application-security CRE with the same scope, so most links are related.</li>
-          <li>Reference set: the experiment was measured against the historical Rev 2A proposal baseline (December 26, 2026, before the S69 promotion). Rev 2 checked that the reference links are unchanged in live 1.1.0. If a future wave changes the reference links, the experiment must be rerun.</li>
+          <li>Reference set: the experiment was measured against the historical Rev 2A proposal baseline (December 26, 2026, before the S69 promotion). The 252 Wave 1 reference links are unchanged in live 1.2.0. If a future change alters those Wave 1 reference links, the experiment must be rerun.</li>
           <li>Lexical scope: the stored queue holds lexical candidates only for records without anchors. System B reports that stored behavior, and System B2 reports lexical retrieval on every record.</li>
           <li>Snapshot drift: results are pinned to OpenCRE v3.0.4, snapshot 2026-12-26. A newer snapshot triggers a reviewed re-check of every live mapping. A CRE or standard pointer removed upstream is archived in retired_mappings and never shown as a current link.</li>
           <li>Regulatory lifecycle: sec-pda-conflicts.investor-interest is deprecated and is never displayed as current. <strong>Removed obligations under the Health Data, Technology, and Interoperability final rule (HTI-5).</strong> This dataset includes three historical obligations, onc-hti-1.b11-iv, onc-hti-1.b11-v, and onc-hti-1.b11-vi. The final rule HTI-5, published at volume 91 of the Federal Register, page 67916 (91 FR 67916), removed these requirements effective December 28, 2026. They are superseded and are not current obligations.</li>
@@ -1117,12 +1124,12 @@
           <h5>Full crosswalk (JSON)</h5>
             <p class="s70-file"><code class="s80-breakable">/export/roca-opencre-crosswalk.json</code></p>
             <p class="s70-file-meta">
-              <span data-s80-bytes="export/roca-opencre-crosswalk.json">996829 bytes</span>. SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/roca-opencre-crosswalk.json">496298a20a7bc40751a8bd35de63b975b9062979f687b5d4a2ca9f61a13f0718</code>
+              <span data-s80-bytes="export/roca-opencre-crosswalk.json">1374066 bytes</span>. SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/roca-opencre-crosswalk.json">0f2ada55f8dcd0293670d3c8d7d5853ae4d21f07e3b4d2f16424350503c339af</code>
             </p>
           <h5>Flat crosswalk table (CSV)</h5>
             <p class="s70-file"><code class="s80-breakable">/export/roca-opencre-crosswalk.csv</code></p>
             <p class="s70-file-meta">
-              <span data-s80-bytes="export/roca-opencre-crosswalk.csv">106461 bytes</span>. SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/roca-opencre-crosswalk.csv">dc2abae53d2a77860e432a7d4daf0774221d3009cf7d022f93ac2808a42a1661</code>
+              <span data-s80-bytes="export/roca-opencre-crosswalk.csv">180178 bytes</span>. SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/roca-opencre-crosswalk.csv">e823d539fa9e66c72b57fde21c8cf45d10ebd4bf91ced2924dabd86de21d540d</code>
             </p>
             <p class="s70-copy">When a link has several anchors, anchor_standard_names, anchor_section_ids, and via_controls list them in the same order. A missing value leaves an empty position, so the lists stay aligned.</p>
           <h5>Retrieval experiment metrics (JSON)</h5>
@@ -1133,7 +1140,7 @@
             <p class="s70-copy">Status words in this file describe the Rev 2A baseline before S69.</p>
           <h4>Related files</h4>
         <ul class="s70-related">
-          <li><a href="/data/roca-opencre-mappings.json">/data/roca-opencre-mappings.json</a>: canonical reviewed decisions, live dataset 1.1.0.</li>
+          <li><a href="/data/roca-opencre-mappings.json">/data/roca-opencre-mappings.json</a>: canonical reviewed decisions, live dataset 1.2.0. Wave 2 links in this file are proposed and not yet verified.</li>
           <li><a href="/schemas/roca-opencre-mappings.schema.json">/schemas/roca-opencre-mappings.schema.json</a>: decisions schema.</li>
           <li><a href="/export/opencre-compact.json">/export/opencre-compact.json</a> and <a href="/export/opencre-enriched.json">/export/opencre-enriched.json</a>: pinned CC0 OpenCRE catalogs.</li>
           <li><a href="/export/opencre-srf.json">/export/opencre-srf.json</a> and <a href="/export/opencre-srf.csv">/export/opencre-srf.csv</a>: the separate CoSAI SRF structural binding, unchanged.</li>
@@ -1142,8 +1149,8 @@
             <h4>Supporting files</h4>
             <ul class="s70-related">
               <li><code class="s80-breakable">/data/roca-opencre-mappings.json</code>:
-                <span data-s80-bytes="data/roca-opencre-mappings.json">203290 bytes</span> bytes.
-                SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="data/roca-opencre-mappings.json">4114ef89ee0a2f67763e35d5db06c059549f710adcbb2ec0dfa2bb636c5b3754</code></li>
+                <span data-s80-bytes="data/roca-opencre-mappings.json">591167 bytes</span> bytes.
+                SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="data/roca-opencre-mappings.json">7b48691d174ddf1f1cdab9dd6a993aa75a5080c21e8a0a751dac3abdbaba6234</code></li>
               <li><code class="s80-breakable">/export/opencre-compact.json</code>:
                 <span data-s80-bytes="export/opencre-compact.json">110847 bytes</span> bytes.
                 SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/opencre-compact.json">7aac916ffd3694850ccfac2bf00a406650069b0a02ee2d17cb50194467c43c35</code></li>
@@ -1167,8 +1174,8 @@
         <h4 class="section__title">Check the published data</h4>
         <ol class="s70-steps">
           <li>Download <a href="/export/roca-opencre-crosswalk.json">/export/roca-opencre-crosswalk.json</a>.</li>
-          <li>Confirm dataset_version is 1.1.0 and there are 513 records.</li>
-          <li>Confirm coverage_summary.by_status reads verified 147, proposed 0, unmapped_no_cre_fit 27, unmapped_pending_review 339.</li>
+          <li>Confirm dataset_version is 1.2.0 and there are 513 records.</li>
+          <li>Confirm coverage_summary.by_status reads verified 147, proposed 297, unmapped_no_cre_fit 66, unmapped_pending_review 3.</li>
           <li>Download <a href="/export/roca-opencre-retrieval-experiment.json">/export/roca-opencre-retrieval-experiment.json</a> and compare its aggregate result rows with the tables on this page.</li>
         </ol>
       </section>

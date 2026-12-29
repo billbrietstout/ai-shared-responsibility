@@ -225,14 +225,16 @@ async function runPage(browser, origin, spec) {
     const el = document.querySelector(sel);
     return {
       search: location.search,
+      hash: location.hash,
       href: location.href,
       value: el ? el.value : ""
     };
   }, spec.input);
   check(spec.name + " incoming q prefills the box", stripped.value.indexOf(PHRASE) !== -1, stripped.value);
   check(spec.name + " incoming q is removed from location.search", stripped.search.indexOf("q=") === -1 && stripped.search.indexOf(PHRASE) === -1, stripped.search);
+  check(spec.name + " incoming q is not written to the fragment", stripped.hash.indexOf(PHRASE) === -1 && stripped.hash.indexOf("q=") === -1, stripped.hash);
   if (spec.path.indexOf("nist-ai-rmf") === -1 && spec.path.indexOf("attack-inventory") === -1) {
-    check(spec.name + " keeps non-typed scope=all", /(?:^|[?&])scope=all(?:&|$)/.test(stripped.search), stripped.search);
+    check(spec.name + " keeps non-typed scope=all", /(?:^|[?&#]|state=)scope=all(?:&|$)/.test(stripped.search + stripped.hash), stripped.search + stripped.hash);
   }
 
   await page.close();

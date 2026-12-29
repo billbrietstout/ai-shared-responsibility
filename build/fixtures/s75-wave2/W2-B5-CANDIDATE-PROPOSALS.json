@@ -1,0 +1,1009 @@
+{
+  "dataset": "roca-opencre-mappings",
+  "dataset_version": "1.1.0",
+  "schema_version": "1.0.0",
+  "changelog": [
+    {
+      "date": "2026-12-26",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "S75 Wave 2 Batch 5 (W2-B5, manufacturing, 45 controls) proposed decisions, handoff only and not committed. 41 mapped, 4 unmapped_no_cre_fit, 60 links. Every link is proposed with verified_by and verified_on null, pending Research Lead verification and owner sign-off. Regulation (EU) 2023/1230 (EU Machinery Regulation) applies from January 20, 2027. SRF-L3-VAL-002 and SRF-L3-VAL-006 have only an AI Controls Matrix candidate, so their links carry empty shared_standards. The LLM03 anchor on SRF-L5-DES-008 is dropped as weak in meaning."
+    },
+    {
+      "date": "2026-12-28",
+      "version": "1.1.0",
+      "change_type": "patch",
+      "summary": "Applied Research Lead verification edits M1 and L1 (PASS WITH EDITS). M1: srf.control.manufacturing.SRF-L1-DES-008 changed from unmapped_no_cre_fit to mapped, with one proposed related curated_semantic link to CRE 307-242 (Security risk assessment) and empty shared_standards; its decision_note was removed. L1: the first rationale sentence of the srf.control.manufacturing.SRF-L2-OPS-008 link to CRE 820-878 was revised to state that the control requires comparing actual data egress to cloud AI services against an approved data flow register; the link is otherwise unchanged. After these edits the 45 W2-B5 records are 42 mapped and 3 unmapped_no_cre_fit, with 61 proposed links. Every link is proposed with verified_by and verified_on null."
+    }
+  ],
+  "decisions": [
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-CHG-009",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "424-242",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented and tested decommission procedure for AI systems, including data deletion and evidence retention. The CRE covers Decommissioning. Retiring a system in a controlled way is the shared activity. Safe state transitions, safety interlock preservation and EU database de-registration fall outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-CHG-010",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "112-648",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an OT change management policy for AI systems with re-validation triggers, rollback tests and a change record format. The CRE covers Change management. Controlled, recorded change to a system is the shared activity, applied here to AI systems only. Production freeze windows and safety re-validation are plant specific.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires classification of each AI system by EU AI Act risk tier and registration of high-risk systems. The CRE covers AI compliance management. Tracking and meeting AI regulatory duties is the shared activity. The registry fields and the registration filing are legal duties beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "013-021",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an AI governance committee with named OT, safety, compliance and operations members that meets quarterly and approves high-risk deployments. The CRE covers Roles and responsibilities. Assigning defined responsibilities for security relevant decisions is the shared activity. Safety representation and meeting cadence are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "287-823",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a current inventory of all AI use cases with operating model, risk class, owner and status. The CRE covers Asset management. Keeping and reviewing an inventory is the shared activity, limited here to AI use cases.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a procurement policy for third-party AI systems with supplier contract duties and supply chain risk assessment. The CRE covers Supply chain management. Setting security conditions on suppliers is the shared activity. Declarations of conformity and regulatory documentation are legal duties beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "881-234",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires supplier evidence such as model cards, artifact signing and vulnerability disclosure for embedded or resold models. The CRE covers AI supply chain management. Managing risk in the AI supply chain is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-DES-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "307-242",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a fundamental rights impact assessment before putting a covered high-risk AI system into service, addressing rights at risk, affected populations, safeguards and monitoring. The CRE covers Security risk assessment. Assessing risks and safeguards before use is the shared activity. The control assesses effects on people's rights rather than security threats, so the topics overlap but neither contains the other.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-OPS-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "463-577",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a tested serious incident reporting plan for high-risk AI systems with triggers, a reporter and a regulator deadline. The CRE covers Incident response. Preparing and exercising the handling of incidents is the shared activity, limited here to reporting serious AI incidents.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-OPS-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a post-market monitoring plan with performance metrics, collection method and escalation thresholds for each high-risk AI system. The CRE covers AI model performance validation. Checking model performance in operation is the shared activity. Market withdrawal and corrective action duties are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L1-VAL-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a managed conformity assessment route and status for each high-risk AI system in a master register. The CRE covers AI compliance management. Managing AI compliance obligations is the shared activity. Notified body engagement is a legal procedure beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L2-DES-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "423-055",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented source, quality specification and chain of custody for sensor and historian data used by AI. The CRE covers Data supply chain management. Knowing and controlling where AI data comes from is the shared activity. Operational licensing and sampling specifications are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L2-DES-002",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control requires a contractual or operational right to use plant production data for model training. It is a legal authorization duty, and no CRE in the pinned catalog covers it.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "273-600",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires that AI training data leave OT zones only through approved and logged conduits. The CRE covers Segregate components of differing trust levels. Separating zones of differing trust and controlling what crosses them is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "820-878",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented and verified conduit for each data traversal between OT and IT or cloud networks. The CRE covers Document all trust boundaries and significant data flows. Documenting trust boundaries and data flows is the shared activity. Per traversal audit logging goes beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires statistical monitoring of input data drift with alert thresholds and investigation. The CRE covers AI model performance validation. Watching for conditions that degrade model performance in operation is the shared activity. The control measures input distributions rather than model output quality.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "342-641",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires anomaly detection on process variable inputs to catch adversarial manipulation or sensor spoofing, with alerts and logging. The CRE covers Anomalous AI input handling. Detecting abnormal model input is the shared activity, limited here to OT process inputs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "703-813",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires logged and investigated detection events on OT AI inputs. The CRE covers Monitor inference. Monitoring model use for signs of attack is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "148-420",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires tamper-evident storage and at least six months retention of AI decision logs. The CRE covers Log integrity. Protecting log records against alteration is the shared activity. The retention period and record contents follow the EU AI Act.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "842-876",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires automated logs of AI inputs, outputs, time and acting operator. The CRE covers Logging and error handling. Recording system events for later review is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L2-OPS-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "058-083",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires monthly automated comparison of plant data egress against the approved data flow register, with reporting of undocumented egress. The CRE covers Monitoring. Monitoring for unapproved activity is the shared activity, limited here to plant data egress to cloud AI services.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "820-878",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires comparing actual data egress to cloud AI services against an approved data flow register. The CRE covers Document all trust boundaries and significant data flows. Documenting significant data flows is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L2-VAL-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a training data bias assessment with identified gaps and mitigations before deployment of consequential AI. The CRE covers AI model performance validation. Testing for unwanted model bias is a shared activity. The control assesses the data before deployment rather than validating model output over time.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "041-188",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires evaluation of how well training data represents relevant subgroups. The CRE covers Data quality control. Controlling the quality of training data is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-OPS-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an affirmative and logged operator confirmation before safety-critical AI output is acted on. The CRE covers Human AI oversight. Human oversight of AI actions is the shared activity, limited here to safety-critical outputs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-OPS-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "220-442",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a version-controlled and runtime-enforced task boundary limiting what actions and plant states an autonomous agent may command. The CRE covers Model action privilege minimization. Limiting the actions a model can take is the shared activity. Alerts and abort conditions extend beyond privilege limits.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "202-604",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an alert and operator intervention when an agent attempts to exceed its authority. The CRE covers Human AI oversight. Human intervention on AI behaviour is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-OPS-009",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "686-110",
+          "relation_type": "broader",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01 (Prompt Injection)"
+            }
+          ],
+          "rationale": "The control requires input validation and detection of direct and indirect prompt injection, with logging and investigation. The CRE covers Direct prompt injection. Defending against direct injection through user input is the shared activity. The control also covers indirect injection.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "012-625",
+          "relation_type": "broader",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM01:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM01 (Prompt Injection)"
+            }
+          ],
+          "rationale": "The control requires detection of prompt injection through retrieved documents and data feeds as well as user input. The CRE covers Indirect prompt injection. Defending against indirect injection is the shared activity. The control also covers direct injection.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "843-475",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires input validation and prompt injection detection on AI assistants. The CRE covers Prompt injection I/O handling. Handling prompt injection at the model interface is the shared activity. The control text does not set output handling duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-OPS-010",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "810-884",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an explanation of AI-assisted quality and safety decisions in the operator interface on request. The CRE covers AI user transparency. Giving users information about how AI affects a decision is the shared activity. Offline availability and depth of explanation are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires complete and retained technical documentation of the AI system before market placement. The CRE covers Technical system documentation. Documenting system design and testing is the shared activity. The Annex IV contents and ten year retention are legal duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a documented test plan and results covering normal, out-of-range, degraded and failure behaviour before safety-critical deployment. The CRE covers AI model performance validation. Validating model behaviour against expected performance is the shared activity. Process safety failure mode analysis is outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-004",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control verifies by test that AI output cannot override or suppress a safety instrumented system or interlock. It is a functional safety duty, and no CRE in the pinned catalog covers it. The EU Machinery Regulation, cited by this control, applies from January 20, 2027.",
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires completion and recording of the applicable conformity assessment before market placement. The CRE covers AI compliance management. Demonstrating AI compliance with requirements is the shared activity. The assessment procedures and declaration of conformity are legal duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires factory and site acceptance tests that cover AI failure modes, edge-of-envelope inputs and override behaviour. The CRE covers AI model performance validation. Validating model behaviour before use is the shared activity. Machinery commissioning is outside the CRE. The EU Machinery Regulation cited by this control applies from January 20, 2027.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L3-VAL-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "202-604",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a tested operator override that rejects AI output and works without network connectivity. The CRE covers Human AI oversight. Keeping a human able to override AI output is the shared activity, limited here to the override path.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-CHG-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "112-648",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a change record, safety impact assessment and rollback check for each OT AI patch. The CRE covers Change management. Controlled change is the shared activity, limited here to OT AI updates.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "007-274",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires governed patching of AI systems in OT zones. The CRE covers Patching and updating system components. Applying patches and updates to system components is the shared activity. The control governs how patches are approved rather than how quickly they are applied.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-DES-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "273-600",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires assignment of AI systems to reviewed security zones with documented conduits. The CRE covers Segregate components of differing trust levels. Segregating components by trust level is the shared activity, limited here to OT AI zones.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "820-878",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented conduits with security level, protocol and data flow direction. The CRE covers Document all trust boundaries and significant data flows. Documenting trust boundaries and data flows is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-DES-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "233-748",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a hardware security baseline for OT edge AI hosts, verified by configuration audit, with recorded deviations. The CRE covers Configuration hardening. Hardening configuration to a defined baseline is the shared activity. Firmware signing, secure boot and physical port restrictions reach the hardware level.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-DES-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "863-521",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an AI bill of materials covering software, frameworks, model artifacts and libraries, updated with each change. The CRE covers Maintain/manage inventory of third party components. Maintaining an inventory of third party components is the shared activity. Model artifacts and supplier identification extend the scope.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires identified suppliers for every third party entry in the AI bill of materials. The CRE covers AI model supply chain management. Managing the AI model supply chain is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "515-021",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires an air gap or approved conduit for safety-critical OT AI, with alerts on unapproved connections. The CRE covers Sandbox, containerize and/or isolate applications at the network level. Isolating applications at the network level is the shared activity, limited here to safety-critical OT AI.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "273-600",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a prohibition on unapproved connections from safety-critical zones to other networks. The CRE covers Segregate components of differing trust levels. Separating components of differing trust is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "058-083",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires security event or anomaly detection coverage of OT zones that host AI, validated quarterly. The CRE covers Monitoring. Security monitoring is the shared activity, limited here to OT zones with AI.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-006",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "524-446",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires multi factor authentication and a change or maintenance record for remote OT AI sessions, with session logging. The CRE covers Mandate using multi factor authentication. Mandating multi factor authentication is the shared activity. Session authorization and monthly log review go beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "201-246",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires multi factor authentication for remote maintenance, diagnostics and updates. The CRE covers Use multifactor authentication on administrative interfaces. Strong authentication of privileged access is the shared activity. The CRE addresses administrative interfaces in applications.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "527-034",
+          "relation_type": "broader",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires encryption of AI data in transit between components, with a risk accepted alternative for constrained OT links. The CRE covers Protect communication between application components. Protecting communication between components is the shared activity. The documented exception process goes beyond the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "228-551",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires TLS version 1.2 or later for IT side AI communications. The CRE covers TLS. Use of TLS is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L4-OPS-009",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "240-464",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a monitored availability target for critical path AI with defined degraded mode behaviour and escalation. The CRE covers Contingency planning. Planning how operations continue when a system is unavailable is the shared activity. Service level targets are a supplier performance duty outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L5-CHG-003",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "112-648",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a change record and re-validation decision before every model version change. The CRE covers Change management. Controlled and recorded change is the shared activity, limited here to model versions.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L5-DES-005",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "701-654",
+          "relation_type": "related",
+          "match_method": "hybrid",
+          "shared_standards": [
+            {
+              "standard_name": "OWASP Top10 for LLM",
+              "standard_section_id": "LLM03:2025",
+              "site_mapping_key": "owasp_llm",
+              "site_citation": "LLM03 (Supply Chain)"
+            }
+          ],
+          "rationale": "The control requires a bill of AI materials and verified digital signatures for model artifacts before deployment. The CRE covers Supply-chain model poisoning. Guarding against tampered or poisoned models from the supply chain is the shared activity. Signing does not detect poisoning introduced before the supplier signs.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires listed model architecture, base weights and fine-tuning data provenance for each artifact. The CRE covers AI model supply chain management. Managing the AI model supply chain is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "171-222",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires signature verification of model artifacts before deployment to OT or product environments. The CRE covers Check binary integrity before deployment. Checking integrity before deployment is the shared activity. The CRE addresses application binaries rather than model artifacts.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L5-DES-007",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "847-247",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires documented model export formats and a migration path before contract signature. The CRE covers Interoperability and portability policy and procedures. Planning for portability is the shared activity, limited here to AI models.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L5-DES-008",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "613-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires due diligence on a model supplier, reviewed and retained before contract signature. The CRE covers Supply chain management. Assessing supplier risk before acquisition is the shared activity. Financial stability and export control reviews are outside the CRE.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "852-770",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a supply chain risk assessment of the supplier of an OT edge or product embedded model. The CRE covers AI model supply chain management. Managing the AI model supply chain is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L5-OPS-002",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "547-824",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires monitoring for model drift and performance degradation with alerts and investigation. The CRE covers AI model performance validation. Continuous validation of model performance is the shared activity, limited here to drift and degradation.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L5-OPS-004",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "732-148",
+          "relation_type": "narrower",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a published vulnerability disclosure timeline with patch availability by severity for AI model components. The CRE covers Vulnerability management. Handling reported vulnerabilities on defined timelines is the shared activity, limited here to model supplier duties.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L5-VAL-001",
+      "decision": "mapped",
+      "mappings": [
+        {
+          "cre_id": "820-877",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires a complete supplier technical file with technical documentation and training information. The CRE covers Technical system documentation. Documenting the system is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        },
+        {
+          "cre_id": "646-285",
+          "relation_type": "related",
+          "match_method": "curated_semantic",
+          "shared_standards": [],
+          "rationale": "The control requires verified supplier declaration of conformity and assessment record before market placement. The CRE covers AI compliance management. Evidencing AI compliance is the shared activity.",
+          "review_status": "proposed",
+          "verified_by": null,
+          "verified_on": null
+        }
+      ],
+      "provenance": "site_synthesized"
+    },
+    {
+      "source_type": "control",
+      "source_id": "srf.control.manufacturing.SRF-L5-VAL-006",
+      "decision": "unmapped_no_cre_fit",
+      "decision_note": "The control is functional safety validation of AI in a safety instrumented system to the required safety integrity level under IEC 61508. No CRE in the pinned catalog covers functional safety. The EU Machinery Regulation, cited by this control, applies from January 20, 2027.",
+      "provenance": "site_synthesized"
+    }
+  ]
+}

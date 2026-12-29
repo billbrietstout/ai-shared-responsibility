@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Operating Models | AI Shared Responsibility</title>
     <meta
@@ -463,19 +464,23 @@
       }
 
       function modelFromLocation(data) {
-        const params = new URLSearchParams(location.search);
-        const fromQuery = params.get("model");
+        const params = window.SrfUrlState && window.SrfUrlState.params
+          ? window.SrfUrlState.params()
+          : new URLSearchParams();
+        const fromState = params.get("model");
         const hash = (location.hash || "").replace(/^#/, "");
-        const candidate = fromQuery || hash || data.models[0].id;
+        const fromHash = data.models.find((m) => m.id === hash) ? hash : "";
+        const candidate = fromState || fromHash || data.models[0].id;
         if (data.models.find((m) => m.id === candidate)) return candidate;
         return data.models[0].id;
       }
 
       function setLocation(modelId) {
-        const url = new URL(location.href);
-        url.searchParams.set("model", modelId);
-        url.hash = modelId;
-        history.replaceState(null, "", url);
+        if (window.SrfUrlState) {
+          window.SrfUrlState.write({ model: modelId }, { keepSection: true });
+          return;
+        }
+        history.replaceState(null, "", location.pathname + "#" + modelId);
       }
 
       async function init() {
@@ -522,13 +527,16 @@
           root.classList.remove("root--loading");
         }
 
-        window.addEventListener("hashchange", () => {
+        function onStateNav() {
           const next = modelFromLocation(data);
           if (next !== active) {
             active = next;
             render();
           }
-        });
+        }
+        window.addEventListener("hashchange", onStateNav);
+        window.addEventListener("popstate", onStateNav);
+        window.addEventListener("srfurlstate", onStateNav);
 
         setLocation(active);
         render();
