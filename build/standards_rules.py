@@ -336,6 +336,47 @@ HTI5_D1 = [
 ]
 HTI5_REMAINING = ["SRF-L1-DEV-002", "SRF-L1-HOR-003", "SRF-L3-DEV-001"]
 HTI5_ALL_ELEVEN = HTI5_REMOVED + HTI5_D1
+HTI5_DELAYED_DATE = "2027-01-01"
+HTI5_DELAYED_TOKENS = ('170.207(r)',
+ '170.207(s)',
+ '170.299(c)(3)',
+ '170.299(c)(4)',
+ '170.299(p)',
+ '170.315(a)(12)',
+ '170.315(c)(4)',
+ '170.315(e)(3)',
+ '170.315(g)(1)',
+ '170.315(g)(2)',
+ '170.315(g)(7)',
+ '170.315(g)(9)')
+HTI5_D1_LABELS = {'revised': 'Cited paragraph revised effective December 28, 2026 (HTI-5, 91 FR 67916); '
+            'mislocated control mapping deprecated',
+ 'unchanged': 'Cited paragraph (b)(11)(i) unchanged by HTI-5 (91 FR 67916); mislocated '
+              'control mapping deprecated as of December 28, 2026'}
+HTI5_D1_CITATIONS = {'SRF-L2-DEV-001': '\u00a7170.315(b)(11)(iii): Decision support intervention selection; '
+                   'predictive decision support uses data in (iii)(A), Clinical Notes, '
+                   'and Assessment and Plan of Treatment [revised effective December '
+                   '28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11; mislocated '
+                   "paragraph: this control's previous description, training data "
+                   'description, is not covered by (iii); the training data requirements in (iv)(B)(4) were removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11]',
+ 'SRF-L2-DEV-002': '\u00a7170.315(b)(11)(ii): Decision support configuration; identified '
+                   'users configure interventions by role; users provide feedback on evidence-based interventions, and identified users can export that feedback '
+                   '[revised effective December 28, 2026 by ONC HTI-5, 91 FR 67916, '
+                   "Instruction 11; mislocated paragraph: this control's previous "
+                   'description, inclusivity and bias description, is not covered by '
+                   '(ii); the demographic and bias requirements in (iv)(B)(4)(iii) and (iv)(B)(5) were removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11]',
+ 'SRF-L2-VV-002': '\u00a7170.315(b)(11)(ii): Decision support configuration; identified '
+                  'users configure interventions by role; users provide feedback on evidence-based interventions, and identified users can export that feedback '
+                  '[revised effective December 28, 2026 by ONC HTI-5, 91 FR 67916, '
+                  "Instruction 11; mislocated paragraph: this control's previous "
+                  'description, bias description and fairness, is not covered by (ii); the fairness and bias requirements in (iv)(B)(5) were removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11]',
+ 'SRF-L5-DEV-001': '\u00a7170.315(b)(11)(i): Decision support intervention interaction; '
+                   'interventions occur when a user interacts with the technology '
+                   '[unchanged by ONC HTI-5, 91 FR 67916, Instruction 11, effective '
+                   "December 28, 2026; mislocated paragraph: this control's previous "
+                   'description, DSI source attributes disclosure, is not covered by '
+                   '(i); the source attribute requirements in (iv) and (v) were removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11]'}
+
 
 EU_HELD_ARTICLES = {43, 47, 49, 72, 73, 86}
 EU_HELD_ANNEXES = {"VI", "VII"}
@@ -597,6 +638,18 @@ def hti5_state_for(control_id, state_as_of):
     as_of = parse_date(state_as_of)
     removal = parse_date(HTI5_REMOVAL_DATE)
     after = as_of is not None and removal is not None and as_of >= removal
+    if after and control_id in HTI5_D1:
+        fields = {
+            "lifecycle_state": "deprecated",
+            "successor": None,
+            "effective_date": HTI5_REMOVAL_DATE,
+            "effective_date_status": "stated",
+            "instrument_publication_status": "final",
+            "state_label": HTI5_D1_LABELS[
+                "unchanged" if control_id == "SRF-L5-DEV-001" else "revised"
+            ],
+        }
+        return fields, ["locator_unverified", "cites_superseded_content"]
     if control_id in HTI5_REMOVED or control_id in HTI5_D1:
         if after:
             fields = {

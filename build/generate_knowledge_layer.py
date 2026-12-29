@@ -48,6 +48,35 @@ SRF_VERSION = "1.0"
 # Helpers
 # ─────────────────────────────────────────────────────────────────────────────
 
+
+HTI5_REMOVED_MARKER = "Removed effective December 28, 2026 (HTI-5, 91 FR 67916)"
+HTI5_REVISED_MARKER = "Revised effective December 28, 2026 (HTI-5, 91 FR 67916)"
+HTI5_REQUIREMENT_MARKERS = {
+    "onc-hti-1.b11-iv": HTI5_REMOVED_MARKER,
+    "onc-hti-1.b11-v": HTI5_REMOVED_MARKER,
+    "onc-hti-1.b11-vi": HTI5_REMOVED_MARKER,
+    "onc-hti-1.b11-ii": HTI5_REVISED_MARKER,
+    "onc-hti-1.b11-iii": HTI5_REVISED_MARKER,
+}
+
+
+
+def hti5_mark_obligation_source(link):
+    source = link.get("source")
+    req = link.get("requirement")
+    if req not in ("onc-hti-1.b11-iv", "onc-hti-1.b11-v", "onc-hti-1.b11-vi"):
+        return source
+    if not isinstance(source, dict) or "citation" not in source:
+        return source
+    citation = source.get("citation")
+    if not isinstance(citation, str) or HTI5_REMOVED_MARKER in citation:
+        return source
+    marked = dict(source)
+    marked["citation"] = f"{citation} [{HTI5_REMOVED_MARKER}]"
+    return marked
+
+
+
 def load(name):
     with open(os.path.join(DATA, name), encoding="utf-8") as fh:
         return json.load(fh)
@@ -493,7 +522,11 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
         for req in moral.get("requirements", []):
             rid = requirement_id(req["id"])
             instrument = req["instrument"]
-            add_node(rid, f'{req["citation"]}: {req["title"]}', "concept",
+            label = f'{req["citation"]}: {req["title"]}'
+            marker = HTI5_REQUIREMENT_MARKERS.get(req["id"])
+            if marker:
+                label = f"{label} [{marker}]"
+            add_node(rid, label, "concept",
                      req.get("url", f"{SITE}/regulations/"),
                      subtype="requirement")
             nodes[rid]["instrument"] = instrument
@@ -679,7 +712,7 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
                     # edge's own endpoint field.
                     add_edge(tid, "triggers_obligation", req_nid,
                              basis=link.get("basis"),
-                             obligation_source=link.get("source"))
+                             obligation_source=hti5_mark_obligation_source(link))
             # Emit risk_owner only for a labelled legacy summary. The edge
             # name stays risk_owner. status and authoritative say the value
             # is a retained summary, not SRF accountability for an activity.
