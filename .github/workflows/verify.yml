@@ -263,6 +263,16 @@ jobs:
           npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
           PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core node scripts/test_hti5_date_gates.js
 
+      - name: HTI-5 delayed label is text (S86)
+        run: |
+          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core S86_TEST=s86_label_renders_as_text node scripts/test_hti5_date_gates.js
+
+      - name: HTI-5 bad delayed manifest still renders (S86)
+        run: |
+          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core S86_TEST=s86_bad_manifest_still_renders_list node scripts/test_hti5_date_gates.js
+
       - name: Query-string privacy (S71)
         run: |
           python3 build/test_s71_query_privacy.py

@@ -320,18 +320,41 @@
         </span>`;
       }
 
-      function delayedLabelHtml(item, delayed) {
-        if (item.id !== "onc-hti-1" || !delayed) return "";
-        const gates = window.Hti5DateGates;
-        const now = window.__SRF_NOW;
-        const text = gates
-          ? gates.pageText(delayed, now)
-          : (delayed.static_fallback || "");
-        if (!text) return "";
-        return `<p class="hti5-delayed-label" data-hti5-delayed-label>${text}</p>`;
+      function delayedLabelText(delayed) {
+        if (!delayed) return "";
+        try {
+          const gates = window.Hti5DateGates;
+          const now = window.__SRF_NOW;
+          const text = gates
+            ? gates.pageText(delayed, now)
+            : (delayed.static_fallback || "");
+          return text || "";
+        } catch {
+          return delayed.static_fallback || "";
+        }
       }
 
-      function regItem(item, threshold, delayed) {
+      function attachDelayedLabel(rootEl, delayed) {
+        const card = rootEl.querySelector("#reg-onc-hti-1");
+        if (!card) return;
+        let text = "";
+        try {
+          text = delayedLabelText(delayed);
+        } catch {
+          text = (delayed && delayed.static_fallback) || "";
+        }
+        if (!text) return;
+        const p = document.createElement("p");
+        p.className = "hti5-delayed-label";
+        p.setAttribute("data-hti5-delayed-label", "");
+        p.textContent = text;
+        const scope = card.querySelector(".reg-item__scope");
+        if (scope && scope.parentNode) {
+          scope.parentNode.insertBefore(p, scope);
+        }
+      }
+
+      function regItem(item, threshold) {
         const itemDays = itemThreshold(item, threshold);
         const reason = needsVerification(item, itemDays);
         const layers = item.srf_layers.map(layerPill).join(" ");
@@ -358,7 +381,6 @@
                   <span>v${item.version}</span>
                   <span>Published ${item.published}</span>
                 </div>
-                ${delayedLabelHtml(item, delayed)}
                 <p class="reg-item__scope">${item.scope}</p>
                 <div class="reg-item__layers">${layers}</div>
               </div>
@@ -457,7 +479,7 @@
               ${staleCount > 0 ? `&nbsp;&middot;&nbsp; <span style="color:var(--status-warn)">${staleCount} flagged for verification</span>` : ""}
             </p>
             <div class="reg-list" aria-label="Regulations and standards">
-              ${items.length ? items.map((i) => regItem(i, threshold, delayed)).join("") : `<p style="color:var(--slate-600);font-size:var(--text-sm)">No entries match that filter.</p>`}
+              ${items.length ? items.map((i) => regItem(i, threshold)).join("") : `<p style="color:var(--slate-600);font-size:var(--text-sm)">No entries match that filter.</p>`}
             </div>
             <div class="contribute">
               <div>
@@ -480,6 +502,7 @@
           `;
 
           root.classList.remove("is-loading");
+          attachDelayedLabel(root, delayed);
           root.querySelectorAll("a[data-url]").forEach((a) => {
             a.setAttribute("href", a.getAttribute("data-url"));
             a.removeAttribute("data-url");
