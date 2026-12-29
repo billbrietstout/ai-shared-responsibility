@@ -834,6 +834,13 @@ def build_requirement(ctrl, domain, blobs, mk_to_reg, state_as_of, sector_map, p
             sk = reg["source_kind"]
             kind = "regulation" if sk == "binding" else "framework"
             citations = [val]
+            if (
+                domain == "healthcare"
+                and reg["id"] == "onc-hti-1"
+                and cid in rules.HTI5_D1_CITATIONS
+                and rules.parse_date(state_as_of) >= rules.parse_date(rules.HTI5_REMOVAL_DATE)
+            ):
+                citations = [rules.HTI5_D1_CITATIONS[cid]]
             if reg["id"] == "eu-ai-act":
                 citations = rules.split_semicolon_outside_parens(val)
             for citation in citations:
@@ -1370,6 +1377,16 @@ manufacturing (45 controls), healthcare (41 controls), and Tapestry
 Each requirement names the component that is owned and the layer where it sits.
 Responsibility uses Risk, Obligation, Control, Accountable (ROCA).
 
+## Health Data, Technology, and Interoperability (HTI-5) effective dates
+
+The HTI-5 final rule, 91 FR 67916, is effective December 28, 2026, except
+amendatory instructions 7, 10, and 12, which are effective January 1, 2027.
+The delayed instructions remove 45 CFR 170.207(r) and (s); 170.299(c)(3),
+(c)(4), and (p); and 170.315(a)(12), (c)(4), (e)(3), and (g)(1), (2), (7),
+and (9). Those removals are not effective before January 1, 2027.
+The correction at 91 FR 81404 changes neither effective date.
+Source: https://www.federalregister.gov/documents/2026/10/28/2026-21943
+
 ## Release status
 
 `release_status` is `released`. JSON catalogs and the dataset manifest are
@@ -1454,6 +1471,11 @@ and publish dataset version 1.0.0.
   register entry with no registry_entry_mismatch gap
 - Public-sector COSIS pending mappings record the December 11, 2026 NISTIR
   8605 and 8605A initial public drafts; comments close February 12, 2027
+- December 28, 2026: Recorded the Health Data, Technology, and
+  Interoperability (HTI-5) Instruction 11 effective date. Seven control
+  mappings to removed 45 CFR 170.315(b)(11) paragraphs are superseded. Four
+  mislocated mappings are deprecated with corrected citations. Delayed
+  Instructions 7, 10, and 12 remain scheduled for January 1, 2027.
 
 Checklist exception `t1301s4458` applies: proceed without review and
 verification dates and with unverified citations across Waves A, B, and C.

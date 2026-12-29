@@ -179,6 +179,20 @@ CHANGELOG = [
 ]
 
 
+
+HTI5_REMOVED_MARKER = "Removed effective December 28, 2026 (HTI-5, 91 FR 67916)"
+HTI5_REMOVED_OBLIGATIONS = (
+    "onc-hti-1.b11-iv",
+    "onc-hti-1.b11-v",
+    "onc-hti-1.b11-vi",
+)
+
+
+def hti5_removed_obligation(source_id):
+    return source_id in HTI5_REMOVED_OBLIGATIONS
+
+
+
 def repo_path(*parts: str) -> str:
     return os.path.join(ROOT, *parts)
 
@@ -932,13 +946,21 @@ def _validate_record(rec, path, sources, pointer_index, compact_by_id, by_cre) -
         else:
             if source_file != "data/moral-regulatory-hierarchy.json":
                 errors.append(error("E_SOURCE_ID_MISSING", "obligation source_file is wrong", path))
-            if rec.get("source_title") != req["title"]:
+            expected_title = req["title"]
+            if hti5_removed_obligation(source_id):
+                expected_title = f"{req['title']} [{HTI5_REMOVED_MARKER}]"
+            if rec.get("source_title") != expected_title:
                 errors.append(error("E_SOURCE_ID_MISSING", "source_title does not match the obligation title", path))
             instrument = sources["instruments"].get(req["instrument"])
             facts = lifecycle_facts(instrument or {})
             if rec.get("instrument_id") != req["instrument"]:
                 errors.append(error("E_SOURCE_ID_MISSING", "instrument_id does not match the obligation instrument", path))
-            if rec.get("lifecycle_state") != facts["lifecycle_state"] or rec.get("current_obligation") != facts["current_obligation"]:
+            expected_state = facts["lifecycle_state"]
+            expected_current = facts["current_obligation"]
+            if hti5_removed_obligation(source_id):
+                expected_state = "superseded"
+                expected_current = False
+            if rec.get("lifecycle_state") != expected_state or rec.get("current_obligation") != expected_current:
                 errors.append(error("E_LIFECYCLE_STATE_MISMATCH", "lifecycle_state or current_obligation differs from regulations.json", path))
             if rec.get("lifecycle_basis") != facts["lifecycle_basis"]:
                 errors.append(error("E_LIFECYCLE_STATE_MISMATCH", "lifecycle_basis does not copy the regulations.json facts", path))
@@ -1062,6 +1084,10 @@ def build_record(source_type, source_id, source_file, source_title, sources, poi
         record["lifecycle_state"] = facts["lifecycle_state"]
         record["lifecycle_basis"] = facts["lifecycle_basis"]
         record["current_obligation"] = facts["current_obligation"]
+        if hti5_removed_obligation(source_id):
+            record["source_title"] = f"{source_title} [{HTI5_REMOVED_MARKER}]"
+            record["lifecycle_state"] = "superseded"
+            record["current_obligation"] = False
     else:
         record["lifecycle_state"] = "active"
     record["mapping_status"] = mapping_status
