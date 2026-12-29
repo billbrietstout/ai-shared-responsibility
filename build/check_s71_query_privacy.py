@@ -34,13 +34,6 @@ SKIP_PREFIXES = (
     "shared/vendor/",
 )
 
-# Exact paths only. These files mention "?q=" + in tests or pattern strings.
-SKIP_PATHS = (
-    "scripts/test_s71_query_privacy.js",
-    "build/test_s71_query_privacy.py",
-    "build/check_s71_query_privacy.py",
-)
-
 WRITE_PATTERNS = (
     (
         "URLSEARCHPARAMS_SET_Q",
@@ -87,6 +80,21 @@ WRITE_PATTERNS = (
         ),
         "history or location.hash assignment from an input value can put typed text in the fragment",
     ),
+    (
+        "STORAGE_SETITEM_SEARCH",
+        re.compile(
+            r"""(?:local|session)Storage\.setItem\s*\([^;]{0,300}?"""
+            r"""(?:['"]q['"]|(?:query|findInput|searchInput|fText)\.value)"""
+        ),
+        "localStorage or sessionStorage setItem stores typed search text",
+    ),
+    (
+        "HISTORY_STATE_SEARCH",
+        re.compile(
+            r"""history\.(?:pushState|replaceState)\s*\(\s*\{[^}]{0,240}?\b(?:q|query|search)\s*:"""
+        ),
+        "history pushState or replaceState stores typed search text in history state",
+    ),
 )
 
 
@@ -112,8 +120,6 @@ def ext_of(rel):
 
 def should_scan(rel):
     if rel in EXCEPTIONS:
-        return False
-    if rel in SKIP_PATHS:
         return False
     for prefix in SKIP_PREFIXES:
         if rel == prefix.rstrip("/") or rel.startswith(prefix):

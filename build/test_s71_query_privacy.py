@@ -104,6 +104,8 @@ class TestS71Guard(unittest.TestCase):
         self.assertNotIn('next.set("q"', text)
         self.assertIn("writeFilterUrl", text)
         self.assertIn("data-rag-q", text)
+        self.assertNotIn("document.write", text)
+        self.assertIn("textContent", text)
 
     def test_changed_files_have_no_dashes_or_private_paths(self):
         rels = [
@@ -124,16 +126,6 @@ class TestS71Guard(unittest.TestCase):
             self.assertNotIn("\u2013", blob, rel)
             for needle in PRIVATE_PATHS:
                 self.assertNotIn(needle, blob, rel)
-
-    def test_skip_paths_are_exact(self):
-        self.assertEqual(
-            set(s71.SKIP_PATHS),
-            {
-                "scripts/test_s71_query_privacy.js",
-                "build/test_s71_query_privacy.py",
-                "build/check_s71_query_privacy.py",
-            },
-        )
 
     def test_concat_q_in_site_js_still_fails(self):
         td = tempfile.mkdtemp(prefix="s71-site-")
@@ -174,6 +166,72 @@ class TestS71Guard(unittest.TestCase):
             print("PLANTED_VIOLATION_OUTPUT_END")
         finally:
             shutil.rmtree(td, ignore_errors=True)
+
+    def test_planted_localstorage_setitem_fails(self):
+        td = tempfile.mkdtemp(prefix="s71-ls-")
+        try:
+            shared = os.path.join(td, "shared")
+            os.makedirs(shared)
+            with open(os.path.join(shared, "demo.js"), "w", encoding="utf-8") as fh:
+                fh.write('localStorage.setItem("q", query);\n')
+            init_repo(td)
+            code, out = run_checker(td)
+            self.assertEqual(code, 1, out)
+            self.assertIn("STORAGE_SETITEM_SEARCH", out)
+            self.assertIn("shared/demo.js", out)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
+    def test_planted_sessionstorage_setitem_fails(self):
+        td = tempfile.mkdtemp(prefix="s71-ss-")
+        try:
+            shared = os.path.join(td, "shared")
+            os.makedirs(shared)
+            with open(os.path.join(shared, "demo.js"), "w", encoding="utf-8") as fh:
+                fh.write("sessionStorage.setItem('find', findInput.value);\n")
+            init_repo(td)
+            code, out = run_checker(td)
+            self.assertEqual(code, 1, out)
+            self.assertIn("STORAGE_SETITEM_SEARCH", out)
+            self.assertIn("shared/demo.js", out)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
+    def test_planted_history_pushstate_search_fails(self):
+        td = tempfile.mkdtemp(prefix="s71-ps-")
+        try:
+            shared = os.path.join(td, "shared")
+            os.makedirs(shared)
+            with open(os.path.join(shared, "demo.js"), "w", encoding="utf-8") as fh:
+                fh.write('history.pushState({ q: typed }, "", "/page");\n')
+            init_repo(td)
+            code, out = run_checker(td)
+            self.assertEqual(code, 1, out)
+            self.assertIn("HISTORY_STATE_SEARCH", out)
+            self.assertIn("shared/demo.js", out)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
+    def test_planted_history_replacestate_search_fails(self):
+        td = tempfile.mkdtemp(prefix="s71-rs-")
+        try:
+            shared = os.path.join(td, "shared")
+            os.makedirs(shared)
+            with open(os.path.join(shared, "demo.js"), "w", encoding="utf-8") as fh:
+                fh.write('history.replaceState({ query: typed }, "", "/page");\n')
+            init_repo(td)
+            code, out = run_checker(td)
+            self.assertEqual(code, 1, out)
+            self.assertIn("HISTORY_STATE_SEARCH", out)
+            self.assertIn("shared/demo.js", out)
+        finally:
+            shutil.rmtree(td, ignore_errors=True)
+
+    def test_strip_query_replaceState_is_not_flagged(self):
+        with open(os.path.join(REPO, "shared/strip-query-q.js"), encoding="utf-8") as fh:
+            text = fh.read()
+        hits = s71.scan_text("shared/strip-query-q.js", text)
+        self.assertEqual(hits, [])
 
 
 if __name__ == "__main__":

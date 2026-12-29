@@ -214,7 +214,9 @@ async function runPage(browser, origin, spec) {
   check(spec.name + " screenshot written", fs.existsSync(shot), shot);
   console.log("SCREENSHOT " + shot);
 
-  await page.goto(origin + spec.path + "?q=" + encodeURIComponent(PHRASE) + "&scope=all", {
+  const incoming = new URL(spec.path, origin);
+  incoming.search = "q=" + encodeURIComponent(PHRASE) + "&scope=all";
+  await page.goto(incoming.href, {
     waitUntil: "networkidle0",
     timeout: 60000
   });
@@ -233,6 +235,38 @@ async function runPage(browser, origin, spec) {
     check(spec.name + " keeps non-typed scope=all", /(?:^|[?&])scope=all(?:&|$)/.test(stripped.search), stripped.search);
   }
 
+  await page.close();
+}
+
+async function testNistJsonPlainText(browser, origin) {
+  const page = await browser.newPage();
+  await page.setRequestInterception(true);
+  page.on("request", function (req) {
+    const url = req.url();
+    if (isLocal(url, origin)) {
+      req.continue();
+      return;
+    }
+    req.abort().catch(function () {});
+  });
+  const payload = '<img src=x onerror="window.__s71xss=1"><script>window.__s71xss=1</script>';
+  const incoming = new URL("/nist-ai-rmf/", origin);
+  incoming.search = "q=" + encodeURIComponent(payload) + "&format=json";
+  await page.goto(incoming.href, { waitUntil: "networkidle0", timeout: 60000 });
+  await page.waitForSelector("#rag-json-text", { timeout: 30000 });
+  const result = await page.evaluate(function () {
+    return {
+      imgCount: document.querySelectorAll("img").length,
+      scriptCount: document.querySelectorAll("script").length,
+      text: document.documentElement.textContent || "",
+      xssFlag: window.__s71xss === 1
+    };
+  });
+  check("nist json debug creates no img element", result.imgCount === 0, String(result.imgCount));
+  check("nist json debug creates no script element", result.scriptCount === 0, String(result.scriptCount));
+  check("nist json debug shows img markup as text", result.text.indexOf("<img") !== -1, result.text.slice(0, 400));
+  check("nist json debug shows script markup as text", result.text.indexOf("<script>") !== -1, result.text.slice(0, 400));
+  check("nist json debug does not set xss flag", result.xssFlag === false, String(result.xssFlag));
   await page.close();
 }
 
@@ -263,6 +297,7 @@ async function main() {
     for (let i = 0; i < PAGES.length; i += 1) {
       await runPage(browser, origin, PAGES[i]);
     }
+    await testNistJsonPlainText(browser, origin);
   } finally {
     await browser.close();
     server.close();

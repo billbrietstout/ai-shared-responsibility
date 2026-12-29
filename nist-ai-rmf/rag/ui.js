@@ -33,9 +33,11 @@ function highlight(text, qTokens) {
 
 function writePureJson(obj) {
   const text = JSON.stringify(obj, null, 2);
-  document.open();
-  document.write(text);
-  document.close();
+  const pre = document.createElement("pre");
+  pre.id = "rag-json-text";
+  pre.style.cssText = "white-space:pre-wrap;font:13px/1.5 monospace;padding:16px;";
+  pre.textContent = text;
+  document.documentElement.replaceChildren(pre);
 }
 
 function controlChip(c) {
