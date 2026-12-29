@@ -48,7 +48,7 @@ to `main`.
 
 ## Dataset version
 
-- `dataset_version`: `1.0.0`
+- `dataset_version`: `1.1.0`
 - `schema_version`: `0.5.0`
 - 175 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
   19 insurance, 27 public sector, 53 defense, 31 manufacturing, 0 healthcare,

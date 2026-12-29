@@ -1416,7 +1416,7 @@ to `main`.
 
 ## Dataset version
 
-- `dataset_version`: `1.0.0`
+- `dataset_version`: `1.1.0`
 - `schema_version`: `0.5.0`
 - 175 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
   19 insurance, 27 public sector, 53 defense, 31 manufacturing, 0 healthcare,
@@ -1447,6 +1447,16 @@ hold no timestamps or commit hashes, so repeat runs are byte-identical.
 
 def render_dataset_changelog():
     return """# Changelog
+
+## 1.1.0
+
+- December 29, 2026: Recorded date-driven labels for HTI-5 Instructions 7,
+  10, and 12 (`calendar_timezone`, `in_effect_label`, and `static_fallback`).
+  Visitor pages switch from scheduled to removed on January 1, 2027 using
+  the America/Los_Angeles calendar date. Recorded EU Machinery Regulation
+  (EU) 2023/1230 `instrument_last_verified` as 2026-12-29. The January 20,
+  2027 lifecycle switch remains pending. Served manifest fields added in
+  this version.
 
 ## 1.0.0
 
@@ -1480,12 +1490,6 @@ and publish dataset version 1.0.0.
   mappings to removed 45 CFR 170.315(b)(11) paragraphs are superseded. Four
   mislocated mappings are deprecated with corrected citations. Delayed
   Instructions 7, 10, and 12 remain scheduled for January 1, 2027.
-- December 29, 2026: Recorded date-driven labels for HTI-5 Instructions 7,
-  10, and 12 (`calendar_timezone`, `in_effect_label`, and `static_fallback`).
-  Visitor pages switch from scheduled to removed on January 1, 2027 using
-  the America/Los_Angeles calendar date. Recorded EU Machinery Regulation
-  (EU) 2023/1230 `instrument_last_verified` as 2026-12-29. The January 20,
-  2027 lifecycle switch remains pending.
 
 Checklist exception `t1301s4458` applies: proceed without review and
 verification dates and with unverified citations across Waves A, B, and C.
