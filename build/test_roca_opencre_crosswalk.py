@@ -704,6 +704,93 @@ def main() -> int:
                 round_trip_ok = True
     check("CSV anchor lists stay aligned", aligned)
     check("CSV round-trips a 4-anchor record", round_trip_ok and max_anchors == 4, f"max={max_anchors}")
+    import hashlib as hashlib_mod
+    committed_csv_bytes = open(committed_csv_path, "rb").read()
+    check(
+        "committed CSV SHA-256 is unchanged",
+        hashlib_mod.sha256(committed_csv_bytes).hexdigest()
+        == "dc2abae53d2a77860e432a7d4daf0774221d3009cf7d022f93ac2808a42a1661",
+    )
+
+    hostile_payloads = [
+        "=cmd|' /C calc'!A0",
+        "+1+1",
+        "-2+3",
+        "@SUM(1+1)",
+        "\t=1+1",
+        "\r=1+1",
+        " =1+1",
+        "\n=1+1",
+        '=HYPERLINK("http://example.com")',
+    ]
+    hostile_fields = ("source_title", "decision_note", "cre_name", "standard_name")
+
+    def hostile_doc(field, payload):
+        mapping = {
+            "cre_id": "1-2",
+            "cre_name": "ok",
+            "relation_type": "related",
+            "match_method": "curated_semantic",
+            "review_status": "verified",
+            "verified_by": "fixture",
+            "verified_on": "2026-12-01",
+            "shared_standards": [
+                {
+                    "standard_name": "ok",
+                    "standard_section_id": "1",
+                    "via_control": "",
+                }
+            ],
+        }
+        record = {
+            "source_type": "obligation",
+            "source_id": "fixture.1",
+            "source_title": "ok",
+            "instrument_id": "fixture",
+            "lifecycle_state": "current",
+            "mapping_status": "verified",
+            "decision_note": "ok",
+            "mappings": [mapping],
+        }
+        if field == "source_title":
+            record["source_title"] = payload
+        elif field == "decision_note":
+            record["decision_note"] = payload
+        elif field == "cre_name":
+            mapping["cre_name"] = payload
+        elif field == "standard_name":
+            mapping["shared_standards"][0]["standard_name"] = payload
+        return {"records": [record]}
+
+    def cell_still_formula(cell):
+        if cell.startswith("\t") or cell.startswith("\r"):
+            return True
+        stripped = cell.lstrip(" \t\r\n")
+        return bool(stripped) and stripped[0] in "=+-@"
+
+    hostile_clean = True
+    hostile_detail = ""
+    for payload in hostile_payloads:
+        for field in hostile_fields:
+            csv_text = lib.build_crosswalk_csv(hostile_doc(field, payload))
+            rows = list(csv_mod.reader(io_mod.StringIO(csv_text)))
+            for row in rows[1:]:
+                for cell in row:
+                    if cell_still_formula(cell):
+                        hostile_clean = False
+                        hostile_detail = field + " " + repr(payload) + " -> " + repr(cell)
+                        break
+                if not hostile_clean:
+                    break
+            if not hostile_clean:
+                break
+        if not hostile_clean:
+            break
+    check(
+        "CSV formula guard covers hostile payloads in build_crosswalk_csv",
+        hostile_clean,
+        hostile_detail,
+    )
 
     lex = run_cmd(["node", os.path.join(HERE, "test_roca_opencre_lexical.mjs")])
     check("lexical ranking tests pass", lex.returncode == 0, lex.stdout + lex.stderr)
