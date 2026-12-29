@@ -3548,17 +3548,18 @@ async function testS68VisualizationUx(browser, base) {
 }
 
 function liveCrosswalkFacts() {
-  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "export/roca-opencre-crosswalk.json"), "utf8"));
+  const doc = JSON.parse(fs.readFileSync(path.join(ROOT, "data/roca-opencre-map.json"), "utf8"));
   const compact = JSON.parse(fs.readFileSync(path.join(ROOT, "export/opencre-compact.json"), "utf8"));
   const hierarchy = readData("moral-regulatory-hierarchy.json");
   const reqIds = new Set((hierarchy.requirements || []).map((row) => row.id));
   const titles = {};
-  (compact.records || []).forEach((row) => { titles[row.cre_id] = row.title; });
+  (doc.titles || []).forEach((row) => { titles[row.cre_id] = row.title; });
+  const compactTitles = {};
+  (compact.records || []).forEach((row) => { compactTitles[row.cre_id] = row.title; });
   const keys = new Set();
   const facts = {
     dataset: doc.dataset,
     schema: doc.schema_version,
-    datasetVersion: doc.dataset_version,
     records: 0,
     unique: 0,
     controls: 0,
@@ -3575,6 +3576,15 @@ function liveCrosswalkFacts() {
     missingRequirements: [],
     duplicateKeys: 0
   };
+  function named(rec) {
+    if (!rec) return rec;
+    rec.mappings = (rec.verified || []).map((link) => ({
+      cre_id: link.cre_id,
+      relation_type: link.relation_type,
+      cre_name: titles[link.cre_id]
+    }));
+    return rec;
+  }
   (doc.records || []).forEach((rec) => {
     facts.records += 1;
     const key = rec.source_type + "|" + rec.source_id;
@@ -3592,42 +3602,35 @@ function liveCrosswalkFacts() {
     } else if (rec.mapping_status === "unmapped_no_cre_fit") facts.noFit += 1;
     else if (rec.mapping_status === "unmapped_pending_review") facts.pending += 1;
     else if (rec.mapping_status === "proposed") facts.proposed += 1;
-    (rec.mappings || []).forEach((mapping) => {
-      if (mapping.review_status !== "verified") return;
+    (rec.verified || []).forEach((mapping) => {
       facts.verifiedLinks += 1;
       facts.relation[mapping.relation_type] = (facts.relation[mapping.relation_type] || 0) + 1;
-      if (titles[mapping.cre_id] !== mapping.cre_name) facts.titleMismatches.push(mapping.cre_id + ":" + mapping.cre_name);
+      if (compactTitles[mapping.cre_id] !== titles[mapping.cre_id]) {
+        facts.titleMismatches.push(mapping.cre_id + ":" + titles[mapping.cre_id]);
+      }
     });
   });
   facts.unique = keys.size;
-  facts.map11 = (doc.records || []).find((row) => row.source_id === "nist-ai-rmf.map-1-1");
-  facts.comL1001 = (doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L1-001");
-  facts.comL2006 = (doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L2-006");
-  facts.comL1003 = (doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L1-003");
+  facts.map11 = named((doc.records || []).find((row) => row.source_id === "nist-ai-rmf.map-1-1"));
+  facts.comL1001 = named((doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L1-001"));
+  facts.comL2006 = named((doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L2-006"));
+  facts.comL1003 = named((doc.records || []).find((row) => row.source_id === "srf.control.common.SRF-COM-L1-003"));
   return facts;
 }
 
-function envelopeFromRecords(records) {
+function envelopeFromRecords(records, titles) {
   return {
-    dataset: "roca-opencre-crosswalk",
+    dataset: "roca-opencre-map",
     schema_version: "1.0.0",
-    dataset_version: "test",
-    records: records
+    records: records,
+    titles: titles || []
   };
 }
 
 function verifiedMapping(creId, creName, relation) {
   return {
     cre_id: creId,
-    cre_name: creName,
-    cre_provenance: "published_source",
-    relation_type: relation,
-    match_method: "curated_semantic",
-    shared_standards: [],
-    rationale: "synthetic",
-    review_status: "verified",
-    verified_by: "Research Lead",
-    verified_on: "2026-12-26"
+    relation_type: relation
   };
 }
 
@@ -3637,15 +3640,10 @@ function map11Obligation(overrides, mappings) {
   return Object.assign({
     source_type: "obligation",
     source_id: "nist-ai-rmf.map-1-1",
-    source_file: "data/moral-regulatory-hierarchy.json",
-    source_title: "MAP 1.1",
-    instrument_id: "nist-ai-rmf",
     lifecycle_state: "active",
     current_obligation: true,
     mapping_status: "verified",
-    provenance: "site_synthesized",
-    mappings: mappings || [verifiedMapping("307-242", "Security risk assessment", "related")],
-    standard_bridges: []
+    verified: mappings || [verifiedMapping("307-242", "Security risk assessment", "related")]
   }, overrides || {});
 }
 
@@ -3657,26 +3655,27 @@ function compactCatalog(records) {
   return { records: records || [{ cre_id: "307-242", title: "Security risk assessment" }] };
 }
 
-function interceptExportAndCatalog(exportDoc, catalogDoc, catalogStatus) {
+function interceptMap(mapDoc, httpStatus) {
   return (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
-      respondJson(req, exportDoc);
-      return true;
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      if (catalogStatus) {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      if (httpStatus) {
         req.respond({
-          status: catalogStatus,
+          status: httpStatus,
           contentType: "text/plain",
           body: "catalog-missing"
         });
         return true;
       }
-      respondJson(req, catalogDoc);
+      respondJson(req, mapDoc);
       return true;
     }
     return false;
   };
+}
+
+function interceptExportAndCatalog(exportDoc, catalogDoc, catalogStatus) {
+  const doc = catalogDoc === undefined ? exportDoc : Object.assign({}, exportDoc, { titles: catalogDoc });
+  return interceptMap(doc, catalogStatus);
 }
 
 async function openCreUnavailableUi(page) {
@@ -3766,11 +3765,11 @@ async function chainExportSnapshot(page) {
 async function testS81OpenCre(browser, base) {
   console.log("\n## S81 OpenCRE verified links on the Relationship Map");
   const facts = liveCrosswalkFacts();
-  check("A01 live export identity is the pinned crosswalk", facts.dataset === "roca-opencre-crosswalk" && facts.schema === "1.0.0" && facts.datasetVersion === "1.1.0", JSON.stringify({ dataset: facts.dataset, schema: facts.schema, version: facts.datasetVersion }));
+  check("A01 live map identity is the map-only file", facts.dataset === "roca-opencre-map" && facts.schema === "1.0.0", JSON.stringify({ dataset: facts.dataset, schema: facts.schema }));
   check("A01 join counts unique typed keys for every record", facts.records === facts.unique && facts.records === facts.controls + facts.obligations && facts.duplicateKeys === 0, JSON.stringify({ records: facts.records, unique: facts.unique, controls: facts.controls, obligations: facts.obligations }));
   check("A01 every obligation source_id matches the hierarchy", facts.missingRequirements.length === 0, JSON.stringify(facts.missingRequirements.slice(0, 5)));
   check("A01 verified link titles match the compact catalog", facts.titleMismatches.length === 0, JSON.stringify(facts.titleMismatches.slice(0, 5)));
-  check("A01 verified record and link totals are computed from the export", facts.verifiedRecords > 0 && facts.verifiedLinks > 0 && facts.verifiedRecords === facts.verifiedObligations + facts.verifiedControls, JSON.stringify({ records: facts.verifiedRecords, links: facts.verifiedLinks, obligations: facts.verifiedObligations, controls: facts.verifiedControls, pending: facts.pending, noFit: facts.noFit, proposed: facts.proposed }));
+  check("A01 verified record and link totals are computed from the map file", facts.verifiedRecords > 0 && facts.verifiedLinks > 0 && facts.verifiedRecords === facts.verifiedObligations + facts.verifiedControls, JSON.stringify({ records: facts.verifiedRecords, links: facts.verifiedLinks, obligations: facts.verifiedObligations, controls: facts.verifiedControls, pending: facts.pending, noFit: facts.noFit, proposed: facts.proposed }));
 
   const mapQuery = "?type=obligation&node=obligation:nist-ai-rmf.map-1-1&view=list";
   const page = await openPage(browser, base, 1280, 800, mapQuery);
@@ -3984,21 +3983,11 @@ async function testS81OpenCre(browser, base) {
       lifecycle_state: "active",
       mapping_status: "verified",
       provenance: "site_synthesized",
-      mappings: [verifiedMapping("111-111", "Synthetic exact topic", "exact")],
+      verified: [verifiedMapping("111-111", "Synthetic exact topic", "exact")],
       standard_bridges: []
     }
   ];
-  const exactPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L1-001&view=list", (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
-      respondJson(req, envelopeFromRecords(exactRecords));
-      return true;
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      respondJson(req, { records: [{ cre_id: "111-111", title: "Synthetic exact topic" }] });
-      return true;
-    }
-    return false;
-  });
+  const exactPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L1-001&view=list", interceptMap(envelopeFromRecords(exactRecords, { records: [{ cre_id: "111-111", title: "Synthetic exact topic" }] })));
   await waitOpenCre(exactPage, "ready");
   const exactUi = await exactPage.evaluate(() => (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText);
   check("A03 exact relation is synthetic only and labeled Exact", /111-111 Synthetic exact topic/.test(exactUi) && /Exact\. Same requirement topic and scope/.test(exactUi), exactUi.slice(0, 400));
@@ -4015,24 +4004,13 @@ async function testS81OpenCre(browser, base) {
       current_obligation: true,
       mapping_status: "verified",
       provenance: "site_synthesized",
-      mappings: [
-        verifiedMapping("307-242", "Security risk assessment", "related"),
-        proposedMapping("999-001", "Hidden proposed CRE")
+      verified: [
+        verifiedMapping("307-242", "Security risk assessment", "related")
       ],
       standard_bridges: []
     }
   ];
-  const mixedPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
-      respondJson(req, envelopeFromRecords(mixedRecords));
-      return true;
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      respondJson(req, { records: [{ cre_id: "307-242", title: "Security risk assessment" }] });
-      return true;
-    }
-    return false;
-  });
+  const mixedPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptMap(envelopeFromRecords(mixedRecords, compactCatalog())));
   await waitOpenCre(mixedPage, "ready");
   const mixedUi = await mixedPage.evaluate(() => {
     const body = document.body.innerText;
@@ -4055,21 +4033,11 @@ async function testS81OpenCre(browser, base) {
       current_obligation: true,
       mapping_status: "proposed",
       provenance: "site_synthesized",
-      mappings: [proposedMapping("888-777", "Must not appear")],
+      verified: [],
       standard_bridges: []
     }
   ];
-  const proposedPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
-      respondJson(req, envelopeFromRecords(proposedOnly));
-      return true;
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      respondJson(req, { records: [] });
-      return true;
-    }
-    return false;
-  });
+  const proposedPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptMap(envelopeFromRecords(proposedOnly, { records: [] })));
   await waitOpenCre(proposedPage, "ready");
   const proposedUi = await proposedPage.evaluate(() => {
     const body = document.body.innerText + document.body.innerHTML;
@@ -4092,33 +4060,16 @@ async function testS81OpenCre(browser, base) {
       current_obligation: true,
       mapping_status: "verified",
       provenance: "site_synthesized",
-      mappings: [{
+      verified: [{
         cre_id: "307-242",
         cre_name: "<img src=x onerror=alert(1)> javascript:void(0)",
-        cre_provenance: "published_source",
         relation_type: "related",
-        match_method: "curated_semantic",
-        shared_standards: [],
-        rationale: "<script>alert(1)</script>",
-        review_status: "verified",
-        verified_by: "Research Lead",
-        verified_on: "2026-12-26",
         href: "javascript:alert(1)"
       }],
       standard_bridges: []
     }
   ];
-  const hostilePage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
-      respondJson(req, envelopeFromRecords(hostileRecords));
-      return true;
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      respondJson(req, { records: [{ cre_id: "307-242", title: "<img src=x onerror=alert(1)> javascript:void(0)" }] });
-      return true;
-    }
-    return false;
-  });
+  const hostilePage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptMap(envelopeFromRecords(hostileRecords, { records: [{ cre_id: "307-242", title: "<img src=x onerror=alert(1)> javascript:void(0)" }] })));
   await waitOpenCre(hostilePage, "ready");
   const hostileUi = await hostilePage.evaluate(() => {
     const details = document.querySelector("#details-chain .details-opencre");
@@ -4131,7 +4082,7 @@ async function testS81OpenCre(browser, base) {
   await hostilePage.close();
 
   const badPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
       req.respond({ status: 503, contentType: "text/plain", body: "nope" });
       return true;
     }
@@ -4155,28 +4106,19 @@ async function testS81OpenCre(browser, base) {
   badPage.removeAllListeners("request");
   badPage.on("request", (req) => {
     const url = req.url().split("?")[0];
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
       if (!retried) {
         retried = true;
         respondJson(req, envelopeFromRecords([{
           source_type: "obligation",
           source_id: "nist-ai-rmf.map-1-1",
-          source_file: "data/moral-regulatory-hierarchy.json",
-          source_title: "MAP 1.1",
-          instrument_id: "nist-ai-rmf",
           lifecycle_state: "active",
           current_obligation: true,
           mapping_status: "verified",
-          provenance: "site_synthesized",
-          mappings: [verifiedMapping("307-242", "Security risk assessment", "related")],
-          standard_bridges: []
-        }]));
+          verified: [verifiedMapping("307-242", "Security risk assessment", "related")]
+        }], compactCatalog()));
         return;
       }
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      respondJson(req, { records: [{ cre_id: "307-242", title: "Security risk assessment" }] });
-      return;
     }
     req.continue();
   });
@@ -4204,7 +4146,7 @@ async function testS81OpenCre(browser, base) {
       current_obligation: true,
       mapping_status: "verified",
       provenance: "site_synthesized",
-      mappings: [verifiedMapping("307-242", "Security risk assessment", "related")],
+      verified: [verifiedMapping("307-242", "Security risk assessment", "related")],
       standard_bridges: []
     },
     {
@@ -4217,13 +4159,16 @@ async function testS81OpenCre(browser, base) {
       current_obligation: true,
       mapping_status: "verified",
       provenance: "site_synthesized",
-      mappings: [verifiedMapping("428-544", "Security awareness training", "related")],
+      verified: [verifiedMapping("428-544", "Security awareness training", "related")],
       standard_bridges: []
     }
   ];
   const dupPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
-      respondJson(req, envelopeFromRecords(dupRecords));
+    if (url.endsWith("/data/roca-opencre-map.json")) {
+      respondJson(req, envelopeFromRecords(dupRecords, compactCatalog([
+        { cre_id: "307-242", title: "Security risk assessment" },
+        { cre_id: "428-544", title: "Security awareness training" }
+      ])));
       return true;
     }
     return false;
@@ -4248,7 +4193,7 @@ async function testS81OpenCre(browser, base) {
       lifecycle_state: "active",
       mapping_status: "verified",
       provenance: "site_synthesized",
-      mappings: [verifiedMapping("222-333", "Defense only CRE", "related")],
+      verified: [verifiedMapping("222-333", "Defense only CRE", "related")],
       standard_bridges: []
     },
     {
@@ -4259,21 +4204,11 @@ async function testS81OpenCre(browser, base) {
       lifecycle_state: "active",
       mapping_status: "unmapped_pending_review",
       provenance: "site_synthesized",
-      mappings: [],
+      verified: [],
       standard_bridges: []
     }
   ];
-  const reusedPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=defense:SRF-L1-ACQ-001&view=list", (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
-      respondJson(req, envelopeFromRecords(reusedRecords));
-      return true;
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      respondJson(req, { records: [{ cre_id: "222-333", title: "Defense only CRE" }] });
-      return true;
-    }
-    return false;
-  });
+  const reusedPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=defense:SRF-L1-ACQ-001&view=list", interceptMap(envelopeFromRecords(reusedRecords, { records: [{ cre_id: "222-333", title: "Defense only CRE" }] })));
   await waitOpenCre(reusedPage, "ready");
   const reusedUi = await reusedPage.evaluate(() => ({
     slot: (document.querySelector('#chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "",
@@ -4282,17 +4217,7 @@ async function testS81OpenCre(browser, base) {
   check("A06 qualified defense SRF-L1-ACQ-001 joins only its own verified CRE", /1 verified link/.test(reusedUi.slot) && /222-333 Defense only CRE/.test(reusedUi.details), JSON.stringify(reusedUi));
   await reusedPage.close();
 
-  const reusedPublicPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=public-sector:SRF-L1-ACQ-001&view=list", (req, url) => {
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
-      respondJson(req, envelopeFromRecords(reusedRecords));
-      return true;
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      respondJson(req, { records: [{ cre_id: "222-333", title: "Defense only CRE" }] });
-      return true;
-    }
-    return false;
-  });
+  const reusedPublicPage = await openCrosswalkPage(browser, base, 1280, 800, "?type=control&node=public-sector:SRF-L1-ACQ-001&view=list", interceptMap(envelopeFromRecords(reusedRecords, { records: [{ cre_id: "222-333", title: "Defense only CRE" }] })));
   await waitOpenCre(reusedPublicPage, "ready");
   const reusedPublicUi = await reusedPublicPage.evaluate(() => ({
     slot: (document.querySelector('#chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "",
@@ -4353,10 +4278,10 @@ async function testS81OpenCre(browser, base) {
     return {
       empty: v(null).ok,
       missingCatalog: v(payloads.valid, null).ok,
-      schema: v({ dataset: "roca-opencre-crosswalk", schema_version: "9.0.0", records: [] }, emptyTitles).ok,
+      schema: v({ dataset: "roca-opencre-map", schema_version: "9.0.0", records: [] }, emptyTitles).ok,
       unknownRelation: v(payloads.unknownRelation, payloads.titles).ok,
       malformedCre: v(payloads.malformedCre, payloads.titles).ok,
-      okEmpty: v({ dataset: "roca-opencre-crosswalk", schema_version: "1.0.0", records: [] }, emptyTitles).ok,
+      okEmpty: v({ dataset: "roca-opencre-map", schema_version: "1.0.0", records: [] }, emptyTitles).ok,
       okValid: v(payloads.valid, payloads.titles).ok,
       heldReview: v(payloads.heldReview, payloads.titles).ok,
       dupCre: v(payloads.dupCre, payloads.titles).ok,
@@ -4391,8 +4316,8 @@ async function testS81OpenCre(browser, base) {
   check("A12 no extra fetch after a ready page", fetches === 1, String(fetches));
   await parserPage.close();
 
-  const map11Export = envelopeFromRecords([map11Obligation()]);
   const map11Catalog = compactCatalog();
+  const map11Export = envelopeFromRecords([map11Obligation()], map11Catalog);
 
   const heldPage = await openCrosswalkPage(browser, base, 1280, 800, mapQuery, interceptExportAndCatalog(envelopeFromRecords([map11Obligation(null, [patchVerified({ review_status: "held" })])]), map11Catalog));
   const heldUi = await openCreUnavailableUi(heldPage);
@@ -4461,12 +4386,8 @@ async function testS81OpenCre(browser, base) {
   catalog404Page.removeAllListeners("request");
   catalog404Page.on("request", (req) => {
     const url = req.url().split("?")[0];
-    if (url.endsWith("/export/roca-opencre-crosswalk.json")) {
+    if (url.endsWith("/data/roca-opencre-map.json")) {
       respondJson(req, map11Export);
-      return;
-    }
-    if (url.endsWith("/export/opencre-compact.json")) {
-      respondJson(req, map11Catalog);
       return;
     }
     req.continue();
@@ -4519,6 +4440,22 @@ async function testS81OpenCre(browser, base) {
   });
   check("A10 390 px keeps the OpenCRE slot readable without page overflow", /OpenCRE:/.test(phoneUi.slot) && phoneUi.overflow <= 1 && /307-242/.test(phoneUi.details) && phoneUi.labelH >= 24, JSON.stringify(phoneUi));
   await phone.close();
+
+  const reqPage = await browser.newPage();
+  await reqPage.setViewport({ width: 1280, height: 800 });
+  const jsonHits = [];
+  reqPage.on("request", (req) => {
+    let pathname = req.url();
+    try { pathname = new URL(req.url()).pathname; } catch (err) { pathname = req.url().split("?")[0]; }
+    if (/\.json$/.test(pathname)) jsonHits.push(pathname);
+  });
+  await reqPage.goto(base + "/tools/relationship-map/index.html", { waitUntil: "load" });
+  await reqPage.waitForSelector('#map-status[data-ready="true"]', { timeout: 60000 });
+  await waitOpenCre(reqPage);
+  const mapHits = jsonHits.filter((u) => u === "/data/roca-opencre-map.json");
+  const fullHits = jsonHits.filter((u) => u === "/export/roca-opencre-crosswalk.json" || u === "/export/opencre-compact.json");
+  check("map load requests the map-only file and does not request the full export or catalog", mapHits.length === 1 && fullHits.length === 0, JSON.stringify({ jsonHits: jsonHits, mapHits: mapHits, fullHits: fullHits }));
+  await reqPage.close();
 }
 
 async function main() {
