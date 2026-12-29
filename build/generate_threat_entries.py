@@ -87,6 +87,18 @@ SPELLING = (
 _CONTEXT = None
 
 
+
+HTI5_REMOVED_MARKER = "Removed effective December 28, 2026 (HTI-5, 91 FR 67916)"
+HTI5_REVISED_MARKER = "Revised effective December 28, 2026 (HTI-5, 91 FR 67916)"
+HTI5_REQUIREMENT_MARKERS = {
+    "onc-hti-1.b11-iv": HTI5_REMOVED_MARKER,
+    "onc-hti-1.b11-v": HTI5_REMOVED_MARKER,
+    "onc-hti-1.b11-vi": HTI5_REMOVED_MARKER,
+    "onc-hti-1.b11-ii": HTI5_REVISED_MARKER,
+    "onc-hti-1.b11-iii": HTI5_REVISED_MARKER,
+}
+
+
 def fail(message):
     print(message, file=sys.stderr)
     raise SystemExit(1)
@@ -328,6 +340,9 @@ def obligation_line(record, link, ctx):
     citation = req.get("citation") or ""
     title = req.get("title") or ""
     text = f"{short}, {citation}: {title} ({source_label}; {method})"
+    marker = HTI5_REQUIREMENT_MARKERS.get(req_id)
+    if marker:
+        text = f"{text} [{marker}]"
     href = req["url"]
     line = f'<a href="{esc(href, True)}">{esc(text)}</a>'
     note = SCOPE_NOTES.get((record["id"], req_id))

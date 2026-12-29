@@ -119,7 +119,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `Section 2.4: User interface and intended use` -> `FDA TPLC draft guidance, January 2025`
 - Citation state: `45 CFR §164.308(a)(5): Security awareness training` -> `HIPAA Security Rule in force; proposed 2025 update is not final`
 - Citation state: `GOVERN 1.2 (characteristics of trustworthy AI are integrated into organizational policies); GOVERN 2.2 (personnel receive AI risk management training)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(vi): Transparency disclosures [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(vi): Transparency disclosures [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed by HTI-5 effective December 28, 2026 (91 FR 67916)`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, cites_pending_instrument, locator_approximate, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L1-HOR-003: Clinician Override Documentation Policy
@@ -203,7 +203,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `45 CFR §164.514: De-identification standards` -> `HIPAA Privacy Rule in force`
 - Citation state: `§4.2: Risk analysis data` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MAP 4.1 (legal and technology risks of third-party data and software are mapped); MEASURE 2.10 (privacy risk is examined and documented)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(iii): Training data description [mislocated paragraph: (iii) covers selecting interventions; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(iii): Decision support intervention selection; predictive decision support uses data in (iii)(A), Clinical Notes, and Assessment and Plan of Treatment [revised effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11; mislocated paragraph: this control's previous description, training data description, is not covered by (iii); the training data requirements in (iv)(B)(4) were removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11]` -> `Cited paragraph revised effective December 28, 2026 (HTI-5, 91 FR 67916); mislocated control mapping deprecated`
 - Citation state: `LLM03: Supply Chain (training data source and licensing provenance)` -> `Register entry treated as current; no reviewed state row`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, cites_pending_instrument, locator_approximate, cites_draft_instrument, cites_superseded_content`
 
@@ -221,7 +221,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `Section 2.3: Bias, fairness, and representation` -> `FDA TPLC draft guidance, January 2025`
 - Citation state: `§4.3: Intended use analysis` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MEASURE 2.11 (fairness and bias are evaluated and documented)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(ii): Inclusivity and bias description [mislocated paragraph: (ii) covers configuration and user feedback; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(ii): Decision support configuration; identified users configure interventions by role; users provide feedback on evidence-based interventions, and identified users can export that feedback [revised effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11; mislocated paragraph: this control's previous description, inclusivity and bias description, is not covered by (ii); the demographic and bias requirements in (iv)(B)(4)(iii) and (iv)(B)(5) were removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11]` -> `Cited paragraph revised effective December 28, 2026 (HTI-5, 91 FR 67916); mislocated control mapping deprecated`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, cites_pending_instrument, locator_approximate, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L2-DEV-003: PHI Isolation in Non-Production Environments
@@ -256,7 +256,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `§5.7: System and software testing` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `§7: Risk evaluation` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MEASURE 1.3 (independent assessors are involved in TEVV); MEASURE 2.3 (performance is demonstrated for conditions similar to deployment)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(iv): External validation process [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(iv): External validation process [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed by HTI-5 effective December 28, 2026 (91 FR 67916)`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, cites_pending_instrument, locator_approximate, locator_unverified, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L2-VV-002: Subgroup Performance Equivalence
@@ -273,7 +273,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `Section 3.4: Subgroup analysis` -> `FDA TPLC draft guidance, January 2025`
 - Citation state: `§5: Risk estimation` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MEASURE 2.11 (fairness and bias are evaluated across subgroups)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(ii): Bias description and fairness [mislocated paragraph: (ii) covers configuration and user feedback; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(ii): Decision support configuration; identified users configure interventions by role; users provide feedback on evidence-based interventions, and identified users can export that feedback [revised effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11; mislocated paragraph: this control's previous description, bias description and fairness, is not covered by (ii); the fairness and bias requirements in (iv)(B)(5) were removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11]` -> `Cited paragraph revised effective December 28, 2026 (HTI-5, 91 FR 67916); mislocated control mapping deprecated`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, cites_pending_instrument, locator_approximate, cites_draft_instrument, locator_unverified, cites_superseded_content`
 
 ### SRF-L2-PMS-001: Input Distribution Drift Monitoring
@@ -292,7 +292,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `§6.2: Problem and modification process` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `§10: Post-production activities` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MEASURE 2.4 (the deployed AI system is monitored for changes in behavior and performance)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(v): Ongoing maintenance [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(v): Ongoing maintenance [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed by HTI-5 effective December 28, 2026 (91 FR 67916)`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, effective_date_unconfirmed, locator_approximate, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L2-PMS-002: Real-World Data Quality Scoring
@@ -364,7 +364,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `Section 2.4: Transparency of AI outputs` -> `FDA TPLC draft guidance, January 2025`
 - Citation state: `§5.2: Software requirements (output transparency)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MEASURE 2.9 (the AI model is explained, validated, and documented)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(vi)(A): DSI transparency; rationale disclosure [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(vi)(A): DSI transparency; rationale disclosure [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed by HTI-5 effective December 28, 2026 (91 FR 67916)`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, cites_pending_instrument, locator_approximate, locator_unverified, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L3-DEV-003: Adversarial Robustness Testing Before Clinical Deployment
@@ -436,7 +436,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `§6.2: Problem and modification process` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `§10.2: Post-production information` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MANAGE 4.1 (post-deployment monitoring captures input from users and other AI actors)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(v): Ongoing maintenance assessment [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(v): Ongoing maintenance assessment [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed by HTI-5 effective December 28, 2026 (91 FR 67916)`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, effective_date_unconfirmed, locator_approximate, locator_unverified, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L3-PMS-002: Safety-Critical Output Filter Bypass Rate
@@ -636,7 +636,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `§5.2: Software requirements specification` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `§4.2: Intended use description` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MAP 2.2 (information about the AI system knowledge limits is documented); MEASURE 2.8 (transparency and accountability are examined and documented)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(i): DSI source attributes disclosure [mislocated paragraph: (i) covers when an intervention appears to a user; described content removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(i): Decision support intervention interaction; interventions occur when a user interacts with the technology [unchanged by ONC HTI-5, 91 FR 67916, Instruction 11, effective December 28, 2026; mislocated paragraph: this control's previous description, DSI source attributes disclosure, is not covered by (i); the source attribute requirements in (iv) and (v) were removed effective December 28, 2026 by HTI-5, 91 FR 67916, Instruction 11]` -> `Cited paragraph (b)(11)(i) unchanged by HTI-5 (91 FR 67916); mislocated control mapping deprecated as of December 28, 2026`
 - Citation state: `LLM09: Misinformation (documented limitations counter unwarranted reliance)` -> `Register entry treated as current; no reviewed state row`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, cites_pending_instrument, locator_approximate, cites_draft_instrument, cites_superseded_content`
 
@@ -692,7 +692,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `§5.7: System testing (independence requirement)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `§7: Risk evaluation (independent review)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MEASURE 1.3 (independent assessors are involved in TEVV)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(iv): External validation [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(iv): External validation [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed by HTI-5 effective December 28, 2026 (91 FR 67916)`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, effective_date_unconfirmed, locator_approximate, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L5-VV-002: Model Artifact Signing and Supply-Chain Provenance
@@ -730,7 +730,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: h
 - Citation state: `§6.2: Problem and modification process` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `§10: Post-production activities` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MANAGE 4.1 (post-deployment monitoring plans are implemented); MEASURE 2.4 (the deployed AI system is monitored)` -> `Register entry treated as current; no reviewed state row`
-- Citation state: `§170.315(b)(11)(v): Ongoing maintenance assessment [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed effective December 28, 2026 (HTI-5, 91 FR 67916)`
+- Citation state: `§170.315(b)(11)(v): Ongoing maintenance assessment [removed/superseded effective December 28, 2026 by ONC HTI-5, 91 FR 67916, Instruction 11]` -> `Removed by HTI-5 effective December 28, 2026 (91 FR 67916)`
 - Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, locator_unverified, effective_date_unconfirmed, locator_approximate, cites_draft_instrument, cites_superseded_content`
 
 ### SRF-L5-PMS-002: Vulnerability Disclosure and Patch Response SLA
