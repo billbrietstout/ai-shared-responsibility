@@ -208,8 +208,6 @@ jobs:
         run: |
           python3 eval/claims-test/test_schema_v1_1.py
           python3 eval/claims-test/test_run_eval_v1_1.py
-      - name: Red team sample JSON files
-        run: node scripts/test_redteam_samples.js
       - name: S61 Step 2 deployment context schema and parser parity
         run: python3 scripts/test_deployment_context_schema.py
       - name: No analytics on /llm/test/
@@ -480,6 +478,10 @@ jobs:
         run: node scripts/test_s27_pr1.js
       - name: S61 Step 1 tools grouping and context handoff
         run: node scripts/test_s61_step1.js
+      - name: Site tool patterns (S40)
+        run: node scripts/test_site_tool_patterns.js
+      - name: Front-end security regression tests
+        run: node scripts/test_frontend_security.js
 
   verify-browser-b:
     name: verify-browser-b
@@ -556,18 +558,16 @@ jobs:
         with:
           path: /tmp/pw-core
           key: ${{ runner.os }}-s85-playwright-core-1.49.1
+      - name: Red team sample JSON files
+        run: node scripts/test_redteam_samples.js
       - name: Cross-artifact JSON import guards
         run: node scripts/test_ct01_import_guards.js
       - name: S63 trunk-first entry orientation
         run: node scripts/test_s63_trunk_first.js
-      - name: Site tool patterns (S40)
-        run: node scripts/test_site_tool_patterns.js
       - name: Typed search stays off the address bar (S71)
         run: node scripts/test_s71_query_privacy.js
       - name: Stress Test evaluation mode (S43 / CT-06)
         run: node scripts/test_s43_ct06_stress.js
-      - name: Front-end security regression tests
-        run: node scripts/test_frontend_security.js
 
   verify:
     name: verify
