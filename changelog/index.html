@@ -115,6 +115,37 @@
         </div>
         <div class="rel__body">
           <div class="rel__entry">
+            <h2 class="rel__title">HTI-5 Instructions 7, 10, and 12 switch on January 1, 2027</h2>
+            <p class="rel__desc">
+              The
+              <a href="/regulations/">regulations page</a>
+              now labels Health Data, Technology, and Interoperability (HTI-5) amendatory instructions 7, 10, and 12 as scheduled before January 1, 2027, and as removed from that date, using the visitor's America/Los_Angeles calendar date compared to the effective date stored in
+              <code>data/standards/manifest.json</code>.
+              The delayed-instruction label is written as plain text after the list renders. A missing or invalid delayed-instruction date record does not hide the rest of the catalog.
+              No new control mappings were added for those provisions. Generated catalog prose keeps the wording "scheduled, effective January 1, 2027", which stays true on both sides of the date.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">EU Machinery Regulation verification date recorded</h2>
+            <p class="rel__desc">
+              The
+              <a href="/regulations/">regulations page</a>
+              entry for Regulation (EU) 2023/1230 now shows last verified December 29, 2026. The general application date remains January 20, 2027. The catalog still labels that date as pending until a later source check on that day.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">EU Machinery Regulation is not a current obligation before it applies</h2>
+            <p class="rel__desc">
+              Export and ontology records for Regulation (EU) 2023/1230 now set
+              <code>current_obligation</code> false and
+              <code>lifecycle_state</code> <code>pending_effective_date</code>,
+              matching the standards source-state row. The value follows that stored
+              lifecycle, not the build date, so it stays pending until the January 20, 2027
+              lifecycle switch. Other instruments keep their existing
+              <code>current_obligation</code> values.
+            </p>
+          </div>
+          <div class="rel__entry">
             <h2 class="rel__title">Verified text for 84 previously citation-only obligations</h2>
             <p class="rel__desc">
               Eighty-four obligation records now carry verified titles and summaries from NIST AI RMF 1.0, NIST SP 800-171 Revision 2, and CMMC 2.0. The 15 NIST SP 800-171 Revision 2 records are marked superseded in the OpenCRE crosswalk, ontology, ID registry, and attack inventory, because NIST withdrew Revision 2 on May 14, 2024.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0
+
+- December 29, 2026: Recorded date-driven labels for HTI-5 Instructions 7,
+  10, and 12 (`calendar_timezone`, `in_effect_label`, and `static_fallback`).
+  Visitor pages switch from scheduled to removed on January 1, 2027 using
+  the America/Los_Angeles calendar date. Recorded EU Machinery Regulation
+  (EU) 2023/1230 `instrument_last_verified` as 2026-12-29. The January 20,
+  2027 lifecycle switch remains pending. Served manifest fields added in
+  this version.
+
 ## 1.0.0
 
 Wave C public canonical catalogs add the healthcare and Tapestry domains

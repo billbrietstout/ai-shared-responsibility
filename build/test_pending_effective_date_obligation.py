@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Pending source-state instruments must not be current obligations (S86).
+
+A standards source-state row with lifecycle_state pending_effective_date,
+final publication, and a stated instrument-level effective date is not a
+current duty. Generated framework, ontology, and provenance records copy
+that pending indicator. The check is data-driven, not clock-driven. A
+mutation that drops the pending check, or that sets current_obligation
+true on a pending node, fails.
+"""
+from __future__ import annotations
+
+import inspect
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import obligation_kind as ok  # noqa: E402
+
+ROOT = os.path.dirname(HERE)
+failed = 0
+
+
+def check(name, cond, detail=""):
+    global failed
+    if cond:
+        print("PASS", name)
+        return
+    failed += 1
+    extra = f" {detail}" if detail else ""
+    print("FAIL", name + extra)
+
+
+def load_json(rel):
+    path = os.path.join(ROOT, rel)
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def pending_node_must_not_be_current(node):
+    """Fail when a pending_effective_date instrument is marked current."""
+    if not isinstance(node, dict):
+        return True
+    if node.get("lifecycle_state") != ok.PENDING_EFFECTIVE_DATE:
+        return True
+    return node.get("current_obligation") is not True
+
+
+def main():
+    regs = load_json("data/regulations.json")
+    by_id = {i["id"]: i for i in regs["items"]}
+    machinery = by_id["eu-machinery-regulation"]
+    ai_act = by_id["eu-ai-act"]
+    tplc = by_id["fda-tplc"]
+
+    check(
+        "EU Machinery source state defers the current duty",
+        ok.source_state_defers_current_obligation(machinery),
+    )
+    check(
+        "EU Machinery current_obligation is false",
+        ok.current_obligation(machinery) is False,
+    )
+    check(
+        "EU Machinery pending indicator is pending_effective_date",
+        ok.pending_lifecycle_state(machinery) == ok.PENDING_EFFECTIVE_DATE,
+    )
+    check(
+        "EU AI Act is not deferred by the instrument-level pending rule",
+        ok.source_state_defers_current_obligation(ai_act) is False,
+    )
+    check(
+        "EU AI Act current_obligation stays true",
+        ok.current_obligation(ai_act) is True,
+    )
+    check(
+        "FDA TPLC is not deferred by the instrument-level pending rule",
+        ok.source_state_defers_current_obligation(tplc) is False,
+    )
+    check(
+        "FDA TPLC current_obligation stays true",
+        ok.current_obligation(tplc) is True,
+    )
+
+    flipped = []
+    for item in regs["items"]:
+        if ok.source_state_defers_current_obligation(item):
+            if item["id"] != "eu-machinery-regulation":
+                flipped.append(item["id"])
+    check(
+        "no other instrument is deferred by the pending source-state rule",
+        not flipped,
+        ",".join(flipped),
+    )
+
+    src = inspect.getsource(ok.current_obligation)
+    check(
+        "current_obligation consults the pending source-state helper",
+        "if source_state_defers_current_obligation(item):" in src,
+    )
+    mutated_src = src.replace(
+        "if source_state_defers_current_obligation(item):",
+        "if False:",
+        1,
+    )
+    check("mutation rewrites the pending check", mutated_src != src)
+    ns = {
+        "source_state_defers_current_obligation": ok.source_state_defers_current_obligation,
+    }
+    exec(mutated_src, ns)
+    mutated_value = ns["current_obligation"](machinery)
+    check(
+        "mutation treats a pending_effective_date instrument as a current obligation",
+        mutated_value is True,
+        mutated_value,
+    )
+    check(
+        "unmutated pending instrument is not a current obligation",
+        ok.current_obligation(machinery) is not True,
+    )
+
+    framework = load_json("export/framework.json")
+    ontology = load_json("export/ontology.json")
+    nodes = load_json("ontology/nodes.json")
+    nid = "ext.framework.eu-machinery-regulation"
+    fw_node = next((c for c in framework["concepts"] if c["id"] == nid), None)
+    ont_node = next((n for n in ontology["nodes"] if n["id"] == nid), None)
+    graph_node = next((n for n in nodes["nodes"] if n["id"] == nid), None)
+    for label, node in (
+        ("framework.json", fw_node),
+        ("ontology.json", ont_node),
+        ("ontology/nodes.json", graph_node),
+    ):
+        check(f"{label} has the EU Machinery node", node is not None)
+        check(
+            f"{label} current_obligation is false",
+            node and node.get("current_obligation") is False,
+        )
+        check(
+            f"{label} lifecycle_state is pending_effective_date",
+            node and node.get("lifecycle_state") == ok.PENDING_EFFECTIVE_DATE,
+        )
+        check(
+            f"{label} pending node with current_obligation true fails",
+            node is not None and pending_node_must_not_be_current(node),
+        )
+        mutated = dict(node or {})
+        mutated["current_obligation"] = True
+        mutated["lifecycle_state"] = ok.PENDING_EFFECTIVE_DATE
+        check(
+            f"{label} mutation of pending plus current_obligation true fails",
+            pending_node_must_not_be_current(mutated) is False,
+        )
+
+    other_true = []
+    for item in regs["items"]:
+        if item["id"] == "eu-machinery-regulation":
+            continue
+        node = next(
+            (c for c in framework["concepts"] if c["id"] == f"ext.framework.{item['id']}"),
+            None,
+        )
+        if not node:
+            continue
+        if node.get("current_obligation") is not ok.current_obligation(item):
+            other_true.append(item["id"])
+    check(
+        "no other framework current_obligation disagrees with the helper",
+        not other_true,
+        ",".join(other_true),
+    )
+
+    registry = load_json("data/research-provenance-registry.json")
+    pending_records = [
+        r
+        for r in registry["records"]
+        if r.get("canonical_source_id") == "src-reg-eu-machinery-regulation"
+    ]
+    public_pending = [
+        r
+        for r in registry.get("public_records") or []
+        if r.get("canonical_source_id") == "src-reg-eu-machinery-regulation"
+    ]
+    check("provenance registry has EU Machinery records", bool(pending_records))
+    for rec in pending_records + public_pending:
+        check(
+            "provenance EU Machinery lifecycle_state is pending_effective_date",
+            rec.get("lifecycle_state") == ok.PENDING_EFFECTIVE_DATE,
+        )
+        check(
+            "provenance EU Machinery effective_date is the source-state date",
+            rec.get("effective_date") == "2027-01-20",
+        )
+        check(
+            "provenance EU Machinery is not shown as current",
+            rec.get("shown_as_current") is not True,
+        )
+
+    ai_act_recs = [
+        r
+        for r in registry["records"]
+        if r.get("canonical_source_id") == "src-reg-eu-ai-act"
+    ]
+    tplc_recs = [
+        r
+        for r in registry["records"]
+        if r.get("canonical_source_id") == "src-reg-fda-tplc"
+    ]
+    check(
+        "provenance EU AI Act lifecycle_state stays active",
+        ai_act_recs and all(r.get("lifecycle_state") == "active" for r in ai_act_recs),
+    )
+    check(
+        "provenance FDA TPLC lifecycle_state stays active",
+        tplc_recs and all(r.get("lifecycle_state") == "active" for r in tplc_recs),
+    )
+
+    helper_src = inspect.getsource(ok.source_state_defers_current_obligation)
+    check(
+        "pending helper does not compare a build date",
+        "utc_today" not in helper_src and "date.today" not in helper_src
+        and "datetime.now" not in helper_src,
+    )
+    check(
+        "current_obligation does not compare a build date",
+        "utc_today" not in src and "date.today" not in src
+        and "datetime.now" not in src,
+    )
+
+    print("failed" if failed else "ok", failed)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
