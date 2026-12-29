@@ -4975,6 +4975,39 @@ async function testS82WideLayoutAndRouting(browser, base) {
   });
   check("OpenCRE card text meets 4.5:1 contrast in dark theme", dark >= 4.5, String(dark));
   await contrastPage.close();
+
+  for (const width of [1280, 1920]) {
+    const page = await openPage(browser, base, width, 900, "");
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await sleep(100);
+    await page.evaluate(() => {
+      location.hash = "opencre-filter";
+    });
+    await sleep(300);
+    await page.evaluate(() => {
+      const el = document.getElementById("opencre-verified-filter");
+      if (el) el.scrollIntoView({ block: "nearest" });
+    });
+    await sleep(200);
+    const pos = await page.evaluate(() => {
+      const nav = document.querySelector(".nav");
+      const group = document.getElementById("opencre-filter");
+      const box = document.getElementById("opencre-verified-filter");
+      return {
+        marginGroup: group ? parseFloat(getComputedStyle(group).scrollMarginTop) : 0,
+        marginBox: box ? parseFloat(getComputedStyle(box).scrollMarginTop) : 0,
+        headerBottom: nav ? nav.getBoundingClientRect().bottom : 0,
+        groupTop: group ? group.getBoundingClientRect().top : 0,
+        boxTop: box ? box.getBoundingClientRect().top : 0
+      };
+    });
+    check("OpenCRE filter and checkbox scroll-margin-top is at least 113 px at " + width + " px", pos.marginGroup >= 113 && pos.marginBox >= 113, JSON.stringify(pos));
+    check("OpenCRE filter and checkbox sit at or below the header after fragment scroll at " + width + " px", pos.groupTop + 1 >= pos.headerBottom && pos.boxTop + 1 >= pos.headerBottom, JSON.stringify(pos));
+    await page.close();
+  }
 }
 
 async function main() {
