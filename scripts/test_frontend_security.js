@@ -19,7 +19,7 @@ if (!process.env.FRONTEND_SECURITY_ARTIFACT_DIR) {
     process.exit(1);
   }
 }
-const CSP = "default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'";
 
 let failed = 0;
 function check(name, cond, detail) {

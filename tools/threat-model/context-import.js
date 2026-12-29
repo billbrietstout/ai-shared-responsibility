@@ -152,7 +152,7 @@
       radios[i].checked = radios[i].value === (view.assessment || "holistic");
     }
     if (view.hash) history.replaceState(null, "", view.hash);
-    else history.replaceState(null, "", location.pathname + location.search);
+    else history.replaceState(null, "", location.pathname);
   }
 
   function resetViewForTransfer() {
@@ -172,7 +172,7 @@
     for (i = 0; i < radios.length; i += 1) {
       radios[i].checked = radios[i].value === "holistic";
     }
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState(null, "", location.pathname);
   }
 
   function showUndo(on) {

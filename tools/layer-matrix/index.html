@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="Who is accountable for each slice of the AI stack, across the five CoSAI SRF layers, the MLOps lifecycle, and four operating models.">
 <title>Layer Integration Matrix | AI Shared Responsibility</title>
@@ -542,7 +543,7 @@ function setView(id) {
 function showView(id) {
   setView(id);
   const hash = TAB_HASH[id] ? '#' + TAB_HASH[id] : '';
-  history.replaceState(null, '', location.pathname + location.search + hash);
+  history.replaceState(null, '', location.pathname + hash);
 }
 
 function viewFromHash() {

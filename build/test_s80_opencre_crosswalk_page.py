@@ -640,6 +640,39 @@ def assert_mutations(root: str) -> None:
             "mutation focus-visible fails when the page-local button ring is removed",
             "#download-cards a.btn:focus-visible" not in read(scratch, PAGE_REL),
         )
+        outside = os.path.join(tempfile.mkdtemp(prefix="s80out-"), "outside.html")
+        open(outside, "w", encoding="utf-8").write("outside-unchanged")
+        page_file = os.path.join(scratch, PAGE_REL)
+        os.remove(page_file)
+        os.symlink(outside, page_file)
+        proc = run_injector(scratch)
+        check(
+            "mutation injector write refuses a symlink page",
+            proc.returncode != 0 and "symbolic link" in (proc.stderr or proc.stdout).lower() + (proc.stderr or proc.stdout),
+            proc.stderr or proc.stdout,
+        )
+        proc = run_injector(scratch, ["--check"])
+        check(
+            "mutation injector --check refuses a symlink page",
+            proc.returncode != 0,
+            proc.stderr or proc.stdout,
+        )
+        check("mutation symlink page leaves the outside file unchanged", open(outside, encoding="utf-8").read() == "outside-unchanged")
+        os.remove(page_file)
+        open(page_file, "w", encoding="utf-8").write(page)
+        parent = os.path.dirname(page_file)
+        parked = parent + ".real"
+        os.rename(parent, parked)
+        os.symlink(os.path.dirname(outside), parent)
+        proc = run_injector(scratch, ["--check"])
+        check(
+            "mutation injector --check refuses a symlink parent directory",
+            proc.returncode != 0,
+            proc.stderr or proc.stdout,
+        )
+        check("mutation symlink parent leaves the outside file unchanged", open(outside, encoding="utf-8").read() == "outside-unchanged")
+        os.remove(parent)
+        os.rename(parked, parent)
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 

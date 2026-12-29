@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>About | AI Shared Responsibility</title>
     <meta
@@ -144,16 +145,20 @@
           state is not sent to this site’s servers.
         </p>
 
-        <h2>Analytics</h2>
+        <h2 id="analytics">Analytics</h2>
         <p>
           Pageviews are counted with
           <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>,
-          a cookieless analytics service. It records aggregate path, referrer,
-          browser, and coarse location counts. It does not store IP addresses
-          or persistent visitor IDs in the browser. Wizard and assessment
-          payloads are not included. The beacon is loaded from
-          <code>shared/analytics.js</code> (site code
-          <code>aisharedresponsibility</code>).
+          a cookieless analytics service. The site sends only the page path, an
+          origin-only referrer, and browser information. Query strings, URL
+          fragments, and typed search text are not included. GoatCounter does
+          not use cookies or persistent visitor IDs in the browser. Wizard and
+          assessment payloads are not included. The count script is loaded from
+          this site at <code>shared/vendor/goatcounter-count.js</code>, not from
+          a third-party script host. Site code
+          <code>shared/analytics.js</code> loads it (site code
+          <code>aisharedresponsibility</code>). The OpenCRE crosswalk page and
+          the retrieval validation page do not load analytics.
         </p>
 
         <h2>Contributing</h2>

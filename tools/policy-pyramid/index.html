@@ -2,14 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
+    <script src="/shared/url-state.js?v=9521c6991f83"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>AI Policy Pyramid | CoSAI Wizards</title>
 <link rel="canonical" href="https://aisharedresponsibility.com/tools/policy-pyramid/" />
     <meta
       name="description"
-      content="Build your AI governance hierarchy across the CoSAI AI SRF five layers: principles, policies, standards, guidelines, and baselines. Vanilla web, no backend, no tracking."
+      content="Build your AI governance hierarchy across the CoSAI AI SRF five layers: principles, policies, standards, guidelines, and baselines. This tool runs in your browser. This page counts page views with GoatCounter."
     />
     <link rel="stylesheet" href="/shared/styles.css" />
     <link rel="stylesheet" href="styles.css" />
@@ -44,7 +45,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="AI Policy Pyramid | CoSAI Wizards" />
-    <meta property="og:description" content="Build your AI governance hierarchy across the CoSAI AI SRF five layers: principles, policies, standards, guidelines, and baselines. Vanilla web, no backend, no tracking." />
+    <meta property="og:description" content="Build your AI governance hierarchy across the CoSAI AI SRF five layers: principles, policies, standards, guidelines, and baselines. This tool runs in your browser. This page counts page views with GoatCounter." />
     <meta property="og:url" content="https://aisharedresponsibility.com/tools/policy-pyramid/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -85,7 +86,7 @@
     <main id="main" class="layout" data-llm="ai-policy-pyramid">
       <div class="wizard">
         <div class="state-bar" role="group" aria-label="Pyramid state">
-          <span class="state-bar__label" id="privacy-note">Everything stays in your browser. Nothing is sent to a server. Your pyramid is saved in this browser, and you can export or import it as a JSON file.</span>
+          <span class="state-bar__label" id="privacy-note">Your pyramid is saved in this browser, and you can export or import it as a JSON file.</span>
           <button id="btn-export" class="btn btn--ghost" type="button">Export JSON</button>
           <button id="btn-import" class="btn btn--ghost" type="button">Import JSON</button>
           <input id="file-import" type="file" accept="application/json,.json" aria-label="Import a pyramid JSON file" />
@@ -95,6 +96,7 @@
 
         <section class="intro-block" aria-labelledby="intro-heading" data-llm="ai-policy-pyramid">
           <h1 id="intro-heading" class="page-hero__title">AI Policy Pyramid</h1>
+          <p class="analytics-disclosure">This page uses GoatCounter, an analytics service that does not use cookies, to count page views. GoatCounter receives the page path, the website that referred you, and browser information. The hosting provider receives the standard request for the page. This page does not send your answers or choices to GoatCounter. <a href="/about/#analytics" style="min-height:44px;display:inline-flex;align-items:center;">Read more about analytics</a>.</p>
           <p class="intro-block__lede" data-intro>
             Your AI governance hierarchy in one place: principles, policies, standards, guidelines,
             and baselines, each tagged to the CoSAI AI SRF layer that owns it. Adopt entries from

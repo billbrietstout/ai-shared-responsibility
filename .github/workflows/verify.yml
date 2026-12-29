@@ -263,6 +263,14 @@ jobs:
           npm install --prefix /tmp/pw-s80 --no-save playwright-core@1.49.1
           PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s80_opencre_analytics.js
 
+      - name: Site-wide stateful page privacy (S84)
+        run: |
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s84_site_privacy.js
+
+      - name: Retrieval page renders obligation data as text (S74)
+        run: |
+          PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s74_llm_render.js
+
       - name: HTI-5 delayed instruction page labels (S86)
         run: |
           npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
@@ -282,6 +290,11 @@ jobs:
         run: |
           python3 build/test_s71_query_privacy.py
           python3 build/check_s71_query_privacy.py --repo-root .
+
+      - name: Site privacy claims and URL-state guards (S84)
+        run: |
+          python3 build/test_s84_privacy_claims.py
+          python3 build/test_s84_guards.py
 
       - name: OpenCRE catalog schema, license gate, and determinism
         run: |
@@ -352,6 +365,7 @@ jobs:
           python3 build/build_roca_opencre_map.py
           python3 build/generate_roca_opencre_candidates.py
           python3 build/inject_s80_download_metadata.py
+          python3 build/inject_url_state.py
           if ! git diff --quiet; then
             echo "::error::Generated artifacts or page markers are out of date. Run the build/ scripts locally and commit the result."
             git --no-pager diff --stat
@@ -443,3 +457,6 @@ jobs:
       - name: Search, control list, layer filter, basis labels, and DSGAI source links in Chrome
         working-directory: tools/relationship-map/tests
         run: node test_relationship_map.js
+
+      - name: S82 privacy gap tests after connector redraws
+        run: node scripts/test_s82_privacy_gaps.js

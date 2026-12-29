@@ -36,6 +36,8 @@ import re
 import struct
 import sys
 
+import inject_url_state
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "nist-ai-rmf", "NIST.SP.2400-101.ipd.md")
 OUTPUT = os.path.join(ROOT, "nist", "sp-2400-101", "index.html")
@@ -501,6 +503,8 @@ def build_page(source: str) -> tuple[str, int, int, list[tuple[str, bytes]]]:
         toc=toc,
         document=fragment.rstrip("\n"),
     )
+    pin = inject_url_state.file_pin(os.path.join(ROOT, "shared", "url-state.js"))
+    page = inject_url_state.transform(page, pin)
     if not page.endswith("\n"):
         page += "\n"
     return page, len(tokens), deduped_slug_count(tokens), images
