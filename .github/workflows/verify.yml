@@ -79,6 +79,9 @@ jobs:
       - name: HTI-5 delayed instruction date gates (S86)
         run: python3 build/test_hti5_date_gates.py
 
+      - name: S74 obligation backfill and superseded markers
+        run: python3 build/test_s74_obligation_backfill.py
+
       - name: Sector control source hygiene (S28 D5)
         run: python3 build/test_sector_control_hygiene.py
 
