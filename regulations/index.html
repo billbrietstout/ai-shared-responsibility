@@ -355,6 +355,27 @@
         }
       }
 
+      function hasRegCardField(value) {
+        return value != null && String(value).trim() !== "";
+      }
+
+      function regItemMetaHtml(item) {
+        const spans = [];
+        if (hasRegCardField(item.body)) {
+          spans.push(`<span>${item.body}</span>`);
+        }
+        if (hasRegCardField(item.version)) {
+          spans.push(`<span>v${item.version}</span>`);
+        }
+        if (hasRegCardField(item.published)) {
+          spans.push(`<span>Published ${item.published}</span>`);
+        }
+        if (!spans.length) return "";
+        return `<div class="reg-item__meta">
+                  ${spans.join("\n                  ")}
+                </div>`;
+      }
+
       function regItem(item, threshold) {
         const itemDays = itemThreshold(item, threshold);
         const reason = needsVerification(item, itemDays);
@@ -372,17 +393,24 @@
           </div>
         ` : "";
 
+        const nameBlock = hasRegCardField(item.name)
+          ? `<div class="reg-item__name">${item.name}</div>`
+          : "";
+        const metaBlock = regItemMetaHtml(item);
+        const scopeBlock = hasRegCardField(item.scope)
+          ? `<p class="reg-item__scope">${item.scope}</p>`
+          : "";
+        const aria = hasRegCardField(item.name)
+          ? ` aria-label="${item.name}"`
+          : "";
+
         return `
-          <article class="reg-item" id="reg-${item.id}" data-reg-id="${item.id}" data-tags="${item.tags.join(",")}" aria-label="${item.name}">
+          <article class="reg-item" id="reg-${item.id}" data-reg-id="${item.id}" data-tags="${item.tags.join(",")}"${aria}>
             <div class="reg-item__main">
               <div>
-                <div class="reg-item__name">${item.name}</div>
-                <div class="reg-item__meta">
-                  <span>${item.body}</span>
-                  <span>v${item.version}</span>
-                  <span>Published ${item.published}</span>
-                </div>
-                <p class="reg-item__scope">${item.scope}</p>
+                ${nameBlock}
+                ${metaBlock}
+                ${scopeBlock}
                 <div class="reg-item__layers">${layers}</div>
               </div>
               <div class="reg-item__actions">
