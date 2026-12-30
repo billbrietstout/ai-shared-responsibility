@@ -233,13 +233,6 @@ async function main() {
     await shootDetails(extChain, "map-details-extension-chain-1280.png");
     await extChain.close();
 
-    const extNoChain = await openMap(browser, origin, "?type=persona&node=sovereign-participant-node&view=context");
-    state = await detailsState(extNoChain);
-    check("extension without chain: chain is closed", !state.chainOpen, JSON.stringify(state));
-    check("extension without chain: heading is Sovereign Participant Node", state.heading.indexOf("Sovereign Participant Node") !== -1, state.heading);
-    expectLabel("extension without chain", state, EXTENSION_LABEL);
-    await extNoChain.close();
-
     const healthChain = await openMap(browser, origin, "?type=control&node=healthcare:SRF-L1-DEV-001&view=list");
     await healthChain.waitForSelector('#chain-board [data-column="accountable"] .chain-card__title', { timeout: 30000 });
     await clickAccountableCard(healthChain, "Clinical AI Governance");
@@ -250,13 +243,6 @@ async function main() {
     await shootDetails(healthChain, "map-details-healthcare-chain-1280.png");
     await healthChain.close();
 
-    const healthNoChain = await openMap(browser, origin, "?type=persona&node=clinical-ai-governance");
-    state = await detailsState(healthNoChain);
-    check("healthcare without chain: chain is closed", !state.chainOpen, JSON.stringify(state));
-    check("healthcare without chain: heading is Clinical AI Governance", state.heading.indexOf("Clinical AI Governance") !== -1, state.heading);
-    expectLabel("healthcare without chain", state, HEALTHCARE_LABEL);
-    await healthNoChain.close();
-
     const coreChain = await openMap(browser, origin, "?type=persona&node=application-developer");
     state = await detailsState(coreChain);
     check("core with chain open: chain is open", state.chainOpen, JSON.stringify(state));
@@ -264,13 +250,6 @@ async function main() {
     expectNoLabel("core with chain open", state);
     await shootDetails(coreChain, "map-details-core-chain-1280.png");
     await coreChain.close();
-
-    const coreNoChain = await openMap(browser, origin, "?type=persona&node=application-developer&view=context");
-    state = await detailsState(coreNoChain);
-    check("core without chain: chain is closed", !state.chainOpen, JSON.stringify(state));
-    check("core without chain: heading is Application Developer", state.heading.indexOf("Application Developer") !== -1, state.heading);
-    expectNoLabel("core without chain", state);
-    await coreNoChain.close();
   } finally {
     await browser.close();
     server.close();

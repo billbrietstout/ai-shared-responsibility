@@ -5359,7 +5359,7 @@
     chainWorkspace.hidden = !vizOpen;
     chainEl.hidden = !chainOn;
     placeDetailsPanel(chainOn);
-    detailsEl.hidden = !(chainOn || (selected && graph.hasNode(selected)));
+    detailsEl.hidden = !chainOn;
     setChainWorkspaceHeading(contextOn);
     if (jumpChain) jumpChain.hidden = !chainOn;
     if (contextBoard) contextBoard.hidden = !contextOn;
@@ -5797,16 +5797,11 @@
         var personaAttrs = graph.getNodeAttributes("persona:" + asked);
         if (isTapestryRecord(personaAttrs)) showTapestry = true;
         var corePersona = CORE_PERSONAS.indexOf(asked) !== -1 && personaAttrs.provenance !== "proposed-extension";
-        if (viewParam === "context") {
-          selected = "persona:" + asked;
-          view = "context";
-        } else if (corePersona || isTapestryRecord(personaAttrs)) {
+        if (corePersona || isTapestryRecord(personaAttrs)) {
           personaPick = asked;
           openColumn = "accountable";
           view = "chain";
           chainFocus = "accountable:persona:" + asked;
-        } else {
-          selected = "persona:" + asked;
         }
       }
     }
