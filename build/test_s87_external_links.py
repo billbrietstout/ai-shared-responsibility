@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -17,6 +20,7 @@ if str(HERE) not in sys.path:
 
 import check_s87_external_links as checker  # noqa: E402
 import sync_capabilities as capability_generator  # noqa: E402
+import s87_external_link_utils as link_utils  # noqa: E402
 from s87_external_link_utils import (  # noqa: E402
     add_external_link_rel,
     is_external_href,
@@ -27,9 +31,81 @@ import generate_attack_inventory_static as attack_inventory_generator  # noqa: E
 
 INVENTORY = HERE / "s87_link_builder_inventory.json"
 INVENTORY_SHA256 = "cfe43784387dc75da64544dff6c3903646488dadea157e48f940a2191c7587e2"
+BYPASS_HREFS = (
+    r"/\evil.example",
+    r"\\evil.example",
+    r"\/evil.example",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "http:outside.example/path",
+    "https:///outside.example/path",
+    r"https:\\evil.example",
+    "http:/evil.example",
+    r"http:\\evil.example",
+    r"http:\\evil.example\path",
+    r"https://evil.example\@aisharedresponsibility.com/",
+    "https:////evil.example",
+)
+BROWSER_CLASSIFICATION_CASES = (
+    ("//evil.example", True),
+    (r"/\evil.example", True),
+    (r"\\evil.example", True),
+    (r"\/evil.example", True),
+    (" //evil.example", True),
+    ("\t//evil.example", True),
+    ("\n//evil.example", True),
+    ("/\t/evil.example", True),
+    ("/\n/evil.example", True),
+    ("HTTPS://evil.example/x", True),
+    ("HtTp://evil.example", True),
+    (" https://evil.example/x", True),
+    ("https://evil.example/x ", True),
+    ("http ://evil.example", False),
+    ("https: //evil.example", False),
+    ("http:outside.example/path", True),
+    ("https:///outside.example/path", True),
+    (r"https:\\evil.example", True),
+    ("http:/evil.example", True),
+    ("https:/evil.example", False),
+    (r"http:\\evil.example", True),
+    ("http://aisharedresponsibility.com.evil.example", True),
+    ("https://aisharedresponsibility.com@evil.example", True),
+    ("https://evil.example@aisharedresponsibility.com", False),
+    ("https://www.aisharedresponsibility.com/x", False),
+    ("http://aisharedresponsibility.com/x", False),
+    ("http://www.aisharedresponsibility.com/x", False),
+    ("https://aisharedresponsibility.com:443/x", False),
+    ("https://aisharedresponsibility.com:8443/x", False),
+    ("https://AISHAREDRESPONSIBILITY.COM/x", False),
+    ("https://aisharedresponsibility.com./x", True),
+    ("https://aisharedresponsibility%2ecom/x", False),
+    ("https://%65vil.example/x", True),
+    ("https://xn--e1afmkfd.example/x", True),
+    ("https://\u0430isharedresponsibility.com/x", True),
+    ("javascript:alert(1)", False),
+    ("data:text/html,hi", False),
+    ("mailto:a@b.example", False),
+    ("tel:+1555", False),
+    ("blob:https://evil.example/uuid", False),
+    ("/relative/path", False),
+    ("relative/path", False),
+    ("#fragment", False),
+    ("", False),
+    ("https://evil.example/x", True),
+    ("http://evil.example/x", True),
+    ("//aisharedresponsibility.com/x", False),
+    (r"https://evil.example\@aisharedresponsibility.com/", True),
+    ("https:evil.example", False),
+    ("HTTPS:evil.example", False),
+    (r"http:\\evil.example\path", True),
+    ("https:////evil.example", True),
+    ("https:/\t/evil.example", True),
+)
 
 
-def run_checker_in_fixture(markup: str) -> subprocess.CompletedProcess[str]:
+def run_checker_in_fixture(
+    markup: str, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     with tempfile.TemporaryDirectory(prefix="s87-link-fixture-") as temporary:
         root = Path(temporary)
         (root / "build").mkdir()
@@ -41,6 +117,41 @@ def run_checker_in_fixture(markup: str) -> subprocess.CompletedProcess[str]:
         subprocess.run(["git", "init", "-q", str(root)], check=True)
         subprocess.run(
             ["git", "-C", str(root), "add", "index.html", "build/s87_link_builder_inventory.json"],
+            check=True,
+        )
+        return subprocess.run(
+            [
+                sys.executable,
+                str(HERE / "check_s87_external_links.py"),
+                "--repo-root",
+                str(root),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+            env=env,
+        )
+
+
+def run_checker_without_tracked_html() -> subprocess.CompletedProcess[str]:
+    with tempfile.TemporaryDirectory(prefix="s87-no-html-fixture-") as temporary:
+        root = Path(temporary)
+        (root / "build").mkdir()
+        (root / "build" / "s87_link_builder_inventory.json").write_text(
+            json.dumps({"sources": {}}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        (root / "README.md").write_text("No tracked HTML here.\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
+        subprocess.run(
+            [
+                "git",
+                "-C",
+                str(root),
+                "add",
+                "README.md",
+                "build/s87_link_builder_inventory.json",
+            ],
             check=True,
         )
         return subprocess.run(
@@ -248,6 +359,29 @@ class S87ExternalLinkTests(unittest.TestCase):
                     add_external_link_rel(f'<a href="{href}">external</a>'),
                 )
 
+    def test_classifier_and_generator_match_browser_example_table(self):
+        for href, expected_external in BROWSER_CLASSIFICATION_CASES:
+            with self.subTest(href=href):
+                self.assertEqual(is_external_href(href), expected_external)
+                markup = f'<a href="{href}">fixture</a>'
+                updated = add_external_link_rel(markup)
+                if expected_external:
+                    self.assertIn('rel="noopener noreferrer"', updated)
+                else:
+                    self.assertEqual(updated, markup)
+
+    def test_resolver_requires_node_and_has_no_urlsplit_fallback(self):
+        source = (HERE / "s87_external_link_utils.py").read_text(encoding="utf-8")
+        self.assertIn('["node", "-e", NODE_URL_RESOLVER]', source)
+        self.assertNotIn("urlsplit", source)
+        with mock.patch.object(
+            link_utils.subprocess,
+            "run",
+            side_effect=FileNotFoundError("node is unavailable"),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "Node WHATWG URL resolver"):
+                link_utils.is_external_href("https://node-unavailable.invalid/")
+
     def test_internal_and_non_web_destinations_are_not_external(self):
         for href in (
             "/tools/",
@@ -319,6 +453,73 @@ class S87ExternalLinkTests(unittest.TestCase):
                 )
                 self.assertIn("missing rel value(s): noopener, noreferrer", result.stderr)
 
+    def test_checker_rejects_all_bypass_forms_and_rel_variants(self):
+        cases = (*BYPASS_HREFS, "http&colon;outside.example/path")
+        for href in cases:
+            fixtures = (
+                f'<a href="{href}">no rel</a>',
+                f'<a href="{href}" rel="noopener">noopener only</a>',
+                f'<a href="{href}" target="_blank" rel="noopener">blank</a>',
+            )
+            for markup in fixtures:
+                with self.subTest(href=href, markup=markup):
+                    result = run_checker_in_fixture(markup)
+                    self.assertNotEqual(
+                        result.returncode,
+                        0,
+                        "checker accepted an unprotected browser-external URL:\n"
+                        + result.stdout
+                        + result.stderr,
+                    )
+                    self.assertIn("S87_FAIL:", result.stderr)
+                    self.assertIn("index.html:1", result.stderr)
+
+    def test_checker_fails_closed_when_node_resolver_fails(self):
+        with tempfile.TemporaryDirectory(prefix="s87-node-failure-") as temporary:
+            node_dir = Path(temporary)
+            fake_node = node_dir / "node"
+            fake_node.write_text(
+                "#!/bin/sh\nprintf 'simulated Node failure\\n' >&2\nexit 23\n",
+                encoding="utf-8",
+            )
+            fake_node.chmod(0o755)
+            env = os.environ.copy()
+            env["PATH"] = str(node_dir) + os.pathsep + env.get("PATH", "")
+            result = run_checker_in_fixture(
+                '<a href="https://outside.example.invalid/">external</a>',
+                env=env,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Node WHATWG URL resolver failed", result.stderr)
+
+    def test_rewriter_is_idempotent_for_each_browser_bypass_form(self):
+        for href in BYPASS_HREFS:
+            with self.subTest(href=href):
+                markup = f'<a href="{href}">external</a>'
+                once = add_external_link_rel(markup)
+                self.assertIn('rel="noopener noreferrer"', once)
+                self.assertEqual(add_external_link_rel(once), once)
+
+    def test_s87_ci_step_is_present_and_cannot_be_skipped(self):
+        workflow = (ROOT / ".github" / "workflows" / "verify.yml").read_text(
+            encoding="utf-8"
+        )
+        marker = "      - name: External links use noopener and noreferrer (S87)"
+        start = workflow.find(marker)
+        self.assertGreaterEqual(start, 0, "S87 CI step is missing")
+        end = workflow.find("\n      - name:", start + len(marker))
+        step = workflow[start:] if end < 0 else workflow[start:end]
+        self.assertIn("python3 build/test_s87_external_links.py", step)
+        self.assertIn(
+            "python3 build/check_s87_external_links.py --repo-root .",
+            step,
+        )
+        self.assertIsNone(
+            re.search(r"(?m)^\s*(?:if|continue-on-error)\s*:", step)
+        )
+        self.assertNotIn("|| true", step)
+        self.assertIn('node-version: "22"', workflow)
+
     def test_valid_and_internal_link_fixtures_pass(self):
         markup = """<!doctype html>
         <a href="https://example.invalid/" rel="nofollow noopener noreferrer">external</a>
@@ -358,6 +559,11 @@ class S87ExternalLinkTests(unittest.TestCase):
             )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("git ls-files failed", result.stderr)
+
+    def test_checker_fails_when_no_tracked_html_exists(self):
+        result = run_checker_without_tracked_html()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("found no tracked HTML pages", result.stderr)
 
     def test_checker_fails_when_a_tracked_html_file_cannot_be_read(self):
         result = run_checker_with_unreadable_html()

@@ -3,84 +3,61 @@
 from __future__ import annotations
 
 import html
+import json
 import re
+import subprocess
+from functools import lru_cache
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
 
 INTERNAL_HOSTS = {"aisharedresponsibility.com", "www.aisharedresponsibility.com"}
-HTTP_SCHEME_RE = re.compile(r"^https?:", re.IGNORECASE)
-HTTP_AUTHORITY_RE = re.compile(r"^https?://", re.IGNORECASE)
-ASCII_C0_AND_SPACE = "".join(chr(codepoint) for codepoint in range(0x21))
+NODE_URL_RESOLVER = (
+    "const fs = require(\"node:fs\");\n"
+    f"const INTERNAL_HOSTS = new Set({json.dumps(sorted(INTERNAL_HOSTS))});\n"
+    + r"""
+const href = JSON.parse(fs.readFileSync(0, "utf8"));
+try {
+  const url = new URL(href, "https://aisharedresponsibility.com/");
+  const external =
+    (url.protocol === "http:" || url.protocol === "https:") &&
+    !INTERNAL_HOSTS.has(url.hostname.toLowerCase());
+  process.stdout.write(external ? "1" : "0");
+} catch {
+  process.stdout.write("0");
+}
+"""
+)
+
+
+@lru_cache(maxsize=16384)
+def _is_external_href_with_node(href: str) -> bool:
+    """Resolve one href with Node's WHATWG URL parser; never fall back."""
+    try:
+        result = subprocess.run(
+            ["node", "-e", NODE_URL_RESOLVER],
+            input=json.dumps(href),
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise RuntimeError(f"Node WHATWG URL resolver could not run: {exc}") from exc
+    if result.returncode != 0:
+        detail = result.stderr.strip() or f"exit {result.returncode}"
+        raise RuntimeError(f"Node WHATWG URL resolver failed: {detail}")
+    response = result.stdout.strip()
+    if response not in {"0", "1"}:
+        raise RuntimeError(
+            f"Node WHATWG URL resolver returned unexpected output: {response!r}"
+        )
+    return response == "1"
 
 
 def is_external_href(href: str | None) -> bool:
-    """Return true for external HTTP(S) destinations, failing closed on ambiguity.
-
-    Python's ``urlsplit`` is not a WHATWG URL parser. Browsers accept and
-    normalize forms such as ``http:outside.example/path`` and
-    ``https:///outside.example/path``. Only treat a destination as internal
-    when it has an ordinary, parseable HTTP(S) authority and the parsed
-    hostname exactly matches one of this site's hosts. Any HTTP(S) form whose
-    destination cannot be proven this way is external.
-    """
+    """Return true for HTTP(S) destinations outside this site, per WHATWG."""
     if not isinstance(href, str):
         return False
-    # WHATWG URL parsing removes leading/trailing C0 controls and spaces.
-    # Include those too so a control-prefixed HTTP destination is not mistaken
-    # for an ordinary relative path.
-    value = href.strip().strip(ASCII_C0_AND_SPACE)
-    if not value:
-        return False
-
-    is_protocol_relative = value.startswith("//")
-    has_backslash_network_prefix = (
-        len(value) >= 2
-        and value[0] in "/\\"
-        and value[1] in "/\\"
-        and "\\" in value[:2]
-    )
-    has_http_scheme = HTTP_SCHEME_RE.match(value) is not None
-    # WHATWG treats backslashes as slashes for special URLs. Mixed or
-    # backslash-only network prefixes can therefore resolve off-site even
-    # though urlsplit does not recognize them as protocol-relative URLs.
-    if has_backslash_network_prefix:
-        return True
-    if not is_protocol_relative and not has_http_scheme:
-        return False
-
-    # Special-scheme URLs without the standard authority delimiter are
-    # resolved more permissively by browsers. They cannot be proven internal
-    # with urlsplit, so keep them protected.
-    if has_http_scheme and HTTP_AUTHORITY_RE.match(value) is None:
-        return True
-
-    # urlsplit and WHATWG parsing differ on embedded ASCII controls. Do not
-    # claim such a value is internal based on the Python parser alone.
-    if any(ord(char) < 0x20 or ord(char) == 0x7F for char in value):
-        return True
-
-    try:
-        parsed = urlsplit(value)
-        host = (parsed.hostname or "").lower()
-        # Accessing .port validates malformed port syntax as well as the host.
-        _ = parsed.port
-    except ValueError:
-        return True
-
-    if has_http_scheme:
-        # A backslash in an authority is treated as a separator by browsers,
-        # but not by urlsplit. Do not use the latter's hostname to declare it
-        # internal.
-        authority_start = HTTP_AUTHORITY_RE.match(value).end()
-        authority = re.split(r"[/?#]", value[authority_start:], maxsplit=1)[0]
-        if "\\" in authority:
-            return True
-
-    if not parsed.netloc or not host:
-        return True
-    if has_http_scheme and parsed.scheme.lower() not in {"http", "https"}:
-        return True
-    return host not in INTERNAL_HOSTS
+    return _is_external_href_with_node(href)
 
 
 def rel_value_for_href(href: str | None, existing: str = "") -> str:
