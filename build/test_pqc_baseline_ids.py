@@ -4,9 +4,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
-import tempfile
 import unittest
-import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -14,8 +12,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from generate_pqc_tiers import check_ids
 
 ROOT = Path(__file__).resolve().parent.parent
-D1_BRANCH = "cursor/pqc-d1-health-store-data-0243"
-D1_TOUCHPOINT_ID = "tp.health-plan-records"
 
 
 def mini_doc(system_touchpoints: dict[str, list[str]]) -> dict:
@@ -32,17 +28,6 @@ def minimal_expected(system_touchpoints: dict[str, list[str]]) -> dict:
         "system_ids": sorted(system_touchpoints),
         "touchpoint_ids": system_touchpoints,
     }
-
-
-def ref_exists(ref: str) -> bool:
-    return (
-        subprocess.run(
-            ["git", "rev-parse", "--verify", ref],
-            cwd=ROOT,
-            capture_output=True,
-        ).returncode
-        == 0
-    )
 
 
 class BaselineIdCheckTests(unittest.TestCase):
@@ -83,7 +68,7 @@ class BaselineIdCheckTests(unittest.TestCase):
         self.assertIn("tp.f13", baseline_only[0])
         self.assertTrue(any("ids added since baseline" in line for line in info))
 
-    def test_add_id_in_expected_passes_baseline_step(self):
+    def test_added_id_is_reported_against_fixed_baseline(self):
         baseline = mini_doc(self.base_touchpoints)
         extra = mini_doc({
             self.sid: ["tp.inventory", "tp.f13", "tp.new-one"],
@@ -97,6 +82,13 @@ class BaselineIdCheckTests(unittest.TestCase):
         baseline_errors = [e for e in errors if "baseline" in e]
         self.assertEqual(baseline_errors, [])
         self.assertTrue(any("tp.new-one" in line for line in info))
+
+    def test_already_present_id_is_not_reported_as_added(self):
+        baseline = mini_doc(self.base_touchpoints)
+        current = mini_doc(self.base_touchpoints)
+        errors, info = self.run_check(current, baseline)
+        self.assertEqual(errors, [])
+        self.assertEqual(info, [])
 
     def test_add_id_not_in_expected_fails_expected_check(self):
         baseline = mini_doc(self.base_touchpoints)
@@ -117,83 +109,24 @@ class BaselineIdCheckTests(unittest.TestCase):
         errors, _info = self.run_check(current, baseline)
         self.assertTrue(any("sys.o2c-agentic" in e and "system id removed" in e for e in errors))
 
-    def test_d1_branch_passes_baseline_against_develop(self):
-        develop_ref = "origin/develop"
-        if not ref_exists(develop_ref):
-            self.skipTest(develop_ref + " is not available locally")
-
-        d1_remote = "origin/" + D1_BRANCH
-        tmp_d1_ref = "refs/tmp/d1a-test-" + uuid.uuid4().hex
-        if ref_exists(d1_remote):
-            merge_ref = d1_remote
-        else:
-            fetch = subprocess.run(
-                ["git", "fetch", "origin", D1_BRANCH + ":" + tmp_d1_ref],
-                cwd=ROOT,
-                capture_output=True,
-                text=True,
-            )
-            if fetch.returncode != 0:
-                self.skipTest(
-                    D1_BRANCH + " is not available (no local ref and fetch failed)"
-                )
-            merge_ref = tmp_d1_ref
-
-        with tempfile.TemporaryDirectory() as tmp:
-            work = Path(tmp) / "wt"
-            subprocess.run(
-                ["git", "worktree", "add", "--detach", str(work), "HEAD"],
-                cwd=ROOT,
-                check=True,
-                capture_output=True,
-            )
-            try:
-                subprocess.run(
-                    [
-                        "git",
-                        "-c",
-                        "user.name=test",
-                        "-c",
-                        "user.email=test@example.invalid",
-                        "merge",
-                        "--no-edit",
-                        merge_ref,
-                    ],
-                    cwd=work,
-                    check=True,
-                    capture_output=True,
-                )
-                generator = work / "build" / "generate_pqc_tiers.py"
-                proc = subprocess.run(
-                    [
-                        sys.executable,
-                        str(generator),
-                        "--check",
-                        "--baseline-rev",
-                        develop_ref,
-                    ],
-                    cwd=work,
-                    capture_output=True,
-                    text=True,
-                )
-                combined = proc.stdout + proc.stderr
-                self.assertEqual(proc.returncode, 0, msg=combined)
-                self.assertIn("ids added since baseline", proc.stdout)
-                self.assertIn(D1_TOUCHPOINT_ID, proc.stdout)
-                self.assertIn("ok", proc.stdout)
-            finally:
-                subprocess.run(
-                    ["git", "worktree", "remove", "--force", str(work)],
-                    cwd=ROOT,
-                    check=True,
-                    capture_output=True,
-                )
-                if merge_ref == tmp_d1_ref:
-                    subprocess.run(
-                        ["git", "update-ref", "-d", tmp_d1_ref],
-                        cwd=ROOT,
-                        capture_output=True,
-                    )
+    def test_missing_required_baseline_fails_in_generator(self):
+        generator = ROOT / "build" / "generate_pqc_tiers.py"
+        proc = subprocess.run(
+            [
+                sys.executable,
+                str(generator),
+                "--check",
+                "--baseline-rev",
+                "refs/s88-test/missing-baseline",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        combined = proc.stdout + proc.stderr
+        self.assertNotEqual(proc.returncode, 0, combined)
+        self.assertIn("baseline revision not available", combined)
 
 
 if __name__ == "__main__":

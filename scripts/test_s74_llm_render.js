@@ -42,6 +42,18 @@ const FIXTURE = {
       label: MARKER + " path",
       type: "requirement",
       url: "/regulations/"
+    },
+    {
+      id: "s74.backslash-path",
+      label: MARKER + " backslash path",
+      type: "requirement",
+      url: "/\\evil.example/phish"
+    },
+    {
+      id: "s74.https-without-slashes",
+      label: MARKER + " malformed https",
+      type: "requirement",
+      url: "https:evil"
     }
   ],
   definitions: [
@@ -143,10 +155,9 @@ function serve(html) {
 
 function isUnsafeHref(href) {
   const s = String(href || "");
-  return (
-    /^javascript:/i.test(s) ||
-    /^http:/i.test(s) ||
-    s.indexOf("//") === 0
+  return !(
+    /^https:\/\//i.test(s) ||
+    (s.charAt(0) === "/" && s.charAt(1) !== "/" && s.charAt(1) !== "\\")
   );
 }
 
@@ -156,11 +167,15 @@ async function inspect(page) {
     const hrefs = Array.from(document.querySelectorAll("a[href]")).map(function (a) {
       return a.getAttribute("href");
     });
+    const links = Array.from(document.querySelectorAll("#lt-out a, #lt-out span")).map(function (el) {
+      return { text: el.textContent || "", href: el.getAttribute("href") };
+    });
     const bodyText = document.body ? document.body.textContent : "";
     const pre = document.querySelector("pre");
     return {
       bold: bold,
       hrefs: hrefs,
+      links: links,
       hasFictionalText: bodyText.indexOf("fictional") !== -1,
       preText: pre ? pre.textContent : "",
       search: location.search,
@@ -199,7 +214,10 @@ async function runMode(browser, origin, spec) {
   });
   await page.goto(origin + spec.path, { waitUntil: "networkidle", timeout: 45000 });
   if (spec.type) {
-    await page.fill("#lt-q", MARKER);
+    await page.fill(
+      "#lt-q",
+      typeof spec.query === "string" ? spec.query : MARKER
+    );
     await page.click("#lt-form button[type=submit]");
     await page.waitForTimeout(400);
   } else {
@@ -254,18 +272,46 @@ async function main() {
       normal.snap.bold === 0,
       "bold=" + normal.snap.bold
     );
+    const outputHrefs = normal.snap.links
+      .map(function (link) { return link.href; })
+      .filter(function (href) { return href !== null; });
     check(
       "s74_llm_renders_obligation_as_text normal mode does not give unsafe links an href",
-      unsafeHrefs(normal.snap.hrefs).length === 0,
-      JSON.stringify(unsafeHrefs(normal.snap.hrefs))
+      unsafeHrefs(outputHrefs).length === 0,
+      JSON.stringify(unsafeHrefs(outputHrefs))
     );
     check(
       "s74_llm_renders_obligation_as_text normal mode keeps https and same-site hrefs",
-      normal.snap.hrefs.indexOf("https://aisharedresponsibility.com/regulations/") !== -1 &&
-        normal.snap.hrefs.indexOf("/regulations/") !== -1,
-      JSON.stringify(normal.snap.hrefs)
+      outputHrefs.indexOf("https://aisharedresponsibility.com/regulations/") !== -1 &&
+        outputHrefs.indexOf("/regulations/") !== -1,
+      JSON.stringify(outputHrefs)
     );
+    ["fictional backslash path"].forEach(function (label) {
+      const matches = normal.snap.links.filter(function (link) {
+        return link.text === label;
+      });
+      check(
+        "s74_llm_renders_obligation_as_text omits an href for " + label,
+        matches.length === 1 && matches[0].href === null,
+        JSON.stringify(matches)
+      );
+    });
     await normal.ctx.close();
+
+    const malformed = await runMode(browser, origin, {
+      path: "/llm/test/",
+      type: true,
+      query: "malformed"
+    });
+    const malformedLinks = malformed.snap.links.filter(function (link) {
+      return link.text === "https:evil";
+    });
+    check(
+      "s74_llm_renders_obligation_as_text omits an href for malformed https",
+      malformedLinks.length === 1 && malformedLinks[0].href === null,
+      JSON.stringify(malformedLinks)
+    );
+    await malformed.ctx.close();
 
     const json = await runMode(browser, origin, {
       path: "/llm/test/?q=" + encodeURIComponent(MARKER) + "&format=json",

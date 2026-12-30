@@ -52,13 +52,13 @@
     "passed": true,
     "files": {
       "policies.generated.json": {
-        "sha256": "db713ce284a337b540d54b61bc8397aaebf88280cb0f35cad53ab5baa0008045",
+        "sha256": "0064770d2f6938ac9d16202826bbce08cf2eab83731ba8dc4480a114abf337c7",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
       },
       "standards.generated.json": {
-        "sha256": "878cacc2cd93740dac9ed62db21250aa6ecac95666fd6309030b29a45a76d4a4",
+        "sha256": "a7ed4f6e6787c3f7499b3a4bf09a3635b18a87918cd0c3ae934402ddf02b723f",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
@@ -76,13 +76,13 @@
         "identical": true
       },
       "policy.example.json": {
-        "sha256": "31e319123196147d42e728b3093e7495669b89fbed8a1992e9607013034c282a",
+        "sha256": "d711320f8a76173a73ffb00174882188de3ba0f9a58e02bbfdcb42530c5c420a",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
       },
       "standard.example.json": {
-        "sha256": "209aabc6e2a6c7b836686d6d5144bfb9ffb05cd471a3ecd873fd8af4c832d74b",
+        "sha256": "5f8027b795cacabfd4ab981239552bd1b7fdfc54540c27a86915d2c926f64cfa",
         "run1_matches": true,
         "run2_matches": true,
         "identical": true
@@ -98,7 +98,7 @@
   "freshness_check_cli": {
     "passed": true,
     "returncode": 0,
-    "stdout": "{\n  \"passed\": true,\n  \"failure_count\": 0,\n  \"warning_count\": 0,\n  \"listed_count\": 1,\n  \"report\": \"build/fixtures/standards/standards-freshness-report.json\",\n  \"run_date\": \"2026-12-29\",\n  \"hti5_removal_date\": \"2026-12-28\"\n}\nok",
+    "stdout": "{\n  \"passed\": true,\n  \"failure_count\": 0,\n  \"warning_count\": 0,\n  \"listed_count\": 1,\n  \"report\": \"build/fixtures/standards/standards-freshness-report.json\",\n  \"run_date\": \"2026-12-30\",\n  \"hti5_removal_date\": \"2026-12-28\"\n}\nok",
     "stderr": ""
   },
   "n1_http_status_policy": {
@@ -108,7 +108,7 @@
   "n2_utc_run_date": {
     "passed": true,
     "errors": [],
-    "utc_today": "2026-12-29",
+    "utc_today": "2026-12-30",
     "la_local": "2026-12-29",
     "kiritimati_local": "2026-12-30",
     "local_dates_differ": true
@@ -182,6 +182,10 @@
     "errors": []
   },
   "m6_workflow_mutations": {
+    "passed": true,
+    "errors": []
+  },
+  "hti5_stale_date_guard": {
     "passed": true,
     "errors": []
   },

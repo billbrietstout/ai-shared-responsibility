@@ -16,6 +16,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from obligation_kind import requirement_lifecycle_marker
 
@@ -110,6 +111,28 @@ def esc(value, quote=False):
     return html.escape("" if value is None else str(value), quote=quote)
 
 
+def is_safe_href(value):
+    """Allow only HTTPS addresses, same-site absolute paths, and fragments."""
+    if not isinstance(value, str) or not value or value != value.strip():
+        return False
+    if any(ord(char) < 0x20 or char == "\\" for char in value):
+        return False
+    if value.startswith("#"):
+        return True
+    if value.startswith("/") and not value.startswith("//"):
+        return True
+    try:
+        parsed = urlsplit(value)
+        return (
+            parsed.scheme.lower() == "https"
+            and bool(parsed.hostname)
+            and parsed.username is None
+            and parsed.password is None
+        )
+    except ValueError:
+        return False
+
+
 def recorded_value(value):
     """Use NOT_RECORDED when Impact or Attack surface was not supplied."""
     text = "" if value is None else str(value)
@@ -179,8 +202,8 @@ def original_source(record):
     if source.get("catalog_version"):
         pairs.append(("Catalog version", esc(source["catalog_version"])))
     url = source.get("url")
-    if not url:
-        fail(f"{record['id']}: original source is missing source.url")
+    if not is_safe_href(url):
+        fail(f"{record['id']}: original source has an unsafe source.url")
     pairs.append(("Web address", f'<a href="{esc(url, True)}">{esc(url)}</a>'))
     if source.get("retrieved"):
         pairs.append(("Retrieved", esc(long_date(source["retrieved"]))))
@@ -198,6 +221,8 @@ def related_threats(record, by_id):
         path = entry.get("path")
         if not other or not path:
             fail(f"{record['id']}: related threat {related_id} has no stored site_entry.path")
+        if not is_safe_href(path):
+            fail(f"{record['id']}: related threat {related_id} has an unsafe site_entry.path")
         items.append(
             "<li><a href=\"" + esc(path, True) + "\">" + esc(other["name"]) +
             "</a> (<code>" + esc(related_id) + "</code>)</li>"
@@ -215,6 +240,8 @@ def related_risks_line(record, by_id, page_ids):
         entry = (other or {}).get("site_entry") or {}
         path = entry.get("path")
         if risk_id in page_ids and other and path:
+            if not is_safe_href(path):
+                fail(f"{record['id']}: related risk {risk_id} has an unsafe site_entry.path")
             parts.append(
                 '<a href="' + esc(path, True) + '"><code>' + esc(risk_id) + "</code></a>"
             )
@@ -316,7 +343,7 @@ def basis_block(record):
     for item in evidence:
         url = item.get("url") or ""
         label = item.get("label") or ""
-        if not url.startswith("https://") or not label:
+        if not is_safe_href(url) or not label:
             fail(f"{record['id']}: evidence entry is missing an https URL or label")
         links.append(f'<a href="{esc(url, True)}">{esc(label)}</a>')
     pairs.append(("Evidence", "; ".join(links)))
@@ -328,6 +355,8 @@ def obligation_line(record, link, ctx):
     req = ctx["requirements"].get(req_id)
     if not req or not req.get("url"):
         fail(f"{record['id']}: obligation {req_id} does not resolve with a URL")
+    if not is_safe_href(req["url"]):
+        fail(f"{record['id']}: obligation {req_id} has an unsafe URL")
     instrument = ctx["regulations"].get(req.get("instrument"))
     if not instrument or not instrument.get("source_kind"):
         fail(f"{record['id']}: obligation {req_id} has no regulations.json source_kind")
@@ -354,6 +383,8 @@ def obligation_line(record, link, ctx):
 
 
 def cited_provision_line(item):
+    if not is_safe_href(item.get("url")):
+        fail("cited provision has an unsafe URL")
     text = (
         "Cited provision (not a linked obligation): ONC, "
         f"{item['citation']}, {item['title']} (Binding law or rule; {item['regulated_actor']}). "
@@ -453,7 +484,10 @@ def crosswalk_block(record):
     for entry in entries:
         rel = entry.get("relationship")
         fallback = entry.get("fallback_url") or ""
-        if not fallback.endswith("#Domain-Taxonomy-of-AI-Risks"):
+        if (
+            not is_safe_href(fallback)
+            or not fallback.endswith("#Domain-Taxonomy-of-AI-Risks")
+        ):
             fail(f"{record['id']}: fallback_url is missing the Domain Taxonomy anchor")
         if rel == "no_suitable_match":
             reason = entry.get("reason") or ""
@@ -465,7 +499,7 @@ def crosswalk_block(record):
             )
         else:
             url = entry.get("url") or ""
-            if not url.endswith("edit?gid=1760303638"):
+            if not is_safe_href(url) or not url.endswith("edit?gid=1760303638"):
                 fail(f"{record['id']}: crosswalk URL must end with edit?gid=1760303638")
             label = RELATIONSHIP_LABEL.get(rel)
             if not label:
