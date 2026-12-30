@@ -116,6 +116,14 @@
         </div>
         <div class="rel__body">
           <div class="rel__entry">
+            <h2 class="rel__title">Regulations cards omit empty version and published labels</h2>
+            <p class="rel__desc">
+              The
+              <a href="/regulations/">regulations page</a>
+              now prints body, version, and published labels only when those fields have a value. Cards such as ONC HTI-1, which have no version or publication date in the catalog, no longer show "vundefined" or "Published undefined". Cards that still store a version and date keep those labels. The HTI-5 delayed-instruction label is unchanged.
+            </p>
+          </div>
+          <div class="rel__entry">
             <h2 class="rel__title">Verify checks run in four parallel jobs</h2>
             <p class="rel__desc">
               Continuous integration now splits the knowledge-layer verify work into four parallel jobs: verify-data, verify-exports, verify-browser-a, and verify-browser-b. A final job named verify waits for all four and fails unless every shard succeeded, including when a shard is canceled or skipped. Python, Node, axe-core, and playwright-core caches are restored on pull requests and saved on pushes to develop. The required check names are unchanged.
