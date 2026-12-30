@@ -117,7 +117,7 @@
   function parsePairs(raw, allowed, present) {
     var out = new Map();
     if (!raw) return out;
-    if (String(raw).length > MAX_FRAGMENT && present) return out;
+    if (String(raw).length > MAX_FRAGMENT) return out;
     var parts = String(raw).split("&");
     var seen = Object.create(null);
     var i;

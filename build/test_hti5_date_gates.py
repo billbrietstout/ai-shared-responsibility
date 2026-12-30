@@ -11,8 +11,10 @@ from __future__ import annotations
 import inspect
 import json
 import os
+import re
 import sys
 from datetime import date, datetime
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -23,6 +25,10 @@ import generate_standards as gen  # noqa: E402
 import standards_rules as rules  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
+ALLOWED_S86_TESTS = {
+    "s86_label_renders_as_text",
+    "s86_bad_manifest_still_renders_list",
+}
 failed = 0
 
 
@@ -42,7 +48,68 @@ def load_json(rel):
         return json.load(handle)
 
 
+def source_privacy_errors(source, label):
+    errors = []
+    storage = re.compile(
+        r"\b(?:localStorage|sessionStorage|indexedDB|webkitIndexedDB)\b"
+        r"|\bdocument\s*\.\s*cookie\b",
+        re.I,
+    )
+    if storage.search(source):
+        errors.append(label + ": browser storage API found")
+
+    fetch_calls = list(re.finditer(r"\bfetch\s*\(", source))
+    for match in fetch_calls:
+        first_arg = re.match(r"\s*(['\"`])([^'\"`]*)\1", source[match.end():])
+        if not first_arg:
+            errors.append(label + ": fetch destination is not a literal")
+            continue
+        destination = first_arg.group(2)
+        parsed = urlsplit(destination)
+        same_origin_path = (
+            bool(destination)
+            and not destination.startswith(("//", "/\\"))
+            and (destination.startswith("/") or not parsed.scheme)
+        )
+        same_origin_absolute = (
+            parsed.scheme.lower() == "https"
+            and parsed.hostname == "aisharedresponsibility.com"
+            and parsed.username is None
+            and parsed.password is None
+        )
+        if not (same_origin_path or same_origin_absolute):
+            errors.append(label + ": fetch is not same-origin")
+
+    for token in ("XMLHttpRequest", "WebSocket", "EventSource", "sendBeacon"):
+        if re.search(r"\b" + token + r"\b", source):
+            errors.append(label + ": unverified network API " + token)
+    return errors
+
+
+def s86_no_storage_or_network(helper_source, page_source):
+    errors = []
+    errors.extend(source_privacy_errors(helper_source, "hti5-date-gates.js"))
+    match = re.search(
+        r"<script\b[^>]*\btype\s*=\s*(['\"])module\1[^>]*>(.*?)</script\s*>",
+        page_source,
+        re.I | re.S,
+    )
+    if not match:
+        errors.append("regulations page module script is missing")
+    else:
+        errors.extend(source_privacy_errors(match.group(2), "regulations page script"))
+    return errors
+
+
 def main():
+    if os.environ.get("S86_TEST", "") not in ("", *ALLOWED_S86_TESTS):
+        print(
+            "FAIL unknown S86_TEST value: "
+            + os.environ.get("S86_TEST", ""),
+            file=sys.stderr,
+        )
+        return 1
+
     record = rules.hti5_delayed_record()
     check("source delayed record exists", record is not None)
     check(
@@ -67,7 +134,7 @@ def main():
         "source static_fallback stays true on both sides of the date",
         record
         and record.get("static_fallback")
-        == "HTI-5 Instructions 7, 10, and 12 are scheduled, effective January 1, 2027.",
+        == "HTI-5 Instructions 7, 10, and 12 have an effective date of January 1, 2027 (91 FR 67916).",
     )
 
     before = datetime(2026, 12, 31, 23, 0, tzinfo=ZoneInfo("America/Los_Angeles"))
@@ -263,6 +330,59 @@ def main():
     check(
         "build validator calls hti5_delayed_timezone_errors",
         "hti5_delayed_timezone_errors" in vs,
+    )
+    page_script = open(
+        os.path.join(ROOT, "regulations", "index.html"), encoding="utf-8"
+    ).read()
+    privacy_errors = s86_no_storage_or_network(js, page_script)
+    check(
+        "S86 helper and regulations scripts use no storage or off-site network",
+        privacy_errors == [],
+        privacy_errors,
+    )
+    for api in (
+        'localStorage.setItem("last", text);',
+        'sessionStorage.setItem("last", text);',
+        'document.cookie = "last=" + text;',
+        'indexedDB.open("fixture");',
+    ):
+        errors = s86_no_storage_or_network(js + "\n" + api, page_script)
+        check(
+            "S86 storage mutation is rejected for " + api.split(".", 1)[0],
+            any("browser storage API found" in item for item in errors),
+            errors,
+        )
+    for network_call in (
+        'fetch("https://example.invalid/hti5");',
+        'fetch(destination);',
+        'new XMLHttpRequest();',
+        'new WebSocket("wss://example.invalid");',
+        'navigator.sendBeacon("https://example.invalid", "x");',
+    ):
+        errors = s86_no_storage_or_network(js + "\n" + network_call, page_script)
+        check(
+            "S86 network mutation is rejected",
+            any(
+                "fetch is not same-origin" in item
+                or "fetch destination is not a literal" in item
+                or "unverified network API" in item
+                for item in errors
+            ),
+            errors,
+        )
+    check(
+        "S86 same-origin fetch remains allowed",
+        s86_no_storage_or_network(
+            js + '\nfetch("/data/standards/manifest.json");', page_script
+        ) == [],
+    )
+    read_failure = s86_no_storage_or_network(
+        js, "<!doctype html><p>module unavailable</p>"
+    )
+    check(
+        "S86 missing page module is rejected",
+        any("module script is missing" in item for item in read_failure),
+        read_failure,
     )
 
     print("failed" if failed else "ok", failed)

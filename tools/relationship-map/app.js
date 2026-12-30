@@ -2591,10 +2591,49 @@
   }
 
   function makeLink(href, text) {
+    var value = typeof href === "string" ? href : "";
+    var safe = false;
+    if (
+      value &&
+      value === value.trim() &&
+      !/[\u0000-\u001f\u007f\\]/.test(value) &&
+      value.charAt(0) === "#"
+    ) {
+      safe = true;
+    } else if (
+      value &&
+      value === value.trim() &&
+      !/[\u0000-\u001f\u007f\\]/.test(value) &&
+      value.charAt(0) === "/" &&
+      value.charAt(1) !== "/" &&
+      value.charAt(1) !== "\\"
+    ) {
+      try {
+        safe = new URL(value, window.location.origin).origin ===
+          window.location.origin;
+      } catch (_err) {
+        safe = false;
+      }
+    } else if (/^https:\/\//i.test(value)) {
+      try {
+        var external = new URL(value);
+        safe = external.protocol === "https:" &&
+          !!external.hostname &&
+          value === value.trim() &&
+          !/[\u0000-\u001f\u007f\\]/.test(value) &&
+          !external.username &&
+          !external.password;
+      } catch (_err) {
+        safe = false;
+      }
+    }
+    if (!safe) {
+      return makeEl("span", "", text);
+    }
     var anchor = document.createElement("a");
-    anchor.href = href;
+    anchor.href = value;
     anchor.textContent = text;
-    if (/^https?:/i.test(href)) {
+    if (/^https:\/\//i.test(value)) {
       anchor.target = "_blank";
       anchor.rel = "noopener noreferrer";
     }

@@ -13,13 +13,16 @@ from __future__ import annotations
 import inspect
 import json
 import os
+import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 import obligation_kind as ok  # noqa: E402
+import roca_opencre_lib as roca  # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 failed = 0
@@ -56,6 +59,51 @@ def main():
     machinery = by_id["eu-machinery-regulation"]
     ai_act = by_id["eu-ai-act"]
     tplc = by_id["fda-tplc"]
+    machinery_facts = roca.lifecycle_facts({"id": "eu-machinery-regulation"})
+    check(
+        "lifecycle_facts preserves source-state pending_effective_date",
+        machinery_facts.get("lifecycle_state") == ok.PENDING_EFFECTIVE_DATE,
+        machinery_facts,
+    )
+
+    verifier = os.path.join(HERE, "verify_knowledge_layer.py")
+    bad_lifecycle_fixture = {
+        "regulations": {
+            "items": [{"id": "fixture-active-instrument"}],
+        },
+        "ontology_nodes": {
+            "nodes": [
+                {
+                    "id": "ext.framework.fixture-active-instrument",
+                    "lifecycle_state": "pending_effective_date",
+                }
+            ],
+        },
+    }
+    with tempfile.NamedTemporaryFile(
+        mode="w", suffix=".json", encoding="utf-8"
+    ) as fixture_file:
+        json.dump(bad_lifecycle_fixture, fixture_file)
+        fixture_file.flush()
+        fixture_proc = subprocess.run(
+            [
+                sys.executable,
+                verifier,
+                "--lifecycle-fixture",
+                fixture_file.name,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    fixture_output = fixture_proc.stdout + fixture_proc.stderr
+    check(
+        "knowledge layer verifier rejects pending state on a non-pending fixture",
+        fixture_proc.returncode != 0
+        and "fixture-active-instrument:lifecycle_state" in fixture_output,
+        fixture_output,
+    )
 
     check(
         "EU Machinery source state defers the current duty",
