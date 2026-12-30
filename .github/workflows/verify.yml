@@ -290,6 +290,8 @@ jobs:
           python3 build/generate_standards.py --check
           python3 build/validate_standards.py --mode release
           python3 build/test_standards.py
+      - name: Persona origin negative fixtures (S73)
+        run: python3 build/test_persona_origin_negative.py
 
   verify-exports:
     name: verify-exports
@@ -577,6 +579,8 @@ jobs:
         run: node scripts/test_s71_query_privacy.js
       - name: Stress Test evaluation mode (S43 / CT-06)
         run: node scripts/test_s43_ct06_stress.js
+      - name: Relationship Map persona origin details (S73)
+        run: node scripts/test_s73_origin_details.js
 
   verify:
     name: verify

@@ -31,6 +31,8 @@ check("provisional until governance ratification" in personas_page,
       "personas page provisional extension wording present")
 check("Eight Official Stakeholder Roles and Two Site Extensions" in personas_page,
       "personas structured data name corrected")
+check("CoSAI Shared Responsibility Framework (SRF) Personas: Eight Official Stakeholder Roles and Two Site Extensions" in personas_page,
+      "personas structured data spells out SRF on first use")
 check("CoSAI Shared Responsibility Framework (SRF)" in personas_page,
       "personas page spells out SRF on first use")
 
@@ -49,10 +51,18 @@ check(controls.count("(site-defined, not CoSAI)") >= 4,
 check("origin-suffix" in controls, "healthcare controls suffix kept on one line")
 
 app_js = read("tools/relationship-map/app.js")
-check(app_js.count("Site-defined healthcare specialization of ") >= 2,
-      "relationship map shows the site-defined label on cards and in details")
-check("Not a CoSAI SRF persona." in app_js,
-      "relationship map label says not a CoSAI SRF persona")
+check("function personaOriginLabel" in app_js,
+      "relationship map origin helper reads origin_class")
+check('a.origin_class !== "site_defined"' in app_js,
+      "relationship map origin helper keys off origin_class")
+check("appendPersonaOriginLabel" in app_js,
+      "relationship map origin helper is appended on the details panel")
+check(app_js.count("appendPersonaOriginLabel") >= 3,
+      "relationship map origin helper is used on chain and non-chain details paths")
+check("Not a CoSAI Shared Responsibility Framework (SRF) persona." in app_js,
+      "relationship map origin label spells out SRF")
+check("Not part of the official CoSAI Shared Responsibility Framework (SRF) release." in app_js,
+      "relationship map extension origin label spells out SRF")
 check("sectorOriginLabel" in app_js,
       "relationship map sector origin helper present")
 

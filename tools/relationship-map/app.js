@@ -1331,6 +1331,7 @@
         label: persona.name,
         ref: persona.id,
         provenance: persona.provenance || "",
+        origin_class: persona.origin_class || "",
         tapestry: tapestry,
         srfLayers: persona.srf_layers || []
       });
@@ -1349,6 +1350,7 @@
         label: spec.name,
         ref: spec.id,
         specializes: spec.specializes || "",
+        origin_class: spec.origin_class || "",
         tapestry: spec.provenance === "proposed-extension",
         srfLayers: spec.srf_layers || []
       });
@@ -1571,16 +1573,53 @@
     return (catalog && catalog.personaName && catalog.personaName[id]) || id;
   }
 
-  function sectorOriginLabel(personaId) {
+  function personaOriginLabel(personaId) {
     if (!personaId || !graph.hasNode("persona:" + personaId)) return "";
     var a = graph.getNodeAttributes("persona:" + personaId);
-    if (!a || !a.specializes) return "";
-    return "Site-defined healthcare specialization of " + personaLabel(a.specializes) + ". Not a CoSAI SRF persona.";
+    if (!a || a.origin_class !== "site_defined") return "";
+    if (a.specializes) {
+      return "Site-defined healthcare specialization of " + personaLabel(a.specializes) + ". Not a CoSAI Shared Responsibility Framework (SRF) persona.";
+    }
+    if (a.provenance === "proposed-extension") {
+      if (personaId === "consortium-core-coordinator") {
+        return "Site extension persona (proposed extension; provisional until governance ratification). Not part of the official CoSAI Shared Responsibility Framework (SRF) release.";
+      }
+      return "Site extension persona (proposed extension). Not part of the official CoSAI Shared Responsibility Framework (SRF) release.";
+    }
+    return "";
   }
+
+  function sectorOriginLabel(personaId) {
+    return personaOriginLabel(personaId);
+  }
+
   function sectorOriginLabelByName(name) {
     var names = (catalog && catalog.personaName) || {};
-    for (var pid in names) { if (names[pid] === name) return sectorOriginLabel(pid); }
+    for (var pid in names) { if (names[pid] === name) return personaOriginLabel(pid); }
     return "";
+  }
+
+  function personaIdFromAccountableItem(item) {
+    if (!item) return "";
+    if (item.grouped) {
+      var names = (catalog && catalog.personaName) || {};
+      for (var pid in names) {
+        if (names[pid] === item.name) return pid;
+      }
+      return item.personaId || "";
+    }
+    if (item.lines && item.lines.length === 1 && item.lines[0].personaId) {
+      return item.lines[0].personaId;
+    }
+    return item.personaId || "";
+  }
+
+  function appendPersonaOriginLabel(parent, personaId) {
+    var text = personaOriginLabel(personaId);
+    if (!text || !parent) return;
+    var p = makeEl("p", "", text);
+    p.setAttribute("data-origin-label", "1");
+    parent.appendChild(p);
   }
 
   var LEGACY_ACCOUNTABILITY_STATUS = "legacy-derived-summary";
@@ -4063,6 +4102,12 @@
       }
     }
 
+    var originPersonaId = "";
+    if (focus && focus.kind === "accountable") {
+      originPersonaId = personaIdFromAccountableItem(focus.item);
+    }
+    appendPersonaOriginLabel(detailsChain, originPersonaId);
+
     var glance = glanceLines(chain);
     if (glance.length) {
       var glanceBlock = sectionBlock("At a glance", "details-glance");
@@ -4531,7 +4576,6 @@
     if (attrs.meta) meta.push(attrs.meta);
     if (attrs.layer) meta.push(layerSentence(attrs.layer) || attrs.layer);
     if (attrs.provenance === "proposed-extension" || isTapestryRecord(attrs)) meta.push(EXTENSION_BADGE);
-    if (attrs.specializes) meta.push("Site-defined healthcare specialization of " + personaLabel(attrs.specializes) + ". Not a CoSAI SRF persona.");
     if (meta.length) {
       detailsMeta.hidden = false;
       detailsMeta.textContent = meta.join(" · ");
@@ -4547,6 +4591,9 @@
     detailsChain.hidden = false;
     detailsChain.className = "details-chain";
     detailsChain.textContent = "";
+    if (attrs.kind === "persona") {
+      appendPersonaOriginLabel(detailsChain, attrs.ref);
+    }
     if (attrs.description) {
       var about = sectionBlock("Description", "details-about");
       if (attrs.description.length > 280) {
@@ -5312,7 +5359,7 @@
     chainWorkspace.hidden = !vizOpen;
     chainEl.hidden = !chainOn;
     placeDetailsPanel(chainOn);
-    detailsEl.hidden = !chainOn;
+    detailsEl.hidden = !(chainOn || (selected && graph.hasNode(selected)));
     setChainWorkspaceHeading(contextOn);
     if (jumpChain) jumpChain.hidden = !chainOn;
     if (contextBoard) contextBoard.hidden = !contextOn;
@@ -5750,11 +5797,16 @@
         var personaAttrs = graph.getNodeAttributes("persona:" + asked);
         if (isTapestryRecord(personaAttrs)) showTapestry = true;
         var corePersona = CORE_PERSONAS.indexOf(asked) !== -1 && personaAttrs.provenance !== "proposed-extension";
-        if (corePersona || isTapestryRecord(personaAttrs)) {
+        if (viewParam === "context") {
+          selected = "persona:" + asked;
+          view = "context";
+        } else if (corePersona || isTapestryRecord(personaAttrs)) {
           personaPick = asked;
           openColumn = "accountable";
           view = "chain";
           chainFocus = "accountable:persona:" + asked;
+        } else {
+          selected = "persona:" + asked;
         }
       }
     }
