@@ -21,6 +21,17 @@ const NAV_LINKS = [
   { id: "about",          label: "About",                   href: "/about/" },
 ];
 
+function isExternalLinkHref(href) {
+  try {
+    const url = new URL(String(href), window.location.href);
+    return (url.protocol === "http:" || url.protocol === "https:") &&
+      !["aisharedresponsibility.com", "www.aisharedresponsibility.com"]
+        .includes(url.hostname.toLowerCase());
+  } catch (error) {
+    return false;
+  }
+}
+
 // Links that left the header stay reachable here. Hrefs are unchanged.
 const FOOTER_LINKS = [
   { label: "Start here",    href: "/start/" },
@@ -154,19 +165,22 @@ class SiteFooter extends HTMLElement {
     const year = new Date().getFullYear();
 
     const links = FOOTER_LINKS.map((link) => {
-      const external = link.external
+      const external = isExternalLinkHref(link.href);
+      const attributes = link.external
         ? ' target="_blank" rel="noopener noreferrer"'
-        : "";
-      return `<a href="${link.href}"${external}>${link.label}</a>`;
+        : external
+          ? ' rel="noopener noreferrer"'
+          : "";
+      return `<a href="${link.href}"${attributes}>${link.label}</a>`;
     }).join("");
 
     this.innerHTML = `
       <footer class="footer">
         <div class="footer__inner">
           <span>
-            &copy; ${year} <a href="https://www.linkedin.com/in/billstout/">Bill Stout</a>. Site built with AI assistance.
+            &copy; ${year} <a href="https://www.linkedin.com/in/billstout/" rel="noopener noreferrer">Bill Stout</a>. Site built with AI assistance.
             Content licensed
-            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>;
+            <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>;
             code
             <a href="/about/">Apache-2.0</a>.
           </span>

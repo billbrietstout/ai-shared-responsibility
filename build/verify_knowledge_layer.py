@@ -22,6 +22,45 @@ def check(cond, msg):
     print(("ok  " if cond else "FAIL") + "  " + msg)
     if not cond: fail.append(msg)
 
+
+def lifecycle_state_errors(regulations, ontology_nodes):
+    """Find generated instrument lifecycle states that disagree with source state."""
+    node_by_id = {
+        node.get("id"): node
+        for node in ontology_nodes.get("nodes", [])
+        if isinstance(node, dict)
+    }
+    errors = []
+    for instrument in regulations.get("items", []):
+        if not isinstance(instrument, dict):
+            continue
+        node_id = "ext.framework." + str(instrument.get("id", ""))
+        node = node_by_id.get(node_id)
+        expected = pending_lifecycle_state(instrument)
+        actual = node.get("lifecycle_state") if isinstance(node, dict) else None
+        if expected is not None and actual != expected:
+            errors.append(instrument.get("id", "") + ":lifecycle_state")
+        elif expected is None and actual == "pending_effective_date":
+            errors.append(instrument.get("id", "") + ":lifecycle_state")
+    return errors
+
+
+if (
+    __name__ == "__main__"
+    and len(sys.argv) == 3
+    and sys.argv[1] == "--lifecycle-fixture"
+):
+    fixture = json.load(open(sys.argv[2], encoding="utf-8"))
+    fixture_errors = lifecycle_state_errors(
+        fixture.get("regulations", {}),
+        fixture.get("ontology_nodes", {}),
+    )
+    for item in fixture_errors:
+        print("FAIL lifecycle fixture: " + item)
+    if not fixture_errors:
+        print("ok  lifecycle fixture states agree")
+    sys.exit(1 if fixture_errors else 0)
+
 # 1. Everything parses
 reg   = J("glossary.json")
 idx   = J("api/glossary/index.json")
@@ -499,12 +538,7 @@ for i in regs["items"]:
         bad_node_kind.append(i["id"] + ":source_kind")
     elif node.get("current_obligation") is not current_obligation(i):
         bad_node_kind.append(i["id"] + ":current_obligation")
-    pending = pending_lifecycle_state(i)
-    if pending:
-        if node.get("lifecycle_state") != pending:
-            bad_node_kind.append(i["id"] + ":lifecycle_state")
-    elif node.get("lifecycle_state") == "pending_effective_date":
-        bad_node_kind.append(i["id"] + ":lifecycle_state")
+bad_node_kind.extend(lifecycle_state_errors(regs, nodes))
 check(not bad_node_kind,
       f"framework nodes copy source_kind and current_obligation "
       f"(bad: {bad_node_kind[:5]})")

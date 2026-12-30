@@ -27,19 +27,22 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v7
+      - name: Setup Python cache on develop
+        uses: actions/setup-python@v7
         if: github.ref == 'refs/heads/develop'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: .github/ci-requirements.txt
 
-      - uses: actions/setup-python@v7
+      - name: Setup Python on other refs
+        uses: actions/setup-python@v7
         if: github.ref != 'refs/heads/develop'
         with:
           python-version: "3.12"
 
-      - uses: actions/cache/restore@v4
+      - name: Restore pip cache on other refs
+        uses: actions/cache/restore@v4
         if: github.ref != 'refs/heads/develop'
         with:
           path: ~/.cache/pip
@@ -47,19 +50,22 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-s85-pip-
 
-      - uses: actions/setup-node@v7
+      - name: Setup Node cache on develop
+        uses: actions/setup-node@v7
         if: github.ref == 'refs/heads/develop'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: tools/relationship-map/tests/package-lock.json
 
-      - uses: actions/setup-node@v7
+      - name: Setup Node on other refs
+        uses: actions/setup-node@v7
         if: github.ref != 'refs/heads/develop'
         with:
           node-version: "22"
 
-      - uses: actions/cache/restore@v4
+      - name: Restore npm cache on other refs
+        uses: actions/cache/restore@v4
         if: github.ref != 'refs/heads/develop'
         with:
           path: ~/.npm
@@ -79,18 +85,21 @@ jobs:
         run: npm ci
       - name: Install axe-core
         run: npm install --prefix /tmp/axe-core --no-save axe-core@4.14.1
-      - uses: actions/cache/save@v4
+      - name: Save pip cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
 
-      - uses: actions/cache/save@v4
+      - name: Save npm cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
         with:
           path: ~/.npm
           key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
-      - uses: actions/cache/save@v4
+      - name: Save axe cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop' && steps.axe-restore.outputs.cache-hit != 'true'
         with:
           path: /tmp/axe-core
@@ -110,6 +119,10 @@ jobs:
         run: python3 build/render_nist_sp2400_101.py --check
       - name: Knowledge layer integrity
         run: python3 build/verify_knowledge_layer.py
+      - name: External links use noopener and noreferrer (S87)
+        run: |
+          python3 build/test_s87_external_links.py
+          python3 build/check_s87_external_links.py --repo-root .
 
       - name: OpenCRE binding determinism (S73)
         run: |
@@ -301,19 +314,22 @@ jobs:
       PLAYWRIGHT_CORE_PATH: /tmp/pw-core/node_modules/playwright-core
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - name: Setup Python cache on develop
+        uses: actions/setup-python@v7
         if: github.ref == 'refs/heads/develop'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: .github/ci-requirements.txt
 
-      - uses: actions/setup-python@v7
+      - name: Setup Python on other refs
+        uses: actions/setup-python@v7
         if: github.ref != 'refs/heads/develop'
         with:
           python-version: "3.12"
 
-      - uses: actions/cache/restore@v4
+      - name: Restore pip cache on other refs
+        uses: actions/cache/restore@v4
         if: github.ref != 'refs/heads/develop'
         with:
           path: ~/.cache/pip
@@ -321,19 +337,22 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-s85-pip-
 
-      - uses: actions/setup-node@v7
+      - name: Setup Node cache on develop
+        uses: actions/setup-node@v7
         if: github.ref == 'refs/heads/develop'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: tools/relationship-map/tests/package-lock.json
 
-      - uses: actions/setup-node@v7
+      - name: Setup Node on other refs
+        uses: actions/setup-node@v7
         if: github.ref != 'refs/heads/develop'
         with:
           node-version: "22"
 
-      - uses: actions/cache/restore@v4
+      - name: Restore npm cache on other refs
+        uses: actions/cache/restore@v4
         if: github.ref != 'refs/heads/develop'
         with:
           path: ~/.npm
@@ -360,23 +379,27 @@ jobs:
         run: npm install --prefix /tmp/axe-core --no-save axe-core@4.14.1
       - name: Install playwright-core
         run: npm install --prefix /tmp/pw-core --no-save playwright-core@1.49.1
-      - uses: actions/cache/save@v4
+      - name: Save pip cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
 
-      - uses: actions/cache/save@v4
+      - name: Save npm cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
         with:
           path: ~/.npm
           key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
-      - uses: actions/cache/save@v4
+      - name: Save axe cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop' && steps.axe-restore.outputs.cache-hit != 'true'
         with:
           path: /tmp/axe-core
           key: ${{ runner.os }}-s85-axe-core-4.14.1
-      - uses: actions/cache/save@v4
+      - name: Save Playwright cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop' && steps.pw-restore.outputs.cache-hit != 'true'
         with:
           path: /tmp/pw-core
@@ -429,19 +452,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - name: Setup Python cache on develop
+        uses: actions/setup-python@v7
         if: github.ref == 'refs/heads/develop'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: .github/ci-requirements.txt
 
-      - uses: actions/setup-python@v7
+      - name: Setup Python on other refs
+        uses: actions/setup-python@v7
         if: github.ref != 'refs/heads/develop'
         with:
           python-version: "3.12"
 
-      - uses: actions/cache/restore@v4
+      - name: Restore pip cache on other refs
+        uses: actions/cache/restore@v4
         if: github.ref != 'refs/heads/develop'
         with:
           path: ~/.cache/pip
@@ -449,19 +475,22 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-s85-pip-
 
-      - uses: actions/setup-node@v7
+      - name: Setup Node cache on develop
+        uses: actions/setup-node@v7
         if: github.ref == 'refs/heads/develop'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: tools/relationship-map/tests/package-lock.json
 
-      - uses: actions/setup-node@v7
+      - name: Setup Node on other refs
+        uses: actions/setup-node@v7
         if: github.ref != 'refs/heads/develop'
         with:
           node-version: "22"
 
-      - uses: actions/cache/restore@v4
+      - name: Restore npm cache on other refs
+        uses: actions/cache/restore@v4
         if: github.ref != 'refs/heads/develop'
         with:
           path: ~/.npm
@@ -474,13 +503,15 @@ jobs:
       - name: Install browser test deps
         working-directory: tools/relationship-map/tests
         run: npm ci
-      - uses: actions/cache/save@v4
+      - name: Save pip cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
 
-      - uses: actions/cache/save@v4
+      - name: Save npm cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
         with:
           path: ~/.npm
@@ -503,19 +534,22 @@ jobs:
       PLAYWRIGHT_CORE_PATH: /tmp/pw-core/node_modules/playwright-core
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - name: Setup Python cache on develop
+        uses: actions/setup-python@v7
         if: github.ref == 'refs/heads/develop'
         with:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: .github/ci-requirements.txt
 
-      - uses: actions/setup-python@v7
+      - name: Setup Python on other refs
+        uses: actions/setup-python@v7
         if: github.ref != 'refs/heads/develop'
         with:
           python-version: "3.12"
 
-      - uses: actions/cache/restore@v4
+      - name: Restore pip cache on other refs
+        uses: actions/cache/restore@v4
         if: github.ref != 'refs/heads/develop'
         with:
           path: ~/.cache/pip
@@ -523,19 +557,22 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-s85-pip-
 
-      - uses: actions/setup-node@v7
+      - name: Setup Node cache on develop
+        uses: actions/setup-node@v7
         if: github.ref == 'refs/heads/develop'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: tools/relationship-map/tests/package-lock.json
 
-      - uses: actions/setup-node@v7
+      - name: Setup Node on other refs
+        uses: actions/setup-node@v7
         if: github.ref != 'refs/heads/develop'
         with:
           node-version: "22"
 
-      - uses: actions/cache/restore@v4
+      - name: Restore npm cache on other refs
+        uses: actions/cache/restore@v4
         if: github.ref != 'refs/heads/develop'
         with:
           path: ~/.npm
@@ -555,18 +592,21 @@ jobs:
         run: npm ci
       - name: Install playwright-core
         run: npm install --prefix /tmp/pw-core --no-save playwright-core@1.49.1
-      - uses: actions/cache/save@v4
+      - name: Save pip cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
 
-      - uses: actions/cache/save@v4
+      - name: Save npm cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
         with:
           path: ~/.npm
           key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
-      - uses: actions/cache/save@v4
+      - name: Save Playwright cache on develop
+        uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop' && steps.pw-restore.outputs.cache-hit != 'true'
         with:
           path: /tmp/pw-core
@@ -657,6 +697,8 @@ jobs:
         run: |
           git fetch --depth=1 origin develop
           python3 build/generate_pqc_tiers.py --check --baseline-rev origin/develop
+      - name: PQC baseline identifier regression tests
+        run: python3 build/test_pqc_baseline_ids.py
 
       - name: PQC guide static generation
         run: |

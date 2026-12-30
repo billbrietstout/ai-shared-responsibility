@@ -49,6 +49,18 @@ function controlChip(c) {
   return `<a class="rag-chip" href="${href}">${id}</a>`;
 }
 
+function externalRelAttribute(href) {
+  try {
+    const url = new URL(String(href), window.location.href);
+    const external = (url.protocol === "http:" || url.protocol === "https:") &&
+      !["aisharedresponsibility.com", "www.aisharedresponsibility.com"]
+        .includes(url.hostname.toLowerCase());
+    return external ? ' rel="noopener noreferrer"' : "";
+  } catch (error) {
+    return "";
+  }
+}
+
 function render(result) {
   const out = document.getElementById("rag-out");
   const jsonEl = document.getElementById("rag-json");
@@ -87,7 +99,7 @@ function render(result) {
         <p class="rag-card__snippet">${highlight(m.snippet, result.query_terms || result.query.toLowerCase().match(/[a-z0-9][a-z0-9-]*/g) || [])}</p>
         <p class="rag-card__scores">BM25 ${m.scores.bm25} · dense ${m.scores.dense}${m.scores.term_cover != null ? ` · terms ${m.scores.term_hits}/${(result.query_terms || []).length || "?"}` : ""}</p>
         ${ctrls ? `<p class="rag-card__ctrls">Related SP 800-53: ${ctrls}</p>` : ""}
-        <a class="rag-card__cite" href="${m.source_url}">Cite: ${m.chunk_id}</a>
+        <a class="rag-card__cite" href="${m.source_url}"${externalRelAttribute(m.source_url)}>Cite: ${m.chunk_id}</a>
       </article>`;
     })
     .join("");

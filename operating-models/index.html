@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Operating Models | AI Shared Responsibility</title>
     <meta
@@ -447,6 +447,17 @@
         return `<div class="legend" aria-label="Legend">${items}</div>`;
       }
 
+      function isExternalModelHref(href) {
+        try {
+          const url = new URL(String(href), window.location.href);
+          return (url.protocol === "http:" || url.protocol === "https:") &&
+            !["aisharedresponsibility.com", "www.aisharedresponsibility.com"]
+              .includes(url.hostname.toLowerCase());
+        } catch (error) {
+          return false;
+        }
+      }
+
       function tabs(models, activeModel) {
         return `<div class="model-tabs" role="tablist" aria-label="Select operating model">
           ${models.map((m) => `
@@ -512,7 +523,11 @@
           `;
 
           root.querySelectorAll("a[data-url]").forEach((a) => {
-            a.setAttribute("href", a.getAttribute("data-url"));
+            const sourceUrl = a.getAttribute("data-url");
+            a.setAttribute("href", sourceUrl);
+            if (isExternalModelHref(sourceUrl)) {
+              a.relList.add("noopener", "noreferrer");
+            }
             a.removeAttribute("data-url");
           });
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="Prototype for one AI system across the five SRF layers. Holistic starts at L1 and shows how a failure spreads. Scoped assesses L2 AI Information or L5 AI Model Provider on its own. Those results feed the holistic view. Separate from the threat model prompt pack. Every owner is an example. Not part of CoSAI SRF v1.0.">
@@ -500,7 +500,7 @@
         <div class="start-choices" role="radiogroup" aria-label="Assessment mode">
           <label><input type="radio" name="assessment-mode" value="holistic" checked> Holistic</label>
           <label><input type="radio" name="assessment-mode" value="L2"> Scoped: L2 AI Information</label>
-          <p id="start-l34" class="small">L3 and L4 already have a mature threat-modeling practice. Assess them alongside this page. For the application layer (L3) and the platform layer (L4), use the <a href="https://genai.owasp.org/llm-top-10/">OWASP Top 10 for LLM Applications</a>, the <a href="https://owaspai.org/">OWASP AI Exchange</a>, <a href="https://atlas.mitre.org/">MITRE ATLAS</a>, and the <a href="https://github.com/cosai-oasis/secure-ai-tooling/tree/main/risk-map">CoSAI Risk Map</a>.</p>
+          <p id="start-l34" class="small">L3 and L4 already have a mature threat-modeling practice. Assess them alongside this page. For the application layer (L3) and the platform layer (L4), use the <a href="https://genai.owasp.org/llm-top-10/" rel="noopener noreferrer">OWASP Top 10 for LLM Applications</a>, the <a href="https://owaspai.org/" rel="noopener noreferrer">OWASP AI Exchange</a>, <a href="https://atlas.mitre.org/" rel="noopener noreferrer">MITRE ATLAS</a>, and the <a href="https://github.com/cosai-oasis/secure-ai-tooling/tree/main/risk-map" rel="noopener noreferrer">CoSAI Risk Map</a>.</p>
           <label><input type="radio" name="assessment-mode" value="L5"> Scoped: L5 AI Model Provider</label>
         </div>
         <div class="bar">
@@ -25840,7 +25840,7 @@ if (typeof module !== "undefined") module.exports = TM;
   function pqcTimelineHTML() {
     if (!pqcCache) return "";
     if (pqcCache.timeErr || !pqcCache.timeline) {
-      return '<p class="pqc-timeline-fail">NIST dates did not load. Check the current NIST timeline: <a href="https://www.nist.gov/pqc">nist.gov/pqc</a>.</p>';
+      return '<p class="pqc-timeline-fail">NIST dates did not load. Check the current NIST timeline: <a href="https://www.nist.gov/pqc" rel="noopener noreferrer">nist.gov/pqc</a>.</p>';
     }
     var t = pqcCache.timeline;
     var asOf = pqcFormatDate(t.as_of);

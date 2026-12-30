@@ -228,6 +228,17 @@
     return /^https?:\/\//i.test(url || "") ? url : "";
   }
 
+  function isExternalUrl(url) {
+    try {
+      var parsed = new URL(String(url), window.location.href);
+      return (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+        !["aisharedresponsibility.com", "www.aisharedresponsibility.com"]
+          .includes(parsed.hostname.toLowerCase());
+    } catch (error) {
+      return false;
+    }
+  }
+
   function makeLink(href, text) {
     var url = safeUrl(href);
     if (!url) {
@@ -238,7 +249,7 @@
     var anchor = document.createElement("a");
     anchor.href = url;
     anchor.target = "_blank";
-    anchor.rel = "noopener";
+    anchor.rel = isExternalUrl(url) ? "noopener noreferrer" : "noopener";
     anchor.textContent = text;
     return anchor;
   }

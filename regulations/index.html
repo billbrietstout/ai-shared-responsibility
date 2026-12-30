@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Regulations &amp; Standards | AI Shared Responsibility</title>
     <meta
@@ -283,6 +283,17 @@
       const REGS_EDIT_URL =
         "https://github.com/billbrietstout/ai-shared-responsibility/blob/develop/data/regulations.json";
 
+      function isExternalRegulationHref(href) {
+        try {
+          const url = new URL(String(href), window.location.href);
+          return (url.protocol === "http:" || url.protocol === "https:") &&
+            !["aisharedresponsibility.com", "www.aisharedresponsibility.com"]
+              .includes(url.hostname.toLowerCase());
+        } catch (error) {
+          return false;
+        }
+      }
+
       function daysSince(dateStr) {
         if (!dateStr) return null;
         const then = new Date(dateStr);
@@ -387,7 +398,7 @@
         const staleBlock = reason ? `
           <div class="stale-notice">
             ${verifyNotice(reason, itemDays)}
-            <a href="${REGS_EDIT_URL}" target="_blank" rel="noopener">
+            <a href="${REGS_EDIT_URL}" target="_blank" rel="noopener noreferrer">
               Submit a correction on GitHub
             </a>
           </div>
@@ -471,9 +482,14 @@
           const manifestRes = await fetch("/data/standards/manifest.json");
           const manifest = await manifestRes.json();
           const gates = window.Hti5DateGates;
+          const delayedRecords = manifest.hti5_effective_dates;
           delayed = gates
-            ? gates.delayedRecord(manifest.hti5_effective_dates)
-            : null;
+            ? gates.delayedRecord(delayedRecords)
+            : (Array.isArray(delayedRecords)
+              ? delayedRecords.find(
+                (item) => item && item.instructions === "7, 10, and 12"
+              ) || null
+              : null);
         } catch {
           delayed = null;
         }
@@ -525,7 +541,7 @@
                 class="btn btn--primary"
                 href="${REGS_EDIT_URL}"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
               >Edit on GitHub</a>
             </div>
           `;
@@ -533,7 +549,11 @@
           root.classList.remove("is-loading");
           attachDelayedLabel(root, delayed);
           root.querySelectorAll("a[data-url]").forEach((a) => {
-            a.setAttribute("href", a.getAttribute("data-url"));
+            const sourceUrl = a.getAttribute("data-url");
+            a.setAttribute("href", sourceUrl);
+            if (isExternalRegulationHref(sourceUrl)) {
+              a.relList.add("noopener", "noreferrer");
+            }
             a.removeAttribute("data-url");
           });
 

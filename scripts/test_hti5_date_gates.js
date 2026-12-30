@@ -14,6 +14,11 @@ const REGS_REL = "data/regulations.json";
 const PAGE_REL = "regulations/index.html";
 const XSS_PREFIX = '<img src=x onerror="window.__pwned=1">';
 const ONLY = process.env.S86_TEST || "";
+const ALLOWED_S86_TESTS = [
+  "",
+  "s86_label_renders_as_text",
+  "s86_bad_manifest_still_renders_list"
+];
 const SHOT_DIR = process.env.S86_SCREENSHOT_DIR
   ? path.resolve(process.env.S86_SCREENSHOT_DIR)
   : path.join(os.tmpdir(), "s86-hti5-labels");
@@ -59,8 +64,9 @@ function loadPlaywright() {
   throw lastErr || new Error("playwright-core is not installed");
 }
 
-function serve(overlays) {
+function serve(overlays, unavailablePaths) {
   overlays = overlays || {};
+  unavailablePaths = new Set(unavailablePaths || []);
   const types = {
     ".html": "text/html; charset=utf-8",
     ".js": "application/javascript",
@@ -73,13 +79,18 @@ function serve(overlays) {
   };
   const server = http.createServer((req, res) => {
     const p = decodeURIComponent(req.url.split("?")[0]);
+    if (unavailablePaths.has(p)) {
+      res.writeHead(404);
+      return res.end("not found");
+    }
     if (Object.prototype.hasOwnProperty.call(overlays, p)) {
       const body = overlays[p];
+      const responsePath = p.endsWith("/") ? p + "index.html" : p;
       const buf = Buffer.isBuffer(body)
         ? body
         : Buffer.from(typeof body === "string" ? body : JSON.stringify(body));
       res.writeHead(200, {
-        "Content-Type": types[path.extname(p)] || "application/json; charset=utf-8"
+        "Content-Type": types[path.extname(responsePath)] || "application/json; charset=utf-8"
       });
       return res.end(buf);
     }
@@ -122,6 +133,10 @@ function expectedRegCount() {
   return (regs.items || []).length;
 }
 
+function s86LabelOnlyOnHti1(probe) {
+  return probe.count === 1 && probe.insideHti1;
+}
+
 async function labelOnPage(browser, base, iso, width) {
   const context = await browser.newContext({
     viewport: { width: width, height: 900 }
@@ -134,6 +149,21 @@ async function labelOnPage(browser, base, iso, width) {
   const card = page.locator("#reg-onc-hti-1");
   await card.waitFor({ timeout: 15000 });
   await card.scrollIntoViewIfNeeded();
+  const labelProbe = await page.evaluate(() => {
+    const labels = Array.from(
+      document.querySelectorAll("[data-hti5-delayed-label]")
+    );
+    return {
+      count: labels.length,
+      insideHti1: labels.length === 1 &&
+        !!labels[0].closest("#reg-onc-hti-1")
+    };
+  });
+  check(
+    "s86_label_only_on_hti1 counts one label inside the HTI-1 card",
+    s86LabelOnlyOnHti1(labelProbe),
+    JSON.stringify(labelProbe)
+  );
   const text = await page.locator("#reg-onc-hti-1 [data-hti5-delayed-label]").innerText();
   return { page: page, context: context, card: card, text: text.trim() };
 }
@@ -309,7 +339,112 @@ async function runBadManifestStillRenders(browser, base, overlays, manifest) {
   }
 }
 
+async function runHelperLoadFallback(browser, manifest) {
+  const server = await serve({}, ["/shared/hti5-date-gates.js"]);
+  const base = "http://127.0.0.1:" + server.address().port;
+  try {
+    const view = await openRegulations(browser, base, {
+      fn: (clock) => {
+        window.__SRF_NOW = new Date(clock);
+      },
+      arg: "2026-12-31T12:00:00-08:00"
+    });
+    await view.page.locator("[data-hti5-delayed-label]").waitFor({
+      timeout: 15000
+    });
+    const probe = await view.page.evaluate(() => {
+      const labels = Array.from(
+        document.querySelectorAll("[data-hti5-delayed-label]")
+      );
+      const label = labels[0] || null;
+      return {
+        helperMissing: typeof window.Hti5DateGates === "undefined",
+        count: labels.length,
+        insideHti1: labels.length === 1 &&
+          !!label.closest("#reg-onc-hti-1"),
+        text: label ? label.textContent.trim() : "",
+        cardCount: document.querySelectorAll("article.reg-item").length
+      };
+    });
+    const expected = (manifest.hti5_effective_dates || []).find(
+      (item) => item.instructions === "7, 10, and 12"
+    );
+    check(
+      "s86_label_only_on_hti1 fallback label is unique and inside HTI-1",
+      s86LabelOnlyOnHti1(probe),
+      JSON.stringify(probe)
+    );
+    check(
+      "item 23 helper 404 shows the manifest static fallback text",
+      !!expected && probe.helperMissing &&
+        probe.text === expected.static_fallback,
+      JSON.stringify(probe)
+    );
+    check(
+      "item 23 helper 404 still renders every regulation card",
+      probe.cardCount === expectedRegCount(),
+      "got " + probe.cardCount + " expected " + expectedRegCount()
+    );
+    await view.context.close();
+  } finally {
+    server.close();
+  }
+}
+
+async function runLabelOnlyMutation(browser, base, overlays) {
+  const pagePath = path.join(ROOT, PAGE_REL);
+  const originalPage = fs.readFileSync(pagePath, "utf8");
+  const marker = 'const card = rootEl.querySelector("#reg-onc-hti-1");';
+  const injected = marker + [
+    "",
+    '        rootEl.querySelectorAll("article.reg-item").forEach((target) => {',
+    '          const extra = document.createElement("p");',
+    '          extra.setAttribute("data-hti5-delayed-label", "");',
+    "          target.appendChild(extra);",
+    "        });"
+  ].join("\n");
+  const mutatedPage = originalPage.replace(marker, injected);
+  check(
+    "s86_label_only_on_hti1 fixture plants a label on every regulation card",
+    mutatedPage !== originalPage
+  );
+  overlays["/regulations/"] = mutatedPage;
+  try {
+    const view = await openRegulations(browser, base, {
+      fn: (clock) => {
+        window.__SRF_NOW = new Date(clock);
+      },
+      arg: "2026-12-31T12:00:00-08:00"
+    });
+    const probe = await view.page.evaluate(() => {
+      const labels = Array.from(
+        document.querySelectorAll("[data-hti5-delayed-label]")
+      );
+      return {
+        count: labels.length,
+        insideHti1: labels.length === 1 &&
+          !!labels[0].closest("#reg-onc-hti-1")
+      };
+    });
+    check(
+      "s86_label_only_on_hti1 rejects labels attached to every card",
+      !s86LabelOnlyOnHti1(probe),
+      JSON.stringify(probe)
+    );
+    await view.context.close();
+  } finally {
+    delete overlays["/regulations/"];
+  }
+}
+
 async function main() {
+  if (!ALLOWED_S86_TESTS.includes(ONLY)) {
+    console.error(
+      "FAIL unknown S86_TEST value: " + ONLY +
+        "; allowed values are unset, s86_label_renders_as_text, and s86_bad_manifest_still_renders_list"
+    );
+    process.exit(1);
+  }
   const src = fs.readFileSync(path.join(ROOT, JS_REL), "utf8");
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, MANIFEST_REL), "utf8"));
   const gates = loadGates(src);
@@ -437,6 +572,10 @@ async function main() {
     if (runBad) {
       await runBadManifestStillRenders(browser, base, overlays, manifest);
     }
+    if (runPageLabels) {
+      await runLabelOnlyMutation(browser, base, overlays);
+    }
+    await runHelperLoadFallback(browser, manifest);
   } finally {
     await browser.close();
     server.close();

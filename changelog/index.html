@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Changelog | AI Shared Responsibility</title>
     <meta
@@ -104,17 +104,37 @@
         <p>
           Entries group related changes by the date they shipped. For the
           commit-level history, see the
-          <a href="https://github.com/billbrietstout/ai-shared-responsibility" target="_blank" rel="noopener">source repository</a>.
+          <a href="https://github.com/billbrietstout/ai-shared-responsibility" target="_blank" rel="noopener noreferrer">source repository</a>.
         </p>
       </div>
 
       <!-- December 2026 -->
       <div class="rel">
         <div class="rel__meta">
+          <div class="rel__date">December 30, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">External links protect visitors</h2>
+            <p class="rel__desc">
+              Links to other websites now include both <code>noopener</code> and <code>noreferrer</code>. This covers static pages, generated pages, and links created by browser scripts. Links to this site, downloads, and non-web addresses are unchanged.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="rel">
+        <div class="rel__meta">
           <div class="rel__date">December 29, 2026</div>
           <span class="rel__tag rel__tag--update">Update</span>
         </div>
         <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Catalog versions, safe obligation links, and HTI-5 fallback checks</h2>
+            <p class="rel__desc">
+              The regulations catalog now has a semantic dataset version and explicit date and verification field rules. The relationship map and generated threat entries accept only HTTPS addresses and same-site paths for links. HTI-5 fallback wording and tests remain accurate before and after the effective date, including when the date helper fails to load. Search privacy and build workflow checks now inspect storage, history, cookies, and IndexedDB.
+            </p>
+          </div>
           <div class="rel__entry">
             <h2 class="rel__title">Site polish across tools and phone layouts</h2>
             <p class="rel__desc">
@@ -165,7 +185,7 @@
             <h2 class="rel__title">COBIT 2019 URL and date correction, and COBIT and COSO verification</h2>
             <p class="rel__desc">
               Corrected the Control Objectives for Information and Related Technologies (COBIT) 2019 catalog URL to
-              <a href="https://www.isaca.org/store2/product/CB19FGMP-C">https://www.isaca.org/store2/product/CB19FGMP-C</a>
+              <a href="https://www.isaca.org/store2/product/CB19FGMP-C" rel="noopener noreferrer">https://www.isaca.org/store2/product/CB19FGMP-C</a>
               and the stored publication date from 2018-11-01 to 2018-11.
               Recorded 2026-12-29 verification for cobit-2019, cobit-7, and the Committee of Sponsoring Organizations of the Treadway Commission (COSO) Internal Control Integrated Framework (ICIF) 2013 (coso-icif-2013).
               Individual catalog titles and business-process mappings stay unverified.
