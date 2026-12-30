@@ -1032,8 +1032,8 @@ p.chain-help {
 
 .chain-links__item {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: nowrap;
+  align-items: baseline;
   gap: 8px;
   margin: 0 0 var(--sp-2);
   font-size: var(--text-sm);
@@ -1044,6 +1044,12 @@ p.chain-help {
 .chain-links__n {
   font-weight: 700;
   flex: 0 0 auto;
+}
+
+.chain-links__text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-wrap: normal;
 }
 
 .chain-links__note {
@@ -3002,9 +3008,10 @@ body.coverage-mode .page-hero__lede {
 .chain-combo__text {
   min-width: 0;
   flex: 1 1 auto;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: normal;
 }
 
 .chain-combo__chevron {
@@ -3387,4 +3394,12 @@ body.coverage-mode .page-hero__lede {
 .control-set-filter .seg--radio .seg__option span {
   padding-left: 6px;
   padding-right: 6px;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  .details #details-body a,
+  .details #details-body a:visited,
+  .details #details-body a:hover {
+    color: rgb(197, 216, 248);
+  }
 }
