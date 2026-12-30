@@ -110,6 +110,10 @@ jobs:
         run: python3 build/render_nist_sp2400_101.py --check
       - name: Knowledge layer integrity
         run: python3 build/verify_knowledge_layer.py
+      - name: External links use noopener and noreferrer (S87)
+        run: |
+          python3 build/test_s87_external_links.py
+          python3 build/check_s87_external_links.py --repo-root .
 
       - name: OpenCRE binding determinism (S73)
         run: |

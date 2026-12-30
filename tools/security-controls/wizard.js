@@ -19,6 +19,18 @@
   let DATA = null;
   let STORAGE_KEY = null;
 
+  function externalRelAttribute(href) {
+    try {
+      const parsed = new URL(String(href), window.location.href);
+      const external = (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+        !['aisharedresponsibility.com', 'www.aisharedresponsibility.com']
+          .includes(parsed.hostname.toLowerCase());
+      return external ? ' rel="noopener noreferrer"' : '';
+    } catch (err) {
+      return '';
+    }
+  }
+
   const state = emptyState();
 
   function emptyState() {
@@ -113,7 +125,7 @@
           .join('');
         const help = field.help
           ? `<p class="form-help" id="help-${field.key}">${esc(field.help)}${field.help_link
-            ? ` <a href="${esc(field.help_link.href)}">${esc(field.help_link.text)}</a>.` : ''}</p>`
+            ? ` <a href="${esc(field.help_link.href)}"${externalRelAttribute(field.help_link.href)}>${esc(field.help_link.text)}</a>.` : ''}</p>`
           : '';
         const defs = field.options.some((o) => o.description)
           ? `<dl class="form-defs">${field.options
@@ -220,7 +232,7 @@
       host.innerHTML = DATA.controls[layer]
         .map((c) => {
           const aml = c.aml
-            ? c.aml.split(',').map((a) => `<a class="badge-aml" href="https://atlas.mitre.org/techniques/${escapeHtml(a.trim())}" target="_blank" rel="noopener">${escapeHtml(a.trim())}</a>`).join('')
+            ? c.aml.split(',').map((a) => `<a class="badge-aml" href="https://atlas.mitre.org/techniques/${escapeHtml(a.trim())}" target="_blank" rel="noopener noreferrer">${escapeHtml(a.trim())}</a>`).join('')
             : '';
           const phases = c.phases.map((p) => `<span class="badge-phase ${p}">${phaseLabel(p)}</span>`).join('');
           return `
@@ -263,7 +275,7 @@
     host.innerHTML = DATA.owasp
       .map((r) => {
         const aml = r.aml.length
-          ? `<div class="owasp-aml-row">${r.aml.map((a) => `<a class="badge-aml" href="https://atlas.mitre.org/techniques/${escapeHtml(a)}" target="_blank" rel="noopener">${escapeHtml(a)}</a>`).join('')}</div>`
+          ? `<div class="owasp-aml-row">${r.aml.map((a) => `<a class="badge-aml" href="https://atlas.mitre.org/techniques/${escapeHtml(a)}" target="_blank" rel="noopener noreferrer">${escapeHtml(a)}</a>`).join('')}</div>`
           : '';
         return `
           <div class="owasp-item" id="oi-${r.id}">

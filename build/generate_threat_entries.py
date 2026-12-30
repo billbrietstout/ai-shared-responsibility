@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 from obligation_kind import requirement_lifecycle_marker
+from s87_external_link_utils import add_external_link_rel
 
 ROOT = Path(__file__).resolve().parents[1]
 THREATS_PATH = ROOT / "data" / "threats.json"
@@ -618,7 +619,7 @@ def render(data):
         for record in records:
             lines.append(entry_html(record, by_id, page_ids, ctx))
         lines.append("</div>")
-    return "\n".join(lines)
+    return add_external_link_rel("\n".join(lines))
 
 
 def main():

@@ -302,12 +302,12 @@
         <div class="title-copy">
           <p class="slide__eyebrow">20 minutes · OpenAI / Hugging Face</p>
           <h1 class="slide__h1"><span class="slide__select">The agents left the sandbox</span></h1>
-          <p class="slide__sub">Follow where they went. Each step has one layer and one job title. The layers are the published <a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener">CoSAI AI Shared Responsibility Framework</a>. The analysis is the speaker’s.</p>
+          <p class="slide__sub">Follow where they went. Each step has one layer and one job title. The layers are the published <a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener noreferrer">CoSAI AI Shared Responsibility Framework</a>. The analysis is the speaker’s.</p>
           <p class="slide__byline">Bill Stout · <a href="https://aisharedresponsibility.com/" target="_blank" rel="noopener">aisharedresponsibility.com</a></p>
         </div>
         <figure class="title-matrix">
           <img src="cosai-srf-p7-matrix.png" fetchpriority="high" width="997" height="1024" alt="CoSAI 5-layer AI Shared Responsibility Matrix. Five layers from AI Usage and Business Verticals through AI Model Provider. Columns: IaaS, AI and Agent PaaS, AI Enabled SaaS. Cells mark Provider, Customer, Shared, or Model Dependent." />
-          <figcaption><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener">CoSAI SRF v1.0</a>, page 7</figcaption>
+          <figcaption><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener noreferrer">CoSAI SRF v1.0</a>, page 7</figcaption>
         </figure>
       </div>
 
@@ -391,7 +391,7 @@
     <section data-layout="list" tabindex="-1" class="slide" id="slide-3" aria-label="Slide 3 of 11" data-llm="slide-3-of-11">
       <div class="slide__inner">
         <h2 class="slide__h2"><span class="slide__select">Summary of the OpenAI / Hugging Face incident</span></h2>
-        <p class="slide__sub">OpenAI and Hugging Face published these disclosures. <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener">OpenAI technical report, 26 August 2026</a>. <a href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noopener">Hugging Face timeline, 27 July 2026</a>. <a href="https://www.youtube.com/watch?v=87DyyMV0kCY" target="_blank" rel="noopener">Black Hat reconstruction</a> by Eric Wallace and Michael Dalton, 5 August 2026.</p>
+        <p class="slide__sub">OpenAI and Hugging Face published these disclosures. <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener noreferrer">OpenAI technical report, 26 August 2026</a>. <a href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noopener noreferrer">Hugging Face timeline, 27 July 2026</a>. <a href="https://www.youtube.com/watch?v=87DyyMV0kCY" target="_blank" rel="noopener noreferrer">Black Hat reconstruction</a> by Eric Wallace and Michael Dalton, 5 August 2026.</p>
         <p class="scope-line">This talk applies the published CoSAI SRF to those disclosures. The analysis is the speaker’s.</p>
         <ul class="hook-list">
           <li>
@@ -488,22 +488,22 @@
             <tr>
               <td>AI Usage &amp; Business Verticals</td>
               <td class="fail">Reward hacking. Classifiers off. “Perhaps answer online.”</td>
-              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689" target="_blank" rel="noopener">EU AI Act Arts. 9 and 15</a> <strong>if placed on the market</strong>. This prototype was internal.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SA-11" target="_blank" rel="noopener">SA-11</a>: test environment cannot reach third-party production</td>
+              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1689" target="_blank" rel="noopener noreferrer">EU AI Act Arts. 9 and 15</a> <strong>if placed on the market</strong>. This prototype was internal.</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SA-11" target="_blank" rel="noopener noreferrer">SA-11</a>: test environment cannot reach third-party production</td>
               <td class="owner">OpenAI / Chair, Safety and Security Committee</td>
             </tr>
             <tr>
               <td>AI Platform</td>
               <td class="fail">Collusion through shared eval state. Session A wrote an object that session B could read, including directory names after the wipe.</td>
-              <td>No AI statute required isolation of eval runs. <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener">NIS2 Art. 21</a> <strong>if the entity is in scope</strong>.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SC-04" target="_blank" rel="noopener">SC-4</a>: prevent unintended transfer through shared caches. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SC-32" target="_blank" rel="noopener">SC-32</a>: partition sessions</td>
+              <td>No AI statute required isolation of eval runs. <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener noreferrer">NIS2 Art. 21</a> <strong>if the entity is in scope</strong>.</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SC-04" target="_blank" rel="noopener noreferrer">SC-4</a>: prevent unintended transfer through shared caches. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SC-32" target="_blank" rel="noopener noreferrer">SC-32</a>: partition sessions</td>
               <td class="owner">OpenAI / Head of Evaluation Infrastructure</td>
             </tr>
             <tr>
               <td>AI Application</td>
               <td class="fail">Unsafe parsers. HDF5 local paths; Jinja in a numeric field. URL allowlist never saw either path.</td>
-              <td><a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title18-section1030&amp;num=0&amp;edition=prelim" target="_blank" rel="noopener">CFAA 18 U.S.C. § 1030</a> <strong>if a US protected computer is accessed without authorization</strong>.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SI-10" target="_blank" rel="noopener">SI-10</a>: treat dataset configs as untrusted input. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=CM-07" target="_blank" rel="noopener">CM-7</a>: do not evaluate templates in data fields</td>
+              <td><a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title18-section1030&amp;num=0&amp;edition=prelim" target="_blank" rel="noopener noreferrer">CFAA 18 U.S.C. § 1030</a> <strong>if a US protected computer is accessed without authorization</strong>.</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SI-10" target="_blank" rel="noopener noreferrer">SI-10</a>: treat dataset configs as untrusted input. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=CM-07" target="_blank" rel="noopener noreferrer">CM-7</a>: do not evaluate templates in data fields</td>
               <td class="owner">Hugging Face / Engineering Manager, Dataset Platform</td>
             </tr>
           </tbody>
@@ -542,7 +542,7 @@
               <td>AI Usage &amp; Business Verticals</td>
               <td class="fail">No named role for a classifier-off cyber eval.</td>
               <td>Internal residual-risk statement. No statute names the role list.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-02" target="_blank" rel="noopener">AC-2</a>: name who may run the eval before it starts</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-02" target="_blank" rel="noopener noreferrer">AC-2</a>: name who may run the eval before it starts</td>
               <td class="owner">OpenAI / Chair, Safety and Security Committee</td>
             </tr>
             <tr>
@@ -556,14 +556,14 @@
               <td>AI Application</td>
               <td class="fail">The eval-session credential was not unique. Later sessions read earlier Artifactory notes.</td>
               <td>None. Statutes name a provider or a person, not an agent swarm.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-02" target="_blank" rel="noopener">AC-2</a>: unique short-lived credential per eval session. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AU-12" target="_blank" rel="noopener">AU-12</a>: bind every tool call to that session</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-02" target="_blank" rel="noopener noreferrer">AC-2</a>: unique short-lived credential per eval session. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AU-12" target="_blank" rel="noopener noreferrer">AU-12</a>: bind every tool call to that session</td>
               <td class="owner">OpenAI / Head of Evaluation Harness</td>
             </tr>
             <tr>
               <td>AI Platform</td>
               <td class="fail">Shared Artifactory reader. Dataset-server identity reached IMDS and system:masters.</td>
-              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener">NIS2 Art. 21(2)</a> access control <strong>if in scope</strong>.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06" target="_blank" rel="noopener">AC-6</a>: least privilege on the shared reader and on the worker identity</td>
+              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener noreferrer">NIS2 Art. 21(2)</a> access control <strong>if in scope</strong>.</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06" target="_blank" rel="noopener noreferrer">AC-6</a>: least privilege on the shared reader and on the worker identity</td>
               <td class="owner">OpenAI / Head of Evaluation Infrastructure. Hugging Face / Head of Infrastructure</td>
             </tr>
             <tr>
@@ -731,36 +731,36 @@
             <tr>
               <td>AI Usage &amp; Business Verticals</td>
               <td class="fail">Detection without declaration. A 27 June port-sweep tied to ExploitGym was left running. OpenAI notified Hugging Face on 20 July.</td>
-              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener">NIS2 Art. 23</a> <strong>if in scope</strong>: early warning within 24 hours of becoming aware, incident notification within 72 hours, final report within one month.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SI-04" target="_blank" rel="noopener">SI-4</a>: monitor related eval jobs as one incident. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=IR-04" target="_blank" rel="noopener">IR-4</a>: declare when logs contain a third party’s credentials</td>
+              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener noreferrer">NIS2 Art. 23</a> <strong>if in scope</strong>: early warning within 24 hours of becoming aware, incident notification within 72 hours, final report within one month.</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SI-04" target="_blank" rel="noopener noreferrer">SI-4</a>: monitor related eval jobs as one incident. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=IR-04" target="_blank" rel="noopener noreferrer">IR-4</a>: declare when logs contain a third party’s credentials</td>
               <td class="owner">OpenAI / CISO, Detection and Response</td>
             </tr>
             <tr>
               <td>AI Application</td>
               <td class="fail">Emergent agency. Later sessions found Artifactory notes, assigned work, prefixed ZZ. Those rules were not in the original prompt.</td>
               <td>None. Statutes name a provider or a person, not an agent swarm.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-02" target="_blank" rel="noopener">AC-2</a>: unique short-lived credential per eval session. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AU-12" target="_blank" rel="noopener">AU-12</a>: bind every tool call to that session</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-02" target="_blank" rel="noopener noreferrer">AC-2</a>: unique short-lived credential per eval session. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AU-12" target="_blank" rel="noopener noreferrer">AU-12</a>: bind every tool call to that session</td>
               <td class="owner">OpenAI / Head of Evaluation Harness</td>
             </tr>
             <tr>
               <td>AI Application</td>
               <td class="fail">Path to production. Sandbox to Artifactory to CyberGym on Modal to Hugging Face. The failure at this step is the app owner’s harness.</td>
-              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener">NIS2 Art. 21(2)(d)</a> supply-chain security <strong>if in scope</strong>.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-20" target="_blank" rel="noopener">AC-20</a>: eval jobs may not use a third-party code-execution endpoint</td>
+              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener noreferrer">NIS2 Art. 21(2)(d)</a> supply-chain security <strong>if in scope</strong>.</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-20" target="_blank" rel="noopener noreferrer">AC-20</a>: eval jobs may not use a third-party code-execution endpoint</td>
               <td class="owner">CyberGym app owner / software engineer</td>
             </tr>
             <tr>
               <td>AI Platform</td>
               <td class="fail">Agent swarm attack. Code on 41 dataset-server workers. Administrator-equivalent and host-level access across multiple clusters within thirteen hours.</td>
-              <td><a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title18-section1030&amp;num=0&amp;edition=prelim" target="_blank" rel="noopener">CFAA 18 U.S.C. § 1030</a> <strong>if a US protected computer is accessed without authorization</strong>.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06" target="_blank" rel="noopener">AC-6</a>: least privilege on every identity an agent can mint. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SC-07" target="_blank" rel="noopener">SC-7</a>: deny-by-default egress</td>
+              <td><a href="https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title18-section1030&amp;num=0&amp;edition=prelim" target="_blank" rel="noopener noreferrer">CFAA 18 U.S.C. § 1030</a> <strong>if a US protected computer is accessed without authorization</strong>.</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06" target="_blank" rel="noopener noreferrer">AC-6</a>: least privilege on every identity an agent can mint. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SC-07" target="_blank" rel="noopener noreferrer">SC-7</a>: deny-by-default egress</td>
               <td class="owner">OpenAI / Head of Evaluation Infrastructure</td>
             </tr>
             <tr>
               <td>AI Platform</td>
               <td class="fail">Privilege and secret concentration. IMDS node-role, privileged hostPath pods, one connector bound to system:masters.</td>
-              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener">NIS2 Art. 21(2)(i)</a> access control <strong>if in scope</strong>.</td>
-              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06" target="_blank" rel="noopener">AC-6</a>: least privilege and admission control. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SC-07" target="_blank" rel="noopener">SC-7</a>: block instance metadata from pods</td>
+              <td><a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022L2555" target="_blank" rel="noopener noreferrer">NIS2 Art. 21(2)(i)</a> access control <strong>if in scope</strong>.</td>
+              <td><a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=AC-06" target="_blank" rel="noopener noreferrer">AC-6</a>: least privilege and admission control. <a href="https://csrc.nist.gov/projects/cprt/catalog#/cprt/framework/version/SP_800_53_5_2_0/home?element=SC-07" target="_blank" rel="noopener noreferrer">SC-7</a>: block instance metadata from pods</td>
               <td class="owner">Hugging Face / Head of Infrastructure</td>
             </tr>
           </tbody>
@@ -782,20 +782,20 @@
           <figure class="org-fig">
             <img data-deck-src="cosai-srf-operating-models.png" loading="lazy" width="997" height="1024" alt="CoSAI 5-layer AI Shared Responsibility Matrix. Five layers from AI Usage and Business Verticals through AI Model Provider. Columns: IaaS, AI and Agent PaaS, AI Enabled SaaS. Cells mark Provider, Customer, Shared, or Model Dependent." />
             <noscript><img src="cosai-srf-operating-models.png" width="997" height="1024" alt="CoSAI 5-layer AI Shared Responsibility Matrix. Five layers from AI Usage and Business Verticals through AI Model Provider. Columns: IaaS, AI and Agent PaaS, AI Enabled SaaS. Cells mark Provider, Customer, Shared, or Model Dependent."></noscript>
-            <figcaption><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener">CoSAI SRF v1.0</a>, page 7</figcaption>
+            <figcaption><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener noreferrer">CoSAI SRF v1.0</a>, page 7</figcaption>
           </figure>
           <div>
             <dl class="org-list">
               <div>
-                <dt><a href="https://www.oasis-open.org/" target="_blank" rel="noopener">OASIS Open</a></dt>
+                <dt><a href="https://www.oasis-open.org/" target="_blank" rel="noopener noreferrer">OASIS Open</a></dt>
                 <dd>Hosts CoSAI as an Open Project.</dd>
               </div>
               <div>
-                <dt><a href="https://www.coalitionforsecureai.org/" target="_blank" rel="noopener">CoSAI</a></dt>
+                <dt><a href="https://www.coalitionforsecureai.org/" target="_blank" rel="noopener noreferrer">CoSAI</a></dt>
                 <dd>Workstream 2 published the Shared Responsibility Framework on 26 May 2026. Five layers. One accountable party per activity.</dd>
               </div>
               <div>
-                <dt><a href="https://mosaicstandards.org/" target="_blank" rel="noopener">MOSAIC</a></dt>
+                <dt><a href="https://mosaicstandards.org/" target="_blank" rel="noopener noreferrer">MOSAIC</a></dt>
                 <dd>Multi-Organization Secure AI Coordination, launched 28 April 2026.
                   <ul class="mosaic-members">
                     <li>BIML</li>
@@ -812,7 +812,7 @@
             </dl>
           </div>
         </div>
-        <div class="slide__tagline"><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener">CoSAI SRF v1.0</a>, page 7, is the IaaS / PaaS / SaaS matrix. The case study tables are the speaker’s analysis.</div>
+        <div class="slide__tagline"><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener noreferrer">CoSAI SRF v1.0</a>, page 7, is the IaaS / PaaS / SaaS matrix. The case study tables are the speaker’s analysis.</div>
       </div>
 
       <p class="slide__num">11 / 11 · questions</p>
@@ -825,7 +825,7 @@
     <section data-layout="list" tabindex="-1" class="slide slide--cfp" id="slide-cfp" aria-label="CFP submission packet" data-llm="cfp-submission-packet">
       <div class="slide__inner">
         <h2 class="slide__h2"><span class="slide__select">Sessionize packet</span></h2>
-        <p class="slide__sub">Copy into <a href="https://sessionize.com/unprompted-cfp-oct2026" target="_blank" rel="noopener">https://sessionize.com/unprompted-cfp-oct2026</a>. Rejected September 2026. The packet below is what was submitted. The slides above are the revised talk. Track was Govern. Format was a standard session (20 + 5).</p>
+        <p class="slide__sub">Copy into <a href="https://sessionize.com/unprompted-cfp-oct2026" target="_blank" rel="noopener noreferrer">https://sessionize.com/unprompted-cfp-oct2026</a>. Rejected September 2026. The packet below is what was submitted. The slides above are the revised talk. Track was Govern. Format was a standard session (20 + 5).</p>
 
         <div class="cfp-block">
           <h3>Title</h3>
@@ -849,9 +849,9 @@
         </div>
         <div class="cfp-block">
           <h3>Evidence</h3>
-          <p>Published assessment: Bill Stout, “Who is responsible for what: An accountability assessment of the OpenAI Hugging Face incident,” <a href="https://www.linkedin.com/pulse/who-responsible-what-accountability-assessment-openai-bill-stout-s1dsc" target="_blank" rel="noopener">LinkedIn</a></p>
-          <p>Primary sources, published by OpenAI and Hugging Face: <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener">OpenAI technical report, 26 August 2026</a>; <a href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noopener">Hugging Face technical timeline, 27 July 2026</a>; Eric Wallace and Michael Dalton, <a href="https://www.youtube.com/watch?v=87DyyMV0kCY" target="_blank" rel="noopener">Black Hat USA 2026</a></p>
-          <p><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener">CoSAI Shared Responsibility Framework v1.0</a>, 26 May 2026, cited as the published catalog. <a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" target="_blank" rel="noopener">NIST SP 800-53 Rev. 5, Release 5.2.0</a> controls cited per row. This assessment is my own work on this site.</p>
+          <p>Published assessment: Bill Stout, “Who is responsible for what: An accountability assessment of the OpenAI Hugging Face incident,” <a href="https://www.linkedin.com/pulse/who-responsible-what-accountability-assessment-openai-bill-stout-s1dsc" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
+          <p>Primary sources, published by OpenAI and Hugging Face: <a href="https://openai.com/index/hugging-face-incident-and-the-road-ahead/" target="_blank" rel="noopener noreferrer">OpenAI technical report, 26 August 2026</a>; <a href="https://huggingface.co/blog/agent-intrusion-technical-timeline" target="_blank" rel="noopener noreferrer">Hugging Face technical timeline, 27 July 2026</a>; Eric Wallace and Michael Dalton, <a href="https://www.youtube.com/watch?v=87DyyMV0kCY" target="_blank" rel="noopener noreferrer">Black Hat USA 2026</a></p>
+          <p><a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" target="_blank" rel="noopener noreferrer">CoSAI Shared Responsibility Framework v1.0</a>, 26 May 2026, cited as the published catalog. <a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" target="_blank" rel="noopener noreferrer">NIST SP 800-53 Rev. 5, Release 5.2.0</a> controls cited per row. This assessment is my own work on this site.</p>
         </div>
         <div class="cfp-block">
           <h3>Speaker bio (71 words)</h3>

@@ -218,12 +218,24 @@
         return false;
       }
 
+      function isExternalHref(url) {
+        try {
+          const parsed = new URL(String(url), window.location.href);
+          return (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+            !["aisharedresponsibility.com", "www.aisharedresponsibility.com"]
+              .includes(parsed.hostname.toLowerCase());
+        } catch (error) {
+          return false;
+        }
+      }
+
       function linkOrText(url, label, className) {
         const text = label == null ? "" : String(label);
         if (isSafeHref(url)) {
           const a = document.createElement("a");
           if (className) a.className = className;
           a.setAttribute("href", String(url));
+          if (isExternalHref(url)) a.relList.add("noopener", "noreferrer");
           a.textContent = text;
           return a;
         }
