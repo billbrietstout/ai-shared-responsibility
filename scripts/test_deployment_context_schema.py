@@ -1314,6 +1314,19 @@ def discovery_checks(schema):
         for needle in banned_dirs:
             check(path.name + " omits banned path fragment " + needle.strip("/"), needle not in raw)
 
+    verify_text = (ROOT / ".github" / "workflows" / "verify.yml").read_text(encoding="utf-8")
+    start = verify_text.find("\n  verify-data:\n")
+    nxt = verify_text.find("\n  verify-exports:\n", start)
+    data_job = verify_text[start:nxt] if start >= 0 and nxt > start else ""
+    check(
+        "verify-data runs S61 Step 2 schema tests",
+        "python3 scripts/test_deployment_context_schema.py" in data_job,
+    )
+    check(
+        "S61 Step 2 stays in verify-data",
+        "S61 Step 2 deployment context schema and parser parity" in data_job,
+    )
+
 
 def compile_schema():
     raw = SCHEMA_PATH.read_text(encoding="utf-8")

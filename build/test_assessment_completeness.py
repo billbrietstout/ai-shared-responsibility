@@ -973,6 +973,13 @@ class TestHygiene(unittest.TestCase):
         )
         self.assertNotIn("GITHUB_TOKEN", step)
         self.assertNotIn("github.token", step)
+        import check_s72_tool_changelogs as s72  # noqa: E402
+        data = s72.github_job_bodies(text)["verify-data"]
+        self.assertIn("Assessment completeness drift check", data)
+        self.assertIn("python3 build/test_assessment_completeness.py", data)
+        self.assertIn(
+            "python3 build/generate_assessment_completeness.py --check", data
+        )
 
 
 class TestCanonicalAssessmentValidation(unittest.TestCase):

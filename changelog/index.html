@@ -116,11 +116,24 @@
         </div>
         <div class="rel__body">
           <div class="rel__entry">
+            <h2 class="rel__title">OpenCRE CSV source column and persona label fixes</h2>
+            <p class="rel__desc">
+              The OpenCRE CSV now has a source column on every row (cosai-srf or site-extension) and neutral headers, so the two site extension personas are not presented as CoSAI content.
+              Persona page structured data and introduction were corrected, and the Relationship Map now shows the site-defined label where sector names appear.
+            </p>
+          </div>
+          <div class="rel__entry">
             <h2 class="rel__title">Persona origin labels (personas.json version 1.1)</h2>
             <p class="rel__desc">
               Added origin_class to data/personas.json (version 1.1): the eight official CoSAI SRF personas are published_source; the two site extension personas and the four healthcare sector specializations are site_defined.
               The OpenCRE binding now names and tags the two extension personas as site extensions, not CoSAI content.
               Persona and healthcare pages now show these origin labels. No persona IDs changed.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Verify checks run in four parallel jobs</h2>
+            <p class="rel__desc">
+              Continuous integration now splits the knowledge-layer verify work into four parallel jobs: verify-data, verify-exports, verify-browser-a, and verify-browser-b. A final job named verify waits for all four and fails unless every shard succeeded, including when a shard is canceled or skipped. Python, Node, axe-core, and playwright-core caches are restored on pull requests and saved on pushes to develop. The required check names are unchanged.
             </p>
           </div>
           <div class="rel__entry">

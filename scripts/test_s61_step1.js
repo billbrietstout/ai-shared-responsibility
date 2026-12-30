@@ -297,6 +297,14 @@ function unitTests() {
     changelog.indexOf("Tools grouping and deployment context handoff") !== -1);
   const verify = fs.readFileSync(path.join(ROOT, ".github/workflows/verify.yml"), "utf8");
   check("verify.yml runs S61 Step 1 tests", verify.indexOf("node scripts/test_s61_step1.js") !== -1);
+  const shardStart = verify.indexOf("\n  verify-browser-a:\n");
+  const shardEnd = verify.indexOf("\n  verify-browser-b:\n", shardStart);
+  const shard = shardStart !== -1 && shardEnd > shardStart ? verify.slice(shardStart, shardEnd) : "";
+  check("verify-browser-a runs S61 Step 1 tests", shard.indexOf("node scripts/test_s61_step1.js") !== -1);
+  check(
+    "S61 Step 1 stays in verify-browser-a",
+    shard.indexOf("S61 Step 1 tools grouping and context handoff") !== -1
+  );
 }
 
 async function interceptJsonDownloads(page) {
