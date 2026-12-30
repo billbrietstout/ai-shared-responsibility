@@ -228,6 +228,26 @@ class S87ExternalLinkTests(unittest.TestCase):
             with self.subTest(href=href):
                 self.assertTrue(is_external_href(href))
 
+    def test_browser_normalized_web_forms_fail_closed(self):
+        for href in (
+            "http:outside.example/path",
+            "https:///outside.example/path",
+            "\x00http://outside.example/path",
+            r"\\outside.example/path",
+            r"\/outside.example/path",
+            r"/\outside.example/path",
+        ):
+            with self.subTest(href=href):
+                self.assertTrue(is_external_href(href))
+                self.assertEqual(
+                    rel_attribute_for_href(href),
+                    ' rel="noopener noreferrer"',
+                )
+                self.assertIn(
+                    'rel="noopener noreferrer"',
+                    add_external_link_rel(f'<a href="{href}">external</a>'),
+                )
+
     def test_internal_and_non_web_destinations_are_not_external(self):
         for href in (
             "/tools/",
@@ -278,6 +298,26 @@ class S87ExternalLinkTests(unittest.TestCase):
                 result = run_checker_in_fixture(markup)
                 self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("S87_FAIL:", result.stderr)
+
+    def test_checker_rejects_browser_normalized_web_forms_without_rel(self):
+        for href in (
+            "http:outside.example/path",
+            "https:///outside.example/path",
+            "\x00http://outside.example/path",
+            r"\\outside.example/path",
+            r"\/outside.example/path",
+            r"/\outside.example/path",
+        ):
+            with self.subTest(href=href):
+                result = run_checker_in_fixture(f'<a href="{href}">external</a>')
+                self.assertNotEqual(
+                    result.returncode,
+                    0,
+                    "checker accepted an unprotected browser-external URL:\n"
+                    + result.stdout
+                    + result.stderr,
+                )
+                self.assertIn("missing rel value(s): noopener, noreferrer", result.stderr)
 
     def test_valid_and_internal_link_fixtures_pass(self):
         markup = """<!doctype html>
@@ -376,6 +416,38 @@ class S87ExternalLinkTests(unittest.TestCase):
         self.assertNotEqual(broken_result.returncode, 0)
         self.assertIn("missing rel value(s): noreferrer", broken_result.stderr)
 
+    def test_generator_protects_browser_normalized_web_forms(self):
+        for href in (
+            "http:outside.example/path",
+            "https:///outside.example/path",
+            r"\\outside.example/path",
+            r"\/outside.example/path",
+            r"/\outside.example/path",
+        ):
+            with self.subTest(href=href):
+                fixture = {
+                    "catalogs": {
+                        "s87-fixture": {
+                            "name": "S87 fixture",
+                            "version": "1.0",
+                            "released": "2026-12-30",
+                            "source_url": href,
+                            "retrieved_on": "2026-12-30",
+                        }
+                    }
+                }
+                markup = attack_inventory_generator.catalog_rows(fixture)
+                self.assertIn(
+                    f'href="{href}" rel="noopener noreferrer"',
+                    markup,
+                )
+                checked = run_checker_in_fixture(markup)
+                self.assertEqual(
+                    checked.returncode,
+                    0,
+                    checked.stdout + checked.stderr,
+                )
+
     def test_capability_generator_uses_destination_for_rel_values(self):
         common = {
             "execution_mode": "llm_workflow",
@@ -421,26 +493,38 @@ class S87ExternalLinkTests(unittest.TestCase):
         self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
 
     def test_browser_builder_external_and_internal_output(self):
-        external = operating_model_link_markup("https://outside.example.invalid/source")
         internal = operating_model_link_markup(
             "https://aisharedresponsibility.com/tapestry/controls/"
         )
-        self.assertIn('rel="noopener noreferrer"', external)
         self.assertNotIn(" rel=", internal)
-        self.assertEqual(
-            run_checker_in_fixture(external).returncode,
-            0,
-        )
         self.assertEqual(
             run_checker_in_fixture(internal).returncode,
             0,
         )
-        broken = external.replace(
-            'rel="noopener noreferrer"', 'rel="noopener"', 1
-        )
-        broken_result = run_checker_in_fixture(broken)
-        self.assertNotEqual(broken_result.returncode, 0)
-        self.assertIn("missing rel value(s): noreferrer", broken_result.stderr)
+        for href in (
+            "https://outside.example.invalid/source",
+            "http:outside.example/path",
+            "https:///outside.example/path",
+            r"\\outside.example/path",
+            r"\/outside.example/path",
+            r"/\outside.example/path",
+        ):
+            with self.subTest(href=href):
+                external = operating_model_link_markup(href)
+                self.assertIn('rel="noopener noreferrer"', external)
+                self.assertEqual(
+                    run_checker_in_fixture(external).returncode,
+                    0,
+                )
+                broken = external.replace(
+                    'rel="noopener noreferrer"', 'rel="noopener"', 1
+                )
+                broken_result = run_checker_in_fixture(broken)
+                self.assertNotEqual(broken_result.returncode, 0)
+                self.assertIn(
+                    "missing rel value(s): noreferrer",
+                    broken_result.stderr,
+                )
 
     def test_shared_footer_renders_external_rel_and_leaves_internal_links_alone(self):
         markup = shared_footer_markup()
