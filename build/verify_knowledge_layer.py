@@ -125,6 +125,68 @@ check(not bad_spec,
       f"every sector specialization resolves and specializes a canonical "
       f"persona (bad: {bad_spec})")
 
+# 6b1. Origin labeling (S29, Rule H1): origin_class required with the fixed
+# list, consistent with provenance, never published_source on a specialization,
+# and generated registries carry the same value (Section 6.2 rules 1 to 6).
+try:
+    import jsonschema
+except ImportError:
+    jsonschema = None
+    check(False, "jsonschema is installed (required for the personas schema check)")
+schema_doc = None
+try:
+    schema_doc = J("schemas/personas.schema.json")
+except Exception as exc:
+    check(False, f"schemas/personas.schema.json loads ({exc})")
+if schema_doc is not None:
+    defs = schema_doc.get("$defs", {}) if isinstance(schema_doc, dict) else {}
+    pin_ok = (
+        isinstance(schema_doc, dict)
+        and set(schema_doc.get("required", [])) >= {"version", "source", "personas", "sector_specializations"}
+        and "origin_class" in defs.get("persona", {}).get("required", [])
+        and "origin_class" in defs.get("sector_specialization", {}).get("required", [])
+        and defs.get("origin_class", {}).get("enum") == ["published_source", "site_defined", "site_synthesized"]
+        and defs.get("persona", {}).get("properties", {}).get("provenance", {}).get("enum") == ["cosai-core", "proposed-extension"])
+    check(pin_ok, "personas schema pins required fields and the exact origin enum")
+    if pin_ok and jsonschema is not None:
+        try:
+            jsonschema.validate(personas, schema_doc)
+            check(True, "data/personas.json validates against schemas/personas.schema.json")
+        except Exception as exc:
+            check(False, f"data/personas.json validates against schemas/personas.schema.json ({exc})")
+ORIGIN_CLASSES = {"published_source", "site_defined", "site_synthesized"}
+origin_bad = []
+for rec in personas["personas"] + specs:
+    oc = rec.get("origin_class")
+    if oc not in ORIGIN_CLASSES:
+        origin_bad.append(rec["id"])
+    elif rec.get("provenance") == "proposed-extension" and oc != "site_defined":
+        origin_bad.append(rec["id"])
+    elif rec.get("provenance") == "cosai-core" and oc != "published_source":
+        origin_bad.append(rec["id"])
+check(not origin_bad,
+      f"origin_class present, allowed, consistent with provenance (bad: {origin_bad[:5]})")
+spec_bad = [x["id"] for x in specs if x.get("origin_class") != "site_defined"]
+check(not spec_bad,
+      f"every sector specialization is site_defined (bad: {spec_bad[:5]})")
+expected_origin = {r["id"]: r.get("origin_class") for r in personas["personas"] + specs}
+for label, entries in [("ids.json", ids["ids"]), ("export/framework.json", ef["concepts"]),
+                       ("ontology/nodes.json", nodes["nodes"]), ("export/ontology.json", eo["nodes"])]:
+    got = {e["id"][len("srf.role."):]: e.get("origin_class") for e in entries
+           if e["id"].startswith("srf.role.") and e["id"][len("srf.role."):] in expected_origin}
+    drift = [rid for rid, oc in expected_origin.items() if got.get(rid) != oc]
+    check(not drift, f"{label} origin_class matches personas.json (drift: {drift[:5]})")
+ocre = J("export/opencre-srf.json")
+ext_ids = {r["id"] for r in personas["personas"] if r.get("provenance") == "proposed-extension"}
+bad_ext = []
+for doc in ocre.get("documents", []):
+    if doc.get("sectionID") in {f"srf.role.{i}" for i in ext_ids}:
+        tags = doc.get("tags", [])
+        if "source:site-extension" not in tags or "source:cosai-srf" in tags:
+            bad_ext.append(doc.get("sectionID"))
+check(not bad_ext and len(ext_ids) == 2,
+      f"OpenCRE extension personas tagged source:site-extension only (bad: {bad_ext[:5]})")
+
 # 6b2. Competency questions: one accountable persona per control, bound to
 # personas.json (canonical or declared specialization). Fail if a free-text
 # label invents a parallel persona name. Same bind for threats and

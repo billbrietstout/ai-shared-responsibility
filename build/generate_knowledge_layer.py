@@ -329,6 +329,8 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
         nid = role_id(p["id"])
         add_node(nid, p["name"], "role", f"{SITE}/personas/#{p['id']}",
                  subtype="persona")
+        if p.get("origin_class"):
+            nodes[nid]["origin_class"] = p["origin_class"]
         name_to_role[p["name"]] = nid
         for code in p.get("srf_layers", []):
             add_edge(nid, "operates_at_layer", layer_id(code))
@@ -345,6 +347,8 @@ def build_ontology(terms, layers, personas, matrix, regs, jurisdictions,
                  subtype="persona")
         nodes[nid]["sector_specialization"] = True
         nodes[nid]["vertical"] = s["vertical"]
+        if s.get("origin_class"):
+            nodes[nid]["origin_class"] = s["origin_class"]
         parent = s.get("specializes")
         if parent:
             add_edge(nid, "specializes", role_id(parent))
@@ -839,6 +843,11 @@ def build_ids(nodes, terms, aliases=None):
         }
         if node.get("definition_note"):
             entry["definition_note"] = node["definition_note"]
+        if node.get("origin_class"):
+            entry["origin_class"] = node["origin_class"]
+        if node.get("sector_specialization"):
+            entry["sector_specialization"] = True
+            entry["vertical"] = node.get("vertical")
         entries.append(entry)
     entries.sort(key=lambda e: e["id"])
 
@@ -924,6 +933,11 @@ def build_exports(terms, nodes, edges, layers, personas, matrix):
                "subtype": n.get("subtype"), "url": n["url"]}
         if n.get("definition_note"):
             row["definition_note"] = n["definition_note"]
+        if n.get("origin_class"):
+            row["origin_class"] = n["origin_class"]
+        if n.get("sector_specialization"):
+            row["sector_specialization"] = True
+            row["vertical"] = n.get("vertical")
         # Instrument kind rides on the framework node. Keep it on the pack
         # so a consumer does not have to reopen ontology/nodes.json.
         if "source_kind" in n:
