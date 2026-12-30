@@ -18,6 +18,12 @@ import os
 import re
 import sys
 
+BUILD_DIR = os.path.dirname(os.path.abspath(__file__))
+if BUILD_DIR not in sys.path:
+    sys.path.insert(0, BUILD_DIR)
+
+from s87_external_link_utils import rel_attribute_for_href
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AGENTIC = os.path.join(ROOT, "agentic-ai-security")
 MD_PATH = os.path.join(AGENTIC, "agentic-security.md")
@@ -509,7 +515,8 @@ def html_table_row(code: str, meta: dict, num: int) -> str:
     url = html_mod.escape(meta["url"], quote=True)
     num_cell = f'<span class="ag-src__id">[{num}]</span>'
     title_link = (
-        f'<a href="{url}" target="_blank" rel="noopener">{title}</a>'
+        f'<a href="{url}" target="_blank"'
+        f'{rel_attribute_for_href(meta["url"], "noopener")}>{title}</a>'
     )
     return (
         f'<tr id="src-{code}"><th scope="row">{num_cell}</th>'
@@ -575,7 +582,10 @@ def rebuild_talks_table(html: str, md: str, sources: dict, nums: dict[str, int])
                 f'<span class="claim-missing">Not yet recorded</span>'
             )
         num_cell = f'<span class="ag-src__id">[{num}]</span>'
-        title_link = f'<a href="{url}" target="_blank" rel="noopener">{title}</a>'
+        title_link = (
+            f'<a href="{url}" target="_blank"'
+            f'{rel_attribute_for_href(meta["url"], "noopener")}>{title}</a>'
+        )
         row = (
             f'<tr id="src-{code}"><td data-label="#">{num_cell}</td>'
             f'<td data-label="Title">{title_link}</td>'

@@ -14,6 +14,8 @@ from urllib.parse import urlsplit
 
 import jsonschema
 
+from s87_external_link_utils import rel_attribute_for_href
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://aisharedresponsibility.com"
 START = "<!-- capabilities:start -->"
@@ -159,7 +161,8 @@ def render_directory(rows):
         url = escape(row["url"], quote=True)
         lines.extend([
             f'      <section class="capability-entry" id="{ident}" data-llm="{ident}" aria-labelledby="{ident}-title">',
-            f'        <h2 id="{ident}-title"><a href="{url}">{title}</a></h2>',
+            f'        <h2 id="{ident}-title"><a href="{url}"'
+            f'{rel_attribute_for_href(row["url"])}>{title}</a></h2>',
             f'        <p>{escape(MODES[row["execution_mode"]])}</p>',
             '        <dl>',
             '          <dt>Use for</dt>',
@@ -174,7 +177,10 @@ def render_directory(rows):
         ])
         for key, label in (("prompt_pack_url", "Prompt pack"), ("input_schema", "Input schema"), ("output_schema", "Output schema")):
             if key in row:
-                lines.append(f'        <p><a href="{escape(row[key], quote=True)}">{label}</a></p>')
+                lines.append(
+                    f'        <p><a href="{escape(row[key], quote=True)}"'
+                    f'{rel_attribute_for_href(row[key])}>{label}</a></p>'
+                )
         lines.append('      </section>')
     return "\n".join(lines + [DIRECTORY_END])
 
