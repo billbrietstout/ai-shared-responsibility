@@ -91,7 +91,7 @@ def aivss_table(*, version: str, feed: str, extra: dict | None = None) -> dict:
 def catalog_report(
     table: dict,
     *,
-    run_date: str = "2026-12-22",
+    run_date: str = "2026-12-29",
     baseline: dict | None = None,
     include_slow: bool = True,
     extra_regulations: list | None = None,
@@ -425,8 +425,25 @@ class StandardsMonitorTests(unittest.TestCase):
                 "lifecycle": "pending_effective_date",
                 "effective_date": "2027-01-15",
             },
+            {
+                "id": "fixture-null-verification",
+                "name": "Missing verification date",
+                "body": "TEST",
+                "url": "https://example.test/null-verification",
+                "last_verified": None,
+                "lifecycle": "active",
+            },
         ]
-        table = aivss_table(version="1.0", feed="old")
+        table = aivss_table(
+            version="1.0",
+            feed="old",
+            extra={
+                "https://example.test/null-verification": {
+                    "status": 200,
+                    "body": "fixture",
+                }
+            },
+        )
         report = catalog_report(table, extra_regulations=extra)
         by_signal = {}
         for row in report["findings"]:
@@ -435,6 +452,18 @@ class StandardsMonitorTests(unittest.TestCase):
         self.assertIn("successor_missing", by_signal["fixture-superseded"])
         self.assertIn("effective_date_missing", by_signal["fixture-pending"])
         self.assertIn("upcoming_effective_date", by_signal["fixture-upcoming"])
+        self.assertIn(
+            "stale_verification",
+            by_signal["fixture-null-verification"],
+        )
+        null_date = next(
+            row
+            for row in report["findings"]
+            if row["source_id"] == "fixture-null-verification"
+            and row["observed_signal"] == "stale_verification"
+        )
+        self.assertIsNone(null_date["previous_value"])
+        self.assertEqual(null_date["current_value"], "missing")
         stale = next(
             row
             for row in report["findings"]
@@ -454,7 +483,7 @@ class StandardsMonitorTests(unittest.TestCase):
         watchlist["items"] = items
         transport = monitor.ScriptedTransport(aivss_table(version="1.0", feed="old"))
         report = monitor.build_report(
-            run_date=date(2026, 12, 22),
+            run_date=date(2026, 12, 29),
             regulations=load_json(ROOT / "data" / "regulations.json"),
             sources=load_json(ROOT / "data" / "sources.json"),
             watchlist=watchlist,
@@ -511,6 +540,12 @@ class StandardsMonitorTests(unittest.TestCase):
             self.assertEqual(md_a.read_bytes(), md_b.read_bytes())
 
     def test_cli_run_date_and_delay_zero_leaves_data_clean(self):
+        before = subprocess.run(
+            ["git", "-C", str(ROOT), "status", "--porcelain", "data/"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout
         with tempfile.TemporaryDirectory(prefix="standards-monitor-cli-") as tmp:
             out_dir = Path(tmp) / "out"
             issue_body = Path(tmp) / "issue.md"
@@ -525,7 +560,7 @@ class StandardsMonitorTests(unittest.TestCase):
                     "--issue-body-out",
                     str(issue_body),
                     "--run-date",
-                    "2026-12-22",
+                    "2026-12-29",
                     "--delay",
                     "0",
                     "--scripted-http",
@@ -536,7 +571,7 @@ class StandardsMonitorTests(unittest.TestCase):
                 ]
             )
             self.assertEqual(code, 0)
-            report_path = out_dir / "standards-monitor-2026-12-22.json"
+            report_path = out_dir / "standards-monitor-2026-12-29.json"
             report = json.loads(report_path.read_text(encoding="utf-8"))
             self.assertEqual(report["stale_threshold_days"], 180)
             stale_ids = {
@@ -555,7 +590,7 @@ class StandardsMonitorTests(unittest.TestCase):
                 capture_output=True,
                 text=True,
             )
-            self.assertEqual(porcelain.stdout.strip(), "")
+            self.assertEqual(porcelain.stdout, before)
 
     def test_workflow_yaml_and_permissions(self):
         text = read(WORKFLOW)

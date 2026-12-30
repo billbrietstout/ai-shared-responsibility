@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Regulations &amp; Standards | AI Shared Responsibility</title>
     <meta
@@ -482,9 +482,14 @@
           const manifestRes = await fetch("/data/standards/manifest.json");
           const manifest = await manifestRes.json();
           const gates = window.Hti5DateGates;
+          const delayedRecords = manifest.hti5_effective_dates;
           delayed = gates
-            ? gates.delayedRecord(manifest.hti5_effective_dates)
-            : null;
+            ? gates.delayedRecord(delayedRecords)
+            : (Array.isArray(delayedRecords)
+              ? delayedRecords.find(
+                (item) => item && item.instructions === "7, 10, and 12"
+              ) || null
+              : null);
         } catch {
           delayed = null;
         }

@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Retrieval Validation | AI Shared Responsibility</title>
     <meta
@@ -213,8 +213,8 @@
       function isSafeHref(url) {
         if (url == null) return false;
         const s = String(url);
-        if (/^https:/i.test(s)) return true;
-        if (s.charAt(0) === "/" && s.charAt(1) !== "/") return true;
+        if (/^https:\/\//i.test(s)) return true;
+        if (s.charAt(0) === "/" && s.charAt(1) !== "/" && s.charAt(1) !== "\\") return true;
         return false;
       }
 
