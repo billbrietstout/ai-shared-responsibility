@@ -37,6 +37,7 @@ import struct
 import sys
 
 import inject_url_state
+from s87_external_link_utils import add_external_link_rel
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "nist-ai-rmf", "NIST.SP.2400-101.ipd.md")
@@ -251,7 +252,7 @@ PAGE = """\
 
     <main id="main" class="page-body">
       <div class="sp2400">
-        <p class="sp2400-source">Source: <a href="https://doi.org/10.6028/NIST.SP.2400-101.ipd">https://doi.org/10.6028/NIST.SP.2400-101.ipd</a> and <a href="/nist-ai-rmf/NIST.SP.2400-101.ipd.md">NIST.SP.2400-101.ipd.md</a>.</p>
+        <p class="sp2400-source">Source: <a href="https://doi.org/10.6028/NIST.SP.2400-101.ipd" rel="noopener noreferrer">https://doi.org/10.6028/NIST.SP.2400-101.ipd</a> and <a href="/nist-ai-rmf/NIST.SP.2400-101.ipd.md">NIST.SP.2400-101.ipd.md</a>.</p>
         <nav class="sp2400-toc" aria-labelledby="on-this-page">
           <h2 class="sp2400-toc__title" id="on-this-page">Contents</h2>
 {toc}
@@ -494,6 +495,7 @@ def assert_faithful(source: str, fragment: str, tokens: list) -> None:
 def build_page(source: str) -> tuple[str, int, int, list[tuple[str, bytes]]]:
     fragment, tokens, images = convert(source)
     assert_faithful(source, fragment, tokens)
+    fragment = add_external_link_rel(fragment)
     toc = render_toc(tokens, "          ")
     page = PAGE.format(
         title=html.escape(TITLE, quote=True),

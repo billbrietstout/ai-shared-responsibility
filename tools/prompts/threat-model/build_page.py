@@ -9,8 +9,14 @@ from __future__ import annotations
 import html
 import json
 from pathlib import Path
+import sys
 
 HERE = Path(__file__).resolve().parent
+REPO_ROOT = HERE.parents[2]
+sys.path.insert(0, str(REPO_ROOT / "build"))
+
+from s87_external_link_utils import rel_attribute_for_href
+
 PACK = json.loads((HERE / "prompts.json").read_text(encoding="utf-8"))
 
 
@@ -416,7 +422,8 @@ def source_li(c: dict) -> str:
     lic = c.get("license", "")
     lic_html = f" License: {esc(lic.rstrip('.'))}." if lic else ""
     return (
-        f'<li><a href="{esc(c["url"])}">{esc(c["title"])}</a>. '
+        f'<li><a href="{esc(c["url"])}"{rel_attribute_for_href(c["url"])}>'
+        f'{esc(c["title"])}</a>. '
         f'{esc(c["byline"])}.{lic_html} {esc(c["why_cited"])}</li>'
     )
 
@@ -521,6 +528,7 @@ def main():
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.goatcounter.com; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>AI-Enabled System Threat Modeling · AI Shared Responsibility</title>
     <meta
@@ -528,6 +536,9 @@ def main():
       content="Version 3 prompts for AI-enabled system threat modeling. Track A combines typed STRIDE, conditional abuse and operational analysis, PHANTOM-B, composition paths, and pinned source references. Optional tracks assign SRF accountability and vertical obligations."
     />
     <meta name="color-scheme" content="light dark" />
+        <link rel="preload" href="/assets/fonts/PublicSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/SourceSerif4-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/assets/fonts/SourceSerif4Display-Regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/shared/styles.css" />
     <style>
       .prompt-block {{
@@ -610,7 +621,7 @@ def main():
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin: 0 0 var(--sp-3);
         line-height: var(--leading-normal);
       }}
@@ -722,7 +733,7 @@ def main():
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--slate-400);
+        color: var(--slate-600);
         margin: var(--sp-10) 0 var(--sp-3);
         line-height: var(--leading-normal);
       }}
@@ -777,7 +788,7 @@ def main():
           obligations.
           Templates:
           <a href="/tools/prompts/threat-model/prompts.json">prompts.json</a>.
-          <a href="/tools/prompts/threat-model/releases/">Release notes</a> · <a href="/tools/prompts/threat-model/json-input/">JSON input guide</a>.
+          <a href="/tools/prompts/threat-model/releases/">Release notes</a> · <a href="/tools/prompts/threat-model/json-input/">JSON input guide</a> · <a href="/tools/prompts/threat-model/changelog/">Threat-model prompt pack changelog</a>.
           <a href="/eval/threat-model/">Evaluation method and fixtures</a>.
         </p>
       </div>

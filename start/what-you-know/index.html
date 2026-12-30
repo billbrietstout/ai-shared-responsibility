@@ -64,7 +64,7 @@
 <li>L4 AI Platform</li>
 <li>L5 AI Model Provider</li>
 </ul>
-    <p>In <a href="https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility-ai">Microsoft's model</a>, training data and the AI model both sit inside the platform layer. The <a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf">SRF</a> gives data its own layer, L2, and gives the AI Model Provider its own layer, L5. In my view, the model needs its own layer because the customer usually cannot inspect or fix how an outside model was trained.</p>
+    <p>In <a href="https://learn.microsoft.com/en-us/azure/security/fundamentals/shared-responsibility-ai" rel="noopener noreferrer">Microsoft's model</a>, training data and the AI model both sit inside the platform layer. The <a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" rel="noopener noreferrer">SRF</a> gives data its own layer, L2, and gives the AI Model Provider its own layer, L5. In my view, the model needs its own layer because the customer usually cannot inspect or fix how an outside model was trained.</p>
     <p>The SRF then sets one rule: "exactly one accountable party per component."</p>
     <h2>Two words to keep apart</h2>
     <p>A <strong>component</strong> is something someone owns. One example is LLM Routers &amp; Gateways, the service that passes requests to a model. A <strong>layer</strong> is where that component sits. LLM Routers &amp; Gateways sits at L4 AI Platform.</p>
@@ -75,7 +75,7 @@
 <li><strong>Agent-PaaS:</strong> you build AI agents on a provider's platform made for agents.</li>
 <li><strong>IaaS:</strong> you run the AI applications and platform yourself on cloud infrastructure, so you carry the most responsibility.</li>
 </ul>
-    <p>Some cells in the <a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf">SRF</a>'s matrix say <strong>Shared</strong>. The SRF defines that as both parties having "defined, complementary obligations." My reading: both sides have work to do, and you still name one <a href="/glossary/#accountable-party">accountable party</a>. Shared does not mean everyone owns it.</p>
+    <p>Some cells in the <a href="https://www.coalitionforsecureai.org/wp-content/uploads/2026/05/CoSAI-Shared-Responsibility-Framework.pdf" rel="noopener noreferrer">SRF</a>'s matrix say <strong>Shared</strong>. The SRF defines that as both parties having "defined, complementary obligations." My reading: both sides have work to do, and you still name one <a href="/glossary/#accountable-party">accountable party</a>. Shared does not mean everyone owns it.</p>
     <h2>Frameworks you may already use</h2>
     <p>I compared it with frameworks many teams already use. These comparisons are my analysis; the <a href="/framework/prior-art/#sources-heading">prior-art sources list</a> links each framework. "Secondary" means the point rests on a summary, not the official text.</p>
     <ul>

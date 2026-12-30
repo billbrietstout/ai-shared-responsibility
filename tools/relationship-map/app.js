@@ -2590,6 +2590,17 @@
     return node;
   }
 
+  function isExternalHref(href) {
+    try {
+      var parsed = new URL(String(href), window.location.href);
+      return (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+        !["aisharedresponsibility.com", "www.aisharedresponsibility.com"]
+          .includes(parsed.hostname.toLowerCase());
+    } catch (error) {
+      return false;
+    }
+  }
+
   function makeLink(href, text) {
     var value = typeof href === "string" ? href : "";
     var safe = false;
@@ -2635,6 +2646,8 @@
     anchor.textContent = text;
     if (/^https:\/\//i.test(value)) {
       anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+    } else if (isExternalHref(href)) {
       anchor.rel = "noopener noreferrer";
     }
     return anchor;
