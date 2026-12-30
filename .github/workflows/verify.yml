@@ -377,8 +377,6 @@ jobs:
         run: npm install --prefix /tmp/axe-core --no-save axe-core@4.14.1
       - name: Install playwright-core
         run: npm install --prefix /tmp/pw-core --no-save playwright-core@1.49.1
-      - name: Attack Inventory deferred rendering browser test (S90)
-        run: node scripts/test_s90_attack_inventory_perf.js
       - name: Save pip cache on develop
         uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
@@ -592,6 +590,8 @@ jobs:
         run: npm ci
       - name: Install playwright-core
         run: npm install --prefix /tmp/pw-core --no-save playwright-core@1.49.1
+      - name: Attack Inventory deferred rendering browser test (S90)
+        run: node scripts/test_s90_attack_inventory_perf.js
       - name: Save pip cache on develop
         uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
