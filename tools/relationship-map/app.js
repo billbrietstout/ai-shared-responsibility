@@ -1060,14 +1060,15 @@
     var box = opencreFilterInput.getBoundingClientRect();
     var viewH = window.innerHeight || document.documentElement.clientHeight;
     var viewW = window.innerWidth || document.documentElement.clientWidth;
-    return box.bottom <= 0 || box.top >= viewH || box.right <= 0 || box.left >= viewW;
+    return box.top < 0 || box.bottom > viewH - 16 || box.left < 0 || box.right > viewW;
   }
 
   function focusOpenCreFilterCheckbox() {
     if (opencreFilterInput && !opencreFilterInput.disabled) {
       opencreFilterInput.focus({ preventScroll: true });
       if (openCreFilterCheckboxOffScreen()) {
-        opencreFilterInput.scrollIntoView({ block: "nearest" });
+        var box = opencreFilterInput.getBoundingClientRect();
+        window.scrollTo(0, Math.max(0, window.scrollY + box.top - 150));
       }
     }
   }
@@ -3797,7 +3798,7 @@
       var li = makeEl("li", "chain-links__item");
       li.appendChild(makeEl("span", "chain-links__n", String(index + 1) + "."));
       appendLinkSample(li, edge.style);
-      li.appendChild(document.createTextNode(" " + describeChainLink(edge, chain)));
+      li.appendChild(makeEl("span", "chain-links__text", describeChainLink(edge, chain)));
       list.appendChild(li);
     });
     if (!list.childNodes.length) {

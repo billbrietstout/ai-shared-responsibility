@@ -116,6 +116,12 @@
         </div>
         <div class="rel__body">
           <div class="rel__entry">
+            <h2 class="rel__title">Site polish across tools and phone layouts</h2>
+            <p class="rel__desc">
+              Small fixes from recent reviews. In the AI Security and Accountability Explorer, full menu labels now show in chain menus, chain link descriptions sit beside their numbers, the changelog breadcrumb keeps the tool name on one line on phones, Details links are easier to read in dark mode, and clearing the Open Common Requirement Enumeration (OpenCRE) filter returns the whole checkbox to view. In the Threat Model tool, example wording now calls owners and notes examples instead of placeholders, while stored placeholder values that mark unverified records stay unchanged. On the OpenCRE crosswalk page, every wide table now has a scroll hint that appears only when the table overflows, phone disclosure triangles are back, download button focus rings are separated from the filled buttons, and the breadcrumb and header buttons align on narrow phones. The Personas and Framework pages now apply fragment changes without a reload, and the Personas page and the search test page no longer extend past a 320 pixel screen.
+            </p>
+          </div>
+          <div class="rel__entry">
             <h2 class="rel__title">Verify checks run in four parallel jobs</h2>
             <p class="rel__desc">
               Continuous integration now splits the knowledge-layer verify work into four parallel jobs: verify-data, verify-exports, verify-browser-a, and verify-browser-b. A final job named verify waits for all four and fails unless every shard succeeded, including when a shard is canceled or skipped. Python, Node, axe-core, and playwright-core caches are restored on pull requests and saved on pushes to develop. The required check names are unchanged.

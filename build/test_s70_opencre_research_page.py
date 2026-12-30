@@ -143,11 +143,12 @@ def main() -> int:
             'type="application/ld+json"' in lower
             or 'src="/shared/components.js"' in tag
             or 'src="/shared/url-state.js' in tag
+            or 'src="/eval/opencre-crosswalk/scroll-hints.js?v=s76-1"' in tag
         ):
             allowed_scripts += 1
         else:
             check("M1: unexpected script", False, tag)
-    check("M1: only JSON-LD, url-state, and shared components script", allowed_scripts == 3, str(scripts))
+    check("M1: only JSON-LD, url-state, shared components, and scroll-hints script", allowed_scripts == 4, str(scripts))
     hrefs = re.findall(r'href="([^"]*)"', page)
     check("M1: no query-string hrefs", all("?" not in href for href in hrefs), str([h for h in hrefs if "?" in h]))
     check("M1: page has no G10 field", G10_NAME not in page)

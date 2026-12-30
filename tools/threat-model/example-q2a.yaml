@@ -1,6 +1,6 @@
 # Illustrative example: Question to Answer on a managed assistant (AI-SaaS).
 # Distinct from Case to Resolution on an AI service desk. No APQC element is a clean match.
-# DRAFT, Nov 18, 2026 (PT). Every owner is a placeholder. Every obligation is
+# DRAFT, Nov 18, 2026 (PT). Every owner is an example. Every obligation is
 # unverified: no legal source was checked. Not legal advice.
 tm_schema_version: 0.2.0-draft
 system:
@@ -8,7 +8,7 @@ system:
   id: sys.q2a-saas
   name: Question to Answer on an AI assistant (AI-SaaS example)
   description: Illustrative example of AI-SaaS. A managed assistant answers a customer or an employee from approved documents. Case to Resolution on an AI service desk works a case through intake, identity, investigation, remedy, and escalation. Question to Answer retrieves an approved passage, checks the citation, and hands the person to a human channel when a rule requires a person. It does not open a case, issue a refund, or change an account. The customer owns the questions, the approved documents, and who may see each document. The vendor runs the assistant. Under AI-SaaS the SRF matrix shows the customer's L5 cell as N/A. Hard rules (approved sources only, a citation on every factual sentence, no restricted page in the answer, mandatory handoff, and segregation of duties) are enforced by a policy service outside the model. Entitlement is scored by a separate component that is not on the reasoning-LLM path. No APQC PCF element is a clean match. The stored rows are closest candidates,
-    and each is marked no match. Every owner is a placeholder.
+    and each is marked no match. Every owner is an example.
   operating_model: AI-SaaS
   operating_model_note: 'Example assumption: the customer subscribes to a managed question-answering assistant and loads the documents it may answer from. Bill to confirm.'
   as_of: '2026-11-16'
@@ -283,7 +283,7 @@ components:
   - rule_id: MD-02
     lower: 0
     upper: 2
-    reason: 'Placeholder: a planned human-queue tool may realize this step alongside the handoff agent during the pilot.'
+    reason: 'Example: a planned human-queue tool may realize this step alongside the handoff agent during the pilot.'
 - id: cmp.q2a-step-log
   name: 7. Answer log and review
   layer: L1
@@ -620,7 +620,7 @@ relationships:
   l1_approval:
     approved_by: Knowledge process owner (placeholder)
     approved_on: '2026-10-01'
-    ref: Example only. Answer logic v1.0 runbook (placeholder)
+    ref: Example only. Answer logic v1.0 runbook (example)
 - id: rel.r2
   from: cmp.policy-service
   to: cmp.hard-rules
