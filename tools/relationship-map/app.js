@@ -1331,6 +1331,7 @@
         label: persona.name,
         ref: persona.id,
         provenance: persona.provenance || "",
+        origin_class: persona.origin_class || "",
         tapestry: tapestry,
         srfLayers: persona.srf_layers || []
       });
@@ -1349,6 +1350,7 @@
         label: spec.name,
         ref: spec.id,
         specializes: spec.specializes || "",
+        origin_class: spec.origin_class || "",
         tapestry: spec.provenance === "proposed-extension",
         srfLayers: spec.srf_layers || []
       });
@@ -1531,7 +1533,7 @@
     }
     if (type === "specializes") {
       return fromId === attr.spec
-        ? "Specializes this persona."
+        ? "Specializes this persona. Site-defined healthcare specialization, not a CoSAI SRF persona."
         : "Has this sector specialization.";
     }
     if (type === "model-layer") {
@@ -1569,6 +1571,55 @@
   function personaLabel(id) {
     if (!id) return "";
     return (catalog && catalog.personaName && catalog.personaName[id]) || id;
+  }
+
+  function personaOriginLabel(personaId) {
+    if (!personaId || !graph.hasNode("persona:" + personaId)) return "";
+    var a = graph.getNodeAttributes("persona:" + personaId);
+    if (!a || a.origin_class !== "site_defined") return "";
+    if (a.specializes) {
+      return "Site-defined healthcare specialization of " + personaLabel(a.specializes) + ". Not a CoSAI Shared Responsibility Framework (SRF) persona.";
+    }
+    if (a.provenance === "proposed-extension") {
+      if (personaId === "consortium-core-coordinator") {
+        return "Site extension persona (proposed extension; provisional until governance ratification). Not part of the official CoSAI Shared Responsibility Framework (SRF) release.";
+      }
+      return "Site extension persona (proposed extension). Not part of the official CoSAI Shared Responsibility Framework (SRF) release.";
+    }
+    return "";
+  }
+
+  function sectorOriginLabel(personaId) {
+    return personaOriginLabel(personaId);
+  }
+
+  function sectorOriginLabelByName(name) {
+    var names = (catalog && catalog.personaName) || {};
+    for (var pid in names) { if (names[pid] === name) return personaOriginLabel(pid); }
+    return "";
+  }
+
+  function personaIdFromAccountableItem(item) {
+    if (!item) return "";
+    if (item.grouped) {
+      var names = (catalog && catalog.personaName) || {};
+      for (var pid in names) {
+        if (names[pid] === item.name) return pid;
+      }
+      return item.personaId || "";
+    }
+    if (item.lines && item.lines.length === 1 && item.lines[0].personaId) {
+      return item.lines[0].personaId;
+    }
+    return item.personaId || "";
+  }
+
+  function appendPersonaOriginLabel(parent, personaId) {
+    var text = personaOriginLabel(personaId);
+    if (!text || !parent) return;
+    var p = makeEl("p", "", text);
+    p.setAttribute("data-origin-label", "1");
+    parent.appendChild(p);
   }
 
   var LEGACY_ACCOUNTABILITY_STATUS = "legacy-derived-summary";
@@ -3518,6 +3569,8 @@
       if (writeLinks && pressed) accKicker += ". Selected";
       button.appendChild(makeEl("span", "chain-card__kicker", accKicker));
       button.appendChild(makeEl("span", "chain-card__title", item.name));
+      var groupedOrigin = sectorOriginLabelByName(item.name);
+      if (groupedOrigin) button.appendChild(makeEl("span", "chain-card__meta", groupedOrigin));
       button.appendChild(makeEl("span", "chain-card__meta", personaChainCountPhrase(item.controlCount, distinctControlCount(item)) + "."));
     } else {
       var one = item.lines.length === 1 ? item.lines[0] : null;
@@ -3526,6 +3579,8 @@
       if (one && !one.missing && one.personaId && graph.hasNode("persona:" + one.personaId)) {
         var personaLayers = graph.getNodeAttribute("persona:" + one.personaId, "srfLayers") || [];
         if (personaLayers.length) button.appendChild(makeEl("span", "chain-card__meta", "Layers recorded: " + personaLayers.join(", ")));
+        var oneOrigin = sectorOriginLabel(one.personaId);
+        if (oneOrigin) button.appendChild(makeEl("span", "chain-card__meta", oneOrigin));
       }
       if (!one) {
         item.lines.forEach(function (line) {
@@ -4086,6 +4141,12 @@
       }
     }
 
+    var originPersonaId = "";
+    if (focus && focus.kind === "accountable") {
+      originPersonaId = personaIdFromAccountableItem(focus.item);
+    }
+    appendPersonaOriginLabel(detailsChain, originPersonaId);
+
     var glance = glanceLines(chain);
     if (glance.length) {
       var glanceBlock = sectionBlock("At a glance", "details-glance");
@@ -4569,6 +4630,9 @@
     detailsChain.hidden = false;
     detailsChain.className = "details-chain";
     detailsChain.textContent = "";
+    if (attrs.kind === "persona") {
+      appendPersonaOriginLabel(detailsChain, attrs.ref);
+    }
     if (attrs.description) {
       var about = sectionBlock("Description", "details-about");
       if (attrs.description.length > 280) {

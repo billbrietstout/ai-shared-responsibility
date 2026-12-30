@@ -49,7 +49,7 @@
   {
    "file": "personas.json",
    "url": "https://aisharedresponsibility.com/data/personas.json",
-   "description": "The eight SRF personas: AI System Users, AI System Governance, Data Provider, Application Developer, Agentic Platform & Framework Providers, AI Model Serving, AI Platform Provider, AI Model Provider. Also declares sector_specializations (for example clinical-ai-governance) that specialize a canonical persona; every accountable_persona value in a control file resolves to one of these records.",
+   "description": "The eight official SRF personas, plus two site extension personas (sovereign-participant-node and consortium-core-coordinator): AI System Users, AI System Governance, Data Provider, Application Developer, Agentic Platform & Framework Providers, AI Model Serving, AI Platform Provider, AI Model Provider. Also declares four site-defined sector_specializations (for example clinical-ai-governance) that specialize a canonical persona; these names are defined by this site and are not CoSAI SRF personas; every accountable_persona value in a control file resolves to one of these records.",
    "schema_keys": [
     "id",
     "name",
@@ -58,9 +58,10 @@
     "audiences",
     "description",
     "responsibilities",
+    "origin_class",
     "sector_specializations"
    ],
-   "record_count": 8,
+   "record_count": 10,
    "specialization_count": 4,
    "related_page": "https://aisharedresponsibility.com/personas/"
   },

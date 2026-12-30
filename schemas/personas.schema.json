@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aisharedresponsibility.com/schemas/personas.schema.json",
+  "title": "Personas",
+  "description": "Schema for data/personas.json. origin_class carries the Rule H1 provenance classification (published_source, site_defined, site_synthesized) on every persona and sector specialization record (S29, OL-4 option C). The existing provenance field keeps its cosai-core and proposed-extension values.",
+  "type": "object",
+  "required": ["version", "source", "personas", "sector_specializations"],
+  "properties": {
+    "version": { "type": "string" },
+    "source": { "type": "string" },
+    "provenance_note": { "type": "string" },
+    "personas": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/persona" }
+    },
+    "sector_specializations_note": { "type": "string" },
+    "sector_specializations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/sector_specialization" }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "origin_class": {
+      "type": "string",
+      "enum": ["published_source", "site_defined", "site_synthesized"]
+    },
+    "persona": {
+      "type": "object",
+      "required": ["id", "name", "origin_class"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "provenance": {
+          "type": "string",
+          "enum": ["cosai-core", "proposed-extension"]
+        },
+        "origin_class": { "$ref": "#/$defs/origin_class" }
+      },
+      "additionalProperties": true
+    },
+    "sector_specialization": {
+      "type": "object",
+      "required": ["id", "name", "specializes", "vertical", "origin_class"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "specializes": { "type": "string" },
+        "vertical": { "type": "string" },
+        "origin_class": { "$ref": "#/$defs/origin_class" }
+      },
+      "additionalProperties": true
+    }
+  }
+}
