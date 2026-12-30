@@ -3824,6 +3824,90 @@ async function chainExportSnapshot(page) {
   });
 }
 
+async function testS92GlanceCurrentSelection(browser, base) {
+  console.log("\n## S92 details at a glance follow the current selection");
+  const page = await openPage(browser, base, 1280, 900, "?type=control&node=healthcare:SRF-L1-DEV-001&view=list");
+  await page.waitForSelector('#chain-board [data-column="accountable"] .chain-card__title', { timeout: 30000 });
+  const readGlance = () => page.evaluate(() => {
+    const heads = Array.from(document.querySelectorAll("#details-glance"));
+    const blocks = heads.map((h) => {
+      const section = h.parentNode;
+      return Array.from(section.querySelectorAll("p")).map((p) => p.textContent || "").join("\n");
+    });
+    const about = document.getElementById("details-about");
+    const meta = document.getElementById("details-metadata");
+    return {
+      heading: (document.getElementById("details-heading") || {}).textContent || "",
+      kind: (document.getElementById("details-kind") || {}).textContent || "",
+      count: heads.length,
+      text: blocks.join("\n"),
+      about: about && about.parentNode ? about.parentNode.innerText : "",
+      meta: meta && meta.parentNode ? meta.parentNode.innerText : "",
+      live: (document.getElementById("copy-status") || {}).textContent || ""
+    };
+  });
+  const clickTitle = async (column, title) => {
+    const clicked = await page.evaluate((col, want) => {
+      const titles = Array.from(document.querySelectorAll('#chain-board [data-column="' + col + '"] .chain-card__title'));
+      const hit = titles.filter((el) => (el.textContent || "").indexOf(want) !== -1)[0];
+      if (!hit) return false;
+      const button = hit.closest("button");
+      if (!button) return false;
+      button.click();
+      return true;
+    }, column, title);
+    check("clicked " + column + " card " + title, clicked);
+    await sleep(400);
+  };
+  const control = await readGlance();
+  check("control start has one At a glance block", control.count === 1 && /This control covers/.test(control.text), JSON.stringify(control).slice(0, 500));
+  await clickTitle("accountable", "Clinical AI Governance");
+  const persona = await readGlance();
+  const staleControl = /This control covers/.test(persona.text) || /No accountable persona is recorded\./.test(persona.text);
+  const personaLooksRight = /is named as accountable/.test(persona.text) && /persona assignment/.test(persona.text);
+  const oneBlock = persona.count === 1;
+  const headingOk = persona.heading.indexOf("Clinical AI Governance") !== -1;
+  const aboutClean = persona.about.indexOf("This control covers") === -1;
+  const metaClean = /Operates at /.test(persona.meta) === false;
+  check(
+    "S92 details at a glance show only the current selection",
+    oneBlock && headingOk && personaLooksRight && !staleControl && aboutClean && metaClean,
+    JSON.stringify({
+      heading: persona.heading,
+      count: persona.count,
+      text: persona.text.slice(0, 600),
+      about: persona.about.slice(0, 240),
+      meta: persona.meta.slice(0, 240)
+    })
+  );
+  check("persona glance is announced after the details heading", persona.live.indexOf("Details updated:") === 0 && persona.live.indexOf("Clinical AI Governance") !== -1 && persona.live.indexOf(persona.text.split("\n")[0]) !== -1, persona.live.slice(0, 400));
+
+  const riskPage = await openPage(browser, base, 1280, 900, "?type=risk&node=directpromptinjection&view=list");
+  await riskPage.waitForSelector('#chain-board [data-column="accountable"] button[data-chain-id]', { timeout: 30000 });
+  await riskPage.evaluate(() => {
+    const btn = document.querySelector('#chain-board [data-column="accountable"] button[data-chain-id]');
+    if (btn) btn.click();
+  });
+  await sleep(400);
+  const riskPersona = await riskPage.evaluate(() => {
+    const heads = Array.from(document.querySelectorAll("#details-glance"));
+    const text = heads.map((h) => Array.from(h.parentNode.querySelectorAll("p")).map((p) => p.textContent || "").join("\n")).join("\n");
+    return { count: heads.length, heading: (document.getElementById("details-heading") || {}).textContent || "", text: text };
+  });
+  check("risk-to-persona glance does not keep the risk control count", riskPersona.count === 1 && !/control applies|controls apply/.test(riskPersona.text) && /persona assignment|No control names /.test(riskPersona.text), JSON.stringify(riskPersona).slice(0, 500));
+  await riskPage.close();
+
+  const duty = await openPage(browser, base, 1280, 900, "?type=obligation&node=obligation:nist-ai-rmf.map-1-1&view=list");
+  const dutyGlance = await duty.evaluate(() => {
+    const heads = Array.from(document.querySelectorAll("#details-glance"));
+    const text = heads.map((h) => Array.from(h.parentNode.querySelectorAll("p")).map((p) => p.textContent || "").join("\n")).join("\n");
+    return { count: heads.length, text: text, heading: (document.getElementById("details-heading") || {}).textContent || "" };
+  });
+  check("obligation start has one At a glance block for the obligation", dutyGlance.count === 1 && /Obligation:/.test(dutyGlance.text) && /This obligation is linked to/.test(dutyGlance.text), JSON.stringify(dutyGlance).slice(0, 500));
+  await duty.close();
+  await page.close();
+}
+
 async function testS81OpenCre(browser, base) {
   console.log("\n## S81 OpenCRE verified links on the Relationship Map");
   const facts = liveCrosswalkFacts();
@@ -5207,6 +5291,7 @@ async function main() {
       }],
       ["directPromptHeight", () => testDirectPromptInjectionHeight(browser, base)],
       ["s68VisualizationUx", () => testS68VisualizationUx(browser, base)],
+      ["s92Glance", () => testS92GlanceCurrentSelection(browser, base)],
       ["s81OpenCre", () => testS81OpenCre(browser, base)],
       ["s82WideLayout", () => testS82WideLayoutAndRouting(browser, base)],
       ["captureModes", () => captureModes(browser, base)]
