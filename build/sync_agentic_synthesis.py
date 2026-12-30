@@ -18,6 +18,10 @@ import os
 import re
 import sys
 
+BUILD_DIR = os.path.dirname(os.path.abspath(__file__))
+if BUILD_DIR not in sys.path:
+    sys.path.insert(0, BUILD_DIR)
+
 from s87_external_link_utils import rel_attribute_for_href
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

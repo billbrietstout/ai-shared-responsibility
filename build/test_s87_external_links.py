@@ -26,7 +26,7 @@ from s87_external_link_utils import (  # noqa: E402
 import generate_attack_inventory_static as attack_inventory_generator  # noqa: E402
 
 INVENTORY = HERE / "s87_link_builder_inventory.json"
-INVENTORY_SHA256 = "e0594ae7a37942bc10446e0a55749f293b0348dd4e94934ede0cfef502a12611"
+INVENTORY_SHA256 = "cfe43784387dc75da64544dff6c3903646488dadea157e48f940a2191c7587e2"
 
 
 def run_checker_in_fixture(markup: str) -> subprocess.CompletedProcess[str]:
