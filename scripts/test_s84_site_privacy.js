@@ -131,7 +131,8 @@ function loadPlaywright() {
   throw lastErr || new Error("playwright-core is not installed");
 }
 
-function serve() {
+function serve(overlays) {
+  overlays = overlays || {};
   const types = {
     ".html": "text/html; charset=utf-8",
     ".js": "application/javascript",
@@ -149,6 +150,16 @@ function serve() {
     const raw = decodeURIComponent((req.url || "/").split("?")[0]);
     let rel = raw;
     if (rel.endsWith("/")) rel = rel + "index.html";
+    if (Object.prototype.hasOwnProperty.call(overlays, raw) ||
+        Object.prototype.hasOwnProperty.call(overlays, rel)) {
+      const body = Object.prototype.hasOwnProperty.call(overlays, raw)
+        ? overlays[raw]
+        : overlays[rel];
+      res.writeHead(200, {
+        "Content-Type": types[path.extname(rel)] || "application/octet-stream"
+      });
+      return res.end(body);
+    }
     const file = path.join(ROOT, rel);
     if (!file.startsWith(ROOT)) {
       res.writeHead(403);
@@ -550,6 +561,262 @@ async function testPrefixExclusion(browser, origin) {
   server.close();
 }
 
+async function testLlmSearchStoresNoVisitorData(browser, origin) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route("**/*", async function (route) {
+    const url = route.request().url();
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname !== HOST && parsed.hostname !== "127.0.0.1") {
+        return route.abort();
+      }
+    } catch (_err) {
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto(origin + "/llm/test/", {
+    waitUntil: "networkidle",
+    timeout: 60000
+  });
+  await page.fill("#lt-q", MARKER);
+  await page.click("#lt-form button[type=submit]");
+  await page.waitForTimeout(300);
+  const storage = await page.evaluate(function () {
+    return {
+      localStorageLength: window.localStorage.length,
+      sessionStorageLength: window.sessionStorage.length,
+      cookie: document.cookie
+    };
+  });
+  check(
+    "/llm/test search leaves localStorage empty",
+    storage.localStorageLength === 0,
+    String(storage.localStorageLength)
+  );
+  check(
+    "/llm/test search leaves sessionStorage empty",
+    storage.sessionStorageLength === 0,
+    String(storage.sessionStorageLength)
+  );
+  check(
+    "/llm/test search leaves document.cookie empty",
+    storage.cookie === "",
+    storage.cookie
+  );
+  await context.close();
+}
+
+async function testPersonaPrototypePollution(browser, origin) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route("**/*", async function (route) {
+    const url = route.request().url();
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname !== HOST && parsed.hostname !== "127.0.0.1") {
+        return route.abort();
+      }
+    } catch (_err) {
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto(
+    origin + "/personas/#state=__proto__=polluted&constructor=polluted&filter=vendor",
+    { waitUntil: "networkidle", timeout: 60000 }
+  );
+  await page.waitForSelector("#personas-grid, .persona-grid, [data-filter]", {
+    timeout: 30000
+  });
+  const state = await page.evaluate(function () {
+    const parsed = window.SrfUrlState && window.SrfUrlState.read();
+    return {
+      polluted: ({}).polluted,
+      hasPrototypeKey: !!parsed && typeof parsed.has === "function" &&
+        parsed.has("__proto__"),
+      hasConstructorKey: !!parsed && typeof parsed.has === "function" &&
+        parsed.has("constructor"),
+      keys: parsed && typeof parsed.keys === "function"
+        ? Array.from(parsed.keys())
+        : null
+    };
+  });
+  check(
+    "/personas hostile fragment does not pollute object prototypes",
+    state.polluted === undefined,
+    JSON.stringify(state)
+  );
+  check(
+    "/personas hostile fragment does not create a __proto__ state key",
+    state.hasPrototypeKey === false && Array.isArray(state.keys) &&
+      state.keys.indexOf("__proto__") === -1,
+    JSON.stringify(state)
+  );
+  await context.close();
+}
+
+async function testOversizedSameDocumentHash(browser, origin) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.route("**/*", async function (route) {
+    const url = route.request().url();
+    try {
+      const parsed = new URL(url);
+      if (parsed.hostname !== HOST && parsed.hostname !== "127.0.0.1") {
+        return route.abort();
+      }
+    } catch (_err) {
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await page.goto(origin + "/personas/", {
+    waitUntil: "networkidle",
+    timeout: 60000
+  });
+  await page.waitForSelector("[data-filter]", { timeout: 30000 });
+  const result = await page.evaluate(async function () {
+    await new Promise(function (resolve) {
+      window.addEventListener("hashchange", resolve, { once: true });
+      window.location.hash = "#state=filter=vendor&" + "x".repeat(10000);
+    });
+    const parsed = window.SrfUrlState && window.SrfUrlState.read();
+    return {
+      size: parsed && typeof parsed.size === "number" ? parsed.size : -1,
+      length: window.location.hash.length
+    };
+  });
+  check(
+    "same-document oversized state fragment is rejected",
+    result.size === 0 && result.length > 8192,
+    JSON.stringify(result)
+  );
+  await context.close();
+}
+
+async function testLlmStorageMutation(browser, origin, overlays) {
+  console.log("\n## LLM search storage mutation is detected");
+  const original = fs.readFileSync(path.join(ROOT, "llm/test/index.html"), "utf8");
+  const marker = "window.__srfIncomingQ = v;";
+  const mutated = original.replace(
+    marker,
+    marker + '\n        window.localStorage.setItem("llm_q", v);'
+  );
+  check("S84 storage mutation fixture changed runTyped", mutated !== original);
+  overlays["/llm/test/index.html"] = mutated;
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  try {
+    await page.goto(origin + "/llm/test/", {
+      waitUntil: "networkidle",
+      timeout: 60000
+    });
+    await page.fill("#lt-q", MARKER);
+    await page.click("#lt-form button[type=submit]");
+    await page.waitForTimeout(300);
+    const stored = await page.evaluate(function () {
+      return window.localStorage.getItem("llm_q");
+    });
+    check(
+      "S84 storage mutation makes the empty-storage assertion fail",
+      stored === MARKER,
+      String(stored)
+    );
+  } finally {
+    delete overlays["/llm/test/index.html"];
+    await context.close();
+  }
+}
+
+async function testPrototypeAllowlistMutation(browser, origin, overlays) {
+  console.log("\n## Prototype-key allowlist mutation is detected");
+  const original = fs.readFileSync(
+    path.join(ROOT, "shared/url-state.js"),
+    "utf8"
+  );
+  const marker = '"/personas/": ["filter", "section"],';
+  const mutated = original.replace(
+    marker,
+    '"/personas/": ["filter", "section", "__proto__"],'
+  );
+  check(
+    "S84 prototype mutation fixture adds __proto__ to PAGE_KEYS",
+    mutated !== original
+  );
+  overlays["/shared/url-state.js"] = mutated;
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  try {
+    await page.goto(
+      origin + "/personas/#state=__proto__=polluted&constructor=polluted&filter=vendor",
+      { waitUntil: "networkidle", timeout: 60000 }
+    );
+    await page.waitForSelector("[data-filter]", { timeout: 30000 });
+    const state = await page.evaluate(function () {
+      const parsed = window.SrfUrlState && window.SrfUrlState.read();
+      return {
+        polluted: ({}).polluted,
+        hasPrototypeKey: !!parsed && parsed.has("__proto__")
+      };
+    });
+    check(
+      "S84 prototype mutation makes the no-__proto__ assertion fail",
+      state.hasPrototypeKey === true && state.polluted === undefined,
+      JSON.stringify(state)
+    );
+  } finally {
+    delete overlays["/shared/url-state.js"];
+    await context.close();
+  }
+}
+
+async function testOversizedHashMutation(browser, origin, overlays) {
+  console.log("\n## Oversized-fragment mutation is detected");
+  const original = fs.readFileSync(
+    path.join(ROOT, "shared/url-state.js"),
+    "utf8"
+  );
+  const marker = "if (String(raw).length > MAX_FRAGMENT) return out;";
+  const mutated = original.replace(
+    marker,
+    "if (String(raw).length > MAX_FRAGMENT && present) return out;"
+  );
+  check(
+    "S84 hash-limit mutation fixture restores the present-only check",
+    mutated !== original
+  );
+  overlays["/shared/url-state.js"] = mutated;
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  try {
+    await page.goto(origin + "/personas/", {
+      waitUntil: "networkidle",
+      timeout: 60000
+    });
+    await page.waitForSelector("[data-filter]", { timeout: 30000 });
+    const state = await page.evaluate(async function () {
+      await new Promise(function (resolve) {
+        window.addEventListener("hashchange", resolve, { once: true });
+        window.location.hash = "#state=filter=vendor&" + "x".repeat(10000);
+      });
+      const parsed = window.SrfUrlState && window.SrfUrlState.read();
+      return {
+        size: parsed && typeof parsed.size === "number" ? parsed.size : -1
+      };
+    });
+    check(
+      "S84 hash-limit mutation makes the zero-state assertion fail",
+      state.size > 0,
+      JSON.stringify(state)
+    );
+  } finally {
+    delete overlays["/shared/url-state.js"];
+    await context.close();
+  }
+}
+
 async function main() {
   const chrome = chromePath();
   if (!chrome) {
@@ -565,7 +832,8 @@ async function main() {
   }
 
   fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
-  const server = await serve();
+  const overlays = {};
+  const server = await serve(overlays);
   const port = server.address().port;
   const origin = "http://" + HOST + ":" + port;
   const browser = await playwright.chromium.launch({
@@ -585,6 +853,12 @@ async function main() {
     await testWrapTransport(browser, origin);
     await testClaimsContradiction(browser, origin);
     await testPrefixExclusion(browser, origin);
+    await testLlmSearchStoresNoVisitorData(browser, origin);
+    await testLlmStorageMutation(browser, origin, overlays);
+    await testPersonaPrototypePollution(browser, origin);
+    await testPrototypeAllowlistMutation(browser, origin, overlays);
+    await testOversizedSameDocumentHash(browser, origin);
+    await testOversizedHashMutation(browser, origin, overlays);
   } finally {
     await browser.close();
     server.close();

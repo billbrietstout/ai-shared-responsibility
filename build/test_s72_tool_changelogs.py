@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -213,8 +215,30 @@ class TestEmptyChangelog(unittest.TestCase):
             "<!doctype html><html><body><p>No dated entry.</p></body></html>\n"
         )
 
+    def test_fails_on_date_marker_without_title_marker(self):
+        self._overwrite_and_check(
+            '<div class="rel__date">December 29, 2026</div>\n'
+        )
+
+    def test_fails_on_title_marker_without_date_marker(self):
+        self._overwrite_and_check(
+            '<h2 class="rel__title">A title only</h2>\n'
+        )
+
 
 class TestSymlinks(unittest.TestCase):
+    def test_fails_on_symlinked_tools_directory(self):
+        tmp = tempfile.mkdtemp(prefix="s72-symtools-")
+        try:
+            real_tools = os.path.join(tmp, "real-tools")
+            os.makedirs(real_tools)
+            os.symlink(real_tools, os.path.join(tmp, "tools"))
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn("tools/ is a symbolic link", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
     def test_fails_on_symlinked_tool_root(self):
         tmp = tempfile.mkdtemp(prefix="s72-symroot-")
         try:
@@ -225,7 +249,7 @@ class TestSymlinks(unittest.TestCase):
             code, report = s72.check_changelogs(tmp)
             self.assertEqual(code, 1, report)
             self.assertIn(
-                "FAIL: symbolic link not allowed for a tool root, landing page, or changelog page:",
+                "FAIL: symbolic link not allowed for a tool tree, landing page, or changelog page:",
                 report,
             )
             self.assertIn("  tools/s72-link-root  (tool root)", report)
@@ -243,7 +267,7 @@ class TestSymlinks(unittest.TestCase):
             code, report = s72.check_changelogs(tmp)
             self.assertEqual(code, 1, report)
             self.assertIn(
-                "FAIL: symbolic link not allowed for a tool root, landing page, or changelog page:",
+                "FAIL: symbolic link not allowed for a tool tree, landing page, or changelog page:",
                 report,
             )
             self.assertIn(
@@ -265,7 +289,7 @@ class TestSymlinks(unittest.TestCase):
             code, report = s72.check_changelogs(tmp)
             self.assertEqual(code, 1, report)
             self.assertIn(
-                "FAIL: symbolic link not allowed for a tool root, landing page, or changelog page:",
+                "FAIL: symbolic link not allowed for a tool tree, landing page, or changelog page:",
                 report,
             )
             self.assertIn(
@@ -275,6 +299,160 @@ class TestSymlinks(unittest.TestCase):
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
+    def test_fails_on_symlinked_changelog_directory(self):
+        tmp = tempfile.mkdtemp(prefix="s72-symchangelog-")
+        try:
+            copy_tool_indexes(tmp)
+            target = os.path.join(
+                tmp, "tools", "decision-record", "changelog"
+            )
+            source = os.path.join(
+                tmp, "tools", "pqc-tier-calculator", "changelog"
+            )
+            if not os.path.isdir(source):
+                source = os.path.join(tmp, "tools", "decision-record")
+            shutil.rmtree(target)
+            os.symlink(source, target)
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn("tools/decision-record/changelog", report)
+            self.assertIn("(changelog directory)", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class TestToolScanFailures(unittest.TestCase):
+    def test_fails_when_tools_directory_has_no_tool_roots(self):
+        tmp = tempfile.mkdtemp(prefix="s72-empty-tools-")
+        try:
+            os.makedirs(os.path.join(tmp, "tools"))
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn("tools/ contains no tool roots", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_reports_dangling_tool_root_symlink(self):
+        tmp = tempfile.mkdtemp(prefix="s72-dangling-root-")
+        try:
+            tools = os.path.join(tmp, "tools")
+            os.makedirs(tools)
+            os.symlink("missing-tool", os.path.join(tools, "dangling-tool"))
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn("tools/dangling-tool", report)
+            self.assertIn("(tool root)", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_scans_symbolic_links_under_tools_node_modules(self):
+        tmp = tempfile.mkdtemp(prefix="s72-node-modules-link-")
+        try:
+            copy_tool_indexes(tmp)
+            modules = os.path.join(tmp, "tools", "node_modules")
+            os.makedirs(modules)
+            target = os.path.join(tmp, "tools", "decision-record")
+            os.symlink(target, os.path.join(modules, "linked-tool"))
+            code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn("tools/node_modules/linked-tool", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_fails_when_directory_scan_reports_an_error(self):
+        tmp = tempfile.mkdtemp(prefix="s72-scan-error-")
+        try:
+            os.makedirs(os.path.join(tmp, "tools"))
+
+            def failing_walk(_path, *, followlinks, onerror):
+                onerror(PermissionError("fixture scan denied"))
+                return iter(())
+
+            with mock.patch.object(s72.os, "walk", side_effect=failing_walk):
+                code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn("directory scan failed", report)
+            self.assertIn("fixture scan denied", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_fails_when_changelog_cannot_be_read(self):
+        tmp = tempfile.mkdtemp(prefix="s72-unreadable-")
+        try:
+            copy_tool_indexes(tmp)
+            denied = os.path.join(
+                tmp, "tools", "decision-record", "changelog", "index.html"
+            )
+            original_read = s72.read_text
+
+            def deny_target(path):
+                if path == denied:
+                    raise PermissionError("fixture read denied")
+                return original_read(path)
+
+            with mock.patch.object(s72, "read_text", side_effect=deny_target):
+                code, report = s72.check_changelogs(tmp)
+            self.assertEqual(code, 1, report)
+            self.assertIn("decision-record", report)
+            self.assertIn("empty or missing changelog entry content", report)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def run_checker_cli(self, root: str, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [
+                sys.executable,
+                os.path.join(HERE, "check_s72_tool_changelogs.py"),
+                "--repo-root",
+                root,
+                *args,
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    def test_checker_command_fails_on_empty_tools(self):
+        tmp = tempfile.mkdtemp(prefix="s72-cli-empty-")
+        try:
+            os.makedirs(os.path.join(tmp, "tools"))
+            proc = self.run_checker_cli(tmp, "--changelogs-only")
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("tools/ contains no tool roots", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_checker_command_reports_dangling_tool_root(self):
+        tmp = tempfile.mkdtemp(prefix="s72-cli-dangling-")
+        try:
+            tools = os.path.join(tmp, "tools")
+            os.makedirs(tools)
+            os.symlink("missing-tool", os.path.join(tools, "dangling-tool"))
+            proc = self.run_checker_cli(tmp, "--changelogs-only")
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("tools/dangling-tool", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_checker_command_scans_node_modules_symlinks(self):
+        tmp = tempfile.mkdtemp(prefix="s72-cli-node-modules-")
+        try:
+            copy_tool_indexes(tmp)
+            modules = os.path.join(tmp, "tools", "node_modules")
+            os.makedirs(modules)
+            target = os.path.join(tmp, "tools", "decision-record")
+            os.symlink(target, os.path.join(modules, "linked-tool"))
+            proc = self.run_checker_cli(tmp, "--changelogs-only")
+            self.assertNotEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("tools/node_modules/linked-tool", proc.stdout)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_checker_command_rejects_both_modes(self):
+        proc = self.run_checker_cli(ROOT, "--changelogs-only", "--workflow-only")
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        self.assertIn("not allowed with argument", proc.stderr)
 
 class TestS70Bypasses(unittest.TestCase):
     def setUp(self):
@@ -345,6 +523,137 @@ class TestS70Bypasses(unittest.TestCase):
             "FAIL: verify aggregator does not list the S70 shard (verify-data) in needs.",
             report,
         )
+
+
+class TestWorkflowYamlGuards(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.original = s72.read_text(os.path.join(ROOT, s72.VERIFY_WORKFLOW_REL))
+
+    def assert_workflow_fails(self, workflow: str):
+        code, report = s72.check_verify_workflow(workflow)
+        self.assertEqual(code, 1, report)
+        self.assertIn("FAIL:", report)
+
+    def test_live_workflow_parses_and_runs_s70_and_s72(self):
+        code, report = s72.check_verify_workflow(self.original)
+        self.assertEqual(code, 0, report)
+        self.assertIn("runs " + s72.S70_CMD, report)
+        self.assertIn("both active S72 commands", report)
+
+    def test_invalid_yaml_fails_closed(self):
+        self.assert_workflow_fails(self.original + "\njobs: [\n")
+
+    def test_removed_pull_request_trigger_fails(self):
+        changed = self.original.replace("  pull_request:\n", "", 1)
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_quoted_if_key_disables_s72_step(self):
+        changed = self.original.replace(
+            "      - name: Tool changelog pages (S72)\n",
+            "      - name: Tool changelog pages (S72)\n        'if': false\n",
+            1,
+        )
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_s72_command_in_false_shell_condition_fails(self):
+        changed = self.original.replace(
+            "          python3 build/check_s72_tool_changelogs.py --repo-root .\n",
+            "          if false; then\n"
+            "            python3 build/check_s72_tool_changelogs.py --repo-root .\n"
+            "          fi\n",
+            1,
+        )
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_s72_command_in_here_document_fails(self):
+        changed = self.original.replace(
+            "          python3 build/check_s72_tool_changelogs.py --repo-root .\n",
+            "          cat <<'S72'\n"
+            "          python3 build/check_s72_tool_changelogs.py --repo-root .\n"
+            "          S72\n",
+            1,
+        )
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_command_after_exit_zero_fails(self):
+        changed = self.original.replace(
+            "        run: |\n          python3 build/check_s72_tool_changelogs.py --repo-root .\n",
+            "        run: |\n"
+            "          exit 0\n"
+            "          python3 build/check_s72_tool_changelogs.py --repo-root .\n",
+            1,
+        )
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_s72_commands_commented_out_fail(self):
+        changed = self.original.replace(
+            "          python3 build/check_s72_tool_changelogs.py --repo-root .\n",
+            "          # python3 build/check_s72_tool_changelogs.py --repo-root .\n",
+            1,
+        )
+        changed = changed.replace(
+            "          python3 build/test_s72_tool_changelogs.py\n",
+            "          # python3 build/test_s72_tool_changelogs.py\n",
+            1,
+        )
+        self.assert_workflow_fails(changed)
+
+    def test_s72_step_removal_fails(self):
+        changed = self.original.replace(
+            "      - name: Tool changelog pages (S72)\n",
+            "      - name: Removed tool changelog checks\n",
+            1,
+        )
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_s70_command_in_false_shell_condition_fails(self):
+        changed = self.original.replace(
+            "          python3 build/test_s70_opencre_research_page.py\n",
+            "          if false; then\n"
+            "            python3 build/test_s70_opencre_research_page.py\n"
+            "          fi\n",
+            1,
+        )
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_s70_command_after_exit_zero_fails(self):
+        marker = "          python3 build/test_s70_opencre_research_page.py\n"
+        changed = self.original.replace(
+            marker,
+            "          exit 0\n"
+            "          python3 build/test_s70_opencre_research_page.py\n",
+            1,
+        )
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_s70_moved_out_of_verify_shards_fails(self):
+        changed = self.original.replace(
+            "          python3 build/test_s70_opencre_research_page.py\n", "", 1
+        )
+        job_start = changed.index("  threat-model:\n")
+        step_start = changed.index("    steps:\n", job_start) + len("    steps:\n")
+        changed = (
+            changed[:step_start]
+            + "      - name: Misplaced S70 check\n"
+            + "        run: python3 build/test_s70_opencre_research_page.py\n"
+            + changed[step_start:]
+        )
+        self.assertNotEqual(changed, self.original)
+        self.assert_workflow_fails(changed)
+
+    def test_changelog_and_workflow_modes_are_mutually_exclusive(self):
+        with self.assertRaises(SystemExit) as raised:
+            s72.main(["--changelogs-only", "--workflow-only"])
+        self.assertEqual(raised.exception.code, 2)
 
 
 class TestNoreferrer(unittest.TestCase):

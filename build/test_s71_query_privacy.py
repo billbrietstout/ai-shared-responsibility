@@ -14,6 +14,7 @@ REPO = os.path.dirname(HERE)
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+import check_s72_tool_changelogs as workflow_guard  # noqa: E402
 import check_s71_query_privacy as s71  # noqa: E402
 
 PAGES = (
@@ -25,6 +26,17 @@ PAGES = (
 
 STRIP = 'src="/shared/url-state.js'
 PRIVATE_PATHS = ("/" + "opt/", "/" + "cursor/", "/" + "workspace/")
+VERIFY_WORKFLOW = os.path.join(REPO, ".github", "workflows", "verify.yml")
+S71_COMMANDS = (
+    "python3 build/test_s71_query_privacy.py",
+    "python3 build/check_s71_query_privacy.py --repo-root .",
+)
+VERIFY_SHARDS = (
+    "verify-data",
+    "verify-exports",
+    "verify-browser-a",
+    "verify-browser-b",
+)
 
 
 def run_checker(repo):
@@ -53,6 +65,53 @@ def init_repo(td):
     git(td, "config", "user.name", "S71 Guard")
     git(td, "add", "-A")
     git(td, "commit", "-m", "plant")
+
+
+def workflow_privacy_errors(text):
+    doc, parse_error = workflow_guard.load_workflow(text)
+    if parse_error:
+        return ["invalid workflow YAML: " + parse_error]
+    errors = []
+    found = {}
+    by_shard = {}
+    for shard in VERIFY_SHARDS:
+        job = doc["jobs"].get(shard)
+        if not isinstance(job, dict):
+            continue
+        shard_commands = set()
+        for step in job.get("steps") or []:
+            if not isinstance(step, dict):
+                continue
+            run = workflow_guard.step_run_text(step)
+            present = [
+                command
+                for command in S71_COMMANDS
+                if workflow_guard.run_has_active_command(run, command)
+            ]
+            contains_command = any(command in run for command in S71_COMMANDS)
+            if not present and not contains_command:
+                continue
+            if "if" in job or "continue-on-error" in job:
+                errors.append(shard + " job suppresses the S71 checks")
+            if "if" in step or "continue-on-error" in step:
+                errors.append(shard + " S71 step is conditional or ignores failure")
+            if "|| true" in run:
+                errors.append(shard + " S71 shell ignores command failure")
+            for command in present:
+                found[command] = found.get(command, 0) + 1
+                shard_commands.add(command)
+        if shard_commands:
+            by_shard[shard] = shard_commands
+    for command in S71_COMMANDS:
+        if found.get(command, 0) != 1:
+            errors.append(command + " must appear once as an active run line in a verify shard")
+    if not any(set(S71_COMMANDS) <= commands for commands in by_shard.values()):
+        errors.append("both S71 commands must run in the same verify shard")
+    return errors
+
+
+def s71_workflow_runs_privacy_checks(text):
+    return not workflow_privacy_errors(text)
 
 
 class TestS71Guard(unittest.TestCase):
@@ -107,6 +166,86 @@ class TestS71Guard(unittest.TestCase):
         self.assertIn("data-rag-q", text)
         self.assertNotIn("document.write", text)
         self.assertIn("textContent", text)
+
+    def test_s71_workflow_runs_both_privacy_commands(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertTrue(s71_workflow_runs_privacy_checks(text))
+
+    def test_s71_workflow_missing_commands_fails(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        changed = text
+        for command in S71_COMMANDS:
+            changed = "\n".join(
+                line for line in changed.splitlines() if command not in line
+            ) + "\n"
+        self.assertTrue(workflow_privacy_errors(changed))
+
+    def test_s71_workflow_step_if_false_fails(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        marker = "      - name: Query-string privacy (S71)\n"
+        changed = text.replace(marker, marker + "        if: false\n", 1)
+        self.assertNotEqual(changed, text)
+        self.assertTrue(workflow_privacy_errors(changed))
+
+    def test_s71_workflow_continue_on_error_fails(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        marker = "      - name: Query-string privacy (S71)\n"
+        changed = text.replace(
+            marker, marker + "        continue-on-error: true\n", 1
+        )
+        self.assertNotEqual(changed, text)
+        self.assertTrue(workflow_privacy_errors(changed))
+
+    def test_s71_workflow_or_true_fails(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        changed = text.replace(
+            S71_COMMANDS[1], S71_COMMANDS[1] + " || true", 1
+        )
+        self.assertNotEqual(changed, text)
+        self.assertTrue(workflow_privacy_errors(changed))
+
+    def test_s71_workflow_invalid_yaml_fails(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertTrue(workflow_privacy_errors(text + "\njobs: [\n"))
+
+    def test_s71_workflow_false_shell_condition_fails(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        changed = text.replace(
+            S71_COMMANDS[0],
+            "if false; then\n            " + S71_COMMANDS[0] + "\n          fi",
+            1,
+        )
+        self.assertNotEqual(changed, text)
+        self.assertTrue(workflow_privacy_errors(changed))
+
+    def test_s71_workflow_here_document_fails(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        changed = text.replace(
+            S71_COMMANDS[0],
+            "cat <<'S71'\n            " + S71_COMMANDS[0] + "\n          S71",
+            1,
+        )
+        self.assertNotEqual(changed, text)
+        self.assertTrue(workflow_privacy_errors(changed))
+
+    def test_s71_workflow_command_after_exit_zero_fails(self):
+        with open(VERIFY_WORKFLOW, encoding="utf-8") as fh:
+            text = fh.read()
+        changed = text.replace(
+            S71_COMMANDS[0],
+            "exit 0\n          " + S71_COMMANDS[0],
+            1,
+        )
+        self.assertNotEqual(changed, text)
+        self.assertTrue(workflow_privacy_errors(changed))
 
     def test_changed_files_have_no_dashes_or_private_paths(self):
         rels = [
