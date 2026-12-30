@@ -122,6 +122,29 @@
             </p>
           </div>
           <div class="rel__entry">
+            <h2 class="rel__title">Regulations cards omit empty version and published labels</h2>
+            <p class="rel__desc">
+              The
+              <a href="/regulations/">regulations page</a>
+              now prints body, version, and published labels only when those fields have a value. Cards such as ONC HTI-1, which have no version or publication date in the catalog, no longer show "vundefined" or "Published undefined". Cards that still store a version and date keep those labels. The HTI-5 delayed-instruction label is unchanged.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">OpenCRE CSV source column and persona label fixes</h2>
+            <p class="rel__desc">
+              The OpenCRE CSV now has a source column on every row (cosai-srf or site-extension) and neutral headers, so the two site extension personas are not presented as CoSAI content.
+              Persona page structured data now spells out CoSAI Shared Responsibility Framework (SRF) on first use, and the Relationship Map details panel shows the site-defined origin label for extension personas and healthcare specializations, including when a chain is open.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Persona origin labels (personas.json version 1.1)</h2>
+            <p class="rel__desc">
+              Added origin_class to data/personas.json (version 1.1): the eight official CoSAI SRF personas are published_source; the two site extension personas and the four healthcare sector specializations are site_defined.
+              The OpenCRE binding now names and tags the two extension personas as site extensions, not CoSAI content.
+              Persona and healthcare pages now show these origin labels. No persona IDs changed.
+            </p>
+          </div>
+          <div class="rel__entry">
             <h2 class="rel__title">Verify checks run in four parallel jobs</h2>
             <p class="rel__desc">
               Continuous integration now splits the knowledge-layer verify work into four parallel jobs: verify-data, verify-exports, verify-browser-a, and verify-browser-b. A final job named verify waits for all four and fails unless every shard succeeded, including when a shard is canceled or skipped. Python, Node, axe-core, and playwright-core caches are restored on pull requests and saved on pushes to develop. The required check names are unchanged.

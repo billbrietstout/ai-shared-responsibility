@@ -110,6 +110,15 @@ jobs:
         run: python3 build/render_nist_sp2400_101.py --check
       - name: Knowledge layer integrity
         run: python3 build/verify_knowledge_layer.py
+
+      - name: OpenCRE binding determinism (S73)
+        run: |
+          python3 build/generate_opencre_binding.py
+          git diff --exit-code export/opencre-srf.json export/opencre-srf.csv
+
+      - name: Persona origin labels on pages (S73)
+        run: python3 build/test_persona_origin_labels.py
+
       - name: Finding routing reference checks
         run: |
           python3 build/verify_finding_routing.py
@@ -281,6 +290,8 @@ jobs:
           python3 build/generate_standards.py --check
           python3 build/validate_standards.py --mode release
           python3 build/test_standards.py
+      - name: Persona origin negative fixtures (S73)
+        run: python3 build/test_persona_origin_negative.py
 
   verify-exports:
     name: verify-exports
@@ -406,6 +417,8 @@ jobs:
         run: S86_TEST=s86_label_renders_as_text node scripts/test_hti5_date_gates.js
       - name: HTI-5 bad delayed manifest still renders (S86)
         run: S86_TEST=s86_bad_manifest_still_renders_list node scripts/test_hti5_date_gates.js
+      - name: Regulations card meta omits empty version and published (S91)
+        run: node scripts/test_s91_regulations_meta.js
       - name: PDF text cleanup
         run: node scripts/test_pdf_text.js
       - name: Threat-model prompt pack JSON schema and normalizer tests
@@ -568,6 +581,8 @@ jobs:
         run: node scripts/test_s71_query_privacy.js
       - name: Stress Test evaluation mode (S43 / CT-06)
         run: node scripts/test_s43_ct06_stress.js
+      - name: Relationship Map persona origin details (S73)
+        run: node scripts/test_s73_origin_details.js
 
   verify:
     name: verify

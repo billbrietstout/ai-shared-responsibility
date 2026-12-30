@@ -7,7 +7,7 @@
     <title>Personas | AI Shared Responsibility</title>
     <meta
       name="description"
-      content="The eight CoSAI AI SRF stakeholder personas. Find which layers and responsibilities apply to your role as vendor, customer, consultant, or end user."
+      content="The eight CoSAI AI SRF stakeholder personas, plus two site extension personas. Find which layers and responsibilities apply to your role as vendor, customer, consultant, or end user."
     />
     <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href="https://aisharedresponsibility.com/personas/" />
@@ -113,6 +113,13 @@
         line-height: var(--leading-normal);
         margin-bottom: var(--sp-4);
       }
+      .persona-card__origin {
+        font-size: var(--text-xs);
+        font-weight: 700;
+        color: var(--cosai-blue);
+        margin-top: var(--sp-2);
+        margin-bottom: var(--sp-3);
+      }
       .persona-card__responsibilities h2 {
         font-size: var(--text-xs);
         font-weight: 700;
@@ -181,9 +188,9 @@
     {
       "@type": "TechArticle",
       "@id": "https://aisharedresponsibility.com/personas/",
-      "name": "CoSAI SRF Personas: Eight Stakeholder Roles",
+      "name": "CoSAI Shared Responsibility Framework (SRF) Personas: Eight Official Stakeholder Roles and Two Site Extensions",
       "url": "https://aisharedresponsibility.com/personas/",
-      "description": "The eight CoSAI SRF personas: AI System Users, AI System Governance, Data Provider, Application Developer, Agentic Platform & Framework Providers, AI Model Serving, AI Platform Provider, AI Model Provider. Each maps to SRF layers L1-L5 and ISO/IEC 22989:2022.",
+      "description": "The eight official CoSAI Shared Responsibility Framework (SRF) personas (AI System Users, AI System Governance, Data Provider, Application Developer, Agentic Platform & Framework Providers, AI Model Serving, AI Platform Provider, AI Model Provider), plus two site extension personas. Each maps to SRF layers L1-L5 and ISO/IEC 22989:2022.",
       "publisher": {
         "@type": "Organization",
         "name": "AI Shared Responsibility",
@@ -194,8 +201,8 @@
     {
       "@type": "DefinedTermSet",
       "@id": "https://aisharedresponsibility.com/personas/#persona-set",
-      "name": "CoSAI SRF Personas",
-      "description": "The eight stakeholder roles in the CoSAI AI Shared Responsibility Framework. Each persona maps to one or more SRF layers (L1-L5) and carries a defined set of accountability obligations. Controls assign accountability to exactly one persona per activity.",
+      "name": "CoSAI Shared Responsibility Framework (SRF) Personas",
+      "description": "The eight official stakeholder roles in the CoSAI AI Shared Responsibility Framework, plus two site extension personas. Each persona maps to one or more SRF layers (L1-L5) and carries a defined set of accountability obligations. Controls assign accountability to exactly one persona per activity.",
       "url": "https://aisharedresponsibility.com/personas/",
       "hasDefinedTerm": [
         {
@@ -280,7 +287,7 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta property="og:title" content="Personas | AI Shared Responsibility" />
-    <meta property="og:description" content="The eight CoSAI AI SRF stakeholder personas. Find which layers and responsibilities apply to your role as vendor, customer, consultant, or end user." />
+    <meta property="og:description" content="The eight CoSAI AI SRF stakeholder personas, plus two site extension personas. Find which layers and responsibilities apply to your role as vendor, customer, consultant, or end user." />
     <meta property="og:url" content="https://aisharedresponsibility.com/personas/" />
     <meta property="og:image" content="https://aisharedresponsibility.com/assets/og-card.png" />
     <meta property="og:type" content="website" />
@@ -299,11 +306,11 @@
 
     <header class="page-hero" data-llm="summary">
       <div class="page-hero__inner">
-        <span class="page-hero__eyebrow">CoSAI AI SRF &sect;3.1</span>
+        <span class="page-hero__eyebrow">CoSAI Shared Responsibility Framework (SRF) &sect;3.1</span>
         <h1 class="page-hero__title">Personas</h1>
         <p class="page-hero__lede">
           Adoption moves faster when every responsibility has a name attached to it.
-          These eight personas put a specific owner behind each activity across the AI
+          These eight official CoSAI SRF personas, plus two site extension personas, put a specific owner behind each activity across the AI
           stack, so decision makers can see who answers for what before they approve a
           deployment. Each persona maps to one or more framework layers and carries a
           defined set of responsibilities.
@@ -356,6 +363,11 @@
         const resps = p.responsibilities
           .map((r) => `<li>${r}</li>`)
           .join("");
+        const originLabel = p.origin_class === "site_defined"
+          ? (p.id === "consortium-core-coordinator"
+              ? "Site extension persona (proposed extension; provisional until governance ratification). Not part of the official CoSAI SRF release."
+              : "Site extension persona (proposed extension). Not part of the official CoSAI SRF release.")
+          : "";
 
         return `
           <article
@@ -373,6 +385,7 @@
             </div>
             <div class="persona-card__body">
               <p class="persona-card__desc">${p.description}</p>
+              ${originLabel ? `<p class="persona-card__origin">${originLabel}</p>` : ""}
               <div class="persona-card__responsibilities">
                 <h2>Key responsibilities</h2>
                 <ul class="resp-list">${resps}</ul>
