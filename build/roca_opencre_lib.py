@@ -78,7 +78,7 @@ BINDING_FILES = (
 # Pinned SHA-256 of files that S67 must leave byte-identical (develop 2d9cf5d).
 BINDING_SHA256 = {
     "export/opencre-srf.json": "42a41ed861300a519e4693ddad34ee4b5d1c62670cb1e545f5b0d79ea4faf1c0",
-    "export/opencre-srf.csv": "7fa7bc363bdc4ec4a2995fda24b9b69d80dec84e29459383a69080b683db9c85",
+    "export/opencre-srf.csv": "05fe7d76fd3cc8e394d367f8d8de7228a85af0008537b414d8334256b72a5e43",
     "export/opencre-compact.json": "7aac916ffd3694850ccfac2bf00a406650069b0a02ee2d17cb50194467c43c35",
     "export/opencre-enriched.json": "2da617d0a306c131631696797e518fcf94bdada3c9eb4d145368d967d148eb2c",
     "schemas/opencre-relationship-crosswalk.json": "3d479e283ccd48c766f5c8f0cbd17742ea52cd78c3b556c82e8ea178b09f69a6",

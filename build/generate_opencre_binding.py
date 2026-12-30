@@ -163,7 +163,7 @@ def build_documents(layers, matrix, personas):
             ["subtype:operating-model", "source:cosai-srf"])
 
     for p in personas["personas"]:
-        if p.get("origin_class") == "site_defined":
+        if p.get("origin_class") != "published_source":
             # OL-6 option B: keep the site extension personas in the binding,
             # but name and tag them as site extensions. They must never appear
             # as CoSAI content (Rule H1).
@@ -227,8 +227,9 @@ def build_csv(docs, links):
     # the CRE's depth. Sections without an assignment follow with the CRE
     # columns empty; they import as resources pending CRE mapping.
     header = ["CRE 0", "CRE 1", "CRE 2", "CRE 3", "CRE 4", "CRE 5",
-              f"{STANDARD_NAME}|name", f"{STANDARD_NAME}|id",
-              f"{STANDARD_NAME}|hyperlink"]
+              "AI Shared Responsibility Framework|name",
+              "AI Shared Responsibility Framework|id",
+              "AI Shared Responsibility Framework|hyperlink", "source"]
     assigned = {}
     for link in links:
         for sid in link["sections"]:
@@ -237,8 +238,10 @@ def build_csv(docs, links):
     w = csv.writer(buf)
     w.writerow(header)
     for d in docs:
+        src = ("site-extension" if "source:site-extension" in d["tags"]
+               else "cosai-srf" if "source:cosai-srf" in d["tags"] else "")
         row = ["", "", "", "", "", "",
-               d["section"], d["sectionID"], d["hyperlink"]]
+               d["section"], d["sectionID"], d["hyperlink"], src]
         link = assigned.get(d["sectionID"])
         if link:
             depth = CRE_ANCHORS[link["cre_id"]]["depth"]

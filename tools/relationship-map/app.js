@@ -1571,6 +1571,18 @@
     return (catalog && catalog.personaName && catalog.personaName[id]) || id;
   }
 
+  function sectorOriginLabel(personaId) {
+    if (!personaId || !graph.hasNode("persona:" + personaId)) return "";
+    var a = graph.getNodeAttributes("persona:" + personaId);
+    if (!a || !a.specializes) return "";
+    return "Site-defined healthcare specialization of " + personaLabel(a.specializes) + ". Not a CoSAI SRF persona.";
+  }
+  function sectorOriginLabelByName(name) {
+    var names = (catalog && catalog.personaName) || {};
+    for (var pid in names) { if (names[pid] === name) return sectorOriginLabel(pid); }
+    return "";
+  }
+
   var LEGACY_ACCOUNTABILITY_STATUS = "legacy-derived-summary";
   var LEGACY_SUMMARY_CAPTION = "legacy summary, not authoritative";
   var SITE_MAPPING_CAPTION = "site mapping, informative";
@@ -3479,6 +3491,8 @@
       if (writeLinks && pressed) accKicker += ". Selected";
       button.appendChild(makeEl("span", "chain-card__kicker", accKicker));
       button.appendChild(makeEl("span", "chain-card__title", item.name));
+      var groupedOrigin = sectorOriginLabelByName(item.name);
+      if (groupedOrigin) button.appendChild(makeEl("span", "chain-card__meta", groupedOrigin));
       button.appendChild(makeEl("span", "chain-card__meta", personaChainCountPhrase(item.controlCount, distinctControlCount(item)) + "."));
     } else {
       var one = item.lines.length === 1 ? item.lines[0] : null;
@@ -3487,6 +3501,8 @@
       if (one && !one.missing && one.personaId && graph.hasNode("persona:" + one.personaId)) {
         var personaLayers = graph.getNodeAttribute("persona:" + one.personaId, "srfLayers") || [];
         if (personaLayers.length) button.appendChild(makeEl("span", "chain-card__meta", "Layers recorded: " + personaLayers.join(", ")));
+        var oneOrigin = sectorOriginLabel(one.personaId);
+        if (oneOrigin) button.appendChild(makeEl("span", "chain-card__meta", oneOrigin));
       }
       if (!one) {
         item.lines.forEach(function (line) {
@@ -4515,6 +4531,7 @@
     if (attrs.meta) meta.push(attrs.meta);
     if (attrs.layer) meta.push(layerSentence(attrs.layer) || attrs.layer);
     if (attrs.provenance === "proposed-extension" || isTapestryRecord(attrs)) meta.push(EXTENSION_BADGE);
+    if (attrs.specializes) meta.push("Site-defined healthcare specialization of " + personaLabel(attrs.specializes) + ". Not a CoSAI SRF persona.");
     if (meta.length) {
       detailsMeta.hidden = false;
       detailsMeta.textContent = meta.join(" · ");
