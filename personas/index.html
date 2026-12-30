@@ -53,10 +53,13 @@
       /* ---- Persona cards ---- */
       .persona-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
         gap: var(--sp-4);
       }
       .persona-card {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
         border: 1px solid var(--slate-200);
         border-radius: var(--radius-lg);
         background: var(--surface);
@@ -426,14 +429,24 @@
           }
         }
 
-        function setFilter(filter) {
+        const knownFilters = new Set(["all"]);
+        document.querySelectorAll(".filter-btn").forEach((btn) => {
+          knownFilters.add(btn.dataset.filter);
+        });
+
+        function validFilter(filter) {
+          return knownFilters.has(filter) ? filter : "all";
+        }
+
+        function setFilter(filter, options) {
+          filter = validFilter(filter);
           activeFilter = filter;
           // Update buttons
           document.querySelectorAll(".filter-btn").forEach((btn) => {
             btn.classList.toggle("filter-btn--active", btn.dataset.filter === filter);
             btn.setAttribute("aria-pressed", btn.dataset.filter === filter);
           });
-          if (window.SrfUrlState) {
+          if ((!options || options.writeUrl !== false) && window.SrfUrlState) {
             if (filter === "all") window.SrfUrlState.write({}, { keepSection: true });
             else window.SrfUrlState.write({ filter: filter }, { keepSection: true });
           }
@@ -443,6 +456,20 @@
         // Wire filter buttons
         document.querySelectorAll(".filter-btn").forEach((btn) => {
           btn.addEventListener("click", () => setFilter(btn.dataset.filter));
+        });
+
+        // Read the current fragment again after loading, so a change made
+        // while the data was loading is not lost.
+        activeFilter = validFilter(stateParams().get("filter") || "all");
+
+        window.addEventListener("srfurlstate", () => {
+          const hash = window.location.hash || "";
+          if (hash.startsWith("#state=")) {
+            setFilter(validFilter(stateParams().get("filter") || "all"), { writeUrl: false });
+          } else if (hash === "" || hash === "#") {
+            setFilter("all", { writeUrl: false });
+          }
+          // Ignore plain section fragments such as #main.
         });
 
         setFilter(activeFilter);

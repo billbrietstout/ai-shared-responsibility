@@ -170,7 +170,7 @@ components:
       - rule_id: MD-02
         lower: 0
         upper: 2
-        reason: "Placeholder: a planned refund-review tool may realize this step alongside the disputes agent during the pilot."
+        reason: "Example: a planned refund-review tool may realize this step alongside the disputes agent during the pilot."
   # ---------------- L2 AI Information ----------------
   - id: cmp.customer-master
     name: Customer master data (accounts, ship-to, bank details)
@@ -344,7 +344,7 @@ relationships:
     cascade: hard
     multiplicity: {lower: 1, upper: 1}
     logic_version: '1.4'
-    l1_approval: {approved_by: O2C process owner (placeholder), approved_on: '2026-10-01', ref: Example only. O2C logic v1.4 runbook (placeholder)}
+    l1_approval: {approved_by: O2C process owner (placeholder), approved_on: '2026-10-01', ref: Example only. O2C logic v1.4 runbook (example)}
   - id: rel.r2
     type: realization
     from: cmp.policy-service
