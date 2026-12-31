@@ -264,6 +264,7 @@
   var openColumn = "risk";
   var expandedColumns = {};
   var COLUMN_LIMIT = 8;
+  var PERSONA_RELATED_LIMIT = 5;
   var activeIndex = -1;
   var listClosed = false;
   var narrowQuery = window.matchMedia("(max-width: 800px)");
@@ -312,6 +313,7 @@
   var citationCache = {};
   var currentChain = null;
   var chainFocus = "";
+  var personaRelatedFolds = { key: "", controls: false, risks: false, legacy: false, legacyMore: false };
   var linkHits = null;
   var linkNote = "";
   var skippedModels = {};
@@ -4419,6 +4421,148 @@
     parent.appendChild(glanceBlock);
   }
 
+  function relatedListItem(item, word) {
+    var li = makeEl("li", "");
+    if (graph.hasNode(item.id)) li.appendChild(relatedButton(item.id, item.name));
+    else li.appendChild(makeEl("strong", "", item.name));
+    li.appendChild(document.createTextNode(" (" + word + ")"));
+    return li;
+  }
+
+  function resetPersonaRelatedFoldsIfNeeded(key) {
+    if (personaRelatedFolds.key === key) return;
+    personaRelatedFolds = { key: key, controls: false, risks: false, legacy: false, legacyMore: false };
+  }
+
+  function appendLimitedRelatedItems(parent, items, word, foldKey) {
+    var shown = items.slice(0, PERSONA_RELATED_LIMIT);
+    var rest = items.slice(PERSONA_RELATED_LIMIT);
+    var list = makeEl("ul", "");
+    shown.forEach(function (item) { list.appendChild(relatedListItem(item, word)); });
+    parent.appendChild(list);
+    if (!rest.length) return;
+    var restWord = word === "control" ? (rest.length === 1 ? "control" : "controls") : (rest.length === 1 ? "risk" : "risks");
+    var closedLabel = rest.length === 1
+      ? "Show remaining 1 " + restWord
+      : "Show remaining " + rest.length + " " + restWord;
+    var openLabel = word === "control" ? "Show fewer controls" : "Show fewer risks";
+    var fold = makeEl("details", "details-fold");
+    fold.setAttribute("data-persona-related-fold", foldKey);
+    var summary = makeEl("summary", "", personaRelatedFolds[foldKey] ? openLabel : closedLabel);
+    var restList = makeEl("ul", "");
+    rest.forEach(function (item) { restList.appendChild(relatedListItem(item, word)); });
+    fold.appendChild(summary);
+    fold.appendChild(restList);
+    if (personaRelatedFolds[foldKey]) fold.open = true;
+    fold.addEventListener("toggle", function () {
+      summary.textContent = fold.open ? openLabel : closedLabel;
+      if (personaRelatedFolds.key) personaRelatedFolds[foldKey] = fold.open;
+    });
+    parent.appendChild(fold);
+  }
+
+  function personaRelatedControlItems(chain, card) {
+    var rows = glanceCollectPersonaRows(chain, card);
+    var wanted = {};
+    rows.forEach(function (row) { wanted[row.controlId] = true; });
+    var items = [];
+    chain.controls.forEach(function (ctrl) {
+      if (wanted[ctrl.id]) items.push(ctrl);
+    });
+    return items;
+  }
+
+  function personaRelatedRiskItems(chain, controlItems) {
+    var wanted = {};
+    controlItems.forEach(function (item) { wanted[item.id] = true; });
+    var items = [];
+    var seen = {};
+    chain.risks.forEach(function (risk) {
+      var linked = (chain.edges || []).some(function (edge) {
+        return (wanted[edge.to] && edge.from === risk.id) || (wanted[edge.from] && edge.to === risk.id);
+      });
+      if (!linked || seen[risk.id]) return;
+      seen[risk.id] = true;
+      items.push(risk);
+    });
+    return items;
+  }
+
+  function personaLegacyRiskItems(chain, personaId, linkedRisks) {
+    var linked = {};
+    linkedRisks.forEach(function (item) { linked[item.id] = true; });
+    var items = [];
+    chain.risks.forEach(function (risk) {
+      if (linked[risk.id]) return;
+      var names = (risk.owners || []).some(function (owner) {
+        return owner.legacy && owner.personaId === personaId;
+      });
+      if (names) items.push(risk);
+    });
+    return items;
+  }
+
+  function fillPersonaRelated(related, chain, focus) {
+    var card = focus && focus.item;
+    var displayName = (card && (card.name || card.controlName)) || personaLabel(personaPick) || (detailsHeading && detailsHeading.textContent) || "This persona";
+    var recorded = !!(card && (card.personaId || (card.lines && card.lines.some(function (line) {
+      return !line.missing && line.personaId;
+    }))));
+    var personaId = "";
+    if (chain.startKind === "persona" && personaPick) personaId = personaPick;
+    else if (card) personaId = personaIdFromAccountableItem(card) || card.personaId || "";
+    resetPersonaRelatedFoldsIfNeeded([
+      (card && card.id) || "",
+      chain.startKind,
+      modelFilterKey(),
+      layerFilterKey(),
+      showTapestry ? "1" : "0"
+    ].join("|"));
+
+    if (card && chain.startKind !== "persona" && !recorded) {
+      appendSentence(related, "No accountable persona is recorded for this card.");
+      return;
+    }
+
+    var controlItems = personaRelatedControlItems(chain, card);
+    var n = controlItems.length;
+    var linkedRisks = n ? personaRelatedRiskItems(chain, controlItems) : [];
+    if (!n) {
+      appendSentence(related, "No control names " + displayName + " as accountable in this view.");
+    } else {
+      related.appendChild(makeEl("h4", "", n === 1 ? "1 control that names this persona" : (n + " controls that name this persona")));
+      appendLimitedRelatedItems(related, controlItems, "control", "controls");
+      var r = linkedRisks.length;
+      var through = n === 1 ? "this control" : "these controls";
+      if (!r) {
+        appendSentence(related, "No risk in this chain is linked through " + through + ".");
+      } else {
+        related.appendChild(makeEl("h4", "", (r === 1 ? "1 risk linked through " : (r + " risks linked through ")) + through));
+        appendLimitedRelatedItems(related, linkedRisks, "risk", "risks");
+      }
+    }
+
+    if (chain.startKind === "persona" && personaId) {
+      var legacyItems = personaLegacyRiskItems(chain, personaId, linkedRisks);
+      if (legacyItems.length) {
+        var l = legacyItems.length;
+        var legacyFold = makeEl("details", "details-fold");
+        legacyFold.setAttribute("data-persona-related-fold", "legacy");
+        var legacySummary = makeEl("summary", "", l === 1
+          ? "1 risk named only in a legacy summary"
+          : (l + " risks named only in a legacy summary"));
+        legacyFold.appendChild(legacySummary);
+        appendSentence(legacyFold, "Legacy summary, not authoritative.");
+        appendLimitedRelatedItems(legacyFold, legacyItems, "risk", "legacyMore");
+        if (personaRelatedFolds.legacy) legacyFold.open = true;
+        legacyFold.addEventListener("toggle", function () {
+          if (personaRelatedFolds.key) personaRelatedFolds.legacy = legacyFold.open;
+        });
+        related.appendChild(legacyFold);
+      }
+    }
+  }
+
   function renderChainDetails(chain) {
     detailsChain.hidden = false;
     detailsChain.className = "details-chain";
@@ -4602,36 +4746,35 @@
       : chain.startKind === "control" ? "Risks this control covers"
       : chain.startKind === "risk" ? "Controls for this risk" : "Related risks and controls";
     var related = sectionBlock(relatedTitle, "details-related");
-    var relatedList = makeEl("ul", "");
-    function addRelated(item, word) {
-      var li = makeEl("li", "");
-      if (graph.hasNode(item.id)) li.appendChild(relatedButton(item.id, item.name));
-      else li.appendChild(makeEl("strong", "", item.name));
-      li.appendChild(document.createTextNode(" (" + word + ")"));
-      relatedList.appendChild(li);
-    }
-    if (!compactDetails) {
-      if (chain.startKind !== "risk") chain.risks.forEach(function (item) { addRelated(item, "risk"); });
-      if (chain.startKind !== "control") chain.controls.forEach(function (item) { addRelated(item, "control"); });
-    } else if (focus.kind === "risk") {
-      addRelated(focus.item, "risk");
-    } else if (focus.kind === "control") {
-      addRelated(focus.item, "control");
-    } else if (focus.kind === "obligation") {
-      addRelated(focus.item, "obligation");
-    } else if (focus.kind === "accountable") {
-      var accountableName = focus.item.name || focus.item.controlName;
-      if (accountableName && focus.item.controlCount != null) {
-        appendSentence(related, personaNamedOnSentence(accountableName, focus.item.controlCount, distinctControlCount(focus.item), "."));
+    if (focus && focus.kind === "accountable") {
+      fillPersonaRelated(related, chain, focus);
+    } else {
+      var relatedList = makeEl("ul", "");
+      function addRelated(item, word) {
+        var li = makeEl("li", "");
+        if (graph.hasNode(item.id)) li.appendChild(relatedButton(item.id, item.name));
+        else li.appendChild(makeEl("strong", "", item.name));
+        li.appendChild(document.createTextNode(" (" + word + ")"));
+        relatedList.appendChild(li);
       }
+      if (!compactDetails) {
+        if (chain.startKind !== "risk") chain.risks.forEach(function (item) { addRelated(item, "risk"); });
+        if (chain.startKind !== "control") chain.controls.forEach(function (item) { addRelated(item, "control"); });
+      } else if (focus.kind === "risk") {
+        addRelated(focus.item, "risk");
+      } else if (focus.kind === "control") {
+        addRelated(focus.item, "control");
+      } else if (focus.kind === "obligation") {
+        addRelated(focus.item, "obligation");
+      }
+      if (!relatedList.childNodes.length) {
+        var emptyText = chain.startKind === "control" ? "No risk record names this control."
+          : chain.startKind === "risk" ? "No control is linked to this risk for the selected operating model."
+          : "No related risk or control is in this chain.";
+        relatedList.appendChild(makeEl("li", "", emptyText));
+      }
+      related.appendChild(relatedList);
     }
-    if (!relatedList.childNodes.length) {
-      var emptyText = chain.startKind === "control" ? "No risk record names this control."
-        : chain.startKind === "risk" ? "No control is linked to this risk for the selected operating model."
-        : "No related risk or control is in this chain.";
-      relatedList.appendChild(makeEl("li", "", emptyText));
-    }
-    related.appendChild(relatedList);
     var focusedVia = focus && (focus.kind === "risk" || focus.kind === "control") && focus.item.viaObligations && focus.item.viaObligations.length
       ? focus.item.viaObligations : null;
     if (focusedVia) {
