@@ -627,6 +627,8 @@ jobs:
         run: node scripts/test_s43_ct06_stress.js
       - name: Relationship Map persona origin details (S73)
         run: node scripts/test_s73_origin_details.js
+      - name: Relationship Map details at a glance (S92)
+        run: node scripts/test_s92_glance_details.js
 
   verify:
     name: verify

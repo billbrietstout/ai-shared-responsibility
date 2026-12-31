@@ -30,7 +30,7 @@ from s87_external_link_utils import (  # noqa: E402
 import generate_attack_inventory_static as attack_inventory_generator  # noqa: E402
 
 INVENTORY = HERE / "s87_link_builder_inventory.json"
-INVENTORY_SHA256 = "4522300072ae1a54e913eeee46beec3affaa8447f888dede4b58c1ffc9dbb0d1"
+INVENTORY_SHA256 = "ec04eddfa5d3fb60dde6c762462d5d0e8ee7380d8da889a641c93f05476052c9"
 BYPASS_HREFS = (
     r"/\evil.example",
     r"\\evil.example",

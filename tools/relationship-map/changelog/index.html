@@ -24,6 +24,12 @@
         .rel { grid-template-columns: 1fr; gap: var(--sp-3); }
         .rel__body { border-left: none; padding-left: 0; }
       }
+      @media (max-width: 600px) {
+        .explorer-changelog-crumb { letter-spacing: 0.02em; }
+        .explorer-changelog-crumb__tool { display: block; width: fit-content; max-width: 100%; }
+        .explorer-changelog-crumb__sep { display: none; }
+        .explorer-changelog-crumb__current { display: block; }
+      }
     </style>
     <script type="application/ld+json">
 {
@@ -63,7 +69,7 @@
 
     <header class="page-hero" data-llm="summary">
       <div class="page-hero__inner">
-        <span class="page-hero__eyebrow"><a href="/tools/">Tools</a> / <a href="/tools/relationship-map/">AI Security &amp; Accountability Explorer</a> / Changelog</span>
+        <span class="page-hero__eyebrow explorer-changelog-crumb"><a href="/tools/">Tools</a> / <a class="explorer-changelog-crumb__tool" href="/tools/relationship-map/">AI Security &amp; Accountability Explorer</a><span class="explorer-changelog-crumb__sep"> / </span><span class="explorer-changelog-crumb__current">Changelog</span></span>
         <h1 class="page-hero__title">Explorer changelog</h1>
         <p class="page-hero__lede">
           What changed in this tool and when. See also the
@@ -83,6 +89,10 @@
             <h2 class="rel__title">External links protect visitors</h2>
             <p class="rel__desc">Links to other websites opened from the map now include <code>noopener</code> and <code>noreferrer</code>. Links to this site and file downloads are unchanged.</p>
           </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Details at a glance follow the selected card</h2>
+            <p class="rel__desc">The details panel At a glance section now summarizes the selected card. Selecting a persona after a control replaces the control counts so the previous summary does not remain.</p>
+          </div>
         </div>
       </div>
             <div class="rel">
@@ -91,6 +101,12 @@
           <span class="rel__tag">Update</span>
         </div>
         <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Full menu labels, chain link text, and dark mode links</h2>
+            <p class="rel__desc">
+              Chain menu selections now show their full label instead of being cut off, with the column gaps unchanged. Descriptions in Links in this chain start on the same line as their number and wrap inside the text column. The changelog breadcrumb keeps the full tool name on one line on phones. In dark mode, links in Details use a lighter blue that is easier to read. Clearing the Open Common Requirement Enumeration (OpenCRE) Verified OpenCRE links filter now scrolls the whole checkbox into view, at least 16 pixels above the bottom of the screen, and keeps focus on it.
+            </p>
+          </div>
           <div class="rel__entry">
             <h2 class="rel__title">Persona origin labels in the details panel</h2>
             <p class="rel__desc">

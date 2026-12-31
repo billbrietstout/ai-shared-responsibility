@@ -1060,14 +1060,15 @@
     var box = opencreFilterInput.getBoundingClientRect();
     var viewH = window.innerHeight || document.documentElement.clientHeight;
     var viewW = window.innerWidth || document.documentElement.clientWidth;
-    return box.bottom <= 0 || box.top >= viewH || box.right <= 0 || box.left >= viewW;
+    return box.top < 0 || box.bottom > viewH - 16 || box.left < 0 || box.right > viewW;
   }
 
   function focusOpenCreFilterCheckbox() {
     if (opencreFilterInput && !opencreFilterInput.disabled) {
       opencreFilterInput.focus({ preventScroll: true });
       if (openCreFilterCheckboxOffScreen()) {
-        opencreFilterInput.scrollIntoView({ block: "nearest" });
+        var box = opencreFilterInput.getBoundingClientRect();
+        window.scrollTo(0, Math.max(0, window.scrollY + box.top - 150));
       }
     }
   }
@@ -1333,7 +1334,8 @@
         provenance: persona.provenance || "",
         origin_class: persona.origin_class || "",
         tapestry: tapestry,
-        srfLayers: persona.srf_layers || []
+        srfLayers: persona.srf_layers || [],
+        description: persona.description || ""
       });
       (persona.srf_layers || []).forEach(function (layerId) {
         link(id, "layer:" + layerId, { type: "persona-layer" });
@@ -1352,7 +1354,8 @@
         specializes: spec.specializes || "",
         origin_class: spec.origin_class || "",
         tapestry: spec.provenance === "proposed-extension",
-        srfLayers: spec.srf_layers || []
+        srfLayers: spec.srf_layers || [],
+        description: spec.description || ""
       });
       (spec.srf_layers || []).forEach(function (layerId) {
         link(id, "layer:" + layerId, { type: "persona-layer" });
@@ -3332,11 +3335,21 @@
     return chain;
   }
 
+  function firstGlanceLine() {
+    var head = document.getElementById("details-glance");
+    if (!head || !head.parentNode) return "";
+    var p = head.parentNode.querySelector("p");
+    return (p && p.textContent) || "";
+  }
+
   function announceDetails() {
     if (!copyStatus) return;
     var kind = detailsKind ? detailsKind.textContent : "";
     var name = detailsHeading ? detailsHeading.textContent : "";
-    copyStatus.textContent = "Details updated: " + (kind ? kind + ", " : "") + name + ".";
+    var text = "Details updated: " + (kind ? kind + ", " : "") + name + ".";
+    var glance = firstGlanceLine();
+    if (glance) text += " " + glance;
+    copyStatus.textContent = text;
   }
 
   function clearFocus() {
@@ -3374,7 +3387,6 @@
     view = "chain";
     openColumn = key;
     commit(true);
-    announceDetails();
   }
 
   function focusName() {
@@ -3904,7 +3916,7 @@
       var li = makeEl("li", "chain-links__item");
       li.appendChild(makeEl("span", "chain-links__n", String(index + 1) + "."));
       appendLinkSample(li, edge.style);
-      li.appendChild(document.createTextNode(" " + describeChainLink(edge, chain)));
+      li.appendChild(makeEl("span", "chain-links__text", describeChainLink(edge, chain)));
       list.appendChild(li);
     });
     if (!list.childNodes.length) {
@@ -4091,8 +4103,67 @@
     parent.appendChild(makeEl("p", "", text));
   }
 
-  function glanceLines(chain) {
-    if (chain.startKind !== "risk" && chain.startKind !== "control") return [];
+  function glanceAssignmentPhrase(assignments, distinctControls) {
+    var m = assignments || 0;
+    var n = distinctControls || 0;
+    if (m === 1) return "1 persona assignment on 1 control in this chain.";
+    if (n === 1) return m + " persona assignments across 1 control in this chain.";
+    return m + " persona assignments across " + n + " controls in this chain.";
+  }
+
+  function glanceLinkedLine(subject, count, one, many) {
+    if (count === 1) return subject + " is linked to 1 " + one + " in this chain.";
+    if (count > 1) return subject + " is linked to " + count + " " + many + " in this chain.";
+    return subject + " is not linked to any " + one + " in this chain.";
+  }
+
+  function glanceNeighborCount(chain, itemId, pool) {
+    var allowed = {};
+    (pool || []).forEach(function (item) { allowed[item.id] = true; });
+    var seen = {};
+    var n = 0;
+    (chain.edges || []).forEach(function (edge) {
+      var other = "";
+      if (edge.from === itemId) other = edge.to;
+      else if (edge.to === itemId) other = edge.from;
+      else return;
+      if (!allowed[other] || seen[other]) return;
+      seen[other] = true;
+      n += 1;
+    });
+    return n;
+  }
+
+  function glanceUnknownLines(name) {
+    var heading = name || (detailsHeading && detailsHeading.textContent) || "";
+    return [
+      heading ? "Selected item: " + heading + "." : "Selected item.",
+      "Operating model filter: " + modelFilterLabel("All") + "."
+    ];
+  }
+
+  function glanceRecordedLayers(layerIds) {
+    var seen = {};
+    var out = [];
+    (layerIds || []).forEach(function (id) {
+      if (!id || seen[id]) return;
+      seen[id] = true;
+      out.push(id);
+    });
+    out.sort(function (a, b) {
+      var ia = ["L1", "L2", "L3", "L4", "L5"].indexOf(a);
+      var ib = ["L1", "L2", "L3", "L4", "L5"].indexOf(b);
+      if (ia !== ib) return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+    return out.map(function (id) { return layerName(id); });
+  }
+
+  function glanceJoinLayers(names) {
+    return names.join("; ");
+  }
+
+  function glanceStartRiskControlLines(chain) {
     var where = isAllModels() ? "across all operating models" : "in " + modelFilterLabel();
     var lines = [];
     if (chain.startKind === "risk") {
@@ -4104,8 +4175,8 @@
     }
     var byModel = {};
     var order = [];
-    chain.personaCards.forEach(function (card) {
-      card.lines.forEach(function (line) {
+    personaCardsForExport(chain).forEach(function (card) {
+      (card.lines || []).forEach(function (line) {
         if (line.missing) return;
         if (!byModel[line.label]) {
           byModel[line.label] = [];
@@ -4127,6 +4198,225 @@
       lines.push("No accountable persona is recorded.");
     }
     return lines;
+  }
+
+  function glanceCollectPersonaRows(chain, card) {
+    var rows = [];
+    var seen = {};
+    function addRow(controlId, line) {
+      if (!line || line.missing || !line.personaId) return;
+      var key = controlId + "|" + (line.model || "");
+      if (seen[key]) return;
+      seen[key] = true;
+      rows.push({
+        controlId: controlId,
+        model: line.model || "",
+        label: line.label || "",
+        personaId: line.personaId
+      });
+    }
+    function fromControl(controlId, wantId) {
+      if (!graph.hasNode(controlId)) return;
+      var built = personaCard(controlId, graph.getNodeAttributes(controlId));
+      (built.lines || []).forEach(function (line) {
+        if (wantId && line.personaId !== wantId) return;
+        addRow(controlId, line);
+      });
+    }
+    if (chain.startKind === "persona" && personaPick) {
+      chain.controls.forEach(function (ctrl) { fromControl(ctrl.id, personaPick); });
+      return rows;
+    }
+    if (card && card.grouped) {
+      var allowed = {};
+      (card.controlIds || []).forEach(function (id) { allowed[id] = true; });
+      chain.controls.forEach(function (ctrl) {
+        if (!allowed[ctrl.id]) return;
+        fromControl(ctrl.id, card.personaId);
+      });
+      return rows;
+    }
+    if (card && card.lines && card.lines.length) {
+      card.lines.forEach(function (line) { addRow(card.controlId, line); });
+    }
+    return rows;
+  }
+
+  function glancePersonaLines(chain, card) {
+    var displayName = (card && (card.name || card.controlName)) || personaLabel(personaPick) || (detailsHeading && detailsHeading.textContent) || "This persona";
+    var recorded = !!(card && (card.personaId || (card.lines && card.lines.some(function (line) {
+      return !line.missing && line.personaId;
+    }))));
+    if (card && chain.startKind !== "persona" && !recorded) {
+      return ["No accountable persona is recorded for this card."];
+    }
+    var rows = glanceCollectPersonaRows(chain, card);
+    var personaId = "";
+    if (chain.startKind === "persona" && personaPick) personaId = personaPick;
+    else if (card) personaId = personaIdFromAccountableItem(card) || card.personaId || "";
+    var layerSource = personaId;
+    var lines = [];
+    var controlIds = {};
+    rows.forEach(function (row) { controlIds[row.controlId] = true; });
+    if (!rows.length) {
+      lines.push("No control names " + displayName + " as accountable in this view.");
+    } else {
+      var n = Object.keys(controlIds).length;
+      var m = rows.length;
+      if (n === 1) {
+        lines.push(displayName + " is named as accountable on 1 control in this view.");
+      } else {
+        lines.push(displayName + " is named as accountable on " + n + " controls in this view.");
+      }
+      lines.push(glanceAssignmentPhrase(m, n));
+      var byModel = {};
+      rows.forEach(function (row) {
+        var key = row.model || "";
+        if (!byModel[key]) byModel[key] = { m: 0, controls: {} };
+        byModel[key].m += 1;
+        byModel[key].controls[row.controlId] = true;
+      });
+      var modelKeys = Object.keys(byModel);
+      modelKeys.sort(function (a, b) {
+        if (!a) return 1;
+        if (!b) return -1;
+        return MODEL_ORDER.indexOf(a) - MODEL_ORDER.indexOf(b);
+      });
+      modelKeys.forEach(function (key) {
+        var group = byModel[key];
+        var nModel = Object.keys(group.controls).length;
+        var prefix = key ? modelName(key) : "No operating model recorded";
+        lines.push(prefix + ": " + glanceAssignmentPhrase(group.m, nModel));
+      });
+    }
+    var recordedLayers = [];
+    if (layerSource && graph.hasNode("persona:" + layerSource)) {
+      recordedLayers = glanceRecordedLayers(graph.getNodeAttribute("persona:" + layerSource, "srfLayers") || []);
+    }
+    if (!recordedLayers.length) {
+      lines.push("No layer is recorded for this persona.");
+    } else if (recordedLayers.length === 1) {
+      lines.push("Layer recorded for this persona: " + recordedLayers[0] + ".");
+    } else {
+      lines.push("Layers recorded for this persona: " + glanceJoinLayers(recordedLayers) + ".");
+    }
+    if (rows.length) {
+      var controlLayers = [];
+      Object.keys(controlIds).forEach(function (id) {
+        if (!graph.hasNode(id)) return;
+        var layer = graph.getNodeAttribute(id, "layer") || "";
+        if (layer) controlLayers.push(layer);
+      });
+      var named = glanceRecordedLayers(controlLayers);
+      var oneControl = Object.keys(controlIds).length === 1;
+      if (!named.length) {
+        lines.push(oneControl ? "No layer is recorded for this control." : "No layer is recorded for these controls.");
+      } else if (named.length === 1) {
+        lines.push((oneControl ? "Layer of this control: " : "Layer of these controls: ") + named[0] + ".");
+      } else {
+        lines.push("Layers of these controls: " + glanceJoinLayers(named) + ".");
+      }
+      lines.push("Control to persona: " + SITE_MAPPING_CAPTION + ".");
+    }
+    return lines;
+  }
+
+  function glanceObligationLines(chain, item) {
+    var instrument = !!(item && item.instrumentLevel);
+    var name = item ? obligationRecordLabel(item) : ((detailsHeading && detailsHeading.textContent) || "");
+    var subject = instrument ? "This instrument" : "This obligation";
+    var lines = [
+      (instrument ? "Instrument: " : "Obligation: ") + (name || "this record") + "."
+    ];
+    var id = item && item.id;
+    var nControls = id ? glanceNeighborCount(chain, id, chain.controls) : 0;
+    var nRisks = id ? glanceNeighborCount(chain, id, chain.risks) : 0;
+    lines.push(glanceLinkedLine(subject, nControls, "control", "controls"));
+    lines.push(glanceLinkedLine(subject, nRisks, "risk", "risks"));
+    return lines;
+  }
+
+  function glanceSelectedControlLines(chain, item) {
+    var name = (item && item.name) || (detailsHeading && detailsHeading.textContent) || "this control";
+    var n = item ? glanceNeighborCount(chain, item.id, chain.risks) : 0;
+    return [
+      "Control: " + name + ".",
+      glanceLinkedLine("This control", n, "risk", "risks")
+    ];
+  }
+
+  function glanceSelectedRiskLines(chain, item) {
+    var name = (item && item.name) || (detailsHeading && detailsHeading.textContent) || "this risk";
+    var n = item ? glanceNeighborCount(chain, item.id, chain.controls) : 0;
+    return [
+      "Risk: " + name + ".",
+      glanceLinkedLine("This risk", n, "control", "controls")
+    ];
+  }
+
+  function glanceFocusKind(chain) {
+    var focus = focusedChainItem(chain);
+    if (chainFocus && focus && focus.item && focus.item.id === chainFocus) {
+      return { kind: focus.kind === "accountable" ? "persona" : focus.kind, item: focus.item, focus: focus };
+    }
+    if (focus) {
+      return { kind: focus.kind === "accountable" ? "persona" : focus.kind, item: focus.item, focus: focus };
+    }
+    return { kind: chain.startKind, item: null, focus: null };
+  }
+
+  function isGlanceChainStart(chain, info) {
+    if (!info || !info.item) return !chainFocus;
+    if (chain.startKind === "risk" && info.kind === "risk") {
+      return !!root && info.item.id === root;
+    }
+    if (chain.startKind === "control" && info.kind === "control") {
+      return !!root && info.item.id === root;
+    }
+    return false;
+  }
+
+  function glanceLines(chain) {
+    var info = glanceFocusKind(chain);
+    var kind = info.kind;
+    var lines = [];
+    if ((kind === "risk" || kind === "control") && isGlanceChainStart(chain, info)) {
+      lines = glanceStartRiskControlLines(chain);
+    } else if (kind === "persona") {
+      lines = glancePersonaLines(chain, info.item);
+    } else if (kind === "obligation") {
+      lines = glanceObligationLines(chain, info.item);
+    } else if (kind === "control") {
+      lines = glanceSelectedControlLines(chain, info.item);
+    } else if (kind === "risk") {
+      lines = glanceSelectedRiskLines(chain, info.item);
+    } else {
+      var name = "";
+      if (info.item) {
+        name = info.item.name || info.item.title || info.item.controlName || obligationRecordLabel(info.item) || "";
+      }
+      lines = glanceUnknownLines(name);
+    }
+    if (!lines.length) lines = glanceUnknownLines("");
+    return lines;
+  }
+
+  function removeGlanceBlocks(root) {
+    if (!root) return;
+    var heads = root.querySelectorAll("#details-glance");
+    Array.prototype.forEach.call(heads, function (head) {
+      var section = head.parentNode;
+      if (section && section.parentNode) section.parentNode.removeChild(section);
+    });
+  }
+
+  function appendGlanceBlock(parent, lines) {
+    removeGlanceBlocks(parent);
+    var glanceBlock = sectionBlock("At a glance", "details-glance");
+    (lines && lines.length ? lines : glanceUnknownLines("")).forEach(function (line) {
+      appendSentence(glanceBlock, line);
+    });
+    parent.appendChild(glanceBlock);
   }
 
   function renderChainDetails(chain) {
@@ -4160,12 +4450,9 @@
     }
     appendPersonaOriginLabel(detailsChain, originPersonaId);
 
-    var glance = glanceLines(chain);
-    if (glance.length) {
-      var glanceBlock = sectionBlock("At a glance", "details-glance");
-      glance.forEach(function (line) { appendSentence(glanceBlock, line); });
-      detailsChain.appendChild(glanceBlock);
-    }
+    removeGlanceBlocks(detailsBody);
+    removeGlanceBlocks(detailsChain);
+    appendGlanceBlock(detailsChain, glanceLines(chain));
 
     var about = sectionBlock(focus && focus.kind === "obligation" ? "Official text" : "Description and objective", "details-about");
     if (focus && focus.kind === "obligation") {
@@ -4183,6 +4470,22 @@
       } else {
         appendSentence(about, "No separate objective text is stored on this risk record.");
       }
+    } else if (focus && focus.kind === "accountable") {
+      var personaDescId = personaIdFromAccountableItem(focus.item);
+      var personaDesc = "";
+      if (personaDescId && graph.hasNode("persona:" + personaDescId)) {
+        personaDesc = graph.getNodeAttribute("persona:" + personaDescId, "description") || "";
+      }
+      if (personaDesc) {
+        if (personaDesc.length > 280) {
+          appendSentence(about, personaDesc.slice(0, 220).replace(/\s+\S*$/, "") + "…");
+          appendFold(about, "Full description", [personaDesc]);
+        } else {
+          appendSentence(about, personaDesc);
+        }
+      } else {
+        appendSentence(about, "No description is recorded for this persona.");
+      }
     } else if (controlAttrs && controlAttrs.description) {
       if (controlAttrs.description.length > 280) {
         appendSentence(about, controlAttrs.description.slice(0, 220).replace(/\s+\S*$/, "") + "…");
@@ -4190,8 +4493,6 @@
       } else {
         appendSentence(about, controlAttrs.description);
       }
-    } else if (focus && focus.kind === "accountable" && focus.item.grouped) {
-      appendSentence(about, personaNamedOnSentence(focus.item.name, focus.item.controlCount, distinctControlCount(focus.item), " for the operating model you chose."));
     } else {
       appendSentence(about, "Choose a card or a menu entry in the chain to see its record.");
     }
@@ -4211,6 +4512,8 @@
         appendSentence(meta, "Sector model " + row.name + " is mapped to " + modelName(row.srf) + " by data/sector-model-map.json. The sector name stays on this control.");
       });
     } else if (focus && focus.kind === "obligation") {
+      appendSentence(meta, "Operating model filter: " + modelFilterLabel("All") + ".");
+    } else if (focus && focus.kind === "accountable") {
       appendSentence(meta, "Operating model filter: " + modelFilterLabel("All") + ".");
     } else if (controlAttrs) {
       appendSentence(meta, layerSentence(controlAttrs.layer));
@@ -4295,7 +4598,8 @@
     });
 
     var compactDetails = chain.controls.length > COLUMN_LIMIT && focus && chainFocus;
-    var relatedTitle = chain.startKind === "control" ? "Risks this control covers"
+    var relatedTitle = (focus && focus.kind === "accountable") ? "Related risks and controls"
+      : chain.startKind === "control" ? "Risks this control covers"
       : chain.startKind === "risk" ? "Controls for this risk" : "Related risks and controls";
     var related = sectionBlock(relatedTitle, "details-related");
     var relatedList = makeEl("ul", "");
@@ -4447,6 +4751,7 @@
     [related, account, about, meta, duties, sources, opencre].forEach(function (section) {
       if (section) detailsChain.appendChild(section);
     });
+    announceDetails();
   }
 
   function chainSentence(chain) {
@@ -4595,7 +4900,6 @@
       connectionsHeading.hidden = true;
       detailsList.hidden = true;
       renderChainDetails(currentChain);
-      if (copyStatus) copyStatus.textContent = chainSentence(currentChain);
       placeDetails();
       return;
     }
@@ -6710,7 +7014,6 @@
       card.setAttribute("aria-pressed", card.dataset.chainId === keep ? "true" : "false");
     });
     renderDetails();
-    announceDetails();
     button.focus();
   });
   chainBoard.addEventListener("change", function (event) {

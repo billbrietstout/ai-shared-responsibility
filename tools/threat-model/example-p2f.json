@@ -4,7 +4,7 @@
   "disclaimer": "Prototype. Every owner is an example. Every obligation is unverified. This is not legal advice. Not part of CoSAI SRF v1.0.",
   "id": "sys.p2f-agentic",
   "name": "Agentic Plan to Fulfill (example)",
-  "description": "Illustrative example. Planning and logistics decide what stock to hold, where to move it, and which shipment to release. Order to Cash owns the customer order, the price, the invoice, and the cash. Plan to Fulfill hands off when a sales order consumes allocated stock. An orchestration agent and five sub-agents run on a reasoning LLM from an AI Model Provider. Hard rules (a safety-stock floor, no release of an ineligible lot, allocation caps, and segregation of duties) are enforced by a policy service outside the model. Lot eligibility is scored by a separate component that is not on the reasoning-LLM path. The warehouse edge host is a candidate L4 type. Every owner is a placeholder.",
+  "description": "Illustrative example. Planning and logistics decide what stock to hold, where to move it, and which shipment to release. Order to Cash owns the customer order, the price, the invoice, and the cash. Plan to Fulfill hands off when a sales order consumes allocated stock. An orchestration agent and five sub-agents run on a reasoning LLM from an AI Model Provider. Hard rules (a safety-stock floor, no release of an ineligible lot, allocation caps, and segregation of duties) are enforced by a policy service outside the model. Lot eligibility is scored by a separate component that is not on the reasoning-LLM path. The warehouse edge host is a candidate L4 type. Every owner is an example.",
   "operating_model": "Agent-PaaS",
   "operating_model_note": "Example assumption. Bill to confirm.",
   "as_of": "2026-11-16",
@@ -335,7 +335,7 @@
      "rule_id": "MD-02",
      "lower": 0,
      "upper": 2,
-     "reason": "Placeholder: a planned hold-register tool may realize this step alongside the exception agent during the pilot."
+     "reason": "Example: a planned hold-register tool may realize this step alongside the exception agent during the pilot."
     }
    ]
   },
@@ -767,7 +767,7 @@
    "l1_approval": {
     "approved_by": "Planning process owner (placeholder)",
     "approved_on": "2026-10-01",
-    "ref": "Example only. Plan logic v1.0 runbook (placeholder)"
+    "ref": "Example only. Plan logic v1.0 runbook (example)"
    }
   },
   {

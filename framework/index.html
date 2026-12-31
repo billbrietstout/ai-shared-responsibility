@@ -894,10 +894,13 @@
 
       let personasLoaded = false;
       let opModelsLoaded  = false;
+      let syncOpModelFromUrl = null;
+      let currentTab = "layers";
 
       function activateTab(tab, opts) {
         const requested = tab;
         if (!TABS.includes(tab)) tab = "layers";
+        currentTab = tab;
         TABS.forEach(id => {
           panels[id].classList.toggle("fw-panel--active", id === tab);
           btns[id].classList.toggle("fw-tab--active", id === tab);
@@ -932,6 +935,40 @@
       if (stateSection === "operating-models" || initial === "operating-models") {
         if (!opModelsLoaded) { loadOpModels(); opModelsLoaded = true; }
       }
+
+      window.addEventListener("srfurlstate", () => {
+        const hash = window.location.hash || "";
+        let tab = null;
+        let sectionId = "";
+        if (window.SrfUrlState && window.SrfUrlState.isStateHash(hash)) {
+          const params = window.SrfUrlState.params();
+          const section = params.get("section") || "";
+          const model = params.get("model") || "";
+          sectionId = section;
+          if (TABS.includes(section)) tab = section;
+          else if (["L1", "L2", "L3", "L4", "L5"].includes(section)) tab = "layers";
+          else if (section === "main") tab = currentTab;
+          else if (!section && model) tab = "operating-models";
+          else if (!section && !model) tab = "layers";
+          else tab = currentTab;
+        } else {
+          const plain = hash.replace("#", "");
+          if (TABS.includes(plain)) {
+            tab = plain;
+            sectionId = plain;
+          } else if (!plain) {
+            tab = "layers";
+          } else {
+            return;
+          }
+        }
+        activateTab(tab, { skipUrl: true });
+        if (typeof syncOpModelFromUrl === "function") syncOpModelFromUrl();
+        if (sectionId) {
+          const target = document.getElementById(sectionId);
+          if (target) target.scrollIntoView({ block: "start" });
+        }
+      });
 
       /* ── Personas ────────────────────────────────────────────────── */
       const LAYER_COLORS   = { L1:"l1", L2:"l2", L3:"l3", L4:"l4", L5:"l5" };
@@ -1044,6 +1081,18 @@
           : new URLSearchParams();
         let active = params.get("model") || data.models[0].id;
         if (!data.models.find(m => m.id === active)) active = data.models[0].id;
+
+        syncOpModelFromUrl = function () {
+          const currentParams = window.SrfUrlState && window.SrfUrlState.params
+            ? window.SrfUrlState.params()
+            : new URLSearchParams();
+          const wanted = currentParams.get("model") || data.models[0].id;
+          const next = data.models.find(m => m.id === wanted) ? wanted : data.models[0].id;
+          if (next !== active) {
+            active = next;
+            render();
+          }
+        };
 
         function render() {
           const model = data.models.find(m => m.id === active);
