@@ -2739,9 +2739,19 @@ async function testRelatedListBullets(browser, base) {
   for (const [width, height] of [[1280, 900], [375, 812]]) {
     const at = " at " + width;
     const page = await openPersonaChain(browser, base, width, height, "?type=persona&node=data-provider&view=list");
+    await page.evaluate(() => {
+      document.querySelectorAll("#details-related ~ details.details-fold, #details-related").forEach(() => {});
+      const related = document.getElementById("details-related");
+      const section = related ? related.parentNode : null;
+      if (!section) return;
+      section.querySelectorAll("details.details-fold").forEach((fold) => { fold.open = true; });
+    });
+    await sleep(80);
     const m = await page.evaluate(() => {
       const out = [];
-      document.querySelectorAll("#details-chain li > .details-related").forEach((b) => {
+      const related = document.getElementById("details-related");
+      const section = related ? related.parentNode : document.getElementById("details-chain");
+      section.querySelectorAll("li > .details-related").forEach((b) => {
         const li = b.parentElement;
         const probe = document.createElement("span");
         probe.style.cssText = "display:inline-block;width:0;height:0";
@@ -2753,7 +2763,7 @@ async function testRelatedListBullets(browser, base) {
       return out;
     });
     const wrapped = m.filter((x) => x.wrapped);
-    check("some related items wrap, so the bullet position is exercised" + at, m.length === 0 || wrapped.length > 0, String(m.length));
+    check("some related items wrap, so the bullet position is exercised" + at, m.length > 0 && wrapped.length > 0, String(m.length));
     check("each bullet baseline is inside the first line of its item" + at, m.every((x) => x.off <= x.line), JSON.stringify(m.filter((x) => x.off > x.line).slice(0, 2)));
     await page.close();
   }
@@ -3906,6 +3916,442 @@ async function testS92GlanceCurrentSelection(browser, base) {
   check("obligation start has one At a glance block for the obligation", dutyGlance.count === 1 && /Obligation:/.test(dutyGlance.text) && /This obligation is linked to/.test(dutyGlance.text), JSON.stringify(dutyGlance).slice(0, 500));
   await duty.close();
   await page.close();
+}
+
+const S97_CORE_PERSONAS = [
+  { id: "ai-system-users", name: "AI System Users" },
+  { id: "ai-system-governance", name: "AI System Governance" },
+  { id: "data-provider", name: "Data Provider" },
+  { id: "application-developer", name: "Application Developer" },
+  { id: "agentic-platform-provider", name: "Agentic Platform & Framework Providers" },
+  { id: "ai-platform-provider", name: "AI Platform Provider" },
+  { id: "ai-model-serving", name: "AI Model Serving" },
+  { id: "model-provider", name: "AI Model Provider" }
+];
+const S97_SPEC_IDS = {};
+const S97_PERSONA_FILE = readData("personas.json");
+(S97_PERSONA_FILE.sector_specializations || []).forEach((row) => { S97_SPEC_IDS[row.id] = row; });
+const S97_CONTROLS = [];
+CONTROL_FILES.forEach((slug) => {
+  const file = readData(slug + "-controls.json");
+  if (file.provenance === "proposed-extension") return;
+  (file.controls || []).forEach((control) => {
+    if (control.provenance === "proposed-extension") return;
+    const core = [];
+    (control.operating_models || []).forEach((model) => {
+      const srf = MODELS.indexOf(model) !== -1 ? model : sectorMap[model];
+      if (srf && MODELS.indexOf(srf) !== -1 && core.indexOf(srf) === -1) core.push(srf);
+    });
+    S97_CONTROLS.push({
+      nodeId: "control:" + slug + ":" + control.id,
+      slug: slug,
+      id: control.id,
+      title: control.title,
+      fullId: "srf.control." + slug + "." + control.id,
+      core: core,
+      byModel: control.accountable_by_model || {},
+      persona: control.accountable_persona || "",
+      mappings: control.mappings || {}
+    });
+  });
+});
+
+function s97ActiveModels(filter) {
+  if (!filter || filter === "all") return MODELS.slice();
+  return Array.isArray(filter) ? filter.slice() : [filter];
+}
+
+function s97ExpectedControls(personaId, filter) {
+  const active = s97ActiveModels(filter);
+  return S97_CONTROLS.filter((row) => {
+    const modelsFor = row.core.filter((model) => active.indexOf(model) !== -1);
+    return modelsFor.some((model) => row.byModel[model] === personaId);
+  });
+}
+
+function s97CardFixture(personaId, filter) {
+  const pool = s97ExpectedControls(personaId, filter);
+  const titled = pool.filter((row) => row.persona === personaId);
+  const untitled = pool.filter((row) => !S97_SPEC_IDS[row.persona]);
+  return titled[0] || untitled[0] || null;
+}
+
+function s97CitationPattern(text) {
+  let escaped = String(text).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  if (text && /[A-Za-z0-9]/.test(String(text).charAt(String(text).length - 1))) escaped += "\\b";
+  return new RegExp(escaped, "i");
+}
+function s97IsPlaceholder(value) {
+  return typeof value !== "string" || !value.trim() || /^\s*(TBD|N\/?A|None|-)\b/i.test(value);
+}
+function s97IsCurrentObligation(item) {
+  if (!item) return false;
+  if (Object.prototype.hasOwnProperty.call(item, "current_obligation")) return !!item.current_obligation;
+  if (item.source_kind === "catalog") return false;
+  if (item.lifecycle === "draft" || item.lifecycle === "rescinded") return false;
+  if ((item.tags || []).indexOf("proposed") !== -1) return false;
+  return item.source_kind === "binding" || item.source_kind === "voluntary_standard";
+}
+const s97RegsByKey = {};
+(readData("regulations.json").items || []).forEach((item) => {
+  if (item && item.mapping_key) s97RegsByKey[item.mapping_key] = item;
+});
+const s97Matchers = {};
+(readData("moral-regulatory-hierarchy.json").requirements || []).forEach((req) => {
+  if (!req || !req.id) return;
+  const pats = (req.citation_match || [req.citation]).filter(Boolean).map(s97CitationPattern);
+  if (!s97Matchers[req.instrument]) s97Matchers[req.instrument] = [];
+  s97Matchers[req.instrument].push({ pats: pats, req: req });
+});
+function s97CitedReqIds(control) {
+  const seen = {};
+  const ids = [];
+  Object.keys(control.mappings || {}).forEach((key) => {
+    if (key === "mapping_status_note") return;
+    const citation = control.mappings[key];
+    if (s97IsPlaceholder(citation)) return;
+    const reg = s97RegsByKey[key];
+    if (!reg || !s97IsCurrentObligation(reg)) return;
+    (s97Matchers[reg.id] || []).forEach((matcher) => {
+      if (seen[matcher.req.id]) return;
+      if (!matcher.pats.some((pattern) => pattern.test(citation))) return;
+      seen[matcher.req.id] = true;
+      ids.push(matcher.req.id);
+    });
+  });
+  return ids;
+}
+function s97LinkedRiskIds(controlFullIds) {
+  const set = {};
+  controlFullIds.forEach((id) => { set[id] = true; });
+  const cited = {};
+  S97_CONTROLS.forEach((row) => {
+    if (!set[row.fullId]) return;
+    s97CitedReqIds(row).forEach((id) => { cited[id] = true; });
+  });
+  const out = [];
+  threats.forEach((threat) => {
+    const direct = (threat.related_controls || []).some((id) => set[id]);
+    const viaSource = (threat.obligations || []).some((link) => (((link.source || {}).controls) || []).some((row) => set[row.control]));
+    const viaCite = (threat.obligations || []).some((link) => cited[link.requirement]);
+    if (direct || viaSource || viaCite) out.push("risk:" + threat.id);
+  });
+  return out;
+}
+
+function s97LegacyRiskIds(personaId, filter, linked) {
+  const active = s97ActiveModels(filter);
+  const linkedSet = {};
+  linked.forEach((id) => { linkedSet[id] = true; });
+  return threats.filter((threat) => {
+    if (threat.accountability_status !== "legacy-derived-summary") return false;
+    if (linkedSet["risk:" + threat.id]) return false;
+    const acc = threat.accountability || {};
+    return active.some((model) => acc[model] && acc[model].accountable_persona === personaId);
+  }).map((threat) => "risk:" + threat.id);
+}
+
+async function expandChainColumn(page, column) {
+  await page.evaluate((col) => {
+    const btn = document.querySelector('.chain-more[data-more-column="' + col + '"]');
+    if (btn && (/^Show all /.test(btn.textContent) || /^Show \d+ more$/.test(btn.textContent))) btn.click();
+  }, column);
+  await sleep(120);
+}
+
+async function s97ReadPanel(page) {
+  return page.evaluate(() => {
+    const relatedHead = document.getElementById("details-related");
+    const related = relatedHead ? relatedHead.parentNode : null;
+    const glanceHeads = Array.from(document.querySelectorAll("#details-glance"));
+    const glance = glanceHeads[0] ? glanceHeads[0].parentNode : null;
+    const about = document.getElementById("details-about");
+    const meta = document.getElementById("details-metadata");
+    const origin = document.querySelector("#details-chain [data-origin-label='1']");
+    const items = related ? Array.from(related.querySelectorAll("li")).map((li) => {
+      const btn = li.querySelector("button.details-related");
+      const text = li.textContent || "";
+      return {
+        id: btn ? btn.dataset.nodeId : "",
+        word: /\(control\)\s*$/.test(text) ? "control" : /\(risk\)\s*$/.test(text) ? "risk" : "",
+        inFold: !!(li.closest("details.details-fold")),
+        inLegacy: !!(li.closest("details.details-fold[data-persona-related-fold='legacy']")),
+        text: text.slice(0, 180)
+      };
+    }) : [];
+    const folds = related ? Array.from(related.querySelectorAll(":scope > details.details-fold, :scope > details.details-fold details.details-fold")).map((fold) => ({
+      summary: ((fold.querySelector("summary") || {}).textContent || "").trim(),
+      open: fold.open,
+      key: fold.getAttribute("data-persona-related-fold") || ""
+    })) : [];
+    const text = related ? (related.innerText || "") : "";
+    return {
+      heading: (document.getElementById("details-heading") || {}).textContent || "",
+      kind: (document.getElementById("details-kind") || {}).textContent || "",
+      glanceCount: glanceHeads.length,
+      relatedCount: document.querySelectorAll("#details-related").length,
+      glance: glance ? Array.from(glance.querySelectorAll("p")).map((p) => p.textContent || "").join("\n") : "",
+      about: about && about.parentNode ? about.parentNode.innerText : "",
+      meta: meta && meta.parentNode ? meta.parentNode.innerText : "",
+      origin: origin ? origin.textContent : "",
+      h4: related ? Array.from(related.querySelectorAll("h4")).map((h) => h.textContent || "") : [],
+      items: items,
+      folds: folds,
+      text: text,
+      headings: related ? Array.from(related.querySelectorAll("h3, h4")).map((h) => h.tagName + ":" + h.textContent) : [],
+      emptyFalse: /No related risk or control is in this chain|No control is linked to this risk for the selected operating model/.test(text),
+      local: Object.keys(localStorage),
+      session: Object.keys(sessionStorage),
+      url: (location.hash.indexOf("#state=") === 0 ? ("?" + location.hash.slice(7)) : location.search)
+    };
+  });
+}
+
+function s97GlanceControlCount(glance) {
+  const none = /No control names /.test(glance);
+  if (none) return 0;
+  const one = /is named as accountable on 1 control in this view/.test(glance);
+  if (one) return 1;
+  const m = glance.match(/is named as accountable on (\d+) controls in this view/);
+  return m ? Number(m[1]) : -1;
+}
+
+async function s97AssertPersona(page, label, persona, filter, expectedControlIds, chainControlIds, personaStart) {
+  await page.evaluate(() => {
+    for (let i = 0; i < 8; i++) {
+      let any = false;
+      document.querySelectorAll("#chain-board button.chain-more").forEach((btn) => {
+        if (/^Show \d+ more$/.test(btn.textContent) || /^Show all /.test(btn.textContent) || /^Show sector controls/.test(btn.textContent)) {
+          btn.click();
+          any = true;
+        }
+      });
+      if (!any) break;
+    }
+  });
+  await sleep(80);
+  const chainRiskIds = await page.$$eval('#chain-board [data-column="risk"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+  const panel = await s97ReadPanel(page);
+  const expectedSet = expectedControlIds.filter((id) => !chainControlIds || chainControlIds.indexOf(id) !== -1);
+  const relatedControls = panel.items.filter((item) => item.word === "control").map((item) => item.id);
+  const relatedRisks = panel.items.filter((item) => item.word === "risk" && !item.inLegacy).map((item) => item.id);
+  const legacyListed = panel.items.filter((item) => item.word === "risk" && item.inLegacy).map((item) => item.id);
+  const glanceN = s97GlanceControlCount(panel.glance);
+  const uniqueControls = Array.from(new Set(relatedControls));
+  const uniqueRisks = Array.from(new Set(relatedRisks));
+  const visibleControls = panel.items.filter((item) => item.word === "control" && !item.inFold);
+  const expectedFull = S97_CONTROLS.filter((row) => expectedSet.indexOf(row.nodeId) !== -1).map((row) => row.fullId);
+  const expectedRisks = s97LinkedRiskIds(expectedFull).filter((id) => chainRiskIds.indexOf(id) !== -1);
+  const legacyIds = s97LegacyRiskIds(persona.id, filter, expectedRisks);
+  check(label + ": heading is " + persona.name, panel.heading.indexOf(persona.name) !== -1, panel.heading);
+  check(label + ": one At a glance and one related section", panel.glanceCount === 1 && panel.relatedCount === 1, JSON.stringify({ glance: panel.glanceCount, related: panel.relatedCount }));
+  check(label + ": no false empty related message", !panel.emptyFalse, panel.text.slice(0, 240));
+  check(label + ": glance control count matches data (" + expectedSet.length + ")", glanceN === expectedSet.length, JSON.stringify({ glanceN: glanceN, expected: expectedSet.length, glance: panel.glance.slice(0, 240) }));
+  check(label + ": related control IDs match the summary set", sameSet(uniqueControls, expectedSet), JSON.stringify(diff(uniqueControls, expectedSet)));
+  check(label + ": related control IDs are not duplicated", uniqueControls.length === relatedControls.length, JSON.stringify({ n: relatedControls.length, unique: uniqueControls.length }));
+  if (expectedSet.length > 0) {
+    check(label + ": initial related list shows a control", visibleControls.length > 0, JSON.stringify(visibleControls.slice(0, 2)));
+    const wantShown = Math.min(5, expectedSet.length);
+    check(label + ": first group shows " + wantShown + " controls before the remaining disclosure", visibleControls.length === wantShown, String(visibleControls.length));
+    if (expectedSet.length > 5) {
+      const remain = expectedSet.length - 5;
+      const fold = panel.folds.filter((f) => f.key === "controls")[0];
+      const wantSummary = remain === 1 ? "Show remaining 1 control" : ("Show remaining " + remain + " controls");
+      check(label + ": remaining controls disclosure is closed", !!(fold && fold.open === false && fold.summary === wantSummary), JSON.stringify(fold));
+    }
+    check(label + ": linked risk IDs match controls in the data files", sameSet(uniqueRisks, expectedRisks), JSON.stringify({ missing: expectedRisks.filter((id) => uniqueRisks.indexOf(id) === -1).slice(0, 8), extra: uniqueRisks.filter((id) => expectedRisks.indexOf(id) === -1).slice(0, 8) }));
+    check(label + ": related risk IDs are not duplicated", uniqueRisks.length === relatedRisks.length, String(relatedRisks.length));
+    if (personaStart && legacyIds.length) {
+      check(label + ": legacy-only risks are listed separately", sameSet(legacyListed, legacyIds), JSON.stringify({ listed: legacyListed, expected: legacyIds }));
+    } else {
+      check(label + ": no legacy group on a persona card inside another chain", legacyListed.length === 0 || !!personaStart, JSON.stringify(legacyListed));
+    }
+    const through = expectedSet.length === 1 ? "this control" : "these controls";
+    if (expectedRisks.length) {
+      const riskHead = expectedRisks.length === 1
+        ? "1 risk linked through " + through
+        : expectedRisks.length + " risks linked through " + through;
+      check(label + ": risk group heading", panel.h4.some((h) => h === riskHead), JSON.stringify(panel.h4));
+    }
+  } else {
+    check(label + ": empty persona copy", /No control names /.test(panel.text) && panel.items.filter((item) => item.word === "control").length === 0, panel.text.slice(0, 240));
+  }
+  check(label + ": description and metadata belong to this persona", panel.about.indexOf("This control covers") === -1 && panel.about.indexOf("Risk:") !== 0 && /Operating model filter:/.test(panel.meta) && !/Operates at /.test(panel.meta), JSON.stringify({ about: panel.about.slice(0, 180), meta: panel.meta.slice(0, 180) }));
+  check(label + ": no storage writes", panel.local.length === 0 && panel.session.length === 0, JSON.stringify({ local: panel.local, session: panel.session }));
+  return panel;
+}
+
+async function s97ClickPersonaCard(page, title) {
+  await expandChainColumn(page, "accountable");
+  const clicked = await page.evaluate((want) => {
+    const titles = Array.from(document.querySelectorAll('#chain-board [data-column="accountable"] .chain-card__title'));
+    const hit = titles.filter((el) => (el.textContent || "").trim() === want)[0];
+    if (!hit) return false;
+    const button = hit.closest("button");
+    if (!button) return false;
+    button.click();
+    return true;
+  }, title);
+  check("clicked persona card " + title, clicked);
+  await sleep(350);
+  return clicked;
+}
+
+async function s97ChainControlIds(page) {
+  await expandChainColumn(page, "control");
+  await page.evaluate(() => {
+    for (let i = 0; i < 8; i++) {
+      let any = false;
+      document.querySelectorAll("#chain-board button.chain-more").forEach((btn) => {
+        if (/^Show \d+ more$/.test(btn.textContent) || /^Show all /.test(btn.textContent) || /^Show sector controls/.test(btn.textContent)) {
+          btn.click();
+          any = true;
+        }
+      });
+      if (!any) break;
+    }
+  });
+  await sleep(80);
+  return page.$$eval('#chain-board [data-column="control"] button[data-chain-id]', (els) => els.map((el) => el.dataset.chainId));
+}
+
+async function testS97PersonaRelatedLists(browser, base) {
+  console.log("\n## S97 persona related lists match the summary for every persona");
+  const started = Date.now();
+  const widths = [[1280, 900], [390, 844]];
+  const filters = ["all", "AI-SaaS"];
+  const starterControl = "control:common:SRF-COM-L1-001";
+  const otherControl = "control:common:SRF-COM-L3-001";
+  let keyboarded = {};
+
+  for (const [width, height] of widths) {
+    for (const filter of filters) {
+      const page = await openPage(browser, base, width, height, "?type=control&node=common:SRF-COM-L1-001&view=list");
+      if (filter !== "all") await pickModel(page, filter);
+      for (const persona of S97_CORE_PERSONAS) {
+        const expected = s97ExpectedControls(persona.id, filter).map((row) => row.nodeId);
+        const before = await s97ReadPanel(page);
+        await chooseMenu(page, "accountable", "persona:" + persona.id);
+        const menuPanel = await s97AssertPersona(page, width + "px " + filter + " menu " + persona.id, persona, filter, expected, null, true);
+        check(width + "px " + filter + " menu " + persona.id + ": previous control summary is gone", menuPanel.glance.indexOf("This control covers") === -1 && menuPanel.heading.indexOf(persona.name) !== -1, menuPanel.glance.slice(0, 160));
+        const personaUnique = menuPanel.items.filter((item) => item.word === "control").map((item) => item.id);
+        await chooseMenu(page, "control", otherControl);
+        const after = await s97ReadPanel(page);
+        const afterIds = after.items.map((item) => item.id);
+        const leftover = personaUnique.filter((id) => afterIds.indexOf(id) !== -1 && id !== otherControl);
+        check(width + "px " + filter + " after " + persona.id + ": previous unique persona related items are gone", after.heading.indexOf(persona.name) === -1 && leftover.length === 0, after.heading + " leftover=" + leftover.slice(0, 6).join(","));
+
+        const fixture = s97CardFixture(persona.id, filter);
+        check(width + "px " + filter + " card fixture for " + persona.id, !!fixture, "missing fixture");
+        if (!fixture) continue;
+        await chooseMenu(page, "control", fixture.nodeId);
+        const chainIds = await s97ChainControlIds(page);
+        const cardExpected = expected.filter((id) => chainIds.indexOf(id) !== -1);
+        const cardOk = await s97ClickPersonaCard(page, persona.name);
+        if (!cardOk) continue;
+        await s97AssertPersona(page, width + "px " + filter + " card " + persona.id, persona, filter, cardExpected, chainIds, false);
+      }
+
+      if (!keyboarded[width]) {
+        await chooseMenu(page, "accountable", "persona:application-developer");
+        const foldSel = "#details-chain details.details-fold[data-persona-related-fold='controls'] > summary";
+        const foldHandle = await page.$(foldSel);
+        check(width + "px remaining-controls disclosure is present for keyboard", !!foldHandle);
+        if (!foldHandle) {
+          keyboarded[width] = true;
+          await page.close();
+          continue;
+        }
+        await page.$eval(foldSel, (el) => el.focus());
+        await page.keyboard.press("Enter");
+        await sleep(80);
+        const opened = await page.evaluate(() => {
+          const fold = document.querySelector("#details-chain details.details-fold[data-persona-related-fold='controls']");
+          const summary = fold ? fold.querySelector("summary") : null;
+          return {
+            open: !!(fold && fold.open),
+            summary: summary ? summary.textContent : "",
+            focus: document.activeElement === summary
+          };
+        });
+        await page.keyboard.press("Enter");
+        await sleep(80);
+        const closed = await page.evaluate(() => {
+          const fold = document.querySelector("#details-chain details.details-fold[data-persona-related-fold='controls']");
+          const summary = fold ? fold.querySelector("summary") : null;
+          return {
+            open: !!(fold && fold.open),
+            summary: summary ? summary.textContent : "",
+            focus: document.activeElement === summary
+          };
+        });
+        await page.keyboard.press("Space");
+        await sleep(80);
+        const spaced = await page.evaluate(() => {
+          const fold = document.querySelector("#details-chain details.details-fold[data-persona-related-fold='controls']");
+          return { open: !!(fold && fold.open) };
+        });
+        check(width + "px keyboard Enter and Space toggle remaining controls", opened.open && /Show fewer controls/.test(opened.summary) && opened.focus && !closed.open && /Show remaining /.test(closed.summary) && closed.focus && spaced.open, JSON.stringify({ opened: opened, closed: closed, spaced: spaced }));
+        keyboarded[width] = true;
+      }
+      await page.close();
+    }
+  }
+
+  const health = await openPage(browser, base, 1280, 900, "?type=control&node=healthcare:SRF-L1-DEV-001&view=list");
+  const healthClicked = await s97ClickPersonaCard(health, "Clinical AI Governance");
+  if (healthClicked) {
+    const healthChain = await s97ChainControlIds(health);
+    const healthExpected = s97ExpectedControls("ai-system-governance", "all").map((row) => row.nodeId).filter((id) => healthChain.indexOf(id) !== -1);
+    const healthPanel = await s97ReadPanel(health);
+    check("healthcare specialization card heading", healthPanel.heading.indexOf("Clinical AI Governance") !== -1, healthPanel.heading);
+    check("healthcare specialization related controls stay in this chain", sameSet(healthPanel.items.filter((item) => item.word === "control").map((item) => item.id), healthExpected), JSON.stringify(diff(healthPanel.items.filter((item) => item.word === "control").map((item) => item.id), healthExpected)));
+    check("healthcare specialization has no false empty message", !healthPanel.emptyFalse, healthPanel.text.slice(0, 200));
+  }
+  await health.close();
+
+  const nonePage = await openPage(browser, base, 1280, 900, "?type=persona&node=sovereign-participant-node&view=list&tapestry=1");
+  await pickModel(nonePage, "AI-SaaS");
+  const nonePanel = await s97ReadPanel(nonePage);
+  check("Sovereign Participant Node under AI-SaaS has no controls", /No control names /.test(nonePanel.glance) && /No control names /.test(nonePanel.text) && !nonePanel.emptyFalse && nonePanel.items.filter((item) => item.word === "control").length === 0, JSON.stringify({ glance: nonePanel.glance.slice(0, 200), text: nonePanel.text.slice(0, 200), heading: nonePanel.heading }));
+  await nonePage.close();
+
+  const riskPage = await openPage(browser, base, 1280, 900, "?type=risk&node=directpromptinjection&view=list");
+  const riskChain = await s97ChainControlIds(riskPage);
+  let riskPersona = null;
+  for (const persona of S97_CORE_PERSONAS) {
+    const ids = s97ExpectedControls(persona.id, "all").map((row) => row.nodeId).filter((id) => riskChain.indexOf(id) !== -1);
+    if (ids.length) {
+      riskPersona = { persona: persona, ids: ids };
+      break;
+    }
+  }
+  check("directpromptinjection chain has a core persona card fixture", !!riskPersona, "none");
+  if (riskPersona) {
+    const clicked = await s97ClickPersonaCard(riskPage, riskPersona.persona.name);
+    if (clicked) {
+      await s97AssertPersona(riskPage, "directpromptinjection card " + riskPersona.persona.id, riskPersona.persona, "all", riskPersona.ids, riskChain, false);
+    }
+  }
+  await riskPage.close();
+
+  const two = await openPage(browser, base, 1280, 900, "?type=persona&node=application-developer&view=list");
+  const allApp = await s97ReadPanel(two);
+  await pickChips(two, "operating-model", ["AI-SaaS", "IaaS"]);
+  const twoApp = await s97ReadPanel(two);
+  const twoExpected = s97ExpectedControls("application-developer", ["AI-SaaS", "IaaS"]).map((row) => row.nodeId);
+  check("AI-SaaS and IaaS updates Application Developer related controls", sameSet(twoApp.items.filter((item) => item.word === "control").map((item) => item.id), twoExpected) && s97GlanceControlCount(twoApp.glance) === twoExpected.length && s97GlanceControlCount(allApp.glance) !== twoExpected.length, JSON.stringify({ two: twoExpected.length, glance: s97GlanceControlCount(twoApp.glance), all: s97GlanceControlCount(allApp.glance) }));
+  await pickModel(two, "AI-SaaS");
+  const saasApp = await s97ReadPanel(two);
+  const saasExpected = s97ExpectedControls("application-developer", "AI-SaaS").map((row) => row.nodeId);
+  const saasLinked = s97LinkedRiskIds(S97_CONTROLS.filter((row) => saasExpected.indexOf(row.nodeId) !== -1).map((row) => row.fullId));
+  const saasListedLinked = saasApp.items.filter((item) => item.word === "risk" && !item.inLegacy).map((item) => item.id);
+  check("AI-SaaS Application Developer related controls and 63 linked risks", sameSet(saasApp.items.filter((item) => item.word === "control").map((item) => item.id), saasExpected) && s97GlanceControlCount(saasApp.glance) === 47 && saasLinked.length === 63 && sameSet(saasListedLinked, saasLinked), JSON.stringify({ n: s97GlanceControlCount(saasApp.glance), risks: saasLinked.length, listed: saasListedLinked.length }));
+  await two.close();
+
+  const elapsed = Date.now() - started;
+  check("S97 matrix runtime is reported", elapsed > 0, String(elapsed));
+  console.log("S97 persona related list runtime: " + elapsed + " ms");
 }
 
 async function testS81OpenCre(browser, base) {
@@ -5293,6 +5739,7 @@ async function main() {
       ["directPromptHeight", () => testDirectPromptInjectionHeight(browser, base)],
       ["s68VisualizationUx", () => testS68VisualizationUx(browser, base)],
       ["s92Glance", () => testS92GlanceCurrentSelection(browser, base)],
+      ["s97Persona", () => testS97PersonaRelatedLists(browser, base)],
       ["s81OpenCre", () => testS81OpenCre(browser, base)],
       ["s82WideLayout", () => testS82WideLayoutAndRouting(browser, base)],
       ["captureModes", () => captureModes(browser, base)]
