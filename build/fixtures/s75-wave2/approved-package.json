@@ -1,5 +1,5 @@
 {
-  "dataset_version": "1.2.0",
+  "dataset_version": "1.3.0",
   "extraction_rule": "Each candidate file is a decisions document whose decisions array holds only that batch's Wave 2 records (no Wave 1 rows). Combine in order B1, B2, B3, B4, B5, B6 (R2). Do not add unmapped_pending_review rows. Protected fields: source_type, source_id, decision, decision_note, and each mapping's cre_id, relation_type, match_method, shared_standards (anchors), rationale, review_status, verified_by, verified_on. Digest is SHA-256 of those fields as canonical JSON (sort_keys, separators comma-colon, ASCII).",
   "held_hti5_source_ids": [
     "onc-hti-1.b11-iv",

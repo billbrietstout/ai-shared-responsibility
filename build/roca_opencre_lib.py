@@ -208,7 +208,10 @@ CHANGELOG = [
             "Reviewer models: S94-B01 through S94-B07 recorded openai/gpt-6-luna "
             "at max effort (unconfirmed pending Bill Stout confirmation); "
             "S94-B08 round 2, S94-B09, and S94-B10 recorded openai/gpt-6.2-sol "
-            "at medium effort. Mapping only; no accountability."
+            "at medium effort. Three Research Lead evidence quotes were replaced "
+            "with verbatim pinned-record text, for S94-B05 SRF-L5-ACQ-003 and "
+            "S94-B10 SRF-L1-DEV-001 and SRF-L1-DEV-005. Mapping only; no "
+            "accountability."
         ),
     },
 ]
