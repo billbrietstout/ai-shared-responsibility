@@ -48,8 +48,8 @@ C02B = (
     "where a match has not been established."
 )
 C03 = (
-    "The crosswalk includes 513 records. Of these, 297 have proposed (unverified) "
-    "links, 3 are awaiting review (0.58%), and 66 were reviewed with no suitable match."
+    "The crosswalk includes 513 records. Of these, 444 have verified links, "
+    "3 are awaiting review (0.58%), and 66 were reviewed with no suitable match."
 )
 C06_1 = (
     "All 513 records, with their review status and the site file each came from, "
@@ -112,9 +112,9 @@ ORIG_IDS = (
 ).split(", ")
 STAT_LABELS = (
     ("stat-records", "513", "Total obligations and controls"),
-    ("stat-verified-records", "147", "Records with verified links"),
-    ("stat-verified-links", "252", "Verified CRE links"),
-    ("stat-proposed", "297", "Proposed, unverified"),
+    ("stat-verified-records", "444", "Records with verified links"),
+    ("stat-verified-links", "758", "Verified CRE links"),
+    ("stat-proposed", "0", "Proposed, unverified"),
     ("stat-no-fit", "66", "Reviewed, no suitable match"),
     ("stat-pending", "3", "Awaiting review"),
 )
@@ -283,12 +283,12 @@ def assert_copy(root: str) -> None:
     check("A01 source_title only as column help", "source_title" in vis)
     check("A02 C14 in live-status", "3 are awaiting review (0.58%)" in norm(live))
     check("A02 reviewed counts sentence", "510 of 513 records have a mapping decision (99.42%); 3 of 513 (0.58%) await review." in norm(live))
-    check("A02 C16", "Link status in dataset 1.2.0: 252 verified links; 508 proposed links. Any proposed link is unverified. Proposed links are labeled Proposed - unverified." in norm(live))
+    check("A02 C16", "Link status in dataset 1.3.0: 758 verified links; 0 proposed links. Any proposed link is unverified. Proposed links are labeled Proposed - unverified." in norm(live))
     check("A02 174 equals 147 plus 27", "The 174 Wave 1 reviewed records are the 147 records with verified links plus the 27 Wave 1 records reviewed with no suitable match." in page)
     check("A02 C17 verbatim", C17 in re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", live)))
-    check("A02 verifier sentence", "Verified by Research Lead on 2026-12-26 (252 of 252 links)." in live)
+    check("A02 verifier sentence", "Verified by Research Lead on 2026-12-26 (252 of 252 links) and on 2026-12-31 (506 of 506 links)." in live)
     check("A02 owner sentence", "Owner approval: Bill Stout; see technical audit trail." in live)
-    check("A02 dataset version sentence", "This section describes dataset version 1.2.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26." in live)
+    check("A02 dataset version sentence", "This section describes dataset version 1.3.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26." in live)
     check("A02 Proposed - unverified present in live-status", "Proposed - unverified" in live)
     check("A13 C09 verbatim", C09 in norm(how))
     check("A13 C12 in how-to-read", "cre_name column" in how and "cre_id column" in how)
@@ -320,7 +320,7 @@ def assert_copy(root: str) -> None:
     check("A03 spreadsheet names source_title", "source_title column" in browse)
     check(
         "A03 helper CSV accessible name",
-        'aria-label="Download CSV, flat crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.csv"' in browse,
+        'aria-label="Download CSV, flat crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.csv"' in browse,
     )
     check("A03 helper CSV has no artifact attribute", "data-artifact" not in browse)
     check("A14 canonical URL", 'rel="canonical" href="https://aisharedresponsibility.com/eval/opencre-crosswalk/"' in page)
@@ -382,12 +382,12 @@ def assert_structure(root: str) -> None:
     check("A07 JSON schema visible label", ">JSON schema</a>" in page)
     check(
         "A07 CSV accessible name",
-        'aria-label="Download CSV, flat crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.csv"'
+        'aria-label="Download CSV, flat crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.csv"'
         in element_html(page, "download-cards"),
     )
     check(
         "A07 JSON accessible name",
-        'aria-label="Download JSON, full crosswalk, live dataset 1.2.0, roca-opencre-crosswalk.json"'
+        'aria-label="Download JSON, full crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.json"'
         in element_html(page, "download-cards"),
     )
     check(

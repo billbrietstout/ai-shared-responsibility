@@ -26,7 +26,7 @@ JSON_REL = "export/roca-opencre-crosswalk.json"
 CSV_REL = "export/roca-opencre-crosswalk.csv"
 EXPERIMENT_REL = "export/roca-opencre-retrieval-experiment.json"
 EXPERIMENT_SHA256 = "4bb5b03483c2fdc18f0884f53ef16e8e31548f06635bd546e839681d159026a2"
-JSON_SHA256 = "9dcdf1d453d555fd11eb588adea42a24b08d6fb12c4cda3c4cdcba5ea836c5cd"
+JSON_SHA256 = "8c9a8481f0387e9841e35dbdbdad681508a0aedc597ad11b7858b8ec2d0074e7"
 HELD_QUEUE_SHA256 = "58f00c0219a72545951a6c6ade87c1946fd96a82e33275213ab485bfab481d60"
 PRIVATE_PATHS = ("/" + "opt/", "/" + "cursor/", "/" + "workspace/")
 HOOKS = (
@@ -214,17 +214,17 @@ def main() -> int:
 
     by_status = crosswalk["coverage_summary"]["by_status"]
     check("live counts 513", element_text(page, "stat-records").startswith("513"))
-    check("live verified records 147", by_status["verified"] == 147)
-    check("page verified records 147", element_text(page, "stat-verified-records").startswith("147"))
-    check("page verified links 252", element_text(page, "stat-verified-links").startswith("252"))
-    check("page proposed 297", element_text(page, "stat-proposed").startswith("297"))
+    check("live verified records 444", by_status["verified"] == 444)
+    check("page verified records 444", element_text(page, "stat-verified-records").startswith("444"))
+    check("page verified links 758", element_text(page, "stat-verified-links").startswith("758"))
+    check("page proposed 0", element_text(page, "stat-proposed").startswith("0"))
     check("page no-fit 66", element_text(page, "stat-no-fit").startswith("66"))
     check("page pending 3", element_text(page, "stat-pending").startswith("3"))
-    check("dataset_version 1.2.0", crosswalk["dataset_version"] == "1.2.0")
-    check("live heading names 1.2.0", "dataset version 1.2.0" in page.lower())
+    check("dataset_version 1.3.0", crosswalk["dataset_version"] == "1.3.0")
+    check("live heading names 1.3.0", "dataset version 1.3.0" in page.lower())
     live_status = page[page.find('id="live-status"'):page.find('id="methodology"')]
     check("live status does not show 1.0.0 as current", "1.0.0" not in live_status)
-    check("Research Lead is the verifier", "Verified by Research Lead on 2026-12-26 (252 of 252 links)." in page)
+    check("Research Lead is the verifier", "Verified by Research Lead on 2026-12-26 (252 of 252 links) and on 2026-12-31 (506 of 506 links)." in page)
     owner_row = "Approved by Bill Stout." in page
     check("Bill Stout appears in owner approval", owner_row)
     check("page omits pending-sign-off wording", "pending Bill Stout sign-off" not in page)
@@ -326,7 +326,7 @@ def main() -> int:
 
     rows = list(csv.reader(io.StringIO(csv_text)))
     data_rows = rows[1:]
-    check("L2: 829 CSV data rows", len(data_rows) == 829, str(len(data_rows)))
+    check("L2: 827 CSV data rows", len(data_rows) == 827, str(len(data_rows)))
     empty_cre = sum(1 for row in data_rows if row[lib.CSV_COLUMNS.index("cre_id")] == "")
     check("L2: 69 unmapped CSV rows", empty_cre == 69, str(empty_cre))
     name_i = lib.CSV_COLUMNS.index("anchor_standard_names")
@@ -381,7 +381,7 @@ def main() -> int:
     check("sitemap lists CSV", "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.csv" in sitemap)
     check("sitemap lists experiment JSON", "https://aisharedresponsibility.com/export/roca-opencre-retrieval-experiment.json" in sitemap)
     check("llms.txt lists research page", "/eval/opencre-crosswalk/" in llms)
-    check("llms.txt has live 1.2.0 counts", "147 verified records with 252 verified links, 297 proposed" in llms)
+    check("llms.txt has live 1.3.0 counts", "444 verified records with 758 verified links, 0 proposed" in llms)
     check("llms-full.txt lists research page", "/eval/opencre-crosswalk/" in llms_full)
     check("changelog links research page", "/eval/opencre-crosswalk/" in changelog)
     check("data index lists CSV", "https://aisharedresponsibility.com/export/roca-opencre-crosswalk.csv" in urls)

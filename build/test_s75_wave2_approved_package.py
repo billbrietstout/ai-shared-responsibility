@@ -106,8 +106,8 @@ def main() -> int:
     wave1_ids = fixture["wave1_source_ids"]
     wave1_set = set(wave1_ids)
     check("fixture names extraction rule", bool(fixture.get("extraction_rule")))
-    check("live dataset_version is 1.2.0", live.get("dataset_version") == "1.2.0")
-    check("lib DATASET_VERSION is 1.2.0", lib.DATASET_VERSION == "1.2.0")
+    check("live dataset_version is 1.3.0", live.get("dataset_version") == "1.3.0")
+    check("lib DATASET_VERSION is 1.3.0", lib.DATASET_VERSION == "1.3.0")
     check("Wave 1 decision count is 174", len(wave1_ids) == 174)
     check(
         "first 174 live rows are the Wave 1 ids in order",
@@ -158,7 +158,7 @@ def main() -> int:
     digest_by_id = {item["source_id"]: item["digest"] for item in fixture["wave2_protected_digests"]}
     check("fixture has 336 Wave 2 digests", len(digest_by_id) == 336)
 
-    proposed_links = 0
+    wave2_links = 0
     wave2_mismatch = []
     verification_mismatch = []
     for row in live_wave2:
@@ -166,17 +166,17 @@ def main() -> int:
         if expected is None or protected_digest(row) != expected:
             wave2_mismatch.append(row["source_id"])
         for mapping in row.get("mappings") or []:
-            proposed_links += 1
+            wave2_links += 1
             if not (
-                mapping.get("review_status") == "proposed"
-                and mapping.get("verified_by") is None
-                and mapping.get("verified_on") is None
+                mapping.get("review_status") == "verified"
+                and mapping.get("verified_by") == "Research Lead"
+                and mapping.get("verified_on") == "2026-12-31"
             ):
                 verification_mismatch.append(row["source_id"] + " " + str(mapping.get("cre_id")))
 
     check("all 336 Wave 2 protected digests match", wave2_mismatch == [], str(wave2_mismatch[:5]))
-    check("every Wave 2 link is proposed with null verification", verification_mismatch == [], str(verification_mismatch[:5]))
-    check("Wave 2 proposed link count is 508", proposed_links == 508)
+    check("every Wave 2 link is verified on 2026-12-31", verification_mismatch == [], str(verification_mismatch[:5]))
+    check("Wave 2 verified link count is 506", wave2_links == 506)
 
     for held_id in fixture["held_hti5_source_ids"]:
         check("held HTI-5 has no live decision " + held_id, held_id not in live_by_id)
