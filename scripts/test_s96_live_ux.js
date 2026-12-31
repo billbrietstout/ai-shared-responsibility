@@ -229,8 +229,8 @@ async function main() {
       });
       check("/healthcare/how-to/ " + width + " code block accepts focus", codeFocused);
 
-      if (width === 390) {
-        await shoot(howTo, "healthcare-how-to-table_390_light.png");
+      if (width === 390 || width === 320) {
+        await shoot(howTo, "healthcare-how-to-table_" + width + "_light.png");
       }
       await howTo.close();
 
@@ -254,11 +254,32 @@ async function main() {
           const lastBox = last ? last.getBoundingClientRect() : null;
           const host = card ? card.getBoundingClientRect() : null;
           const capBox = cap ? cap.getBoundingClientRect() : null;
+          const tableBox = table.getBoundingClientRect();
+          const overflowCells = Array.from(table.querySelectorAll("tbody td")).filter(function (td) {
+            return td.scrollWidth > td.clientWidth + 1;
+          }).map(function (td) {
+            return (td.getAttribute("data-label") || "") + ":" + td.scrollWidth + ">" + td.clientWidth;
+          });
+          const cellsOutside = Array.from(table.querySelectorAll("tbody td")).filter(function (td) {
+            if (!host) return false;
+            const b = td.getBoundingClientRect();
+            return b.right > host.right + 2 || b.left < host.left - 2;
+          }).length;
+          const capWidth = capBox ? capBox.width : 0;
+          const tableWidth = tableBox.width;
+          const capNearTable = !stacked || !cap || tableWidth < 8
+            ? true
+            : capWidth >= tableWidth * 0.85 && Math.abs(capWidth - tableWidth) <= 40;
           return {
             stacked: stacked,
             hintVisible: hintVisible,
             lastInside: !!(lastBox && host && lastBox.right <= host.right + 2),
-            capInside: !!(capBox && host && capBox.right <= host.right + 2)
+            capInside: !!(capBox && host && capBox.right <= host.right + 2),
+            overflowCells: overflowCells,
+            cellsOutside: cellsOutside,
+            capWidth: Math.round(capWidth),
+            tableWidth: Math.round(tableWidth),
+            capNearTable: capNearTable
           };
         });
       });
@@ -270,11 +291,75 @@ async function main() {
         );
         check(
           "/healthcare/how-to/ " + width + " table " + (i + 1) + " and caption stay in view",
-          row.lastInside && row.capInside,
+          row.lastInside && row.capInside && row.cellsOutside === 0,
           JSON.stringify(row)
+        );
+        check(
+          "/healthcare/how-to/ " + width + " table " + (i + 1) + " stacked cells fit their boxes",
+          row.overflowCells.length === 0,
+          JSON.stringify(row.overflowCells)
+        );
+        check(
+          "/healthcare/how-to/ " + width + " table " + (i + 1) + " stacked caption spans the table",
+          row.capNearTable,
+          JSON.stringify({ capWidth: row.capWidth, tableWidth: row.tableWidth })
         );
       });
       await howToPhone.close();
+    }
+
+    for (const width of [481, 560, 640, 641, 768, 960]) {
+      const howToMid = await openPage(browser, origin, "/healthcare/how-to/", width, "light");
+      await howToMid.waitForSelector(".decision-table", { timeout: 15000 });
+      noOverflow(await pageMetrics(howToMid), width, "/healthcare/how-to/ " + width + " light");
+      const midTables = await howToMid.evaluate(function () {
+        return Array.from(document.querySelectorAll(".decision-table")).map(function (table) {
+          const hostEl = table.closest(".step-card") || table.closest(".step-table-scroll") || table.parentElement;
+          const host = hostEl ? hostEl.getBoundingClientRect() : null;
+          const cap = table.querySelector("caption");
+          const capBox = cap ? cap.getBoundingClientRect() : null;
+          const row = table.querySelector("tbody tr");
+          const stacked = !!(row && getComputedStyle(row).display === "block");
+          const overflowCells = Array.from(table.querySelectorAll("tbody td")).filter(function (td) {
+            return td.scrollWidth > td.clientWidth + 1;
+          }).map(function (td) {
+            return (td.getAttribute("data-label") || "") + ":" + td.scrollWidth + ">" + td.clientWidth;
+          });
+          const cutOff = Array.from(table.querySelectorAll("tbody td")).concat(cap ? [cap] : []).some(function (el) {
+            if (!host) return false;
+            const b = el.getBoundingClientRect();
+            return b.right > host.right + 2 || b.left < host.left - 2;
+          });
+          const tableCut = !!(host && (table.getBoundingClientRect().right > host.right + 2));
+          return {
+            stacked: stacked,
+            overflowCells: overflowCells,
+            cutOff: cutOff || tableCut,
+            capInside: !!(capBox && host && capBox.right <= host.right + 2),
+            tableFits: table.scrollWidth <= table.clientWidth + 1,
+            capWidth: capBox ? Math.round(capBox.width) : 0,
+            tableWidth: Math.round(table.getBoundingClientRect().width)
+          };
+        });
+      });
+      midTables.forEach(function (row, i) {
+        if (width <= 640) {
+          check(
+            "/healthcare/how-to/ " + width + " table " + (i + 1) + " stacks through 640px",
+            row.stacked,
+            JSON.stringify(row)
+          );
+        }
+        check(
+          "/healthcare/how-to/ " + width + " table " + (i + 1) + " and caption are not cut off",
+          !row.cutOff && row.capInside && row.tableFits && row.overflowCells.length === 0,
+          JSON.stringify(row)
+        );
+      });
+      if (width === 481 || width === 640) {
+        await shoot(howToMid, "healthcare-how-to-table_" + width + "_light.png");
+      }
+      await howToMid.close();
     }
 
     {
@@ -684,6 +769,17 @@ async function main() {
       await shoot(log, "map-changelog_" + width + "_light.png");
       await log.close();
     }
+
+    const eval480 = await openPage(browser, origin, "/eval/opencre-crosswalk/", 480, "light");
+    const evalCols = await eval480.evaluate(function () {
+      const cards = Array.from(document.querySelectorAll("#download-cards > li"));
+      if (cards.length < 2) return { count: cards.length, stacked: false };
+      const a = cards[0].getBoundingClientRect();
+      const b = cards[1].getBoundingClientRect();
+      return { count: cards.length, stacked: b.top >= a.bottom - 2 };
+    });
+    check("crosswalk download cards stack to one column through 480px", evalCols.stacked, JSON.stringify(evalCols));
+    await eval480.close();
 
     const eval390 = await openPage(browser, origin, "/eval/opencre-crosswalk/", 390, "light");
     const evalLayout = await eval390.evaluate(function () {
