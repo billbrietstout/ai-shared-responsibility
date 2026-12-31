@@ -22,7 +22,7 @@ VERIFY_YML = ROOT / ".github" / "workflows" / "verify.yml"
 VALIDATE_YML = ROOT / ".github" / "workflows" / "validate-principles.yml"
 CHECK_NAMES = HERE / "s85_verify_check_names.txt"
 JOB_HASHES = HERE / "s85_required_jobs_hashes.txt"
-CHECK_NAMES_SHA256 = "fe95315431fde62b8b3c612c691c7f0d1be8a2fc1d3dbc5488b210011b81241a"
+CHECK_NAMES_SHA256 = "3acc5f742e6ea666bad726ecd466e11f7605ebdb511981faf44b9e7fddd98f18"
 SHARDS = (
     "verify-data",
     "verify-exports",

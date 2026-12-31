@@ -319,12 +319,17 @@
       }
 
       /* ── Responsive ───────────────────────────────────────────────── */
+      .context-block a { white-space: normal; }
       @media (max-width: 640px) {
         .stat-strip { grid-template-columns: repeat(2, 1fr); }
         .schema-strip { grid-template-columns: 1fr; }
         .layer-row { grid-template-columns: 72px 1fr; }
         .layer-row__count { display: none; }
         .context-block { padding: var(--sp-4) var(--sp-5); }
+      }
+      @media (max-width: 480px) {
+        .context-block p { margin-bottom: var(--sp-4); }
+        .context-block p:last-child { margin-bottom: 0; }
       }
 
     </style>
@@ -476,7 +481,7 @@
           developer must satisfy HIPAA, ONC certification, and EU AI Act obligations at once. Until
           that ownership is settled, safety committees default to no.
           <a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-aiml-enabled-medical-devices"
-             target="_blank" rel="noopener noreferrer" style="font-size:var(--text-xs);white-space:nowrap;">FDA AI/ML SaMD resources ↗</a>
+             target="_blank" rel="noopener noreferrer" style="font-size:var(--text-xs);">FDA AI/ML SaMD resources ↗</a>
         </p>
         <p>
           <strong>What the schema provides.</strong> Each control maps an SRF layer to a
