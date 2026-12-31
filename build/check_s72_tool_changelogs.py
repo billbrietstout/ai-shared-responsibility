@@ -6,8 +6,8 @@ ignored. The /tools/ hub is not a root. Six paths are excluded with a
 stated reason. Every other landing page is an applicable root and must
 have tools/<root>/changelog/index.html.
 
-Also fails if the verify job in .github/workflows/verify.yml no longer
-runs build/test_s70_opencre_research_page.py.
+Also checks the verify workflow's pull_request trigger, the active S70 test
+command, and the active S72 changelog check and regression-test commands.
 """
 from __future__ import annotations
 
@@ -15,6 +15,8 @@ import argparse
 import os
 import re
 import sys
+
+import yaml
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -33,6 +35,12 @@ EXCLUSIONS = {
 S70_TEST_REL = "build/test_s70_opencre_research_page.py"
 S70_CMD = "python3 " + S70_TEST_REL
 VERIFY_WORKFLOW_REL = os.path.join(".github", "workflows", "verify.yml")
+SHARD_JOB_IDS = (
+    "verify-data",
+    "verify-exports",
+    "verify-browser-a",
+    "verify-browser-b",
+)
 COMPONENTS_REL = os.path.join("shared", "components.js")
 STEP_START_RE = re.compile(r"^      - ")
 STEP_KEY_RE = re.compile(r"^        ([A-Za-z0-9_-]+):\s*(.*)$")
@@ -71,10 +79,17 @@ def tools_dir(repo_root: str) -> str:
     return os.path.join(repo_root, "tools")
 
 
-def iter_tool_index_pages(repo_root: str) -> list[str]:
+def iter_tool_index_pages(
+    repo_root: str, scan_errors: list[str] | None = None
+) -> list[str]:
     found = []
+
+    def onerror(exc):
+        if scan_errors is not None:
+            scan_errors.append(str(exc))
+
     for dirpath, dirnames, filenames in os.walk(
-        tools_dir(repo_root), followlinks=False
+        tools_dir(repo_root), followlinks=False, onerror=onerror
     ):
         dirnames[:] = sorted(d for d in dirnames if d not in ("node_modules",))
         if "index.html" in filenames:
@@ -100,12 +115,21 @@ def tools_relative(repo_root: str, path: str) -> str:
     return posix_rel(os.path.relpath(path, repo_root))
 
 
-def collect_symlink_hits(repo_root: str) -> list[tuple[str, str]]:
+def collect_symlink_hits(
+    repo_root: str, scan_errors: list[str] | None = None
+) -> list[tuple[str, str]]:
     """Return (tools-relative path, kind) for symlink tool roots and pages."""
     base = tools_dir(repo_root)
     hits = []
-    for dirpath, dirnames, filenames in os.walk(base, followlinks=False):
-        dirnames[:] = sorted(d for d in dirnames if d not in ("node_modules",))
+
+    def onerror(exc):
+        if scan_errors is not None:
+            scan_errors.append(str(exc))
+
+    for dirpath, dirnames, filenames in os.walk(
+        base, followlinks=False, onerror=onerror
+    ):
+        dirnames[:] = sorted(dirnames)
         for d in dirnames:
             p = os.path.join(dirpath, d)
             if not os.path.islink(p):
@@ -113,19 +137,23 @@ def collect_symlink_hits(repo_root: str) -> list[tuple[str, str]]:
             rel = tools_relative(repo_root, p)
             if d == "changelog":
                 hits.append((rel, "changelog directory"))
-            else:
+            elif dirpath == base:
                 hits.append((rel, "tool root"))
-        if "index.html" in filenames:
-            ip = os.path.join(dirpath, "index.html")
-            if not os.path.islink(ip):
+            else:
+                hits.append((rel, "tool directory"))
+        for filename in filenames:
+            p = os.path.join(dirpath, filename)
+            if not os.path.islink(p):
                 continue
-            rel = tools_relative(repo_root, ip)
+            rel = tools_relative(repo_root, p)
             dir_rel = posix_rel(os.path.relpath(dirpath, base))
             parts = [] if dir_rel in (".", "") else dir_rel.split("/")
-            if "changelog" in parts:
+            if filename == "index.html" and "changelog" in parts:
                 hits.append((rel, "changelog page"))
-            else:
+            elif filename == "index.html":
                 hits.append((rel, "landing page"))
+            elif dirpath == base:
+                hits.append((rel, "tool root"))
     hits.sort()
     return hits
 
@@ -183,7 +211,7 @@ def format_changelog_report(
     if symlink_hits:
         failed = True
         lines.append(
-            "FAIL: symbolic link not allowed for a tool root, landing page, or changelog page:"
+            "FAIL: symbolic link not allowed for a tool tree, landing page, or changelog page:"
         )
         for rel, kind in symlink_hits:
             lines.append("  %s  (%s)" % (rel, kind))
@@ -232,8 +260,28 @@ def check_changelogs(repo_root: str) -> tuple[int, str]:
         return 1, "FAIL: tools/ is a symbolic link.\n"
     if not os.path.isdir(base):
         return 1, "FAIL: missing tools/ directory.\n"
-    applicable, excluded = classify_roots(repo_root)
-    symlink_hits = collect_symlink_hits(repo_root)
+    scan_errors = []
+    roots = iter_tool_index_pages(repo_root, scan_errors)
+    applicable = []
+    excluded = []
+    seen = set()
+    for index_path in roots:
+        root = landing_root(base, index_path)
+        if root is None or root in seen:
+            continue
+        seen.add(root)
+        if root in EXCLUSIONS:
+            excluded.append((root, EXCLUSIONS[root]))
+        else:
+            applicable.append(root)
+    applicable.sort()
+    excluded.sort()
+    symlink_hits = collect_symlink_hits(repo_root, scan_errors)
+    if scan_errors:
+        details = "\n".join("  " + item for item in sorted(set(scan_errors)))
+        return 1, "FAIL: tools/ directory scan failed:\n" + details + "\n"
+    if not applicable and not excluded and not symlink_hits:
+        return 1, "FAIL: tools/ contains no tool roots.\n"
     missing = []
     empty = []
     for root in applicable:
@@ -266,6 +314,193 @@ def check_changelogs(repo_root: str) -> tuple[int, str]:
     )
     code = 1 if (missing or empty or unique_hits) else 0
     return code, report
+
+
+S72_CHECK_CMD = "python3 build/check_s72_tool_changelogs.py --repo-root ."
+S72_TEST_CMD = "python3 build/test_s72_tool_changelogs.py"
+S72_STEP_NAME = "Tool changelog pages (S72)"
+
+
+def load_workflow(workflow_text: str) -> tuple[dict | None, str | None]:
+    """Parse GitHub Actions YAML while keeping keys such as on and if as text."""
+    try:
+        doc = yaml.load(workflow_text, Loader=yaml.BaseLoader)
+    except yaml.YAMLError as exc:
+        return None, "invalid YAML: " + str(exc).splitlines()[0]
+    if not isinstance(doc, dict):
+        return None, "workflow root is not a mapping"
+    if not isinstance(doc.get("jobs"), dict):
+        return None, "workflow jobs mapping is missing"
+    return doc, None
+
+
+def has_pull_request_trigger(doc: dict) -> bool:
+    triggers = doc.get("on")
+    if isinstance(triggers, dict):
+        return "pull_request" in triggers
+    if isinstance(triggers, list):
+        return "pull_request" in triggers
+    return triggers == "pull_request"
+
+
+def step_run_text(step: dict) -> str:
+    run = step.get("run")
+    if isinstance(run, str):
+        return run
+    if isinstance(run, list):
+        return "\n".join(str(item) for item in run)
+    return ""
+
+
+def run_has_active_command(run: str, command: str) -> bool:
+    """Require a direct active command line, not text, a comment, or a bypass."""
+    if "<<" in run:
+        return False
+    false_block = 0
+    exited = False
+    found = False
+    for raw in run.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line:
+            continue
+        if re.match(
+            r"^if\s+(?:false\b|!\s*true\b|\[\[\s*false\s*\]\]|"
+            r"\[\s*1\s+(?:-eq|==)\s*2\s*\])\s*;\s*then(?:\s|$)",
+            line,
+        ):
+            false_block += 1
+            continue
+        if false_block:
+            if re.match(r"^if\b", line):
+                false_block += 1
+            if line == "fi" or line.startswith("fi;"):
+                false_block = max(0, false_block - 1)
+            continue
+        if re.match(r"^exit(?:\s+.*)?$", line):
+            exited = True
+            continue
+        if line == command:
+            if exited:
+                return False
+            found = True
+        if command in line and line != command:
+            return False
+        if "|| true" in line:
+            return False
+    return found
+
+
+def step_is_active(step: dict) -> bool:
+    return "if" not in step and "continue-on-error" not in step
+
+
+def check_s70_in_verify_job(workflow_text: str) -> tuple[int, str]:
+    doc, parse_error = load_workflow(workflow_text)
+    if parse_error:
+        return 1, "FAIL: could not parse verify.yml: " + parse_error + ".\n"
+    bodies = doc["jobs"]
+    if "verify" not in bodies:
+        return 1, "FAIL: .github/workflows/verify.yml has no verify job.\n"
+    found_active = []
+    found_disabled = []
+    for shard in SHARD_JOB_IDS:
+        job = bodies.get(shard)
+        if not isinstance(job, dict):
+            continue
+        steps = job.get("steps") or []
+        if not isinstance(steps, list):
+            continue
+        for step in steps:
+            if not isinstance(step, dict):
+                continue
+            run = step_run_text(step)
+            if not run_has_active_command(run, S70_CMD):
+                continue
+            if "if" in job or "continue-on-error" in job or not step_is_active(step):
+                found_disabled.append(shard)
+            else:
+                found_active.append(shard)
+    if not found_active:
+        if found_disabled:
+            return (
+                1,
+                "FAIL: verify shard step that runs %s is disabled or ignores failure.\n"
+                % S70_CMD,
+            )
+        return (
+            1,
+            "FAIL: no verify shard has a step command that runs %s.\n" % S70_CMD,
+        )
+    unique = sorted(set(found_active))
+    if len(unique) != 1:
+        return (
+            1,
+            "FAIL: %s runs in more than one verify shard: %s.\n"
+            % (S70_CMD, ", ".join(unique)),
+        )
+    shard = unique[0]
+    needs = bodies["verify"].get("needs") or []
+    if isinstance(needs, str):
+        needs = [needs]
+    if shard not in needs:
+        return (
+            1,
+            "FAIL: verify aggregator does not list the S70 shard (%s) in needs.\n"
+            % shard,
+        )
+    return (
+        0,
+        "PASS: verify shard %s runs %s and aggregator lists it in needs.\n"
+        % (shard, S70_CMD),
+    )
+
+
+def check_s72_step(workflow_text: str) -> tuple[int, str]:
+    doc, parse_error = load_workflow(workflow_text)
+    if parse_error:
+        return 1, "FAIL: could not parse verify.yml: " + parse_error + ".\n"
+    hits = []
+    for job_name in SHARD_JOB_IDS:
+        job = doc["jobs"].get(job_name)
+        if not isinstance(job, dict):
+            continue
+        for step in job.get("steps") or []:
+            if isinstance(step, dict) and step.get("name") == S72_STEP_NAME:
+                hits.append((job_name, job, step))
+    if len(hits) != 1:
+        return 1, "FAIL: S72 workflow step is missing or duplicated.\n"
+    shard, job, step = hits[0]
+    if "if" in job or "continue-on-error" in job or not step_is_active(step):
+        return 1, "FAIL: S72 workflow step is disabled or ignores failure.\n"
+    run = step_run_text(step)
+    missing = [
+        command
+        for command in (S72_CHECK_CMD, S72_TEST_CMD)
+        if not run_has_active_command(run, command)
+    ]
+    if missing:
+        return (
+            1,
+            "FAIL: S72 step does not actively run both required commands: "
+            + ", ".join(missing)
+            + ".\n",
+        )
+    return 0, "PASS: verify shard %s runs both active S72 commands.\n" % shard
+
+
+def check_verify_workflow(workflow_text: str) -> tuple[int, str]:
+    doc, parse_error = load_workflow(workflow_text)
+    if parse_error:
+        return 1, "FAIL: could not parse verify.yml: " + parse_error + ".\n"
+    trigger_error = ""
+    if not has_pull_request_trigger(doc):
+        trigger_error = "FAIL: verify.yml has no pull_request trigger.\n"
+    s70_code, s70_report = check_s70_in_verify_job(workflow_text)
+    s72_code, s72_report = check_s72_step(workflow_text)
+    return (
+        1 if trigger_error or s70_code or s72_code else 0,
+        trigger_error + s70_report + s72_report,
+    )
 
 
 def github_job_bodies(workflow_text: str) -> dict[str, str]:
@@ -348,32 +583,23 @@ def step_ignores_or_skips(step: dict) -> bool:
     return flag in ("true", "yes")
 
 
-def check_s70_in_verify_job(workflow_text: str) -> tuple[int, str]:
-    bodies = github_job_bodies(workflow_text)
-    if "verify" not in bodies:
-        return 1, "FAIL: .github/workflows/verify.yml has no verify job.\n"
-    steps = parse_job_steps(bodies["verify"])
-    found_active = False
-    found_skipped = False
-    for step in steps:
-        if not any(run_line_is_s70_cmd(line) for line in step["run"]):
+def parse_job_needs(job_body: str) -> list[str]:
+    match = re.search(r"(?m)^    needs:\s*\[([^\]]*)\]", job_body)
+    if match:
+        return [part.strip() for part in match.group(1).split(",") if part.strip()]
+    names = []
+    in_needs = False
+    for line in job_body.splitlines():
+        if re.match(r"^    needs:\s*$", line):
+            in_needs = True
             continue
-        if step_ignores_or_skips(step):
-            found_skipped = True
-        else:
-            found_active = True
-    if found_active:
-        return 0, "PASS: verify job runs %s.\n" % S70_CMD
-    if found_skipped:
-        return (
-            1,
-            "FAIL: verify job step that runs %s is disabled or ignores failure.\n"
-            % S70_CMD,
-        )
-    return (
-        1,
-        "FAIL: verify job has no step command that runs %s.\n" % S70_CMD,
-    )
+        if in_needs:
+            item = re.match(r"^      - (.+)$", line)
+            if item:
+                names.append(item.group(1).strip())
+            else:
+                break
+    return names
 
 
 def rel_tokens(tag: str) -> set[str]:
@@ -453,15 +679,16 @@ def read_text(path: str) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", default=ROOT)
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--changelogs-only",
         action="store_true",
         help="Run only the tool changelog scan.",
     )
-    parser.add_argument(
+    mode.add_argument(
         "--workflow-only",
         action="store_true",
-        help="Run only the verify-job S70 test check.",
+        help="Run only the verify workflow checks.",
     )
     args = parser.parse_args(argv)
     repo_root = os.path.abspath(args.repo_root)
@@ -478,7 +705,7 @@ def main(argv: list[str] | None = None) -> int:
             sys.stdout.write("FAIL: missing %s.\n" % VERIFY_WORKFLOW_REL)
             code |= 1
         else:
-            w_code, w_report = check_s70_in_verify_job(read_text(workflow_path))
+            w_code, w_report = check_verify_workflow(read_text(workflow_path))
             sys.stdout.write(w_report)
             code |= w_code
     return code

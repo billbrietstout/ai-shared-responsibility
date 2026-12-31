@@ -10,7 +10,7 @@
     />
     <meta name="color-scheme" content="light dark" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'" />
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <link rel="canonical" href="https://aisharedresponsibility.com/eval/opencre-crosswalk/" />
     <link rel="stylesheet" href="/shared/styles.css" />
     <style>
@@ -62,6 +62,7 @@
         padding: 0;
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
         gap: var(--sp-2);
       }
       .s70-limits { margin: 0 0 var(--sp-8); }
@@ -123,6 +124,8 @@
         box-shadow: var(--focus-ring);
         transition: background 0.12s, color 0.12s;
       }
+      #download-cards a.btn--primary:focus-visible { outline: 3px solid var(--fill-blue); outline-offset: 2px; box-shadow: none; }
+      @media screen and (prefers-color-scheme: dark) { #download-cards a.btn--primary:focus-visible { outline-color: rgb(197, 216, 248); } }
       .s70-table code {
         overflow-wrap: anywhere;
         word-break: break-all;
@@ -161,11 +164,12 @@
         min-width: 90rem;
       }
       .s70-scroll-hint {
-        display: none;
+        display: block;
         font-size: var(--text-xs);
         color: var(--slate-600);
         margin: 0 0 var(--sp-2);
       }
+      .s70-scroll-hint[hidden] { display: none; }
       .s70-details { margin-bottom: var(--sp-6); }
       .s70-details summary {
         cursor: pointer;
@@ -212,9 +216,6 @@
         margin: var(--sp-8) 0 var(--sp-3);
       }
       .page-body > section { margin-bottom: var(--sp-12); }
-      @media (max-width: 960px) {
-        .s70-scroll-hint { display: block; }
-      }
       @media (max-width: 800px) {
         .s70-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .s70-provenance { grid-template-columns: 1fr; }
@@ -332,6 +333,7 @@
       }
       @media (max-width: 390px) {
         #download-cards { grid-template-columns: minmax(0, 1fr); }
+        .s70-breadcrumb ol > li { display: flex; align-items: center; }
         #on-this-page a,
         #appendix-index a,
         #related-resources a,
@@ -359,6 +361,27 @@
           margin-top: 8px;
         }
         #download-cards .btn { width: 100%; justify-content: center; }
+        main#main details > summary {
+          display: list-item;
+          list-style-position: inside;
+          list-style-type: disclosure-closed;
+          padding-top: 10px;
+          padding-bottom: 10px;
+          min-height: 44px;
+        }
+        main#main details[open] > summary { list-style-type: disclosure-open; }
+      }
+      @media (max-width: 320px) {
+        .s70-breadcrumb ol { gap: 4px; letter-spacing: 0.02em; }
+        site-nav .nav__cta { flex-direction: column; align-items: stretch; }
+        site-nav .nav__cta .btn {
+          flex: 0 0 auto;
+          width: 100%;
+          max-width: none;
+          box-sizing: border-box;
+          justify-content: center;
+          text-align: center;
+        }
       }
       @media (max-width: 375px) {
         #download-cards { grid-template-columns: minmax(0, 1fr); }
@@ -657,7 +680,8 @@
         </ol>
         <p class="s70-copy">No bot is sole author, builder, and checker of this change.</p>
 
-        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="snapshot-facts-caption">
+        <p class="s70-scroll-hint" id="snapshot-facts-scroll-hint">Scroll sideways to see all columns.</p>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="snapshot-facts-caption" aria-describedby="snapshot-facts-scroll-hint">
           <table class="tier-table s70-table" id="snapshot-facts">
             <caption id="snapshot-facts-caption">Pinned OpenCRE snapshot</caption>
             <thead>
@@ -699,7 +723,8 @@
         </p>
 
         <h5>Wave 1 by instrument</h5>
-        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="instrument-counts-caption">
+        <p class="s70-scroll-hint" id="instrument-counts-scroll-hint">Scroll sideways to see all columns.</p>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="instrument-counts-caption" aria-describedby="instrument-counts-scroll-hint">
           <table id="instrument-counts" class="tier-table s70-table">
             <caption id="instrument-counts-caption">Wave 1 obligations by priority instrument</caption>
             <thead>
@@ -728,7 +753,8 @@
         </div>
 
         <h5>Inventory</h5>
-        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="inventory-table-caption">
+        <p class="s70-scroll-hint" id="inventory-table-scroll-hint">Scroll sideways to see all columns.</p>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="inventory-table-caption" aria-describedby="inventory-table-scroll-hint">
           <table id="inventory-table" class="tier-table s70-table">
             <caption id="inventory-table-caption">Wave 1 subset and live dataset version 1.2.0 inventory</caption>
             <thead>
@@ -863,8 +889,8 @@
             The stored queue missed 169 of 252 links that reviewers kept. It found 83 of 252 (recall 0.329, or about 33%). In this experiment, automated suggestions helped find candidates, but they did not replace review. The stored queue suggested candidates for all 27 records reviewers judged to have no suitable match (27 of 27). Reviewers saw the candidate queue, so the reviewed reference links are not independent of that queue.
           </p>
 
-          <p class="s70-scroll-hint">Scroll sideways to see all columns.</p>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-all-wave1-caption">
+          <p class="s70-scroll-hint" id="results-all-wave1-scroll-hint">Scroll sideways to see all columns.</p>
+          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-all-wave1-caption" aria-describedby="results-all-wave1-scroll-hint">
             <table id="results-all-wave1" class="tier-table s70-table">
               <caption id="results-all-wave1-caption">Historical results: all Wave 1 (174 records)</caption>
               <thead>
@@ -897,8 +923,8 @@
 
           <details class="s70-details">
             <summary>Common controls (41 records)</summary>
-            <p class="s70-scroll-hint">Scroll sideways to see all columns.</p>
-            <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-common-controls-caption">
+            <p class="s70-scroll-hint" id="results-common-controls-scroll-hint">Scroll sideways to see all columns.</p>
+            <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-common-controls-caption" aria-describedby="results-common-controls-scroll-hint">
               <table id="results-common-controls" class="tier-table s70-table">
                 <caption id="results-common-controls-caption">Historical results: common controls (41 records)</caption>
                 <thead>
@@ -932,8 +958,8 @@
 
           <details class="s70-details">
             <summary>Priority obligations (133 records)</summary>
-            <p class="s70-scroll-hint">Scroll sideways to see all columns.</p>
-            <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-priority-obligations-caption">
+            <p class="s70-scroll-hint" id="results-priority-obligations-scroll-hint">Scroll sideways to see all columns.</p>
+            <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-priority-obligations-caption" aria-describedby="results-priority-obligations-scroll-hint">
               <table id="results-priority-obligations" class="tier-table s70-table">
                 <caption id="results-priority-obligations-caption">Historical results: priority obligations (133 records)</caption>
                 <thead>
@@ -967,7 +993,8 @@
 
           <h5>What curated review added</h5>
           <p class="s70-copy">Reviewed links that the automated queue did not retrieve at all, in Wave 1:</p>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="review-added-caption">
+          <p class="s70-scroll-hint" id="review-added-scroll-hint">Scroll sideways to see all columns.</p>
+          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="review-added-caption" aria-describedby="review-added-scroll-hint">
             <table id="review-added" class="tier-table s70-table">
               <caption id="review-added-caption">Reviewed links not retrieved by automation (Wave 1)</caption>
               <thead>
@@ -1003,7 +1030,8 @@
           </p>
 
           <h5>Review audit trail</h5>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="review-audit-caption">
+          <p class="s70-scroll-hint" id="review-audit-scroll-hint">Scroll sideways to see all columns.</p>
+          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="review-audit-caption" aria-describedby="review-audit-scroll-hint">
             <table id="review-audit" class="tier-table s70-table">
               <caption id="review-audit-caption">Wave 1 review audit trail</caption>
               <thead>
@@ -1040,7 +1068,8 @@
           <p class="s70-copy">
             A bridge is a distinct (cre_id, standard_name, standard_section_id) tuple, which is how coverage_summary counts them. Because the same CRE can be linked from several records, the sum of per-record bridge rows is larger. Bridges are derived from verified mappings only.
           </p>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-summary-caption">
+          <p class="s70-scroll-hint" id="bridge-summary-scroll-hint">Scroll sideways to see all columns.</p>
+          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-summary-caption" aria-describedby="bridge-summary-scroll-hint">
             <table id="bridge-summary" class="tier-table s70-table">
               <caption id="bridge-summary-caption">Derived standard bridges (historical scratch, matching live 1.2.0 verified bridges)</caption>
               <thead>
@@ -1061,7 +1090,8 @@
               </tbody>
             </table>
           </div>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-by-standard-caption">
+          <p class="s70-scroll-hint" id="bridge-by-standard-scroll-hint">Scroll sideways to see all columns.</p>
+          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-by-standard-caption" aria-describedby="bridge-by-standard-scroll-hint">
             <table id="bridge-by-standard" class="tier-table s70-table">
               <caption id="bridge-by-standard-caption">Linked standards (OpenCRE published name)</caption>
               <thead>
@@ -1124,7 +1154,7 @@
           <h5>Full crosswalk (JSON)</h5>
             <p class="s70-file"><code class="s80-breakable">/export/roca-opencre-crosswalk.json</code></p>
             <p class="s70-file-meta">
-              <span data-s80-bytes="export/roca-opencre-crosswalk.json">1374066 bytes</span>. SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/roca-opencre-crosswalk.json">0f2ada55f8dcd0293670d3c8d7d5853ae4d21f07e3b4d2f16424350503c339af</code>
+              <span data-s80-bytes="export/roca-opencre-crosswalk.json">1374066 bytes</span>. SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/roca-opencre-crosswalk.json">9dcdf1d453d555fd11eb588adea42a24b08d6fb12c4cda3c4cdcba5ea836c5cd</code>
             </p>
           <h5>Flat crosswalk table (CSV)</h5>
             <p class="s70-file"><code class="s80-breakable">/export/roca-opencre-crosswalk.csv</code></p>
@@ -1158,11 +1188,11 @@
                 <span data-s80-bytes="export/opencre-enriched.json">2653042 bytes</span> bytes.
                 SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/opencre-enriched.json">2da617d0a306c131631696797e518fcf94bdada3c9eb4d145368d967d148eb2c</code></li>
               <li><code class="s80-breakable">/export/opencre-srf.csv</code>:
-                <span data-s80-bytes="export/opencre-srf.csv">6901 bytes</span> bytes.
-                SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/opencre-srf.csv">f74690e30b57ea8385267e9145663ef415a643c58940f22c7bc3854edaf1b5f6</code></li>
+                <span data-s80-bytes="export/opencre-srf.csv">7334 bytes</span> bytes.
+                SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/opencre-srf.csv">05fe7d76fd3cc8e394d367f8d8de7228a85af0008537b414d8334256b72a5e43</code></li>
               <li><code class="s80-breakable">/export/opencre-srf.json</code>:
-                <span data-s80-bytes="export/opencre-srf.json">26885 bytes</span> bytes.
-                SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/opencre-srf.json">9c7d3549b5a75afa9939ee8a66531acf291149c3088ee2e34aa9061db26b0305</code></li>
+                <span data-s80-bytes="export/opencre-srf.json">27195 bytes</span> bytes.
+                SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="export/opencre-srf.json">42a41ed861300a519e4693ddad34ee4b5d1c62670cb1e545f5b0d79ea4faf1c0</code></li>
               <li><code class="s80-breakable">/schemas/roca-opencre-crosswalk.schema.json</code>:
                 <span data-s80-bytes="schemas/roca-opencre-crosswalk.schema.json">12521 bytes</span> bytes.
                 SHA-256 <code class="s70-hash s80-breakable" data-s80-sha256="schemas/roca-opencre-crosswalk.schema.json">0defc0de36119f807f26efbdd8e516540ad879d155559a86f14c9ce37e17368f</code></li>
@@ -1193,5 +1223,6 @@
 
     </main>
     <site-footer></site-footer>
+    <script defer src="/eval/opencre-crosswalk/scroll-hints.js?v=s76-1"></script>
   </body>
 </html>

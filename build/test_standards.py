@@ -2386,6 +2386,27 @@ def check_generate_cli():
     }
 
 
+def check_hti5_stale_date_guard():
+    """The HTI-5 stale-state check fires at and after the removal date."""
+    errors = []
+    cases = (
+        ("2026-12-25", "2026-12-29"),
+        ("2026-12-27", "2026-12-28"),
+    )
+    for state_as_of, run_date in cases:
+        found = val.validate_hti5_states(
+            [], state_as_of=state_as_of, run_date=run_date
+        )
+        if not any("HTI5_STATE_AS_OF_STALE" in item for item in found):
+            errors.append(
+                "missing HTI5_STATE_AS_OF_STALE for "
+                + state_as_of
+                + " with run date "
+                + run_date
+            )
+    return {"passed": not errors, "errors": errors}
+
+
 def main(argv=None):
     src = val.load_pinned_sources()
     pol_schema, std_schema, pol_v, std_v = val.load_schema_validators()
@@ -2442,6 +2463,7 @@ def main(argv=None):
     m4_notes = check_m4_manufacturing_notes_exact()
     m5_cli = check_m5_validator_cli_shape()
     m6_yaml = check_m6_workflow_mutations()
+    hti5_stale = check_hti5_stale_date_guard()
     pyramid_compat = val.check_policy_pyramid_export_tokens()
     om_registry = val.check_operating_model_registry(pol_schema, std_schema)
     matrix = run_mutation_matrix(pol_v, std_v, pol_ex, std_ex, pol_gen, std_gen, src)
@@ -2516,6 +2538,7 @@ def main(argv=None):
         "m4_manufacturing_notes_exact": m4_notes,
         "m5_validator_cli_shape": m5_cli,
         "m6_workflow_mutations": m6_yaml,
+        "hti5_stale_date_guard": hti5_stale,
         "policy_pyramid_export_tokens": pyramid_compat,
         "operating_model_registry": om_registry,
         "mutation_matrix_summary": {
@@ -2555,6 +2578,7 @@ def main(argv=None):
             and m4_notes["passed"]
             and m5_cli["passed"]
             and m6_yaml["passed"]
+            and hti5_stale["passed"]
             and pyramid_compat["unchanged"]
             and om_registry["passed"]
         ),
@@ -2598,6 +2622,7 @@ def main(argv=None):
         "m4_manufacturing_notes_exact": m4_notes["passed"],
         "m5_validator_cli_shape": m5_cli["passed"],
         "m6_workflow_mutations": m6_yaml["passed"],
+        "hti5_stale_date_guard": hti5_stale["passed"],
         "m94": next((c["passed"] for c in matrix if c["test_id"] == "M94"), False),
         "pyramid_tokens": pyramid_compat["unchanged"],
         "operating_models": om_registry["passed"],
@@ -2662,6 +2687,8 @@ def main(argv=None):
             print("FAILED m5 validator cli shape:", m5_cli)
         if not m6_yaml["passed"]:
             print("FAILED m6 workflow mutations:", m6_yaml)
+        if not hti5_stale["passed"]:
+            print("FAILED HTI-5 stale date guard:", hti5_stale)
         if not pyramid_compat["unchanged"]:
             print("FAILED pyramid tokens:", pyramid_compat)
         if not determinism["passed"]:

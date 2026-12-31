@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Changelog | AI Shared Responsibility</title>
     <meta
@@ -104,17 +104,78 @@
         <p>
           Entries group related changes by the date they shipped. For the
           commit-level history, see the
-          <a href="https://github.com/billbrietstout/ai-shared-responsibility" target="_blank" rel="noopener">source repository</a>.
+          <a href="https://github.com/billbrietstout/ai-shared-responsibility" target="_blank" rel="noopener noreferrer">source repository</a>.
         </p>
       </div>
 
       <!-- December 2026 -->
       <div class="rel">
         <div class="rel__meta">
+          <div class="rel__date">December 30, 2026</div>
+          <span class="rel__tag rel__tag--update">Update</span>
+        </div>
+        <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">External links protect visitors</h2>
+            <p class="rel__desc">
+              Links to other websites now include both <code>noopener</code> and <code>noreferrer</code>. This covers static pages, generated pages, and links created by browser scripts. Links to this site, downloads, and non-web addresses are unchanged.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Relationship Map details match the selected card</h2>
+            <p class="rel__desc">
+              In the AI Security and Accountability Explorer, the At a glance lines now describe the card you selected. After you select a persona in a control chain, those lines no longer keep the starting control's counts.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="rel">
+        <div class="rel__meta">
           <div class="rel__date">December 29, 2026</div>
           <span class="rel__tag rel__tag--update">Update</span>
         </div>
         <div class="rel__body">
+          <div class="rel__entry">
+            <h2 class="rel__title">Catalog versions, safe obligation links, and HTI-5 fallback checks</h2>
+            <p class="rel__desc">
+              The regulations catalog now has a semantic dataset version and explicit date and verification field rules. The relationship map and generated threat entries accept only HTTPS addresses and same-site paths for links. HTI-5 fallback wording and tests remain accurate before and after the effective date, including when the date helper fails to load. Search privacy and build workflow checks now inspect storage, history, cookies, and IndexedDB.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Site polish across tools and phone layouts</h2>
+            <p class="rel__desc">
+              Small fixes from recent reviews. In the AI Security and Accountability Explorer, full menu labels now show in chain menus, chain link descriptions sit beside their numbers, the changelog breadcrumb keeps the tool name on one line on phones, Details links are easier to read in dark mode, and clearing the Open Common Requirement Enumeration (OpenCRE) filter returns the whole checkbox to view. In the Threat Model tool, example wording now calls owners and notes examples instead of placeholders, while stored placeholder values that mark unverified records stay unchanged. On the OpenCRE crosswalk page, every wide table now has a scroll hint that appears only when the table overflows, phone disclosure triangles are back, download button focus rings are separated from the filled buttons, and the breadcrumb and header buttons align on narrow phones. The Personas and Framework pages now apply fragment changes without a reload, and the Personas page and the search test page no longer extend past a 320 pixel screen.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Regulations cards omit empty version and published labels</h2>
+            <p class="rel__desc">
+              The
+              <a href="/regulations/">regulations page</a>
+              now prints body, version, and published labels only when those fields have a value. Cards such as ONC HTI-1, which have no version or publication date in the catalog, no longer show "vundefined" or "Published undefined". Cards that still store a version and date keep those labels. The HTI-5 delayed-instruction label is unchanged.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">OpenCRE CSV source column and persona label fixes</h2>
+            <p class="rel__desc">
+              The OpenCRE CSV now has a source column on every row (cosai-srf or site-extension) and neutral headers, so the two site extension personas are not presented as CoSAI content.
+              Persona page structured data now spells out CoSAI Shared Responsibility Framework (SRF) on first use, and the Relationship Map details panel shows the site-defined origin label for extension personas and healthcare specializations, including when a chain is open.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Persona origin labels (personas.json version 1.1)</h2>
+            <p class="rel__desc">
+              Added origin_class to data/personas.json (version 1.1): the eight official CoSAI SRF personas are published_source; the two site extension personas and the four healthcare sector specializations are site_defined.
+              The OpenCRE binding now names and tags the two extension personas as site extensions, not CoSAI content.
+              Persona and healthcare pages now show these origin labels. No persona IDs changed.
+            </p>
+          </div>
+          <div class="rel__entry">
+            <h2 class="rel__title">Verify checks run in four parallel jobs</h2>
+            <p class="rel__desc">
+              Continuous integration now splits the knowledge-layer verify work into four parallel jobs: verify-data, verify-exports, verify-browser-a, and verify-browser-b. A final job named verify waits for all four and fails unless every shard succeeded, including when a shard is canceled or skipped. Python, Node, axe-core, and playwright-core caches are restored on pull requests and saved on pushes to develop. The required check names are unchanged.
+            </p>
+          </div>
           <div class="rel__entry">
             <h2 class="rel__title">ROCA to OpenCRE crosswalk Wave 2 (dataset version 1.2.0)</h2>
             <p class="rel__desc">
@@ -130,7 +191,7 @@
             <h2 class="rel__title">COBIT 2019 URL and date correction, and COBIT and COSO verification</h2>
             <p class="rel__desc">
               Corrected the Control Objectives for Information and Related Technologies (COBIT) 2019 catalog URL to
-              <a href="https://www.isaca.org/store2/product/CB19FGMP-C">https://www.isaca.org/store2/product/CB19FGMP-C</a>
+              <a href="https://www.isaca.org/store2/product/CB19FGMP-C" rel="noopener noreferrer">https://www.isaca.org/store2/product/CB19FGMP-C</a>
               and the stored publication date from 2018-11-01 to 2018-11.
               Recorded 2026-12-29 verification for cobit-2019, cobit-7, and the Committee of Sponsoring Organizations of the Treadway Commission (COSO) Internal Control Integrated Framework (ICIF) 2013 (coso-icif-2013).
               Individual catalog titles and business-process mappings stay unverified.

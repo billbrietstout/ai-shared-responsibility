@@ -254,7 +254,7 @@ In "with controls" mode, the discount authority and refund cap controls sit on t
 
 ## Example business processes
 
-The prototype includes eleven worked examples. Use the Example selector in the tool; Order to Cash stays the default. Each added example is modeled the same way as O2C: an orchestration agent and five sub-agents run on a reasoning LLM from an AI Model Provider; hard rules are enforced by a policy service outside the model; one separate AI component sits off the reasoning-LLM path. Every owner is a placeholder. Every obligation is unverified and is not legal advice. One vertical overlay is included in each example and is off by default. The five examples added Nov 18, 2026 are illustrative in the same way: the disclaimer, placeholder owners, and unverified obligations. They are the only examples that carry `system.apqc_pcf`.
+The prototype includes eleven worked examples. Use the Example selector in the tool; Order to Cash stays the default. Each added example is modeled the same way as O2C: an orchestration agent and five sub-agents run on a reasoning LLM from an AI Model Provider; hard rules are enforced by a policy service outside the model; one separate AI component sits off the reasoning-LLM path. Every owner is an example. Every obligation is unverified and is not legal advice. One vertical overlay is included in each example and is off by default. The five examples added Nov 18, 2026 are illustrative in the same way: the disclaimer, placeholder owners, and unverified obligations. They are the only examples that carry `system.apqc_pcf`.
 
 | Example | Components | Relationships | Threats | Overlay (off by default) |
 |---|---|---|---|---|

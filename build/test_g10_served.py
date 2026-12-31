@@ -315,6 +315,12 @@ class TestGP01toGP09(unittest.TestCase):
         self.assertIn("validate_research_index.py", text)
         self.assertIn("validate_research_provenance.py", text)
         self.assertIn("check_g10_served.py", text)
+        import check_s72_tool_changelogs as s72  # noqa: E402
+        data = s72.github_job_bodies(text)["verify-data"]
+        self.assertIn("validate_research_index.py", data)
+        self.assertIn("validate_research_provenance.py", data)
+        self.assertIn("check_g10_served.py", data)
+        self.assertIn("Hard Gate G10 served-set scanner (Section 7.1)", data)
 
 
 if __name__ == "__main__":

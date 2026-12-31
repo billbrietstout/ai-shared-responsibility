@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script src="/shared/url-state.js?v=9521c6991f83"></script>
+    <script src="/shared/url-state.js?v=d324ecb8998f"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>How to Use the Healthcare Controls Schema - AI Shared Responsibility - CoSAI SRF</title>
     <meta
@@ -272,6 +272,12 @@
       .persona-card__layer {
         font-size: var(--text-xs);
         color: var(--slate-600);
+        margin-top: var(--sp-1);
+      }
+      .persona-card__origin {
+        font-size: var(--text-xs);
+        font-weight: 700;
+        color: var(--slate-800);
         margin-top: var(--sp-1);
       }
 
@@ -546,24 +552,28 @@
               <div class="persona-card__title">Clinical AI Governance</div>
               <div class="persona-card__role">Typically: Chief Medical Officer, CMIO, or Clinical AI Review Board</div>
               <div class="persona-card__layer">L1 · 9 controls</div>
+              <div class="persona-card__origin">Site-defined healthcare specialization of AI System Governance. Not a CoSAI SRF persona.</div>
             </div>
             <div class="persona-card">
               <span class="persona-card__code">clinical-data-steward</span>
               <div class="persona-card__title">Clinical Data Steward</div>
               <div class="persona-card__role">Typically: Chief Data Officer, Privacy Officer, or Clinical Data Governance Lead</div>
               <div class="persona-card__layer">L2 · 8 controls</div>
+              <div class="persona-card__origin">Site-defined healthcare specialization of Data Provider. Not a CoSAI SRF persona.</div>
             </div>
             <div class="persona-card">
               <span class="persona-card__code">clinical-application-developer</span>
               <div class="persona-card__title">Clinical Application Developer</div>
               <div class="persona-card__role">Typically: Digital Health Engineering Lead, Clinical Informatics Developer</div>
               <div class="persona-card__layer">L3 · 8 controls</div>
+              <div class="persona-card__origin">Site-defined healthcare specialization of Application Developer. Not a CoSAI SRF persona.</div>
             </div>
             <div class="persona-card">
               <span class="persona-card__code">health-platform-provider</span>
               <div class="persona-card__title">Health Platform Provider</div>
               <div class="persona-card__role">Typically: EHR Vendor (Epic, Oracle Cerner), Cloud Provider, or Health IT Infrastructure Team</div>
               <div class="persona-card__layer">L4 · 8 controls</div>
+              <div class="persona-card__origin">Site-defined healthcare specialization of AI Platform Provider. Not a CoSAI SRF persona.</div>
             </div>
             <div class="persona-card">
               <span class="persona-card__code">model-provider</span>

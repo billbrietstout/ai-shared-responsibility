@@ -21,6 +21,8 @@ import re
 import sys
 from pathlib import Path
 
+from s87_external_link_utils import add_external_link_rel
+
 ROOT = Path(__file__).resolve().parents[1]
 INVENTORY_PATH = ROOT / "data" / "attack-inventory.json"
 PAGE_PATH = ROOT / "framework" / "attack-inventory" / "index.html"
@@ -146,7 +148,7 @@ def catalog_rows(doc):
             f'<td><span class="mono">{esc(pin_text(key, catalog))}</span>{extra}</td>'
             "</tr>"
         )
-    return "\n".join(rows)
+    return add_external_link_rel("\n".join(rows))
 
 
 def main():

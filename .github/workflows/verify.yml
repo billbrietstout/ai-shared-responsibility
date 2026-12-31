@@ -4,6 +4,9 @@ name: Verify knowledge layer and pages
 # regenerates the knowledge layer and re-applies the page injectors, then fails
 # if the committed output differs, so stale generated files or unmarked pages
 # cannot land on develop or main.
+#
+# Check steps run in four parallel shards. The final job named verify waits for
+# every shard and fails unless each one succeeded.
 
 on:
   push:
@@ -11,94 +14,156 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  verify:
+  verify-data:
+    name: verify-data
     runs-on: ubuntu-latest
+    env:
+      AXE_CORE_PATH: /tmp/axe-core/node_modules/axe-core/axe.min.js
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Setup Python cache on develop
+        uses: actions/setup-python@v7
+        if: github.ref == 'refs/heads/develop'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/ci-requirements.txt
 
-      - uses: actions/setup-python@v7
+      - name: Setup Python on other refs
+        uses: actions/setup-python@v7
+        if: github.ref != 'refs/heads/develop'
         with:
           python-version: "3.12"
 
-      - name: Install Python-Markdown, Pillow, and G10 extraction tools
-        run: |
-          python3 -m pip install \
-            "Markdown==3.11.4" \
-            "Pillow==13.0.0" \
-            "pypdf==6.4.0" \
-            "python-docx==1.2.0" \
-            "openpyxl==3.1.5" \
-            "python-pptx==1.0.2"
+      - name: Restore pip cache on other refs
+        uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/develop'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-s85-pip-
 
+      - name: Setup Node cache on develop
+        uses: actions/setup-node@v7
+        if: github.ref == 'refs/heads/develop'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/relationship-map/tests/package-lock.json
+
+      - name: Setup Node on other refs
+        uses: actions/setup-node@v7
+        if: github.ref != 'refs/heads/develop'
+        with:
+          node-version: "22"
+
+      - name: Restore npm cache on other refs
+        uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/develop'
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-s85-npm-
+      - uses: actions/cache/restore@v4
+        id: axe-restore
+        with:
+          path: /tmp/axe-core
+          key: ${{ runner.os }}-s85-axe-core-4.14.1
+      - name: Install Python packages
+        run: python3 -m pip install -r .github/ci-requirements.txt
+
+      - name: Install browser test deps
+        working-directory: tools/relationship-map/tests
+        run: npm ci
+      - name: Install axe-core
+        run: npm install --prefix /tmp/axe-core --no-save axe-core@4.14.1
+      - name: Save pip cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
+
+      - name: Save npm cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
+      - name: Save axe cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop' && steps.axe-restore.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/axe-core
+          key: ${{ runner.os }}-s85-axe-core-4.14.1
       - name: Structural check (generator --check)
         run: python3 build/generate_knowledge_layer.py --check
-
       - name: Threat ID source blocks
         run: |
-          python3 -m pip install "jsonschema>=4.0"
           python3 scripts/test_threat_sources.py
           python3 scripts/test_agentic_b1.py
           python3 scripts/test_threat_link_check.py
-
       - name: Capability registry and discovery index
         run: |
           python3 build/sync_capabilities.py --check
           python3 build/test_capabilities.py
-
       - name: NIST SP 2400-101 page freshness
         run: python3 build/render_nist_sp2400_101.py --check
-
       - name: Knowledge layer integrity
         run: python3 build/verify_knowledge_layer.py
+      - name: External links use noopener and noreferrer (S87)
+        run: |
+          python3 build/test_s87_external_links.py
+          python3 build/check_s87_external_links.py --repo-root .
+
+      - name: OpenCRE binding determinism (S73)
+        run: |
+          python3 build/generate_opencre_binding.py
+          git diff --exit-code export/opencre-srf.json export/opencre-srf.csv
+
+      - name: Persona origin labels on pages (S73)
+        run: python3 build/test_persona_origin_labels.py
 
       - name: Finding routing reference checks
         run: |
           python3 build/verify_finding_routing.py
           python3 build/verify_finding_routing.py --mutate
-
       - name: Page metadata and chunk markers
         run: python3 build/verify_pages.py
-
       - name: Tool changelog pages (S72)
         run: |
           python3 build/check_s72_tool_changelogs.py --repo-root .
           python3 build/test_s72_tool_changelogs.py
-
       - name: Favicon and Open Graph metadata
         run: python3 scripts/verify_social_metadata.py
-
       - name: Regulation citation format tests
         run: python3 build/test_regulation_citations.py
-
       - name: ONC HTI-5 live healthcare mapping tests
         run: python3 build/test_hti5_live_healthcare.py
-
       - name: HTI-5 delayed instruction date gates (S86)
         run: python3 build/test_hti5_date_gates.py
-
       - name: Pending effective-date instruments are not current obligations (S86)
         run: python3 build/test_pending_effective_date_obligation.py
-
       - name: HTI-5 removed-obligation hold
         run: |
           python3 build/test_s75_hti5_hold.py
           python3 build/test_s75_hti5_hold.py --mutate
-
       - name: S74 obligation backfill and superseded markers
         run: python3 build/test_s74_obligation_backfill.py
-
       - name: Sector control source hygiene (S28 D5)
         run: python3 build/test_sector_control_hygiene.py
-
       - name: Sources catalog tests
         run: python3 build/test_sources_catalog.py
-
       - name: COSO and COBIT framework references
         run: |
-          python3 -m pip install "jsonschema>=4.0" pyyaml
           python3 build/verify_framework_references.py
           python3 build/verify_framework_references.py --mutate
           python3 build/sync_business_process_framework_refs.py --check
@@ -111,7 +176,6 @@ jobs:
       # fail-closed Section 7.1 scanner is check_g10_served.py; keep both.
       - name: Research provenance registry (S24 / S44)
         run: |
-          python3 -m pip install "jsonschema>=4.0"
           python3 build/test_research_provenance.py
           python3 build/validate_research_index.py
           python3 build/validate_research_provenance.py
@@ -119,15 +183,12 @@ jobs:
           python3 build/test_inventory_transitions.py
           python3 build/test_g10_served.py
           python3 build/test_check_deployment.py
-
       - name: Hard Gate G10 served-set scanner (Section 7.1)
         run: python3 build/check_g10_served.py --repo-root .
-
       - name: Assessment completeness drift check
         run: |
           python3 build/test_assessment_completeness.py
           python3 build/generate_assessment_completeness.py --check
-
       - name: Inventory transition ledger (N-23d)
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -157,155 +218,37 @@ jobs:
           fi
           echo "N-23d mode=$MODE base=$BASE head=$HEAD"
           python3 build/inventory_transitions.py --repo-root . --mode "$MODE" --base "$BASE" --head "$HEAD"
-
       - name: Standards monitor tests
         run: python3 scripts/test_standards_monitor.py
-
       - name: Activity-level accountability copy tests
         run: python3 build/test_accountability_copy.py
-
       - name: Decision Record appendix regeneration
         run: python3 build/sync_decision_record_appendix.py --check
-
       - name: Claims-test page matches build_page.py
         run: python3 assess/claims-test/build_page.py --check
-
       - name: Claims-test schema v1.1 compatibility
         run: |
-          python3 -m pip install "jsonschema>=4.0"
           python3 eval/claims-test/test_schema_v1_1.py
           python3 eval/claims-test/test_run_eval_v1_1.py
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "22"
-
-      - name: Install browser test deps for /sources overflow
-        working-directory: tools/relationship-map/tests
-        run: npm ci
-
-      - name: /sources/ mobile overflow (375px)
-        run: node scripts/test_sources_overflow.js
-
-      - name: Page hero padding (12px / 8px)
-        run: node scripts/test_page_hero_padding.js
-
-      - name: Red team PDF threat links
-        run: |
-          python3 -m pip install pypdf pymupdf
-          node scripts/test_redteam_pdf_links.js
-
-      - name: Red team Word, Markdown, and CSV exports
-        run: node scripts/test_redteam_exports.js
-
-      - name: Red team optional per-asset scope boundaries
-        run: |
-          git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
-          python3 -m pip install pypdf pymupdf
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libreoffice-writer
-          npm install --prefix /tmp/axe-core --no-save axe-core
-          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
-          node scripts/test_redteam_assets.js
-
-      - name: Decision Record Self-Managed ownership round trip
-        run: node scripts/test_decision_record.js
-
-      - name: Decision Record appendix and PDF layout
-        run: |
-          python3 -m pip install pypdf pymupdf
-          npm install --prefix /tmp/axe-core --no-save axe-core
-          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
-          node scripts/test_decision_record_appendix.js
-
-      - name: Decision Record sample JSON files
-        run: node scripts/test_decision_record_samples.js
-
-      - name: Red team sample JSON files
-        run: |
-          npm install --prefix /tmp/axe-core --no-save axe-core
-          export AXE_CORE_PATH=/tmp/axe-core/node_modules/axe-core/axe.min.js
-          node scripts/test_redteam_samples.js
-
-      - name: Cross-artifact JSON import guards
-        run: node scripts/test_ct01_import_guards.js
-
-      - name: Phase 2 deployment context transfer (S42)
-        run: node scripts/test_deployment_context_phase2.js
-
-      - name: S27 PR 1 context transfer (schema 1.1)
-        run: node scripts/test_s27_pr1.js
-
-      - name: S27 PR 2 transfer destinations and stale-tab guards
-        run: node scripts/test_s27_pr2.js
-
-      - name: S61 Step 1 tools grouping and context handoff
-        run: node scripts/test_s61_step1.js
-
       - name: S61 Step 2 deployment context schema and parser parity
-        run: |
-          python3 -m pip install "jsonschema>=4.0"
-          python3 scripts/test_deployment_context_schema.py
-
-      - name: S63 trunk-first entry orientation
-        run: |
-          npm install --prefix /tmp/pw-s63 --no-save playwright-core@1.49.1
-          PLAYWRIGHT_CORE_PATH=/tmp/pw-s63/node_modules/playwright-core node scripts/test_s63_trunk_first.js
-
-      - name: Lifecycle Prompt Builder routing copy matches finding routing
-        run: node scripts/check_lifecycle_routing_drift.js
-
+        run: python3 scripts/test_deployment_context_schema.py
       - name: No analytics on /llm/test/
         run: python3 scripts/check_llm_test_no_analytics.py
-
-      - name: OpenCRE crosswalk analytics exclusion (S80)
-        run: |
-          npm install --prefix /tmp/pw-s80 --no-save playwright-core@1.49.1
-          PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s80_opencre_analytics.js
-
-      - name: Site-wide stateful page privacy (S84)
-        run: |
-          PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s84_site_privacy.js
-
-      - name: Retrieval page renders obligation data as text (S74)
-        run: |
-          PLAYWRIGHT_CORE_PATH=/tmp/pw-s80/node_modules/playwright-core node scripts/test_s74_llm_render.js
-
-      - name: HTI-5 delayed instruction page labels (S86)
-        run: |
-          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
-          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core node scripts/test_hti5_date_gates.js
-
-      - name: HTI-5 delayed label is text (S86)
-        run: |
-          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
-          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core S86_TEST=s86_label_renders_as_text node scripts/test_hti5_date_gates.js
-
-      - name: HTI-5 bad delayed manifest still renders (S86)
-        run: |
-          npm install --prefix /tmp/pw-s86 --no-save playwright-core@1.49.1
-          PLAYWRIGHT_CORE_PATH=/tmp/pw-s86/node_modules/playwright-core S86_TEST=s86_bad_manifest_still_renders_list node scripts/test_hti5_date_gates.js
-
       - name: Query-string privacy (S71)
         run: |
           python3 build/test_s71_query_privacy.py
           python3 build/check_s71_query_privacy.py --repo-root .
-
       - name: Site privacy claims and URL-state guards (S84)
         run: |
           python3 build/test_s84_privacy_claims.py
           python3 build/test_s84_guards.py
-
       - name: OpenCRE catalog schema, license gate, and determinism
         run: |
-          python3 -m pip install "jsonschema>=4.0"
           TZ=UTC python3 build/generate_opencre_catalog.py --check
           TZ=America/Los_Angeles python3 build/generate_opencre_catalog.py --check
           python3 build/test_opencre_catalog.py
-
       - name: ROCA to OpenCRE crosswalk schema, validation, and determinism
         run: |
-          python3 -m pip install "jsonschema>=4.0"
           python3 build/build_roca_opencre_crosswalk.py --check
           python3 build/build_roca_opencre_map.py --check
           python3 build/validate_roca_opencre_crosswalk.py
@@ -315,37 +258,16 @@ jobs:
           python3 build/test_s70_opencre_research_page.py
           python3 build/inject_s80_download_metadata.py --check
           python3 build/test_s80_opencre_crosswalk_page.py
-
-      - name: Site tool patterns (S40)
-        run: node scripts/test_site_tool_patterns.js
-
-      - name: Typed search stays off the address bar (S71)
-        run: node scripts/test_s71_query_privacy.js
-
-      - name: Stress Test evaluation mode (S43 / CT-06)
-        run: node scripts/test_s43_ct06_stress.js
-
-      - name: Front-end security regression tests
-        run: node scripts/test_frontend_security.js
-
       - name: Attack inventory
         run: python3 build/verify_attack_inventory.py
-
       - name: ROCA orphan fixture tests
         run: python3 build/test_roca_orphans.py
-
       - name: ROCA orphan report
         run: python3 build/roca_orphans.py
-
-      - name: PDF text cleanup
-        run: node scripts/test_pdf_text.js
-
       - name: Threat-model prompts page Sources text
         run: python3 scripts/test_threat_model_page_sources.py
-
-      - name: Threat-model prompt pack JSON schema and normalizer tests
-        run: node --test tools/prompts/threat-model/tests/*.mjs
-
+      - name: Verify job shards (S85)
+        run: python3 build/test_s85_verify_shards.py
       - name: Regeneration drift gate
         run: |
           python3 build/generate_knowledge_layer.py
@@ -372,19 +294,367 @@ jobs:
             exit 1
           fi
           echo "No drift. Committed artifacts match the generators."
-
       - name: Inventory provenance two-run cleanliness (X-16)
         run: python3 build/check_inventory_drift.py --repo-root .
-
       - name: Threat ID page entries
         run: python3 scripts/check_threat_entries.py
-
       - name: Policy and Standard schemas (S28 Wave B)
         run: |
-          python3 -m pip install "jsonschema>=4.0"
           python3 build/generate_standards.py --check
           python3 build/validate_standards.py --mode release
           python3 build/test_standards.py
+      - name: Persona origin negative fixtures (S73)
+        run: python3 build/test_persona_origin_negative.py
+
+  verify-exports:
+    name: verify-exports
+    runs-on: ubuntu-latest
+    env:
+      AXE_CORE_PATH: /tmp/axe-core/node_modules/axe-core/axe.min.js
+      PLAYWRIGHT_CORE_PATH: /tmp/pw-core/node_modules/playwright-core
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Python cache on develop
+        uses: actions/setup-python@v7
+        if: github.ref == 'refs/heads/develop'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/ci-requirements.txt
+
+      - name: Setup Python on other refs
+        uses: actions/setup-python@v7
+        if: github.ref != 'refs/heads/develop'
+        with:
+          python-version: "3.12"
+
+      - name: Restore pip cache on other refs
+        uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/develop'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-s85-pip-
+
+      - name: Setup Node cache on develop
+        uses: actions/setup-node@v7
+        if: github.ref == 'refs/heads/develop'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/relationship-map/tests/package-lock.json
+
+      - name: Setup Node on other refs
+        uses: actions/setup-node@v7
+        if: github.ref != 'refs/heads/develop'
+        with:
+          node-version: "22"
+
+      - name: Restore npm cache on other refs
+        uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/develop'
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-s85-npm-
+      - uses: actions/cache/restore@v4
+        id: axe-restore
+        with:
+          path: /tmp/axe-core
+          key: ${{ runner.os }}-s85-axe-core-4.14.1
+      - uses: actions/cache/restore@v4
+        id: pw-restore
+        with:
+          path: /tmp/pw-core
+          key: ${{ runner.os }}-s85-playwright-core-1.49.1
+      - name: Install Python packages
+        run: python3 -m pip install -r .github/ci-requirements.txt
+
+      - name: Install browser test deps
+        working-directory: tools/relationship-map/tests
+        run: npm ci
+      - name: Install axe-core
+        run: npm install --prefix /tmp/axe-core --no-save axe-core@4.14.1
+      - name: Install playwright-core
+        run: npm install --prefix /tmp/pw-core --no-save playwright-core@1.49.1
+      - name: Save pip cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
+
+      - name: Save npm cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
+      - name: Save axe cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop' && steps.axe-restore.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/axe-core
+          key: ${{ runner.os }}-s85-axe-core-4.14.1
+      - name: Save Playwright cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop' && steps.pw-restore.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/pw-core
+          key: ${{ runner.os }}-s85-playwright-core-1.49.1
+      - name: /sources/ mobile overflow (375px)
+        run: node scripts/test_sources_overflow.js
+      - name: Page hero padding (12px / 8px)
+        run: node scripts/test_page_hero_padding.js
+      - name: Red team PDF threat links
+        run: node scripts/test_redteam_pdf_links.js
+      - name: Red team Word, Markdown, and CSV exports
+        run: node scripts/test_redteam_exports.js
+      - name: Red team optional per-asset scope boundaries
+        run: |
+          git fetch --no-tags --depth=1 origin develop:refs/remotes/origin/develop
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libreoffice-writer
+          node scripts/test_redteam_assets.js
+      - name: Decision Record Self-Managed ownership round trip
+        run: node scripts/test_decision_record.js
+      - name: Decision Record appendix and PDF layout
+        run: node scripts/test_decision_record_appendix.js
+      - name: Decision Record sample JSON files
+        run: node scripts/test_decision_record_samples.js
+      - name: S27 PR 2 transfer destinations and stale-tab guards
+        run: node scripts/test_s27_pr2.js
+      - name: Lifecycle Prompt Builder routing copy matches finding routing
+        run: node scripts/check_lifecycle_routing_drift.js
+      - name: OpenCRE crosswalk analytics exclusion (S80)
+        run: node scripts/test_s80_opencre_analytics.js
+      - name: Site-wide stateful page privacy (S84)
+        run: node scripts/test_s84_site_privacy.js
+      - name: Retrieval page renders obligation data as text (S74)
+        run: node scripts/test_s74_llm_render.js
+      - name: HTI-5 delayed instruction page labels (S86)
+        run: node scripts/test_hti5_date_gates.js
+      - name: HTI-5 delayed label is text (S86)
+        run: S86_TEST=s86_label_renders_as_text node scripts/test_hti5_date_gates.js
+      - name: HTI-5 bad delayed manifest still renders (S86)
+        run: S86_TEST=s86_bad_manifest_still_renders_list node scripts/test_hti5_date_gates.js
+      - name: Regulations card meta omits empty version and published (S91)
+        run: node scripts/test_s91_regulations_meta.js
+      - name: PDF text cleanup
+        run: node scripts/test_pdf_text.js
+      - name: Threat-model prompt pack JSON schema and normalizer tests
+        run: node --test tools/prompts/threat-model/tests/*.mjs
+
+  verify-browser-a:
+    name: verify-browser-a
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Python cache on develop
+        uses: actions/setup-python@v7
+        if: github.ref == 'refs/heads/develop'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/ci-requirements.txt
+
+      - name: Setup Python on other refs
+        uses: actions/setup-python@v7
+        if: github.ref != 'refs/heads/develop'
+        with:
+          python-version: "3.12"
+
+      - name: Restore pip cache on other refs
+        uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/develop'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-s85-pip-
+
+      - name: Setup Node cache on develop
+        uses: actions/setup-node@v7
+        if: github.ref == 'refs/heads/develop'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/relationship-map/tests/package-lock.json
+
+      - name: Setup Node on other refs
+        uses: actions/setup-node@v7
+        if: github.ref != 'refs/heads/develop'
+        with:
+          node-version: "22"
+
+      - name: Restore npm cache on other refs
+        uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/develop'
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-s85-npm-
+      - name: Install Python packages
+        run: python3 -m pip install -r .github/ci-requirements.txt
+
+      - name: Install browser test deps
+        working-directory: tools/relationship-map/tests
+        run: npm ci
+      - name: Save pip cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
+
+      - name: Save npm cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
+      - name: Phase 2 deployment context transfer (S42)
+        run: node scripts/test_deployment_context_phase2.js
+      - name: S27 PR 1 context transfer (schema 1.1)
+        run: node scripts/test_s27_pr1.js
+      - name: S61 Step 1 tools grouping and context handoff
+        run: node scripts/test_s61_step1.js
+      - name: Site tool patterns (S40)
+        run: node scripts/test_site_tool_patterns.js
+      - name: Front-end security regression tests
+        run: node scripts/test_frontend_security.js
+
+  verify-browser-b:
+    name: verify-browser-b
+    runs-on: ubuntu-latest
+    env:
+      PLAYWRIGHT_CORE_PATH: /tmp/pw-core/node_modules/playwright-core
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Python cache on develop
+        uses: actions/setup-python@v7
+        if: github.ref == 'refs/heads/develop'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/ci-requirements.txt
+
+      - name: Setup Python on other refs
+        uses: actions/setup-python@v7
+        if: github.ref != 'refs/heads/develop'
+        with:
+          python-version: "3.12"
+
+      - name: Restore pip cache on other refs
+        uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/develop'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
+          restore-keys: |
+            ${{ runner.os }}-s85-pip-
+
+      - name: Setup Node cache on develop
+        uses: actions/setup-node@v7
+        if: github.ref == 'refs/heads/develop'
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tools/relationship-map/tests/package-lock.json
+
+      - name: Setup Node on other refs
+        uses: actions/setup-node@v7
+        if: github.ref != 'refs/heads/develop'
+        with:
+          node-version: "22"
+
+      - name: Restore npm cache on other refs
+        uses: actions/cache/restore@v4
+        if: github.ref != 'refs/heads/develop'
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-s85-npm-
+      - uses: actions/cache/restore@v4
+        id: pw-restore
+        with:
+          path: /tmp/pw-core
+          key: ${{ runner.os }}-s85-playwright-core-1.49.1
+      - name: Install Python packages
+        run: python3 -m pip install -r .github/ci-requirements.txt
+
+      - name: Install browser test deps
+        working-directory: tools/relationship-map/tests
+        run: npm ci
+      - name: Install playwright-core
+        run: npm install --prefix /tmp/pw-core --no-save playwright-core@1.49.1
+      - name: Save pip cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-s85-pip-${{ hashFiles('.github/ci-requirements.txt') }}
+
+      - name: Save npm cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop'
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-s85-npm-${{ hashFiles('tools/relationship-map/tests/package-lock.json') }}
+      - name: Save Playwright cache on develop
+        uses: actions/cache/save@v4
+        if: github.ref == 'refs/heads/develop' && steps.pw-restore.outputs.cache-hit != 'true'
+        with:
+          path: /tmp/pw-core
+          key: ${{ runner.os }}-s85-playwright-core-1.49.1
+      - name: Red team sample JSON files
+        run: node scripts/test_redteam_samples.js
+      - name: Cross-artifact JSON import guards
+        run: node scripts/test_ct01_import_guards.js
+      - name: S63 trunk-first entry orientation
+        run: node scripts/test_s63_trunk_first.js
+      - name: Typed search stays off the address bar (S71)
+        run: node scripts/test_s71_query_privacy.js
+      - name: Stress Test evaluation mode (S43 / CT-06)
+        run: node scripts/test_s43_ct06_stress.js
+      - name: Relationship Map persona origin details (S73)
+        run: node scripts/test_s73_origin_details.js
+      - name: Relationship Map details at a glance (S92)
+        run: node scripts/test_s92_glance_details.js
+
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    needs: [verify-data, verify-exports, verify-browser-a, verify-browser-b]
+    if: ${{ always() }}
+    steps:
+      - name: Require every verify job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          results = json.loads(os.environ["RESULTS"])
+          expected = ["verify-data", "verify-exports", "verify-browser-a", "verify-browser-b"]
+          bad = []
+          if not isinstance(results, dict):
+              print("needs JSON is not an object")
+              sys.exit(1)
+          for name in expected:
+              result = results.get(name, {}).get("result", "missing")
+              print(name, result)
+              if result != "success":
+                  bad.append(name)
+          extra = sorted(set(results) - set(expected))
+          if extra:
+              print("unexpected shards:", extra)
+              bad.extend(extra)
+          sys.exit(1 if bad else 0)
+          PY
 
   threat-model:
     runs-on: ubuntu-latest
@@ -429,6 +699,8 @@ jobs:
         run: |
           git fetch --depth=1 origin develop
           python3 build/generate_pqc_tiers.py --check --baseline-rev origin/develop
+      - name: PQC baseline identifier regression tests
+        run: python3 build/test_pqc_baseline_ids.py
 
       - name: PQC guide static generation
         run: |

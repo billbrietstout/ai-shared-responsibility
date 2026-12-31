@@ -757,6 +757,20 @@ class TestX15CIWiring(unittest.TestCase):
         self.assertIn("inventory_transitions.py", text)
         self.assertIn("verify_pages.py", text)
         self.assertIn("generate_knowledge_layer.py", text)
+        import check_s72_tool_changelogs as s72  # noqa: E402
+        bodies = s72.github_job_bodies(text)
+        data = bodies["verify-data"]
+        self.assertIn("fetch-depth: 0", data)
+        self.assertIn("check_g10_served.py", data)
+        self.assertIn("test_n23_inputs.py", data)
+        self.assertIn("test_inventory_transitions.py", data)
+        self.assertIn("test_g10_served.py", data)
+        self.assertIn("test_check_deployment.py", data)
+        self.assertIn("validate_research_index.py", data)
+        self.assertIn("inventory_transitions.py", data)
+        self.assertIn("verify_pages.py", data)
+        self.assertIn("generate_knowledge_layer.py", data)
+        self.assertIn("Inventory transition ledger (N-23d)", data)
 
 
 class TestX16Drift(unittest.TestCase):

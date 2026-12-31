@@ -203,6 +203,18 @@
     });
   }
 
+  function externalRel(url) {
+    try {
+      const parsed = new URL(String(url), window.location.href);
+      const external = (parsed.protocol === "http:" || parsed.protocol === "https:") &&
+        !["aisharedresponsibility.com", "www.aisharedresponsibility.com"]
+          .includes(parsed.hostname.toLowerCase());
+      return external ? "noopener noreferrer" : "noopener";
+    } catch (error) {
+      return "noopener";
+    }
+  }
+
   function renderMappingTags(mappings, escHtml) {
     return readerEntries(mappings)
       .flatMap(([k, v]) =>
@@ -211,7 +223,7 @@
           if (linkable) {
             return (
               `<a class="mapping-tag mapping-tag--linked" href="${escHtml(seg.url)}" ` +
-              `target="_blank" rel="noopener">${escHtml(seg.text)}</a>`
+              `target="_blank" rel="${externalRel(seg.url)}">${escHtml(seg.text)}</a>`
             );
           }
           return `<span class="mapping-tag">${escHtml(seg.text)}</span>`;
@@ -230,7 +242,7 @@
             if (linkable) {
               return (
                 `<a class="mapping-tag mapping-tag--linked" href="${escHtml(seg.url)}" ` +
-                `target="_blank" rel="noopener">${escHtml(seg.text)}</a>`
+                `target="_blank" rel="${externalRel(seg.url)}">${escHtml(seg.text)}</a>`
               );
             }
             return escHtml(seg.text);

@@ -26,7 +26,7 @@ JSON_REL = "export/roca-opencre-crosswalk.json"
 CSV_REL = "export/roca-opencre-crosswalk.csv"
 EXPERIMENT_REL = "export/roca-opencre-retrieval-experiment.json"
 EXPERIMENT_SHA256 = "4bb5b03483c2fdc18f0884f53ef16e8e31548f06635bd546e839681d159026a2"
-JSON_SHA256 = "0f2ada55f8dcd0293670d3c8d7d5853ae4d21f07e3b4d2f16424350503c339af"
+JSON_SHA256 = "9dcdf1d453d555fd11eb588adea42a24b08d6fb12c4cda3c4cdcba5ea836c5cd"
 HELD_QUEUE_SHA256 = "58f00c0219a72545951a6c6ade87c1946fd96a82e33275213ab485bfab481d60"
 PRIVATE_PATHS = ("/" + "opt/", "/" + "cursor/", "/" + "workspace/")
 HOOKS = (
@@ -143,11 +143,12 @@ def main() -> int:
             'type="application/ld+json"' in lower
             or 'src="/shared/components.js"' in tag
             or 'src="/shared/url-state.js' in tag
+            or 'src="/eval/opencre-crosswalk/scroll-hints.js?v=s76-1"' in tag
         ):
             allowed_scripts += 1
         else:
             check("M1: unexpected script", False, tag)
-    check("M1: only JSON-LD, url-state, and shared components script", allowed_scripts == 3, str(scripts))
+    check("M1: only JSON-LD, url-state, shared components, and scroll-hints script", allowed_scripts == 4, str(scripts))
     hrefs = re.findall(r'href="([^"]*)"', page)
     check("M1: no query-string hrefs", all("?" not in href for href in hrefs), str([h for h in hrefs if "?" in h]))
     check("M1: page has no G10 field", G10_NAME not in page)

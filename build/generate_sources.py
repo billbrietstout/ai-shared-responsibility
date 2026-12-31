@@ -20,6 +20,8 @@ import re
 import sys
 from datetime import date
 
+from s87_external_link_utils import rel_attribute_for_href
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://aisharedresponsibility.com"
 
@@ -404,7 +406,8 @@ def render_html(entries: list[dict]) -> str:
             title = html.escape(e["title"])
             if e.get("url"):
                 doc = (
-                    f'<a href="{html.escape(e["url"])}" target="_blank" rel="noopener">'
+                    f'<a href="{html.escape(e["url"])}" target="_blank"'
+                    f'{rel_attribute_for_href(e["url"], "noopener")}>'
                     f"{title}</a>"
                 )
             else:

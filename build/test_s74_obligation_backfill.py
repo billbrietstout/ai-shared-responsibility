@@ -13,8 +13,12 @@ import copy
 import csv
 import json
 import os
+import re
 import sys
+from urllib.parse import parse_qsl, urlsplit
 import unittest
+
+from jsonschema import Draft202012Validator, FormatChecker
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -23,6 +27,7 @@ if HERE not in sys.path:
 
 from obligation_kind import SUPERSEDED_MARKER, requirement_lifecycle_marker  # noqa: E402
 from roca_opencre_lib import obligation_display_override  # noqa: E402
+import generate_threat_entries as threat_entries  # noqa: E402
 
 # The 84 hierarchy rows that were citation-only (title equaled citation)
 # before S74. A later edit that sets any of these titles back to the
@@ -133,6 +138,22 @@ SP800_171_SUPERSEDED_IDS = (
 )
 
 BRACKET = "[" + SUPERSEDED_MARKER + "]"
+ALLOWED_REQUIREMENT_FIELDS = {
+    "citation",
+    "citation_match",
+    "id",
+    "instrument",
+    "lifecycle_state",
+    "moral_profile",
+    "source_note",
+    "srf_layers",
+    "summary",
+    "title",
+    "url",
+    "verified_on",
+}
+TRACKING_QUERY_KEYS = {"fbclid", "gclid", "mc_cid", "mc_eid"}
+HTML_TAG_RE = re.compile(r"<\s*/?\s*[A-Za-z][^>]*>")
 
 
 def load_json(rel: str):
@@ -143,6 +164,74 @@ def load_json(rel: str):
 def load_text(rel: str) -> str:
     with open(os.path.join(ROOT, rel), encoding="utf-8") as fh:
         return fh.read()
+
+
+def requirement_field_errors(requirements) -> list[str]:
+    errors = []
+    seen = set()
+    if not isinstance(requirements, list):
+        return ["requirements:not-list"]
+    for index, row in enumerate(requirements):
+        label = f"requirements[{index}]"
+        if not isinstance(row, dict):
+            errors.append(label + ":not-object")
+            continue
+        extra = sorted(set(row) - ALLOWED_REQUIREMENT_FIELDS)
+        if extra:
+            errors.append(label + ":extra-fields:" + ",".join(extra))
+        rid = row.get("id")
+        if not isinstance(rid, str) or not rid.strip():
+            errors.append(label + ":empty-id")
+        elif rid.strip() in seen:
+            errors.append(label + ":duplicate-id:" + rid.strip())
+        else:
+            seen.add(rid.strip())
+        for field in ("title", "summary"):
+            value = row.get(field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(label + ":empty-" + field)
+        url = row.get("url")
+        try:
+            parsed = urlsplit(url) if isinstance(url, str) else None
+        except ValueError:
+            parsed = None
+        tracking = (
+            any(
+                key.lower().startswith("utm_")
+                or key.lower() in TRACKING_QUERY_KEYS
+                for key, _value in parse_qsl(parsed.query, keep_blank_values=True)
+            )
+            if parsed
+            else False
+        )
+        if (
+            not parsed
+            or parsed.scheme.lower() != "https"
+            or not parsed.netloc
+            or parsed.username is not None
+            or parsed.password is not None
+            or tracking
+        ):
+            errors.append(label + ":unsafe-url")
+
+        def string_values(value):
+            if isinstance(value, str):
+                yield value
+            elif isinstance(value, dict):
+                for child in value.values():
+                    yield from string_values(child)
+            elif isinstance(value, list):
+                for child in value:
+                    yield from string_values(child)
+
+        if any(HTML_TAG_RE.search(value) for value in string_values(row)):
+            errors.append(label + ":html-markup")
+    return errors
+
+
+def regulations_schema_errors(data, schema) -> list[str]:
+    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+    return [error.message for error in validator.iter_errors(data)]
 
 
 def citation_only_ids(requirements) -> list[str]:
@@ -363,6 +452,115 @@ class S74ObligationBackfillTest(unittest.TestCase):
         self.assertNotIn("\u2013", SUPERSEDED_MARKER)
         self.assertNotIn("\u2014", BRACKET)
         self.assertNotIn("\u2013", BRACKET)
+
+    def test_s74_requirement_fields_are_safe(self):
+        path = os.path.join(ROOT, "data", "moral-regulatory-hierarchy.json")
+        self.assertTrue(os.path.isfile(path), "data/moral-regulatory-hierarchy.json is missing")
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        errors = requirement_field_errors(data.get("requirements"))
+        self.assertEqual(errors, [], "unsafe requirement fields: " + ", ".join(errors[:12]))
+
+    def test_s74_requirement_field_mutations_are_rejected(self):
+        original = copy.deepcopy(self.requirements)
+        mutations = []
+        for name, mutation in (
+            ("javascript", lambda row: row.__setitem__("url", "javascript:void(0)")),
+            ("http", lambda row: row.__setitem__("url", "http://example.test/a")),
+            ("credentials", lambda row: row.__setitem__("url", "https://user:pass@example.test/a")),
+            ("tracking", lambda row: row.__setitem__("url", "https://example.test/a?utm_source=fixture")),
+            ("html", lambda row: row.__setitem__("title", "<b>unsafe</b>")),
+            ("html-summary", lambda row: row.__setitem__("summary", "unsafe <script>alert(1)</script>")),
+            ("extra", lambda row: row.__setitem__("extra_field", "unexpected")),
+            ("empty-title", lambda row: row.__setitem__("title", "  ")),
+            ("empty-summary", lambda row: row.__setitem__("summary", "  ")),
+        ):
+            changed = copy.deepcopy(original)
+            mutation(changed[0])
+            mutations.append((name, changed))
+        duplicate = copy.deepcopy(original)
+        duplicate[1]["id"] = duplicate[0]["id"]
+        mutations.append(("duplicate", duplicate))
+        for name, changed in mutations:
+            with self.subTest(name=name):
+                self.assertTrue(requirement_field_errors(changed), name)
+
+    def test_s74_link_generators_reject_non_https_external_urls(self):
+        self.assertTrue(threat_entries.is_safe_href("https://example.test/source"))
+        self.assertTrue(threat_entries.is_safe_href("/regulations/"))
+        self.assertFalse(threat_entries.is_safe_href("http://example.test/source"))
+        self.assertFalse(threat_entries.is_safe_href("javascript:void(0)"))
+        self.assertFalse(threat_entries.is_safe_href("//example.test/source"))
+        self.assertFalse(threat_entries.is_safe_href("https://user:pass@example.test/source"))
+
+    def test_s74_threat_generator_rejects_unsafe_obligation_urls(self):
+        context = {
+            "requirements": {
+                "fixture-requirement": {
+                    "id": "fixture-requirement",
+                    "url": "https://example.test/obligation",
+                    "instrument": "fixture-instrument",
+                    "citation": "Section 1",
+                    "title": "Fixture obligation",
+                }
+            },
+            "regulations": {
+                "fixture-instrument": {
+                    "short": "Fixture law",
+                    "source_kind": "binding",
+                }
+            },
+        }
+        record = {"id": "fixture-risk"}
+        link = {
+            "requirement": "fixture-requirement",
+            "basis": "official_text",
+        }
+        self.assertIn(
+            "https://example.test/obligation",
+            threat_entries.obligation_line(record, link, context),
+        )
+        for unsafe in (
+            "javascript:void(0)",
+            "http://example.test/obligation",
+            "//example.test/obligation",
+            "https://user:pass@example.test/obligation",
+        ):
+            with self.subTest(url=unsafe):
+                context["requirements"]["fixture-requirement"]["url"] = unsafe
+                with self.assertRaises(SystemExit):
+                    threat_entries.obligation_line(record, link, context)
+
+    def test_regulations_dataset_version_and_fields_validate(self):
+        data = load_json("data/regulations.json")
+        schema = load_json("schemas/regulations.schema.json")
+        Draft202012Validator.check_schema(schema)
+        self.assertEqual(regulations_schema_errors(data, schema), [])
+
+        bad_version = copy.deepcopy(data)
+        bad_version["dataset_version"] = "one"
+        self.assertTrue(regulations_schema_errors(bad_version, schema))
+
+        for field, value in (
+            ("published", "2018/11"),
+            ("verification_status", "maybe"),
+            ("last_verified", "Dec 29"),
+        ):
+            changed = copy.deepcopy(data)
+            changed["items"][0][field] = value
+            with self.subTest(field=field):
+                self.assertTrue(regulations_schema_errors(changed, schema))
+
+    def test_regulations_changelog_records_machinery_verifier(self):
+        data = load_json("data/regulations.json")
+        matches = [
+            row.get("summary", "")
+            for row in data.get("changelog", [])
+            if row.get("date") == "2026-12-29"
+            and "eu-machinery-regulation" in row.get("summary", "")
+        ]
+        self.assertTrue(matches)
+        self.assertTrue(any("verified by Research Lead" in row for row in matches))
 
 
 if __name__ == "__main__":

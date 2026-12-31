@@ -1,7 +1,7 @@
 {
  "description": "Machine-readable data index for aisharedresponsibility.com. All files are static JSON served from /data/. Framework concepts (layers, personas, operating models) are defined in the CoSAI AI Shared Responsibility Framework v1.0.",
  "framework_reference": "https://aisharedresponsibility.com/framework/",
- "updated": "2026-12-27",
+ "updated": "2026-12-29",
  "transfer_schemas": [
   {
    "schema_url": "https://aisharedresponsibility.com/schemas/deployment-context.schema.json",
@@ -49,7 +49,7 @@
   {
    "file": "personas.json",
    "url": "https://aisharedresponsibility.com/data/personas.json",
-   "description": "The eight SRF personas: AI System Users, AI System Governance, Data Provider, Application Developer, Agentic Platform & Framework Providers, AI Model Serving, AI Platform Provider, AI Model Provider. Also declares sector_specializations (for example clinical-ai-governance) that specialize a canonical persona; every accountable_persona value in a control file resolves to one of these records.",
+   "description": "The eight official SRF personas, plus two site extension personas (sovereign-participant-node and consortium-core-coordinator): AI System Users, AI System Governance, Data Provider, Application Developer, Agentic Platform & Framework Providers, AI Model Serving, AI Platform Provider, AI Model Provider. Also declares four site-defined sector_specializations (for example clinical-ai-governance) that specialize a canonical persona; these names are defined by this site and are not CoSAI SRF personas; every accountable_persona value in a control file resolves to one of these records.",
    "schema_keys": [
     "id",
     "name",
@@ -58,9 +58,10 @@
     "audiences",
     "description",
     "responsibilities",
+    "origin_class",
     "sector_specializations"
    ],
-   "record_count": 8,
+   "record_count": 10,
    "specialization_count": 4,
    "related_page": "https://aisharedresponsibility.com/personas/"
   },
@@ -113,6 +114,7 @@
    "url": "https://aisharedresponsibility.com/data/regulations.json",
    "description": "AI regulations and standards mapped to SRF layers and business verticals. Shared catalog: sector instruments apply to one vertical; cited cross-cutting instruments list the verticals that map them; uncited horizontal instruments may list all six. Includes EU AI Act, NIST AI RMF, ISO 42001, OECD AI Principles, national reference instruments (UK/China/Singapore/Canada/Japan/Australia/Korea/Brazil/India), SEC/OCC/FINRA finance anchors, California AB 2013, and sector instruments. Each item carries jurisdiction, optional mapping_key, depth, applicable_verticals, and source_kind (binding, voluntary_standard, or catalog). depth full means the text was read against the primary source, so the item records last_verified; depth reference means it carries verification_status instead. lifecycle is absent for an instrument in force and set to draft or rescinded otherwise, and a rescinded item names its replacement in superseded_by.",
    "schema_keys": [
+    "dataset_version",
     "updated",
     "stale_threshold_days",
     "items",
@@ -125,6 +127,7 @@
     "vertical_scope_note",
     "version_note",
     "srf_layers",
+    "published",
     "verification_status",
     "last_verified",
     "review_interval_days",

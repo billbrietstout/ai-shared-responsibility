@@ -12,6 +12,8 @@ import json
 import os
 import re
 
+from s87_external_link_utils import rel_attribute_for_href
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGULATIONS_PATH = os.path.join(ROOT, "data", "regulations.json")
 PINPOINTS_PATH = os.path.join(ROOT, "data", "regulation-pinpoints.json")
@@ -320,7 +322,7 @@ def format_html_items(
         if url:
             items.append(
                 f'<a class="mapping-tag mapping-tag--linked" href="{esc_html(url)}" '
-                f'target="_blank" rel="noopener">{text}</a>'
+                f'target="_blank"{rel_attribute_for_href(url, "noopener")}>{text}</a>'
             )
         else:
             items.append(f'<span class="mapping-tag">{text}</span>')

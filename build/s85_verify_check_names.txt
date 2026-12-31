@@ -1,0 +1,75 @@
+# Pre-S85 named check steps from develop's verify job, in original order.
+# Setup steps (checkout, Python, Node, package installs) are not checks.
+Structural check (generator --check)
+Threat ID source blocks
+Capability registry and discovery index
+NIST SP 2400-101 page freshness
+Knowledge layer integrity
+Finding routing reference checks
+Page metadata and chunk markers
+Tool changelog pages (S72)
+Favicon and Open Graph metadata
+Regulation citation format tests
+ONC HTI-5 live healthcare mapping tests
+HTI-5 delayed instruction date gates (S86)
+Pending effective-date instruments are not current obligations (S86)
+HTI-5 removed-obligation hold
+S74 obligation backfill and superseded markers
+Sector control source hygiene (S28 D5)
+Sources catalog tests
+COSO and COBIT framework references
+Research provenance registry (S24 / S44)
+Hard Gate G10 served-set scanner (Section 7.1)
+Assessment completeness drift check
+Inventory transition ledger (N-23d)
+Standards monitor tests
+Activity-level accountability copy tests
+Decision Record appendix regeneration
+Claims-test page matches build_page.py
+Claims-test schema v1.1 compatibility
+/sources/ mobile overflow (375px)
+Page hero padding (12px / 8px)
+Red team PDF threat links
+Red team Word, Markdown, and CSV exports
+Red team optional per-asset scope boundaries
+Decision Record Self-Managed ownership round trip
+Decision Record appendix and PDF layout
+Decision Record sample JSON files
+Red team sample JSON files
+Cross-artifact JSON import guards
+Phase 2 deployment context transfer (S42)
+S27 PR 1 context transfer (schema 1.1)
+S27 PR 2 transfer destinations and stale-tab guards
+S61 Step 1 tools grouping and context handoff
+S61 Step 2 deployment context schema and parser parity
+S63 trunk-first entry orientation
+Lifecycle Prompt Builder routing copy matches finding routing
+No analytics on /llm/test/
+OpenCRE crosswalk analytics exclusion (S80)
+Site-wide stateful page privacy (S84)
+Retrieval page renders obligation data as text (S74)
+HTI-5 delayed instruction page labels (S86)
+HTI-5 delayed label is text (S86)
+HTI-5 bad delayed manifest still renders (S86)
+Regulations card meta omits empty version and published (S91)
+Query-string privacy (S71)
+Site privacy claims and URL-state guards (S84)
+OpenCRE catalog schema, license gate, and determinism
+ROCA to OpenCRE crosswalk schema, validation, and determinism
+Site tool patterns (S40)
+Typed search stays off the address bar (S71)
+Stress Test evaluation mode (S43 / CT-06)
+Front-end security regression tests
+Attack inventory
+ROCA orphan fixture tests
+ROCA orphan report
+PDF text cleanup
+Threat-model prompts page Sources text
+Threat-model prompt pack JSON schema and normalizer tests
+Regeneration drift gate
+Inventory provenance two-run cleanliness (X-16)
+Threat ID page entries
+Policy and Standard schemas (S28 Wave B)
+Persona origin negative fixtures (S73)
+Relationship Map persona origin details (S73)
+Relationship Map details at a glance (S92)

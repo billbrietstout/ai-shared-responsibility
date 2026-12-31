@@ -28,6 +28,14 @@ FAIL = 0
 PASS = 0
 FIXTURE_REL = "build/fixtures/s75-wave2/approved-package.json"
 MAPPINGS_REL = "data/roca-opencre-mappings.json"
+APPROVED_CANDIDATE_SHA256 = {
+    "B1": "0da730311598b8f955c5ee3a93305f0f147b361114af80071ce522073f9c1128",
+    "B2": "ed0e9b502e10edff6b6e799977fda61a6b9a9623fb8191333a34d406a9d48524",
+    "B3": "347f6442cd32b188dc3be53da0615773504706af068552fb494bf064c5a510e7",
+    "B4": "e774fd204d8f95188dbed948a4a47aae5cbcf07a9d1769721967e863deb64b8b",
+    "B5": "8647ed5ac3d1f37b0687a104407f847c7eab0f8842be97b3b581692494b62189",
+    "B6": "9d82b191b16160fefa581d4d6a0f97a085c0351bd21d0877b55e6fda1b55968e",
+}
 PROTECTED_MAPPING = (
     "cre_id",
     "relation_type",
@@ -120,7 +128,17 @@ def main() -> int:
     for cand in fixture["candidates"]:
         rel = "build/fixtures/s75-wave2/" + cand["file"]
         got = sha256_file(rel)
-        check("candidate SHA-256 " + cand["batch"], got == cand["sha256"], got)
+        expected_sha = APPROVED_CANDIDATE_SHA256.get(cand["batch"])
+        check(
+            "candidate file SHA-256 " + cand["batch"],
+            expected_sha is not None and got == expected_sha,
+            got,
+        )
+        check(
+            "stored candidate SHA-256 " + cand["batch"],
+            expected_sha is not None and cand.get("sha256") == expected_sha,
+            str(cand.get("sha256")),
+        )
         batch_rows = extract_batch_decisions(rel, wave1_set)
         check(
             "candidate " + cand["batch"] + " decision count",
