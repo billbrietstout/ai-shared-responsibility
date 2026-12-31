@@ -70,7 +70,8 @@
       .filter-btn .count {
         float: right;
         font-size: 0.7rem;
-        opacity: 0.6;
+        opacity: 1;
+        color: inherit;
         font-weight: 400;
         margin-top: 2px;
       }
@@ -207,6 +208,36 @@
         line-height: 1.4;
       }
       .control-card__permalink:hover { color: var(--cosai-blue); border-color: var(--cosai-blue); }
+      @media (max-width: 390px) {
+        .control-card__head {
+          flex-wrap: wrap;
+        }
+        .control-card__badges {
+          flex-direction: row;
+          flex-wrap: wrap;
+          width: 100%;
+        }
+        .control-card__title-area {
+          flex: 1 1 100%;
+        }
+        .control-card .card-expand {
+          flex: 1 1 100%;
+          min-height: 44px;
+          justify-content: center;
+          align-self: stretch;
+        }
+        .control-card__id {
+          display: flex;
+          flex-wrap: nowrap;
+          align-items: center;
+          gap: var(--sp-2);
+        }
+        .control-card__permalink {
+          flex-shrink: 0;
+          white-space: nowrap;
+          margin-left: auto;
+        }
+      }
 
       /* ── Control detail ───────────────────────────────────────────── */
       .control-detail {
@@ -405,7 +436,7 @@
     <main id="main" class="page-body controls-browser" data-llm="healthcare-controls-browser">
 
       <!-- Status notice -->
-      <div role="note" style="background:var(--dm-bg-fffbeb);border:1px solid var(--dm-bd-fbbf24);border-radius:10px;padding:14px 20px;margin-top:24px;font-size:0.875rem;color:var(--dm-fg-78350f);line-height:1.55;">
+      <div role="note" class="hc-notice hc-notice--warn" style="background:var(--dm-bg-fffbeb);border:1px solid var(--dm-bd-fbbf24);border-radius:10px;padding:14px 20px;margin-top:24px;margin-bottom:12px;font-size:0.875rem;color:var(--dm-fg-78350f);line-height:1.55;">
         <strong style="color:var(--dm-fg-92400e);">Experimental schema.</strong> This vertical is a proposed
         extension of the CoSAI Shared Responsibility Framework, developed independently to
         demonstrate the approach. It is not part of CoSAI SRF v1.0 and has not been endorsed

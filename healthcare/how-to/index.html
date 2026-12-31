@@ -137,6 +137,27 @@
       .step-card__body {
         padding: var(--sp-6) var(--sp-8);
       }
+      .step-table-scroll {
+        overflow-x: auto;
+        max-width: 100%;
+        margin-bottom: var(--sp-4);
+        -webkit-overflow-scrolling: touch;
+      }
+      .step-table-scroll .decision-table {
+        width: max-content;
+        min-width: 100%;
+      }
+      .step-table-scroll:focus,
+      .step-table-scroll:focus-visible,
+      .code-block:focus,
+      .code-block:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      @media (max-width: 390px) {
+        .step-card__header { padding: var(--sp-4); }
+        .step-card__body { padding: var(--sp-4); }
+      }
       .step-card__body p {
         font-size: var(--text-sm);
         color: var(--slate-600);
@@ -220,7 +241,7 @@
       .code-block .kw { color: #7dd3fc; }
       .code-block .str { color: #86efac; }
       .code-block .num { color: var(--dm-fg-fb923c); }
-      .code-block .comment { color: var(--dm-fg-64748b); }
+      .code-block .comment { color: #b6c4d4; }
 
       /* ── Section label ────────────────────────────────────────────── */
       .section-label {
@@ -424,8 +445,9 @@
             This drives which controls apply at full rigor and which at reduced rigor.
           </p>
 
+          <div class="step-table-scroll" tabindex="0" role="region" aria-labelledby="howto-table-classify">
           <table class="decision-table">
-              <caption>Classification / Criteria / Controls at full rigor</caption>
+              <caption id="howto-table-classify">Classification / Criteria / Controls at full rigor</caption>
 
             <thead>
               <tr>
@@ -457,6 +479,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
 
           <p>
             <strong>EU AI Act parallel.</strong> If the system will be used in the EU, classify it
@@ -491,8 +514,9 @@
             drop 8 of the 41 controls, while Agent-Clinical deployments carry all 41.
           </p>
 
+          <div class="step-table-scroll" tabindex="0" role="region" aria-labelledby="howto-table-model">
           <table class="decision-table">
-              <caption>Operating model / Description / Largest accountability surface</caption>
+              <caption id="howto-table-model">Operating model / Description / Largest accountability surface</caption>
 
             <thead>
               <tr>
@@ -524,6 +548,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
 
           <div class="warn-callout">
             Agent-Clinical deployments require all controls from SRF-L3-PMS-003 (agentic task boundary enforcement) and SRF-L4-DEV-001 (SMART on FHIR scoped authorization) to be active before go-live. These are the two most common gap controls for healthcare organizations deploying LLM-based clinical agents for the first time.
@@ -609,8 +634,9 @@
             approve final values.
           </p>
 
+          <div class="step-table-scroll" tabindex="0" role="region" aria-labelledby="howto-table-tier">
           <table class="decision-table">
-              <caption>Parameter / Class I (Low risk) / Class II (Moderate) / Class III (High risk)</caption>
+              <caption id="howto-table-tier">Parameter / Class I (Low risk) / Class II (Moderate) / Class III (High risk)</caption>
 
             <thead>
               <tr>
@@ -677,6 +703,7 @@
               </tr>
             </tbody>
           </table>
+          </div>
 
           <p>
             <strong>Zero-tolerance and verification controls carry fixed values.</strong> The 31 controls
@@ -712,8 +739,9 @@
 
           <p><strong>Primary FHIR resources used in this schema:</strong></p>
 
+          <div class="step-table-scroll" tabindex="0" role="region" aria-labelledby="howto-table-fhir">
           <table class="decision-table">
-              <caption>FHIR resource / Used for / Key layers</caption>
+              <caption id="howto-table-fhir">FHIR resource / Used for / Key layers</caption>
 
             <thead>
               <tr>
@@ -765,12 +793,13 @@
               </tr>
             </tbody>
           </table>
+          </div>
 
           <p>
             <strong>Example: AuditEvent for an AI recommendation override (SRF-L3-PMS-001)</strong>
           </p>
 
-          <div class="code-block">
+          <div class="code-block" tabindex="0" role="region" aria-label="Example FHIR AuditEvent for an AI recommendation override">
 <span class="comment">// FHIR R4 AuditEvent: clinician override of AI recommendation</span>
 {
   <span class="kw">"resourceType"</span>: <span class="str">"AuditEvent"</span>,
@@ -823,8 +852,9 @@
       <!-- Quick reference -->
       <p class="section-label">Quick reference: controls by regulatory obligation</p>
 
-      <table class="decision-table" style="margin-bottom:var(--sp-12)">
-              <caption>Regulatory obligation / Primary controls / Evidence resource</caption>
+      <div class="step-table-scroll" tabindex="0" role="region" aria-labelledby="howto-table-regs" style="margin-bottom:var(--sp-12)">
+      <table class="decision-table">
+              <caption id="howto-table-regs">Regulatory obligation / Primary controls / Evidence resource</caption>
 
         <thead>
           <tr>
@@ -881,6 +911,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
     </main>
 
