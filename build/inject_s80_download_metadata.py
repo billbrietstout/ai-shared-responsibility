@@ -17,23 +17,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ROOT = os.path.dirname(HERE)
 PAGE_REL = os.path.join("eval", "opencre-crosswalk", "index.html")
 
-# Approved baseline at dataset 1.2.0. Compare only; do not copy into HTML.
+# Approved baseline at dataset 1.3.0. Compare only; do not copy into HTML.
 BASELINE = {
     "export/roca-opencre-crosswalk.json": (
-        1374066,
-        "9dcdf1d453d555fd11eb588adea42a24b08d6fb12c4cda3c4cdcba5ea836c5cd",
+        2457647,
+        "812a6917c7125fd9471bdd326c24290657c0833de915ff48ef2000a390885338",
     ),
     "export/roca-opencre-crosswalk.csv": (
-        180178,
-        "e823d539fa9e66c72b57fde21c8cf45d10ebd4bf91ced2924dabd86de21d540d",
+        191424,
+        "f56870cedac398ab9b895a56a631043e0907d3e6fc981eba43fc6e7034d6be60",
     ),
     "export/roca-opencre-retrieval-experiment.json": (
         38453,
         "4bb5b03483c2fdc18f0884f53ef16e8e31548f06635bd546e839681d159026a2",
     ),
     "data/roca-opencre-mappings.json": (
-        591167,
-        "7b48691d174ddf1f1cdab9dd6a993aa75a5080c21e8a0a751dac3abdbaba6234",
+        599681,
+        "c1b716fb53ca2bfb57eca42248061fe2c69dea29b7c3d0b213e837e804081886",
     ),
     "export/opencre-compact.json": (
         110847,

@@ -4510,7 +4510,8 @@ async function testS81OpenCre(browser, base) {
   check("A03 SRF-COM-L1-003 uses narrower for 755-340", /755-340 AI management system/.test(narrowerText) && /Narrower/.test(narrowerText) && facts.comL1003.mappings.some((row) => row.cre_id === "755-340" && row.relation_type === "narrower"), narrowerText.slice(0, 400));
   await narrowerPage.close();
 
-  const noFitPage = await openPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L5-005&view=list");
+  const noFitLiveQuery = "?type=control&node=common:SRF-COM-L5-005&view=list";
+  const noFitPage = await openPage(browser, base, 1280, 800, noFitLiveQuery);
   const noFitUi = await noFitPage.evaluate(() => {
     const slot = (document.querySelector('#chain-board [data-column="control"] .chain-card__opencre') || {}).textContent || "";
     const details = (document.querySelector("#details-chain .details-opencre") || { innerText: "" }).innerText;
@@ -4544,13 +4545,13 @@ async function testS81OpenCre(browser, base) {
   check("A04 pending review is awaiting review with no verified link", /Awaiting review/.test(pendingUi.slot) && /has not yet been reviewed/.test(pendingUi.details), JSON.stringify(pendingUi));
   await pendingPage.close();
 
-  const heldRootPage = await openPage(browser, base, 1280, 800, pendingLiveQuery);
+  const heldRootPage = await openPage(browser, base, 1280, 800, noFitLiveQuery);
   await heldRootPage.$eval("#opencre-verified-filter", (el) => el.click());
   await sleep(400);
   const held = await heldRootPage.evaluate(() => ({
-    root: document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]') != null,
+    root: document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:common:SRF-COM-L5-005"]') != null,
     note: (document.querySelector("#details-chain .opencre-outside-note") || {}).textContent || "",
-    card: document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]') != null
+    card: document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:common:SRF-COM-L5-005"]') != null
   }));
   check("A06 unmapped selected root stays visible outside the verified-link filter", held.root && /outside the verified-link filter/.test(held.note), JSON.stringify(held));
   await heldRootPage.close();
@@ -5496,11 +5497,11 @@ async function testS82WideLayoutAndRouting(browser, base) {
   check("verified-link filter is not written into the address", !/opencre=/i.test(onSnap.url), onSnap.url);
   await filterPage.close();
 
-  const heldFilter = await openPage(browser, base, 1280, 800, "?type=control&node=defense:SRF-L1-ACQ-001&view=list");
+  const heldFilter = await openPage(browser, base, 1280, 800, "?type=control&node=common:SRF-COM-L5-005&view=list");
   await heldFilter.$eval("#opencre-verified-filter", (el) => el.click());
   await sleep(400);
   const outside = await heldFilter.evaluate(() => ({
-    root: !!document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:defense:SRF-L1-ACQ-001"]'),
+    root: !!document.querySelector('#chain-board [data-column="control"] button[data-chain-id="control:common:SRF-COM-L5-005"]'),
     note: (document.querySelector("#details-chain .opencre-outside-note") || {}).textContent || ""
   }));
   check("selected item outside the verified-link filter keeps its Details note", outside.root && /outside the verified-link filter/.test(outside.note), JSON.stringify(outside));
