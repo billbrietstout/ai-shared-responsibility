@@ -260,7 +260,7 @@ async function measureLayout(page, width) {
         scrollWidth: el.scrollWidth
       };
     });
-    const names = Array.from(document.querySelectorAll("#download-cards a[download]")).map(function (el) {
+    const names = Array.from(document.querySelectorAll("#download-cards a[download], [data-artifact='experiment-json'] a[download]")).map(function (el) {
       return el.getAttribute("aria-label");
     });
     const standaloneSels = [
@@ -309,7 +309,6 @@ async function measureButtonFocus(page) {
   const wanted = {
     "Download JSON": false,
     "Download CSV": false,
-    "Download metrics JSON": false,
     "New to AI systems security? Start here": false,
     "Tools & Explorers": false
   };
@@ -336,6 +335,26 @@ async function measureButtonFocus(page) {
       }
     });
   }
+  await page.evaluate(function () {
+    var group = document.getElementById("appendix-historical");
+    if (group) group.open = true;
+  });
+  const metricsBtn = page.locator('[data-artifact="experiment-json"] a.btn');
+  await metricsBtn.focus();
+  const metricsInfo = await page.evaluate(function () {
+    const el = document.activeElement;
+    if (!el) return null;
+    const s = getComputedStyle(el);
+    return {
+      text: (el.innerText || "").replace(/\s+/g, " ").trim(),
+      outlineStyle: s.outlineStyle,
+      outlineWidth: s.outlineWidth,
+      boxShadow: s.boxShadow,
+      cls: (el.className || "").toString()
+    };
+  });
+  wanted["Download metrics JSON"] = !!(metricsInfo && (metricsInfo.text === "Download metrics JSON" || (metricsInfo.text || "").indexOf("Download metrics JSON") === 0) && focusLooksVisible(metricsInfo));
+  if (metricsInfo) found.push({ label: "Download metrics JSON", style: metricsInfo, visible: wanted["Download metrics JSON"] });
   return { wanted: wanted, found: found };
 }
 

@@ -38,18 +38,25 @@ OLD_CSP = (
 )
 C01 = "Crosswalk between AI security obligations and controls and OpenCRE"
 C02A = (
-    "You can use this page to see which reviewed links connect the Artificial "
+    "This crosswalk shows which reviewed links connect the Artificial "
     "Intelligence (AI) security obligations and controls on this site to the Open "
-    "Common Requirement Enumeration (OpenCRE), a catalog of security requirements "
-    "and topics."
+    "Common Requirement Enumeration (OpenCRE), a public catalog of security "
+    "requirements and topics."
 )
 C02B = (
-    "Use the downloads to compare requirements, inspect reviewed links, and see "
-    "where a match has not been established."
+    "It helps you see where this site's requirements line up with a widely used "
+    "catalog of security requirements, and where no match has been established."
 )
 C03 = (
-    "The crosswalk includes 513 records. Of these, 444 have verified links, "
-    "3 are awaiting review (0.58%), and 66 were reviewed with no suitable match."
+    "It covers 513 records, 327 controls and 186 obligations. Of these, 444 "
+    "records have verified links, 758 verified links in all, 66 were reviewed with "
+    "no suitable match, and 3 removed health data obligations are awaiting review."
+)
+C02_INDEPENDENCE = (
+    "It is independent research by AI Shared Responsibility, not an official "
+    "publication of OpenCRE, the Open Worldwide Application Security Project "
+    "(OWASP), or the Coalition for Secure AI (CoSAI), and a link shows "
+    "correspondence only, not compliance."
 )
 C06_1 = (
     "All 513 records, with their review status and the site file each came from, "
@@ -257,6 +264,7 @@ def extract_paths(components: str) -> list[str] | None:
 def assert_copy(root: str) -> None:
     page = read(root, PAGE_REL)
     live = element_html(page, "live-status")
+    coverage = element_html(page, "appendix-coverage")
     hero = re.search(r"<header class=\"page-hero\".*?</header>", page, re.S)
     hero_text = norm(hero.group(0) if hero else "")
     limits = element_html(page, "limitations")
@@ -266,9 +274,11 @@ def assert_copy(root: str) -> None:
     check("A01 title uses C01", f"<title>{C01} |" in page)
     check("A01 JSON-LD name uses C01", f'"name": "{C01}"' in page)
     check("A01 C02 first sentence", C02A in hero_text, hero_text[:180])
-    check("A01 C02 downloads sentence", C02B in hero_text)
+    check("A01 C02 why-it-matters sentence", C02B in hero_text)
     check("A01 C03 coverage", C03 in hero_text)
-    check("A01 format sentence", "comma-separated values (CSV)" in hero_text)
+    check("A01 independence sentence", C02_INDEPENDENCE in hero_text)
+    check("A01 format sentence leaves hero", "comma-separated values (CSV)" not in hero_text)
+    check("A01 format sentence in downloads", "comma-separated values (CSV)" in norm(element_html(page, "downloads")))
     check("A01 C04 CRE definition", "Common Requirement Enumeration (CRE)" in hero_text)
     check("A01 no RL markers", "[RL-CHECK-" not in page)
     vis = visible_main(page)
@@ -281,15 +291,15 @@ def assert_copy(root: str) -> None:
     check("A01 no coverage_summary in visible text", "coverage_summary" not in vis)
     check("A01 no mapping_status in visible text", "mapping_status" not in vis)
     check("A01 source_title only as column help", "source_title" in vis)
-    check("A02 C14 in live-status", "3 are awaiting review (0.58%)" in norm(live))
-    check("A02 reviewed counts sentence", "510 of 513 records have a mapping decision (99.42%); 3 of 513 (0.58%) await review." in norm(live))
-    check("A02 C16", "Link status in dataset 1.3.0: 758 verified links; 0 proposed links. Any proposed link is unverified. Proposed links are labeled Proposed - unverified." in norm(live))
+    check("A02 C14 in coverage details", "3 are awaiting review (0.58%)" in norm(coverage))
+    check("A02 reviewed counts sentence", "510 of 513 records have a mapping decision (99.42%); 3 of 513 (0.58%) await review." in norm(coverage))
+    check("A02 C16", "Link status in dataset 1.3.0: 758 verified links; 0 proposed links. Any proposed link is unverified. Proposed links are labeled Proposed - unverified." in norm(coverage))
     check("A02 174 equals 147 plus 27", "The 174 Wave 1 reviewed records are the 147 records with verified links plus the 27 Wave 1 records reviewed with no suitable match." in page)
-    check("A02 C17 verbatim", C17 in re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", live)))
+    check("A02 C17 verbatim", C17 in re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", coverage)))
     check("A02 verifier sentence", "Verified by Research Lead on 2026-12-26 (252 of 252 links) and on 2026-12-31 (506 of 506 links)." in live)
     check("A02 owner sentence", "Owner approval: Bill Stout; see technical audit trail." in live)
-    check("A02 dataset version sentence", "This section describes dataset version 1.3.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26." in live)
-    check("A02 Proposed - unverified present in live-status", "Proposed - unverified" in live)
+    check("A02 dataset version sentence", "This section describes dataset version 1.3.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26." in coverage)
+    check("A02 Proposed - unverified present in coverage details", "Proposed - unverified" in coverage)
     check("A13 C09 verbatim", C09 in norm(how))
     check("A13 C12 in how-to-read", "cre_name column" in how and "cre_id column" in how)
     check("A13 C19 verbatim", C19 in norm(findings))
@@ -303,7 +313,7 @@ def assert_copy(root: str) -> None:
         "no suitable match (27 of 27). " + REVIEWER_SENTENCE in norm(hist),
     )
     check("A13 disclaimer uses certification", "do not establish compliance, certification, control effectiveness, or accountability." in page)
-    check("A12 privacy wording once", limits.count(PRIVACY) == 1 and page.count(PRIVACY) == 1)
+    check("A12 privacy wording in limitations and visible limits", limits.count(PRIVACY) == 1 and page.count(PRIVACY) == 2)
     check("A12 old privacy sentence absent", OLD_PRIVACY not in page)
     check("A15 old JSON description absent", "Complete records, review status, relationships, provenance and links to other standards." not in page)
     check("A15 full provenance absent", "full provenance" not in page)
@@ -344,6 +354,8 @@ def assert_structure(root: str) -> None:
         "important-limits",
         "technical-appendix",
         "appendix-index",
+        "appendix-coverage",
+        "appendix-how-to-read",
         "appendix-method",
         "appendix-dataset",
         "appendix-historical",
@@ -372,12 +384,16 @@ def assert_structure(root: str) -> None:
         check("A12 page has no " + needle, needle not in page)
     check("A12 no em dash", "\u2014" not in page)
     check("A12 no en dash", "\u2013" not in page)
-    check("A01 downloads before live-status", page.find('id="downloads"') < page.find('id="live-status"'))
+    check("A01 live-status before downloads", page.find('id="live-status"') < page.find('id="downloads"'))
     check("A01 evidence-limits before downloads", page.find('id="evidence-limits"') < page.find('id="download-cards"'))
     check("A01 browse-crosswalk after download-cards", page.find('id="download-cards"') < page.find('id="browse-crosswalk"'))
-    check("A03 browse before live-status", page.find('id="browse-crosswalk"') < page.find('id="live-status"'))
-    check("A05 five appendix groups", all(f'id="appendix-{name}"' in page for name in ("method", "dataset", "historical", "limitations", "files")))
-    check("A05 appendix summaries are h3", page.count("<summary><h3>") == 5)
+    check("A03 live-status before browse", page.find('id="live-status"') < page.find('id="browse-crosswalk"'))
+    check("A05 seven appendix groups", all(f'id="appendix-{name}"' in page for name in ("coverage", "how-to-read", "method", "dataset", "historical", "limitations", "files")))
+    check("A05 appendix summaries are h3", page.count("<summary><h3>") == 7)
+    hist_group = element_html(page, "appendix-historical")
+    download_cards = element_html(page, "download-cards")
+    check("A01 historical metrics download is in historical group", 'data-artifact="experiment-json"' in hist_group)
+    check("A01 historical metrics download is not in download-cards", 'data-artifact="experiment-json"' not in download_cards)
     check("A07 JSON download describedby", 'aria-describedby="json-download-description json-download-caveat"' in page)
     check("A07 JSON schema visible label", ">JSON schema</a>" in page)
     check(
@@ -393,7 +409,7 @@ def assert_structure(root: str) -> None:
     check(
         "A07 metrics accessible name",
         'aria-label="Download metrics JSON, historical experiment, December 26, 2026, roca-opencre-retrieval-experiment.json"'
-        in element_html(page, "download-cards"),
+        in element_html(page, "appendix-historical"),
     )
     check("A07 download buttons are 44px tall", ".s70-download .btn { min-height: 44px; }" in page)
     check("A07 appendix summaries are 44px tall", "#technical-appendix > details > summary" in page and "min-height: 44px;" in page)
@@ -604,7 +620,7 @@ def assert_mutations(root: str) -> None:
             "mutation Relationship Map link fails when fragment is removed",
             'href="/tools/relationship-map/#opencre-filter"' not in browse,
         )
-        mutated_privacy = page.replace(PRIVACY, OLD_PRIVACY, 1)
+        mutated_privacy = page.replace(PRIVACY, OLD_PRIVACY)
         open(os.path.join(scratch, PAGE_REL), "w", encoding="utf-8").write(mutated_privacy)
         check(
             "mutation privacy disclosure fails when the new sentence is removed",
