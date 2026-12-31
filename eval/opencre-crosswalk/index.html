@@ -167,9 +167,14 @@
         display: block;
         font-size: var(--text-xs);
         color: var(--slate-600);
-        margin: 0 0 var(--sp-2);
+        margin: var(--sp-2) 0 0;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
       }
       .s70-scroll-hint[hidden] { display: none; }
+      #evidence-limits p + p { margin-top: var(--sp-3); }
+      #download-cards .card__body + .card__body { margin-top: var(--sp-3); }
       .s70-details { margin-bottom: var(--sp-6); }
       .s70-details summary {
         cursor: pointer;
@@ -331,8 +336,18 @@
         color: var(--slate-800);
         margin: var(--sp-6) 0 var(--sp-2);
       }
-      @media (max-width: 390px) {
+      @media (max-width: 480px) {
         #download-cards { grid-template-columns: minmax(0, 1fr); }
+        #download-cards .card__foot {
+          flex-direction: column;
+          align-items: stretch;
+          gap: var(--sp-3);
+        }
+        #download-cards .card__foot a[href="/schemas/roca-opencre-crosswalk.schema.json"] {
+          margin-top: 0;
+        }
+      }
+      @media (max-width: 390px) {
         .s70-breadcrumb ol > li { display: flex; align-items: center; }
         #on-this-page a,
         #appendix-index a,
@@ -679,11 +694,9 @@
           <li>Promotion in S69 (pull request #524, merged December 26, 2026, 4:12:28 PM PT): the 252 Wave 1 links were recorded as verified, with verified_by "Research Lead" and verified_on "2026-12-26". Owner approval by Bill Stout and the merge are separate from verified_by.</li>
         </ol>
         <p class="s70-copy">No bot is sole author, builder, and checker of this change.</p>
-
-        <p class="s70-scroll-hint" id="snapshot-facts-scroll-hint">Scroll sideways to see all columns.</p>
-        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="snapshot-facts-caption" aria-describedby="snapshot-facts-scroll-hint">
-          <table class="tier-table s70-table" id="snapshot-facts">
-            <caption id="snapshot-facts-caption">Pinned OpenCRE snapshot</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="snapshot-facts-title" aria-describedby="snapshot-facts-scroll-hint">
+          <table class="tier-table s70-table" id="snapshot-facts" aria-labelledby="snapshot-facts-title">
+            <caption id="snapshot-facts-caption"><span id="snapshot-facts-title">Pinned OpenCRE snapshot</span><span class="s70-scroll-hint" id="snapshot-facts-scroll-hint">Scroll sideways to see all columns.</span></caption>
             <thead>
               <tr>
                 <th scope="col">Field</th>
@@ -723,10 +736,9 @@
         </p>
 
         <h5>Wave 1 by instrument</h5>
-        <p class="s70-scroll-hint" id="instrument-counts-scroll-hint">Scroll sideways to see all columns.</p>
-        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="instrument-counts-caption" aria-describedby="instrument-counts-scroll-hint">
-          <table id="instrument-counts" class="tier-table s70-table">
-            <caption id="instrument-counts-caption">Wave 1 obligations by priority instrument</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="instrument-counts-title" aria-describedby="instrument-counts-scroll-hint">
+          <table id="instrument-counts" class="tier-table s70-table" aria-labelledby="instrument-counts-title">
+            <caption id="instrument-counts-caption"><span id="instrument-counts-title">Wave 1 obligations by priority instrument</span><span class="s70-scroll-hint" id="instrument-counts-scroll-hint">Scroll sideways to see all columns.</span></caption>
             <thead>
               <tr>
                 <th scope="col">Instrument</th>
@@ -753,10 +765,9 @@
         </div>
 
         <h5>Inventory</h5>
-        <p class="s70-scroll-hint" id="inventory-table-scroll-hint">Scroll sideways to see all columns.</p>
-        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="inventory-table-caption" aria-describedby="inventory-table-scroll-hint">
-          <table id="inventory-table" class="tier-table s70-table">
-            <caption id="inventory-table-caption">Wave 1 subset and live dataset version 1.2.0 inventory</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="inventory-table-title" aria-describedby="inventory-table-scroll-hint">
+          <table id="inventory-table" class="tier-table s70-table" aria-labelledby="inventory-table-title">
+            <caption id="inventory-table-caption"><span id="inventory-table-title">Wave 1 subset and live dataset version 1.2.0 inventory</span><span class="s70-scroll-hint" id="inventory-table-scroll-hint">Scroll sideways to see all columns.</span></caption>
             <thead>
               <tr>
                 <th scope="col">Measure</th>
@@ -888,11 +899,9 @@
           <p class="s70-copy" id="historical-summary">
             The stored queue missed 169 of 252 links that reviewers kept. It found 83 of 252 (recall 0.329, or about 33%). In this experiment, automated suggestions helped find candidates, but they did not replace review. The stored queue suggested candidates for all 27 records reviewers judged to have no suitable match (27 of 27). Reviewers saw the candidate queue, so the reviewed reference links are not independent of that queue.
           </p>
-
-          <p class="s70-scroll-hint" id="results-all-wave1-scroll-hint">Scroll sideways to see all columns.</p>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-all-wave1-caption" aria-describedby="results-all-wave1-scroll-hint">
-            <table id="results-all-wave1" class="tier-table s70-table">
-              <caption id="results-all-wave1-caption">Historical results: all Wave 1 (174 records)</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-all-wave1-title" aria-describedby="results-all-wave1-scroll-hint">
+            <table id="results-all-wave1" class="tier-table s70-table" aria-labelledby="results-all-wave1-title">
+              <caption id="results-all-wave1-caption"><span id="results-all-wave1-title">Historical results: all Wave 1 (174 records)</span><span class="s70-scroll-hint" id="results-all-wave1-scroll-hint">Scroll sideways to see all columns.</span></caption>
               <thead>
                 <tr>
                   <th scope="col">System</th>
@@ -923,10 +932,9 @@
 
           <details class="s70-details">
             <summary>Common controls (41 records)</summary>
-            <p class="s70-scroll-hint" id="results-common-controls-scroll-hint">Scroll sideways to see all columns.</p>
-            <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-common-controls-caption" aria-describedby="results-common-controls-scroll-hint">
-              <table id="results-common-controls" class="tier-table s70-table">
-                <caption id="results-common-controls-caption">Historical results: common controls (41 records)</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-common-controls-title" aria-describedby="results-common-controls-scroll-hint">
+              <table id="results-common-controls" class="tier-table s70-table" aria-labelledby="results-common-controls-title">
+                <caption id="results-common-controls-caption"><span id="results-common-controls-title">Historical results: common controls (41 records)</span><span class="s70-scroll-hint" id="results-common-controls-scroll-hint">Scroll sideways to see all columns.</span></caption>
                 <thead>
                   <tr>
                     <th scope="col">System</th>
@@ -958,10 +966,9 @@
 
           <details class="s70-details">
             <summary>Priority obligations (133 records)</summary>
-            <p class="s70-scroll-hint" id="results-priority-obligations-scroll-hint">Scroll sideways to see all columns.</p>
-            <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-priority-obligations-caption" aria-describedby="results-priority-obligations-scroll-hint">
-              <table id="results-priority-obligations" class="tier-table s70-table">
-                <caption id="results-priority-obligations-caption">Historical results: priority obligations (133 records)</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="results-priority-obligations-title" aria-describedby="results-priority-obligations-scroll-hint">
+              <table id="results-priority-obligations" class="tier-table s70-table" aria-labelledby="results-priority-obligations-title">
+                <caption id="results-priority-obligations-caption"><span id="results-priority-obligations-title">Historical results: priority obligations (133 records)</span><span class="s70-scroll-hint" id="results-priority-obligations-scroll-hint">Scroll sideways to see all columns.</span></caption>
                 <thead>
                   <tr>
                     <th scope="col">System</th>
@@ -993,10 +1000,9 @@
 
           <h5>What curated review added</h5>
           <p class="s70-copy">Reviewed links that the automated queue did not retrieve at all, in Wave 1:</p>
-          <p class="s70-scroll-hint" id="review-added-scroll-hint">Scroll sideways to see all columns.</p>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="review-added-caption" aria-describedby="review-added-scroll-hint">
-            <table id="review-added" class="tier-table s70-table">
-              <caption id="review-added-caption">Reviewed links not retrieved by automation (Wave 1)</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="review-added-title" aria-describedby="review-added-scroll-hint">
+            <table id="review-added" class="tier-table s70-table" aria-labelledby="review-added-title">
+              <caption id="review-added-caption"><span id="review-added-title">Reviewed links not retrieved by automation (Wave 1)</span><span class="s70-scroll-hint" id="review-added-scroll-hint">Scroll sideways to see all columns.</span></caption>
               <thead>
                 <tr>
                   <th scope="col">Automated queue</th>
@@ -1030,10 +1036,9 @@
           </p>
 
           <h5>Review audit trail</h5>
-          <p class="s70-scroll-hint" id="review-audit-scroll-hint">Scroll sideways to see all columns.</p>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="review-audit-caption" aria-describedby="review-audit-scroll-hint">
-            <table id="review-audit" class="tier-table s70-table">
-              <caption id="review-audit-caption">Wave 1 review audit trail</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="review-audit-title" aria-describedby="review-audit-scroll-hint">
+            <table id="review-audit" class="tier-table s70-table" aria-labelledby="review-audit-title">
+              <caption id="review-audit-caption"><span id="review-audit-title">Wave 1 review audit trail</span><span class="s70-scroll-hint" id="review-audit-scroll-hint">Scroll sideways to see all columns.</span></caption>
               <thead>
                 <tr>
                   <th scope="col">Review step</th>
@@ -1068,10 +1073,9 @@
           <p class="s70-copy">
             A bridge is a distinct (cre_id, standard_name, standard_section_id) tuple, which is how coverage_summary counts them. Because the same CRE can be linked from several records, the sum of per-record bridge rows is larger. Bridges are derived from verified mappings only.
           </p>
-          <p class="s70-scroll-hint" id="bridge-summary-scroll-hint">Scroll sideways to see all columns.</p>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-summary-caption" aria-describedby="bridge-summary-scroll-hint">
-            <table id="bridge-summary" class="tier-table s70-table">
-              <caption id="bridge-summary-caption">Derived standard bridges (historical scratch, matching live 1.2.0 verified bridges)</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-summary-title" aria-describedby="bridge-summary-scroll-hint">
+            <table id="bridge-summary" class="tier-table s70-table" aria-labelledby="bridge-summary-title">
+              <caption id="bridge-summary-caption"><span id="bridge-summary-title">Derived standard bridges (historical scratch, matching live 1.2.0 verified bridges)</span><span class="s70-scroll-hint" id="bridge-summary-scroll-hint">Scroll sideways to see all columns.</span></caption>
               <thead>
                 <tr>
                   <th scope="col">Measure</th>
@@ -1090,10 +1094,9 @@
               </tbody>
             </table>
           </div>
-          <p class="s70-scroll-hint" id="bridge-by-standard-scroll-hint">Scroll sideways to see all columns.</p>
-          <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-by-standard-caption" aria-describedby="bridge-by-standard-scroll-hint">
-            <table id="bridge-by-standard" class="tier-table s70-table">
-              <caption id="bridge-by-standard-caption">Linked standards (OpenCRE published name)</caption>
+        <div class="table-scroll s70-scroll" tabindex="0" role="region" aria-labelledby="bridge-by-standard-title" aria-describedby="bridge-by-standard-scroll-hint">
+            <table id="bridge-by-standard" class="tier-table s70-table" aria-labelledby="bridge-by-standard-title">
+              <caption id="bridge-by-standard-caption"><span id="bridge-by-standard-title">Linked standards (OpenCRE published name)</span><span class="s70-scroll-hint" id="bridge-by-standard-scroll-hint">Scroll sideways to see all columns.</span></caption>
               <thead>
                 <tr>
                   <th scope="col">Linked standard (OpenCRE published name)</th>
