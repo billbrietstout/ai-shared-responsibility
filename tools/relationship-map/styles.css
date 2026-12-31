@@ -1683,6 +1683,11 @@ p.chain-help {
   margin: 0 0 var(--sp-2);
 }
 
+.details-section > h4 {
+  margin: var(--sp-3) 0 var(--sp-2);
+  font-size: var(--text-sm);
+}
+
 .details-section p {
   margin: 0 0 var(--sp-2);
   font-size: var(--text-sm);
@@ -1714,6 +1719,10 @@ p.chain-help {
   text-align: left;
   text-decoration: underline;
 }
+.details-related:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
 
 .details-section li > .details-related {
   vertical-align: top;
@@ -1727,6 +1736,10 @@ p.chain-help {
 .details-fold > summary {
   cursor: pointer;
   font-weight: 700;
+}
+.details-fold > summary:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .details-fold[open] > summary {
@@ -3399,7 +3412,9 @@ body.coverage-mode .page-hero__lede {
 @media screen and (prefers-color-scheme: dark) {
   .details #details-body a,
   .details #details-body a:visited,
-  .details #details-body a:hover {
+  .details #details-body a:hover,
+  .details #details-body .details-related,
+  .details #details-body button.details-related {
     color: rgb(197, 216, 248);
   }
 }

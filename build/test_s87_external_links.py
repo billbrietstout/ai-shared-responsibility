@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -30,7 +31,7 @@ from s87_external_link_utils import (  # noqa: E402
 import generate_attack_inventory_static as attack_inventory_generator  # noqa: E402
 
 INVENTORY = HERE / "s87_link_builder_inventory.json"
-INVENTORY_SHA256 = "51742ca9f0eaa97cf7b29d0f70df2977677605d7f39b5eb647ff33e0928b8b55"
+INVENTORY_SHA256 = "328c0a5aea099e8223440aa923d5a29eddf05308a146db7c06c79405252ac788"
 BYPASS_HREFS = (
     r"/\evil.example",
     r"\\evil.example",
@@ -492,6 +493,84 @@ class S87ExternalLinkTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Node WHATWG URL resolver failed", result.stderr)
 
+    def test_resolver_rejects_unexpected_node_output_and_checker_fails_closed(self):
+        with tempfile.TemporaryDirectory(prefix="s87-node-garbage-") as temporary:
+            node_dir = Path(temporary)
+            fake_node = node_dir / "node"
+            fake_node.write_text(
+                "#!/bin/sh\nprintf 'maybe\\n'\nexit 0\n",
+                encoding="utf-8",
+            )
+            fake_node.chmod(0o755)
+            env = os.environ.copy()
+            env["PATH"] = str(node_dir) + os.pathsep + env.get("PATH", "")
+            href = f"https://unexpected-node-output-{node_dir.name}.invalid/"
+
+            link_utils._is_external_href_with_node.cache_clear()
+            try:
+                with mock.patch.dict(os.environ, {"PATH": env["PATH"]}):
+                    with self.assertRaisesRegex(
+                        RuntimeError, "Node WHATWG URL resolver returned unexpected output"
+                    ):
+                        is_external_href(href)
+            finally:
+                link_utils._is_external_href_with_node.cache_clear()
+
+            result = run_checker_in_fixture(
+                '<a href="https://checker-garbage-output.invalid/">external</a>',
+                env=env,
+            )
+
+        self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("Node WHATWG URL resolver returned unexpected output", result.stderr)
+
+    def test_resolver_timeout_is_enforced_with_a_shortened_test_timeout(self):
+        with tempfile.TemporaryDirectory(prefix="s87-node-timeout-") as temporary:
+            node_dir = Path(temporary)
+            fake_node = node_dir / "node"
+            fake_node.write_text(
+                "#!/bin/sh\nsleep 1\nprintf '1'\nexit 0\n",
+                encoding="utf-8",
+            )
+            fake_node.chmod(0o755)
+            href = f"https://slow-node-{node_dir.name}.invalid/"
+            original_run = subprocess.run
+            shortened_timeouts: list[float] = []
+
+            def run_with_shortened_timeout(*args, **kwargs):
+                command = args[0] if args else kwargs.get("args")
+                if (
+                    command
+                    and command[0] == "node"
+                    and kwargs.get("timeout") == 10
+                ):
+                    kwargs["timeout"] = 0.25
+                    shortened_timeouts.append(0.25)
+                return original_run(*args, **kwargs)
+
+            link_utils._is_external_href_with_node.cache_clear()
+            started = time.monotonic()
+            try:
+                with mock.patch.dict(
+                    os.environ,
+                    {"PATH": str(node_dir) + os.pathsep + os.environ.get("PATH", "")},
+                ):
+                    with mock.patch.object(
+                        link_utils.subprocess,
+                        "run",
+                        side_effect=run_with_shortened_timeout,
+                    ):
+                        with self.assertRaisesRegex(
+                            RuntimeError, "Node WHATWG URL resolver could not run"
+                        ):
+                            is_external_href(href)
+            finally:
+                link_utils._is_external_href_with_node.cache_clear()
+            elapsed = time.monotonic() - started
+
+        self.assertEqual(shortened_timeouts, [0.25])
+        self.assertLess(elapsed, 5.0, f"timeout test took {elapsed:.2f}s")
+
     def test_rewriter_is_idempotent_for_each_browser_bypass_form(self):
         for href in BYPASS_HREFS:
             with self.subTest(href=href):
@@ -505,19 +584,70 @@ class S87ExternalLinkTests(unittest.TestCase):
             encoding="utf-8"
         )
         marker = "      - name: External links use noopener and noreferrer (S87)"
-        start = workflow.find(marker)
-        self.assertGreaterEqual(start, 0, "S87 CI step is missing")
-        end = workflow.find("\n      - name:", start + len(marker))
-        step = workflow[start:] if end < 0 else workflow[start:end]
-        self.assertIn("python3 build/test_s87_external_links.py", step)
-        self.assertIn(
-            "python3 build/check_s87_external_links.py --repo-root .",
-            step,
+        test_command = "          python3 build/test_s87_external_links.py"
+        checker_command = (
+            "          python3 build/check_s87_external_links.py --repo-root ."
         )
-        self.assertIsNone(
-            re.search(r"(?m)^\s*(?:if|continue-on-error)\s*:", step)
+        expected = "\n".join(
+            (
+                marker,
+                "        run: |",
+                test_command,
+                checker_command,
+            )
         )
-        self.assertNotIn("|| true", step)
+
+        def step_for(text):
+            start = text.find(marker)
+            if start < 0 or text.find(marker, start + len(marker)) >= 0:
+                return None
+            end = text.find("\n      - name:", start + len(marker))
+            return text[start:] if end < 0 else text[start:end]
+
+        def is_exact_fail_closed_step(text):
+            step = step_for(text)
+            return (
+                step is not None
+                and step.rstrip() == expected
+                and "||" not in step
+                and re.search(r"(?m)^\s*(?:if|continue-on-error)\s*:", step)
+                is None
+            )
+
+        self.assertTrue(is_exact_fail_closed_step(workflow), "S87 CI step differs")
+        mutations = (
+            (
+                "logical-or",
+                workflow.replace(
+                    checker_command,
+                    checker_command + " || exit 0",
+                    1,
+                ),
+            ),
+            (
+                "continue-on-error",
+                workflow.replace(
+                    marker,
+                    marker + "\n        continue-on-error: true",
+                    1,
+                ),
+            ),
+            (
+                "if",
+                workflow.replace(marker, marker + "\n        if: always()", 1),
+            ),
+            (
+                "unexpected run line",
+                workflow.replace(
+                    checker_command,
+                    checker_command + "\n          echo ignored",
+                    1,
+                ),
+            ),
+        )
+        for name, mutated in mutations:
+            with self.subTest(mutation=name):
+                self.assertFalse(is_exact_fail_closed_step(mutated))
         self.assertIn('node-version: "22"', workflow)
 
     def test_valid_and_internal_link_fixtures_pass(self):

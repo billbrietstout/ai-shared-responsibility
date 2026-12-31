@@ -473,6 +473,19 @@
         .threat-entry dd code { overflow-wrap: anywhere; }
         .threat-jump a { display: inline-block; min-height: 44px; padding: 12px 6px; }
       }
+      /* Render offscreen content only when it approaches the screen. */
+      @media screen {
+        html.inventory-defer .threat-entry {
+          content-visibility: auto;
+          contain-intrinsic-size: auto 1100px;
+        }
+      }
+      @media screen and (max-width: 760px) {
+        html.inventory-defer #inv-body tr[id] {
+          content-visibility: auto;
+          contain-intrinsic-size: auto 900px;
+        }
+      }
     </style>
 
     <script type="application/ld+json">
@@ -514,6 +527,24 @@
     <meta name="llm:canonical-id" content="srf.page.framework-attack-inventory" />
     <meta name="llm:concepts" content="srf.framework.cosai-srf, srf.data.attack-inventory, srf.data.threats" />
     <!-- /llm:meta -->
+    <script>
+      (function () {
+        var root = document.documentElement;
+        function full() { root.classList.remove("inventory-defer"); }
+        if ((!location.hash || location.hash === "#") && !window.__srfIncomingQ) {
+          root.classList.add("inventory-defer");
+        }
+        document.addEventListener("click", function (e) {
+          var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+          if (!a) return;
+          var u;
+          try { u = new URL(a.href); } catch (err) { return; }
+          if (u.origin === location.origin && u.pathname === location.pathname && u.hash) full();
+        }, true);
+        window.addEventListener("hashchange", function () { if (location.hash) full(); }, true);
+        window.addEventListener("popstate", full, true);
+      })();
+    </script>
 </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

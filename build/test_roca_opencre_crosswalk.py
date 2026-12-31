@@ -128,8 +128,8 @@ def main() -> int:
         str(wave1_by_status),
     )
     check(
-        "total verified record count is 147",
-        by_status["verified"] == 147,
+        "total verified record count is 444",
+        by_status["verified"] == 444,
         str(by_status),
     )
     check(
@@ -138,8 +138,8 @@ def main() -> int:
         str(wave1_by_status),
     )
     check(
-        "total proposed record count is 297",
-        by_status["proposed"] == 297,
+        "total proposed record count is 0",
+        by_status.get("proposed", 0) == 0,
         str(by_status),
     )
     check(
@@ -164,7 +164,7 @@ def main() -> int:
     )
     obl = doc["coverage_summary"]["by_source_type"]["obligation"]
     ctrl = doc["coverage_summary"]["by_source_type"]["control"]
-    check("by_source_type obligation verified is 107", obl["verified"] == 107)
+    check("by_source_type obligation verified is 148", obl["verified"] == 148)
     check(
         "Wave 1 by_source_type obligation unmapped_no_cre_fit is 26",
         sum(
@@ -175,9 +175,9 @@ def main() -> int:
         == 26,
     )
     check("by_source_type obligation unmapped_no_cre_fit is 35", obl["unmapped_no_cre_fit"] == 35)
-    check("by_source_type obligation proposed is 41", obl["proposed"] == 41)
+    check("by_source_type obligation proposed is 0", obl.get("proposed", 0) == 0)
     check("by_source_type obligation pending is 3", obl["unmapped_pending_review"] == 3)
-    check("by_source_type control verified is 40", ctrl["verified"] == 40)
+    check("by_source_type control verified is 296", ctrl["verified"] == 296)
     check(
         "Wave 1 by_source_type control unmapped_no_cre_fit is 1",
         sum(
@@ -188,7 +188,7 @@ def main() -> int:
         == 1,
     )
     check("by_source_type control unmapped_no_cre_fit is 31", ctrl["unmapped_no_cre_fit"] == 31)
-    check("by_source_type control proposed is 256", ctrl["proposed"] == 256)
+    check("by_source_type control proposed is 0", ctrl.get("proposed", 0) == 0)
     check("by_source_type control pending is 0", ctrl["unmapped_pending_review"] == 0)
     live_links = [
         mapping
@@ -201,15 +201,11 @@ def main() -> int:
         for mapping in rec.get("mappings") or []
     ]
     check("Wave 1 verified link count is 252", len(wave1_links) == 252)
-    check("total live link count is 760", len(live_links) == 760)
+    check("total live link count is 758", len(live_links) == 758)
     check("every Wave 1 link is verified", all(m.get("review_status") == "verified" for m in wave1_links))
     check(
-        "every live verified link is a Wave 1 link",
-        all(
-            m.get("review_status") != "verified" or rec["source_id"] in wave1_ids
-            for rec in doc["records"]
-            for m in rec.get("mappings") or []
-        ),
+        "every live link is verified",
+        all(m.get("review_status") == "verified" for m in live_links),
     )
     relation_counts = {}
     method_counts = {}
@@ -236,18 +232,18 @@ def main() -> int:
         total_relation[mapping["relation_type"]] = total_relation.get(mapping["relation_type"], 0) + 1
         total_method[mapping["match_method"]] = total_method.get(mapping["match_method"], 0) + 1
     check("total relation_type exact is 0", total_relation.get("exact", 0) == 0, str(total_relation))
-    check("total relation_type broader is 45", total_relation.get("broader", 0) == 45, str(total_relation))
-    check("total relation_type narrower is 102", total_relation.get("narrower", 0) == 102, str(total_relation))
-    check("total relation_type related is 613", total_relation.get("related", 0) == 613, str(total_relation))
-    check("total match_method hybrid is 107", total_method.get("hybrid", 0) == 107, str(total_method))
+    check("total relation_type broader is 34", total_relation.get("broader", 0) == 34, str(total_relation))
+    check("total relation_type narrower is 106", total_relation.get("narrower", 0) == 106, str(total_relation))
+    check("total relation_type related is 618", total_relation.get("related", 0) == 618, str(total_relation))
+    check("total match_method hybrid is 105", total_method.get("hybrid", 0) == 105, str(total_method))
     check(
         "total match_method curated_semantic is 653",
         total_method.get("curated_semantic", 0) == 653,
         str(total_method),
     )
     check(
-        "total shared-standard anchor object count is 144",
-        sum(len(m.get("shared_standards") or []) for m in live_links) == 144,
+        "total shared-standard anchor object count is 142",
+        sum(len(m.get("shared_standards") or []) for m in live_links) == 142,
     )
     check("controls sort before obligations", doc["records"][0]["source_type"] == "control")
     check("last record is an obligation", doc["records"][-1]["source_type"] == "obligation")
@@ -727,7 +723,7 @@ def main() -> int:
     # Committed file checks
     committed = lib.load_json("export/roca-opencre-crosswalk.json")
     check("committed crosswalk has 513 records", len(committed["records"]) == 513)
-    check("committed dataset_version is 1.2.0", committed["dataset_version"] == "1.2.0")
+    check("committed dataset_version is 1.3.0", committed["dataset_version"] == "1.3.0")
     chk = run_cmd([sys.executable, os.path.join(HERE, "build_roca_opencre_crosswalk.py"), "--check"])
     check("builder --check passes", chk.returncode == 0, chk.stdout + chk.stderr)
     chk2 = run_cmd([sys.executable, os.path.join(HERE, "build_roca_opencre_crosswalk.py"), "--check"])
@@ -743,7 +739,7 @@ def main() -> int:
     csv_rows = list(csv_mod.reader(io_mod.StringIO(csv_one)))
     check("CSV has expected columns", csv_rows[0] == list(lib.CSV_COLUMNS))
     data_rows = csv_rows[1:]
-    check("CSV has 829 data rows", len(data_rows) == 829, str(len(data_rows)))
+    check("CSV has 827 data rows", len(data_rows) == 827, str(len(data_rows)))
     empty_cre = [row for row in data_rows if row[lib.CSV_COLUMNS.index("cre_id")] == ""]
     check("CSV has 69 unmapped rows", len(empty_cre) == 69, str(len(empty_cre)))
     aligned = True
@@ -782,7 +778,7 @@ def main() -> int:
     check(
         "committed CSV SHA-256 is unchanged",
         hashlib_mod.sha256(committed_csv_bytes).hexdigest()
-        == "e823d539fa9e66c72b57fde21c8cf45d10ebd4bf91ced2924dabd86de21d540d",
+        == "f56870cedac398ab9b895a56a631043e0907d3e6fc981eba43fc6e7034d6be60",
     )
 
     hostile_payloads = [

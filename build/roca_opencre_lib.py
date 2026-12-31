@@ -26,7 +26,7 @@ from obligation_kind import (
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-DATASET_VERSION = "1.2.0"
+DATASET_VERSION = "1.3.0"
 SCHEMA_VERSION = "1.0.0"
 OPENCRE_SNAPSHOT_ID = "2026-12-26"
 OPENCRE_SNAPSHOT_TAG = "v3.0.4"
@@ -152,8 +152,8 @@ SCOPE_NOTE = (
     "obligations and controls to Open Common Requirement Enumeration (OpenCRE) "
     "Common Requirement Enumeration (CRE) identifiers. Mapping only; no "
     "accountability. Risks stay indirect through linked controls and obligations. "
-    "Wave 1 links are verified. Proposed links are unverified. Derived standard "
-    "bridges use verified mappings only. Correspondence claims are site-synthesized "
+    "Reviewed links are verified. Proposed links, when present, are unverified. "
+    "Derived standard bridges use verified mappings only. Correspondence claims are site-synthesized "
     "and are not Coalition for Secure AI (CoSAI) or OpenCRE statements. Linked "
     "standard section text is not republished."
 )
@@ -194,9 +194,27 @@ CHANGELOG = [
             "remain proposed and unverified. Mapping only; no accountability."
         ),
     },
+    {
+        "date": "2026-12-31",
+        "version": "1.3.0",
+        "change_type": "minor",
+        "summary": (
+            "Wave 2 promotion: 506 verified CRE links across 297 records "
+            "(508 proposed links minus 2 removed parent threat links). "
+            "22 OpenCode edits applied and 10 broader links changed to related. "
+            "66 records remain unmapped_no_cre_fit. Three Health Data, Technology, "
+            "and Interoperability (HTI-5) removed obligations stay "
+            "unmapped_pending_review. Research Lead verified on 2026-12-31. "
+            "Reviewer models: S94-B01 through S94-B07 recorded openai/gpt-6-luna "
+            "at max effort (unconfirmed pending Bill Stout confirmation); "
+            "S94-B08 round 2, S94-B09, and S94-B10 recorded openai/gpt-6.2-sol "
+            "at medium effort. Three Research Lead evidence quotes were replaced "
+            "with verbatim pinned-record text, for S94-B05 SRF-L5-ACQ-003 and "
+            "S94-B10 SRF-L1-DEV-001 and SRF-L1-DEV-005. Mapping only; no "
+            "accountability."
+        ),
+    },
 ]
-
-
 
 HTI5_REMOVED_MARKER = "Removed effective December 28, 2026 (HTI-5, 91 FR 67916)"
 HTI5_REMOVED_OBLIGATIONS = (
