@@ -260,6 +260,8 @@ jobs:
           python3 build/test_s80_opencre_crosswalk_page.py
       - name: Attack inventory
         run: python3 build/verify_attack_inventory.py
+      - name: Attack Inventory performance static guard (S90)
+        run: python3 build/test_s90_attack_inventory_perf.py
       - name: ROCA orphan fixture tests
         run: python3 build/test_roca_orphans.py
       - name: ROCA orphan report
@@ -592,6 +594,8 @@ jobs:
         run: npm ci
       - name: Install playwright-core
         run: npm install --prefix /tmp/pw-core --no-save playwright-core@1.49.1
+      - name: Attack Inventory deferred rendering browser test (S90)
+        run: node scripts/test_s90_attack_inventory_perf.js
       - name: Save pip cache on develop
         uses: actions/cache/save@v4
         if: github.ref == 'refs/heads/develop'
