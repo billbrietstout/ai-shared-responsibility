@@ -239,6 +239,76 @@ async function main() {
       const codeTab = await howToDark.locator(".code-block").getAttribute("tabindex");
       check("/healthcare/how-to/ " + width + " dark code block tabindex", codeTab === "0");
       await howToDark.close();
+
+      const howToPhone = await openPage(browser, origin, "/healthcare/how-to/", width, "light");
+      await howToPhone.waitForSelector(".decision-table", { timeout: 15000 });
+      const phoneTables = await howToPhone.evaluate(function () {
+        return Array.from(document.querySelectorAll(".decision-table")).map(function (table) {
+          const card = table.closest(".step-card") || table.closest(".step-table-scroll") || table.parentElement;
+          const row = table.querySelector("tbody tr");
+          const last = table.querySelector("tbody tr:last-child td:last-child");
+          const cap = table.querySelector("caption");
+          const hint = table.querySelector(".s70-scroll-hint");
+          const stacked = !!(row && getComputedStyle(row).display === "block");
+          const hintVisible = !!(hint && getComputedStyle(hint).display !== "none" && !hint.hidden);
+          const lastBox = last ? last.getBoundingClientRect() : null;
+          const host = card ? card.getBoundingClientRect() : null;
+          const capBox = cap ? cap.getBoundingClientRect() : null;
+          return {
+            stacked: stacked,
+            hintVisible: hintVisible,
+            lastInside: !!(lastBox && host && lastBox.right <= host.right + 2),
+            capInside: !!(capBox && host && capBox.right <= host.right + 2)
+          };
+        });
+      });
+      phoneTables.forEach(function (row, i) {
+        check(
+          "/healthcare/how-to/ " + width + " table " + (i + 1) + " is stacked or has a visible scroll hint",
+          row.stacked || row.hintVisible,
+          JSON.stringify(row)
+        );
+        check(
+          "/healthcare/how-to/ " + width + " table " + (i + 1) + " and caption stay in view",
+          row.lastInside && row.capInside,
+          JSON.stringify(row)
+        );
+      });
+      await howToPhone.close();
+    }
+
+    {
+      const howToWide = await openPage(browser, origin, "/healthcare/how-to/", 1280, "light");
+      await howToWide.waitForSelector(".decision-table", { timeout: 15000 });
+      noOverflow(await pageMetrics(howToWide), 1280, "/healthcare/how-to/ 1280 light");
+      const wideTables = await howToWide.evaluate(function () {
+        return Array.from(document.querySelectorAll(".decision-table")).map(function (table) {
+          const scroller = table.closest(".step-table-scroll") || table;
+          const cap = table.querySelector("caption");
+          const last = table.querySelector("tbody tr:last-child td:last-child");
+          const host = (table.closest(".step-card") || scroller).getBoundingClientRect();
+          const capBox = cap ? cap.getBoundingClientRect() : null;
+          const lastBox = last ? last.getBoundingClientRect() : null;
+          return {
+            tableFits: table.scrollWidth <= table.clientWidth + 1,
+            scrollerFits: scroller.scrollWidth <= scroller.clientWidth + 1,
+            capFits: !!(cap && cap.scrollWidth <= cap.clientWidth + 1),
+            capInside: !!(capBox && capBox.right <= host.right + 2),
+            lastInside: !!(lastBox && lastBox.right <= host.right + 2),
+            caption: ((cap && cap.textContent) || "").trim().slice(0, 80)
+          };
+        });
+      });
+      check("/healthcare/how-to/ 1280 has five tables", wideTables.length === 5, String(wideTables.length));
+      wideTables.forEach(function (row, i) {
+        check(
+          "/healthcare/how-to/ 1280 table " + (i + 1) + " and caption fit without sideways scroll",
+          row.tableFits && row.scrollerFits && row.capFits && row.capInside && row.lastInside,
+          JSON.stringify(row)
+        );
+      });
+      await shoot(howToWide, "healthcare-how-to-table_1280_light.png");
+      await howToWide.close();
     }
 
     for (const width of [320, 390]) {
@@ -286,6 +356,26 @@ async function main() {
         return { height: r.height, width: r.width };
       });
       check("/llm/test/ " + width + " Test button is at least 44px tall", btn.height >= 44, JSON.stringify(btn));
+      const scores = await llm.evaluate(function () {
+        return Array.from(document.querySelectorAll(".lt-result__score")).map(function (el) {
+          const cs = getComputedStyle(el);
+          const text = el.textContent || "";
+          return {
+            text: text,
+            wrap: cs.overflowWrap,
+            whiteSpace: cs.whiteSpace,
+            rects: el.getClientRects().length,
+            hasScoreWord: /\bscore\b/i.test(text)
+          };
+        });
+      });
+      check(
+        "/llm/test/ " + width + " score labels stay whole",
+        scores.length > 0 && scores.every(function (s) {
+          return s.whiteSpace === "nowrap" && s.wrap !== "anywhere" && s.rects === 1 && (s.hasScoreWord || !/sco/i.test(s.text));
+        }),
+        JSON.stringify(scores)
+      );
       if (width === 320) await shoot(llm, "llm-longlink_320_light.png");
       await llm.close();
     }
@@ -606,9 +696,14 @@ async function main() {
       const schema = document.querySelector('#download-cards a[href="/schemas/roca-opencre-crosswalk.schema.json"]');
       const hints = Array.from(document.querySelectorAll(".s70-scroll-hint")).map(function (h) {
         const cap = h.closest("caption");
-        const afterTitle = !!(cap && cap.firstChild && cap.textContent.indexOf("Scroll sideways") !== -1);
+        const region = h.closest(".s70-scroll") || (cap && cap.closest(".s70-scroll"));
+        const title = cap ? cap.querySelector("[id$='-title']") : null;
+        const labelledby = region ? region.getAttribute("aria-labelledby") || "" : "";
+        const describedby = region ? region.getAttribute("aria-describedby") || "" : "";
+        const afterTitle = !!(cap && title && title.nextElementSibling === h);
         const titleFirst = cap ? cap.textContent.trim().indexOf("Scroll sideways") > 0 : false;
-        return { afterTitle: afterTitle && titleFirst, parent: cap ? "caption" : h.parentElement.tagName };
+        const namedOnce = labelledby.indexOf("-title") !== -1 && describedby === h.id && labelledby !== describedby && (title ? title.textContent.indexOf("Scroll sideways") === -1 : false);
+        return { afterTitle: afterTitle && titleFirst, parent: cap ? "caption" : h.parentElement.tagName, namedOnce: namedOnce, labelledby: labelledby, describedby: describedby };
       });
       const schemaBox = schema.getBoundingClientRect();
       const btnBox = jsonBtn.getBoundingClientRect();
@@ -628,6 +723,11 @@ async function main() {
     check(
       "crosswalk scroll hints sit after table titles",
       evalLayout.hints.length === 10 && evalLayout.hints.every(function (h) { return h.afterTitle; }),
+      JSON.stringify(evalLayout.hints)
+    );
+    check(
+      "crosswalk scroll hints are named once",
+      evalLayout.hints.every(function (h) { return h.namedOnce; }),
       JSON.stringify(evalLayout.hints)
     );
     noOverflow(await pageMetrics(eval390), 390, "/eval/opencre-crosswalk/ 390");

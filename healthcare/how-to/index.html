@@ -138,14 +138,27 @@
         padding: var(--sp-6) var(--sp-8);
       }
       .step-table-scroll {
-        overflow-x: auto;
+        overflow-x: visible;
         max-width: 100%;
         margin-bottom: var(--sp-4);
-        -webkit-overflow-scrolling: touch;
       }
       .step-table-scroll .decision-table {
-        width: max-content;
-        min-width: 100%;
+        width: 100%;
+      }
+      .decision-table caption {
+        caption-side: top;
+        text-align: left;
+        font-size: var(--text-sm);
+        font-weight: 600;
+        color: var(--slate-800);
+        padding: 0 0 var(--sp-3);
+        white-space: normal;
+        max-width: 100%;
+      }
+      .decision-table th,
+      .decision-table td {
+        white-space: normal;
+        overflow-wrap: break-word;
       }
       .step-table-scroll:focus,
       .step-table-scroll:focus-visible,
@@ -154,9 +167,59 @@
         outline: none;
         box-shadow: var(--focus-ring);
       }
-      @media (max-width: 390px) {
+      @media (max-width: 480px) {
         .step-card__header { padding: var(--sp-4); }
         .step-card__body { padding: var(--sp-4); }
+        .decision-table thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          clip-path: inset(50%);
+          border: 0;
+        }
+        .decision-table thead th {
+          display: block;
+          width: 1px;
+          max-width: 1px;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+        .decision-table,
+        .decision-table tbody,
+        .decision-table tr,
+        .decision-table td {
+          display: block;
+          width: 100%;
+          max-width: 100%;
+          box-sizing: border-box;
+        }
+        .decision-table tbody tr {
+          border: 1px solid var(--slate-200);
+          border-radius: var(--radius);
+          padding: var(--sp-3);
+          margin-bottom: var(--sp-3);
+          background: var(--surface);
+        }
+        .decision-table td {
+          display: grid;
+          grid-template-columns: minmax(7rem, 38%) 1fr;
+          gap: var(--sp-2);
+          padding: var(--sp-2) 0;
+          border-bottom: 1px solid var(--slate-100);
+        }
+        .decision-table td:last-child { border-bottom: none; }
+        .decision-table td::before {
+          content: attr(data-label);
+          font-size: var(--text-xs);
+          font-weight: 700;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          color: var(--slate-600);
+        }
       }
       .step-card__body p {
         font-size: var(--text-sm);
@@ -458,24 +521,24 @@
             </thead>
             <tbody>
               <tr>
-                <td>FDA Class III SaMD</td>
-                <td>High risk; drives or informs treatment decisions where failure could cause serious harm</td>
-                <td>All 41 controls; Class III tier parameters</td>
+                <td data-label="Classification">FDA Class III SaMD</td>
+                <td data-label="Criteria">High risk; drives or informs treatment decisions where failure could cause serious harm</td>
+                <td data-label="Controls at full rigor">All 41 controls; Class III tier parameters</td>
               </tr>
               <tr>
-                <td>FDA Class II SaMD</td>
-                <td>Moderate risk; provides diagnosis or treatment support but clinical review required</td>
-                <td>All 41 controls; Class II tier parameters</td>
+                <td data-label="Classification">FDA Class II SaMD</td>
+                <td data-label="Criteria">Moderate risk; provides diagnosis or treatment support but clinical review required</td>
+                <td data-label="Controls at full rigor">All 41 controls; Class II tier parameters</td>
               </tr>
               <tr>
-                <td>FDA Class I SaMD</td>
-                <td>Low risk; administrative, wellness, or non-clinical decision support</td>
-                <td>L1, L2, L4 controls at full rigor; L3 and L5 at reduced cadence</td>
+                <td data-label="Classification">FDA Class I SaMD</td>
+                <td data-label="Criteria">Low risk; administrative, wellness, or non-clinical decision support</td>
+                <td data-label="Controls at full rigor">L1, L2, L4 controls at full rigor; L3 and L5 at reduced cadence</td>
               </tr>
               <tr>
-                <td>Non-device CDS</td>
-                <td>Displays, analyzes, or communicates information without autonomous recommendations</td>
-                <td>ONC HTI-1 transparency requirements (L3-DEV-002); HIPAA controls (L4); no FDA SaMD controls required</td>
+                <td data-label="Classification">Non-device CDS</td>
+                <td data-label="Criteria">Displays, analyzes, or communicates information without autonomous recommendations</td>
+                <td data-label="Controls at full rigor">ONC HTI-1 transparency requirements (L3-DEV-002); HIPAA controls (L4); no FDA SaMD controls required</td>
               </tr>
             </tbody>
           </table>
@@ -527,24 +590,24 @@
             </thead>
             <tbody>
               <tr>
-                <td><code>SaMD-Cloud</code></td>
-                <td>Cloud-hosted AI medical device accessed by healthcare organizations as a service</td>
-                <td>L5 model provider controls; FDA submission and PCCP obligations sit with the SaMD manufacturer</td>
+                <td data-label="Operating model"><code>SaMD-Cloud</code></td>
+                <td data-label="Description">Cloud-hosted AI medical device accessed by healthcare organizations as a service</td>
+                <td data-label="Largest accountability surface">L5 model provider controls; FDA submission and PCCP obligations sit with the SaMD manufacturer</td>
               </tr>
               <tr>
-                <td><code>EHR-Embedded</code></td>
-                <td>AI integrated into an ONC-certified EHR or health IT product</td>
-                <td>L3 ONC HTI-1 transparency controls; ONC certification obligations sit with the health IT developer</td>
+                <td data-label="Operating model"><code>EHR-Embedded</code></td>
+                <td data-label="Description">AI integrated into an ONC-certified EHR or health IT product</td>
+                <td data-label="Largest accountability surface">L3 ONC HTI-1 transparency controls; ONC certification obligations sit with the health IT developer</td>
               </tr>
               <tr>
-                <td><code>Agent-Clinical</code></td>
-                <td>Agentic AI operating autonomously in clinical workflows (prior auth, care coordination, order entry)</td>
-                <td>L3 human-in-the-loop and scope enforcement; L4 SMART on FHIR authorization; carries the largest surface area under HIPAA minimum-necessary</td>
+                <td data-label="Operating model"><code>Agent-Clinical</code></td>
+                <td data-label="Description">Agentic AI operating autonomously in clinical workflows (prior auth, care coordination, order entry)</td>
+                <td data-label="Largest accountability surface">L3 human-in-the-loop and scope enforcement; L4 SMART on FHIR authorization; carries the largest surface area under HIPAA minimum-necessary</td>
               </tr>
               <tr>
-                <td><code>On-Premise</code></td>
-                <td>AI deployed on hospital infrastructure; institution retains platform accountability</td>
-                <td>L4 platform controls shift to the health system; L5 model accountability shifts to the deploying institution if no manufacturer SaMD registration</td>
+                <td data-label="Operating model"><code>On-Premise</code></td>
+                <td data-label="Description">AI deployed on hospital infrastructure; institution retains platform accountability</td>
+                <td data-label="Largest accountability surface">L4 platform controls shift to the health system; L5 model accountability shifts to the deploying institution if no manufacturer SaMD registration</td>
               </tr>
             </tbody>
           </table>
@@ -648,58 +711,58 @@
             </thead>
             <tbody>
               <tr>
-                <td><code>min_representation_fraction</code></td>
-                <td>0.05 (5%)</td>
-                <td>0.10 (10%)</td>
-                <td>0.15 (15%)</td>
+                <td data-label="Parameter"><code>min_representation_fraction</code></td>
+                <td data-label="Class I (Low risk)">0.05 (5%)</td>
+                <td data-label="Class II (Moderate)">0.10 (10%)</td>
+                <td data-label="Class III (High risk)">0.15 (15%)</td>
               </tr>
               <tr>
-                <td><code>max_subgroup_performance_gap</code></td>
-                <td>0.10 (10% drop)</td>
-                <td>0.05 (5% drop)</td>
-                <td>0.03 (3% drop)</td>
+                <td data-label="Parameter"><code>max_subgroup_performance_gap</code></td>
+                <td data-label="Class I (Low risk)">0.10 (10% drop)</td>
+                <td data-label="Class II (Moderate)">0.05 (5% drop)</td>
+                <td data-label="Class III (High risk)">0.03 (3% drop)</td>
               </tr>
               <tr>
-                <td><code>max_psi_score</code></td>
-                <td>0.25</td>
-                <td>0.20</td>
-                <td>0.10</td>
+                <td data-label="Parameter"><code>max_psi_score</code></td>
+                <td data-label="Class I (Low risk)">0.25</td>
+                <td data-label="Class II (Moderate)">0.20</td>
+                <td data-label="Class III (High risk)">0.10</td>
               </tr>
               <tr>
-                <td><code>min_data_completeness_rate</code></td>
-                <td>0.80</td>
-                <td>0.90</td>
-                <td>0.95</td>
+                <td data-label="Parameter"><code>min_data_completeness_rate</code></td>
+                <td data-label="Class I (Low risk)">0.80</td>
+                <td data-label="Class II (Moderate)">0.90</td>
+                <td data-label="Class III (High risk)">0.95</td>
               </tr>
               <tr>
-                <td><code>min_explanation_coverage_rate</code></td>
-                <td>0.75</td>
-                <td>0.90</td>
-                <td>0.99</td>
+                <td data-label="Parameter"><code>min_explanation_coverage_rate</code></td>
+                <td data-label="Class I (Low risk)">0.75</td>
+                <td data-label="Class II (Moderate)">0.90</td>
+                <td data-label="Class III (High risk)">0.99</td>
               </tr>
               <tr>
-                <td><code>max_clinician_override_rate</code></td>
-                <td>0.60</td>
-                <td>0.40</td>
-                <td>0.25</td>
+                <td data-label="Parameter"><code>max_clinician_override_rate</code></td>
+                <td data-label="Class I (Low risk)">0.60</td>
+                <td data-label="Class II (Moderate)">0.40</td>
+                <td data-label="Class III (High risk)">0.25</td>
               </tr>
               <tr>
-                <td><code>min_audit_completeness_rate</code></td>
-                <td>0.95</td>
-                <td>0.99</td>
-                <td>0.999</td>
+                <td data-label="Parameter"><code>min_audit_completeness_rate</code></td>
+                <td data-label="Class I (Low risk)">0.95</td>
+                <td data-label="Class II (Moderate)">0.99</td>
+                <td data-label="Class III (High risk)">0.999</td>
               </tr>
               <tr>
-                <td><code>min_platform_availability_rate</code></td>
-                <td>0.990</td>
-                <td>0.995</td>
-                <td>0.9995</td>
+                <td data-label="Parameter"><code>min_platform_availability_rate</code></td>
+                <td data-label="Class I (Low risk)">0.990</td>
+                <td data-label="Class II (Moderate)">0.995</td>
+                <td data-label="Class III (High risk)">0.9995</td>
               </tr>
               <tr>
-                <td><code>max_cve_critical_patch_days</code></td>
-                <td>30 days</td>
-                <td>14 days</td>
-                <td>7 days</td>
+                <td data-label="Parameter"><code>max_cve_critical_patch_days</code></td>
+                <td data-label="Class I (Low risk)">30 days</td>
+                <td data-label="Class II (Moderate)">14 days</td>
+                <td data-label="Class III (High risk)">7 days</td>
               </tr>
             </tbody>
           </table>
@@ -752,44 +815,44 @@
             </thead>
             <tbody>
               <tr>
-                <td><code>AuditEvent</code></td>
-                <td>AI inference events, override events, PHI access, security alerts (type codes 110110, 110113, 110114), authentication</td>
-                <td>L3, L4</td>
+                <td data-label="FHIR resource"><code>AuditEvent</code></td>
+                <td data-label="Used for">AI inference events, override events, PHI access, security alerts (type codes 110110, 110113, 110114), authentication</td>
+                <td data-label="Key layers">L3, L4</td>
               </tr>
               <tr>
-                <td><code>MeasureReport</code></td>
-                <td>Performance metrics, demographic representation, subgroup analysis, drift monitoring, data quality scoring</td>
-                <td>L2, L5</td>
+                <td data-label="FHIR resource"><code>MeasureReport</code></td>
+                <td data-label="Used for">Performance metrics, demographic representation, subgroup analysis, drift monitoring, data quality scoring</td>
+                <td data-label="Key layers">L2, L5</td>
               </tr>
               <tr>
-                <td><code>Provenance</code></td>
-                <td>Training data lineage, model artifact signing, PCCP change records, context store integrity</td>
-                <td>L2, L4, L5</td>
+                <td data-label="FHIR resource"><code>Provenance</code></td>
+                <td data-label="Used for">Training data lineage, model artifact signing, PCCP change records, context store integrity</td>
+                <td data-label="Key layers">L2, L4, L5</td>
               </tr>
               <tr>
-                <td><code>Device</code></td>
-                <td>Model card / SaMD registry, SOUP documentation, regulatory filing references</td>
-                <td>L1, L5</td>
+                <td data-label="FHIR resource"><code>Device</code></td>
+                <td data-label="Used for">Model card / SaMD registry, SOUP documentation, regulatory filing references</td>
+                <td data-label="Key layers">L1, L5</td>
               </tr>
               <tr>
-                <td><code>DeviceMetric</code></td>
-                <td>Guardrail operational status, runtime safety check metrics</td>
-                <td>L4</td>
+                <td data-label="FHIR resource"><code>DeviceMetric</code></td>
+                <td data-label="Used for">Guardrail operational status, runtime safety check metrics</td>
+                <td data-label="Key layers">L4</td>
               </tr>
               <tr>
-                <td><code>DocumentReference</code></td>
-                <td>Policy artifacts, validation reports, risk files, test reports, usability studies</td>
-                <td>L1, L3, L5</td>
+                <td data-label="FHIR resource"><code>DocumentReference</code></td>
+                <td data-label="Used for">Policy artifacts, validation reports, risk files, test reports, usability studies</td>
+                <td data-label="Key layers">L1, L3, L5</td>
               </tr>
               <tr>
-                <td><code>AdverseEvent</code></td>
-                <td>AI-related adverse events for MDR/FDA reporting</td>
-                <td>L1</td>
+                <td data-label="FHIR resource"><code>AdverseEvent</code></td>
+                <td data-label="Used for">AI-related adverse events for MDR/FDA reporting</td>
+                <td data-label="Key layers">L1</td>
               </tr>
               <tr>
-                <td><code>Observation</code></td>
-                <td>Population drift metrics (PSI scores)</td>
-                <td>L2</td>
+                <td data-label="FHIR resource"><code>Observation</code></td>
+                <td data-label="Used for">Population drift metrics (PSI scores)</td>
+                <td data-label="Key layers">L2</td>
               </tr>
             </tbody>
           </table>
@@ -865,49 +928,49 @@
         </thead>
         <tbody>
           <tr>
-            <td>FDA TPLC: marketing submission</td>
-            <td>SRF-L5-DEV-001, SRF-L5-VV-001, SRF-L5-DEV-003, SRF-L1-PMS-001</td>
-            <td>Device, DocumentReference</td>
+            <td data-label="Regulatory obligation">FDA TPLC: marketing submission</td>
+            <td data-label="Primary controls">SRF-L5-DEV-001, SRF-L5-VV-001, SRF-L5-DEV-003, SRF-L1-PMS-001</td>
+            <td data-label="Evidence resource">Device, DocumentReference</td>
           </tr>
           <tr>
-            <td>FDA PCCP: algorithm change governance</td>
-            <td>SRF-L1-PMS-003, SRF-L5-PMS-001, SRF-L2-PMS-001</td>
-            <td>Provenance, MeasureReport</td>
+            <td data-label="Regulatory obligation">FDA PCCP: algorithm change governance</td>
+            <td data-label="Primary controls">SRF-L1-PMS-003, SRF-L5-PMS-001, SRF-L2-PMS-001</td>
+            <td data-label="Evidence resource">Provenance, MeasureReport</td>
           </tr>
           <tr>
-            <td>FDA MDR: adverse event reporting</td>
-            <td>SRF-L1-PMS-002</td>
-            <td>AdverseEvent</td>
+            <td data-label="Regulatory obligation">FDA MDR: adverse event reporting</td>
+            <td data-label="Primary controls">SRF-L1-PMS-002</td>
+            <td data-label="Evidence resource">AdverseEvent</td>
           </tr>
           <tr>
-            <td>ONC HTI-1: algorithmic transparency (Instruction 11 of ONC HTI-5, 91 FR 67916, removes 45 CFR 170.315(b)(11)(iv) through (vi) effective December 28, 2026)</td>
-            <td>SRF-L3-DEV-002, SRF-L2-DEV-002, SRF-L2-VV-002, SRF-L1-HOR-003</td>
-            <td>AuditEvent, MeasureReport</td>
+            <td data-label="Regulatory obligation">ONC HTI-1: algorithmic transparency (Instruction 11 of ONC HTI-5, 91 FR 67916, removes 45 CFR 170.315(b)(11)(iv) through (vi) effective December 28, 2026)</td>
+            <td data-label="Primary controls">SRF-L3-DEV-002, SRF-L2-DEV-002, SRF-L2-VV-002, SRF-L1-HOR-003</td>
+            <td data-label="Evidence resource">AuditEvent, MeasureReport</td>
           </tr>
           <tr>
-            <td>HIPAA: PHI access control and audit</td>
-            <td>SRF-L2-DEV-003, SRF-L4-DEV-001, SRF-L4-DEV-002, SRF-L4-DEV-003, SRF-L4-PMS-001</td>
-            <td>AuditEvent</td>
+            <td data-label="Regulatory obligation">HIPAA: PHI access control and audit</td>
+            <td data-label="Primary controls">SRF-L2-DEV-003, SRF-L4-DEV-001, SRF-L4-DEV-002, SRF-L4-DEV-003, SRF-L4-PMS-001</td>
+            <td data-label="Evidence resource">AuditEvent</td>
           </tr>
           <tr>
-            <td>EU AI Act: high-risk system requirements</td>
-            <td>SRF-L3-DEV-001, SRF-L3-DEV-002, SRF-L2-VV-002, SRF-L5-DEV-001, SRF-L5-PMS-001</td>
-            <td>Device, MeasureReport, AuditEvent</td>
+            <td data-label="Regulatory obligation">EU AI Act: high-risk system requirements</td>
+            <td data-label="Primary controls">SRF-L3-DEV-001, SRF-L3-DEV-002, SRF-L2-VV-002, SRF-L5-DEV-001, SRF-L5-PMS-001</td>
+            <td data-label="Evidence resource">Device, MeasureReport, AuditEvent</td>
           </tr>
           <tr>
-            <td>IEC 62304: software lifecycle</td>
-            <td>SRF-L5-DEV-002, SRF-L5-VV-002, SRF-L4-PMS-003</td>
-            <td>Device, Provenance</td>
+            <td data-label="Regulatory obligation">IEC 62304: software lifecycle</td>
+            <td data-label="Primary controls">SRF-L5-DEV-002, SRF-L5-VV-002, SRF-L4-PMS-003</td>
+            <td data-label="Evidence resource">Device, Provenance</td>
           </tr>
           <tr>
-            <td>ISO 14971: risk management</td>
-            <td>SRF-L5-DEV-003</td>
-            <td>DocumentReference</td>
+            <td data-label="Regulatory obligation">ISO 14971: risk management</td>
+            <td data-label="Primary controls">SRF-L5-DEV-003</td>
+            <td data-label="Evidence resource">DocumentReference</td>
           </tr>
           <tr>
-            <td>Agentic AI scope enforcement</td>
-            <td>SRF-L3-PMS-003, SRF-L4-DEV-001, SRF-L2-PMS-003</td>
-            <td>AuditEvent, Provenance</td>
+            <td data-label="Regulatory obligation">Agentic AI scope enforcement</td>
+            <td data-label="Primary controls">SRF-L3-PMS-003, SRF-L4-DEV-001, SRF-L2-PMS-003</td>
+            <td data-label="Evidence resource">AuditEvent, Provenance</td>
           </tr>
         </tbody>
       </table>
