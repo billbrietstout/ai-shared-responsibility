@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- January 20, 2027: EU Machinery Regulation (EU) 2023/1230 is recorded as
+  in application since January 20, 2027. Lifecycle is active.
+  `instrument_last_verified` is 2027-01-20. The pending_effective_date
+  label and the cites_pending_instrument gap are removed.
+
 ## 1.1.0
 
 - December 29, 2026: Recorded date-driven labels for HTI-5 Instructions 7,
