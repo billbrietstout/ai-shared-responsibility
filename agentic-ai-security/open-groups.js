@@ -2,9 +2,11 @@
  * Open collapsed groups when a fragment or #state section targets
  * content inside them. Also open Source Documents when scope or
  * evidence is not the default, so the all-papers list is visible.
- * Citation links reveal only the cited row, then scroll it below the
- * sticky navigation and move focus to it. Runs after url-state.js has
- * converted the address. Classic script.
+ * Citation links that would be hidden (for example in the all-papers
+ * view) reveal only the cited row, then scroll it below the sticky
+ * navigation and move focus to it. When the cited row is already in
+ * the current list, the list stays as it was. Runs after url-state.js
+ * has converted the address. Classic script.
  */
 (function () {
   "use strict";
@@ -12,10 +14,15 @@
   var DEFAULT_SCOPE = "cited";
   var DEFAULT_EVIDENCE = "all";
   var STATE_PREFIX = "#state=";
+  var NOTE_ID = "src-cite-note";
   var NOTE_TEXT =
     "Showing the cited source. Your selected list is unchanged below.";
   var fromPop = false;
   var initialCiteScroll = true;
+  var originCiteLink = null;
+  var originScrollY = 0;
+  var didReveal = false;
+  var scrollGen = 0;
 
   function readState() {
     if (window.SrfUrlState && typeof window.SrfUrlState.read === "function") {
@@ -110,8 +117,8 @@
   function scrollAnchor(row) {
     var citedBox = document.getElementById("cited-sources");
     if (citedBox && citedBox.contains(row)) {
-      var note = citedBox.querySelector(".src-cite-note");
-      if (note && !note.hidden) return note;
+      var note = document.getElementById(NOTE_ID);
+      if (note && !note.hidden && citedBox.contains(note)) return note;
     }
     return row;
   }
@@ -135,7 +142,9 @@
   }
 
   function scheduleScroll(el) {
+    var gen = (scrollGen += 1);
     function run() {
+      if (gen !== scrollGen) return;
       scrollBelowNav(scrollAnchor(el));
     }
     window.requestAnimationFrame(function () {
@@ -159,20 +168,42 @@
     return (num + " " + title).replace(/\s+/g, " ").trim();
   }
 
+  function rowNeedsReveal(row) {
+    var citedBox = document.getElementById("cited-sources");
+    if (!citedBox || !citedBox.contains(row)) return false;
+    var scope = selectedValue("inventory-scope", DEFAULT_SCOPE);
+    if (scope !== DEFAULT_SCOPE) return true;
+    var find = document.getElementById("inventory-find");
+    var query = find ? find.value.trim().toLowerCase() : "";
+    if (query && row.textContent.toLowerCase().indexOf(query) === -1) {
+      return true;
+    }
+    return false;
+  }
+
   function clearHighlights() {
     document.querySelectorAll(".src-cite-highlight").forEach(function (el) {
       el.classList.remove("src-cite-highlight");
     });
   }
 
+  function clearDescribedBy() {
+    document.querySelectorAll('tr[aria-describedby="' + NOTE_ID + '"]').forEach(
+      function (el) {
+        el.removeAttribute("aria-describedby");
+      }
+    );
+  }
+
   function ensureNote(box, row) {
-    var note = box.querySelector(".src-cite-note");
+    var note = box.querySelector(".src-cite-note") || document.getElementById(NOTE_ID);
     if (!note) {
       note = document.createElement("p");
       note.className = "src-cite-note";
       note.setAttribute("role", "note");
       note.textContent = NOTE_TEXT;
     }
+    note.id = NOTE_ID;
     note.hidden = false;
     var wrap = row.closest ? row.closest(".table-scroll") : null;
     var host = wrap && wrap.parentNode ? wrap.parentNode : box;
@@ -225,11 +256,18 @@
   function restoreCitedBox() {
     var citedBox = document.getElementById("cited-sources");
     if (!citedBox) return;
-    var note = citedBox.querySelector(".src-cite-note");
+    clearDescribedBy();
+    var note = citedBox.querySelector(".src-cite-note") || document.getElementById(NOTE_ID);
     if (note && note.parentNode) note.parentNode.removeChild(note);
     citedBox.querySelectorAll("[data-cite-reveal-hidden]").forEach(function (el) {
       el.removeAttribute("hidden");
       el.removeAttribute("data-cite-reveal-hidden");
+    });
+    var find = document.getElementById("inventory-find");
+    var query = find ? find.value.trim().toLowerCase() : "";
+    citedBox.querySelectorAll("tbody tr").forEach(function (row) {
+      var hit = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
+      row.hidden = !hit;
     });
     var scope = selectedValue("inventory-scope", DEFAULT_SCOPE);
     if (scope !== DEFAULT_SCOPE) {
@@ -237,20 +275,16 @@
       return;
     }
     citedBox.hidden = false;
-    var find = document.getElementById("inventory-find");
-    var query = find ? find.value.trim().toLowerCase() : "";
-    citedBox.querySelectorAll("tbody tr").forEach(function (row) {
-      var hit = !query || row.textContent.toLowerCase().indexOf(query) !== -1;
-      row.hidden = !hit;
-    });
   }
 
-  function focusRow(row) {
+  function focusRow(row, describedBy) {
     if (!row.hasAttribute("tabindex")) {
       row.setAttribute("tabindex", "-1");
     }
     var name = rowLabel(row);
     if (name) row.setAttribute("aria-label", name);
+    if (describedBy) row.setAttribute("aria-describedby", describedBy);
+    else row.removeAttribute("aria-describedby");
     row.classList.add("src-cite-highlight");
     try {
       row.focus({ preventScroll: true });
@@ -263,31 +297,39 @@
     }
   }
 
+  function nameRow(row, describedBy) {
+    if (!row.hasAttribute("tabindex")) {
+      row.setAttribute("tabindex", "-1");
+    }
+    var name = rowLabel(row);
+    if (name) row.setAttribute("aria-label", name);
+    if (describedBy) row.setAttribute("aria-describedby", describedBy);
+    else row.removeAttribute("aria-describedby");
+  }
+
   function revealCitedRow(row, opts) {
     opts = opts || {};
     openAncestors(row);
     clearHighlights();
+    clearDescribedBy();
     var citedBox = document.getElementById("cited-sources");
-    if (citedBox && citedBox.contains(row)) {
+    var needsReveal = rowNeedsReveal(row);
+    if (citedBox && citedBox.contains(row) && needsReveal) {
       citedBox.hidden = false;
       citedBox.querySelectorAll("tbody tr").forEach(function (tr) {
         tr.hidden = tr !== row;
       });
       hideEmptyCiteGroups(citedBox);
       ensureNote(citedBox, row);
+      didReveal = true;
     } else {
       restoreCitedBox();
+      didReveal = false;
     }
     row.hidden = false;
     row.classList.add("src-cite-highlight");
-    if (opts.focus) focusRow(row);
-    else {
-      if (!row.hasAttribute("tabindex")) {
-        row.setAttribute("tabindex", "-1");
-      }
-      var name = rowLabel(row);
-      if (name) row.setAttribute("aria-label", name);
-    }
+    if (opts.focus) focusRow(row, needsReveal ? NOTE_ID : "");
+    else nameRow(row, needsReveal ? NOTE_ID : "");
     if (opts.scroll) scheduleScroll(row);
   }
 
@@ -300,6 +342,42 @@
     }
     clearHighlights();
     restoreCitedBox();
+    didReveal = false;
+  }
+
+  function rememberOrigin(link) {
+    originCiteLink = link;
+    originScrollY = window.scrollY || window.pageYOffset || 0;
+  }
+
+  function restoreOriginFocus() {
+    var link = originCiteLink;
+    var y = originScrollY;
+    originCiteLink = null;
+    if (!link || !document.contains(link)) return;
+    scrollGen += 1;
+    function place() {
+      try {
+        window.scrollTo(0, y);
+      } catch (err) {
+        /* ignore */
+      }
+      if (!document.contains(link)) return;
+      try {
+        link.focus({ preventScroll: true });
+      } catch (err2) {
+        try {
+          link.focus();
+        } catch (err3) {
+          /* ignore */
+        }
+      }
+    }
+    place();
+    window.requestAnimationFrame(function () {
+      place();
+      window.requestAnimationFrame(place);
+    });
   }
 
   function openForAddress() {
@@ -334,6 +412,7 @@
     if (!el) return;
     openAncestors(el);
     if (isCiteRow(el)) {
+      rememberOrigin(link);
       revealCitedRow(el, { focus: true, scroll: true });
     }
   }
@@ -358,20 +437,36 @@
   }
 
   function onHashChange() {
+    var popped = fromPop;
     openForAddress();
-    applyCite({ focus: !fromPop, scroll: !fromPop });
+    applyCite({ focus: !popped, scroll: !popped });
     fromPop = false;
   }
 
   function onPopState() {
     fromPop = true;
     openForAddress();
+    var id = targetId();
+    var el = id ? document.getElementById(id) : null;
+    var stillCite = el && isCiteRow(el);
+    var scope = selectedValue("inventory-scope", DEFAULT_SCOPE);
+    var shouldRestore =
+      !stillCite &&
+      originCiteLink &&
+      document.contains(originCiteLink) &&
+      (didReveal || scope !== DEFAULT_SCOPE);
     applyCite({ focus: false, scroll: false });
+    if (shouldRestore) {
+      restoreOriginFocus();
+    } else if (!stillCite) {
+      originCiteLink = null;
+    }
   }
 
   function onUrlState() {
+    var popped = fromPop;
     openForAddress();
-    applyCite({ focus: !fromPop, scroll: !fromPop });
+    applyCite({ focus: !popped, scroll: !popped });
   }
 
   openForAddress();

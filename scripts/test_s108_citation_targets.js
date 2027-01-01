@@ -168,7 +168,9 @@ function rowShownScript() {
     }
     var rect = row ? row.getBoundingClientRect() : null;
     var name = row ? row.getAttribute("aria-label") || "" : "";
+    var describedBy = row ? row.getAttribute("aria-describedby") || "" : "";
     var note = citedBox ? citedBox.querySelector(".src-cite-note") : null;
+    if (!note) note = document.getElementById("src-cite-note");
     var scopeInput = document.querySelector(
       'input[name="inventory-scope"]:checked'
     );
@@ -189,8 +191,16 @@ function rowShownScript() {
       highlighted: !!(row && row.classList.contains("src-cite-highlight")),
       tabIndex: row ? row.getAttribute("tabindex") : "",
       aria: name,
+      describedBy: describedBy,
       active: document.activeElement ? document.activeElement.id : "",
       activeTag: document.activeElement ? document.activeElement.tagName : "",
+      activeHref: document.activeElement && document.activeElement.getAttribute
+        ? document.activeElement.getAttribute("href") || ""
+        : "",
+      activeClass: document.activeElement && document.activeElement.className
+        ? String(document.activeElement.className)
+        : "",
+      noteId: note && !note.hidden ? note.id : "",
       noteText: note && !note.hidden ? note.textContent : "",
       belowNav: !!(rect && rect.top + 0.5 >= navBottom),
       rowTop: rect ? rect.top : null,
@@ -305,7 +315,31 @@ async function runEveryCitation(page) {
             ).filter(function (tr) {
               return !tr.hidden;
             });
-            if (visible.length !== 1 || visible[0] !== row) {
+            if (visible.indexOf(row) === -1) {
+              failures.push({
+                href: href,
+                reason: "cited row not in visible list",
+                scope: scopes[s],
+                visible: visible.length
+              });
+            } else if (scopes[s] === "cited") {
+              if (visible.length !== 70) {
+                failures.push({
+                  href: href,
+                  reason: "default view should keep all 70 paper rows",
+                  scope: scopes[s],
+                  visible: visible.length
+                });
+              }
+              var noteCited = citedBox.querySelector(".src-cite-note");
+              if (noteCited && !noteCited.hidden) {
+                failures.push({
+                  href: href,
+                  reason: "default view should not show the reveal note",
+                  scope: scopes[s]
+                });
+              }
+            } else if (visible.length !== 1 || visible[0] !== row) {
               failures.push({
                 href: href,
                 reason: "expected only the cited row",
@@ -433,6 +467,10 @@ async function main() {
     let directOk = true;
     const directDetail = [];
     for (let d = 0; d < directCases.length; d += 1) {
+      await page.goto(origin + "/", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000
+      });
       await page.goto(origin + directCases[d].url, {
         waitUntil: "domcontentloaded",
         timeout: 60000
@@ -440,12 +478,22 @@ async function main() {
       await waitForInventory(page);
       await page.waitForTimeout(120);
       const snap = await snapshotRow(page, "src-CSA-IAM");
-      const ok = snap.shown && snap.foldOpen && snap.visiblePaperRows === 1;
+      const isPlain = directCases[d].name === "plain fragment";
+      const ok = isPlain
+        ? snap.shown &&
+          snap.foldOpen &&
+          snap.visiblePaperRows === 70 &&
+          !snap.noteText
+        : snap.shown && snap.foldOpen && snap.visiblePaperRows === 1;
       if (!ok) directOk = false;
       directDetail.push({ name: directCases[d].name, snap: snap });
     }
     const otherViews = ["org", "research"];
     for (let v = 0; v < otherViews.length; v += 1) {
+      await page.goto(origin + "/", {
+        waitUntil: "domcontentloaded",
+        timeout: 60000
+      });
       await page.goto(origin + PAGE + "?scope=" + otherViews[v] + "#src-CSA-IAM", {
         waitUntil: "domcontentloaded",
         timeout: 60000
@@ -453,7 +501,12 @@ async function main() {
       await waitForInventory(page);
       await page.waitForTimeout(120);
       const snap = await snapshotRow(page, "src-CSA-IAM");
-      const ok = snap.shown && snap.foldOpen && snap.scope === otherViews[v];
+      const ok =
+        snap.shown &&
+        snap.foldOpen &&
+        snap.scope === otherViews[v] &&
+        snap.visiblePaperRows === 1 &&
+        snap.noteText.indexOf("cited source") !== -1;
       if (!ok) directOk = false;
       directDetail.push({ name: "scope " + otherViews[v], snap: snap });
     }
@@ -536,6 +589,108 @@ async function main() {
       "S108 talk citations still open Source Documents",
       talk.shown && talk.foldOpen && talk.inCited === false,
       JSON.stringify(talk)
+    );
+
+    await page.goto(origin + PAGE, {
+      waitUntil: "domcontentloaded",
+      timeout: 60000
+    });
+    await waitForInventory(page);
+    await clickCite(page, "#src-CSA-IAM");
+    await page.waitForTimeout(200);
+    const citedClick = await snapshotRow(page, "src-CSA-IAM");
+    check(
+      "S108 default view keeps all 70 paper rows with no note",
+      citedClick.shown &&
+        citedClick.foldOpen &&
+        citedClick.highlighted &&
+        citedClick.visiblePaperRows === 70 &&
+        citedClick.scope === "cited" &&
+        !citedClick.noteText &&
+        !citedClick.noteId &&
+        !citedClick.describedBy,
+      JSON.stringify(citedClick)
+    );
+
+    await page.goto(origin + PAGE + "?scope=all", {
+      waitUntil: "domcontentloaded",
+      timeout: 60000
+    });
+    await waitForInventory(page);
+    await clickCite(page, "#src-CSA-IAM");
+    await page.waitForTimeout(200);
+    const described = await page.evaluate(function () {
+      var row = document.getElementById("src-CSA-IAM");
+      var note = document.getElementById("src-cite-note");
+      return {
+        noteId: note ? note.id : "",
+        noteText: note && !note.hidden ? note.textContent : "",
+        describedBy: row ? row.getAttribute("aria-describedby") || "" : "",
+        noteInDom: !!note
+      };
+    });
+    check(
+      "S108 reveal note is tied to the cited row",
+      described.noteId === "src-cite-note" &&
+        described.describedBy === "src-cite-note" &&
+        described.noteText.indexOf("cited source") !== -1,
+      JSON.stringify(described)
+    );
+
+    await page.goto(origin + PAGE + "?scope=all", {
+      waitUntil: "domcontentloaded",
+      timeout: 60000
+    });
+    await waitForInventory(page);
+    const originHandle = await page.evaluate(function () {
+      var link = document.querySelector('a.pa-cite[href="#src-CSA-IAM"]');
+      if (link) {
+        link.setAttribute("data-s108-origin", "1");
+        link.click();
+      }
+      return !!(link);
+    });
+    await page.waitForTimeout(200);
+    await page.goBack();
+    await page.waitForTimeout(250);
+    const backToOrigin = await page.evaluate(function () {
+      var origin = document.querySelector("a.pa-cite[data-s108-origin]");
+      var row = document.getElementById("src-CSA-IAM");
+      var note = document.getElementById("src-cite-note");
+      var citedBox = document.getElementById("cited-sources");
+      var visiblePapers = 0;
+      if (citedBox) {
+        visiblePapers = Array.prototype.slice.call(
+          citedBox.querySelectorAll("tbody tr")
+        ).filter(function (tr) {
+          return !tr.hidden;
+        }).length;
+      }
+      return {
+        marked: !!origin,
+        originIsActive: document.activeElement === origin,
+        activeHref: document.activeElement && document.activeElement.getAttribute
+          ? document.activeElement.getAttribute("href") || ""
+          : "",
+        rowIsActive: document.activeElement === row,
+        notePresent: !!(note && note.parentNode),
+        describedBy: row ? row.getAttribute("aria-describedby") || "" : "",
+        citedBoxHidden: !!(citedBox && citedBox.hidden),
+        visiblePapers: visiblePapers,
+        hash: location.hash,
+        highlighted: !!(row && row.classList.contains("src-cite-highlight"))
+      };
+    });
+    check(
+      "S108 Back in all-papers view returns focus to the citation",
+      originHandle &&
+        backToOrigin.originIsActive &&
+        backToOrigin.activeHref === "#src-CSA-IAM" &&
+        backToOrigin.rowIsActive === false &&
+        backToOrigin.notePresent === false &&
+        backToOrigin.describedBy === "" &&
+        backToOrigin.citedBoxHidden === true,
+      JSON.stringify(backToOrigin)
     );
 
     await page.goto(origin + PAGE, {
