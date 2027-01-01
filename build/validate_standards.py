@@ -934,7 +934,11 @@ def semantic_standard(doc, src, mode="fixture"):
                 if note and d.get("citation") == note:
                     errs.append(f"NOTE_TURNED_INTO_DRIVER: {cid}")
             if d.get("id") == "eu-machinery-regulation" and d.get("lifecycle_state") == "active":
-                errs.append(f"MACHINERY_SHOWN_ACTIVE: {cid}")
+                as_of = rules.parse_date(doc.get("state_as_of"))
+                run = rules.utc_today()
+                gate = rules.parse_date(rules.MACHINERY_APPLICATION_DATE)
+                if as_of is None or as_of < gate or run < gate:
+                    errs.append(f"MACHINERY_SHOWN_ACTIVE: {cid}")
             if d.get("id") == "eu-ai-act" and d.get("lifecycle_state") == "active":
                 bucket = rules.eu_provision_bucket(d.get("citation") or "")
                 if bucket == "ch3":
