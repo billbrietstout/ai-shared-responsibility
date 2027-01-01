@@ -623,6 +623,8 @@ jobs:
         run: node scripts/test_s63_trunk_first.js
       - name: Typed search stays off the address bar (S71)
         run: node scripts/test_s71_query_privacy.js
+      - name: Citation targets stay visible (S108)
+        run: node scripts/test_s108_citation_targets.js
       - name: Stress Test evaluation mode (S43 / CT-06)
         run: node scripts/test_s43_ct06_stress.js
       - name: Relationship Map persona origin details (S73)

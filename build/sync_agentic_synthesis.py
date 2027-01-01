@@ -710,7 +710,70 @@ def ensure_html_styles(html: str) -> str:
       .src-table th[scope="row"] .ag-src__id {
         color: var(--cosai-blue);
       }
+      .src-table tbody tr[id] {
+        scroll-margin-top: calc(var(--nav-h, 56px) + var(--sp-4));
+      }
+      .src-table tbody tr.src-cite-highlight {
+        background: var(--cosai-blue-light);
+        outline: 2px solid var(--cosai-blue);
+        outline-offset: 2px;
+      }
+      .src-table tbody tr.src-cite-highlight:focus {
+        outline: 3px solid var(--cosai-blue);
+        outline-offset: 2px;
+      }
+      .src-cite-note {
+        margin: 0 0 var(--sp-3);
+        padding: var(--sp-3) var(--sp-4);
+        border-left: 3px solid var(--cosai-blue);
+        background: var(--slate-50);
+        color: var(--slate-700);
+      }
+      #cited-sources[hidden],
+      #cited-sources [data-cite-reveal-hidden],
+      .src-table tbody tr[hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .src-table tbody tr[id] { scroll-behavior: auto; }
+      }
 """
+    highlight = """
+      .src-table tbody tr[id] {
+        scroll-margin-top: calc(var(--nav-h, 56px) + var(--sp-4));
+      }
+      .src-table tbody tr.src-cite-highlight {
+        background: var(--cosai-blue-light);
+        outline: 2px solid var(--cosai-blue);
+        outline-offset: 2px;
+      }
+      .src-table tbody tr.src-cite-highlight:focus {
+        outline: 3px solid var(--cosai-blue);
+        outline-offset: 2px;
+      }
+      .src-cite-note {
+        margin: 0 0 var(--sp-3);
+        padding: var(--sp-3) var(--sp-4);
+        border-left: 3px solid var(--cosai-blue);
+        background: var(--slate-50);
+        color: var(--slate-700);
+      }
+      #cited-sources[hidden],
+      #cited-sources [data-cite-reveal-hidden],
+      .src-table tbody tr[hidden] {
+        display: none !important;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .src-table tbody tr[id] { scroll-behavior: auto; }
+      }
+"""
+    if ".src-cite-highlight" not in html:
+        html = html.replace(
+            "      .src-table th[scope=\"row\"] .ag-src__id {\n        color: var(--cosai-blue);\n      }",
+            "      .src-table th[scope=\"row\"] .ag-src__id {\n        color: var(--cosai-blue);\n      }"
+            + highlight,
+            1,
+        )
     if ".prose .pa-cite" in html and "ag-src__id" in html:
         return html
     html = re.sub(

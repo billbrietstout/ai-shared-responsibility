@@ -498,7 +498,26 @@
     );
   }
 
+  function resetCiteRevealDom() {
+    if (!citedBox) return;
+    var note = citedBox.querySelector(".src-cite-note");
+    if (note && note.parentNode) note.parentNode.removeChild(note);
+    citedBox.querySelectorAll("[data-cite-reveal-hidden]").forEach(function (el) {
+      el.removeAttribute("hidden");
+      el.removeAttribute("data-cite-reveal-hidden");
+    });
+  }
+
+  function notifyRendered() {
+    try {
+      document.dispatchEvent(new Event("srfinventoryrender"));
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
   function render() {
+    resetCiteRevealDom();
     var scope = selected("inventory-scope") || "cited";
     var query = findInput ? findInput.value.trim().toLowerCase() : "";
     var group = scopeList(scope);
@@ -531,6 +550,7 @@
       );
     }
     if (ready) writeUrl(scope, evidenceOn ? evidence : "all");
+    notifyRendered();
   }
 
   function applyUrl() {
@@ -609,5 +629,6 @@
       if (mode !== "static-cited" && mount) {
         mount.hidden = false;
       }
+      notifyRendered();
     });
 })();
