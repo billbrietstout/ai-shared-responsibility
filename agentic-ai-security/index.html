@@ -317,6 +317,77 @@
         }
       }
 
+
+      .page-hero .page-hero__eyebrow {
+        margin-bottom: var(--sp-3);
+      }
+      .page-hero .page-hero__title {
+        margin-bottom: var(--sp-3);
+      }
+      .page-hero .page-hero__lede {
+        font-size: var(--text-base);
+      }
+      .page-hero .synth-start {
+        margin-top: var(--sp-2);
+        font-size: var(--text-base);
+      }
+      .page-hero .synth-honesty {
+        margin-top: var(--sp-3);
+        max-width: 640px;
+        font-size: var(--text-sm);
+        color: var(--slate-700);
+        line-height: 1.45;
+      }
+      .page-hero .synth-honesty p {
+        margin: 0 0 4px;
+      }
+      .page-hero .synth-honesty p:last-child {
+        margin-bottom: 0;
+      }
+      .page-hero .synth-honesty a {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .prose details.synth-fold {
+        margin: 0 0 var(--sp-4);
+        border: 1px solid var(--slate-200);
+        border-radius: var(--radius);
+        padding: var(--sp-3) var(--sp-4);
+        background: var(--surface);
+      }
+      .prose details.synth-fold > summary {
+        cursor: pointer;
+        min-height: 44px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        color: var(--cosai-blue);
+        font-weight: 600;
+        display: list-item;
+        list-style-position: inside;
+        list-style-type: disclosure-closed;
+      }
+      .prose details.synth-fold[open] > summary {
+        list-style-type: disclosure-open;
+      }
+      .prose details.synth-fold > summary h2 {
+        display: inline;
+        margin: 0;
+        font-size: inherit;
+        font-family: inherit;
+        font-weight: 600;
+        color: inherit;
+      }
+      .prose .synth-fold-body {
+        margin-top: var(--sp-3);
+      }
+      .prose .synth-fold-body > h3:first-child {
+        margin-top: var(--sp-4);
+      }
+      .prose .synth-machine {
+        margin-top: var(--sp-8);
+      }
+
     </style>
 
     <script type="application/ld+json" data-inv-stamp="cited-papers">
@@ -365,16 +436,21 @@
         <span class="page-hero__eyebrow"><span data-inv-count="cited">70</span> papers and <span data-inv-count="talks">14</span> talks, by topic</span>
         <h1 class="page-hero__title">AI and Agent Security: A Cross-Framework Synthesis</h1>
         <p class="page-hero__lede">
-          This page groups the axioms, invariant rules, and principles that show up again and again in <span data-inv-count="cited">70</span> published whitepapers, guides, and frameworks on AI security and agent security. The papers come from BIML (Berryville Institute of Machine Learning), CIS (Center for Internet Security), CSA (Cloud Security Alliance), CoSAI (Coalition for Secure AI), NIST (National Institute of Standards and Technology), OWASP (Open Worldwide Application Security Project), SANS (the SANS Institute), ETSI (European Telecommunications Standards Institute), ENISA (European Union Agency for Cybersecurity), the Frontier Model Forum, OpenSSF (Open Source Security Foundation), the AI Verify Foundation, and CISA (Cybersecurity and Infrastructure Security Agency). Six claims from seven talks at the first [un]prompted conference (March 2026) use numbered entries in the conference section of the source table below.
+          This synthesis gathers the security rules that appear again and again in published guidance on Artificial Intelligence (AI) security and agent security, and groups them by topic.
+          It draws on <span data-inv-count="cited">70</span> papers that its principles cite, from 14 organizations, plus <span data-inv-count="talks">14</span> conference talks, and it organizes the findings into <span data-inv-count="sections">23</span> topics.
+          It helps you see where many organizations agree on how to secure AI systems and AI agents, and where the guidance leaves questions open.
+          The wider inventory behind this page tracks <span data-inv-count="all">553</span> included papers, and you can list them in the Source Documents section.
+          It is independent work by AI Shared Responsibility and is not an official publication of the Coalition for Secure AI (CoSAI).
         </p>
-        <p class="doc-meta">
-          Machine-readable index:
-          <a href="/agentic-ai-security/llms.txt">llms.txt</a>
-          ·
-          <a href="/agentic-ai-security/llms-full.txt">llms-full.txt</a>
-          ·
-          <a href="/agentic-ai-security/agentic-security.md">source markdown</a>
-        </p>
+        <p class="page-hero__lede synth-start">Where to start. If you assign security work for an agent, start with sections 1 through 11. If you check the model, the data, or the security program around the agent, start with sections 12 through 23.</p>
+        <div class="synth-honesty">
+          <p>Independent synthesis by AI Shared Responsibility. It is not an official publication of the Coalition for Secure AI (CoSAI) or of the other organizations whose papers it cites.</p>
+          <p>Sections 21 and 22 name questions the <span data-inv-count="cited">70</span> papers do not answer.</p>
+          <p>Paraphrase: a talk citation records our takeaway from that session. It is not a direct quote from the speaker, and it may include our own conclusions.</p>
+          <p>Three Gap notes, in sections 2, 12, and 18, also state an editorial position. In those notes this page takes a side.</p>
+          <p>Licensing: site content is licensed CC BY 4.0, as the footer states. The cited papers and talks belong to their publishers.</p>
+          <p>Privacy: this page counts page views with <a href="/about/#analytics">GoatCounter</a>, a cookieless analytics service. The scope and filter choices stay in the page address fragment and are not sent to analytics.</p>
+        </div>
       </div>
     </header>
 
@@ -383,11 +459,38 @@
         <nav class="toc" aria-label="On this page">
           <div class="toc__label">On this page</div>
           <ul>
-            <li><a href="#adjacent-specifications">A related specification</a></li><li><a href="#scope-and-method">Scope and Method</a></li><li><a href="#terms">Terms used on this page</a></li><li><a href="#sources">Source Documents</a></li><li><a href="#agent-identity">1. Agent Identity and Non-Human Principals</a></li><li><a href="#zero-standing-privilege">2. Zero Standing Privilege and Continuous Authorization</a></li><li><a href="#delegation-chains">3. Delegation Chains and Scope Narrowing</a></li><li><a href="#ephemeral-execution">4. Ephemeral Execution and Ephemeral Compute</a></li><li><a href="#human-oversight">5. Human Oversight, Kill Switches, and Autonomy Tiers</a></li><li><a href="#observability">6. Observability, Audit Trails, and Traceability</a></li><li><a href="#untrusted-input">7. Untrusted Input and the Prompt Injection Problem</a></li><li><a href="#mcp-security">8. MCP Protocol Security</a></li><li><a href="#supply-chain">9. Supply Chain and Provenance for Agentic Components</a></li><li><a href="#shared-responsibility">10. Shared Responsibility and Layered Accountability</a></li><li><a href="#emerging-risk-models">11. Emerging Risk Models</a></li><li><a href="#architectural-risk">12. AI/ML Architectural Risk and the Limits of Security Metrics</a></li><li><a href="#supply-chain-provenance">13. Data and Model Provenance Across the AI Supply Chain</a></li><li><a href="#adversarial-ml">14. Adversarial Machine Learning and Attack Taxonomies</a></li><li><a href="#risk-governance">15. AI Risk Governance Frameworks</a></li><li><a href="#data-security">16. Data Security Within AI Environments</a></li><li><a href="#incident-response">17. AI Incident Response and Vulnerability Operations</a></li><li><a href="#red-teaming">18. Red Teaming, Testing, and Vendor Evaluation</a></li><li><a href="#llm-appsec">19. General LLM and GenAI Application Security</a></li><li><a href="#enterprise-readiness">20. Enterprise AI Security Programs and Organizational Readiness</a></li><li><a href="#decommissioning-availability">21. System Decommissioning and Availability</a></li><li><a href="#human-factors">22. Human Factors and the Limits of Technical Controls</a></li><li><a href="#post-quantum-cryptography">23. Post-Quantum Cryptography and Cryptographic Agility</a></li>
+            <li><a href="#agent-identity">1. Agent Identity and Non-Human Principals</a></li>
+            <li><a href="#zero-standing-privilege">2. Zero Standing Privilege and Continuous Authorization</a></li>
+            <li><a href="#delegation-chains">3. Delegation Chains and Scope Narrowing</a></li>
+            <li><a href="#ephemeral-execution">4. Ephemeral Execution and Ephemeral Compute</a></li>
+            <li><a href="#human-oversight">5. Human Oversight, Kill Switches, and Autonomy Tiers</a></li>
+            <li><a href="#observability">6. Observability, Audit Trails, and Traceability</a></li>
+            <li><a href="#untrusted-input">7. Untrusted Input and the Prompt Injection Problem</a></li>
+            <li><a href="#mcp-security">8. MCP Protocol Security</a></li>
+            <li><a href="#supply-chain">9. Supply Chain and Provenance for Agentic Components</a></li>
+            <li><a href="#shared-responsibility">10. Shared Responsibility and Layered Accountability</a></li>
+            <li><a href="#emerging-risk-models">11. Emerging Risk Models</a></li>
+            <li><a href="#architectural-risk">12. AI/ML Architectural Risk and the Limits of Security Metrics</a></li>
+            <li><a href="#supply-chain-provenance">13. Data and Model Provenance Across the AI Supply Chain</a></li>
+            <li><a href="#adversarial-ml">14. Adversarial Machine Learning and Attack Taxonomies</a></li>
+            <li><a href="#risk-governance">15. AI Risk Governance Frameworks</a></li>
+            <li><a href="#data-security">16. Data Security Within AI Environments</a></li>
+            <li><a href="#incident-response">17. AI Incident Response and Vulnerability Operations</a></li>
+            <li><a href="#red-teaming">18. Red Teaming, Testing, and Vendor Evaluation</a></li>
+            <li><a href="#llm-appsec">19. General LLM and GenAI Application Security</a></li>
+            <li><a href="#enterprise-readiness">20. Enterprise AI Security Programs and Organizational Readiness</a></li>
+            <li><a href="#decommissioning-availability">21. System Decommissioning and Availability</a></li>
+            <li><a href="#human-factors">22. Human Factors and the Limits of Technical Controls</a></li>
+            <li><a href="#post-quantum-cryptography">23. Post-Quantum Cryptography and Cryptographic Agility</a></li>
+            <li><a href="#adjacent-specifications">A related specification</a></li>
+            <li><a href="#scope-and-method">Scope and Method</a></li>
+            <li><a href="#sources">Source Documents</a></li>
           </ul>
         </nav>
         <article class="prose">
-                    <div id="adjacent-specifications" role="note" class="callout" style="margin-bottom: var(--sp-8);">
+          <details class="synth-fold">
+            <summary><h2>A related specification</h2></summary>
+            <div id="adjacent-specifications" role="note" class="callout">
             <strong>A related specification.</strong> AI SAFE² v3.1 is a contract for enforcement and evidence. It covers agents that act, spawn other agents, and call tools. The AI Shared Responsibility Framework (SRF) assigns who owns those outcomes at each layer and under each operating model. This page maps four ideas from SAFE². It does not add them as axioms from the <span data-inv-count="cited">70</span> papers:
             <ul>
               <li>enforcement traffic planes</li>
@@ -399,10 +502,11 @@
             <a href="/papers/srf-vnext-agentic-extensions/">the companion register</a>
             and <a href="/compare/">framework comparison</a>. SAFE² is not a
             fifty-third source in the table below.
-          </div>
-          <h2 id="scope-and-method">Scope and Method</h2>
-          <p>If you assign security work for an agent, start with sections 1 through 11.</p>
-          <p>If you check the model, the data, or the security program around the agent, start with sections 12 through 20.</p>
+            </div>
+          </details>
+          <details class="synth-fold">
+            <summary><h2>Scope and Method</h2></summary>
+            <div id="scope-and-method" class="synth-fold-body">
           <p>Sections 21 and 22 name questions the <span data-inv-count="cited">70</span> papers do not answer.</p>
           <p>Section 23 was added in December 2026 for post-quantum cryptography and crypto agility.</p>
           <p>This page uses <span data-inv-count="cited">70</span> public papers. Forty-one are the original MOSAIC set. MOSAIC means Multi-Organization Secure AI Coordination.</p>
@@ -416,11 +520,11 @@
             <li>OWASP (Open Worldwide Application Security Project)</li>
             <li>SANS (the SANS Institute)</li>
           </ul>
-          <p>In September 2026, eleven papers were added. Some came from those same groups. Others came from ETSI, ENISA, the Frontier Model Forum, OpenSSF, and the AI Verify Foundation.</p>
-          <p>In November 2026, seventeen papers were added from later CoSAI, CSA, NIST, OpenSSF, OWASP, SANS, FMF, and CISA publications. The SANS Critical AI Security Guidelines v1.2 edition was retired; v1.4 remains as <a class="pa-cite" href="#src-SANS-CAISG14" title="Critical AI Security Guidelines v1.4">[50]<span class="sr-only"> Critical AI Security Guidelines v1.4</span></a>.</p>
+          <p>In September 2026, eleven papers were added. Some came from those same groups. Others came from ETSI (European Telecommunications Standards Institute), ENISA (European Union Agency for Cybersecurity), the Frontier Model Forum, OpenSSF (Open Source Security Foundation), and the AI Verify Foundation.</p>
+          <p>In November 2026, seventeen papers were added from later CoSAI, CSA, NIST, OpenSSF, OWASP, SANS, FMF, and CISA (Cybersecurity and Infrastructure Security Agency) publications. The SANS Critical AI Security Guidelines v1.2 edition was retired; v1.4 remains as <a class="pa-cite" href="#src-SANS-CAISG14" title="Critical AI Security Guidelines v1.4">[50]<span class="sr-only"> Critical AI Security Guidelines v1.4</span></a>.</p>
           <p>Sections 1 through 11 cover agent-specific security: identity, delegation, autonomy, and the Model Context Protocol (MCP). MCP is how an agent finds and calls tools. Post-quantum cryptography for MCP is in section 23.</p>
           <p>Sections 12 through 20 cover supply chain, data, governance, and application security that agent systems sit on. Those rules also apply outside agent systems.</p>
-          <p>Sections 21 and 22 came from a check against an older security engineering catalog. That catalog includes Saltzer and Schroeder, NIST SP 800-27, ISO 27001, CIS design principles, and Microsoft's immutable laws of security. Section 23 was added in December 2026 for post-quantum cryptography and crypto agility.</p>
+          <p>Sections 21 and 22 came from a check against an older security engineering catalog. That catalog includes Saltzer and Schroeder, NIST SP 800-27, ISO 27001, CIS design principles, and Microsoft's immutable laws of security.</p>
           <p>Those two sections name a question the older catalog asks and the AI papers do not yet answer. They do not repeat sections 1 through 20.</p>
           <p>Read sections 1 through 11 with sections 12 through 20. Agent rules in sections 1 through 11 assume that foundation is already in place.</p>
           <p>If you narrow a delegation chain and skip model provenance, you secure only half the stack. Provenance records where an artifact came from and whether someone changed it.</p>
@@ -474,7 +578,11 @@
             <li><strong>OpenCRE.</strong> Open Common Requirement Enumeration. A shared list of security topics. Each section ends with the OpenCRE topics its sources map to.</li>
           </ul>
 
-          <h2 id="sources">Source Documents</h2>
+                      </div>
+          </details>
+          <details class="synth-fold">
+            <summary><h2>Source Documents</h2></summary>
+            <div id="sources" class="synth-fold-body">
           <div data-inventory data-inventory-mode="static-cited">
           <p>The principles on this page come from the papers the principles catalog cites. That list is the default.</p>
           <p>We keep the AI security whitepaper inventory, a list of <span data-inv-count="all">553</span> included papers that we track and tag by evidence level. The list is kept in the public <a href="https://github.com/billbrietstout/ai-security-whitepaper-monitor" rel="noopener noreferrer">ai-security-whitepaper-monitor</a> repository. It includes organization papers this page does not cite, and arXiv research papers that those papers cite. Papers marked for removal or as duplicates stay in the monitor only. The <a href="/assess/whitepaper-assessment/#monitor-inventory">whitepaper assessment page</a> lists the included papers.</p>
@@ -482,7 +590,7 @@
           <p>In this list, a source of principles means the principles catalog cites that paper. Metadata only labels a record that has not had principles extracted. That record is not a source of principles.</p>
           <p>When the selected list contains an arXiv record, the evidence filter opens. Its definitions paraphrase the inventory tags. An evidence tag is not an extracted principle.</p>
           <!-- inventory-controls:start -->
-<p class="inv-count-note">Organization papers and cited research do not overlap. Cited research is not part of the default list. A metadata-only record is not a source of principles. The evidence filter opens when the selected list contains an arXiv record.</p>
+<p class="inv-count-note">Organization papers and cited research do not overlap. Cited research is not part of the default list. A metadata-only record is not a source of principles.</p>
 <table class="inv-count-table">
   <caption>Whitepaper inventory counts for this page</caption>
   <thead>
@@ -596,7 +704,9 @@
           <div class="table-scroll"><table class="src-table src-table--talks">
           <caption>Conference talks cited on this page</caption><thead><tr><th scope="col">#</th><th scope="col">Title</th><th scope="col">Organization</th><th scope="col">Date</th><th scope="col">Claims</th></tr></thead><tbody><tr id="src-UNPROMPTED1-RYCIAK"><td data-label="#"><span class="ag-src__id">[71]</span></td><td data-label="Title"><a href="https://www.youtube.com/watch?v=mKb_IKVrcIc" target="_blank" rel="noopener noreferrer">Vibe Check: Security Failures in AI-Assisted IDEs (Piotr Ryciak)</a></td><td data-label="Organization">[un]prompted</td><td data-label="Date">March 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>When a user denies trust, anything already started must actually stop; a denial that leaves processes running is not a control</li></ul></details></td></tr><tr id="src-UNPROMPTED1-MCCARTHY"><td data-label="#"><span class="ag-src__id">[72]</span></td><td data-label="Title"><a href="https://www.youtube.com/watch?v=6P77Zbo2TA4" target="_blank" rel="noopener noreferrer">Zeal of the Convert: Taming Shai-Hulud with AI (Rami McCarthy)</a></td><td data-label="Organization">[un]prompted</td><td data-label="Date">March 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Use AI to generate deterministic scripts and signatures for scale and repeatability, and keep existing deterministic methods rather than replacing them</li></ul></details></td></tr><tr id="src-UNPROMPTED1-NABEEL"><td data-label="#"><span class="ag-src__id">[73]</span></td><td data-label="Title"><a href="https://www.youtube.com/watch?v=PZYtJL6TCwo" target="_blank" rel="noopener noreferrer">Detecting GenAI Threats at Scale with YARA-Like Semantic Rules (Mohamed Nabeel)</a></td><td data-label="Organization">[un]prompted</td><td data-label="Date">March 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Run new AI detection rules in shadow production for a period before enforcing, because real feeds behave differently</li></ul></details></td></tr><tr id="src-UNPROMPTED1-EPP"><td data-label="#"><span class="ag-src__id">[74]</span></td><td data-label="Title"><a href="https://www.youtube.com/watch?v=xCtcQkJBReQ" target="_blank" rel="noopener noreferrer">8 Minutes to Admin. We Caught It in the Wild. Welcome to VibeHacking (Sergej Epp)</a></td><td data-label="Organization">[un]prompted</td><td data-label="Date">March 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Deception such as honey tokens favors defenders against AI-driven attackers and is underused</li></ul></details></td></tr><tr id="src-UNPROMPTED1-RITTINGHOUSE-HUANG"><td data-label="#"><span class="ag-src__id">[75]</span></td><td data-label="Title"><a href="https://www.youtube.com/watch?v=PtWwrOm3BeE" target="_blank" rel="noopener noreferrer">1.8M Prompts, 30 Alerts: Hunting Abuse in a User-Defined Agent Ecosystem (Matt Rittinghouse, Millie Huang)</a></td><td data-label="Organization">[un]prompted</td><td data-label="Date">March 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Detect abuse across services and customers without reading or training on their raw prompt data</li></ul></details></td></tr><tr id="src-UNPROMPTED1-ISAK-GILL"><td data-label="#"><span class="ag-src__id">[76]</span></td><td data-label="Title"><a href="https://www.youtube.com/watch?v=u7pag5p9z5o" target="_blank" rel="noopener noreferrer">Developing &amp; Deploying AI Fingerprints for Advanced Threat Detection (Natalie Isak, Waris Gill)</a></td><td data-label="Organization">[un]prompted</td><td data-label="Date">March 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Detect abuse across services and customers without reading or training on their raw prompt data</li></ul></details></td></tr><tr id="src-UNPROMPTED1-POLLEY"><td data-label="#"><span class="ag-src__id">[77]</span></td><td data-label="Title"><a href="https://www.youtube.com/watch?v=Fzgqx1MauJg" target="_blank" rel="noopener noreferrer">Training BrowseSafe: Lessons from Detecting Prompt Injection in Production Browser Agents (Kyle Polley)</a></td><td data-label="Organization">[un]prompted</td><td data-label="Date">March 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Using the latest, most robust model for an agent is itself a layer of prompt injection defense</li></ul></details></td></tr><tr id="src-UNPROMPTED2-EVRON"><td data-label="#"><span class="ag-src__id">[78]</span></td><td data-label="Title"><a href="https://unpromptedcon.org" target="_blank" rel="noopener noreferrer">Opening Words Wednesday (Gadi Evron)</a></td><td data-label="Organization">[un]prompted II</td><td data-label="Date">October 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Putting a human in the loop is not by itself a meaningful control at agent speed and scale</li></ul></details></td></tr><tr id="src-UNPROMPTED2-BARANOVSKYI"><td data-label="#"><span class="ag-src__id">[79]</span></td><td data-label="Title"><a href="https://unpromptedcon.org" target="_blank" rel="noopener noreferrer">Who Authorized the Agent Making the AI Harness an Enforceable Compliance Boundary (Oleksii Baranovskyi)</a></td><td data-label="Organization">[un]prompted II</td><td data-label="Date">October 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claims</span><span class="claim-details__hide">Hide the claims</span></summary><ul class="claim-list"><li>When a policy blocks an agent, return an explanation so the agent can adapt instead of looping or working around it</li><li>Before an agent harness starts, a launch gate verifies that all required controls are in place and working, and agents run under compiled default policies</li></ul></details></td></tr><tr id="src-UNPROMPTED2-NAJEEB"><td data-label="#"><span class="ag-src__id">[80]</span></td><td data-label="Title"><a href="https://unpromptedcon.org" target="_blank" rel="noopener noreferrer">Metrics for Agentic Systems What Good Looks Like for a Security Agent (Shahanas Najeeb)</a></td><td data-label="Organization">[un]prompted II</td><td data-label="Date">October 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>When using an LLM to judge agent work, check that specific investigation steps were followed rather than asking whether the output is right; beware lucky runs</li></ul></details></td></tr><tr id="src-UNPROMPTED2-SEVERI-YANG"><td data-label="#"><span class="ag-src__id">[81]</span></td><td data-label="Title"><a href="https://unpromptedcon.org" target="_blank" rel="noopener noreferrer">Memory Is the New Attack Surface Benchmarking Poisoning Through Agent Memory (Giorgio Severi, David Yang)</a></td><td data-label="Organization">[un]prompted II</td><td data-label="Date">October 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Agent memory is an attack surface: test over long trajectories after injection, and inspect memory writes and reads alongside actions</li></ul></details></td></tr><tr id="src-UNPROMPTED2-BROSSARD-AUMASSON"><td data-label="#"><span class="ag-src__id">[82]</span></td><td data-label="Title"><a href="https://unpromptedcon.org" target="_blank" rel="noopener noreferrer">Hacking Truth Forged Lean Proofs and the Risk of Verifier Bugs (Jonathan Brossard, Jean-Philippe Aumasson)</a></td><td data-label="Organization">[un]prompted II</td><td data-label="Date">October 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Do not blindly trust automated verifiers (proof checkers, scanners); soundness bugs in verifiers are security issues</li></ul></details></td></tr><tr id="src-UNPROMPTED2-NEJAD"><td data-label="#"><span class="ag-src__id">[83]</span></td><td data-label="Title"><a href="https://unpromptedcon.org" target="_blank" rel="noopener noreferrer">Opened Is Not Fixed The Last Mile of AI Vulnerability Remediation (Shayaun Nejad)</a></td><td data-label="Organization">[un]prompted II</td><td data-label="Date">October 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claims</span><span class="claim-details__hide">Hide the claims</span></summary><ul class="claim-list"><li>Security advisories give adversarial AI a map of how to attack you; be careful what you disclose</li><li>Build variant analysis into hunting and patching pipelines; an opened fix is not a finished fix</li></ul></details></td></tr><tr id="src-UNPROMPTED2-CHENNABASAPPA-PUDERBAUGH"><td data-label="#"><span class="ag-src__id">[84]</span></td><td data-label="Title"><a href="https://unpromptedcon.org" target="_blank" rel="noopener noreferrer">Permission Fatigue Is a Security Bug Dynamic Guardrails for Coding Agents (Sahana Chennabasappa, Chris Puderbaugh)</a></td><td data-label="Organization">[un]prompted II</td><td data-label="Date">October 2026</td><td class="claims" data-label="Claims"><details class="claim-details"><summary><span class="claim-details__show">Show the claim</span><span class="claim-details__hide">Hide the claim</span></summary><ul class="claim-list"><li>Agent security controls must work out of the box across many fast-changing agent frameworks</li></ul></details></td></tr></tbody>
           </table></div>
-          <h2 id="agent-identity">1. Agent Identity and Non-Human Principals</h2>
+                      </div>
+          </details>
+<h2 id="agent-identity">1. Agent Identity and Non-Human Principals</h2>
           <p class="start-back"><a href="/start/agent-identity/">New to this? Read the short version →</a></p>
           <p>Give each agent its own identity. Do not treat it as a kind of human user, and do not put it on a shared service account.</p>
           <p><a class="pa-cite" href="#src-CSA-IAM" title="Agentic AI Identity &amp; Access Management: A New Approach">[3]<span class="sr-only"> Agentic AI Identity &amp; Access Management: A New Approach</span></a> states this most directly. An agent is a first-class identity, separate from a human user and from a traditional service account. The identity has to record what the agent can do, its provenance, and its security posture. A name the agent claims is not enough.</p>
@@ -864,11 +974,20 @@
           <ul><li>MCP tool and server authors do not write cryptographic code; TLS libraries, proxies, and managed platforms supply it, and hybrid PQ TLS terminates at a reverse proxy, sidecar, or gateway (<a class="pa-cite" href="#src-COSAI-MCP-PQC" title="Addendum: Post-Quantum Cryptography Considerations for MCP">[15]<span class="sr-only"> Addendum: Post-Quantum Cryptography Considerations for MCP</span></a>)</li><li>Teams list the cryptographic surfaces of their MCP deployment, including transport, workload identity, tokens, signed receipts, and data at rest, so migration planning has a clear scope (<a class="pa-cite" href="#src-COSAI-MCP-PQC" title="Addendum: Post-Quantum Cryptography Considerations for MCP">[15]<span class="sr-only"> Addendum: Post-Quantum Cryptography Considerations for MCP</span></a>)</li><li>Deployments must not build their own PQC or MCP-specific cryptographic framings (<a class="pa-cite" href="#src-COSAI-MCP-PQC" title="Addendum: Post-Quantum Cryptography Considerations for MCP">[15]<span class="sr-only"> Addendum: Post-Quantum Cryptography Considerations for MCP</span></a>)</li></ul>
           <p><strong>OpenCRE crosswalk:</strong> Cryptography, Secrets Management, Supply Chain, Data Protection, Governance Risk and Compliance.</p>
           <p><strong>Gap:</strong> none of the sources opened say who is accountable for choosing the signature algorithm on model, dataset, SBOM, or agent-package signatures, or how those signatures stay verifiable once their algorithm is deprecated (Microsoft's law that encrypted data is only as secure as its decryption key, and its related risk law that encryption alone isn't a data protection solution).</p>
+          <p class="doc-meta synth-machine">
+            Machine-readable index:
+            <a href="/agentic-ai-security/llms.txt">llms.txt</a>
+            ·
+            <a href="/agentic-ai-security/llms-full.txt">llms-full.txt</a>
+            ·
+            <a href="/agentic-ai-security/agentic-security.md">source markdown</a>
+          </p>
                   </article>
       </div>
     </main>
 
     <site-footer></site-footer>
     <script src="/shared/inventory-scope.js" defer></script>
+    <script src="/agentic-ai-security/open-groups.js" defer></script>
   </body>
 </html>

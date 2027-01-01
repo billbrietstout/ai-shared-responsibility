@@ -143,7 +143,7 @@ def main() -> int:
             'type="application/ld+json"' in lower
             or 'src="/shared/components.js"' in tag
             or 'src="/shared/url-state.js' in tag
-            or 'src="/eval/opencre-crosswalk/scroll-hints.js?v=s76-1"' in tag
+            or 'src="/eval/opencre-crosswalk/scroll-hints.js?v=s106-1"' in tag
         ):
             allowed_scripts += 1
         else:

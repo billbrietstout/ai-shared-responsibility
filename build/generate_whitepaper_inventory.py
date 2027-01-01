@@ -507,14 +507,24 @@ def stamp_regions(html: str, counts: dict) -> str:
     return SCRIPT_RE.sub(stamp_script, html)
 
 
-def render_controls(counts: dict) -> str:
+def render_controls(counts: dict, rel: str = "") -> str:
     def n(key: str) -> str:
         return str(count_value(counts, key))
 
     # The numbers inside the spans are stamped again after insertion.
     # Seed evidence button counts from the research list (most tags live there).
     # inventory-scope.js replaces these when the selected list changes.
-    return f"""<p class="inv-count-note">Organization papers and cited research do not overlap. Cited research is not part of the default list. A metadata-only record is not a source of principles. The evidence filter opens when the selected list contains an arXiv record.</p>
+    note = (
+        "Organization papers and cited research do not overlap. "
+        "Cited research is not part of the default list. "
+        "A metadata-only record is not a source of principles."
+    )
+    page = rel.replace("\\", "/")
+    if not page.startswith("agentic-ai-security/"):
+        note += (
+            " The evidence filter opens when the selected list contains an arXiv record."
+        )
+    return f"""<p class="inv-count-note">{note}</p>
 <table class="inv-count-table">
   <caption>Whitepaper inventory counts for this page</caption>
   <thead>
@@ -611,10 +621,10 @@ def render_controls(counts: dict) -> str:
 <p class="inv-count-note">Machine-readable list: <a href="/data/whitepaper-inventory.slim.json">/data/whitepaper-inventory.slim.json</a>. The page does not load the full inventory file, which includes extracted text.</p>"""
 
 
-def apply_page(html: str, counts: dict) -> str:
+def apply_page(html: str, counts: dict, rel: str = "") -> str:
     if START not in html or END not in html:
         raise SystemExit("page is missing inventory-controls markers")
-    block = START + "\n" + render_controls(counts) + "\n" + END
+    block = START + "\n" + render_controls(counts, rel) + "\n" + END
     html, found = BLOCK_RE.subn(block, html, count=1)
     if found != 1:
         raise SystemExit("could not replace the inventory control block")
@@ -654,7 +664,7 @@ def write_outputs(root: Path, text: str, counts: dict) -> None:
         path = root / rel
         if not path.is_file():
             continue
-        updated = apply_page(path.read_text(encoding="utf-8"), counts)
+        updated = apply_page(path.read_text(encoding="utf-8"), counts, rel)
         path.write_text(updated, encoding="utf-8")
 
 
@@ -669,7 +679,7 @@ def check_outputs(root: Path, text: str, counts: dict) -> int:
         if not path.is_file():
             continue
         current = path.read_text(encoding="utf-8")
-        if apply_page(current, counts) != current:
+        if apply_page(current, counts, rel) != current:
             print(f"{rel} inventory counts are out of date.", file=sys.stderr)
             failed = True
     return 1 if failed else 0

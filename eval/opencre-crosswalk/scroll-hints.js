@@ -1,6 +1,9 @@
 /*
  * S76: show a scroll hint only above table wrappers that overflow.
- * This script only measures layout. It stores nothing and sends nothing.
+ * S106: open a collapsed details group when the URL hash or an in-page
+ * link targets that group or an element inside it.
+ * This script only measures layout and opens details. It stores nothing
+ * and sends nothing.
  */
 (function () {
   "use strict";
@@ -55,4 +58,63 @@
   }
 
   document.addEventListener("toggle", updateAllHints, true);
+
+  function openDetailsForTarget(target) {
+    if (!target) return;
+    var node = target;
+    while (node) {
+      if (node.tagName && node.tagName.toLowerCase() === "details") {
+        node.open = true;
+      }
+      node = node.parentElement;
+    }
+  }
+
+  function targetFromHash(hash) {
+    if (!hash || hash.charAt(0) !== "#") return null;
+    var raw = hash.slice(1);
+    if (!raw) return null;
+    var id;
+    try {
+      id = decodeURIComponent(raw);
+    } catch (err) {
+      id = raw;
+    }
+    if (!id) return null;
+    return document.getElementById(id);
+  }
+
+  function revealHashTarget() {
+    var target = targetFromHash(location.hash);
+    if (!target) return;
+    openDetailsForTarget(target);
+    updateAllHints();
+    function scroll() {
+      if (typeof target.scrollIntoView === "function") {
+        target.scrollIntoView();
+      }
+    }
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(function () {
+        requestAnimationFrame(scroll);
+      });
+    } else {
+      setTimeout(scroll, 0);
+    }
+  }
+
+  revealHashTarget();
+  window.addEventListener("hashchange", revealHashTarget);
+  window.addEventListener("pageshow", revealHashTarget);
+
+  document.addEventListener("click", function (event) {
+    var link = event.target.closest("a[href]");
+    if (!link) return;
+    var href = link.getAttribute("href");
+    if (!href || href.charAt(0) !== "#") return;
+    var target = targetFromHash(href);
+    if (!target) return;
+    openDetailsForTarget(target);
+    updateAllHints();
+  }, true);
 })();

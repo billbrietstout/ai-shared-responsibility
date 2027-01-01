@@ -184,6 +184,52 @@
         min-height: 44px;
       }
       .s70-download[data-status-scope="historical"] { border-style: dashed; }
+      header.page-hero .page-hero__eyebrow { margin-bottom: var(--sp-3); }
+      header.page-hero .page-hero__title {
+        margin-bottom: var(--sp-2);
+        font-size: clamp(var(--text-xl), 3vw, var(--text-3xl));
+        line-height: 1.2;
+      }
+      header.page-hero .page-hero__lede {
+        max-width: 46rem;
+        font-size: var(--text-base);
+        line-height: 1.35;
+      }
+      header.page-hero .page-hero__lede + .page-hero__lede { margin-top: 6px; }
+      #evidence-limits {
+        margin-bottom: var(--sp-2);
+        padding: var(--sp-3) var(--sp-5);
+        line-height: var(--leading-snug);
+      }
+      #evidence-limits .s70-independence,
+      #evidence-limits .s80-disclaimer { font-size: var(--text-sm); }
+      #live-status { margin-bottom: var(--sp-8); }
+      @media (max-width: 480px) {
+        header.page-hero .page-hero__lede {
+          font-size: var(--text-sm);
+          line-height: 1.35;
+        }
+        header.page-hero .page-hero__lede + .page-hero__lede { margin-top: 6px; }
+      }
+      @media (max-width: 320px) {
+        header.page-hero .page-hero__lede {
+          font-size: 0.8rem;
+          line-height: 1.3;
+        }
+        header.page-hero .page-hero__lede + .page-hero__lede { margin-top: 4px; }
+      }
+      #appendix-historical .s70-download {
+        max-width: 36rem;
+        margin: var(--sp-4) 0 var(--sp-6);
+      }
+      #appendix-historical a.btn:focus-visible {
+        outline: 3px solid var(--fill-blue);
+        outline-offset: 2px;
+        box-shadow: var(--focus-ring);
+      }
+      @media screen and (prefers-color-scheme: dark) {
+        #appendix-historical a.btn:focus-visible { outline-color: rgb(197, 216, 248); }
+      }
       .s70-file code, .s70-hash {
         overflow-wrap: anywhere;
         font-family: var(--font-mono);
@@ -375,7 +421,8 @@
         #related-resources li + li {
           margin-top: 8px;
         }
-        #download-cards .btn { width: 100%; justify-content: center; }
+        #download-cards .btn,
+        #appendix-historical .s70-download .btn { width: 100%; justify-content: center; }
         main#main details > summary {
           display: list-item;
           list-style-position: inside;
@@ -452,9 +499,10 @@
           </ol>
         </nav>
         <h1 class="page-hero__title">Crosswalk between AI security obligations and controls and OpenCRE</h1>
-        <p class="page-hero__lede">You can use this page to see which reviewed links connect the Artificial Intelligence (AI) security obligations and controls on this site to the Open Common Requirement Enumeration (OpenCRE), a catalog of security requirements and topics. Use the downloads to compare requirements, inspect reviewed links, and see where a match has not been established.</p>
-        <p class="page-hero__lede">The crosswalk includes 513 records. Of these, 444 have verified links, 3 are awaiting review (0.58%), and 66 were reviewed with no suitable match.</p>
-        <p class="page-hero__lede">Download the data as a table of comma-separated values (CSV) or as JavaScript Object Notation (JSON).</p>
+        <p class="page-hero__lede">This crosswalk shows which reviewed links connect the Artificial Intelligence (AI) security obligations and controls on this site to the Open Common Requirement Enumeration (OpenCRE), a public catalog of security requirements and topics.</p>
+        <p class="page-hero__lede">It covers 513 records, 327 controls and 186 obligations. Of these, 444 records have verified links, 758 verified links in all, 66 were reviewed with no suitable match, and 3 removed health data obligations are awaiting review.</p>
+        <p class="page-hero__lede">It helps you see where this site's requirements line up with a widely used catalog of security requirements, and where no match has been established.</p>
+        <p class="page-hero__lede">It is independent research by AI Shared Responsibility, not an official publication of OpenCRE, the Open Worldwide Application Security Project (OWASP), or the Coalition for Secure AI (CoSAI), and a link shows correspondence only, not compliance.</p>
         <p class="page-hero__lede">A Common Requirement Enumeration (CRE) is a requirement or topic in OpenCRE; each has a CRE identifier (for example <span class="s80-cre-id">428-544</span>).</p>
       </div>
     </header>
@@ -470,69 +518,11 @@
         <p class="s80-disclaimer">These site-reviewed links show correspondence only and do not establish compliance, certification, control effectiveness, or accountability.</p>
       </aside>
 
-      <section id="downloads" class="s70-section-anchor" data-llm="downloads">
-        <h2 class="section__title">Download the crosswalk</h2>
-        <ul class="cards s70-downloads" id="download-cards">
-          <li class="card s70-download" data-artifact="crosswalk-json" data-status-scope="live">
-            <p class="card__label">JSON <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.3.0</span></p>
-            <h3 class="card__title">Full crosswalk (JSON)</h3>
-            <p class="card__body" id="json-download-description">All 513 records, with their review status and the site file each came from, plus the type of each link and the recorded reasons for reviewed decisions.</p>
-            <p class="card__body" id="json-download-caveat">Some records also point to sections of other standards through their checked OpenCRE links. Use those pointers to find more information; this site has not verified these pointers as separate links to those standards.</p>
-            <p class="card__foot">
-              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.json" download="roca-opencre-crosswalk.json" aria-label="Download JSON, full crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.json" aria-describedby="json-download-description json-download-caveat">Download JSON</a>
-              <a href="/schemas/roca-opencre-crosswalk.schema.json" aria-label="JSON schema">JSON schema</a>
-            </p>
-          </li>
-          <li class="card s70-download" data-artifact="crosswalk-csv" data-status-scope="live">
-            <p class="card__label">CSV <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.3.0</span></p>
-            <h3 class="card__title">Flat crosswalk table (CSV)</h3>
-            <p class="card__body">A flat table for comparing obligations, controls and their OpenCRE links. Unmapped records have one row with empty link columns.</p>
-            <p class="card__foot">
-              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.csv">Download CSV</a>
-            </p>
-          </li>
-          <li class="card s70-download" data-artifact="experiment-json" data-status-scope="historical">
-            <p class="card__label">JSON <span class="badge s70-badge s70-badge--historical" data-status-scope="historical">Historical experiment, December 26, 2026</span></p>
-            <h3 class="card__title">Retrieval experiment metrics (JSON)</h3>
-            <p class="card__body">Historical retrieval experiment, December 26, 2026. Aggregate measurements, not the current crosswalk.</p>
-            <p class="card__foot">
-              <a class="btn btn--ghost" href="/export/roca-opencre-retrieval-experiment.json" download="roca-opencre-retrieval-experiment.json" aria-label="Download metrics JSON, historical experiment, December 26, 2026, roca-opencre-retrieval-experiment.json">Download metrics JSON</a>
-            </p>
-          </li>
-        </ul>
-        <div id="browse-crosswalk">
-          <p>
-            <strong>See the links:</strong>
-            <a href="/tools/relationship-map/#opencre-filter">Browse checked OpenCRE links in the Relationship Map</a>. Select "Only controls and obligations with verified OpenCRE links", then open an item to see its details.
-          </p>
-          <p>
-            <strong>Use a spreadsheet:</strong>
-            <a href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.csv">Download CSV</a>. Open the file and search the source_title column for the name of your control or obligation.
-          </p>
-        </div>
-        <p class="s70-copy"><a class="s80-standalone" href="#appendix-files">File details and checksums</a></p>
-      </section>
-
-      <nav id="on-this-page" class="s70-toc" aria-labelledby="on-this-page-title">
-        <p id="on-this-page-title" class="section-label">On this page</p>
-        <ol>
-          <li><a href="#downloads">Download the crosswalk</a></li>
-          <li><a href="#live-status">What has been reviewed?</a></li>
-          <li><a href="#how-to-read">How to read a match</a></li>
-          <li><a href="#research-findings">What the research found</a></li>
-          <li><a href="#important-limits">Important limits</a></li>
-          <li><a href="#technical-appendix">Technical appendix and research evidence</a></li>
-          <li><a href="#limitations">Full limitations and scope</a></li>
-        </ol>
-      </nav>
-
       <section id="live-status" class="s70-section-anchor" data-llm="live-status" data-status-scope="live">
         <h2 class="section__title">
-          What has been reviewed?
+          At a glance
           <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.3.0</span>
         </h2>
-        <p class="s70-copy">This section describes dataset version 1.3.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26.</p>
-        <p class="s70-copy">This crosswalk includes every obligation and control on this site and shows the review status of each. Of the 513 records, 444 have verified links, 0 have proposed, unverified links, 3 are awaiting review (0.58%) and have not yet received a reviewed mapping decision, and 66 were reviewed with no suitable match.</p>
         <ul class="s70-stats">
           <li class="card s70-stat" id="stat-records">
             <span class="s70-stat__value">513</span>
@@ -559,10 +549,6 @@
             <span class="s70-stat__label">Awaiting review</span>
           </li>
         </ul>
-        <p class="s70-copy">Link status in dataset 1.3.0: 758 verified links; 0 proposed links. Any proposed link is unverified. Proposed links are labeled Proposed - unverified.</p>
-        <p class="s70-copy">444 records have verified links. 0 records have proposed, unverified links. 66 records were reviewed with no suitable match. 3 records await review. A record can have more than one link, so the 758 verified links and 0 proposed links are separate counts.</p>
-        <p class="s70-copy">510 of 513 records have a mapping decision (99.42%); 3 of 513 (0.58%) await review.</p>
-        <p class="s70-copy">Three health data obligations in this dataset were removed effective December 28, 2026, by the fifth Health Data, Technology, and Interoperability final rule (HTI-5), published at volume 91 of the Federal Register, page 67916 (91 FR 67916). They are not current obligations and are listed in <a href="#appendix-limitations">Full limitations and scope</a>.</p>
         <dl class="s70-provenance">
           <dt>Verification</dt>
           <dd>Verified by Research Lead on 2026-12-26 (252 of 252 links) and on 2026-12-31 (506 of 506 links).</dd>
@@ -571,8 +557,93 @@
         </dl>
       </section>
 
-      <section id="how-to-read" class="s70-section-anchor" data-llm="how-to-read-a-match">
-        <h2 class="section__title">How to read a match</h2>
+      <section id="downloads" class="s70-section-anchor" data-llm="downloads">
+        <h2 class="section__title">Download the crosswalk</h2>
+        <p class="s70-copy">Download the data as a table of comma-separated values (CSV) or as JavaScript Object Notation (JSON).</p>
+        <ul class="cards s70-downloads" id="download-cards">
+          <li class="card s70-download" data-artifact="crosswalk-json" data-status-scope="live">
+            <p class="card__label">JSON <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.3.0</span></p>
+            <h3 class="card__title">Full crosswalk (JSON)</h3>
+            <p class="card__body" id="json-download-description">All 513 records, with their review status and the site file each came from, plus the type of each link and the recorded reasons for reviewed decisions.</p>
+            <p class="card__body" id="json-download-caveat">Some records also point to sections of other standards through their checked OpenCRE links. Use those pointers to find more information; this site has not verified these pointers as separate links to those standards.</p>
+            <p class="card__foot">
+              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.json" download="roca-opencre-crosswalk.json" aria-label="Download JSON, full crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.json" aria-describedby="json-download-description json-download-caveat">Download JSON</a>
+              <a href="/schemas/roca-opencre-crosswalk.schema.json" aria-label="JSON schema">JSON schema</a>
+            </p>
+          </li>
+          <li class="card s70-download" data-artifact="crosswalk-csv" data-status-scope="live">
+            <p class="card__label">CSV <span class="badge badge--fresh s70-badge" data-status-scope="live">Live dataset 1.3.0</span></p>
+            <h3 class="card__title">Flat crosswalk table (CSV)</h3>
+            <p class="card__body">A flat table for comparing obligations, controls and their OpenCRE links. Unmapped records have one row with empty link columns.</p>
+            <p class="card__foot">
+              <a class="btn btn--primary" href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.csv">Download CSV</a>
+            </p>
+          </li>
+        </ul>
+        <div id="browse-crosswalk">
+          <p>
+            <strong>See the links:</strong>
+            <a href="/tools/relationship-map/#opencre-filter">Browse checked OpenCRE links in the Relationship Map</a>. Select "Only controls and obligations with verified OpenCRE links", then open an item to see its details.
+          </p>
+          <p>
+            <strong>Use a spreadsheet:</strong>
+            <a href="/export/roca-opencre-crosswalk.csv" download="roca-opencre-crosswalk.csv" aria-label="Download CSV, flat crosswalk, live dataset 1.3.0, roca-opencre-crosswalk.csv">Download CSV</a>. Open the file and search the source_title column for the name of your control or obligation.
+          </p>
+        </div>
+        <p class="s70-copy"><a class="s80-standalone" href="#appendix-files">File details and checksums</a></p>
+      </section>
+
+      <section id="important-limits" class="s70-section-anchor" data-llm="important-limits">
+        <h2 class="section__title">Important limits</h2>
+        <p class="s70-copy">This crosswalk is not an official statement or a compliance assessment, and it does not determine who is accountable. Each link runs from a site obligation or control to an OpenCRE requirement or topic. Not all records have been reviewed. A record without a link has not necessarily failed as a control. The source snapshot and regulations can change. A link is not verified merely because its source cites a matching section. The research results come from the historical experiment and do not establish results for future data or methods.</p>
+        <p class="s70-copy">The 3 records awaiting review are health data obligations that the Health Data, Technology, and Interoperability (HTI-5) final rule removed effective December 28, 2026. They are not current obligations.</p>
+        <p class="s70-copy">Licensing: OpenCRE names, identifiers and hyperlinks are published under the Creative Commons Zero (CC0) 1.0 Universal allowlist. Copyrighted standard text is not republished.</p>
+        <p class="s70-copy">Privacy and runtime: this page does not use analytics and does not store visitor data in your browser. The hosting provider receives the standard request for the page. The page runs no large language model at runtime.</p>
+        <p class="s70-copy"><a class="s80-standalone" href="#limitations">Full limitations and scope</a></p>
+      </section>
+
+      <nav id="on-this-page" class="s70-toc" aria-labelledby="on-this-page-title">
+        <p id="on-this-page-title" class="section-label">On this page</p>
+        <ol>
+          <li><a href="#live-status">At a glance</a></li>
+          <li><a href="#downloads">Download the crosswalk</a></li>
+          <li><a href="#important-limits">Important limits</a></li>
+          <li><a href="#technical-appendix">Technical details</a></li>
+          <li><a href="#appendix-coverage">Coverage details</a></li>
+          <li><a href="#appendix-how-to-read">How to read a match</a></li>
+          <li><a href="#appendix-historical">Historical retrieval experiment and results</a></li>
+          <li><a href="#limitations">Full limitations and scope</a></li>
+        </ol>
+      </nav>
+
+      <section id="technical-appendix" class="s70-section-anchor" data-llm="technical-appendix-and-research-evidence">
+        <h2 class="section__title">Technical details</h2>
+        <nav id="appendix-index" aria-label="Technical details sections">
+          <ol>
+            <li><a href="#appendix-coverage">Coverage details</a></li>
+            <li><a href="#appendix-how-to-read">How to read a match</a></li>
+            <li><a href="#appendix-method">Method, definitions and source snapshot</a></li>
+            <li><a href="#appendix-dataset">Reviewed dataset and inventory</a></li>
+            <li><a href="#appendix-historical">Historical retrieval experiment and results</a></li>
+            <li><a href="#appendix-limitations">Full limitations and scope</a></li>
+            <li><a href="#appendix-files">File details, checksums and public verification</a></li>
+          </ol>
+        </nav>
+
+        <details id="appendix-coverage">
+          <summary><h3>Coverage details</h3></summary>
+          <section id="coverage-details" class="s70-section-anchor" data-llm="coverage-details" data-status-scope="live">
+            <p class="s70-copy">This section describes dataset version 1.3.0, linked to OpenCRE v3.0.4, snapshot 2026-12-26.</p>
+            <p class="s70-copy">This crosswalk includes every obligation and control on this site and shows the review status of each. Of the 513 records, 444 have verified links, 0 have proposed, unverified links, 3 are awaiting review (0.58%) and have not yet received a reviewed mapping decision, and 66 were reviewed with no suitable match.</p>
+            <p class="s70-copy">Link status in dataset 1.3.0: 758 verified links; 0 proposed links. Any proposed link is unverified. Proposed links are labeled Proposed - unverified.</p>
+            <p class="s70-copy">510 of 513 records have a mapping decision (99.42%); 3 of 513 (0.58%) await review.</p>
+            <p class="s70-copy">Three health data obligations in this dataset were removed effective December 28, 2026, by the fifth Health Data, Technology, and Interoperability final rule (HTI-5), published at volume 91 of the Federal Register, page 67916 (91 FR 67916). They are not current obligations and are listed in <a href="#appendix-limitations">Full limitations and scope</a>.</p>
+          </section>
+        </details>
+
+        <details id="appendix-how-to-read">
+          <summary><h3>How to read a match</h3></summary>
+          <section id="how-to-read" class="s70-section-anchor" data-llm="how-to-read-a-match">
         <ol class="s70-steps">
           <li>In the CSV file, find a site obligation or control by its title or identifier. The JSON file also gives the recorded reasons for reviewed decisions, the recorded origin of each record and link, and a structured record of each link.</li>
           <li>Read the relation direction from the site record to the OpenCRE requirement or topic (the CRE). Use the CRE identifier to locate that same CRE in the downloaded files.</li>
@@ -589,7 +660,7 @@
           <dt>related</dt>
           <dd>the two share a topic but neither contains the other, or the scope relation is not established.</dd>
         </dl>
-        <h3>Example from dataset 1.3.0</h3>
+        <h4>Example from dataset 1.3.0</h4>
         <dl class="s70-defs" id="crosswalk-example">
           <dt>Site control:</dt>
           <dd>Acceptable Use Policy Acknowledgment by AI System Users</dd>
@@ -606,35 +677,8 @@
         </dl>
         <p class="s70-copy">This is the site's reviewed interpretation. It does not mean the requirements are equivalent or that using the CRE establishes compliance.</p>
         <p class="s70-copy"><a class="s80-standalone" href="#public-check">Check the published data</a></p>
-      </section>
-
-      <section id="research-findings" class="s70-section-anchor" data-llm="what-the-research-found">
-        <h2 class="section__title">
-          What the research found
-          <span class="badge s70-badge s70-badge--historical" data-status-scope="historical">Historical experiment, December 26, 2026</span>
-        </h2>
-        <p class="s70-copy">In a test on December 26, 2026, the stored list of automated suggestions found 83 of the 252 links that reviewers kept and missed 169. Reviewers still needed to check the suggestions. The automated method in this test suggested candidates for all 27 records reviewers judged to have no suitable match (27 of 27). Reviewers saw the candidate queue, so the reviewed reference links are not independent of that queue.</p>
-        <p class="s70-copy"><a class="s80-standalone" href="#reviewer-disclosure">Read the reviewer disclosure</a></p>
-        <p class="s70-copy">The data use OpenCRE version 3.0.4, as captured on December 26, 2026. If the links used to check the experiment change, the experiment must be run again. Its historical results remain labeled as historical.</p>
-      </section>
-
-      <section id="important-limits" class="s70-section-anchor" data-llm="important-limits">
-        <h2 class="section__title">Important limits</h2>
-        <p class="s70-copy">This crosswalk is not an official statement or a compliance assessment, and it does not determine who is accountable. Each link runs from a site obligation or control to an OpenCRE requirement or topic. Not all records have been reviewed. A record without a link has not necessarily failed as a control. The source snapshot and regulations can change. A link is not verified merely because its source cites a matching section. The research results above come from the historical experiment and do not establish results for future data or methods.</p>
-        <p class="s70-copy"><a class="s80-standalone" href="#limitations">Full limitations and scope</a></p>
-      </section>
-
-      <section id="technical-appendix" class="s70-section-anchor" data-llm="technical-appendix-and-research-evidence">
-        <h2 class="section__title">Technical appendix and research evidence</h2>
-        <nav id="appendix-index" aria-label="Technical appendix sections">
-          <ol>
-            <li><a href="#appendix-method">Method, definitions and source snapshot</a></li>
-            <li><a href="#appendix-dataset">Reviewed dataset and inventory</a></li>
-            <li><a href="#appendix-historical">Historical retrieval experiment and results</a></li>
-            <li><a href="#appendix-limitations">Full limitations and scope</a></li>
-            <li><a href="#appendix-files">File details, checksums and public verification</a></li>
-          </ol>
-        </nav>
+          </section>
+        </details>
 
         <details id="appendix-method">
           <summary><h3>Method, definitions and source snapshot</h3></summary>
@@ -715,7 +759,6 @@
           </table>
         </div>
       </section>
-          <p class="s70-copy">In the CSV file, the cre_name column gives the name of the CRE requirement or topic, and the cre_id column gives its CRE identifier. For example, the CRE name "Security awareness training" has the CRE identifier <span class="s80-cre-id">428-544</span>.</p>
         </details>
 
         <details id="appendix-dataset">
@@ -811,7 +854,7 @@
           <li><a href="/export/roca-opencre-crosswalk.json">/export/roca-opencre-crosswalk.json</a>: generated full crosswalk. Schema: <a href="/schemas/roca-opencre-crosswalk.schema.json">/schemas/roca-opencre-crosswalk.schema.json</a> (JSON Schema Draft 2020-12).</li>
           <li>License: OpenCRE fields follow the CC0 1.0 Universal allowlist (CRE identifiers, official names, hierarchy paths, standard names, section identifiers, hyperlinks). No third-party standard section text is republished.</li>
           <li><a href="/export/opencre-srf.json">/export/opencre-srf.json</a> and <a href="/export/opencre-srf.csv">/export/opencre-srf.csv</a> (the existing CoSAI SRF structural binding) stay unchanged.</li>
-          <li>Wave 2 reviewer models recorded per batch: S94-B01 through S94-B07, openai/gpt-6-luna at max effort (unconfirmed pending Bill Stout confirmation); S94-B08 round 2, S94-B09, and S94-B10, openai/gpt-6.2-sol at medium effort. Research Lead verified every Wave 2 link on 2026-12-31.</li>
+          <li>Wave 2 reviewer models recorded per batch: S94-B01 through S94-B07, openai/gpt-6-luna at max effort; S94-B08 round 2, S94-B09, and S94-B10, openai/gpt-6.2-sol at medium effort. Research Lead verified every Wave 2 link on 2026-12-31.</li>
         </ul>
       </section>
           <div id="evidence-limits-detail" data-status-scope="live">
@@ -824,6 +867,23 @@
 
         <details id="appendix-historical">
           <summary><h3>Historical retrieval experiment and results</h3></summary>
+          <section id="research-findings" class="s70-section-anchor" data-llm="what-the-research-found">
+            <h4 class="section__title">
+              What the research found
+              <span class="badge s70-badge s70-badge--historical" data-status-scope="historical">Historical experiment, December 26, 2026</span>
+            </h4>
+            <p class="s70-copy">In a test on December 26, 2026, the stored list of automated suggestions found 83 of the 252 links that reviewers kept and missed 169. Reviewers still needed to check the suggestions. The automated method in this test suggested candidates for all 27 records reviewers judged to have no suitable match (27 of 27). Reviewers saw the candidate queue, so the reviewed reference links are not independent of that queue.</p>
+            <p class="s70-copy"><a class="s80-standalone" href="#reviewer-disclosure">Read the reviewer disclosure</a></p>
+            <p class="s70-copy">The data use OpenCRE version 3.0.4, as captured on December 26, 2026. If the links used to check the experiment change, the experiment must be run again. Its historical results remain labeled as historical.</p>
+          </section>
+          <div class="card s70-download" data-artifact="experiment-json" data-status-scope="historical">
+            <p class="card__label">JSON <span class="badge s70-badge s70-badge--historical" data-status-scope="historical">Historical experiment, December 26, 2026</span></p>
+            <h4 class="card__title">Retrieval experiment metrics (JSON)</h4>
+            <p class="card__body">Historical retrieval experiment, December 26, 2026. Aggregate measurements, not the current crosswalk.</p>
+            <p class="card__foot">
+              <a class="btn btn--ghost" href="/export/roca-opencre-retrieval-experiment.json" download="roca-opencre-retrieval-experiment.json" aria-label="Download metrics JSON, historical experiment, December 26, 2026, roca-opencre-retrieval-experiment.json">Download metrics JSON</a>
+            </p>
+          </div>
           <div class="s70-historical">
           <section id="historical-experiment" class="s70-section-anchor" data-llm="historical-experiment" data-status-scope="historical">
           <h4 class="section__title">
@@ -1137,10 +1197,10 @@
           <section id="limitations" class="s70-section-anchor" data-llm="limitations">
         <h4 class="section__title">Limitations and scope</h4>
         <ul class="cite-list">
-          <li>Scope: Wave 1 covers 174 of 513 records (33.92%). Wave 2 holds 339 records (66.08%): 286 sector controls and 53 obligations (NIST SP 800-171 15, OMB M-25-21 15, OMB M-25-22 14, ONC HTI-1 9). Live dataset 1.3.0 records Wave 2 decisions as verified links, except the three HTI-5 removed obligations, which stay awaiting review.</li>
-          <li>Review status: in live dataset version 1.3.0, all 252 Wave 1 links are verified, with verified_by "Research Lead" and verified_on "2026-12-26", and all 506 Wave 2 links are verified, with verified_by "Research Lead" and verified_on "2026-12-31". Proposed links, when present, are labeled Proposed - unverified. Owner approval (Bill Stout sign-off of the Wave 1 promotion, pull request #524, and the Wave 2 1.3.0 promotion) is stated separately from verification.</li>
-          <li>Zero exact links: no Wave 1 link is relation_type exact. All 12 Rev 1 exact proposals were downgraded by GPT-6 because the subject, operation, or population differed. Legal and governance obligations and AI-specific controls rarely match a general application-security CRE with the same scope, so most links are related.</li>
-          <li>Reference set: the experiment was measured against the historical Rev 2A proposal baseline (December 26, 2026, before the S69 promotion). The 252 Wave 1 reference links are unchanged in live 1.3.0. If a future change alters those Wave 1 reference links, the experiment must be rerun.</li>
+          <li>Scope: the dataset covers 513 records, 327 controls and 186 obligations. Of these, 444 records have at least one verified OpenCRE link, 66 have no suitable CRE match, and 3 removed HTI-5 obligations are awaiting review.</li>
+          <li>Review status: in live dataset version 1.3.0, all 758 links are verified by Research Lead. Proposed links, when present, are labeled Proposed - unverified.</li>
+          <li>Zero exact links: no link in the dataset is relation_type exact. Every link is related, narrower, or broader. Legal and governance obligations and AI-specific controls rarely match a general application-security CRE with the same scope, so most links are related.</li>
+          <li>Reference set: the retrieval experiment covers only the first 174 records reviewed and their 252 links. If those links change, the experiment must be rerun.</li>
           <li>Lexical scope: the stored queue holds lexical candidates only for records without anchors. System B reports that stored behavior, and System B2 reports lexical retrieval on every record.</li>
           <li>Snapshot drift: results are pinned to OpenCRE v3.0.4, snapshot 2026-12-26. A newer snapshot triggers a reviewed re-check of every live mapping. A CRE or standard pointer removed upstream is archived in retired_mappings and never shown as a current link.</li>
           <li>Regulatory lifecycle: sec-pda-conflicts.investor-interest is deprecated and is never displayed as current. <strong>Removed obligations under the Health Data, Technology, and Interoperability final rule (HTI-5).</strong> This dataset includes three historical obligations, onc-hti-1.b11-iv, onc-hti-1.b11-v, and onc-hti-1.b11-vi. The final rule HTI-5, published at volume 91 of the Federal Register, page 67916 (91 FR 67916), removed these requirements effective December 28, 2026. They are superseded and are not current obligations.</li>
@@ -1227,6 +1287,6 @@
 
     </main>
     <site-footer></site-footer>
-    <script defer src="/eval/opencre-crosswalk/scroll-hints.js?v=s76-1"></script>
+    <script defer src="/eval/opencre-crosswalk/scroll-hints.js?v=s106-1"></script>
   </body>
 </html>

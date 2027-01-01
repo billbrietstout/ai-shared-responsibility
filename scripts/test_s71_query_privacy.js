@@ -417,6 +417,7 @@ async function runSharedScriptMutation(browser, origin, overlays, kind) {
       timeout: 60000
     });
     await waitReady(page, spec);
+    await revealInput(page, spec);
     await page.waitForFunction(
       function () { return window.__s71MutationReady === true; },
       { timeout: 10000 }
@@ -489,6 +490,7 @@ async function runPageScriptMutation(browser, origin, overlays, spec, kind) {
       timeout: 60000
     });
     await waitReady(page, spec);
+    await revealInput(page, spec);
     await page.waitForFunction(
       function () { return window.__s71MutationReady === true; },
       { timeout: 10000 }
@@ -534,6 +536,16 @@ async function waitReady(page, spec) {
   }
 }
 
+async function revealInput(page, spec) {
+  await page.evaluate(function (sel) {
+    var el = document.querySelector(sel);
+    while (el && el !== document.documentElement) {
+      if (el.tagName === "DETAILS" && !el.open) el.open = true;
+      el = el.parentElement;
+    }
+  }, spec.input);
+}
+
 async function overlayHref(page) {
   await page.evaluate(function () {
     let bar = document.getElementById("s71-location-bar");
@@ -566,6 +578,7 @@ async function runPage(browser, origin, spec) {
 
   await page.goto(origin + spec.path, { waitUntil: "networkidle0", timeout: 60000 });
   await waitReady(page, spec);
+  await revealInput(page, spec);
   const historyStart = await page.evaluate(function () {
     return Array.isArray(window.__s71HistoryCalls)
       ? window.__s71HistoryCalls.length
