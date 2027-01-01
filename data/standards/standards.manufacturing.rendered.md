@@ -77,11 +77,11 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `A&A-02 (Independent Assessments)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 43 (conformity assessment procedures)` -> `Acts on high-risk systems; official date unconfirmed pending reviewer check of Articles 43, 47, 49, 72, 73, and 86`
 - Citation state: `Annex VII (third-party assessment)` -> `Acts on high-risk systems; official date unconfirmed pending reviewer check of Articles 43, 47, 49, 72, 73, and 86`
-- Citation state: `Article TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Article TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `GOVERN 1.4` -> `Register entry treated as current; no reviewed state row`
 - mapping pending: `nist_cyber_ai` `TBD`
-- Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, evidence_tbd, mapping_pending, locator_unverified, effective_date_unconfirmed, locator_approximate, cites_pending_instrument`
+- Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, evidence_tbd, mapping_pending, locator_unverified, effective_date_unconfirmed, locator_approximate`
 
 ### SRF-L1-OPS-005: Incident Reporting Plan to Market Surveillance Authority
 - Canonical control identifier: `srf.control.manufacturing.SRF-L1-OPS-005` | Status: `draft_control`
@@ -180,7 +180,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Parent drivers count: `7` (instrument identity only)
 - Citation state: `GRC-01 (Governance Program Policy and Procedures)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 17 (quality management system, change control element)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-2-1 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
@@ -285,7 +285,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Parent drivers count: `8` (instrument identity only)
 - Citation state: `AIS-08 (Input Validation); DSP-21 (Data Poisoning Prevention & Detection)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 9 (risk management, security robustness)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD (protection against third-party attacks)` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD (protection against third-party attacks)` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
@@ -339,7 +339,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `MDS-04 (Model Documentation Requirements)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 11 (technical documentation)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Annex IV (technical documentation content)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Article TBD (technical file requirements)` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Article TBD (technical file requirements)` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `GOVERN 1.3` -> `Register entry treated as current; no reviewed state row`
 - mapping pending: `nist_cyber_ai` `TBD`
@@ -357,7 +357,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `AIS-05 (Application Security Testing)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 9 (risk management, testing)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Annex IV (testing and validation documentation)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-2-1 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
@@ -377,7 +377,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `GRC-15 (Human supervision)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 14 (human oversight)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Article 9 (risk management)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
@@ -397,7 +397,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `TVM-11 (Guardrails)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 9 (risk management)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Annex IV (safety testing documentation)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item 5 (safety components with self-evolving behaviour)` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item 5 (safety components with self-evolving behaviour)` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MEASURE 2.2` -> `Register entry treated as current; no reviewed state row`
@@ -418,11 +418,11 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `Annex VI (internal control)` -> `Acts on high-risk systems; official date unconfirmed pending reviewer check of Articles 43, 47, 49, 72, 73, and 86`
 - Citation state: `Annex VII (third-party assessment)` -> `Acts on high-risk systems; official date unconfirmed pending reviewer check of Articles 43, 47, 49, 72, 73, and 86`
 - Citation state: `Article 47 (EU declaration of conformity)` -> `Acts on high-risk systems; official date unconfirmed pending reviewer check of Articles 43, 47, 49, 72, 73, and 86`
-- Citation state: `Article TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Article TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `GOVERN 1.4` -> `Register entry treated as current; no reviewed state row`
 - mapping pending: `nist_cyber_ai` `TBD`
-- Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, evidence_tbd, mapping_pending, locator_unverified, effective_date_unconfirmed, locator_approximate, cites_pending_instrument`
+- Gaps: `citation_unverified, crosswalk_unreviewed, no_verification_date, watchlist_not_reviewed, evidence_tbd, mapping_pending, locator_unverified, effective_date_unconfirmed, locator_approximate`
 
 ### SRF-L3-VAL-006: FAT/SAT Test Coverage for AI-Enabled Machinery
 - Canonical control identifier: `srf.control.manufacturing.SRF-L3-VAL-006` | Status: `draft_control`
@@ -436,7 +436,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `AIS-05 (Application Security Testing)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Annex IV (testing information)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Article 9 (risk management testing)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item 5 (safety component validation)` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item 5 (safety component validation)` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-2-1 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
@@ -455,7 +455,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Parent drivers count: `6` (instrument identity only)
 - Citation state: `GRC-15 (Human supervision)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 14 (human oversight measures, override capability)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `GOVERN 4.1` -> `Register entry treated as current; no reviewed state row`
@@ -474,7 +474,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `AIS-11 (Agents Security Boundaries); IAM-19 (Agent Access Restriction)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 14 (human oversight)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Article 9 (risk management)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item 5` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item 5` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
@@ -526,7 +526,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Verification methods: examine (derived_default, effectiveness=False), interview (derived_default, effectiveness=False)
 - Parent drivers count: `4` (instrument identity only)
 - Citation state: `Article 9 (risk management, security measures)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD (protection against third-party attacks)` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD (protection against third-party attacks)` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `ISA/IEC 62443-3-2 (part-level; zone and conduit design); ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MAP 1.5` -> `Register entry treated as current; no reviewed state row`
 - mapping pending: `nist_cyber_ai` `TBD`
@@ -543,7 +543,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Parent drivers count: `5` (instrument identity only)
 - Citation state: `CIS Control 4: Secure Configuration of Enterprise Assets and Software` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 9 (risk management, cybersecurity measures)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `ISA/IEC 62443-4-2 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MAP 1.5` -> `Register entry treated as current; no reviewed state row`
 - mapping pending: `nist_cyber_ai` `TBD`
@@ -559,7 +559,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Verification methods: test (derived_default, effectiveness=False), examine (derived_default, effectiveness=False)
 - Parent drivers count: `5` (instrument identity only)
 - Citation state: `Article 9 (risk management, security measures for high-risk AI)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD (protection against third-party attacks for the operational lifetime)` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD (protection against third-party attacks for the operational lifetime)` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MAP 1.5` -> `Register entry treated as current; no reviewed state row`
@@ -578,7 +578,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `TVM-07 (Vulnerability Remediation Schedule)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `CIS Control 7: Continuous Vulnerability Management` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 17 (quality management system, change control)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-2-1 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
@@ -613,7 +613,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Parent drivers count: `5` (instrument identity only)
 - Citation state: `IAM-14 (Strong Authentication); IAM-16 (Authorization Mechanisms)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 9 (risk management, access control measures)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MAP 1.5` -> `Register entry treated as current; no reviewed state row`
 - mapping pending: `nist_cyber_ai` `TBD`
@@ -631,7 +631,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `CEK-03 (Data Encryption, including in-use)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `CIS Control 3: Data Protection` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 9 (risk management, security measures)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item TBD` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item TBD` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MAP 1.5` -> `Register entry treated as current; no reviewed state row`
 - mapping pending: `nist_cyber_ai` `TBD`
@@ -683,7 +683,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `Article 11 (technical documentation)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Article 47 (EU declaration of conformity)` -> `Acts on high-risk systems; official date unconfirmed pending reviewer check of Articles 43, 47, 49, 72, 73, and 86`
 - Citation state: `Annex IV` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Article TBD (technical file requirements)` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Article TBD (technical file requirements)` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `ISO/IEC 42001:2023 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `GOVERN 1.3` -> `Register entry treated as current; no reviewed state row`
 - mapping pending: `nist_cyber_ai` `TBD`
@@ -773,7 +773,7 @@ Applies to artificial intelligence (AI) systems across the Wave C control set: m
 - Citation state: `A&A-02 (Independent Assessments)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `Article 9 (risk management, safety validation)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
 - Citation state: `Annex IV (safety testing documentation)` -> `High-risk Chapter III Sections 1 to 3: Annex III systems from 2 December 2027; Annex I product systems from 2 August 2028`
-- Citation state: `Annex I item 5 (safety components with self-evolving behaviour)` -> `Applies from January 20, 2027 (EU Machinery Regulation)`
+- Citation state: `Annex I item 5 (safety components with self-evolving behaviour)` -> `In application since January 20, 2027 (EU Machinery Regulation)`
 - Citation state: `IEC 61508 (edition-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `ISA/IEC 62443-3-3 (part-level)` -> `Register entry treated as current; no reviewed state row`
 - Citation state: `MEASURE 2.2` -> `Register entry treated as current; no reviewed state row`

@@ -7,6 +7,9 @@ current duty. Generated framework, ontology, and provenance records copy
 that pending indicator. The check is data-driven, not clock-driven. A
 mutation that drops the pending check, or that sets current_obligation
 true on a pending node, fails.
+
+Live EU Machinery Regulation data is active from January 20, 2027. Negative
+pending checks use a fixture instrument, not the live machinery row.
 """
 from __future__ import annotations
 
@@ -44,6 +47,24 @@ def load_json(rel):
         return json.load(handle)
 
 
+PENDING_FIXTURE_ID = "fixture-pending-instrument"
+PENDING_FIXTURE_ITEM = {
+    "id": PENDING_FIXTURE_ID,
+    "source_kind": "binding",
+}
+PENDING_FIXTURE_ROW = {
+    "id": PENDING_FIXTURE_ID,
+    "lifecycle_state": "pending_effective_date",
+    "instrument_publication_status": "final",
+    "effective_date": "2027-01-20",
+}
+PENDING_FIXTURE_NODE = {
+    "id": "ext.framework.fixture-pending-instrument",
+    "lifecycle_state": "pending_effective_date",
+    "current_obligation": False,
+}
+
+
 def pending_node_must_not_be_current(node):
     """Fail when a pending_effective_date instrument is marked current."""
     if not isinstance(node, dict):
@@ -53,7 +74,16 @@ def pending_node_must_not_be_current(node):
     return node.get("current_obligation") is not True
 
 
+def install_pending_fixture():
+    """Add a pending instrument to the source-state cache for negative checks."""
+    rows = dict(ok.load_source_states_by_id())
+    rows[PENDING_FIXTURE_ID] = PENDING_FIXTURE_ROW
+    ok._SOURCE_STATES_BY_ID = rows
+    return PENDING_FIXTURE_ITEM
+
+
 def main():
+    pending_item = install_pending_fixture()
     regs = load_json("data/regulations.json")
     by_id = {i["id"]: i for i in regs["items"]}
     machinery = by_id["eu-machinery-regulation"]
@@ -61,8 +91,8 @@ def main():
     tplc = by_id["fda-tplc"]
     machinery_facts = roca.lifecycle_facts({"id": "eu-machinery-regulation"})
     check(
-        "lifecycle_facts preserves source-state pending_effective_date",
-        machinery_facts.get("lifecycle_state") == ok.PENDING_EFFECTIVE_DATE,
+        "lifecycle_facts records source-state active for EU Machinery",
+        machinery_facts.get("lifecycle_state") == "active",
         machinery_facts,
     )
 
@@ -106,16 +136,28 @@ def main():
     )
 
     check(
-        "EU Machinery source state defers the current duty",
-        ok.source_state_defers_current_obligation(machinery),
+        "EU Machinery source state no longer defers the current duty",
+        ok.source_state_defers_current_obligation(machinery) is False,
     )
     check(
-        "EU Machinery current_obligation is false",
-        ok.current_obligation(machinery) is False,
+        "EU Machinery current_obligation is true",
+        ok.current_obligation(machinery) is True,
     )
     check(
-        "EU Machinery pending indicator is pending_effective_date",
-        ok.pending_lifecycle_state(machinery) == ok.PENDING_EFFECTIVE_DATE,
+        "EU Machinery pending indicator is absent",
+        ok.pending_lifecycle_state(machinery) is None,
+    )
+    check(
+        "pending fixture source state defers the current duty",
+        ok.source_state_defers_current_obligation(pending_item),
+    )
+    check(
+        "pending fixture current_obligation is false",
+        ok.current_obligation(pending_item) is False,
+    )
+    check(
+        "pending fixture pending indicator is pending_effective_date",
+        ok.pending_lifecycle_state(pending_item) == ok.PENDING_EFFECTIVE_DATE,
     )
     check(
         "EU AI Act is not deferred by the instrument-level pending rule",
@@ -137,10 +179,9 @@ def main():
     flipped = []
     for item in regs["items"]:
         if ok.source_state_defers_current_obligation(item):
-            if item["id"] != "eu-machinery-regulation":
-                flipped.append(item["id"])
+            flipped.append(item["id"])
     check(
-        "no other instrument is deferred by the pending source-state rule",
+        "no live instrument is deferred by the pending source-state rule",
         not flipped,
         ",".join(flipped),
     )
@@ -160,7 +201,7 @@ def main():
         "source_state_defers_current_obligation": ok.source_state_defers_current_obligation,
     }
     exec(mutated_src, ns)
-    mutated_value = ns["current_obligation"](machinery)
+    mutated_value = ns["current_obligation"](pending_item)
     check(
         "mutation treats a pending_effective_date instrument as a current obligation",
         mutated_value is True,
@@ -168,7 +209,7 @@ def main():
     )
     check(
         "unmutated pending instrument is not a current obligation",
-        ok.current_obligation(machinery) is not True,
+        ok.current_obligation(pending_item) is not True,
     )
 
     framework = load_json("export/framework.json")
@@ -185,18 +226,28 @@ def main():
     ):
         check(f"{label} has the EU Machinery node", node is not None)
         check(
-            f"{label} current_obligation is false",
-            node and node.get("current_obligation") is False,
+            f"{label} current_obligation is true",
+            node and node.get("current_obligation") is True,
         )
         check(
-            f"{label} lifecycle_state is pending_effective_date",
-            node and node.get("lifecycle_state") == ok.PENDING_EFFECTIVE_DATE,
+            f"{label} lifecycle_state is omitted for the active instrument",
+            node is not None and "lifecycle_state" not in node,
         )
         check(
-            f"{label} pending node with current_obligation true fails",
-            node is not None and pending_node_must_not_be_current(node),
+            f"{label} pending fixture with current_obligation true fails",
+            pending_node_must_not_be_current(
+                {
+                    **PENDING_FIXTURE_NODE,
+                    "current_obligation": True,
+                }
+            )
+            is False,
         )
-        mutated = dict(node or {})
+        check(
+            f"{label} pending fixture with current_obligation false passes",
+            pending_node_must_not_be_current(PENDING_FIXTURE_NODE),
+        )
+        mutated = dict(PENDING_FIXTURE_NODE)
         mutated["current_obligation"] = True
         mutated["lifecycle_state"] = ok.PENDING_EFFECTIVE_DATE
         check(
@@ -236,15 +287,15 @@ def main():
     check("provenance registry has EU Machinery records", bool(pending_records))
     for rec in pending_records + public_pending:
         check(
-            "provenance EU Machinery lifecycle_state is pending_effective_date",
-            rec.get("lifecycle_state") == ok.PENDING_EFFECTIVE_DATE,
+            "provenance EU Machinery lifecycle_state is active",
+            rec.get("lifecycle_state") == "active",
         )
         check(
-            "provenance EU Machinery effective_date is the source-state date",
-            rec.get("effective_date") == "2027-01-20",
+            "provenance EU Machinery effective_date is omitted",
+            "effective_date" not in rec,
         )
         check(
-            "provenance EU Machinery is not shown as current",
+            "provenance EU Machinery is not shown as current by a leftover flag",
             rec.get("shown_as_current") is not True,
         )
 

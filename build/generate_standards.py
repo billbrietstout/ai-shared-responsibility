@@ -1416,7 +1416,7 @@ to `main`.
 
 ## Dataset version
 
-- `dataset_version`: `1.1.0`
+- `dataset_version`: `1.2.0`
 - `schema_version`: `0.5.0`
 - 175 evidence records with status To Be Determined (TBD) (17 common, 28 finance,
   19 insurance, 27 public sector, 53 defense, 31 manufacturing, 0 healthcare,
@@ -1447,6 +1447,13 @@ hold no timestamps or commit hashes, so repeat runs are byte-identical.
 
 def render_dataset_changelog():
     return """# Changelog
+
+## 1.2.0
+
+- January 20, 2027: EU Machinery Regulation (EU) 2023/1230 is recorded as
+  in application since January 20, 2027. Lifecycle is active.
+  `instrument_last_verified` is 2027-01-20. The pending_effective_date
+  label and the cites_pending_instrument gap are removed.
 
 ## 1.1.0
 
