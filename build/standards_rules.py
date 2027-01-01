@@ -320,6 +320,10 @@ GOVERNANCE_ENTRY_IDS = {
 TAP_ADR_RECORD_RE = re.compile(r"TAP-(\d+)")
 
 HTI5_REMOVAL_DATE = "2026-12-28"
+# General application date of Regulation (EU) 2023/1230, Article 54, as
+# corrected by corrigendum R(01). An active machinery driver is allowed
+# only when both state_as_of and the UTC run date are on or after this day.
+MACHINERY_APPLICATION_DATE = "2027-01-20"
 HTI5_REMOVED = [
     "SRF-L2-VV-001",
     "SRF-L5-VV-001",
